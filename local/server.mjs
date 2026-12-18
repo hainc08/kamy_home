@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore } from "./store.mjs";
 import { checkConfig } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
+import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
@@ -350,6 +351,18 @@ const server = http.createServer(async (req, res) => {
 });
 // Trên hosting (Hostinger) cổng/socket do biến PORT cấp: lắng nghe đúng giá trị đó, không gắn host từ config.json.
 const listenArgs = process.env.PORT ? (process.env.HOST ? [process.env.PORT, process.env.HOST] : [process.env.PORT]) : [PORT, HOST];
+/* ---------- sao lưu tự động (NFR-06): khi khởi động nếu bản mới nhất quá 24 giờ, rồi 02:00 giờ VN mỗi ngày ---------- */
+const BACKUP_DIR = path.join(DATA, "backups");
+function runBackup() {
+  try {
+    const f = writeBackup(BACKUP_DIR, db);
+    const removed = pruneBackups(BACKUP_DIR, 14);
+    console.log("Đã sao lưu:", path.basename(f), removed.length ? `(xóa ${removed.length} bản cũ)` : "");
+  } catch (e) { console.error("Sao lưu lỗi:", e.message); }
+}
+if (Date.now() - latestBackupAt(BACKUP_DIR) > 24 * 3600 * 1000) setImmediate(runBackup);
+(function schedule() { setTimeout(() => { runBackup(); schedule(); }, msUntilNext2am()).unref(); })();
+
 server.listen(...listenArgs, () => {
   console.log(`Kamyhome đang chạy: ${listenArgs.join(" ")}${NO_AUTH ? " (bản demo, không đăng nhập)" : ""}`);
   console.log(`Nơi lưu: ${store.kind}; ảnh ở: ${ASSET_DIR}`);

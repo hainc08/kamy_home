@@ -1,12 +1,13 @@
 /*
  * Nạp file "Tải toàn bộ dữ liệu (JSON)" của kamyhome (hoặc file từ tools/xlsx-to-seed.py) vào nơi lưu của server.
- * Dùng:  node local/import-json.mjs <file.json> [--replace]
+ * Dùng:  node local/import-json.mjs <file.json|file.json.gz> [--replace]   (.json.gz: file sao lưu tự động trong <KAMY_DATA_DIR>/backups)
  *   --replace: xóa sạch các nhóm dữ liệu có trong file trước khi nạp (mặc định: ghi đè theo id, giữ bản ghi khác).
  * Đọc cùng cấu hình với server (local/.env, KAMY_DB, MYSQL_* / DB_*, KAMY_DATA_DIR). Nên tắt server trước khi nạp:
  * server giữ dữ liệu trong bộ nhớ, chỉ đọc lại khi khởi động.
  * Bỏ qua: secure, pin (mã băm mật khẩu, mật mã thao tác: đặt lại trên hệ thống mới).
  */
 import fs from "node:fs";
+import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore } from "./store.mjs";
@@ -24,7 +25,8 @@ const DATA = process.env.KAMY_DATA_DIR || path.join(HERE, "data");
 const SKIP = new Set(["secure", "pin"]);
 const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
 
-const dump = JSON.parse(fs.readFileSync(file, "utf8"));
+const raw = fs.readFileSync(file);
+const dump = JSON.parse((file.endsWith(".gz") ? zlib.gunzipSync(raw) : raw).toString("utf8"));
 if (!dump || typeof dump.cols !== "object") { console.error("File không đúng định dạng: thiếu cols"); process.exit(1); }
 
 const store = (process.env.KAMY_DB || config.db || "mysql") === "mysql" ? await mysqlStore(process.env) : fileStore(DATA);
