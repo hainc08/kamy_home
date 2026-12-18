@@ -1,17 +1,12 @@
 // Kiểm server.mjs ở chế độ file + demo (không cần MySQL). Chạy: node --test test/
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
+import { ROOT, startServer, tmpDir } from "./helpers.mjs";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const DIR = fs.mkdtempSync(path.join(os.tmpdir(), "kamyhome-test-"));
-const PORT = 20000 + Math.floor(Math.random() * 20000);
-const BASE = `http://127.0.0.1:${PORT}`;
-const ENV = { ...process.env, KAMY_DB: "file", KAMY_AUTH: "none", KAMY_DATA_DIR: DIR, PORT: String(PORT), HOST: "127.0.0.1" };
-let srv;
+let srv, BASE;
 
 const post = async (p, body) => {
   const r = await fetch(BASE + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -30,15 +25,8 @@ const snapshot = async () => {
   }
 };
 
-before(async () => {
-  srv = spawn(process.execPath, [path.join(ROOT, "local", "server.mjs")], { env: ENV, stdio: "pipe" });
-  for (let i = 0; i < 50; i++) {
-    try { if ((await fetch(BASE + "/api/me")).ok) return; } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("server không lên");
-});
-after(() => { srv?.kill(); });
+before(async () => { srv = await startServer({ env: { KAMY_AUTH: "none" } }); BASE = srv.base; });
+after(async () => { await srv?.stop(); });
 
 test("GET / chèn kamy-shim.js trước thẻ <script> đầu tiên", async () => {
   const html = await (await fetch(BASE + "/")).text();
@@ -93,14 +81,14 @@ test("acquire: holder khác bị từ chối khi khóa còn hạn, cùng holder 
 });
 
 test("import-json nạp 2 lần vẫn đúng số bản ghi, bỏ secure và pin", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kamyhome-imp-"));
+  const dir = tmpDir("kamyhome-imp-");
   const f = path.join(dir, "x.json");
   fs.writeFileSync(f, JSON.stringify({ v: 1, kind: "full-export", cols: {
     products: [{ id: "P9", data: { code: "P9" } }, { id: "P8", data: { code: "P8" } }],
     settings: [{ id: "expmulti", data: { emps: [], cats: [], wd: 26 } }],
     secure: [{ id: "owner", data: { hash: "x" } }], pin: [{ id: "x", data: {} }],
   }, counts: { products: 2, settings: 1 } }));
-  const env = { ...ENV, KAMY_DATA_DIR: dir };
+  const env = { ...process.env, KAMY_DB: "file", KAMY_DATA_DIR: dir };
   const imp = path.join(ROOT, "local", "import-json.mjs");
   execFileSync(process.execPath, [imp, f], { env });
   execFileSync(process.execPath, [imp, f], { env });

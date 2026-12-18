@@ -83,11 +83,25 @@ function userByEmail(email) {
   const x = users[email];
   return x ? { uid: x.uid, email, name: x.name || "", owner: ownerEmails().includes(email) } : null;
 }
+const SESSION_MS = 180 * 24 * 3600 * 1000; // NFR-01: phiên hết hạn sau 180 ngày
 function who(req) {
   if (NO_AUTH) return userByEmail(DEMO_EMAIL);
-  const s = sessions[cookieOf(req, COOKIE)];
-  return s ? userByEmail(s.email) : null;
+  const tok = cookieOf(req, COOKIE), s = sessions[tok];
+  if (!s) return null;
+  if (!(Date.now() - (+s.at || 0) < SESSION_MS)) { delete sessions[tok]; store.delSession(tok).catch(() => {}); return null; }
+  return userByEmail(s.email);
 }
+
+// Chống dò mật khẩu: sai 5 lần trong 15 phút thì khóa email đó 15 phút (tính trong bộ nhớ).
+const FAIL_MAX = 5, FAIL_WIN = 15 * 60 * 1000;
+const fails = new Map(); // email -> [mốc thời gian sai]
+const failsOf = (email) => { const L = (fails.get(email) || []).filter((t) => Date.now() - t < FAIL_WIN); fails.set(email, L); return L; };
+
+// Chặn trang web khác gửi lệnh ghi bằng cookie của người dùng: Origin (nếu có) phải trùng Host.
+const sameOrigin = (req) => {
+  const o = req.headers.origin;
+  return !o || o === `http://${req.headers.host}` || o === `https://${req.headers.host}`;
+};
 
 /* ---------- dữ liệu & quyền ---------- */
 const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
@@ -206,6 +220,10 @@ const isHttps = (req) => String(req.headers["x-forwarded-proto"] || "").includes
 
 const server = http.createServer(async (req, res) => {
   if (NOINDEX) res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "same-origin");
+  if (isHttps(req)) res.setHeader("Strict-Transport-Security", "max-age=15552000");
   try {
     const url = new URL(req.url, "http://x");
     const p = url.pathname;
@@ -228,6 +246,8 @@ const server = http.createServer(async (req, res) => {
       return res.end(NOINDEX ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n");
     }
 
+    if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });
+
     /* đăng nhập: email lần đầu = đăng ký với mật khẩu đó */
     if (req.method === "POST" && p === "/api/login") {
       const { email: e0, password, name } = await jsonBody(req);
@@ -236,15 +256,17 @@ const server = http.createServer(async (req, res) => {
       if (!password || String(password).length < 6) return send(res, 400, { error: "Mật khẩu cần ít nhất 6 ký tự" });
       let u = users[email];
       if (u) {
-        if (!u.hash || hashPw(password, u.salt) !== u.hash) return send(res, 401, { error: "Sai mật khẩu" });
+        if (failsOf(email).length >= FAIL_MAX) return send(res, 429, { error: "Sai quá nhiều lần, thử lại sau 15 phút" });
+        if (!u.hash || hashPw(password, u.salt) !== u.hash) { failsOf(email).push(Date.now()); return send(res, 401, { error: "Sai mật khẩu" }); }
+        fails.delete(email);
         if (name && !u.name) { u.name = String(name).slice(0, 80); await store.saveUser(email, u); }
       } else {
         if (SIGNUP === "invite" && !ownerEmails().includes(email) && !db.invites?.[email])
           return send(res, 403, { error: "Email này chưa được chủ cửa hàng mời" });
         const salt = crypto.randomBytes(16).toString("hex");
         u = { uid: newId(28), name: String(name || email.split("@")[0]).slice(0, 80), salt, hash: hashPw(password, salt) };
+        users[email] = u; // gán trước khi ghi: store file ghi cả bảng users
         await store.saveUser(email, u);
-        users[email] = u;
         if (SIGNUP !== "invite" && !ownerEmails().length) {
           await store.setOwners([email]);
           state.owners = [email];

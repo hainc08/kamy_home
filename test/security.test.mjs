@@ -1,0 +1,67 @@
+// Bảo mật đăng nhập và gọi API khi KHÔNG ở chế độ demo.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { startServer, login } from "./helpers.mjs";
+
+let s;
+before(async () => { s = await startServer({ env: { OWNER_EMAILS: "chu@b.vn" } }); });
+after(async () => { await s?.stop(); });
+
+test("sai 5 lần thì khóa 15 phút, kể cả lần sau nhập đúng", async () => {
+  assert.equal((await login(s.base, "khoa@b.vn", "matkhau1")).status, 200); // đăng ký
+  for (let i = 0; i < 5; i++) assert.equal((await login(s.base, "khoa@b.vn", "sai-sai-sai")).status, 401);
+  const r = await login(s.base, "khoa@b.vn", "matkhau1");
+  assert.equal(r.status, 429);
+  assert.equal(r.body.error, "Sai quá nhiều lần, thử lại sau 15 phút");
+});
+
+test("đăng nhập đúng xóa bộ đếm sai", async () => {
+  await login(s.base, "dem@b.vn", "matkhau1");
+  for (let i = 0; i < 4; i++) await login(s.base, "dem@b.vn", "sai-sai-sai");
+  assert.equal((await login(s.base, "dem@b.vn", "matkhau1")).status, 200);
+  for (let i = 0; i < 4; i++) await login(s.base, "dem@b.vn", "sai-sai-sai");
+  assert.equal((await login(s.base, "dem@b.vn", "matkhau1")).status, 200);
+});
+
+test("POST có Origin lạ bị chặn, cùng nguồn thì qua", async () => {
+  const { cookie } = await login(s.base, "chu@b.vn", "matkhau1");
+  const post = (origin) => fetch(s.base + "/api/set", {
+    method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie, ...(origin ? { Origin: origin } : {}) },
+    body: JSON.stringify({ c: "partners", id: "o1", data: { name: "x" } }),
+  });
+  const bad = await post("https://evil.example");
+  assert.equal(bad.status, 403);
+  assert.equal((await bad.json()).error, "bad-origin");
+  assert.equal((await post(s.base)).status, 200);
+});
+
+test("header bảo mật có mặt", async () => {
+  const r = await fetch(s.base + "/");
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(r.headers.get("x-frame-options"), "SAMEORIGIN");
+  assert.equal(r.headers.get("referrer-policy"), "same-origin");
+  const h = await fetch(s.base + "/", { headers: { "X-Forwarded-Proto": "https" } });
+  assert.match(h.headers.get("strict-transport-security") || "", /max-age=15552000/);
+});
+
+test("tài khoản và phiên còn sau khi khởi động lại", async () => {
+  const { cookie } = await login(s.base, "con@b.vn", "matkhau1");
+  await s.stop();
+  s = await startServer({ dir: s.dir });
+  assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 200);
+});
+
+test("phiên quá 180 ngày bị từ chối", async () => {
+  const { cookie } = await login(s.base, "cu@b.vn", "matkhau1");
+  const token = cookie.split("=")[1];
+  assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 200);
+  await s.stop();
+  const f = path.join(s.dir, "sessions.json");
+  const all = JSON.parse(fs.readFileSync(f, "utf8"));
+  all[token].at = Date.now() - 181 * 24 * 3600 * 1000;
+  fs.writeFileSync(f, JSON.stringify(all));
+  s = await startServer({ dir: s.dir });
+  assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 401);
+});
