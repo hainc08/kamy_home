@@ -3,6 +3,11 @@
  * Production (KAMY_ENV=production): bắt buộc đăng nhập thật, chỉ người được mời đăng ký, có email chủ shop,
  * dùng MySQL và thư mục dữ liệu ngoài thư mục code (BR-AU-04, BR-AU-07, docs/spec/00-tong-quan.md mục 7).
  */
+// Giá trị server thật sự dùng: biến môi trường, thiếu thì lấy từ local/config.json (auth, signup, db).
+export function effectiveEnv(env, config = {}) {
+  return { ...env, KAMY_AUTH: env.KAMY_AUTH || config.auth || "", KAMY_SIGNUP: env.KAMY_SIGNUP || config.signup || "", KAMY_DB: env.KAMY_DB || config.db || "mysql" };
+}
+
 export function checkConfig(env) {
   const errors = [], warnings = [];
   const v = (k) => String(env[k] ?? "").trim();

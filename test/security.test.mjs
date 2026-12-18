@@ -49,7 +49,7 @@ test("header bảo mật có mặt", async () => {
 test("tài khoản và phiên còn sau khi khởi động lại", async () => {
   const { cookie } = await login(s.base, "con@b.vn", "matkhau1");
   await s.stop();
-  s = await startServer({ dir: s.dir });
+  s = await startServer({ dir: s.dir, env: { OWNER_EMAILS: "chu@b.vn" } });
   assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 200);
 });
 
@@ -62,6 +62,16 @@ test("phiên quá 180 ngày bị từ chối", async () => {
   const all = JSON.parse(fs.readFileSync(f, "utf8"));
   all[token].at = Date.now() - 181 * 24 * 3600 * 1000;
   fs.writeFileSync(f, JSON.stringify(all));
-  s = await startServer({ dir: s.dir });
+  s = await startServer({ dir: s.dir, env: { OWNER_EMAILS: "chu@b.vn" } });
   assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 401);
+});
+
+test("sau proxy: Origin khớp X-Forwarded-Host thì qua, Origin lạ vẫn bị chặn", async () => {
+  const { cookie } = await login(s.base, "chu@b.vn", "matkhau1");
+  const post = (origin) => fetch(s.base + "/api/set", {
+    method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie, Origin: origin, "X-Forwarded-Host": "kamyhome.example.vn", "X-Forwarded-Proto": "https" },
+    body: JSON.stringify({ c: "partners", id: "o2", data: { name: "y" } }),
+  });
+  assert.equal((await post("https://kamyhome.example.vn")).status, 200);
+  assert.equal((await post("https://evil.example")).status, 403);
 });

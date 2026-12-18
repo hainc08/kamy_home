@@ -12,7 +12,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore } from "./store.mjs";
-import { checkConfig } from "./config-check.mjs";
+import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -41,7 +41,7 @@ const DEMO_UID = "demo-owner";
 const COOKIE = "kamyhome_sid";
 
 {
-  const { errors, warnings } = checkConfig(process.env);
+  const { errors, warnings } = checkConfig(effectiveEnv(process.env, config));
   for (const w of warnings) console.warn("Cảnh báo cấu hình:", w);
   if (errors.length) { for (const e of errors) console.error("Lỗi cấu hình:", e); process.exit(1); }
 }
@@ -98,10 +98,13 @@ const FAIL_MAX = 5, FAIL_WIN = 15 * 60 * 1000;
 const fails = new Map(); // email -> [mốc thời gian sai]
 const failsOf = (email) => { const L = (fails.get(email) || []).filter((t) => Date.now() - t < FAIL_WIN); fails.set(email, L); return L; };
 
-// Chặn trang web khác gửi lệnh ghi bằng cookie của người dùng: Origin (nếu có) phải trùng Host.
+// Chặn trang web khác gửi lệnh ghi bằng cookie của người dùng: Origin (nếu có) phải trùng Host
+// hoặc X-Forwarded-Host (sau proxy Hostinger). Trang lạ không tự đặt được X-Forwarded-Host mà không qua CORS preflight.
 const sameOrigin = (req) => {
   const o = req.headers.origin;
-  return !o || o === `http://${req.headers.host}` || o === `https://${req.headers.host}`;
+  if (!o) return true;
+  const hosts = [req.headers.host, ...String(req.headers["x-forwarded-host"] || "").split(",")].map((h) => String(h || "").trim()).filter(Boolean);
+  return hosts.some((h) => o === `http://${h}` || o === `https://${h}`);
 };
 
 /* ---------- dữ liệu & quyền ---------- */

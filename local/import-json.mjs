@@ -22,11 +22,12 @@ const config = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, 
 if (typeof process.loadEnvFile === "function" && fs.existsSync(path.join(HERE, ".env"))) process.loadEnvFile(path.join(HERE, ".env"));
 const DATA = process.env.KAMY_DATA_DIR || path.join(HERE, "data");
 
-const SKIP = new Set(["secure", "pin"]);
+// File xuất từ claude.ai: bỏ secure, pin (mã băm của hệ cũ). Bản sao lưu của chính server (by: "server-backup") thì giữ.
 const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
 
 const raw = fs.readFileSync(file);
 const dump = JSON.parse((file.endsWith(".gz") ? zlib.gunzipSync(raw) : raw).toString("utf8"));
+const SKIP = new Set(dump?.by === "server-backup" ? [] : ["secure", "pin"]);
 if (!dump || typeof dump.cols !== "object") { console.error("File không đúng định dạng: thiếu cols"); process.exit(1); }
 
 const store = (process.env.KAMY_DB || config.db || "mysql") === "mysql" ? await mysqlStore(process.env) : fileStore(DATA);
@@ -35,7 +36,8 @@ const db = state.docs;
 const rows = [];
 let bad = 0;
 for (const [c, list] of Object.entries(dump.cols)) {
-  if (SKIP.has(c) || !Array.isArray(list)) continue;
+  if (SKIP.has(c)) { console.log(`Bỏ nhóm ${c} (${Array.isArray(list) ? list.length : 0} bản ghi): mã băm của hệ cũ, đặt lại trên hệ thống mới`); continue; }
+  if (!Array.isArray(list)) continue;
   if (!SAFE.test(c)) { console.warn("Bỏ nhóm tên lạ:", c); continue; }
   if (replace) for (const id of Object.keys(db[c] || {})) { delete db[c][id]; await store.delDoc(c, id); }
   let n = 0;

@@ -28,3 +28,11 @@ test("demo KAMY_AUTH=none thiếu KAMY_NOINDEX chỉ cảnh báo", () => {
   assert.deepEqual(r.errors, []);
   assert.ok(r.warnings.some((w) => w.includes("KAMY_NOINDEX")));
 });
+
+test("production: config.json đặt auth none cũng bị chặn", async () => {
+  const { checkConfig, effectiveEnv } = await import("../local/config-check.mjs");
+  const env = effectiveEnv({ KAMY_ENV: "production", KAMY_SIGNUP: "invite", OWNER_EMAILS: "a@b.vn", KAMY_DB: "mysql", KAMY_DATA_DIR: "/d" }, { auth: "none" });
+  assert.ok(checkConfig(env).errors.some((e) => /KAMY_AUTH=none/.test(e)));
+  const env2 = effectiveEnv({ KAMY_ENV: "production", OWNER_EMAILS: "a@b.vn", KAMY_DB: "mysql", KAMY_DATA_DIR: "/d" }, { signup: "invite" });
+  assert.equal(checkConfig(env2).errors.length, 0);
+});
