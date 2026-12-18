@@ -4,7 +4,8 @@
  *   --replace: xóa sạch các nhóm dữ liệu có trong file trước khi nạp (mặc định: ghi đè theo id, giữ bản ghi khác).
  * Đọc cùng cấu hình với server (local/.env, KAMY_DB, MYSQL_* / DB_*, KAMY_DATA_DIR). Nên tắt server trước khi nạp:
  * server giữ dữ liệu trong bộ nhớ, chỉ đọc lại khi khởi động.
- * Bỏ qua: secure, pin (mã băm mật khẩu, mật mã thao tác: đặt lại trên hệ thống mới).
+ * Bỏ qua secure, pin của file xuất từ claude.ai (mã băm hệ cũ: đặt lại trên hệ thống mới).
+ * File sao lưu của server (by: "server-backup") thì nạp đủ, kể cả secure, pin.
  */
 import fs from "node:fs";
 import zlib from "node:zlib";

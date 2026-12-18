@@ -12,14 +12,14 @@ Nguyên tắc: cùng một file dữ liệu, số trên bản web phải khớp 
 
 ## 2. Nạp vào bản web
 
-Tắt server trước khi nạp (server chỉ đọc dữ liệu lúc khởi động).
+Tắt server trước khi nạp (server chỉ đọc dữ liệu lúc khởi động). Nạp vào production: xem `runbook.md` mục 0 (dừng app, `--env-file`).
 
 ```
 node local/import-json.mjs <file.json> --replace
 node local/import-assets.mjs <thư-mục-ảnh> <file.json>   # in danh sách ảnh còn thiếu
 ```
 
-Kiểm bảng in ra của `import-json`: cột "đã nạp" bằng cột "file ghi" ở mọi nhóm (không có dấu `← lệch`). Hai nhóm `secure`, `pin` bị bỏ là đúng: chủ shop đặt lại mật khẩu bảo mật và mật mã thao tác trên bản web.
+Kiểm bảng in ra của `import-json`: cột "đã nạp" bằng cột "file ghi" ở mọi nhóm (không có dấu `← lệch`). File xuất từ claude.ai không chứa mật khẩu bảo mật và mật mã thao tác (`secure`, `pin`): chủ shop đặt lại trên bản web sau khi đối chiếu đạt.
 
 Bật server, mở app, ghi số vào cột "Web".
 

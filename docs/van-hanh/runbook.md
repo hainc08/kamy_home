@@ -2,6 +2,8 @@
 
 Cho người làm IT của shop. Mỗi mục là một việc, làm theo thứ tự. Mật khẩu, khóa không ghi vào file này: chỉ nằm trong biến môi trường Hostinger và `local/.env.hostinger-prod` trên máy IT (không lên git).
 
+Đường đi trong hPanel ghi ở đây (menu Environment variables, File Manager, Remote MySQL, lịch sử deploy) chưa kiểm hết trên giao diện thật: lần đầu dựng production, đi theo và sửa lại cho đúng.
+
 Chỗ ghi **[chờ chốt]** là thông tin chưa có (Câu hỏi mở trong `docs/superpowers/plans/2026-12-18-kamyhome-production.md`).
 
 ## 0. Bức tranh chung
@@ -16,7 +18,7 @@ Chỗ ghi **[chờ chốt]** là thông tin chưa có (Câu hỏi mở trong `do
 | Thư mục dữ liệu | `KAMY_DATA_DIR=/home/u774510961/kamyhome-prod-data`: `assets/` ảnh mới, `assets/legacy/` ảnh cũ từ claude.ai, `backups/` sao lưu tự động |
 | Kiểm sống | `https://<domain>/healthz` → `{"ok":true,"store":"mysql",...}` |
 
-Biến môi trường production (Hostinger → Website → Node.js → Environment variables):
+Biến môi trường production (hPanel → website → Node.js → biến môi trường):
 
 | Biến | Giá trị |
 | --- | --- |
@@ -28,7 +30,19 @@ Biến môi trường production (Hostinger → Website → Node.js → Environm
 | `MYSQL_HOST` / `MYSQL_PORT` | `127.0.0.1` / `3306` (không dùng `srv1986.hstgr.io` trong app) |
 | `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | của database prod |
 
-**Không** đặt `KAMY_AUTH`, **không** đặt `KAMY_NOINDEX`. Thiếu hoặc sai một trong các dòng trên thì server từ chối khởi động và ghi `Lỗi cấu hình: ...` vào log: đó là chủ ý, sửa biến rồi lưu lại.
+**Không** đặt `KAMY_AUTH`, **không** đặt `KAMY_NOINDEX`.
+
+`KAMY_ENV=production` là dòng **bật** bộ kiểm cấu hình. Có dòng này mà thiếu hoặc sai `KAMY_DB`, `KAMY_SIGNUP`, `OWNER_EMAILS`, `KAMY_DATA_DIR` (hoặc có `KAMY_AUTH=none`) thì server từ chối khởi động, log ghi `Lỗi cấu hình: ...`. **Quên `KAMY_ENV` thì không có gì được kiểm**: đăng ký mở, người đăng ký đầu tiên trên database trống thành chủ shop. Vì vậy checklist mục 1 bắt buộc thử "email lạ bị từ chối". Thiếu `MYSQL_DATABASE`/`USER`/`PASSWORD` thì không phải lỗi cấu hình: server thử kết nối khoảng 60 giây rồi dừng với `Không kết nối được nơi lưu dữ liệu`.
+
+**Dừng app tạm thời** (khi nạp, khôi phục dữ liệu, đặt lại mật khẩu): tạm xóa biến `KAMY_SIGNUP` rồi lưu. Server khởi động lại, gặp `Lỗi cấu hình` và không chạy, không ai ghi được. Xong việc đặt lại `KAMY_SIGNUP=invite`, lưu: server khởi động và đọc dữ liệu mới.
+
+**Chạy lệnh từ máy IT vào database prod**: tạo `local/.env.hostinger-prod-remote` (gitignore) là bản sao `local/.env.hostinger-prod` với `KAMY_DB=mysql`, `MYSQL_HOST=srv1986.hstgr.io`, `MYSQL_PORT=3306`. Mọi lệnh dưới đây chạy kèm `--env-file` (chạy được cả PowerShell lẫn bash, và đè lên `local/.env` của máy):
+
+```
+node --env-file=local/.env.hostinger-prod-remote local/<lệnh>.mjs ...
+```
+
+Thiếu `--env-file` thì lệnh đọc `local/.env` và ghi vào **database trên máy**, không phải prod: luôn nhìn dòng đầu bảng in ra (`Đã nạp ... vào mysql`) và kiểm lại.
 
 ## 1. Dựng production lần đầu (Task 9)
 
@@ -46,6 +60,7 @@ Làm sau khi có câu trả lời Câu hỏi mở 1, 2 và bài đối chiếu s
    - [ ] Chủ mời một email thử → email đó đăng ký được; chủ mở màn Nhân viên thấy người đó có đúng quyền
    - [ ] **Ghi thử một phiếu rồi xóa** (xác nhận lệnh ghi qua được proxy Hostinger, không bị `bad-origin`)
    - [ ] Đăng xuất về form đăng nhập
+   - [ ] Xóa tài khoản thử: chủ xóa email thử khỏi màn Nhân viên và danh sách mời (không để sót sang go-live)
 
 ## 2. Đưa bản mới lên (deploy)
 
@@ -72,20 +87,23 @@ Dữ liệu không mất khi rollback (nằm trong database, không nằm trong 
 
 Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` có file của hôm nay. Tải bản mới nhất về máy IT (lưu ngoài git, ổ có mã hóa).
 
-Ảnh (`kamyhome-prod-data/assets`) **không** nằm trong file sao lưu: mỗi tuần nén thư mục này trong File Manager rồi tải về máy. Sao lưu tài khoản của Hostinger là lớp thứ hai.
+Ảnh (`kamyhome-prod-data/assets`) **không** nằm trong file sao lưu: mỗi tuần nén thư mục này trong File Manager rồi tải về máy. Sao lưu của Hostinger (tùy gói) là lớp thứ hai: kiểm trong hPanel gói đang có sao lưu tự động không.
+
+**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật). **Không** có tài khoản đăng nhập (email, mật khẩu, phiên) và danh sách chủ: các bảng `users`, `sessions`, `meta` của database. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: chủ đăng ký lại (email trong `OWNER_EMAILS`), nhân viên phải được **mời lại** và chủ ghép quyền lại (tài khoản mới có mã mới, quyền cũ trong `staff` không tự gắn).
 
 **Khôi phục** (mất dữ liệu, ghi nhầm hàng loạt):
 
 1. Báo nhân viên ngừng ghi. Chọn file sao lưu (bản trước sự cố), tải về máy.
-2. hPanel → Databases → Remote MySQL: thêm IP máy IT.
-3. Trên máy, với biến của database prod (`local/.env.hostinger-prod`, đổi `MYSQL_HOST=srv1986.hstgr.io`):
+2. **Dừng app** (mục 0: tạm xóa `KAMY_SIGNUP`). Bắt buộc: app đang chạy giữ dữ liệu cũ trong bộ nhớ, một lần ghi từ tab còn mở sẽ ghi đè lên dữ liệu vừa khôi phục.
+3. hPanel → Remote MySQL của database prod: thêm IP máy IT.
+4. Trên máy:
    ```
-   node local/import-json.mjs kamyhome-YYYYMMDD-HHmm.json.gz --replace
+   node --env-file=local/.env.hostinger-prod-remote local/import-json.mjs kamyhome-YYYYMMDD-HHmm.json.gz --replace
    ```
-   Bảng in ra: "đã nạp" = "file ghi" ở mọi nhóm. Sao lưu của server giữ cả `pin`, `secure`.
-4. Xóa IP khỏi Remote MySQL.
-5. Khởi động lại app (lưu lại biến môi trường không đổi gì, hoặc Redeploy) để server đọc dữ liệu mới. **Bắt buộc**: server đang chạy vẫn giữ dữ liệu cũ trong bộ nhớ.
-6. Mở app kiểm vài số chủ shop nhớ (tồn quỹ, công nợ lớn).
+   Dòng đầu phải là `Đã nạp ... vào mysql`; bảng: "đã nạp" = "file ghi" ở mọi nhóm. Sao lưu của server giữ cả `pin`, `secure`.
+5. Xóa IP khỏi Remote MySQL.
+6. Bật lại app (đặt lại `KAMY_SIGNUP=invite`).
+7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **màn Nhân viên và danh sách mời** (khôi phục trả về đúng như lúc sao lưu: người đã bị xóa sau thời điểm đó sẽ có lại quyền, phải xóa lại); PIN và cài đặt (cũng về như lúc sao lưu).
 
 `--replace` xóa các nhóm có trong file rồi nạp lại; không có `--replace` thì bản ghi tạo sau thời điểm sao lưu vẫn còn (trộn).
 
@@ -93,9 +111,9 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
 
 Không có gửi email đặt lại. IT làm:
 
-1. Mở Remote MySQL cho IP máy như mục 4.
-2. `node local/reset-password.mjs <email>` (biến database prod). In một dòng `Mật khẩu mới của <email>: ...`, đăng xuất mọi máy của email đó.
-3. Xóa IP khỏi Remote MySQL, **khởi động lại app** (bắt buộc, như mục 4 bước 5).
+1. Dừng app (mục 0), mở Remote MySQL cho IP máy như mục 4. Dừng trước là bắt buộc: app đang chạy còn giữ mật khẩu cũ trong bộ nhớ, ai đăng nhập bằng mật khẩu cũ lúc đó vẫn vào được và giữ phiên 180 ngày.
+2. `node --env-file=local/.env.hostinger-prod-remote local/reset-password.mjs <email>`. In một dòng `Mật khẩu mới của <email>: ...`, đăng xuất mọi máy của email đó.
+3. Xóa IP khỏi Remote MySQL, bật lại app.
 4. Gửi mật khẩu mới cho người đó qua kênh riêng (gặp trực tiếp, gọi điện), nhắc đổi sau khi vào.
 
 Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do chủ shop tự đặt lại trong app, không qua lệnh.
@@ -103,12 +121,12 @@ Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do chủ shop t
 ## 6. Nhân viên
 
 - **Thêm**: chủ vào màn Nhân viên → mời email, chọn vai trò → gửi link (link là domain đang chạy). Người đó mở link, đăng ký bằng đúng email được mời. Chủ mở lại màn Nhân viên để ghép quyền.
-- **Bỏ**: chủ xóa người đó ở màn Nhân viên. Người đó vẫn đăng nhập được nhưng không còn đọc, ghi dữ liệu nào (server chỉ cho chủ, người có `staff` hoặc lời mời truy cập). Muốn chặn cả đăng nhập: đặt lại mật khẩu cho email đó (mục 5) và không gửi mật khẩu mới.
+- **Bỏ**: chủ xóa người đó ở màn Nhân viên **và kiểm cả danh sách mời** (lời mời chưa ghép vẫn cho vào). Người đó vẫn đăng nhập được nhưng không còn đọc, ghi dữ liệu nào (server chỉ cho chủ, người có `staff` hoặc lời mời truy cập). Muốn chặn cả đăng nhập: đặt lại mật khẩu cho email đó (mục 5) và không gửi mật khẩu mới.
 
 ## 7. Theo dõi và sự cố
 
 - **UptimeRobot** (hoặc tương đương): kiểm `https://<domain>/healthz` mỗi 5 phút, báo về email/Zalo IT khi không trả 200.
-- **Bị khóa đăng nhập** ("Sai quá nhiều lần, thử lại sau 15 phút"): sai 5 lần trong 15 phút thì email đó bị khóa 15 phút. Máy đang đăng nhập sẵn không bị ảnh hưởng. Nếu bị khóa liên tục mà chủ không tự nhập sai: có người đang dò mật khẩu; khởi động lại app để mở khóa ngay và báo IT xem log.
+- **Bị khóa đăng nhập** ("Sai quá nhiều lần, thử lại sau 15 phút"): sai 5 lần trong 15 phút thì email đó bị khóa tới khi lần sai đầu tiên trong 5 lần đó qua 15 phút. Máy đang đăng nhập sẵn không bị ảnh hưởng. Nếu bị khóa liên tục mà chủ không tự nhập sai: có người đang dò mật khẩu; khởi động lại app để mở khóa ngay và báo IT xem log.
 - **App báo mất kết nối liên tục**: kiểm `/healthz`; không trả lời → hPanel → Node.js xem log; `Lỗi cấu hình` → sửa biến môi trường; `Không kết nối được nơi lưu dữ liệu` → kiểm database và mật khẩu `MYSQL_*`.
 - **Phiên đăng nhập** hết hạn sau 180 ngày: người dùng đăng nhập lại, không mất dữ liệu.
 
@@ -118,7 +136,9 @@ Làm một lần, ngoài giờ bán, ngày **[chờ chốt]** (Câu hỏi mở 4
 
 1. Hẹn giờ chốt với khách. Thông báo nhân viên: từ giờ đó ngừng ghi trên claude.ai.
 2. Chủ shop tải "Tải toàn bộ dữ liệu (JSON)" lần cuối và ảnh, chụp màn các ô trong `doi-chieu-so-lieu.md` mục 3.
-3. Nạp vào database prod qua Remote MySQL tạm (như mục 4): `import-json --replace`, rồi chép ảnh vào `kamyhome-prod-data/assets/legacy` (chạy `import-assets.mjs` ở máy vào một thư mục tạm, nén `assets/legacy`, tải lên bằng File Manager). Xóa Remote MySQL, khởi động lại app.
-4. Đối chiếu số trên production theo `doi-chieu-so-lieu.md`. **Lệch một ô → dừng**, khách tiếp tục dùng claude.ai, không mở bản web cho nhân viên.
-5. Đạt → chủ đăng nhập, đặt lại mật mã thao tác (PIN) và mật khẩu bảo mật (không chuyển được từ claude.ai), mời lại nhân viên (mục 6).
-6. 7 ngày đầu: mỗi ngày kiểm `/healthz`, có file sao lưu mới trong `backups/`, hỏi khách số cuối ngày có khớp sổ tay không.
+3. Dừng app (mục 0). Nạp vào database prod qua Remote MySQL tạm như mục 4 bước 3–5: `node --env-file=local/.env.hostinger-prod-remote local/import-json.mjs <file.json> --replace`.
+4. Ảnh: ở máy chạy `KAMY_DATA_DIR=<thư-mục-tạm> node local/import-assets.mjs <thư-mục-ảnh> <file.json>` (PowerShell: `$env:KAMY_DATA_DIR='<thư-mục-tạm>'; node local/import-assets.mjs ...`), nén `<thư-mục-tạm>/assets/legacy`, tải lên và giải nén vào `kamyhome-prod-data/assets/legacy` bằng File Manager. Bật lại app.
+5. Kiểm màn Nhân viên, danh sách mời: không còn email thử từ lúc dựng production.
+6. Đối chiếu số trên production theo `doi-chieu-so-lieu.md`. **Lệch một ô → dừng**, khách tiếp tục dùng claude.ai, không mở bản web cho nhân viên.
+7. Đạt → chủ đăng nhập, đặt lại mật mã thao tác (PIN) và mật khẩu bảo mật (không chuyển được từ claude.ai), mời lại nhân viên (mục 6).
+8. 7 ngày đầu: mỗi ngày kiểm `/healthz`, có file sao lưu mới trong `backups/`, hỏi khách số cuối ngày có khớp sổ tay không.
