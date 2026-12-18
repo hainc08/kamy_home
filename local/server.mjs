@@ -16,6 +16,7 @@ import { fileStore, mysqlStore } from "./store.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
+const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return def; } };
 const config = readJson(path.join(HERE, "config.json"), {});
@@ -91,25 +92,107 @@ process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
 const isMember = (u) => !!u && (u.owner || !!db.staff?.[u.uid] || !!db.invites?.[u.email]);
+// Quyền chi tiết chủ shop tích cho nhân viên (staff/{uid}.rights, lúc chưa ghép thì nằm ở invites/{email}.rights).
+const rightsOf = (u) => (u && (db.staff?.[u.uid]?.rights || db.invites?.[u.email]?.rights)) || {};
+const canManageStaff = (u) => !!u && (u.owner || (isMember(u) && !!rightsOf(u).a_staff));
 const OWNER_ONLY = new Set(["backups", "secure"]);
-const OWNER_WRITE = new Set(["staff", "invites", "settings", "pin"]);
+const AUDIT = "audit"; // lịch sử thay đổi: chỉ ghi ở server, đọc qua /api/audit, không gửi trong snapshot
 function canRead(u, c, id) {
-  if (!u) return false;
+  if (!u || c === AUDIT) return false;
   if (OWNER_ONLY.has(c)) return u.owner;
   if (isMember(u)) return true;
   // Người chưa được mời: chỉ thấy lời mời / quyền của chính mình (để app biết trạng thái).
   return (c === "invites" && id === u.email) || (c === "staff" && id === u.uid);
 }
 function canWrite(u, c, id) {
-  if (!u) return false;
+  if (!u || c === AUDIT) return false;
   if (u.owner) return true;
-  if (OWNER_ONLY.has(c) || OWNER_WRITE.has(c)) return false;
-  if (c === "members") return isMember(u) && id === u.uid;
-  return isMember(u);
+  if (OWNER_ONLY.has(c) || !isMember(u)) return false;
+  // Nhân viên có quyền "Quản lý nhân viên" thêm, sửa, xóa nhân viên và lời mời như chủ shop.
+  if (c === "staff" || c === "invites") return !!rightsOf(u).a_staff;
+  // Tồn đầu kỳ: chủ shop hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác, mật mã: chỉ chủ shop.
+  if (c === "settings") return id === "openstock" && !!rightsOf(u).i_edit;
+  if (c === "pin") return false;
+  if (c === "members") return id === u.uid;
+  return true;
+}
+// Người không còn là thành viên (bị xóa khỏi Nhân viên, lời mời bị gỡ): đăng xuất mọi máy, ngắt realtime.
+async function kickNonMembers() {
+  for (const [tok, s] of Object.entries(sessions)) {
+    const x = userByEmail(s.email);
+    if (x && !x.owner && !isMember(x)) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
+  }
+  for (const cl of [...clients]) {
+    const x = userByEmail(cl.email);
+    if (!x || (!x.owner && !isMember(x))) { clients.delete(cl); cl.res.end(); }
+  }
+}
+
+/* ---------- lịch sử thay đổi ----------
+   Mỗi lần ghi thành công ghi một dòng: ai, lúc nào, nút đã bấm (shim gửi kèm), thêm/sửa/xóa bản nào, trường nào đổi từ gì sang gì.
+   Bỏ các bảng ghi tự động (đã đọc, giờ mở app, nhật ký xóa...) và các trường chỉ là dấu thời gian. */
+const AUDIT_SKIP = new Set([AUDIT, "reads", "nreads", "meta", "members", "notifs", "logs", "chat", "backups", "secure"]);
+const AUDIT_IGNORE = new Set(["updatedAt", "editedAt", "seenAt", "by", "byName", "hist", "ed", "_t"]);
+// Giá trị lưu vào lịch sử: chuỗi JSON ngắn. Mảng dài: dòng hàng giữ 10 dòng chính, còn lại chỉ đếm số mục; chuỗi dài cắt bớt.
+function clip(v) {
+  if (v === undefined) return undefined;
+  let s = JSON.stringify(v);
+  if (s.length <= 300) return s;
+  if (Array.isArray(v)) {
+    s = v.length && isObj(v[0]) && "qty" in v[0]
+      ? JSON.stringify(v.slice(0, 10).map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty })).concat(v.length > 10 ? [{ more: v.length - 10 }] : []))
+      : JSON.stringify({ _n: v.length });
+    if (s.length <= 1500) return s;
+    return JSON.stringify({ _n: v.length });
+  }
+  if (isObj(v)) return JSON.stringify({ _n: Object.keys(v).length });
+  return JSON.stringify(String(v).slice(0, 280) + "…");
+}
+function auditDiff(prev, next, c) {
+  const out = [];
+  const a = isObj(prev) ? prev : {}, b = isObj(next) ? next : {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (AUDIT_IGNORE.has(k) || (c === "settings" && k === "at")) continue; // settings.at chỉ là giờ lưu
+    const x = a[k], y = b[k];
+    if (JSON.stringify(x) === JSON.stringify(y)) continue;
+    if (isObj(x) || isObj(y)) { // một tầng: tồn theo màu__size, quyền...
+      const xo = isObj(x) ? x : {}, yo = isObj(y) ? y : {};
+      for (const j of new Set([...Object.keys(xo), ...Object.keys(yo)]))
+        if (JSON.stringify(xo[j]) !== JSON.stringify(yo[j])) out.push([k + "." + j, clip(xo[j]), clip(yo[j])]);
+    } else out.push([k, clip(x), clip(y)]);
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+const docTitle = (d) => (isObj(d) ? String(d.code || d.name || d.title || d.text || d.note || "").slice(0, 120) : "");
+function displayName(u) {
+  if (NO_AUTH) return "Chủ shop";
+  if (db.meta?.owner?.uid === u.uid && db.meta.owner.name) return db.meta.owner.name;
+  return db.members?.[u.uid]?.name || db.staff?.[u.uid]?.name || u.name || u.email;
+}
+async function audit(u, act, kind, c, id, prev, next) {
+  if (!u || AUDIT_SKIP.has(c)) return;
+  const op = kind === "del" ? "del" : prev === undefined ? "add" : "edit";
+  const ch = op === "del" ? [] : auditDiff(op === "add" ? {} : prev, next, c);
+  if (op === "edit" && !ch.length) return;
+  const at = Date.now();
+  const e = {
+    at, uid: u.uid, name: displayName(u), owner: !!u.owner, op, c, id,
+    t: docTitle(next) || docTitle(prev), ch,
+    ...(op === "del" ? { old: clip(prev) } : {}),
+    ...(op !== "del" && isObj(next) && next.type ? { ty: String(next.type) } : op === "del" && isObj(prev) && prev.type ? { ty: String(prev.type) } : {}),
+    ...(op !== "del" && isObj(next) && next.partner ? { pa: String(next.partner) } : {}),
+    ...(isObj(next) && next.reason ? { rs: String(next.reason) } : isObj(prev) && prev.reason ? { rs: String(prev.reason) } : {}),
+    ...(isObj(act) ? { act: String(act.id || "").slice(0, 40), btn: String(act.btn || "").slice(0, 80), ctx: String(act.ctx || "").slice(0, 120) } : {}),
+  };
+  const aid = at.toString(36) + "-" + newId(6);
+  (db[AUDIT] ||= {})[aid] = e;
+  try { await store.saveDoc(AUDIT, aid, e); } catch (err) { console.error("Lỗi ghi lịch sử:", err.message); }
 }
 function snapshotFor(u) {
   const out = {};
   for (const [c, docs] of Object.entries(db)) {
+    if (c === AUDIT) continue;
     const o = {};
     for (const [id, d] of Object.entries(docs)) if (canRead(u, c, id)) o[id] = d;
     out[c] = o;
@@ -133,7 +216,7 @@ setInterval(() => { for (const cl of clients) cl.res.write(": ping\n\n"); }, 250
 
 /* Ghi một bản ghi: xuống nơi lưu trước, thành công mới giữ trong bộ nhớ và báo cho các máy khác.
    kind: "set" (thay cả bản), "merge" (trộn nông vào bản cũ), "update" (trộn nông, bản phải có sẵn), "del". */
-async function writeDoc(kind, c, id, data, origin) {
+async function writeDoc(kind, c, id, data, origin, who = null, act = null) {
   const t = (db[c] ||= {});
   const had = Object.prototype.hasOwnProperty.call(t, id), prev = had ? t[id] : undefined;
   if (kind === "update" && !had) return { status: 404, error: "not-found" };
@@ -149,6 +232,8 @@ async function writeDoc(kind, c, id, data, origin) {
     return { status: 503, error: "unavailable" };
   }
   broadcast(kind === "del" ? { type: "del", c, id, origin } : { type: "set", c, id, data: next, origin });
+  if (c === "staff" || c === "invites") await kickNonMembers();
+  if (!(kind === "del" && !had)) await audit(who, act, kind, c, id, prev, next);
   return { status: 200 };
 }
 
@@ -183,14 +268,43 @@ const assetFile = (id) => {
 /* Sửa lỗi CSS của prototype khi phục vụ trang (file index.html giữ nguyên).
    Dòng 51 mở @media(max-width:520px){ mà quên đóng; dấu } đóng lại nằm cuối dòng 66. Kết quả: 15 dòng CSS chung
    (lưới menu trang chủ #hgo, màu và khung từng màn, nút quay lại) chỉ chạy trên màn ≤ 520px, máy tính bị vỡ bố cục.
-   Dời dấu } về cuối dòng 51. Điện thoại không đổi gì. Không khớp đúng chuỗi (khách đã sửa file) thì bỏ qua. */
-const HTML_FIXES = [
-  ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
-  ["border:2px solid var(--ac);font-weight:800}}\n#stat{", "border:2px solid var(--ac);font-weight:800}\n#stat{"],
-];
+   Dời dấu } về cuối dòng 51. Điện thoại không đổi gì.
+   Mỗi nhóm chỉ áp khi MỌI chuỗi của nhóm khớp đúng một lần (khách đã sửa file thì nhóm đó bỏ qua, nhóm khác vẫn chạy). */
+const HTML_FIXES = {
+  // Script của app nằm trong một khối { }: biến let/const và hàm async không ra phạm vi toàn cục.
+  // Mở một cửa đọc (getter, đọc lúc gọi) cho kamy-patch.js. Thiếu nhóm này thì patch tự tắt phần cần dữ liệu app.
+  kp_app: [
+    ["<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];",
+     "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
+     "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
+     "get OT(){return OT},get db(){return db},get me(){return me},get TYPES(){return TYPES},get REASON(){return REASON},get RGR(){return RGR}," +
+     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
+  ],
+  css_media_520: [
+    ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
+    ["border:2px solid var(--ac);font-weight:800}}\n#stat{", "border:2px solid var(--ac);font-weight:800}\n#stat{"],
+  ],
+  // Tồn đang âm: phiếu làm tồn TĂNG (nhập, khách trả) luôn được lưu; chỉ chặn phiếu làm tồn giảm xuống dưới 0.
+  ton_am_cho_nhap: [
+    ["if(ch[k]<0&&!(opt.neg&&dv<0))short.push(", "if(ch[k]<0&&dv<0&&!opt.neg)short.push("],
+  ],
+  // Kiểm kê sửa ô đang âm: hỏi lý do (sai tồn đầu kỳ / hao hụt, mất, thừa) – xử lý ở kamy-patch.js.
+  ton_am_ly_do: [
+    ["if(!lines.length)return close();y.disabled=true;", "if(!lines.length)return close();const kpR=cnt?await kpNegReason(code,lines,p):{r:''};if(!kpR)return;y.disabled=true;"],
+    ["await db.collection('moves').add({type:'adj',reason:'',partner:'',note:cnt?'':'Chia lại size',lines,by:me||'',byName:myNm(),at:Date.now()});",
+     "await kpAdjMove(kpR,{type:'adj',reason:'',partner:'',note:cnt?'':'Chia lại size',lines,by:me||'',byName:myNm(),at:Date.now()});"],
+  ],
+  // Nhập tồn đầu kỳ: chỉ chủ shop hoặc người được ủy quyền "Ghi vốn, chi phí, NVL" (server cũng chỉ cho nhóm này lưu).
+  ton_dau_ky_quyen: [
+    ["const otCan=()=>otCanP()||otCanM();", "const otCan=()=>(isOwn||R('i_edit'))&&(otCanP()||otCanM());"],
+  ],
+};
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
-  if (HTML_FIXES.every(([a]) => html.split(a).length === 2)) for (const [a, b] of HTML_FIXES) html = html.replace(a, b);
+  for (const pairs of Object.values(HTML_FIXES))
+    if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
+  const end = html.lastIndexOf("</body>");
+  if (end >= 0) html = html.slice(0, end) + '<script src="/kamy-patch.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -206,9 +320,9 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(appHtml());
     }
-    if (req.method === "GET" && p === "/kamy-shim.js") {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(SHIM));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : PATCH));
     }
     if (req.method === "GET" && p === "/robots.txt") {
       res.writeHead(200, { "Content-Type": "text/plain" });
@@ -237,6 +351,10 @@ const server = http.createServer(async (req, res) => {
           state.owners = [email];
         }
       }
+      // Chỉ chủ shop và người đang là nhân viên / được mời mới vào được. Nhân viên đã bị xóa bị chặn ở đây.
+      const lu = userByEmail(email);
+      if (!lu.owner && !isMember(lu))
+        return send(res, 403, { error: "Tài khoản này không còn quyền vào cửa hàng. Hãy liên hệ chủ shop." });
       const token = crypto.randomBytes(32).toString("hex");
       sessions[token] = { email, at: Date.now() };
       await store.saveSession(token, sessions[token]);
@@ -265,12 +383,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {
-      const { c, id, data, merge, origin } = await jsonBody(req);
+      const { c, id, data, merge, origin, act } = await jsonBody(req);
       if (!okName(c) || !okName(id)) return send(res, 400, { error: "invalid-argument" });
       if (!canWrite(u, c, id)) return send(res, 403, { error: "permission-denied" });
       if (p !== "/api/delete" && !isObj(data)) return send(res, 400, { error: "invalid-argument" });
       const kind = p === "/api/delete" ? "del" : p === "/api/update" ? "update" : merge ? "merge" : "set";
-      const r = await writeDoc(kind, c, id, data, origin);
+      const r = await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true }) : send(res, r.status, { error: r.error });
     }
     if (req.method === "POST" && p === "/api/acquire") {
@@ -280,12 +398,20 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { acquired: acquire(c, id, String(holder || u.uid), ttlMs) });
     }
     if (req.method === "POST" && p === "/api/profiles") {
-      if (!u.owner) return send(res, 403, { error: "permission-denied" });
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
       const { ids } = await jsonBody(req);
       const want = new Set(Array.isArray(ids) ? ids.map(String) : []);
       const out = {};
       for (const [email, x] of Object.entries(users)) if (want.has(x.uid)) out[x.uid] = { name: x.name || "", email };
       return send(res, 200, out);
+    }
+    // Lịch sử thay đổi: chủ shop và người có quyền "Quản lý nhân viên". ?from=&to= (ms), mới nhất trước, tối đa 2000 dòng.
+    if (req.method === "GET" && p === "/api/audit") {
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      const from = +url.searchParams.get("from") || 0, to = +url.searchParams.get("to") || Infinity;
+      const L = Object.entries(db[AUDIT] || {}).filter(([, e]) => e.at >= from && e.at <= to)
+        .sort((a, b) => b[1].at - a[1].at).slice(0, 2000).map(([id, e]) => ({ id, ...e }));
+      return send(res, 200, { items: L, more: L.length === 2000 });
     }
     if (req.method === "POST" && p === "/api/assets") {
       if (!isMember(u)) return send(res, 403, { error: "permission-denied" });

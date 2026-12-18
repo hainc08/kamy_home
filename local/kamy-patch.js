@@ -1,0 +1,297 @@
+/*
+ * kamy-patch.js – tính năng thêm cho app Kamyhome, chạy SAU script của app (index.html giữ nguyên).
+ * Server chèn <script src="/kamy-patch.js"> trước </body>; các chỗ gọi vào đây được chèn bằng HTML_FIXES (local/server.mjs).
+ *  1. Kiểm kê sửa ô đang âm: hỏi lý do – "Sai tồn đầu kỳ" (ghi thành tồn đầu kỳ, vào vốn tồn ban đầu, không tính lãi lỗ)
+ *     hoặc "Hao hụt, mất, thừa" (chênh lệch kiểm kho, tính vào mục hao hụt của báo cáo lãi như trước).
+ *  2. Lịch sử thay đổi: thẻ trong màn Nhân viên, mở danh sách mọi lần thêm/sửa/xóa (ai, lúc nào, cũ → mới). Dữ liệu từ /api/audit.
+ * Biến của app nằm trong khối { } nên đọc qua window.KPAPP (server chèn bằng HTML_FIXES kp_app): db, isOwn, admin, R, K, P, PA, MB, OT,
+ * otSave, otPc, otFirst, TYPES, REASON, RGR, toast.
+ */
+(function () {
+  "use strict";
+  const A = () => window.KPAPP || {};
+  const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
+  const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const vnd = (n) => Math.round(+n || 0).toLocaleString("vi-VN");
+
+  /* ---------- CSS dùng chung ---------- */
+  const css = document.createElement("style");
+  css.textContent = `
+.kpov{position:fixed;inset:0;z-index:9000;background:#0006;display:flex;align-items:center;justify-content:center;padding:12px}
+.kpbox{background:var(--bg,#fff);color:var(--ink,#161616);border-radius:16px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px #0003}
+.kpbox h2{margin:0 0 6px;font-size:20px}.kpcell{font-size:14px;margin:2px 0}
+.kpopt{display:block;width:100%;text-align:left;margin:10px 0 0;padding:12px 14px;border:1px solid var(--line,#e4dfdb);border-radius:12px;background:var(--soft,#f4f1ef);color:inherit;font:inherit;cursor:pointer}
+.kpopt b{display:block;font-size:16px;margin-bottom:2px}.kpopt span{font-size:13px;color:var(--mut,#6b6b6b)}.kpopt:disabled{opacity:.5;cursor:not-allowed}
+.kpopt:not(:disabled):hover{border-color:var(--ac,#d81b60)}
+#kph{position:fixed;inset:0;z-index:8000;background:var(--bg,#fff);color:var(--ink,#161616);overflow:auto}
+#kph .kpw{max-width:920px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+#kph .kphd{position:sticky;top:0;background:var(--bg,#fff);padding:10px 0 8px;z-index:1;border-bottom:1px solid var(--line,#e4dfdb)}
+#kph .kpchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+#kph .kpchips button{border:1px solid var(--line,#e4dfdb);background:var(--bg,#fff);color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+#kph .kpchips button.on{background:var(--ac,#d81b60);border-color:var(--ac,#d81b60);color:#fff}
+#kph .kpday{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--mut,#6b6b6b);text-transform:uppercase;letter-spacing:.03em}
+#kph .kpg{border:1px solid var(--line,#e4dfdb);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+#kph .kpgh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#kph .kpt{font-variant-numeric:tabular-nums;color:var(--mut,#6b6b6b);font-size:14px;min-width:44px}
+#kph .kpwho{font-weight:700}#kph .kpwhat{flex:1;min-width:180px}
+#kph .kpctx{font-size:13px;color:var(--mut,#6b6b6b)}
+#kph .kpl{margin:6px 0 0 54px;font-size:14px;line-height:1.45}
+#kph .kptag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px}
+#kph .kp-add{background:#e9f7ef;color:#1b7a43}#kph .kp-edit{background:#fff4e0;color:#9a5b00}#kph .kp-del{background:#fde8ec;color:#b00020}
+#kph .kpch{color:var(--mut,#6b6b6b)}#kph .kpch b{color:var(--ink,#161616);font-weight:600}
+#kph .kpold{text-decoration:line-through;color:var(--mut,#6b6b6b)}
+#kph .kpmore{border:0;background:none;color:var(--ac,#d81b60);font:inherit;font-size:13px;padding:2px 0;cursor:pointer}
+#kph .kpsum{font-size:14px;color:var(--mut,#6b6b6b);margin:10px 0 0}
+#kph select,#kph input{height:40px;border:1px solid var(--line,#e4dfdb);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--bg,#fff);color:inherit}
+@media(max-width:600px){#kph .kpl{margin-left:0}}`;
+  document.head.appendChild(css);
+
+  /* =====================================================================
+     1. Kiểm kê sửa ô đang âm: chọn lý do
+     ===================================================================== */
+  setTimeout(function reason() { const RS = g(() => A().REASON, null); if (RS) { if (!RS.hh) RS.hh = "hao hụt, mất, thừa"; } else setTimeout(reason, 500); }, 0);
+  const canOpen = () => !!(g(() => A().isOwn, false) || g(() => A().R("i_edit"), false));
+
+  // Gọi từ adjust() (HTML_FIXES ton_am_ly_do) trước khi lưu. Trả {r:''} nếu không có ô âm, null nếu người dùng hủy.
+  window.kpNegReason = function (code, lines, p) {
+    const st = (p && p.stock) || {};
+    const K = A().K || ((c, z) => c + "__" + z);
+    const neg = lines.filter((l) => (+st[K(l.color, l.size)] || 0) < 0);
+    if (!neg.length) return Promise.resolve({ r: "" });
+    return new Promise((done) => {
+      const ok = canOpen();
+      const ov = document.createElement("div");
+      ov.className = "kpov";
+      ov.innerHTML = `<div class="kpbox" role="dialog" aria-modal="true">
+<h2>Sửa tồn âm: chọn lý do</h2>
+<p class="hint" style="margin:0 0 8px">Mã <b>${h(code)}</b> có ô đang âm được đếm lại:</p>
+${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="kpcell">• ${h(l.color)} ${l.size ? "size " + h(l.size) : "SL tổng"}: <b>${o}</b> → <b>${o + l.qty}</b> (+${l.qty})</div>`; }).join("")}
+<button class="kpopt" data-r="init" data-nopin ${ok ? "" : "disabled"}><b>Sai tồn đầu kỳ</b><span>Lúc nhập tồn đầu kỳ đếm thiếu. Phần chênh được cộng vào tồn đầu kỳ (vốn tồn kho ban đầu) theo giá vốn, không tính vào lãi lỗ.${ok ? "" : " Chỉ chủ shop hoặc người có quyền Ghi vốn, chi phí, NVL chọn được."}</span></button>
+<button class="kpopt" data-r="hh" data-nopin><b>Hao hụt, mất hoặc thừa</b><span>Chênh lệch kiểm kho. Tính vào mục hao hụt của báo cáo lãi theo giá vốn (thừa thì cộng lãi, thiếu thì trừ lãi).</span></button>
+<div class="row" style="margin-top:14px"><button class="btn g" data-n data-nopin>Quay lại</button></div></div>`;
+      ov.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-r],[data-n]");
+        if (!b || b.disabled) return;
+        e.stopPropagation();
+        ov.remove();
+        done(b.dataset.r ? { r: b.dataset.r, neg } : null);
+      });
+      document.body.appendChild(ov);
+    });
+  };
+
+  // Ngày tồn đầu kỳ: ngày của các dòng tồn đầu kỳ đã có, chưa có thì ngày đầu tiên có dữ liệu (0 giờ).
+  function openAt() {
+    const ats = g(() => (A().OT.rows || []).map((r) => +r.at).filter(Boolean), []);
+    const t = ats.length ? Math.min(...ats) : g(() => A().otFirst(), Date.now());
+    const d = new Date(t);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+
+  // Thay cho moves.add của adjust(): ghi phiếu sửa tồn theo lý do đã chọn.
+  window.kpAdjMove = async function (kpR, m) {
+    const { db, otPc, otSave } = A();
+    if (!kpR || !kpR.r) return db.collection("moves").add(m);
+    const isNeg = (l) => kpR.neg.some((n) => n.color === l.color && n.size === l.size);
+    if (kpR.r === "hh") return db.collection("moves").add({ ...m, reason: "hh", note: "Kiểm kê tồn âm: hao hụt, mất, thừa" });
+    // Sai tồn đầu kỳ: ô âm → một dòng tồn đầu kỳ (phiếu nhập "nhập ban đầu" + dòng trong màn Tồn đầu kỳ); ô khác giữ là kiểm kê.
+    const rest = m.lines.filter((l) => !isNeg(l));
+    if (rest.length) await db.collection("moves").add({ ...m, lines: rest });
+    const neg = m.lines.filter(isNeg);
+    const code = neg[0].code;
+    const lines = neg.map((l) => { const c = g(() => otPc(code, l.color), +l.cost || 0); return { code, color: l.color, size: l.size, qty: l.qty, unit: c, cost: c }; });
+    const at = openAt(), now = Date.now(), who = { by: m.by || "", byName: m.byName || "" };
+    const ref = db.collection("moves").doc();
+    await ref.set({ type: "in", reason: "init", partner: "", note: "Tồn đầu kỳ (sửa khi kiểm kê tồn âm)", lines, ...who, at });
+    const val = Math.round(lines.reduce((a, l) => a + l.qty * l.cost, 0));
+    await otSave([...(A().OT.rows || []), { id: "ot" + now.toString(36) + "k", k: "p", code, lines, mv: ref.id, at, val, ...who, ed: now }]);
+    try { A().toast(`Đã cộng vào tồn đầu kỳ ngày ${new Date(at).toLocaleDateString("vi-VN")}: ${vnd(val)} đ`, 5000); } catch {}
+  };
+
+  /* =====================================================================
+     2. Lịch sử thay đổi
+     ===================================================================== */
+  const COLL = {
+    products: "Mã hàng", moves: "Phiếu kho", payments: "Thu chi", partners: "Khách / NCC", mats: "Nguyên vật liệu", matmv: "Phiếu NVL",
+    bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", capital: "Vốn, chi phí", msup: "NCC nguyên vật liệu",
+    msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
+    ships: "Phiếu trở hàng", cutords: "Phiếu cắt hàng", staff: "Nhân viên", invites: "Lời mời nhân viên", settings: "Cài đặt", pin: "Mật mã sửa, xóa",
+    proofs: "Chứng từ", matskip: "Bỏ qua NVL",
+  };
+  const FIELD = {
+    name: "Tên", code: "Mã", price: "Giá bán", cost: "Giá vốn", stock: "Tồn", minStock: "Tồn tối thiểu", colors: "Màu", sizes: "Size",
+    phone: "SĐT", address: "Địa chỉ", note: "Ghi chú", amount: "Số tiền", lines: "Hàng trong phiếu", partner: "Khách / NCC", type: "Loại",
+    reason: "Lý do", status: "Trạng thái", qty: "Số lượng", unit: "Đơn vị", img: "Ảnh", imgs: "Ảnh", rights: "Quyền", levels: "Vai trò",
+    dir: "Thu / chi", method: "Hình thức", at: "Ngày", total: "Tổng tiền", paid: "Đã trả", discount: "Giảm giá", ship: "Phí ship",
+    debt: "Nợ", rows: "Các dòng", email: "Email", role: "Vai trò", supplier: "Nhà cung cấp", kind: "Loại", title: "Tiêu đề", val: "Giá trị",
+    restock: "Cộng lại kho", move: "Phiếu", group: "Nhóm", cat: "Danh mục", desc: "Mô tả", hash: "Mật mã",
+  };
+  const MONEY = new Set(["price", "cost", "amount", "total", "paid", "discount", "ship", "debt", "val", "unit"]);
+  const RLAB = () => { const o = {}; g(() => A().RGR.forEach((gr) => gr[1].forEach(([k, l]) => (o[k] = gr[0] + ": " + l))), 0); return o; };
+  const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"] };
+
+  const parse = (s) => { if (s === undefined) return undefined; try { return JSON.parse(s); } catch { return s; } };
+  function fmtVal(k, v) {
+    if (v === undefined || v === null || v === "") return "(trống)";
+    if (typeof v === "boolean") return v ? "có" : "không";
+    if (typeof v === "number") {
+      if (/^(at|date|day|due)$/.test(k) && v > 1e11) return new Date(v).toLocaleDateString("vi-VN");
+      return MONEY.has(k) ? vnd(v) + " đ" : vnd(v);
+    }
+    if (Array.isArray(v)) {
+      if (v.length && typeof v[0] === "object" && v[0] && "qty" in v[0]) {
+        const L = v.filter((l) => "qty" in l), more = v.reduce((a, l) => a + (+l.more || 0), 0);
+        if (L.length <= 4 && !more) return L.map((l) => `${[l.code, l.color, l.size].filter(Boolean).join(" ")} ×${vnd(l.qty)}`).join("; ");
+        const n = L.reduce((a, l) => a + Math.abs(+l.qty || 0), 0);
+        return `${L.length + more} dòng${more ? "" : ", " + vnd(n) + " cái"}`;
+      }
+      if (v.every((x) => typeof x !== "object")) return v.join(", ") || "(trống)";
+      return v.length + " mục";
+    }
+    if (typeof v === "object") return ("_n" in v ? v._n : Object.keys(v).length) + " mục";
+    const s = String(v);
+    return s.length > 80 ? s.slice(0, 77) + "…" : s;
+  }
+  function fieldLabel(path, rl) {
+    const [k, sub] = path.split(/\.(.*)/s);
+    if (sub === undefined) return FIELD[k] || k;
+    if (k === "stock") { const [c, z] = sub.split("__"); return `Tồn ${c} / ${z || "SL tổng"}`; }
+    if (k === "rights") return rl[sub] || "Quyền " + sub;
+    if (k === "levels") return "Vai trò: " + sub;
+    return (FIELD[k] || k) + " › " + sub;
+  }
+  function entName(e) {
+    const base = COLL[e.c] || e.c;
+    if (e.c === "moves") {
+      const t = g(() => A().TYPES[e.ty], "") || "Phiếu kho";
+      const rs = e.rs ? g(() => A().REASON[e.rs], "") : "";
+      const pa = e.pa ? g(() => A().PA[e.pa].name, "") : "";
+      return t + (rs ? " (" + rs + ")" : "") + (pa ? " · " + pa : "");
+    }
+    if (e.c === "payments") { const pa = e.pa ? g(() => A().PA[e.pa].name, "") : ""; return "Thu chi" + (pa ? " · " + pa : ""); }
+    if (e.c === "staff") { const n = g(() => A().MB[e.id].name, "") || e.t; return "Nhân viên" + (n ? " " + n : ""); }
+    if (e.c === "invites") return "Lời mời " + e.id;
+    if (e.c === "settings" && e.id === "openstock") return "Tồn đầu kỳ";
+    return base + (e.t ? " " + e.t : "");
+  }
+  // Trường đã nằm trong tên dòng (loại phiếu, lý do, khách) thì không lặp lại khi thêm mới.
+  const IN_TITLE = { moves: ["type", "reason", "partner"], payments: ["partner"], products: ["code"] };
+  function changeLines(e, rl) {
+    const skip = e.op === "add" ? IN_TITLE[e.c] || [] : [];
+    const empty = (v) => { const x = parse(v); return x === undefined || x === null || x === "" || x === false || (Array.isArray(x) && !x.length); };
+    const keep = ([p, , b]) => !skip.includes(p) && !(e.op === "add" && empty(b)); // thêm mới: bỏ trường trống
+    const L = (e.ch || []).filter(keep).map(([p, a, b]) => {
+      const k = p.split(".")[0], A = parse(a), B = parse(b);
+      if (e.op === "add") return `<b>${h(fieldLabel(p, rl))}</b>: ${h(fmtVal(k, B))}`;
+      return `<b>${h(fieldLabel(p, rl))}</b>: <span class="kpold">${h(fmtVal(k, A))}</span> → ${h(fmtVal(k, B))}`;
+    });
+    if (e.op === "add") { // thêm mới: chỉ vài trường chính, còn lại ở "xem thêm"
+      const pri = ["lines", "amount", "total", "price", "cost", "qty", "name", "code", "phone"];
+      const idx = (e.ch || []).filter(keep).map((c, i) => [pri.indexOf(c[0].split(".")[0]), i]).filter(([r]) => r >= 0).sort((x, y) => x[0] - y[0]).map(([, i]) => i);
+      const rest = L.map((_, i) => i).filter((i) => !idx.includes(i));
+      return [...idx, ...rest].map((i) => L[i]);
+    }
+    return L;
+  }
+
+  const S = { days: 7, op: "", who: "", q: "", items: [], open: {} };
+  const dayStart = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - (n - 1) * 864e5; };
+
+  async function load() {
+    const from = S.days ? dayStart(S.days) : 0;
+    const box = document.querySelector("#kph .kplist");
+    if (box) box.innerHTML = '<p class="hint">Đang tải…</p>';
+    try {
+      const r = await fetch("/api/audit?from=" + from, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status === 403 ? "Chỉ chủ shop hoặc người quản lý nhân viên xem được lịch sử." : "Không tải được lịch sử.");
+      const b = await r.json();
+      S.items = b.items || []; S.more = !!b.more;
+    } catch (err) { S.items = []; if (box) box.innerHTML = `<p class="hint">${h(err.message)}</p>`; return; }
+    draw();
+  }
+
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+  function draw() {
+    const w = document.getElementById("kph");
+    if (!w) return;
+    const rl = RLAB();
+    const names = [...new Set(S.items.map((e) => e.name))].sort();
+    const sel = w.querySelector("[data-kpwho]");
+    sel.innerHTML = `<option value="">Mọi người</option>${names.map((n) => `<option ${n === S.who ? "selected" : ""}>${h(n)}</option>`).join("")}`;
+    w.querySelectorAll("[data-kpdays]").forEach((b) => b.classList.toggle("on", +b.dataset.kpdays === S.days));
+    w.querySelectorAll("[data-kpop]").forEach((b) => b.classList.toggle("on", b.dataset.kpop === S.op));
+    const toks = norm(S.q).split(/\s+/).filter(Boolean);
+    const L = S.items.filter((e) => (!S.op || e.op === S.op) && (!S.who || e.name === S.who) &&
+      (!toks.length || toks.every((t) => norm([e.name, e.btn, e.ctx, entName(e), e.t, ...(e.ch || []).flat(), (OP[e.op] || [""])[0]].join(" ")).includes(t))));
+    // Gom theo thao tác: cùng người, cùng lần bấm (act), cách nhau dưới 20 giây.
+    const G = [];
+    for (const e of L) {
+      const last = G[G.length - 1];
+      if (last && last.uid === e.uid && e.act && last.act === e.act && last.at - e.at < 20000) last.items.push(e);
+      else G.push({ uid: e.uid, act: e.act, at: e.at, name: e.name, owner: e.owner, btn: e.btn, ctx: e.ctx, items: [e] });
+    }
+    let html = "", day = "";
+    for (const gr of G.slice(0, 400)) {
+      const d = new Date(gr.at);
+      const dk = d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+      if (dk !== day) { day = dk; html += `<div class="kpday">${h(dk)}</div>`; }
+      const what = gr.btn ? `${h(gr.btn)}${gr.ctx && gr.ctx !== gr.btn ? ` <span class="kpctx">· ${h(gr.ctx)}</span>` : ""}` : `<span class="kpctx">${h(gr.ctx || "Cập nhật")}</span>`;
+      const key = gr.items[0].id;
+      const lines = gr.items.slice().reverse().map((e) => { // trong một thao tác: theo thứ tự đã làm
+        const ch = changeLines(e, rl), open = S.open[e.id], max = e.op === "edit" ? 4 : 3;
+        const shown = open ? ch : ch.slice(0, max);
+        const extra = ch.length - shown.length;
+        return `<div class="kpl"><span class="kptag ${OP[e.op][1]}">${OP[e.op][0]}</span><b>${h(entName(e))}</b>${shown.length ? `<div class="kpch">${shown.join(" · ")}${extra > 0 ? ` <button class="kpmore" data-kpmore="${h(e.id)}" data-nopin>+${extra} thay đổi</button>` : ""}</div>` : ""}</div>`;
+      }).join("");
+      html += `<div class="kpg" data-k="${h(key)}"><div class="kpgh"><span class="kpt">${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span><span class="kpwho">👤 ${h(gr.name)}${gr.owner && !/chủ shop/i.test(gr.name) ? " (chủ shop)" : ""}</span><span class="kpwhat">${what}</span></div>${lines}</div>`;
+    }
+    w.querySelector(".kpsum").textContent = `${L.length} thay đổi trong ${G.length} thao tác${S.more ? " (chỉ hiện 2.000 thay đổi mới nhất, hãy chọn khoảng ngày ngắn hơn)" : ""}${G.length > 400 ? ". Đang hiện 400 thao tác mới nhất" : ""}.`;
+    w.querySelector(".kplist").innerHTML = html || '<p class="hint">Chưa có thay đổi nào trong khoảng này.</p>';
+  }
+
+  function openHistory() {
+    if (document.getElementById("kph")) return;
+    const w = document.createElement("div");
+    w.id = "kph";
+    w.innerHTML = `<div class="kpw"><div class="kphd">
+<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🕘 Lịch sử thay đổi</h2><button class="btn g" data-kpx data-nopin>Đóng</button></div>
+<div class="kpchips"><button data-kpdays="1" data-nopin>Hôm nay</button><button data-kpdays="7" data-nopin>7 ngày</button><button data-kpdays="30" data-nopin>30 ngày</button><button data-kpdays="0" data-nopin>Tất cả</button></div>
+<div class="kpchips"><button data-kpop="" data-nopin>Tất cả</button><button data-kpop="add" data-nopin>Thêm mới</button><button data-kpop="edit" data-nopin>Chỉnh sửa</button><button data-kpop="del" data-nopin>Xóa, hủy</button></div>
+<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-kpwho aria-label="Người thực hiện" style="flex:1;min-width:150px"></select><input data-kpq placeholder="Tìm: mã hàng, tên khách, người sửa…" style="flex:2;min-width:180px" value="${h(S.q)}"><button class="btn g s" data-kpre data-nopin>Tải lại</button></div>
+<p class="kpsum"></p></div><div class="kplist"></div></div>`;
+    w.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if ("kpx" in b.dataset) { w.remove(); return; }
+      if ("kpre" in b.dataset) return load();
+      if (b.dataset.kpdays !== undefined) { S.days = +b.dataset.kpdays; return load(); }
+      if (b.dataset.kpop !== undefined) { S.op = b.dataset.kpop; return draw(); }
+      if (b.dataset.kpmore) { S.open[b.dataset.kpmore] = 1; return draw(); }
+    });
+    w.querySelector("[data-kpwho]").onchange = (e) => { S.who = e.target.value; draw(); };
+    w.querySelector("[data-kpq]").oninput = (e) => { S.q = e.target.value; draw(); };
+    document.body.appendChild(w);
+    load();
+  }
+  window.kpOpenHistory = openHistory;
+
+  // Thẻ "Lịch sử thay đổi" trong màn Nhân viên, ngay trên Nhật ký hủy, xóa. Chủ shop và người có quyền Quản lý nhân viên.
+  function card() {
+    const sec = document.getElementById("v-nhanvien");
+    if (!sec) return;
+    let c = document.getElementById("kphc");
+    const can = !!(g(() => A().isOwn, false) || g(() => A().admin, false));
+    if (!can) { if (c) c.remove(); return; }
+    if (c) return;
+    c = document.createElement("div");
+    c.id = "kphc";
+    c.className = "card";
+    c.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:22px;flex-wrap:wrap";
+    c.innerHTML = `<div style="flex:1;min-width:200px"><b style="font-size:17px">🕘 Lịch sử thay đổi</b><div class="hint" style="margin:4px 0 0">Mọi lần thêm, sửa, xóa trong phần mềm: ai làm, lúc nào, số cũ → số mới.</div></div><button class="btn" data-kph data-nopin>Xem lịch sử</button>`;
+    c.querySelector("[data-kph]").onclick = openHistory;
+    const lg = document.getElementById("lgw");
+    if (lg) sec.insertBefore(c, lg); else sec.appendChild(c);
+  }
+  // renderStaff của app là hàm async trong khối { } nên không bọc được: kiểm định kỳ khi màn Nhân viên đang mở.
+  setInterval(() => { try { if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1500);
+})();
