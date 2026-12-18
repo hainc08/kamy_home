@@ -48,6 +48,8 @@ python tools/xlsx-to-seed.py <file.xlsx>              # file "Xuất toàn bộ 
 node local/import-json.mjs <file.json> [--replace]    # nạp file JSON (tắt server trước khi nạp)
 ```
 
+Nhánh: `main` mã nguồn chính; `demo` tự deploy lên Hostinger **kamyhome.manabihub.me** (Node.js, express, file chạy `local/server.mjs`, Node 22) mỗi lần push. Biến môi trường đặt trên Hostinger (bản sao ở `local/.env.hostinger-demo`, không lên git): `KAMY_AUTH=none`, `KAMY_NOINDEX=1`, `KAMY_SIGNUP=invite`, `KAMY_DATA_DIR=/home/u774510961/kamyhome-data`, `MYSQL_*` tới database `u774510961_kamyhome`. Database trên Hostinger là **MariaDB**: SQL trong `local/store.mjs` phải chạy được cả MySQL 8 lẫn MariaDB. Muốn nạp dữ liệu từ máy: tạm mở remote connection cho IP máy, chạy `import-json.mjs` với `MYSQL_HOST=srv1986.hstgr.io`, xong thì xóa remote connection và đẩy một commit (hoặc đặt lại biến môi trường) để server khởi động lại đọc dữ liệu mới.
+
 Compose của kamyhome đặt `name: kamyhome`. Đừng bỏ dòng này: thư mục `local/` của kamyvai-web trùng tên, thiếu nó compose sẽ thay container `kamy-mysql` của kamyvai.
 
 Biến môi trường (giống kamyvai): `PORT`, `HOST`, `KAMY_DB` (`mysql`|`file`), `MYSQL_*` hoặc `DB_*` (Hostinger), `OWNER_EMAILS`, `KAMY_SIGNUP=invite` (bắt buộc khi lên mạng), `KAMY_AUTH=none` (bản demo không đăng nhập), `KAMY_NOINDEX=1`, `KAMY_DATA_DIR`, `ANTHROPIC_API_KEY` (bật AI, chưa làm: hiện `sample` = null, app tự ẩn nút AI).
