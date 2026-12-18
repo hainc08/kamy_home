@@ -5,8 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { startServer, login } from "./helpers.mjs";
 
+// Chỉ chủ shop, nhân viên mới đăng nhập được: các email thử ở đây đều là chủ shop.
+const ENV = { OWNER_EMAILS: "chu@b.vn,khoa@b.vn,dem@b.vn,con@b.vn,cu@b.vn" };
 let s;
-before(async () => { s = await startServer({ env: { OWNER_EMAILS: "chu@b.vn" } }); });
+before(async () => { s = await startServer({ env: ENV }); });
 after(async () => { await s?.stop(); });
 
 test("sai 5 lần thì khóa 15 phút, kể cả lần sau nhập đúng", async () => {
@@ -49,7 +51,7 @@ test("header bảo mật có mặt", async () => {
 test("tài khoản và phiên còn sau khi khởi động lại", async () => {
   const { cookie } = await login(s.base, "con@b.vn", "matkhau1");
   await s.stop();
-  s = await startServer({ dir: s.dir, env: { OWNER_EMAILS: "chu@b.vn" } });
+  s = await startServer({ dir: s.dir, env: ENV });
   assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 200);
 });
 
@@ -62,7 +64,7 @@ test("phiên quá 180 ngày bị từ chối", async () => {
   const all = JSON.parse(fs.readFileSync(f, "utf8"));
   all[token].at = Date.now() - 181 * 24 * 3600 * 1000;
   fs.writeFileSync(f, JSON.stringify(all));
-  s = await startServer({ dir: s.dir, env: { OWNER_EMAILS: "chu@b.vn" } });
+  s = await startServer({ dir: s.dir, env: ENV });
   assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 401);
 });
 

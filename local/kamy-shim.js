@@ -120,6 +120,20 @@
     };
   }
 
+  /* Thao tác người dùng vừa bấm: gửi kèm mỗi lần ghi để Lịch sử thay đổi ghi "bấm nút gì, ở màn nào".
+     Các lần ghi trong 15 giây sau một lần bấm cùng một mã act (một thao tác có thể ghi nhiều bản). */
+  let act = null;
+  const txt = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) : "");
+  document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest && e.target.closest("button,[role=button],a,label,.pr,[data-ord],[data-y]");
+    if (!b) return;
+    const box = b.closest("#sh,#sh2,.kpbox,.sheet,section");
+    const h = box && box.querySelector("h2,h3");
+    // Nút có tiêu đề in đậm + dòng mô tả: chỉ lấy tiêu đề.
+    act = { id: newId().slice(0, 12), btn: txt(b.querySelector(":scope > b,:scope > strong")) || txt(b) || b.getAttribute("aria-label") || "", ctx: txt(h), t: Date.now() };
+  }, true);
+  const curAct = () => (act && Date.now() - act.t < 15000 ? { id: act.id, btn: act.btn, ctx: act.ctx } : { id: "", btn: "", ctx: "" });
+
   const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   // kind: "set" | "merge" | "update" | "del". Cập nhật bộ nhớ đệm ngay, server trả lỗi thì hoàn lại.
   async function write(kind, c, id, data) {
@@ -137,7 +151,7 @@
       r = await fetch(kind === "del" ? "/api/delete" : kind === "update" ? "/api/update" : "/api/set", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN }),
+        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, act: curAct() }),
       });
     } catch { r = null; }
     if (!r || !r.ok) {

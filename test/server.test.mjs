@@ -39,9 +39,7 @@ test("GET / sửa ngoặc @media(max-width:520px) của prototype để CSS chun
   const html = await (await fetch(BASE + "/")).text();
   assert.ok(html.includes("#back span{font-size:14px}}\n.kq{"), "đóng @media ngay sau dòng 51");
   assert.ok(html.includes("#sh2 [data-back]{color:var(--ac);background:var(--acs);border:2px solid var(--ac);font-weight:800}\n#stat{"), "bỏ ngoặc thừa cuối dòng 66");
-  const raw = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const link = "APP_LINK=location.origin+'/';".length - "APP_LINK='https://claude.ai/artifact/8sZ8msMPF8iMwgZU3EdNkr';".length;
-  assert.equal(html.length, raw.length + '<script src="/kamy-shim.js"></script>\n'.length + link, "chỉ dời một dấu ngoặc và đổi APP_LINK, không thêm bớt gì khác");
+  assert.ok(html.includes("APP_LINK=location.origin+'/';"), "link trỏ về domain đang chạy");
 });
 
 test("GET /healthz trả ok và số bản ghi", async () => {
@@ -52,6 +50,43 @@ test("GET /healthz trả ok và số bản ghi", async () => {
   assert.equal(b.store, "file");
   assert.equal(typeof b.docs, "number");
   assert.equal(typeof b.uptimeS, "number");
+});
+
+test("GET / áp đủ các nhóm HTML_FIXES và chèn kamy-patch.js trước </body>", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  assert.ok(html.includes("window.KPAPP={get isOwn(){return isOwn}"), "mở cửa đọc biến app cho kamy-patch.js");
+  assert.ok(html.includes("if(ch[k]<0&&dv<0&&!opt.neg)short.push("), "tồn âm vẫn cho phiếu làm tồn tăng");
+  assert.ok(html.includes("const kpR=cnt?await kpNegReason(code,lines,p):{r:''};if(!kpR)return;"), "kiểm kê hỏi lý do khi sửa ô âm");
+  assert.ok(html.includes("await kpAdjMove(kpR,{type:'adj'"), "phiếu kiểm kê ghi theo lý do");
+  assert.ok(html.includes("const otCan=()=>(isOwn||R('i_edit'))&&(otCanP()||otCanM());"), "tồn đầu kỳ chỉ chủ shop hoặc người được ủy quyền");
+  assert.ok(html.endsWith('<script src="/kamy-patch.js"></script>\n</body>\n</html>\n') || /<script src="\/kamy-patch.js"><\/script>\n<\/body>/.test(html));
+  assert.equal(html.split("<script src=\"/kamy-patch.js\">").length, 2);
+  const js = await fetch(BASE + "/kamy-patch.js");
+  assert.equal(js.status, 200);
+  assert.match(await js.text(), /kpNegReason/);
+});
+
+test("lịch sử thay đổi: ghi thêm/sửa/xóa kèm người làm, nút bấm, số cũ → mới; bỏ bảng ghi tự động", async () => {
+  const act = { id: "act1", btn: "Lưu số tồn", ctx: "Kiểm kê, đếm lại số tồn H1" };
+  await post("/api/set", { c: "products", id: "H1", data: { code: "H1", price: 100, stock: { "Đen__S": -8 } }, act });
+  await post("/api/update", { c: "products", id: "H1", data: { stock: { "Đen__S": 0 }, updatedAt: 5 }, act });
+  await post("/api/update", { c: "products", id: "H1", data: { updatedAt: 6 } }); // chỉ đổi dấu thời gian: không ghi
+  await post("/api/set", { c: "reads", id: "demo-owner", data: { chat: 1 } }); // bảng tự động: không ghi
+  await post("/api/delete", { c: "products", id: "H1", act: { id: "act2", btn: "Xóa mã", ctx: "" } });
+  const r = await fetch(BASE + "/api/audit?from=0");
+  assert.equal(r.status, 200);
+  const L = (await r.json()).items.filter((e) => e.c === "products" && e.id === "H1");
+  assert.deepEqual(L.map((e) => e.op), ["del", "edit", "add"], "mới nhất trước, bỏ lần chỉ đổi updatedAt");
+  const ed = L[1];
+  assert.deepEqual(ed.ch, [["stock.Đen__S", "-8", "0"]]);
+  assert.equal(ed.btn, "Lưu số tồn");
+  assert.equal(ed.act, "act1");
+  assert.equal(ed.name, "Chủ shop", "bản demo không đăng nhập: ghi là chủ shop");
+  assert.equal(L[0].old.includes('"H1"'), true, "xóa giữ bản cũ");
+  const all = (await (await fetch(BASE + "/api/audit?from=0")).json()).items;
+  assert.ok(!all.some((e) => e.c === "reads"));
+  assert.equal((await snapshot()).audit, undefined, "lịch sử không gửi xuống trình duyệt trong snapshot");
+  assert.equal((await post("/api/set", { c: "audit", id: "x", data: { a: 1 } })).status, 403, "không ai ghi tay vào lịch sử");
 });
 
 test("set merge giữ trường cũ", async () => {
