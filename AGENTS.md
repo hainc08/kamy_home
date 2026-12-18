@@ -1,0 +1,60 @@
+# AGENTS.md
+
+Hướng dẫn chung cho mọi trợ lý lập trình (Claude Code, Codex, Gemini CLI) làm việc trong repo này. `CLAUDE.md` và `GEMINI.md` chỉ trỏ về file này: sửa ở đây, đừng chép nội dung sang hai file kia.
+
+## Dự án
+
+Kamyhome: phần mềm quản lý shop quần áo có xưởng may (kho theo mã × màu × size, phiếu nhập bán, công nợ, sản xuất qua các xưởng, vải và NVL, chi nhánh, thu chi, báo cáo lãi lỗ), giao diện tiếng Việt, điện thoại trước. Khách hàng đã tự làm bản prototype dưới dạng artifact trên Claude mobile. Việc của repo: cho app đó chạy ngoài claude.ai, trước trên máy (local), sau trên Hostinger với MySQL, hành vi giữ y hệt bản khách đã duyệt.
+
+Remote: `https://github.com/hainc08/kamy_home.git`, nhánh `main`.
+
+## Đọc trước khi làm
+
+- `docs/spec/` (bắt đầu từ `00-tong-quan.md`): đặc tả yêu cầu chuẩn, có mã US/BR/NFR, ma trận quyền, công thức, câu hỏi mở. Đây là tài liệu làm việc chính; chỗ đánh [LỆCH] giữ hành vi prototype cho tới khi khách chốt.
+- `docs/data/kamyhome-spec-trien-khai.md`: spec gốc bên IT viết từ code (tham khảo) (vai trò, 31 quyền, module, 16 quy tắc nghiệp vụ, 34 nhóm dữ liệu, phụ thuộc Claude, chuyển dữ liệu, checklist kiểm thử).
+- `docs/superpowers/specs/2026-12-18-kamyhome-local-hostinger-design.md`: thiết kế đã chọn cho việc chạy ngoài claude.ai.
+- `C:\Users\Admin\work\kamyvai-web`: dự án anh em (app Kamy vải) đã chạy thật theo đúng cách này. Lấy `local/server.mjs`, `local/store.mjs`, `local/kamy-shim.js`, `local/mysql-init/01-schema.sql`, `local/docker-compose.yml` làm gốc.
+
+## Quy tắc cứng
+
+- **Không sửa `index.html`.** Đây là prototype của khách (1,5 MB, 8.381 dòng), giống từng byte với `ref/kamyhome-index.txt`. Mọi thay đổi hành vi đi qua lớp shim hoặc server; server chèn `<script src="/kamy-shim.js">` trước thẻ `<script>` đầu tiên khi phục vụ trang. Kiểm: `cmp index.html ref/kamyhome-index.txt`.
+- Số liệu (tồn, giá vốn, công nợ, tồn quỹ, lãi lỗ) phải khớp bản trên claude.ai với cùng dữ liệu. Không "sửa giúp" logic nghiệp vụ trong app.
+- Không đưa dữ liệu thật của khách lên git (file JSON xuất dữ liệu, ảnh, `.env`).
+
+## Kiến trúc
+
+**App (`index.html`)**: một file, JavaScript thuần, không framework, không bước build. CSS dòng 1–294, khung HTML các màn `#v-*` dòng 294–500, một khối `<script>` ~1,4 MB. Bảng dòng → phần chức năng ở spec mục 4.
+
+- Toàn bộ dữ liệu tải về trình duyệt và giữ trong biến toàn cục tên ngắn (`P` mã hàng, `MV` phiếu, `PY` thanh toán, `PA` khách/NCC, `MP` phiếu sản xuất, `MU` xưởng, `MATS`, `MMV`, `BOM`, `BRS`, `BM`, `BPY`…). Báo cáo, công nợ, tồn chi nhánh, giá vốn FIFO (`rcBuild`) đều tính ở trình duyệt.
+- Code thêm dần qua nhiều đợt; nhiều hàm bị bọc lại ở phần sau (`{const _x=fn; fn=function(){…}}`). Hành vi thật của một hàm có thể nằm ở nhiều chỗ: grep hết tên hàm trước khi kết luận.
+- App lấy dịch vụ qua `await claude.use(name)` (khởi động ở cuối file, ~dòng 8210): `db`, `user`, `assets`, `sample` (AI), `downloads`, `dictation`. Không có `window.claude` thì app chỉ hiện "Hãy mở ứng dụng này trên claude.ai".
+- `db` có API kiểu Firestore và app dùng đúng tập này: `collection(c)`, `doc('c/id')`, `get`, `set(data, {merge})`, `update(obj)` (khóa phẳng, không đường dẫn chấm, không FieldValue), `delete`, `collection.add`, `collection.doc()` không tham số, `orderBy('at', 'asc'|'desc')`, `onSnapshot`, và `doc.acquire({holder, ttlMs})` (khóa ngắn khi ghi tồn kho, ~dòng 1734; không có thì app vẫn chạy). Snapshot cần `docs`, `size`, `empty`, `forEach`, `id`, `exists`, `data()`.
+- `liveDb` (~dòng 3357–3397) bọc `db` để cập nhật giao diện ngay trước khi server trả lời; nó gọi `collection.doc()` rồi `set`, nên shim phải sinh id phía máy khách.
+- `user`: `id()`, `me()`, `isOwner()`, `canEdit()`, `can('data.write')`, `profiles(ids)`. `assets`: `upload(blob)` → `{id}`, `delete(id)`; ảnh xem qua `/_blob/{id}`. `sample(messages, {onText, tools, images, modelTier})` với `onText({text})` nhận toàn bộ chữ đến lúc đó; `sample.json(prompt, opts)`.
+
+**Phần chạy ngoài claude.ai (theo thiết kế, dựng từ kamyvai-web)**: `local/kamy-shim.js` dựng `window.claude` trong trình duyệt; `local/server.mjs` (Node ≥ 20, `node:http` thuần, phụ thuộc duy nhất `mysql2`) giữ toàn bộ dữ liệu trong bộ nhớ, ghi xuống MySQL bảng `docs(coll, id, data JSON)` (cộng `users`, `sessions`, `meta`), đồng bộ thời gian thực bằng SSE `/api/events`; `local/store.mjs` chọn MySQL hoặc file JSON. Merge/update làm ở server để hai máy không ghi đè nhau. Quyền ở server: luật của kamyvai cộng 7 quy tắc ở spec mục 5; 31 quyền chi tiết vẫn chỉ kiểm ở trình duyệt.
+
+## Lệnh
+
+```
+cp local/.env.example local/.env     # điền mật khẩu MySQL (lần đầu)
+cd local && docker compose up -d     # MySQL 8.4, container kamyhome-mysql, cổng 3307
+npm install
+npm start                            # http://127.0.0.1:8091 (cổng trong local/config.json, đổi bằng PORT)
+KAMY_AUTH=none npm start             # bản demo: không đăng nhập, vào thẳng quyền chủ shop (uid demo-owner)
+KAMY_DB=file npm start               # không cần MySQL, lưu file JSON trong local/data
+npm test                             # test server (node:test, chế độ file, không cần MySQL)
+python tools/xlsx-to-seed.py <file.xlsx>              # file "Xuất toàn bộ ra Excel" → local/data/seed-demo.json
+node local/import-json.mjs <file.json> [--replace]    # nạp file JSON (tắt server trước khi nạp)
+```
+
+Compose của kamyhome đặt `name: kamyhome`. Đừng bỏ dòng này: thư mục `local/` của kamyvai-web trùng tên, thiếu nó compose sẽ thay container `kamy-mysql` của kamyvai.
+
+Biến môi trường (giống kamyvai): `PORT`, `HOST`, `KAMY_DB` (`mysql`|`file`), `MYSQL_*` hoặc `DB_*` (Hostinger), `OWNER_EMAILS`, `KAMY_SIGNUP=invite` (bắt buộc khi lên mạng), `KAMY_AUTH=none` (bản demo không đăng nhập), `KAMY_NOINDEX=1`, `KAMY_DATA_DIR`, `ANTHROPIC_API_KEY` (bật AI, chưa làm: hiện `sample` = null, app tự ẩn nút AI).
+
+`npm test` chỉ kiểm server (merge, update, khóa, nạp JSON). Giao diện kiểm bằng cách chạy app và theo checklist ở spec mục 8; mở hai trình duyệt để thử cập nhật thời gian thực.
+
+## Quy ước
+
+- Tài liệu, thông báo trong giao diện và commit message viết tiếng Việt.
+- Thiết kế mới đặt ở `docs/superpowers/specs/YYYY-MM-DD-<chủ đề>-design.md`.

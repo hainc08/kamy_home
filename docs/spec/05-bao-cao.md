@@ -1,0 +1,72 @@
+# 05 — Báo cáo
+
+## 5.1 Kỳ báo cáo
+
+- Màn Báo cáo: Hôm nay / 7 ngày (mặc định) / 30 ngày / Tất cả / Chọn ngày… (Từ, Đến). "7 ngày", "30 ngày" = [now − d × 86.400.000 ms, hiện tại]. Chọn ngày = 00:00 ngày đầu → 23:59:59,999 ngày cuối; nhập ngược tự đảo.
+- Kết sổ, chi nhánh, sản xuất: Hôm nay / Hôm qua / 7 ngày / Tháng này / Tháng trước / Năm nay / Tất cả / Chọn ngày.
+- Báo cáo cắt vải mặc định 30 ngày.
+
+## 5.2 Quyền xem
+
+| Phần | Cần |
+| --- | --- |
+| Menu Báo cáo, Kết sổ | r_view |
+| Doanh thu, thu chi, công nợ | + k_view |
+| Lãi, hao hụt | + r_profit |
+| Chi phí, lợi nhuận ròng, Tồn quỹ, Vốn ban đầu, đầu kỳ | + r_profit + i_view |
+| Vốn thực tế | + k_view |
+| Nút PDF | x_pdf |
+
+## 5.3 Chỉ số và công thức (kho tổng, trong kỳ)
+
+| Chỉ số | Công thức |
+| --- | --- |
+| Số cái bán | Σ qty phiếu out (store, online) − Σ qty phiếu ret; hiện tách cửa hàng / online / trả lại |
+| Doanh thu (DT) | Σ qty × unit phiếu out (trừ other) − Σ qty × unit phiếu ret |
+| Giá vốn (GV) | Σ qty × lcost phiếu out − Σ qty × lcost phiếu ret có restock; lcost từ FIFO (5.4), thiếu thì `line.cost` |
+| Lãi gộp | DT − GV |
+| Hao hụt (HH) | Σ qty × lcost phiếu out reason=other − Σ qty × lcost phiếu adj (kiểm thiếu làm HH tăng) |
+| Lợi nhuận sau hao hụt | DT − GV − HH |
+| Tiền thu kho tổng | Σ payments dir=in (tách TM/CK); Đã chi = Σ payments dir=out |
+| Vốn trong kho | Σ tồn × `products.cost` |
+| Khách đang nợ | Σ max(0, balance) của khách |
+| Lãi gộp chi nhánh | Σ bmoves: DT − GV |
+| Hao hụt sản xuất | Vải: dòng `use` có lý do "Hao hụt…"/"Bỏ đi…" × giá + Hàng lỗi: dòng LOSS × giá lô (hoặc đền/cái) − đền đã trừ (không âm) + chi nhánh xuất hỏng |
+| Chi phí hoạt động | Σ capital kind=exp trong kỳ |
+| **Lợi nhuận ròng** | (DT − GV − HH) + lãi gộp CN − HH CN − HH sản xuất − chi phí |
+| Tổng thu (mọi nguồn) | payments in + bpays in + góp vốn |
+| Tổng chi | payments out + bpays out + mpay (trừ đền) + msupay + phần đã trả khi mua NVL + capital inv/exp đã trả |
+
+Bảng "Hàng bán nhiều, bán ít" (Nhiều → ít / Ít → nhiều). "Lịch sử phiếu và thu chi": 100 dòng mới nhất. Nhóm hiển thị: 💰 Thu, chi tiền → 🛒 Bán được bao nhiêu → 💸 Chi phí và hao hụt → 📈 Lãi ("LÃI THẬT (lợi nhuận ròng)") → 🧾 Công nợ → 📦 Hàng và nguyên liệu còn giữ. Ba ô trên cùng: Tồn quỹ, Vốn ban đầu, Vốn thực tế.
+
+## 5.4 Giá vốn FIFO (`rcBuild`)
+
+1. Phân bổ vải/NVL thực dùng (`matmv use` theo mã) vào từng phiếu cắt theo số lượng.
+2. Theo hàng qua từng xưởng theo thời gian; lô mang giá = giá kế thừa + tiền công phân bổ theo qty × wage + vật tư.
+3. Hoàn thiện về kho → lô vào pool kho tổng.
+4. Phiếu in: lô mới theo đơn giá. out, rets: lấy lô cũ nhất. ret: giá = giá bán gần nhất.
+5. adj: chỉ phần chênh ròng theo màu vào/ra pool; đổi size cho nhau không đổi giá.
+6. Mỗi chi nhánh một pool: in lấy từ kho tổng, back trả về kho tổng, xin dùng `cost`.
+
+Tính lại toàn bộ mỗi lần xem. Người làm phải giữ nguyên logic và đối chiếu số trên dữ liệu thật (R3).
+
+## 5.5 Tồn quỹ, Vốn ban đầu, Vốn thực tế
+
+- **Tồn quỹ** (cộng dồn từ đầu đến hết kỳ, tách tiền mặt = `method cash`, ngân hàng = khác, bỏ `status deleted`) = tồn quỹ đầu kỳ + Tổng thu − Tổng chi. Bấm ra chi tiết theo nguồn: Khách trả tiền, Trả NCC, Thu/Chi chi nhánh, Trả tiền công xưởng, Trả nợ NCC vải NVL, Mua vải NVL, Góp vốn, Chi phí hoạt động, Chi đầu tư. Tiền mặt âm → gợi ý ghi nhầm hình thức. Ô "giữ lại làm tiếp, không tính vào chi phí" = tồn NVL/vải × giá + vải thừa đổi/bán trong kỳ.
+- **Vốn ban đầu** = tồn quỹ đầu kỳ (TM + TK) + Σ `val` tồn đầu kỳ còn hiệu lực + nợ đầu kỳ khách − nợ đầu kỳ NCC (hàng + vải/NVL) − nợ đầu kỳ xưởng + Σ capital kind=cap. Nút "+ Bổ sung vốn" → `capital {kind:'cap', cat:'Bổ sung vốn', vb:true}`, cộng Tồn quỹ.
+- **Vốn thực tế** = Tồn quỹ + giá trị kho tổng + Σ giá trị chi nhánh (FIFO, lô mới nhất trước) + hàng đang sản xuất + NVL + vải + khách nợ. Nợ phải trả = NCC hàng + NCC vải/NVL + xưởng. Sau khi trả nợ = Vốn thực tế − Nợ phải trả. Chênh lệch = Sau khi trả nợ − Vốn ban đầu.
+
+## 5.6 Báo cáo phụ
+
+| Báo cáo | Người xem | Nội dung | Xuất |
+| --- | --- | --- | --- |
+| Kết sổ cuối ngày (📒, cả ở trang chủ) | r_view | Tiền: thu/chi TM, CK, chênh lệch TM, tổng thu − tổng chi (góp vốn tính vào thu), chi tiết khoản chi. Hàng: số phiếu bán, số cái (trừ trả), DT, khách còn nợ từ phiếu bán trong ngày, bảng ≤ 30 mã. Chi nhánh hiện riêng. Lãi: gộp, HH, chi phí, ròng. Không có ô tiền mặt đếm thực tế, không lưu bản chốt (Q6) | PDF |
+| Mã bán chạy sắp hết | r_view | Điều kiện: bán ≥ 10 cái/30 ngày và floor(tồn ÷ (bán30/30)) ≤ 15 ngày. Số nên cắt/nhập theo màu = ceil5(bán30 − tồn − đang sản xuất). Nút ✂️ Báo cắt (m_edit) / Nhập hàng. Huy hiệu ở Kho | PDF |
+| Báo cáo cắt vải (✂️) | r_view (quyền thêm: chưa xác minh) | Mỗi lần báo cắt có số dư vải, theo vải × màu: lấy ra (Σ m đầu cây), cắt hết, thừa = lấy ra − cắt hết, đổi/bán, hao hụt, cộng tồn m lẻ = thừa − đổi/bán − hao hụt, thiếu, cây mất số, lý do. Lọc: Tất cả / Có thừa, thiếu / Cộng tồn / Đổi, bán / Hao hụt / Cây mất số; tìm không dấu | PDF, Excel (2 sheet: "Báo cáo cắt vải" 18 cột, "Ghi vải khác") |
+| Giá thành | i_view | Giá thành = Σ định mức NVL × giá + Σ tiền công từng công đoạn (nhập tay hoặc bình quân đợt cắt mới nhất) + chi phí khác. Mã 🔒 dùng giá thành làm giá vốn. Giá thành theo đợt cắt; so sánh theo tháng ▲▼ | PDF |
+| Cảnh báo bán dưới giá thành | — | Xem BR-PH-12 | — |
+| Kho tổng và các chi nhánh | r_view | Tồn theo nơi (chi tiết cột: chưa xác minh) | — |
+| Chứng từ CK | k_view | Xem `02` 2.5 | PDF, Excel |
+
+US-BC-01. Given trong kỳ bán 10 cái giá 200.000, giá vốn FIFO 120.000, không trả hàng, không chi phí, When xem Báo cáo, Then DT = 2.000.000, GV = 1.200.000, lãi gộp = 800.000.
+US-BC-02. Given cùng một bộ dữ liệu, When so Báo cáo 1 tháng giữa bản web và prototype, Then mọi ô trong 5.3 và 5.5 bằng nhau (M2).

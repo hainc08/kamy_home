@@ -1,0 +1,112 @@
+# 07 — Mô hình dữ liệu
+
+## 7.1 Cách lưu (đợt 1)
+
+App dùng mô hình tài liệu: mỗi nhóm (collection) là tập bản ghi `{id → JSON}`. Ở MySQL:
+
+```sql
+CREATE TABLE docs (
+  coll       VARCHAR(64)  NOT NULL,          -- tên nhóm (products, moves…)
+  id         VARCHAR(200) NOT NULL,          -- id bản ghi, giữ nguyên id cũ khi nạp
+  data       JSON         NOT NULL,          -- toàn bộ bản ghi
+  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (coll, id)
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+-- users(email PK, uid UNIQUE, name, salt, hash, created_at)
+-- sessions(token PK, email, created_at)
+-- meta(k PK, v JSON)          -- owners
+```
+
+- Tên nhóm và id: `^[A-Za-z0-9_\-@.+]{1,200}$`. Đường dẫn tài liệu dạng `nhóm/id`.
+- Id tự sinh: 20 ký tự [A-Za-z0-9]. Trừ: products (= mã), bom/matskip (= mã hàng), mats (= mã NVL), proofs (`{col}__{id}`), staff/members/reads/nreads (= uid), invites (= email), settings/meta/secure/pin (khóa cố định).
+- Thời gian: epoch ms (số). Tiền: số nguyên VND. Hầu hết bản ghi có `by`, `byName`, `at`; nhiều loại có `editedAt`, `editedBy`, `hist`.
+- Ảnh: id dạng `local/<timestamp>-<rand>.<ext>`, file ở `KAMY_DATA_DIR/assets`, xem qua `/_blob/{id}`.
+- Gợi ý GĐ2 (quan hệ): tách `lines` thành bảng dòng phiếu; tách `products.stock` thành bảng tồn (mã, màu, size, SL); giữ id cũ làm khóa.
+
+## 7.2 Danh mục nhóm
+
+| Nhóm | Khóa | Trường chính | Tham chiếu | Đặc tả |
+| --- | --- | --- | --- | --- |
+| products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, createdAt, updatedAt | | 01 §1.1 |
+| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?}], by, byName, at, editedAt, editedBy | partner→partners; lines.code→products | 01 §1.4 |
+| payments | tự sinh | partner, amount, method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
+| partners | tự sinh | kind, name, phone, address, bank, note, branch, nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
+| picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, by, at | →moves, ships | 01 §1.6 |
+| munits | tự sinh | stage, name, phone, note, auto, nd… | | 03 §3.2 |
+| mprod | tự sinh | op, stage, from, lines[{code, color, size?, qty, to, rate, rc, wage}], extra[], wage, wlog, xwage, moveId, br, cfab, fbal, csz, kind, total, partner, note | from/to→munits; moveId→moves | 03 §3.3 |
+| mpay | tự sinh | unit, amount, method, kind, prod, lines, note | →munits, mprod | 03 §3.3 |
+| cutords | tự sinh | lines, note, fabs, fper, fcol, status, prev, cut[], mdoc, doneAt, doneBy, hist | mdoc→mprod | 03 §3.4 |
+| ships | tự sinh | lines, note, partner, br, fee, status, dist, picks[], hist | →partners, branches, picks | 03 §3.5 |
+| mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, note | | 03 §3.6 |
+| matmv | tự sinh | type, lines[{mat, qty, price}], supplier, supId, method, paid, pays[], prod, bycode, auto, loss, fle, fkk, xr, note | →mats, msup, mprod | 03 §3.6 |
+| bom | mã hàng | mats[{mat, qty}], cmats{}, wage, other, lock | →products, mats | 03 §3.6 |
+| msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |
+| msupay | tự sinh | sup, supName, amount, method, note, at | →msup | 03 §3.6 |
+| matskip | mã hàng | at, by | →products | 03 §3.6 |
+| capital | tự sinh | kind, cat, amount, method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
+| branches | tự sinh | name, phone, addr, note, staff[], emails[], status, hist | | 04 §4.1 |
+| bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist | →branches, partners, mprod | 04 §4.1 |
+| bpays | tự sinh | br, partner, amount, method, dir, bmove, note, status | →branches, bmoves | 04 §4.1 |
+| proofs | `{col}__{id}` | col, id, imgs[], at, editedAt | → bản ghi bất kỳ | 02 §2.5 |
+| chat | tự sinh | text, by, name, role, pick, at | | 06 §6.4 |
+| notifs | tự sinh | kind, ref, act, text, to[], by, byName, at | | 06 §6.4 |
+| reads / nreads | uid | chat / at | | 06 §6.4 |
+| logs | tự sinh | kind, title, detail, data, by, byName, at, restoredAt, restoredBy | | 06 §6.5 |
+| backups | tự sinh | assetId, url, at, kind, by, counts | | 06 §6.6 |
+| staff | uid | rights{31}, levels, perms, updatedAt | | 06 §6.2 |
+| members | uid | name, email, role, joinedAt, seenAt | | 06 §6.2 |
+| invites | email | email, name, rights, levels, perms, at | | 06 §6.2 |
+| meta/owner | cố định | uid, name | | |
+| secure/owner | cố định | salt, iter, hash, at | | 06 §6.3 |
+| pin/main | cố định | salt, iter, hash, at, by | | 06 §6.3 |
+| settings/app | cố định | names, shop, theme, hide, def | | 06 §6.7 |
+| settings/stages | cố định | list[{k, name, ic, c}], order[], off[], links[], at, by, byName | | 03 §3.1 |
+| settings/fundopen | cố định | rows[], at, by, byName | | 04 §4.4 |
+| settings/openstock | cố định | rows[] | | 04 §4.4 |
+| settings/expmulti | cố định | cats, emps[], wd | | 04 §4.3 |
+| settings/i18n_en, i18n_zh | cố định | {chữ Việt: bản dịch} | | 06 §6.7 |
+
+## 7.3 ERD (quan hệ logic)
+
+```mermaid
+erDiagram
+  products ||--o{ moves_lines : "code"
+  moves ||--|{ moves_lines : "lines"
+  partners ||--o{ moves : "partner"
+  partners ||--o{ payments : "partner"
+  moves ||--o{ payments : "move"
+  partners }o--o| branches : "branch"
+  moves ||--o| picks : "moveId"
+  ships ||--o{ picks : "ship"
+  products ||--o| bom : "code"
+  mats ||--o{ bom : "mats.mat"
+  mats ||--o{ matmv : "lines.mat"
+  msup ||--o{ matmv : "supId"
+  msup ||--o{ msupay : "sup"
+  munits ||--o{ mprod : "from / lines.to"
+  products ||--o{ mprod : "lines.code"
+  mprod ||--o| moves : "moveId (done)"
+  mprod ||--o{ matmv : "prod (auto use)"
+  munits ||--o{ mpay : "unit"
+  mprod ||--o{ mpay : "prod (pen)"
+  cutords ||--o| mprod : "mdoc"
+  branches ||--o{ bmoves : "br"
+  partners ||--o{ bmoves : "partner"
+  bmoves ||--o{ bpays : "bmove"
+  bmoves ||--o| capital : "bmove (phí)"
+  bmoves ||--o| mprod : "mdoc (wsh)"
+  products ||--o| matskip : "code"
+```
+
+`moves_lines` là mảng `lines` trong `moves` (vẽ tách để thấy quan hệ). Không có khóa ngoại thật ở CSDL; toàn vẹn do app giữ (vd không xóa xưởng đã có phiếu, xóa mã không xóa phiếu cũ).
+
+## 7.4 Quy tắc truy cập ở server (đợt 1)
+
+| Đường dẫn | Đọc | Ghi |
+| --- | --- | --- |
+| mọi nhóm (mặc định) | thành viên (chủ, có `staff`, hoặc có lời mời) | thành viên |
+| staff, invites, settings | thành viên | chủ |
+| members/{uid} | thành viên | chủ; người dùng tự ghi bản của mình |
+| backups, secure | chủ | chủ |
+| pin | thành viên | chủ |
+| invites/{email mình}, staff/{uid mình} | người chưa được mời đọc được bản của mình | — |

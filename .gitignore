@@ -1,0 +1,6 @@
+# Dữ liệu thật của khách: không đưa lên git
+local/data/
+*.xlsx
+kamyhome-*.json
+.env
+node_modules/

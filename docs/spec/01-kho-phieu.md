@@ -1,0 +1,176 @@
+# 01 — Kho, mã hàng, phiếu nhập/xuất, sắp hàng, đơn hàng
+
+Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán / Xuất, `ret` Khách trả hàng, `rets` Trả hàng NCC, `adj` Sửa số tồn. Lý do `REASON` — `store` Bán tại cửa hàng, `online` Bán online, `other` Xuất khác (hỏng, tặng), `init` Nhập ban đầu, `prod` Từ hàng hoàn thiện. Hình thức `METHOD` — `cash` Tiền mặt, `transfer` Chuyển khoản. Phiếu `in`, `rets` gắn với NCC (`supplier`); các loại khác gắn với khách (`customer`).
+
+## 1.1 Mã hàng
+
+**Mục đích.** Mỗi mã là một "thẻ treo": ảnh, mã, tên, giá, bảng tồn màu × size.
+
+**Trường dữ liệu (`products`, khóa = `code`)**
+
+| Trường | Nhãn | Kiểu | Bắt buộc | Kiểm tra / ghi chú |
+| --- | --- | --- | --- | --- |
+| code | Mã | string ≤ 40 | ✔ | Tự viết hoa, khoảng trắng → "-"; regex `^[A-Z0-9][A-Z0-9_.\-]{0,39}$`; duy nhất. Nút "Tự tạo mã" = 3 chữ đầu tên (không dấu) + 2 chữ số |
+| name | Tên hàng | string | — | |
+| price | Giá bán (đ) | int ≥ 0 | — | |
+| cost | Giá nhập / giá vốn (đ) | int ≥ 0 | — | Chỉ lưu khi người dùng có `perm.partners`; khóa khi `costLock` |
+| costLock | — | bool | — | Tự đặt khi mã có định mức khóa hoặc có giá vải: giá vốn = giá thành |
+| costPrev | — | {c0, c1} | — | Giá trước lần cập nhật gần nhất, dùng khi hoàn tác |
+| minStock | Báo sắp hết khi còn ≤ | int | — | Form mặc định 50; trống/0 thì app dùng 10 (Q10) |
+| colors | Màu | string[] | ≥ 1 | Không trùng |
+| sizes | Size | string[] | ≥ 1 | Không trùng |
+| images, imageId | Ảnh | string[] (id ảnh) | — | Ảnh đầu là ảnh chính; thu nhỏ ≤ 1600 px |
+| stock | — | map `"Màu__Size": số` | — | `"Màu__"` (size rỗng) = SL tổng chưa chia size |
+| mrates | Giá gia công | {may, ht, giat:{màu: giá}, col, <stage>} | — | Giá công mặc định theo công đoạn; giặt theo màu |
+| createdAt, updatedAt | — | epoch ms | ✔ | |
+
+**Quy tắc**
+
+- BR-SP-01. Tạo mới có bảng nhập tồn màu × size; ô > 0 sinh phiếu `moves {type:'in', reason:'init', unit=cost}`.
+- BR-SP-02. Sửa mã: tồn chuyển theo tên gốc của màu/size. Xóa màu/size đang có tồn → hỏi "…Số này sẽ bị xóa khỏi kho." rồi mất tồn, không có phiếu (Q4).
+- BR-SP-03. Đổi mã: hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5).
+- BR-SP-04. Xóa mã (`p_del`): hỏi, xóa, ghi `logs` kind `product`. Phiếu cũ giữ nguyên. Dòng tồn đầu kỳ của mã bị bỏ khỏi Vốn ban đầu.
+- BR-SP-05. Tạo hàng loạt (AI điền bảng): mỗi dòng mã, tên, giá bán, giá vốn, màu, size (phân cách `,;/`), giá may/giặt/hoàn thiện, ảnh. Lỗi theo dòng: "Mã này đã có trong kho, sẽ bỏ qua", "Mã bị trùng trong danh sách", "Màu bị trùng". Mã có tồn sinh `moves in/init` ghi chú "Tạo hàng loạt".
+
+**Thông báo lỗi (nguyên văn):** "Bạn không có quyền sửa mã hàng" · "Mã chỉ gồm chữ không dấu, số, dấu - hoặc _" · "Mã X đã có rồi" · "Bạn chưa được cấp quyền sửa mã" / "…thêm mã" · "Cần ít nhất 1 màu" · "Màu “X” bị trùng. Mỗi mã chỉ được có mỗi màu 1 lần." · "Cần ít nhất 1 size".
+
+**User story**
+
+- US-SP-01. Là thủ kho, tôi muốn tạo mã có màu, size, ảnh và tồn ban đầu để bắt đầu bán.
+  - Given có `p_add`, When nhập mã "ao 01", màu Đen/Trắng, size S/M, tồn Đen-S = 5 và lưu, Then mã lưu là "AO-01", `stock["Đen__S"]=5`, có 1 phiếu `in/init` 5 cái.
+  - Given mã "AO-01" đã có, When tạo mã "AO-01", Then báo "Mã AO-01 đã có rồi" và không lưu.
+- US-SP-02. Là thủ kho, tôi muốn đổi mã để sửa nhầm mà vẫn giữ lịch sử.
+  - Given mã A có 3 phiếu, When đổi thành B và xác nhận, Then 3 phiếu hiện mã B và không còn mã A.
+
+## 1.2 Kho
+
+**Màn hình**
+
+| Màn | Thành phần | Hành động |
+| --- | --- | --- |
+| Kho (tab mặc định) | Ô số liệu: số mã; tổng SP = Σ max(0, tồn) kèm số đang âm; NVL sắp hết; đang sản xuất; "Shop đang nợ (NCC, tiền công)". Thanh lệnh/tìm (AI, giọng nói). Bộ lọc nhanh. Lưới thẻ mã | Bấm thẻ → Chi tiết mã |
+| Chi tiết mã | Ảnh, giá, bảng tồn màu × size, tồn từng chi nhánh | Bắt đầu sản xuất (m_edit) · Nhập mã này · Bán / xuất · Sửa mã, màu, size, ảnh · Sửa số tồn · Xóa mã |
+| Chi tiết hàng tồn | Mỗi dòng mã × màu, cột là size | Lọc chữ, màu, size, khoảng tồn, còn/hết; sắp tăng/giảm; theo mã; PDF |
+
+**Bộ lọc nhanh:** Hết hàng (tổng = 0) · Sắp hết (0 < tổng ≤ lowT) · < 50 · < 100. `lowT(p) = minStock > 0 ? minStock : 10`.
+
+**Gợi ý số nên nhập:** `max(5, ceil((max(bán30, 2·lowT) − tồn) / 5) · 5)`, với bán30 = Σ SL phiếu `out` 30 ngày gần nhất, không tính `reason=other`.
+
+## 1.3 Sửa số tồn / Chia lại size
+
+**Mục đích.** Chia SL tổng vào size, hoặc kiểm kê đếm lại.
+
+| Chế độ | Quy tắc | Lỗi |
+| --- | --- | --- |
+| Chia lại size (mặc định) | Bảng màu × (size + "SL tổng / chưa chia size" chỉ đọc = Tổng màu − Σ size). Hợp lệ khi Σ ô của màu = tổng cũ, không ô size âm, không đồng thời SL tổng ≠ 0 và Σ size ≠ 0 | "Màu X: chưa khớp. Chia hết SL tổng vào size (hoặc để trống hết các size), tổng phải bằng Tổng màu." |
+| Kiểm kê: đếm lại cả tổng tồn | Nhập số thực tế, ô ≥ 0 | "…chỉ điền ở các size hoặc chỉ ở ô SL tổng, không điền cả hai." |
+
+- BR-ADJ-01. Trước khi ghi đọc lại tồn ở server; tổng màu đổi → "Tồn màu X vừa thay đổi ở máy khác. Mở lại Sửa số tồn rồi làm lại."
+- BR-ADJ-02. Ghi `moves {type:'adj', lines[{qty: mới − cũ, unit:0, cost}], note:'Chia lại size'|''}`; không đổi giá vốn.
+
+## 1.4 Phiếu nhập / xuất
+
+**Luồng**
+
+1. Màn Phiếu: chọn loại, chọn mã, điền ma trận SL. Chưa có ô nào → "Chưa điền số lượng nào".
+2. Sheet "Kiểm tra trước khi lưu": khách/NCC, dòng hàng, đơn giá, thành tiền, trả ngay, hình thức, ghi chú.
+3. "Tiếp: xem biên lai" → biên lai (nợ trước, nợ sau) → "Xác nhận" → lưu.
+4. Bán (không phải xuất khác) → mở màn in tem. Phiếu đến từ phiếu sắp hàng → đánh dấu pick xong.
+
+Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu được vì kho không đủ (có thể máy khác vừa bán): …". Mất kết nối → "Chưa kết nối dữ liệu". Không có quyền → "Bạn không có quyền này".
+
+**Trường trên phiếu (`moves`)**
+
+| Trường | Nhãn | Kiểu | Bắt buộc | Ghi chú |
+| --- | --- | --- | --- | --- |
+| type | Loại | enum in/out/ret/rets/adj | ✔ | |
+| reason | Lý do | enum store/online/other (+ init/prod do hệ thống) | chỉ out | |
+| partner | Khách hàng / Nhà cung cấp | id partners | — | Trống = "Khách lẻ (không ghi tên)". Gõ tên chưa có → gợi ý "Tạo mới “tên”", nút OK tắt tới khi tạo |
+| restock | Cộng hàng trả lại vào kho | bool | chỉ ret | Mặc định bật |
+| lines[] | Dòng hàng | {code, color, size, qty, unit, cost, z0?} | ≥ 1 | size rỗng = "SL tổng (không size)" |
+| lines.qty | Số lượng | số > 0 | ✔ | "Số lượng phải lớn hơn 0" |
+| lines.unit | Giá nhập / Giá bán / Giá trả / Giá trả NCC / 1 cái | int | — | Sửa Thành tiền thì unit = round(thành tiền / qty) |
+| lines.cost | — | int | hệ thống | in: = unit; khác: `pcost(code,color)` = max(0, round(cost + chênh theo màu)) |
+| (paid) | Khách trả ngay / Trả ngay cho NCC / Hoàn tiền cho khách / NCC hoàn tiền | int ≥ 0 | — | Mặc định 0; > 0 sinh `payments` |
+| (method) | Hình thức | cash/transfer | — | Mặc định theo Cài đặt |
+| note | Ghi chú | string | — | |
+| by, byName, at, editedAt, editedBy | | | hệ thống | |
+
+**Đơn giá mặc định:** trả hàng (ret/rets) có chọn người → đơn giá của dòng cùng mã-màu-size trong phiếu bán/nhập gần nhất của chính người đó (không có thì cùng mã). Không có lịch sử: in/rets dùng giá vốn, out/ret dùng giá bán.
+
+**Quy tắc**
+
+- BR-PH-01. Dòng phải đúng mã, màu, size có trong mã: "Không có mã “X”", "Mã X không có màu “Y”", "Mã X không có size “Z”", "Chưa chọn mã/màu/size".
+- BR-PH-02. Không lưu phiếu tổng SL = 0.
+- BR-PH-03. **Bán vượt tồn: cảnh báo, cho phép** — "⚠ Vượt tồn: … còn H, bán N → kho sẽ âm D"; khi xác nhận hỏi "Bán vượt số lượng tồn kho … Kho sẽ bị âm. Vẫn bán?" (Q2).
+- BR-PH-04. **Trả NCC vượt tồn: chặn** — "Chỉ còn N cái <màu> <size>".
+- BR-PH-05. SL tổng và size một chỗ (từ 16/12/2026): mỗi mã + màu hoặc ở SL tổng hoặc chia size; một phiếu không ghi cả hai cho cùng màu. Lỗi: "X màu: một phiếu chỉ ghi theo size hoặc chỉ ghi ở ô SL tổng, không ghi cả hai." · "…chưa chia size (đang để ở SL tổng). Ghi vào ô SL tổng, hoặc vào Sửa số tồn chia size trước." · "…đã chia size. Ghi số lượng vào từng size, không dùng ô SL tổng." Màn nhập khóa ô theo chế độ; màn bán chỉ hiện ô đang có hàng.
+- BR-PH-06. Phiếu cũ có `z0` (phần lấy từ SL tổng): đọc thành (qty − z0) ở ô size + z0 ở ô SL tổng. Phiếu mới không sinh `z0`.
+- BR-PH-07. Biến động tồn: in +1 · out −1 · rets −1 · ret +1 nếu restock, 0 nếu không · adj +1 (qty mang dấu).
+- BR-PH-08. Tiền phiếu `amt = Σ qty × unit`; `out` + `reason=other` tính 0 đ.
+- BR-PH-09. Giá vốn bình quân gia quyền (chỉ dòng `in` có unit > 0, qty > 0), áp khi tạo, sửa (trừ cũ cộng mới), hủy (dấu −):
+  - S = max(0, tổng tồn của mã trước thay đổi), c0 = cost hiện tại.
+  - S + dq > 0: `cost = round((S·c0 + Σqty·unit) / (S + dq))`; S ≤ 0 và dq > 0: `cost = round(Σqty·unit / dq)`.
+  - Hoàn tác về đúng giá trước nếu khớp `costPrev`. Mã có `costLock` không cập nhật.
+- BR-PH-10. Ghi tồn có khóa theo mã (TTL 3 giây, thử 10 lần, cách 350–650 ms). Khóa màu/size không còn trong mã bị bỏ qua.
+- BR-PH-11. Thanh toán đi kèm: `payments {partner, amount=paid, method, dir: out/rets → 'in', in/ret → 'out', move: id}`.
+- BR-PH-12. Bán dưới giá thành: ô giá viền đỏ "Dưới giá thành X"; khi lưu hỏi "Giá bán thấp hơn giá thành" → "Vẫn bán". Bán thanh lý được phép.
+
+**User story**
+
+- US-PH-01. Là nhân viên bán, tôi muốn bán và thu tiền ngay để công nợ đúng.
+  - Given mã A Đen-M tồn 10, khách K nợ 0, When bán 3 cái giá 200.000, khách trả ngay 500.000 tiền mặt, Then tồn = 7, có `payments` 500.000 dir=in, công nợ K = 100.000.
+- US-PH-02. Bán vượt tồn.
+  - Given tồn 2, When bán 5 và chọn "Vẫn bán", Then lưu, tồn = −3. When chọn hủy, Then không lưu.
+- US-PH-03. Nhập hàng cập nhật giá vốn.
+  - Given tồn 10, giá vốn 100.000, When nhập 10 cái giá 120.000, Then giá vốn = 110.000.
+- US-PH-04. Hai máy bán cùng lúc.
+  - Given tồn 5, When máy A và B cùng bán 3 trong 1 giây, Then cả hai lưu theo thứ tự khóa và tồn cuối = −1 (vì bán âm được phép), không mất lượt ghi nào.
+- US-PH-05. Trả NCC vượt tồn.
+  - Given tồn 2, When trả NCC 3, Then báo "Chỉ còn 2 cái …" và không lưu.
+
+## 1.5 Sửa phiếu, hủy phiếu
+
+| Thao tác | Quyền và điều kiện | Kết quả |
+| --- | --- | --- |
+| Sửa phiếu | type ≠ adj; `canType(type)`; `o_edit`; là chủ hoặc người tạo; PIN. Phiếu `reason='prod'` bị chặn: "Phiếu này đến từ Hàng đang sản xuất, không sửa ở đây được…" | Tồn: trừ phần cũ, cộng phần mới; giá vốn tính lại; giữ `at`, `by`, thêm `editedAt/editedBy`. Nếu tổng tiền, hình thức, người hoặc chiều tiền đổi: xóa mọi thanh toán gắn phiếu, tạo 1 thanh toán mới. Báo "Đã sửa phiếu. Kho và công nợ đã tính lại theo số mới." |
+| Hủy phiếu | `o_cancel`; PIN; hỏi "Hủy phiếu …? Số lượng sẽ được hoàn lại kho, khoản tiền đi kèm và công nợ của phiếu cũng bị xóa." | Đảo tồn và giá vốn (không cho âm; thiếu → "Không hủy được đơn này… kho không còn đủ để trừ lại"); xóa thanh toán gắn phiếu; xóa phiếu; ghi `logs {kind:'move', data:{move, pays}}` |
+
+- US-PH-06. Given phiếu bán 3 cái đã thu 600.000, When sửa thành 2 cái giá 200.000 trả 400.000, Then tồn cộng lại 1, chỉ còn 1 thanh toán 400.000.
+- US-PH-07. Given phiếu nhập 10 cái đã bán hết 8, When hủy phiếu nhập, Then báo không hủy được và không đổi gì.
+
+## 1.6 Phiếu sắp hàng (`picks`)
+
+**Mục đích.** Soạn trước hàng cho khách, không đổi tồn; bán xong chuyển thành phiếu bán.
+
+| Trường | Kiểu | Ghi chú |
+| --- | --- | --- |
+| partner, reason | | |
+| lines[] | {code, color, size, qty, unit?} | |
+| note | string | "Ghi chú cho người xuất kho" |
+| status | open / done | |
+| moveId, doneAt, doneBy | | Khi bán xong |
+| ship, br | | Khi tạo từ phiếu trở hàng; `br` → nút "Chuyển hàng sang chi nhánh" |
+
+| Từ | Đến | Ai | Điều kiện |
+| --- | --- | --- | --- |
+| (mới) | open | s_pick | Kho thiếu chỉ cảnh báo "kho hiện không đủ… Vẫn lưu được". Gửi tin vào Bàn giao |
+| open | open (sửa) | người tạo, chủ hoặc s_out | Giữ đơn giá cũ |
+| open | done | s_out | Lưu phiếu bán từ pick; mã đã xóa bị bỏ qua và báo |
+| open/done | (xóa) | người tạo hoặc o_cancel | Ghi log kind `pick` |
+
+US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then tồn giảm 5, pick `done` có `moveId`.
+
+## 1.7 Đơn hàng và in
+
+**Danh sách đơn:** lọc ngày (Hôm nay, 7 ngày, 30 ngày, Tất cả, Chọn ngày), loại (Tất cả, Nhập, Bán / Xuất, Khách trả, Trả NCC, Sửa tồn), chữ (tên, SĐT, ghi chú, mã màu size), "Chỉ đơn còn nợ" (nợ theo phiếu > 0). Hiện tối đa 300 dòng.
+
+**Màn đơn / hóa đơn:** tiêu đề theo Cài đặt hoặc mặc định ("HÓA ĐƠN BÁN HÀNG", "PHIẾU NHẬP HÀNG"…); đơn giá chỉ hiện khi có `k_view`; chỗ ký khi xuất PDF.
+
+**In:**
+
+| Mẫu | Quy cách | Quyền |
+| --- | --- | --- |
+| Hóa đơn K80 / K58 | rộng 80 mm (288 px) / 58 mm (200 px); PDF hoặc PNG; nhớ lựa chọn trên máy | x_tem |
+| Tem dán gói hàng 100 mm | người nhận; "Thu hộ (COD)" = phần còn nợ | x_tem |
+| PDF danh sách đơn | #, Ngày giờ, Loại, Khách / NCC, Người làm, Mã hàng, SL, Tiền hàng, Đã trả, Còn nợ | x_pdf |

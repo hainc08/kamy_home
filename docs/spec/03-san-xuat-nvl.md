@@ -1,0 +1,140 @@
+# 03 — Sản xuất, phiếu cắt, trở hàng, vải và NVL
+
+## 3.1 Công đoạn
+
+| Khóa | Tên | Đơn vị | Ghi chú |
+| --- | --- | --- | --- |
+| cat | Cắt hàng | tổ cắt | Luôn có, luôn đầu, chỉ giao đi |
+| theu | In, thêu | đơn vị in, thêu | |
+| may | Nhà may | nhà may | |
+| giat | Hàng giặt | đơn vị giặt | Tiền công luôn theo màu |
+| ht | Hoàn thiện | đơn vị hoàn thiện | Luôn có, luôn cuối, chỉ xuất về kho |
+| x… | Công đoạn tự tạo | tự tạo cùng tên | Chèn trước ht |
+
+Đích đặc biệt: `CUT` Phiếu cắt nháp · `LOSS` Hao hụt, hàng lỗi · `KHO` Kho chính phẩm · `EXTRA` Thừa hàng.
+
+**Cài đặt công đoạn (`settings/stages`)** — quyền m_edit + m_view:
+
+- BR-CD-01. Thêm: tên ≤ 30 ký tự + biểu tượng; "Gõ tên công đoạn, VD: Đính đá", "Đã có công đoạn tên này". Khóa `x` + base36; tự tạo một xưởng (`munits`, `auto:true`) cùng tên.
+- BR-CD-02. `order`: Cắt đầu, Hoàn thiện cuối, công đoạn có sẵn giữ thứ tự tương đối.
+- BR-CD-03. `off` (tắt): không tắt cat/ht ("Cắt hàng và Hoàn thiện luôn phải có"); không tắt khi còn giữ hàng ("…đang cầm N cái. Hãy làm phiếu trả hàng…").
+- BR-CD-04. Xóa hẳn chỉ khi chưa có phiếu, tiền trả, nợ đầu kỳ; có thì chỉ ẩn.
+- BR-CD-05. 🔀 Chuyển giao thêm `links ["a|b"]` (sắp chữ cái, hai chiều). Nơi được giao tới = công đoạn đang bật kế tiếp + các công đoạn có link (trừ cat).
+
+## 3.2 Xưởng (`munits`)
+
+Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị} tên này"), phone, note, auto, nd… Không xóa xưởng đã có phiếu: "Đơn vị này đã có phiếu, giữ lại để xem lịch sử. Không xóa được."
+
+## 3.3 Phiếu sản xuất (`mprod`)
+
+| op | Nghĩa | from | to của dòng | Quyền |
+| --- | --- | --- | --- | --- |
+| in | Giao hàng cho xưởng ("Báo cắt hàng" / "Giao in, thêu" / "Giao hàng cho nhà may" / "Nhập hàng vào giặt" / "Nhập thêm vào hoàn thiện") | '' hoặc CUT | id xưởng (nhiều nơi) | m_edit |
+| move | Xưởng trả / chuyển tiếp | id xưởng | id xưởng, LOSS, EXTRA | m_edit |
+| done | Hoàn thiện xuất về kho (bảng màu × size) | id xưởng ht | KHO | m_edit + m_done |
+| dmg | Bán thanh lý / từ thiện hàng hỏng | — | — | s_out hoặc m_edit |
+
+**Trường:** op, stage, from, lines[{code, color, size?, qty, to, rate?, rc?, wage?}], note, wage, extra[], wlog (≤ 30), xwage, moveId, br, cfab, fbal, csz; dmg thêm kind sell/gift, total, partner. Giá gia công/cái (`rate`) chỉ hiện khi có m_pay và công đoạn ≠ cat; "+ Thêm giá theo màu" (`rc:1`).
+
+**Lỗi (nguyên văn):** "Chọn nơi trả hàng trước" · "Chưa điền số lượng nào" · "Chưa chọn nơi chuyển đến" · hỏi "Đúng, chỉ ghi hao hụt" · "{mã} {màu} size {z} không có trong mã hàng" · "Chưa lưu: phiếu không có số lượng nào (tất cả đang 0)…" · "Chỉ chuyển được sang 1 bên: …" · cảnh báo "Có N dòng thừa hoặc thiếu số lượng so với số đang cầm" (vẫn lưu) · hoàn thiện không trộn SL tổng với size.
+
+**Công thức**
+
+- BR-SX-01. Số xưởng đang giữ: với mỗi dòng, `H[from] −= qty`; nếu op ≠ done thì `H[to] += qty`; mỗi dòng `extra` thì `H[from] += qty`. KHO, LOSS không tính. Thừa hàng = phần giao đi + LOSS vượt số đang giữ, cộng bù vào xưởng giao.
+- BR-SX-02. Tiền công phiếu trả = Σ (công/cái × SL hàng tốt), không tính LOSS; theo mã, hoặc mã + màu nếu giặt/có giá màu.
+- BR-SX-03. Công/cái điền sẵn: (1) giá thỏa thuận lúc giao cho chính xưởng đó → (2) công lần trước của xưởng với mã → (3) `products.mrates`. Lần đầu có giá thì ghi vào `mrates`.
+- BR-SX-04. Nợ tiền công: `mOwe(u) = Σ wage (phiếu from=u) + nợ đầu kỳ − Σ mpay.amount (kể cả đền)`. Dương: shop nợ xưởng.
+- BR-SX-05. Sửa tiền công (m_pay + m_edit, PIN): cập nhật `wage`, ghi `wlog`.
+
+**Hệ quả**
+
+- BR-SX-06. `done` → cộng kho; tạo `moves {type:'in', reason:'prod', note:'Từ hoàn thiện: …'}`, giá vốn = `pcost` hoặc giá lô thực nếu mã có `costLock`. Mã chưa gắn NVL bắt buộc chọn NVL hoặc "Mã này không dùng NVL" (`matskip`).
+- BR-SX-07. Giao `in` ở cat/theu/may (không từ CUT) → tự trừ NVL (3.6).
+- BR-SX-08. Xóa phiếu (m_edit + Toàn quyền hoặc người tạo; done cần m_done; PIN): chặn nếu làm số đang giữ âm — "Không xóa được: hàng của phiếu này đã được chuyển tiếp (…). Hãy xóa phiếu sau trước."; phiếu done trừ lại kho, xóa moves đi kèm; luôn hoàn NVL, ghi log kind `prod`. Phiếu done không khôi phục được.
+
+**Trả tiền công (`mpay`)** — m_pay + m_edit: số tiền (mặc định = đang nợ, "Nhập số tiền"), hình thức, ghi chú. Trường: unit, amount, method, kind, prod, lines, note.
+
+**Đền hàng hỏng (kind `pen`)**
+
+- BR-SX-09. Xưởng trả có dòng LOSS và người làm có m_pay → ô "Trừ đền … vào công nợ của …" tích sẵn.
+- BR-SX-10. Đền/cái = giá thành mã − Σ tiền công từ công đoạn hiện tại về sau − chi phí khác (chưa có giá thành: tiền vải + công các công đoạn trước). Lưu `mpay {method:'pen', kind:'pen', prod, lines[{code, qty, per, cols}]}`. Không tính vào tồn quỹ. Mỗi 60 giây app tự xóa khoản đền có phiếu gốc đã bị xóa.
+
+**Thừa hàng:** sau khi lưu mở "Phiếu bổ sung số hàng thừa": trả thêm tiền công (cộng `wage`, `xwage`); NVL "Trừ thêm khỏi kho NVL" / "Hoàn lại vào kho NVL" (i_edit).
+
+**Hàng hỏng, thanh lý, từ thiện**
+
+- BR-SX-11. Hàng hỏng chờ xử lý = Σ LOSS từ xưởng ht + Σ chi nhánh trả về `dest:'dmg'` − Σ phiếu dmg. LOSS ở công đoạn khác chỉ là hao hụt.
+- BR-SX-12. Màn thanh lý: "Người mua / nơi nhận (không bắt buộc)", Ghi chú, nút "Bán hàng hỏng" / "Từ thiện 0 đồng". Lỗi "{mã màu}: số lượng nhiều hơn số hàng hỏng còn", "Điền số lượng cần bán/từ thiện". `total` vào doanh thu, **không vào tồn quỹ** (Q3).
+- "Bán thanh lý hàng trong kho chính phẩm": mở phiếu bán ghi chú "Bán thanh lý", cho giá dưới giá vốn.
+
+**Theo dõi xưởng (chỉ xem):** mỗi xưởng số đang giữ, số mã, bảng màu × SL, PDF; sổ chi tiết từng xưởng (lần nhận, lần trả, thừa/thiếu/hỏng, đền); công nợ theo sổ = công + nợ đầu kỳ − đã trả (không gồm đền) − đền = `mOwe`.
+
+**User story**
+
+- US-SX-01. Given xưởng may M đang giữ 0, When giao 100 cái mã A cho M giá 15.000/cái, Then M đang giữ 100, chưa phát sinh tiền công.
+- US-SX-02. Given M giữ 100, When M trả 95 sang giặt và 5 LOSS, có tích trừ đền, Then tiền công M = 95 × 15.000, M giữ 0, giặt giữ 95, có `mpay pen` = 5 × đền/cái.
+- US-SX-03. Given hoàn thiện giữ 95, When xuất về kho 95 theo màu × size, Then tồn kho tăng 95, có `moves in/prod`.
+- US-SX-04. Given 95 cái đã chuyển từ M sang giặt, When xóa phiếu giao cho M, Then chặn với thông báo "Không xóa được: hàng của phiếu này đã được chuyển tiếp…".
+
+## 3.4 Phiếu cắt (`cutords`) và kho cắt nháp
+
+| Trạng thái | Nhãn | Từ → đến | Ai |
+| --- | --- | --- | --- |
+| open | Chờ cắt | (mới) → open | m_edit |
+| done | Đã cắt | open → done khi Báo đã cắt | m_edit |
+| deleted | Đã xóa | bất kỳ → deleted (xóa mềm, giữ `prev`); khôi phục về `prev` | m_edit + PIN |
+
+- BR-CO-01. Tạo: lines[{code, color, qty}] (qty 0 được — nháp), note "Ghi chú cho người cắt", fabs/fper/fcol (vải và tiêu hao/1 sp; app nhớ thành định mức mã), hist. "Chưa chọn màu cần cắt…". Gửi tin Bàn giao "✂️ Phiếu cắt hàng mới…". Không trừ NVL.
+- BR-CO-02. Báo đã cắt → `mprod` stage cat op in, `to:'CUT'`; cutords {status:'done', doneAt, doneBy, cut[], mdoc}; trừ vải/NVL theo cây (`froll`, `fcol`); lưu số dư vải `fbal`; hỏi xử lý vải thừa: cộng vào tồn / đổi, bán / ghi hao hụt.
+- BR-CO-03. Kho CUT = Σ dòng to=CUT − Σ dòng from=CUT. "Giao hết": chọn một nơi nhận, điền toàn bộ số còn. Xóa một lần giao → hàng về lại nháp.
+
+## 3.5 Trở hàng (`ships`)
+
+| Trạng thái | Nhãn |
+| --- | --- |
+| open | Chờ chia cho khách |
+| part | Đã chia một phần |
+| done | Đã chia hết |
+| deleted | (xóa mềm) |
+
+- BR-SH-01. Quyền: s_pick hoặc s_out. Trường: lines[{code, color, size, qty, unit?}], note, partner hoặc br, fee (chỉ khi gửi chi nhánh), dist {chỉ số dòng: số đã chia}, picks[], hist. Không trừ kho; kho thiếu chỉ cảnh báo "Vẫn lưu được". Tạo xong gửi tin Bàn giao.
+- BR-SH-02. Chia hàng: mỗi khách / chi nhánh tạo một `picks {status:'open', ship, reason:'store'}`; trạng thái part/done theo số còn. Lỗi: "Có dòng chia nhiều hơn số còn lại: …", "Chưa chia cho khách nào", "Phiếu này đã chia hết".
+- BR-SH-03. Chỉ sửa khi còn `open` và chưa có phiếu sắp hàng.
+
+## 3.6 Vải và NVL (xem i_view, ghi i_edit)
+
+**Mã NVL (`mats`)**
+
+| Trường | Nhãn | Kiểm tra |
+| --- | --- | --- |
+| code | Mã NVL | ✔; gợi ý NVL01…; không có `/ # ?` — "Nhập mã NVL", "Mã không được có / # ?", "Mã X đã có" |
+| name | Tên | ✔ "Nhập tên nguyên vật liệu" |
+| buyUnit, unit, per | Đơn vị mua, đơn vị dùng, "1 {mua} = {per} {dùng}" | ✔ "Nhập số quy đổi: 1 X bằng bao nhiêu Y" |
+| price | Đơn giá / 1 đv mua (lưu theo đv dùng = giá ÷ per) | |
+| stock | Tồn hiện có (chỉ khi tạo; không tính là khoản mua) | |
+| minStock | Báo sắp hết khi còn ≤ | |
+| norm, normAuto | Định mức chung (Tự tính / Thủ công) | |
+| fab | Là vải (đơn vị m) | |
+| colors, imgs, note, lastPrice, pricePrev | | |
+
+- BR-NVL-01. Đổi `per`: quy đổi lại tồn, định mức các mã dùng NVL đó, và phiếu cũ với hệ số per_mới / per_cũ.
+- BR-NVL-02. **Mua** (`matmv type:'buy'`): dòng NVL, SL (đv mua), giá (đv mua) → lưu qty = SL × per, price = giá ÷ per. NCC hoặc nơi mua lẻ; "Đã trả ngay (mặc định chưa thanh toán)", nút Chưa trả / Trả đủ. Lỗi "Chưa có dòng nào đủ NVL và số lượng"; hỏi "Thiếu đơn giá".
+- BR-NVL-03. Giá bình quân: `price = (tồn0 × giá0 + tiền mua) / (tồn0 + SL mua)`; tồn0 ≤ 0 → tiền mua / SL. Lưu `lastPrice`, `pricePrev`.
+- BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (vào lãi lỗ, không vào tồn quỹ — Q3).
+- BR-NVL-05. **Tự trừ theo định mức** khi giao cat/theu/may hoặc báo cắt: cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
+
+**Vải**
+
+- BR-VAI-01. Nhập vải theo cây (m hoặc yard; "Quy đổi: 1 y = 0,9144 m chính phẩm"), từng màu × độ dài từng cây. Tiền = Σ SL × giá tệ × tỷ giá + cước (kg × giá/kg, sửa tay được); giá/m = tổng ÷ số m. Không chọn NCC = đã trả đủ.
+- BR-VAI-02. Từng cây: còn lại = m nhập − Σ đã dùng (`froll`).
+- BR-VAI-03. Kiểm kê vải: lý do Hao hụt / Đo sai lúc nhập / Mất / Vải vụn / Khác; báo đỏ khi lệch > 2% (cài được); ghi `matmv use` với SL = Σ (sổ − thực tế). Lỗi "Không có chênh lệch nào để lưu", "Số đo không được âm".
+- BR-VAI-04. Trả NCC / bán vải theo cây: "Chưa chọn cây nào", "Chọn nhà cung cấp", "Nhập tên người mua".
+
+**Định mức (`bom`, khóa = mã hàng):** mats[{mat, qty}], cmats {màu: [{mat, qty}]}, wage, other, lock. **matskip** (khóa = mã hàng): mã không dùng NVL.
+
+**NCC vải/NVL (`msup`) và công nợ**
+
+- BR-NCCV-01. `owe = Σ tiền mua + nợ đầu kỳ − (đã trả trên phiếu + Σ msupay + giá trị trả hàng)`.
+- BR-NCCV-02. Tiền trả NCC phân bổ FIFO vào phiếu mua cũ nhất. Trả (`msupay`): "Chọn nhà cung cấp", "Nhập số tiền trả"; trả vượt nợ hỏi xác nhận, phần dư là trả trước. Thanh toán một phiếu mua: "Số trả lớn hơn số còn chưa thanh toán".
+
+US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn giá 30.000, Then giá = 25.000. US-NVL-02. Given mã A định mức 0,5 cuộn chỉ/sp, When báo cắt 100 sp mã A, Then tồn chỉ giảm 50 và có `matmv use auto`.
