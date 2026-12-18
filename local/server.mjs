@@ -180,8 +180,17 @@ const assetFile = (id) => {
   return okName(f) ? path.join(ASSET_DIR, f) : null;
 };
 
+/* Sửa lỗi CSS của prototype khi phục vụ trang (file index.html giữ nguyên).
+   Dòng 51 mở @media(max-width:520px){ mà quên đóng; dấu } đóng lại nằm cuối dòng 66. Kết quả: 15 dòng CSS chung
+   (lưới menu trang chủ #hgo, màu và khung từng màn, nút quay lại) chỉ chạy trên màn ≤ 520px, máy tính bị vỡ bố cục.
+   Dời dấu } về cuối dòng 51. Điện thoại không đổi gì. Không khớp đúng chuỗi (khách đã sửa file) thì bỏ qua. */
+const HTML_FIXES = [
+  ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
+  ["border:2px solid var(--ac);font-weight:800}}\n#stat{", "border:2px solid var(--ac);font-weight:800}\n#stat{"],
+];
 function appHtml() {
-  const html = fs.readFileSync(APP_HTML, "utf8");
+  let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
+  if (HTML_FIXES.every(([a]) => html.split(a).length === 2)) for (const [a, b] of HTML_FIXES) html = html.replace(a, b);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 

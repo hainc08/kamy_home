@@ -47,6 +47,14 @@ test("GET / chèn kamy-shim.js trước thẻ <script> đầu tiên", async () =
   assert.equal(html.indexOf("<script>"), html.indexOf("<script>", i));
 });
 
+test("GET / sửa ngoặc @media(max-width:520px) của prototype để CSS chung có hiệu lực trên máy tính", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  assert.ok(html.includes("#back span{font-size:14px}}\n.kq{"), "đóng @media ngay sau dòng 51");
+  assert.ok(html.includes("#sh2 [data-back]{color:var(--ac);background:var(--acs);border:2px solid var(--ac);font-weight:800}\n#stat{"), "bỏ ngoặc thừa cuối dòng 66");
+  const raw = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.equal(html.length, raw.length + '<script src="/kamy-shim.js"></script>\n'.length, "chỉ dời một dấu ngoặc, không thêm bớt gì khác");
+});
+
 test("set merge giữ trường cũ", async () => {
   await post("/api/set", { c: "products", id: "A1", data: { code: "A1", price: 1 } });
   await post("/api/set", { c: "products", id: "A1", data: { name: "Áo" }, merge: true });

@@ -17,7 +17,7 @@ Remote: `https://github.com/hainc08/kamy_home.git`, nhánh `main`.
 
 ## Quy tắc cứng
 
-- **Không sửa `index.html`.** Đây là prototype của khách (1,5 MB, 8.381 dòng), giống từng byte với `ref/kamyhome-index.txt`. Mọi thay đổi hành vi đi qua lớp shim hoặc server; server chèn `<script src="/kamy-shim.js">` trước thẻ `<script>` đầu tiên khi phục vụ trang. Kiểm: `cmp index.html ref/kamyhome-index.txt`.
+- **Không sửa `index.html`.** Đây là prototype của khách (1,5 MB, 8.381 dòng), giống từng byte với `ref/kamyhome-index.txt`. Mọi thay đổi hành vi đi qua lớp shim hoặc server; server chèn `<script src="/kamy-shim.js">` trước thẻ `<script>` đầu tiên khi phục vụ trang. Kiểm: `cmp index.html ref/kamyhome-index.txt`. Lỗi trong chính file gốc thì sửa lúc phục vụ bằng `HTML_FIXES` trong `local/server.mjs` (thay đúng chuỗi, không khớp thì bỏ qua), kèm test. Hiện có một sửa: `@media(max-width:520px){` ở dòng 51 quên đóng nên 15 dòng CSS chung chỉ chạy trên điện thoại, máy tính vỡ bố cục.
 - Số liệu (tồn, giá vốn, công nợ, tồn quỹ, lãi lỗ) phải khớp bản trên claude.ai với cùng dữ liệu. Không "sửa giúp" logic nghiệp vụ trong app.
 - Không đưa dữ liệu thật của khách lên git (file JSON xuất dữ liệu, ảnh, `.env`).
 
