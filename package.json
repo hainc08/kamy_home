@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node local/server.mjs",
     "import": "node local/import-json.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=20"
