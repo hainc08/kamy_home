@@ -1,0 +1,29 @@
+# Change request (CR)
+
+Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. Làm và soát trên nhánh `demo` trước. Chỉ khi spec của đợt đó đã chốt trên demo mới đưa sang `dev` (xem `AGENTS.md`).
+
+## Bảng tổng
+
+| Mã | Ngày | Nội dung | Commit demo | Spec đã chốt | Trạng thái dev |
+| --- | --- | --- | --- | --- | --- |
+| [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Chưa | Chưa merge vào dev |
+
+## Mẫu
+
+```markdown
+# CR-xxx: <tên ngắn>
+
+- Ngày yêu cầu: dd/MM/yyyy
+- Người yêu cầu:
+- Commit demo:
+- Spec đã chốt: Chưa | Rồi (dd/MM/yyyy, mục spec …)
+- Trạng thái dev: Chưa merge vào dev | Đã merge vào dev — commit <hash>, ngày dd/MM/yyyy
+
+## Yêu cầu (nguyên văn)
+
+## Đã đổi
+
+## Đã kiểm
+
+## Còn lại / ghi chú
+```
