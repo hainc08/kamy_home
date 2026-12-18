@@ -98,3 +98,30 @@ test("import-json nạp 2 lần vẫn đúng số bản ghi, bỏ secure và pin
   assert.ok(!fs.existsSync(path.join(db, "secure.json")));
   assert.ok(!fs.existsSync(path.join(db, "pin.json")));
 });
+
+test("ảnh cũ có trong legacy thì phục vụ được", async () => {
+  const leg = path.join(srv.dir, "assets", "legacy");
+  fs.mkdirSync(leg, { recursive: true });
+  fs.writeFileSync(path.join(leg, "abc123.jpg"), Buffer.from([0xff, 0xd8, 0xff]));
+  const r = await fetch(BASE + "/_blob/abc123");
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("content-type"), "image/jpeg");
+  assert.equal(Buffer.from(await r.arrayBuffer()).length, 3);
+});
+
+test("id ảnh có .. bị từ chối", async () => {
+  for (const id of ["..%2Fdb%2Fproducts", "..%2F..%2Fusers", "a%2Fb", "abc123%00"]) assert.equal((await fetch(BASE + "/_blob/" + id)).status, 404, id);
+});
+
+test("import-assets chép ảnh vào legacy và báo ảnh còn thiếu", () => {
+  const src = tmpDir("kamyhome-img-"), dir = tmpDir("kamyhome-imp-");
+  fs.writeFileSync(path.join(src, "img1.png"), "p");
+  fs.writeFileSync(path.join(src, "ghi chu.txt"), "bỏ qua");
+  const exp = path.join(src, "export.json");
+  fs.writeFileSync(exp, JSON.stringify({ v: 1, kind: "full-export", cols: {}, assets: [{ id: "img1" }, { id: "img2" }] }));
+  const out = execFileSync(process.execPath, [path.join(ROOT, "local", "import-assets.mjs"), src, exp],
+    { env: { ...process.env, KAMY_DATA_DIR: dir }, encoding: "utf8" });
+  assert.deepEqual(fs.readdirSync(path.join(dir, "assets", "legacy")), ["img1.png"]);
+  assert.match(out, /img2/);
+  assert.doesNotMatch(out.split("\n").filter((l) => /thiếu/i.test(l) || l.startsWith("  ")).join("\n"), /img1/);
+});

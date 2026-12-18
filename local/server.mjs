@@ -202,6 +202,16 @@ const assetFile = (id) => {
   const f = typeof id === "string" && id.startsWith("local/") ? id.slice(6) : "";
   return okName(f) ? path.join(ASSET_DIR, f) : null;
 };
+// Ảnh cũ từ claude.ai: giữ nguyên id trong dữ liệu, file nằm ở assets/legacy/<id>.<đuôi> (nạp bằng import-assets.mjs).
+const LEGACY_ID = /^[A-Za-z0-9_\-.]{1,200}$/;
+const legacyFile = (id) => {
+  if (typeof id !== "string" || !LEGACY_ID.test(id) || id === "." || id === "..") return null;
+  for (const ext of Object.keys(MIME)) {
+    const f = path.join(ASSET_DIR, "legacy", id + "." + ext);
+    if (fs.existsSync(f)) return f;
+  }
+  return null;
+};
 
 /* Sửa lỗi CSS của prototype khi phục vụ trang (file index.html giữ nguyên).
    Dòng 51 mở @media(max-width:520px){ mà quên đóng; dấu } đóng lại nằm cuối dòng 66. Kết quả: 15 dòng CSS chung
@@ -338,7 +348,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p.startsWith("/_blob/")) {
       if (!isMember(u)) return send(res, 403, { error: "permission-denied" });
-      const file = assetFile(decodeURIComponent(p.slice(7)));
+      let id; try { id = decodeURIComponent(p.slice(7)); } catch { id = ""; }
+      const file = id.startsWith("local/") ? assetFile(id) : legacyFile(id);
       if (!file || !fs.existsSync(file)) return send(res, 404, { error: "not_found" });
       res.writeHead(200, { "Content-Type": MIME[file.split(".").pop()] || "application/octet-stream", "Cache-Control": "private, max-age=86400" });
       return fs.createReadStream(file).pipe(res);

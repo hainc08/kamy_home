@@ -47,6 +47,7 @@ npm test                             # test server (node:test, chế độ file,
 python tools/xlsx-to-seed.py <file.xlsx>              # file "Xuất toàn bộ ra Excel" → local/data/seed-demo.json
 node local/import-json.mjs <file.json> [--replace]    # nạp file JSON (tắt server trước khi nạp)
 node local/reset-password.mjs <email>                 # đặt lại mật khẩu, in mật khẩu mới, đăng xuất mọi máy (tắt server trước)
+node local/import-assets.mjs <thư-mục-ảnh> [export.json] # ảnh cũ claude.ai → <DATA>/assets/legacy, giữ nguyên id
 ```
 
 Nhánh: `main` mã nguồn chính; `demo` tự deploy lên Hostinger **kamyhome.manabihub.me** (Node.js, express, file chạy `local/server.mjs`, Node 22) mỗi lần push. Biến môi trường đặt trên Hostinger (bản sao ở `local/.env.hostinger-demo`, không lên git): `KAMY_AUTH=none`, `KAMY_NOINDEX=1`, `KAMY_SIGNUP=invite`, `KAMY_DATA_DIR=/home/u774510961/kamyhome-data`, `MYSQL_*` tới database `u774510961_kamyhome`. Database trên Hostinger là **MariaDB**: SQL trong `local/store.mjs` phải chạy được cả MySQL 8 lẫn MariaDB. Muốn nạp dữ liệu từ máy: tạm mở remote connection cho IP máy, chạy `import-json.mjs` với `MYSQL_HOST=srv1986.hstgr.io`, xong thì xóa remote connection và đẩy một commit (hoặc đặt lại biến môi trường) để server khởi động lại đọc dữ liệu mới.
