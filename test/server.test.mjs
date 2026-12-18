@@ -55,6 +55,16 @@ test("GET / sửa ngoặc @media(max-width:520px) của prototype để CSS chun
   assert.equal(html.length, raw.length + '<script src="/kamy-shim.js"></script>\n'.length, "chỉ dời một dấu ngoặc, không thêm bớt gì khác");
 });
 
+test("GET /healthz trả ok và số bản ghi", async () => {
+  const r = await fetch(BASE + "/healthz");
+  assert.equal(r.status, 200);
+  const b = await r.json();
+  assert.equal(b.ok, true);
+  assert.equal(b.store, "file");
+  assert.equal(typeof b.docs, "number");
+  assert.equal(typeof b.uptimeS, "number");
+});
+
 test("set merge giữ trường cũ", async () => {
   await post("/api/set", { c: "products", id: "A1", data: { code: "A1", price: 1 } });
   await post("/api/set", { c: "products", id: "A1", data: { name: "Áo" }, merge: true });

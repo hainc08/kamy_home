@@ -12,6 +12,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore } from "./store.mjs";
+import { checkConfig } from "./config-check.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
@@ -36,6 +37,13 @@ const NO_AUTH = (process.env.KAMY_AUTH || config.auth || "password") === "none";
 const DEMO_EMAIL = "demo@kamyhome.local";
 const DEMO_UID = "demo-owner";
 const COOKIE = "kamyhome_sid";
+
+{
+  const { errors, warnings } = checkConfig(process.env);
+  for (const w of warnings) console.warn("Cảnh báo cấu hình:", w);
+  if (errors.length) { for (const e of errors) console.error("Lỗi cấu hình:", e); process.exit(1); }
+}
+const STARTED = Date.now();
 
 /* ---------- nơi lưu: MySQL (mặc định) hoặc file JSON ---------- */
 const store = (process.env.KAMY_DB || config.db || "mysql") === "mysql" ? await mysqlStore(process.env) : fileStore(DATA);
@@ -209,6 +217,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-shim.js") {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(fs.readFileSync(SHIM));
+    }
+    if (req.method === "GET" && p === "/healthz") {
+      let n = 0;
+      for (const docs of Object.values(db)) n += Object.keys(docs).length;
+      return send(res, 200, { ok: true, store: store.kind, docs: n, uptimeS: Math.round((Date.now() - STARTED) / 1000) });
     }
     if (req.method === "GET" && p === "/robots.txt") {
       res.writeHead(200, { "Content-Type": "text/plain" });
