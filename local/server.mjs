@@ -217,13 +217,19 @@ const legacyFile = (id) => {
    Dòng 51 mở @media(max-width:520px){ mà quên đóng; dấu } đóng lại nằm cuối dòng 66. Kết quả: 15 dòng CSS chung
    (lưới menu trang chủ #hgo, màu và khung từng màn, nút quay lại) chỉ chạy trên màn ≤ 520px, máy tính bị vỡ bố cục.
    Dời dấu } về cuối dòng 51. Điện thoại không đổi gì. Không khớp đúng chuỗi (khách đã sửa file) thì bỏ qua. */
+// Mỗi phần tử là một nhóm cặp [chuỗi cũ, chuỗi mới]: cả nhóm cùng khớp (mỗi chuỗi đúng một lần) mới sửa, nhóm khác không ảnh hưởng.
 const HTML_FIXES = [
-  ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
-  ["border:2px solid var(--ac);font-weight:800}}\n#stat{", "border:2px solid var(--ac);font-weight:800}\n#stat{"],
+  [
+    ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
+    ["border:2px solid var(--ac);font-weight:800}}\n#stat{", "border:2px solid var(--ac);font-weight:800}\n#stat{"],
+  ],
+  // Link trong thư mời nhân viên, Excel, file xuất trỏ về domain đang chạy thay vì artifact trên claude.ai.
+  [["APP_LINK='https://claude.ai/artifact/8sZ8msMPF8iMwgZU3EdNkr';", "APP_LINK=location.origin+'/';"]],
 ];
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
-  if (HTML_FIXES.every(([a]) => html.split(a).length === 2)) for (const [a, b] of HTML_FIXES) html = html.replace(a, b);
+  for (const group of HTML_FIXES)
+    if (group.every(([a]) => html.split(a).length === 2)) for (const [a, b] of group) html = html.replace(a, b);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 

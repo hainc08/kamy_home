@@ -40,7 +40,8 @@ test("GET / sửa ngoặc @media(max-width:520px) của prototype để CSS chun
   assert.ok(html.includes("#back span{font-size:14px}}\n.kq{"), "đóng @media ngay sau dòng 51");
   assert.ok(html.includes("#sh2 [data-back]{color:var(--ac);background:var(--acs);border:2px solid var(--ac);font-weight:800}\n#stat{"), "bỏ ngoặc thừa cuối dòng 66");
   const raw = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(html.length, raw.length + '<script src="/kamy-shim.js"></script>\n'.length, "chỉ dời một dấu ngoặc, không thêm bớt gì khác");
+  const link = "APP_LINK=location.origin+'/';".length - "APP_LINK='https://claude.ai/artifact/8sZ8msMPF8iMwgZU3EdNkr';".length;
+  assert.equal(html.length, raw.length + '<script src="/kamy-shim.js"></script>\n'.length + link, "chỉ dời một dấu ngoặc và đổi APP_LINK, không thêm bớt gì khác");
 });
 
 test("GET /healthz trả ok và số bản ghi", async () => {
@@ -124,4 +125,10 @@ test("import-assets chép ảnh vào legacy và báo ảnh còn thiếu", () => 
   assert.deepEqual(fs.readdirSync(path.join(dir, "assets", "legacy")), ["img1.png"]);
   assert.match(out, /img2/);
   assert.doesNotMatch(out.split("\n").filter((l) => /thiếu/i.test(l) || l.startsWith("  ")).join("\n"), /img1/);
+});
+
+test("GET / thay APP_LINK bằng domain đang chạy", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  assert.ok(html.includes("APP_LINK=location.origin+'/';"));
+  assert.ok(!html.includes("claude.ai/artifact/8sZ8msMPF8iMwgZU3EdNkr"));
 });
