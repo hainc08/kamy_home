@@ -13,6 +13,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore } from "./store.mjs";
 import { checkConfig } from "./config-check.mjs";
+import { hashPw } from "./auth.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
@@ -68,7 +69,6 @@ const ownerEmails = () => {
 const users = state.users; // email -> { uid, name, salt, hash }
 if (NO_AUTH) users[DEMO_EMAIL] ||= { uid: DEMO_UID, name: "Demo", salt: "", hash: "" }; // chỉ trong bộ nhớ
 const sessions = state.sessions; // token -> { email, at }
-const hashPw = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString("hex");
 const newId = (n = 20) => {
   const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const b = crypto.randomBytes(n);
