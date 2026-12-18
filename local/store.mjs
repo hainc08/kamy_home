@@ -1,6 +1,7 @@
 /*
  * Lớp lưu trữ cho server.mjs. Hai loại:
- *  - "mysql": MySQL (docker-compose.yml), bảng docs/users/sessions/meta (mysql-init/01-schema.sql)
+ *  - "mysql": MySQL 8 (docker-compose.yml) hoặc MariaDB (Hostinger), bảng docs/users/sessions/meta (mysql-init/01-schema.sql).
+ *    SQL chỉ dùng cú pháp chung của hai bên: không CAST(? AS JSON), không "VALUES (...) AS n" (MariaDB không có).
  *  - "file":  file JSON trong data/ (dự phòng, không cần MySQL)
  * Cả hai có chung giao diện: init() nạp toàn bộ lên bộ nhớ; các hàm saveX / delX ghi xuống nơi lưu.
  */
@@ -74,15 +75,15 @@ export async function mysqlStore(env) {
       return { docs, users, sessions, owners: m.length ? parse(m[0].v) : [] };
     },
     saveDoc: (c, id, data) =>
-      q("INSERT INTO docs (coll, id, data) VALUES (?, ?, CAST(? AS JSON)) AS n ON DUPLICATE KEY UPDATE data = n.data", [c, id, JSON.stringify(data)]),
+      q("INSERT INTO docs (coll, id, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)", [c, id, JSON.stringify(data)]),
     delDoc: (c, id) => q("DELETE FROM docs WHERE coll = ? AND id = ?", [c, id]),
     saveUser: (email, u) =>
-      q("INSERT INTO users (email, uid, name, salt, hash) VALUES (?, ?, ?, ?, ?) AS n ON DUPLICATE KEY UPDATE name = n.name, salt = n.salt, hash = n.hash",
+      q("INSERT INTO users (email, uid, name, salt, hash) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), salt = VALUES(salt), hash = VALUES(hash)",
         [email, u.uid, u.name || "", u.salt, u.hash]),
     saveSession: (token, s) => q("INSERT INTO sessions (token, email) VALUES (?, ?)", [token, s.email]),
     delSession: (token) => q("DELETE FROM sessions WHERE token = ?", [token]),
     setOwners: (list) =>
-      q("INSERT INTO meta (k, v) VALUES ('owners', CAST(? AS JSON)) AS n ON DUPLICATE KEY UPDATE v = n.v", [JSON.stringify(list)]),
+      q("INSERT INTO meta (k, v) VALUES ('owners', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [JSON.stringify(list)]),
     close: () => pool.end(),
   };
 }
