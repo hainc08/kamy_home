@@ -1,0 +1,18 @@
+# Chạy test server và kiểm index.html gốc (prototype của khách) không bị sửa, mỗi lần push hoặc mở pull request.
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: index.html giống hệt bản gốc của khách
+        run: cmp index.html ref/kamyhome-index.txt
