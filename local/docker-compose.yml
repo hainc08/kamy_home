@@ -1,0 +1,21 @@
+# MySQL cho Kamyhome. Chạy: docker compose up -d   (trong thư mục local/)
+# Cổng 3307 để không đụng MySQL của Kamy vải (3306).
+name: kamyhome   # tên project riêng: thư mục cũng tên "local" như kamyvai, thiếu dòng này compose sẽ đè container của kamyvai
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: kamyhome-mysql
+    restart: unless-stopped
+    env_file: .env
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "127.0.0.1:3307:3306"   # chỉ máy này truy cập được
+    volumes:
+      - kamyhome-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  kamyhome-mysql-data:

@@ -1,0 +1,19 @@
+{
+  "name": "kamyhome",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kamyhome – quản lý shop quần áo có xưởng may (chạy ngoài claude.ai)",
+  "main": "local/server.mjs",
+  "scripts": {
+    "start": "node local/server.mjs",
+    "import": "node local/import-json.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}
