@@ -2,6 +2,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { startServer, login, call as call0, mkAcc, seedUsers, newPw, tmpDir } from "./helpers.mjs";
 
@@ -173,4 +174,54 @@ test("khởi động lại: tài khoản, khóa và phiên còn nguyên, không 
   assert.deepEqual(rec("accounts"), before);
   assert.equal((await call(A.shop.cookie, "/api/me")).body.role, "shop");
   assert.equal((await login(s.base, "nv_ship", A.ship.pw)).status, 200);
+});
+
+// Gửi nửa yêu cầu, chờ làm xong việc khác rồi gửi nốt.
+function half(ck, p, body) {
+  const u = new URL(s.base + p), t = JSON.stringify(body);
+  const req = http.request({ host: u.hostname, port: u.port, path: u.pathname, method: "POST", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(t), Cookie: ck } });
+  const done = new Promise((ok, no) => { req.on("response", (r) => { r.resume(); ok(r.statusCode); }); req.on("error", no); });
+  req.write(t.slice(0, 5));
+  return { finish: () => { req.end(t.slice(5)); return done; } };
+}
+test("yêu cầu đang gửi dở lúc bị khóa, xóa thì không làm được gì nữa", async () => {
+  const boss = await mkAcc(s.base, own, { user: "dang_do", role: "shop", email: "dangdo@test.local" });
+  const kho = await mkAcc(s.base, own, { user: "kho_do", role: "stock" }), cat = await mkAcc(s.base, own, { user: "cat_do", role: "cut" });
+  const L = [
+    half(boss.cookie, "/api/accounts/create", { user: "cua_sau", role: "stock", password: newPw() }),
+    half(boss.cookie, "/api/accounts/password", { uid: A.sales.uid, password: newPw() }),
+    half(kho.cookie, "/api/set", { c: "products", id: "DO1", data: { code: "DO1" } }),
+    half(kho.cookie, "/api/job/assign", { k: "cut", id: "x", uid: "" }),
+    half(cat.cookie, "/api/viec/act", { id: "x", a: "start" }),
+    half(kho.cookie, "/api/assets", { x: 1 }),
+  ];
+  await new Promise((r) => setTimeout(r, 300)); // server đã nhận phần đầu
+  assert.equal((await call(own, "/api/accounts/delete", { uid: boss.uid })).status, 200);
+  for (const x of [kho, cat]) assert.equal((await call(own, "/api/accounts/update", { uid: x.uid, locked: true })).status, 200);
+  assert.deepEqual(await Promise.all(L.map((x) => x.finish())), [401, 401, 401, 401, 401, 401]);
+  assert.equal(Object.values(rec("accounts")).some((a) => a.user === "cua_sau"), false);
+  assert.equal((await login(s.base, "nv_sales", A.sales.pw)).status, 200, "mật khẩu người khác không bị đổi");
+});
+
+test("khôi phục bản sao lưu cũ thiếu quyền của người mới: khởi động lại thì có quyền mẫu, vẫn đăng nhập được; người bị khóa thì không", async () => {
+  const moi = await mkAcc(s.base, own, { user: "sau_luu", role: "stock" }), khoa = await mkAcc(s.base, own, { user: "khoa_luu", role: "sales" });
+  await call(own, "/api/accounts/update", { uid: khoa.uid, locked: true });
+  await s.stop();
+  for (const c of ["staff", "members"]) { const f = path.join(dir, "db", c + ".json"), d = JSON.parse(fs.readFileSync(f, "utf8")); delete d[moi.uid]; delete d[khoa.uid]; fs.writeFileSync(f, JSON.stringify(d)); }
+  s = await startServer({ dir, env: ENV });
+  assert.equal((await login(s.base, "sau_luu", moi.pw)).status, 200);
+  assert.equal(rec("staff")[moi.uid].rights.s_in, true);
+  assert.equal(rec("members")[moi.uid].name, "sau_luu");
+  assert.equal((await login(s.base, "khoa_luu", khoa.pw)).status, 403);
+});
+
+test("khôi phục bản sao lưu cũ: người đã thôi làm Chủ shop không lấy lại toàn quyền", async () => {
+  const x = await mkAcc(s.base, own, { user: "thoi_chu", role: "shop", email: "thoichu@test.local" }), cu = rec("staff")[x.uid];
+  assert.equal((await call(own, "/api/accounts/update", { uid: x.uid, role: "sales" })).status, 200);
+  const mau = rec("staff")[x.uid].rights;
+  await s.stop();
+  const f = path.join(dir, "db", "staff.json"), d = JSON.parse(fs.readFileSync(f, "utf8"));
+  fs.writeFileSync(f, JSON.stringify({ ...d, [x.uid]: cu }));
+  s = await startServer({ dir, env: ENV });
+  assert.deepEqual(rec("staff")[x.uid].rights, mau);
 });

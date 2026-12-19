@@ -315,6 +315,7 @@ async function writeDoc(kind, c, id, data, origin, who = null, act = null) {
 }
 
 /* ---------- tài khoản (docs/spec/06 mục 6.2) ---------- */
+const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a.role === "shop" ? "editor" : "contributor", name: a.name, email: a.email || "" });
 // Lúc khởi động: tài khoản đăng nhập bằng email từ trước được đặt tên (phần trước @), giữ nguyên mật khẩu và quyền.
 if (!NO_AUTH) {
   const m = migrateAccounts({ users, docs: db, ownerEmails: ownerEmails() });
@@ -322,6 +323,16 @@ if (!NO_AUTH) {
   for (const [id, d] of Object.entries(m.staff)) await put("staff", id, d);
   for (const [id, d] of Object.entries(m.accounts)) await put(ACCOUNTS, id, d);
   for (const e of m.dropInvites) { delete db.invites[e]; await store.delDoc("invites", e); }
+  // Khôi phục bản sao lưu cũ: người được tạo, đổi vai trò sau bản đó thiếu hoặc sai dòng quyền, thì nhận lại quyền mẫu của vai trò.
+  for (const [uid, a] of Object.entries(db[ACCOUNTS] || {})) {
+    const key = keyOfUid(uid);
+    if (!key || userByKey(key).owner || WORKER.includes(a.role) || !a.role) continue;
+    const r = db.staff?.[uid]?.rights;
+    if (db.staff?.[uid] && !!r?.a_staff === (a.role === "shop")) continue; // a_staff lệch vai trò: quyền của vai trò cũ
+    await put("staff", uid, staffDoc(cleanRights(a.role)));
+    if (!db.members?.[uid]) await put("members", uid, memberDoc(a));
+    console.log(`Tài khoản ${a.user} thiếu hoặc sai dòng quyền, đã đặt lại quyền mẫu của vai trò`);
+  }
   const n = Object.keys(m.accounts).length;
   if (n) console.log(`Đã đặt tên tài khoản cho ${n} người đăng nhập bằng email trước đây`);
   if (!Object.keys(users).some((k) => ownerEmails().includes(k))) console.warn("Chưa có tài khoản Admin. Tạo bằng: node local/reset-password.mjs <email trong OWNER_EMAILS>");
@@ -332,7 +343,6 @@ const serial = (fn) => { const p = accChain.then(fn); accChain = p.catch(() => {
 class Deny extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const must = (msg, status = 400) => { if (msg) throw new Deny(status, msg); }; // msg rỗng hoặc false: hợp lệ
 const okWrite = (r) => { if (r.status !== 200) throw new Deny(r.status, "Chưa lưu được, thử lại sau"); };
-const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a.role === "shop" ? "editor" : "contributor", name: a.name, email: a.email || "" });
 
 // "all": toàn bộ; "name": chỉ tên tài khoản, tên hiển thị (Admin sửa Admin); "": không được đụng vào.
 const canEditAcc = (u, x) => (x.owner ? (u.owner ? "name" : "") : u.owner || MEMBER.includes(x.role) ? "all" : "");
@@ -619,7 +629,9 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
 
-    const u = who(req);
+    let u = who(req);
+    // Gọi sau khi nhận xong nội dung: trong lúc chờ, người này có thể đã bị khóa, xóa hoặc đổi vai trò.
+    const still = () => { const role = u.role; u = who(req); if (!u || u.role !== role || !isMember(u)) throw new Deny(401, "session_expired"); };
     if (u && isWorker(u) && p.startsWith("/api/viec")) {
       if (req.method === "GET" && p === "/api/viec") {
         const day = url.searchParams.get("day") || "";
@@ -635,7 +647,9 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       if (req.method === "POST" && p === "/api/viec/act") {
-        const b = await jsonBody(req, 1e6), r = workerAct(db, u, isObj(b) ? b : {});
+        const b = await jsonBody(req, 1e6);
+        still();
+        const r = workerAct(db, u, isObj(b) ? b : {});
         if (r.error) return send(res, r.status, { error: r.error });
         const w = await writeDoc("set", r.c, r.id, r.data, "", u, b.act);
         if (w.status !== 200) return send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
@@ -664,6 +678,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {
       let { c, id, data, merge, origin, act } = await jsonBody(req);
+      still();
       if (!okName(c) || !okName(id)) return send(res, 400, { error: "invalid-argument" });
       if (!canWrite(u, c, id)) return send(res, 403, { error: "permission-denied" });
       if (p !== "/api/delete" && !isObj(data)) return send(res, 400, { error: "invalid-argument" });
@@ -677,6 +692,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && p === "/api/acquire") {
       const { c, id, holder, ttlMs } = await jsonBody(req);
+      still();
       if (!okName(c) || !okName(id)) return send(res, 400, { error: "invalid-argument" });
       if (!canWrite(u, c, id)) return send(res, 403, { error: "permission-denied" });
       return send(res, 200, { acquired: acquire(c, id, String(holder || u.uid), ttlMs) });
@@ -685,8 +701,7 @@ const server = http.createServer(async (req, res) => {
       if (NO_AUTH || !canManageStaff(u)) return send(res, 403, { error: NO_AUTH ? "Bản demo không có đăng nhập nên không tạo tài khoản" : "Không có quyền quản lý tài khoản" });
       if (req.method === "GET") return send(res, 200, { me: u.uid, owner: u.owner, items: accountList(u) });
       const b = await jsonBody(req, 1e5);
-      try { return send(res, 200, await serial(() => accountApi(p.slice(14), isObj(b) ? b : {}, u))); }
-      catch (e) { if (e instanceof Deny) return send(res, e.status, { error: e.message }); throw e; }
+      return send(res, 200, await serial(() => { still(); return accountApi(p.slice(14), isObj(b) ? b : {}, u); })); // kiểm lại khi tới lượt
     }
     if (req.method === "GET" && p === "/api/workers") {
       if (!canAssign(u)) return send(res, 403, { error: "permission-denied" });
@@ -694,7 +709,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && p === "/api/job/assign") {
       if (NO_AUTH || !canAssign(u)) return send(res, 403, { error: "Không có quyền giao việc" });
-      const b = await jsonBody(req, 1e5), r = assign(db, isObj(b) ? b : {}, u.uid);
+      const b = await jsonBody(req, 1e5);
+      still();
+      const r = assign(db, isObj(b) ? b : {}, u.uid);
       if (r.error) return send(res, r.status, { error: r.error });
       const w = r.c ? await writeDoc(r.del ? "del" : "set", r.c, r.id, r.data, "", u, b.act) : { status: 200 };
       return w.status === 200 ? send(res, 200, { ok: true }) : send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
@@ -702,6 +719,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/profiles") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
       const { ids } = await jsonBody(req);
+      still();
       const want = new Set(Array.isArray(ids) ? ids.map(String) : []);
       const out = {};
       for (const key of Object.keys(users)) { const x = userByKey(key); if (want.has(x.uid)) out[x.uid] = { name: x.name, email: x.owner && !u.owner ? "" : x.email }; }
@@ -737,13 +755,16 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/assets") {
       if (!isMember(u)) return send(res, 403, { error: "permission-denied" });
       const buf = await body(req);
+      still();
       const id = "local/" + Date.now() + "-" + newId(8) + "." + extOf(req.headers["content-type"]);
       fs.writeFileSync(assetFile(id), buf);
       return send(res, 200, { id });
     }
     if (req.method === "POST" && p === "/api/assets/delete") {
       if (!u.owner) return send(res, 403, { error: "permission-denied" });
-      const file = assetFile((await jsonBody(req)).id);
+      const { id } = await jsonBody(req);
+      still();
+      const file = assetFile(id);
       if (file && fs.existsSync(file)) fs.unlinkSync(file);
       return send(res, 200, { ok: true });
     }
@@ -757,6 +778,7 @@ const server = http.createServer(async (req, res) => {
     }
     send(res, 404, { error: "not_found" });
   } catch (e) {
+    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message });
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: "server_error" });
   }
