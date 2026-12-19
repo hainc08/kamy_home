@@ -1,6 +1,6 @@
 # Change request (CR)
 
-Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. Làm và soát trên nhánh `demo` trước. Chỉ khi spec của đợt đó đã chốt trên demo mới đưa sang `dev` (xem `AGENTS.md`).
+Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. Từ 19/12/2026 làm và soát thẳng trên nhánh `dev`, không dùng `demo` nữa (xem `AGENTS.md`); cột "Commit demo" chỉ còn cho các CR cũ.
 
 ## Bảng tổng
 
@@ -17,7 +17,6 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. Là
 
 - Ngày yêu cầu: dd/MM/yyyy
 - Người yêu cầu:
-- Commit demo:
 - Spec đã chốt: Chưa | Rồi (dd/MM/yyyy, mục spec …)
 - Trạng thái dev: Chưa merge vào dev | Đã merge vào dev — commit <hash>, ngày dd/MM/yyyy
 
