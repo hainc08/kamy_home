@@ -1,0 +1,234 @@
+# Bộ testcase Kamyhome
+
+File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
+
+- 156 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
+- Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
+- Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
+
+## Kho, mã hàng, phiếu nhập xuất, phiếu sắp hàng, đơn hàng (docs/spec/01)
+
+File `test/ui/a-kho.mjs`, 30 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| KHO-01 | US-SP-01, BR-SP-01 | Cao | Tạo mã có màu, size và tồn ban đầu | Chưa có mã hàng | Kho → + Tạo mã → mã “ao 01”, màu Đen, Trắng, size S, M, giá vốn 100.000, tồn Đen S = 5 → Lưu | Mã lưu là AO-01, tồn Đen S = 5, có 1 phiếu nhập ban đầu 5 cái |
+| KHO-02 | US-SP-01 | Cao | Không cho tạo trùng mã | Đã có AO-01 | Tạo mã mới cũng tên AO-01 → Lưu | Báo “Mã AO-01 đã có rồi”, mã cũ không đổi |
+| KHO-03 | BR-SP-01 | Vừa | Chặn mã có ký tự lạ và mã không có màu | Form tạo mã | Lưu mã “ÁO/1”; lưu mã A02 không có màu | Báo lỗi mã; báo “Cần ít nhất 1 màu”; không lưu gì |
+| KHO-04 | US-SP-02, BR-SP-03 | Cao | Đổi mã, phiếu cũ đổi theo | AO-01 có 3 phiếu | Sửa AO-01 → đổi thành AO-99 → Lưu → đồng ý | Còn AO-99 cùng tồn cũ, không còn AO-01, 3 phiếu hiện AO-99 |
+| KHO-05 | BR-SP-02, LỆCH-04 | Vừa | Xóa màu đang có tồn thì hỏi trước | Đen có tồn 30 | Sửa AO-01 → xóa màu Đen → đồng ý → Lưu | Có hỏi số tồn sẽ bị xóa khỏi kho; lưu xong không còn tồn Đen (như prototype, không sinh phiếu điều chỉnh) |
+| KHO-06 | BR-SP-04, NFR-04 | Cao | Xóa mã rồi khôi phục từ nhật ký | AO-01 tồn 30 | Chi tiết mã → Xóa mã → đồng ý; Nhân viên → Nhật ký → Khôi phục | Mã mất khỏi kho, có 1 dòng nhật ký; khôi phục thì đủ tồn 30 |
+| KHO-07 | 1.2 Bộ lọc nhanh | Vừa | Ô số liệu và bộ lọc Hết hàng, Sắp hết | 3 mã: tồn 0, 5 và 60 | Mở Kho; bấm ô “mã đã hết hàng”; bấm ô “mã sắp hết” | 3 mã, 65 sản phẩm; hết hàng ra H0; sắp hết ra H5 |
+| KHO-08 | Mục 8, tìm không dấu | Vừa | Tìm mã theo tên không dấu | A1 “Áo khoác đỏ”, A2 “Quần bò” | Gõ “ao khoac do” ở ô tìm Kho | Chỉ còn A1 |
+| KHO-09 | 1.3, BR-ADJ-02 | Cao | Chia số lượng tổng vào size | Đen có 30 chưa chia size | Sửa số tồn → S 10, M 20 → Lưu | Tồn S 10, M 20; phiếu điều chỉnh ròng bằng 0; giá vốn không đổi |
+| KHO-10 | 1.3 | Cao | Chia size sai tổng thì không cho lưu | Đen có 30 chưa chia size | Sửa số tồn → S 10, M 25 → Lưu | Báo chưa khớp, tồn không đổi |
+| KHO-11 | 1.3, BR-ADJ-02 | Cao | Kiểm kê đếm lại tổng tồn | Đen S 10, M 20 | Sửa số tồn → Kiểm kê → Đen S = 7 → Lưu | Tồn S 7, phiếu điều chỉnh -3, giá vốn giữ nguyên |
+| KHO-12 | CR-001 (tồn âm) | Cao | Kiểm kê ô đang âm phải có lý do | Đen S tồn -8 | Kiểm kê Đen S = 5 → Lưu → chọn lý do | Hiện hộp hỏi lý do; chưa chọn thì chưa lưu; chọn xong tồn 5, phiếu có lý do |
+| PH-01 | US-PH-01, BR-PH-11 | Cao | Bán và thu tiền ngay | Đen M tồn 20, khách nợ 0 | Bán / Xuất → Khách Một → Đen M 3 cái, giá 200.000, trả 500.000 tiền mặt → xác nhận | Tồn 17, 1 khoản thu 500.000 gắn phiếu, khách nợ 100.000 |
+| PH-02 | US-PH-02, BR-PH-03, LỆCH-02 | Cao | Bán vượt tồn: cảnh báo; không đồng ý thì không lưu, vẫn bán thì tồn âm | Đen S tồn 2 | Bán 5 cái → cảnh báo → Hủy; bấm lại → Vẫn bán | Lần đầu không lưu; lần sau tồn -3 |
+| PH-03 | US-PH-03, BR-PH-09 | Cao | Nhập hàng tính giá vốn bình quân | Tồn 10, giá vốn 100.000 | Nhập 10 cái giá 120.000 từ NCC Một, trả 0 | Tồn 20, giá vốn 110.000, nợ NCC 1.200.000 |
+| PH-04 | US-PH-04, NFR-07 | Cao | Hai máy bán cùng lúc không mất lượt ghi | Đen S tồn 5; hai máy mở sẵn phiếu bán 3 cái | Hai máy bấm Xác nhận cùng một lúc | Cả hai phiếu lưu, tồn -1 |
+| PH-05 | US-PH-05, BR-PH-04 | Cao | Trả NCC vượt tồn bị chặn | Đen S tồn 2 | Trả hàng NCC 3 cái → lưu | Báo chỉ còn 2 cái, không lưu |
+| PH-06 | US-PH-06 | Cao | Sửa phiếu bán: kho và khoản thu tính lại | Đã bán 3 cái, thu 600.000 | Mở đơn → Sửa → 2 cái, trả 400.000 → Xác nhận sửa | Tồn cộng lại 1, chỉ còn 1 khoản thu 400.000, có ghi giờ sửa |
+| PH-07 | 1.5, NFR-04 | Cao | Hủy phiếu bán hoàn kho, xóa tiền; khôi phục được | Đã bán 3 cái, thu 600.000 | Mở đơn → Hủy phiếu → đồng ý; sau đó Khôi phục ở nhật ký | Hủy: tồn về 20, không còn khoản thu, có nhật ký. Khôi phục: tồn 17, khoản thu 600.000 trở lại |
+| PH-08 | US-PH-07 | Cao | Không cho hủy phiếu nhập khi kho không còn đủ | Nhập 10, đã bán 8 | Mở phiếu nhập → Hủy phiếu | Báo không hủy được, không đổi gì |
+| PH-09 | BR-PH-07 | Cao | Khách trả: có hoặc không cộng kho | Đen S tồn 10 | Khách trả 2 cái có cộng kho; trả 1 cái hàng lỗi, bỏ tích cộng kho | Tồn 12 sau cả hai; shop nợ khách 600.000 |
+| PH-10 | CR-001 (tồn âm) | Cao | Tồn đang âm vẫn nhập được | Đen S tồn -8 | Nhập 3 cái | Lưu được, tồn -5 |
+| PH-11 | BR-PH-02 | Vừa | Không lưu phiếu chưa điền số lượng | Phiếu bán có mã nhưng trống số | Chọn mã, không điền số → Tiếp tục | Báo “Chưa điền số lượng nào” |
+| PH-12 | BR-PH-05 | Cao | Màu chưa chia size thì bán theo SL tổng | Đen có 30 chưa chia size | Bán 4 cái ở ô SL tổng | SL tổng còn 26, không sinh tồn theo size |
+| PH-13 | BR-PH-12 | Vừa | Bán dưới giá thành phải hỏi lại | Mã có giá thành 100.000 | Bán giá 50.000 | Cảnh báo thấp hơn giá thành; chọn Vẫn bán thì lưu |
+| PH-14 | BR-PH-08 | Vừa | Xuất khác (hỏng, tặng) không tính tiền | Đen S tồn 10 | Bán / Xuất → Xuất khác → Khách Một → 2 cái | Tồn giảm 2, khách không nợ |
+| PH-15 | 1.4 Đơn giá mặc định | Vừa | Khách trả hàng tự lấy giá đã bán cho khách đó | Đã bán Khách Một giá 180.000 (niêm yết 200.000) | Khách trả → Khách Một → Đen S 1 cái | Ô giá điền sẵn 180.000 |
+| PH-16 | NFR-13 | Vừa | Tải lại trang khi đang làm dở thì còn bản nháp | Phiếu bán đang điền Đen S 2 | Đợi tự lưu nháp → tải lại trang → Tiếp tục | Hỏi bản nháp; tiếp tục thì còn đủ số |
+| PK-01 | US-PK-01, 1.6 | Cao | Phiếu sắp hàng chuyển thành phiếu bán | Đen S tồn 10 | Tạo phiếu sắp hàng 5 cái cho Khách Một; mở phiếu → chuyển thành phiếu bán → lưu | Lúc sắp hàng kho không đổi; bán xong tồn 5, phiếu sắp hàng đã xong và gắn phiếu bán |
+| DH-01 | 1.7, BR-CN-02 | Vừa | Lọc đơn theo loại và “Chỉ đơn còn nợ” | 1 phiếu nhập đã trả đủ, 1 phiếu bán đủ tiền, 1 phiếu bán còn nợ | Đơn hàng → Tất cả ngày → loại Bán → tích Chỉ đơn còn nợ | Lần lượt 3, 2, 1 đơn |
+
+## Khách, NCC, công nợ, thanh toán, chứng từ (docs/spec/02)
+
+File `test/ui/b-khach.mjs`, 15 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CN-01 | US-CN-01, BR-CN-01 | Cao | Công nợ khách đúng công thức | Nợ đầu kỳ 1.000.000; bán 3.000.000; trả hàng 500.000; đã thu 2.000.000 | Mở chi tiết Khách Một | Còn nợ 1.500.000, khớp số ở danh sách khách |
+| CN-02 | 2.4, BR-TT | Cao | Thu nợ khách từ màn khách | Khách Một nợ 1.500.000 | Chi tiết khách → Thu tiền → 500.000 chuyển khoản → Lưu | 1 khoản thu 500.000 chuyển khoản, còn nợ 1.000.000 |
+| CN-03 | 2.4 | Vừa | Thu nợ số 0 bị chặn | Khách Một nợ 1.500.000 | Thu tiền → xóa số → Lưu | Báo “Nhập số tiền”, không lưu |
+| CN-04 | US-ND-01, BR-ND-02, 03 | Cao | Nhập nợ đầu kỳ không làm đổi doanh thu | Khách Hai chưa có giao dịch | Nhập nợ đầu kỳ 2.000.000, đang nợ | Công nợ 2.000.000, doanh thu vẫn 0 |
+| CN-05 | BR-ND-01 (trả dư) | Vừa | Nợ đầu kỳ NCC và khách trả dư đúng dấu | NCC Một, Khách Hai | Nhập nợ NCC 3.000.000 (shop đang nợ); Khách Hai trả dư 400.000 | Công nợ NCC -3.000.000, khách -400.000 |
+| CN-06 | BR-ND-04 | Vừa | Nhập nợ cũ hàng loạt: tên mới tự tạo, tên trùng bị chặn | Chưa có Khách Ba | Nhập nợ cũ hàng loạt: 2 dòng cùng tên Khách Ba → Lưu; sửa dòng 2 thành Khách Một → Lưu | Lần đầu báo tên bị trùng; lần sau lưu đủ 2 khách |
+| CN-07 | BR-CN-02 | Cao | Trả sau không gắn phiếu thì trừ vào phiếu cũ trước | 2 phiếu bán 400.000 và 600.000 chưa trả; thu 500.000 không gắn phiếu | Xem còn nợ từng phiếu | Phiếu cũ hết nợ, phiếu mới còn 500.000 |
+| CN-08 | BR-TT-01 | Vừa | Sửa khoản thu | Khoản thu 2.000.000 | Thu chi → khoản thu → Sửa → 1.800.000 → Lưu → đồng ý | Khoản thu 1.800.000, công nợ 1.700.000 |
+| CN-09 | BR-TT-02, NFR-04 | Cao | Xóa khoản thu rồi khôi phục | Khoản thu 2.000.000 | Thu chi → mở khoản thu → Xóa → đồng ý; khôi phục ở nhật ký | Xóa: nợ 3.500.000; khôi phục: nợ 1.500.000 |
+| CN-10 | BR-KH-03 | Vừa | Xóa khách còn nợ: cảnh báo, khôi phục được | Khách Một nợ 1.500.000 | Chi tiết khách → Sửa thông tin → Xóa → đồng ý; khôi phục | Câu hỏi có nhắc còn nợ; khôi phục lại đủ |
+| CN-11 | 2.1, BR-KH-01 | Vừa | Thêm khách mới, bắt buộc có tên | Màn Khách | + Thêm mới → Khách xưởng → bỏ trống tên → Lưu; điền “Chị Lan” → Lưu | Báo “Cần nhập tên”; sau đó có khách Chị Lan |
+| CN-12 | G-12, 1.5 | Cao | Hủy đơn mà khách đã trả tiền riêng | Bán chịu 600.000, khách trả sau 600.000 không gắn phiếu | Hủy đơn bán | Công nợ thành -600.000 (shop giữ tiền của khách) và người hủy được báo trước điều này |
+| CT-01 | G-14, BR-CT-02 | Vừa | Sửa phiếu bán không làm mất ảnh chứng từ chuyển khoản | Bán 3 cái, chuyển khoản 600.000, khoản thu có 1 ảnh chứng từ | Sửa phiếu còn 2 cái, trả 400.000 | Ảnh chứng từ vẫn gắn với khoản thu của phiếu |
+| CT-02 | BR-CT-01 | Vừa | Đính ảnh chuyển khoản khi thu tiền | Khách Một nợ 1.500.000 | Thu tiền → Chuyển khoản → chọn ảnh → Lưu | Khoản thu có ảnh chứng từ xem được |
+| CN-13 | 2.1 Nhóm, BR-KH-02 | Vừa | Ô chọn khách chỉ hiện đúng nhóm | Có khách xưởng, khách chi nhánh, NCC | Mở ô chọn khách ở phiếu bán và ô chọn NCC ở phiếu nhập | Phiếu bán: chỉ khách xưởng; phiếu nhập: chỉ NCC hàng |
+
+## Đăng nhập, nhân viên, phân quyền (docs/spec/00 mục 3, docs/spec/06)
+
+File `test/ui/c-quyen.mjs`, 20 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DN-01 | BR-AU-01…04 | Cao | Đăng nhập sai: báo đúng lỗi bằng tiếng Việt | Chỉ email được mời mới vào được | Nhập mật khẩu 3 ký tự; email chưa được mời; email chủ sai mật khẩu | “Mật khẩu cần ít nhất 6 ký tự”; “Email này chưa được chủ cửa hàng mời”; “Sai mật khẩu” |
+| DN-02 | BR-AU-05 | Cao | Chủ shop đăng nhập, tải lại trang vẫn còn đăng nhập | Email chủ đã cấu hình | Đăng nhập → tải lại trang | Vào app với toàn quyền, có mục Nhân viên, không hỏi lại mật khẩu |
+| DN-03 | BR-AU-06 | Cao | Có nút Đăng xuất trong app | Nhân viên dùng chung máy | Tìm nút Đăng xuất ở menu và Cài đặt | Có nút Đăng xuất |
+| DN-04 | BR-AU-06 | Cao | Đăng xuất bằng /logout | Đang đăng nhập | Mở /logout | Về màn đăng nhập, phiên cũ hết dùng |
+| DN-05 | F5 (đợt trước) | Cao | Người dùng tự đổi được mật khẩu đăng nhập | Đang đăng nhập | Tìm chức năng đổi mật khẩu đăng nhập trong Cài đặt | Có chức năng |
+| DN-06 | 6.1 | Thấp | Chữ hướng dẫn ở màn đăng nhập đúng với chế độ mời | KAMY_SIGNUP=invite | Đọc dòng chữ dưới nút Đăng nhập | Không nói “Người đăng ký đầu tiên là chủ cửa hàng” |
+| NV-01 | US-NV-01 | Cao | Mời nhân viên, nhân viên vào lần đầu, quyền tự áp | Chủ đang mở màn Nhân viên | Thêm Gmail x@shop.vn vai trò Thủ kho; x đăng nhập, lưu tên; chủ mở lại màn Nhân viên | Có quyền Thủ kho gắn với tài khoản x, lời mời bị xóa |
+| NV-02 | Ma trận quyền: Bán hàng | Cao | Nhân viên Bán hàng chỉ thấy phần của mình | Nhân viên quyền Bán hàng | Mở app, xem trang chủ, menu, chi tiết mã hàng | Có Bán / Xuất; không có Nhập hàng, Báo cáo, Nhân viên; không thấy giá vốn |
+| NV-03 | Ma trận quyền: Thủ kho | Cao | Thủ kho không thấy khách và tiền | Quyền: sửa mã, nhập, xuất, sản xuất, xem đơn | Mở app, xem menu, trang chủ | Có Nhập hàng; không có Khách, Thu chi, Báo cáo, Nhân viên |
+| NV-04 | Ma trận quyền: Chỉ xem | Cao | Người chỉ xem kho không có nút ghi nào | Chỉ có quyền Xem kho | Mở trang chủ và chi tiết mã | Không có Tạo mã, Nhập, Bán, Khách trả, Sửa số tồn, Xóa mã |
+| NV-05 | NFR-02, G-07 | Cao | Server chặn nhân viên ghi dữ liệu ngoài quyền | Nhân viên Bán hàng, gọi thẳng vào server (không qua giao diện) | Đổi giá vốn mã; thêm khoản vốn; xóa nhật ký; tự xóa khoản thu | Server từ chối cả bốn |
+| NV-06 | NFR-02, R1 | Cao | Server không gửi dữ liệu ngoài quyền xuống máy nhân viên | Nhân viên chỉ xem kho; shop có lương, giá vốn, công nợ | Xem dữ liệu server gửi về máy nhân viên | Không có khoản lương, giá vốn, khoản thu chi |
+| NV-07 | G-13, 6.2 | Cao | Xóa nhân viên qua giao diện: bị đẩy ra ngay và không vào lại được | Nhân viên đang mở app | Chủ mở Nhân viên → Xóa nhân viên → đồng ý | Máy nhân viên về màn đăng nhập; đăng nhập lại bị từ chối |
+| NV-08 | Cập nhật quyền tức thì | Cao | Đổi quyền thì máy nhân viên đổi ngay, không cần tải lại | Nhân viên Bán hàng đang mở app | Chủ tích thêm quyền Nhập hàng | Trong 3 giây máy nhân viên hiện nút Nhập hàng |
+| NV-09 | CR-001, G-01 | Cao | Nhân viên không có quyền thì không nhập được tồn đầu kỳ | Thủ kho không có quyền Ghi vốn | Tìm nút Nhập tồn đầu kỳ; gọi thẳng server | Không có nút, server từ chối; tồn không đổi |
+| NV-10 | G-05 | Vừa | Người được giao quyền Quản lý nhân viên thêm được người | Nhân viên có quyền Quản lý nhân viên | Mở Nhân viên → thêm Gmail mới | Thêm được |
+| NV-11 | R6, 6.2 | Vừa | Nội dung thư mời đúng với bản web | Đã mời một người chưa vào | Nhân viên → xem hướng dẫn thêm người và nội dung thư mời | Link là địa chỉ web đang chạy, không bảo nhân viên đăng nhập claude.ai |
+| NV-12 | G-16 | Vừa | Nhân viên có quyền sản xuất thêm được công đoạn | Nhân viên có Xem và Ghi sản xuất | Lưu cài đặt công đoạn | Server cho lưu (đặc tả 03 mục 3.1: quyền m_edit + m_view) |
+| NV-13 | Ma trận quyền: hủy phiếu | Cao | Không có quyền Hủy phiếu thì không thấy nút hủy | Nhân viên Bán hàng, có 1 phiếu bán | Mở đơn | Không có nút Hủy phiếu |
+| NV-14 | Bảo mật, mất quyền giữa chừng | Cao | Người chưa được mời không đọc được gì | Không đăng nhập | Gọi /api/me, /api/events, /api/audit, ảnh, lưu dữ liệu | Tất cả trả 401 |
+
+## Sản xuất, phiếu cắt, trở hàng, hàng hỏng (docs/spec/03 mục 3.1–3.5)
+
+File `test/ui/d-sanxuat.mjs`, 16 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SX-01 | US-SX-01, BR-SX-01 | Cao | Giao hàng cho nhà may | Xưởng May chưa giữ hàng | Sản xuất → Nhà may → Giao → Xưởng May → AO-01 Đen 100, giá 15.000 → Lưu | Xưởng May giữ 100, chưa nợ tiền công |
+| SX-02 | US-SX-02, BR-SX-02, 09, 10 | Cao | Nhà may trả 95, hỏng 5, có trừ đền | Xưởng May giữ 100, giá 15.000/cái, giá thành có định mức | Nhà may → Trả hàng → Giặt A 95, hỏng 5 → tích trừ đền → Lưu | Công 1.425.000; May giữ 0; Giặt giữ 95; có khoản đền 5 cái; nợ công = công − đền |
+| SX-03 | US-SX-03, BR-SX-06 | Cao | Hoàn thiện xuất về kho theo size | Hoàn Thiện A giữ 95 đen | Hoàn thiện → về kho: S 45, M 50 → Lưu | Tồn Đen S 45, M 50; có phiếu nhập từ sản xuất; Hoàn Thiện A giữ 0 |
+| SX-04 | US-SX-04, BR-SX-08 | Cao | Không xóa được phiếu giao khi hàng đã chuyển tiếp | Giao May 100, May đã chuyển 95 sang Giặt | Mở phiếu giao → Xóa | Báo “Không xóa được: hàng của phiếu này đã được chuyển tiếp”, phiếu còn nguyên |
+| SX-05 | BR-SX-04, 3.3 Trả tiền công | Cao | Trả tiền công cho xưởng | Xưởng May được công 1.425.000 | Trả tiền công 1.000.000 tiền mặt | Còn nợ xưởng 425.000 |
+| SX-06 | BR-SX-01 (chuyển vượt) | Vừa | Xưởng trả nhiều hơn số đang giữ: cảnh báo, ghi thừa hàng | Xưởng May giữ 100 | Trả 103 sang Giặt A | Có cảnh báo thừa; May giữ 0 (không âm), Giặt giữ 103 |
+| SX-07 | 3.3 Lỗi | Vừa | Trả hàng mà chưa chọn nơi chuyển đến | Xưởng May giữ 100 | Nhà may → Trả hàng → chọn xưởng, không chọn nơi nhận → Lưu | Báo “Chưa chọn nơi chuyển đến”, không lưu |
+| SX-08 | NFR-04, BR-SX-08 | Cao | Xóa phiếu hoàn thiện thì trừ lại kho | Hoàn thiện giữ 95, đã xuất về kho S 45, M 50 | Mở phiếu hoàn thiện → Xóa → đồng ý | Tồn về 0, phiếu nhập đi kèm bị xóa, Hoàn Thiện giữ lại 95 |
+| SX-09 | G-15, BR-SX-06 | Cao | Giá vốn của mã cập nhật theo hàng sản xuất về kho | Mã giá vốn 100.000, tồn 0; phiếu hoàn thiện có giá thành 83.000 | Hoàn thiện xuất về kho 95 cái | Giá vốn mã và giá vốn trên phiếu nhập là 83.000 |
+| CAT-01 | BR-CO-01, 02, 03 | Cao | Phiếu cắt: tạo → báo đã cắt → giao đi | Chưa có phiếu cắt | Tạo phiếu cắt Đen 50; mở phiếu → Báo đã cắt 48; Giao đi 48 cho In Thêu A | Phiếu cắt “Đã cắt” 48; kho cắt nháp 48 rồi còn 0; In Thêu A giữ 48; có tin ở Bàn giao |
+| CAT-02 | G-10 | Vừa | Xóa phiếu báo cắt thì phiếu cắt quay về Chờ cắt | Phiếu cắt đã báo cắt 48 | Mở phiếu báo cắt ở sản xuất → Xóa | Kho cắt nháp về 0 và phiếu cắt về “Chờ cắt” để làm lại |
+| CAT-03 | BR-CO (xóa mềm) | Vừa | Xóa và khôi phục phiếu cắt | Phiếu cắt Chờ cắt | Xóa → mục Đã xóa → Khôi phục | deleted rồi về open |
+| TH-01 | BR-SH-01, 02 | Cao | Trở hàng: tạo phiếu, chia cho 2 khách | Đen S tồn 10 | Tạo phiếu trở hàng Đen S 6; chia Khách Một 4, Khách Hai 2 | Kho không đổi; 2 phiếu sắp hàng 4 và 2; phiếu trở “Đã chia hết” |
+| TH-02 | G-09 | Vừa | Xóa phiếu sắp hàng tạo từ trở hàng thì số đã chia trả lại | Phiếu trở 6 cái, đã chia hết cho Khách Một (1 phiếu sắp hàng) | Xóa phiếu sắp hàng đó | Phiếu trở hàng còn 6 cái để chia lại |
+| HH-01 | BR-SX-11, 12 | Vừa | Bán thanh lý và từ thiện hàng hỏng | Hoàn thiện làm hỏng 5 cái | Thanh lý: bán 2 cái giá 30.000; từ thiện 1 cái; thử bán 10 cái | Còn 2 cái hàng hỏng, doanh thu thanh lý 60.000; bán 10 bị chặn |
+| CD-01 | BR-CD-01…03 | Vừa | Thêm công đoạn mới | 5 công đoạn chuẩn | Cài đặt công đoạn → thêm “Đính đá” | Có công đoạn Đính đá nằm trước Hoàn thiện và một xưởng cùng tên |
+
+## Vải, nguyên phụ liệu, định mức, NCC vải/NVL (docs/spec/03 mục 3.6)
+
+File `test/ui/e-nvl.mjs`, 12 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NVL-01 | 3.6 Mã NVL, BR-NVL quy đổi | Cao | Tạo mã NVL có quy đổi đơn vị mua/dùng | Chưa có NVL | Tạo CUC: mua theo hộp, 1 hộp = 100 cái, giá 50.000/hộp, tồn 3 hộp | Giá lưu 500/cái; tồn 300 cái |
+| NVL-02 | US-NVL-01, BR-NVL-02, 03 | Cao | Mua NVL tính giá bình quân, ghi nợ NCC | Chỉ tồn 10 giá 20.000 | Mua 10 cuộn giá 30.000 từ NCC Chỉ, chưa trả | Tồn 20, giá 25.000, nợ NCC 300.000 |
+| NVL-03 | BR-NVL-04 | Cao | Xuất NVL vượt tồn bị chặn | Chỉ tồn 10 | Xuất dùng 12; rồi 4 | 12 bị chặn “Không đủ tồn”; 4 thì tồn còn 6 |
+| NVL-04 | US-NVL-02, BR-NVL-05 | Cao | Báo cắt tự trừ NVL theo định mức | Chỉ tồn 100, AO-01 định mức 0,5 cuộn/cái | Báo cắt 100 cái AO-01 | Tồn chỉ còn 50, có phiếu xuất tự động gắn phiếu cắt |
+| NVL-05 | BR-SX-08 | Cao | Xóa phiếu cắt thì hoàn lại NVL đã trừ | Đã báo cắt 100, trừ 50 cuộn | Xóa phiếu báo cắt | Tồn chỉ về 100, phiếu xuất tự động bị xóa |
+| NVL-06 | BR-NCCV-01, 02 | Cao | Trả tiền NCC NVL | Nợ NCC Chỉ 300.000 | Trả NCC 200.000 | Còn nợ 100.000 |
+| NVL-07 | BR-NCCV-02 | Vừa | Trả NCC NVL nhiều hơn nợ phải hỏi lại | Nợ NCC Chỉ 300.000 | Trả 500.000 | Có câu hỏi xác nhận trả vượt; đồng ý thì thành trả trước 200.000 |
+| NVL-08 | BR-NVL-04 Trả lại NCC | Vừa | Trả lại NVL cho NCC giảm nợ và giảm tồn | Đã mua 10 cuộn chưa trả 300.000; tồn 10 | Xuất → Trả lại NCC → 4 cuộn giá 30.000 | Tồn 6, nợ 180.000 |
+| NVL-09 | Định mức, 5.6 Giá thành | Cao | Giá thành = định mức NVL + công + khác | Chỉ 20.000/cuộn | Định mức AO-01: 0,5 cuộn chỉ; công cắt 5.000, may 15.000; khác 2.000 | Giá thành 32.000 |
+| VAI-01 | BR-VAI-01 | Cao | Nhập vải theo cây (yard, tệ, cước) | Có NCC Vải | Nhập vải V01 màu Đen, 2 cây 100 y và 50 y; giá 10 tệ/y, tỷ giá 3.500, cước 100 kg × 5.000 | Tồn 137,16 m; tiền 5.250.000 + 500.000; giá/m = 41.922 |
+| VAI-02 | BR-VAI-03 | Vừa | Kiểm kê vải: thiếu thì trừ tồn và ghi lý do | Vải nhập qua giao diện 2 cây 60 m và 40 m | Kiểm kê vải → cây 60 còn 55 → lý do Hao hụt → Lưu | Tồn 95 m, có phiếu hao hụt 5 m |
+| NVL-10 | BR-NVL-04 Bán lại | Vừa | Không cho tạo trùng mã NVL | Đã có mã CHI | Tạo mã CHI lần nữa | Báo mã đã có |
+
+## Chi nhánh cửa hàng (docs/spec/04 mục 4.1)
+
+File `test/ui/f-chinhanh.mjs`, 16 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CNH-01 | 4.1 | Vừa | Thêm chi nhánh, bắt buộc có tên | Chưa có chi nhánh | Thêm chi nhánh: để trống tên → Lưu; nhập tên → Lưu | Báo “Cần nhập tên chi nhánh”; lần hai lưu được |
+| CNH-02 | US-CNH-01, BR-CNH-04 | Cao | Chuyển hàng từ kho tổng sang chi nhánh, có phí | Kho tổng AO-01 Đen S 20 | Chi nhánh Q1 → Nhận hàng từ kho tổng → 10 cái, phí 30.000 tiền mặt → Lưu | Kho tổng 10, chi nhánh 10, chi phí “Chuyển hàng chi nhánh” 30.000 đã trả, doanh thu không đổi |
+| CNH-03 | 4.1 (vượt tồn) | Cao | Chuyển quá tồn kho tổng bị chặn | Kho tổng 20 | Chuyển 25 cái sang Q1 | Báo vượt tồn kho tổng, không lưu |
+| CNH-04 | BR-CNH-02 | Cao | Chi nhánh bán cho khách lẻ: mặc định trả đủ | Q1 có 10 cái | Bán 3 cái giá 200.000, khách lẻ, để trống ô trả tiền | Q1 còn 7; khoản thu 600.000; kho tổng không đổi |
+| CNH-05 | BR-CNH-02, 03 | Cao | Chi nhánh bán cho khách quen: mặc định ghi nợ | Q1 có 10 cái | Bán 3 cái cho Khách Một, để trống trả tiền; rồi thu nợ 250.000 | Nợ ở chi nhánh 600.000 rồi còn 350.000; nợ kho tổng vẫn 0 |
+| CNH-06 | 4.1 (bán vượt tồn) | Cao | Chi nhánh bán quá tồn: cảnh báo, vẫn lưu được | Q1 có 10 cái | Bán 12 cái | Có cảnh báo “tồn chi nhánh sẽ âm”; đồng ý thì tồn −2 |
+| CNH-07 | 4.1 ret | Cao | Khách trả hàng ở chi nhánh, có và không nhập lại tồn | Q1 có 10 cái | Khách trả 2 cái (nhập lại tồn); trả 1 cái hỏng (bỏ tích) | Tồn 12 sau phiếu đầu, không đổi sau phiếu hai |
+| CNH-08 | 4.1 back | Cao | Trả hàng tốt về kho tổng | Q1 có 10, kho tổng 20 | Trả về kho 4 cái, hàng tốt | Q1 còn 6, kho tổng 24 |
+| CNH-09 | 4.1 back dmg | Vừa | Trả hàng hỏng về kho tổng vào mục hàng hỏng | Q1 có 10, kho tổng 20 | Trả về kho 3 cái, hàng hỏng | Q1 còn 7, kho tổng vẫn 20, hàng hỏng 3 |
+| CNH-10 | 4.1 wsh | Cao | Gửi lại xưởng từ chi nhánh | Q1 có 10 | Gửi lại xưởng 5 cái → Hoàn Thiện A | Q1 còn 5, xưởng giữ 5, có phiếu sản xuất |
+| CNH-11 | 4.1 xin, xout | Vừa | Nhập khác, xuất khác ở chi nhánh; xuất quá tồn bị chặn | Q1 có 10 | Nhập khác 5; xuất khác 3; xuất khác 100 | Tồn 15 → 12; lần ba bị chặn |
+| CNH-12 | BR-CNH-04, 05 | Cao | Xóa rồi khôi phục phiếu chuyển hàng có phí | Đã chuyển 10 cái phí 30.000 | Xóa phiếu; khôi phục phiếu | Xóa: kho tổng 20, Q1 0, bỏ khoản phí; khôi phục: 10/10 và có lại khoản phí |
+| CNH-13 | BR-CNH-05 | Cao | Xóa phiếu bán chi nhánh thì khoản thu đi theo | Q1 bán 3 cái thu 600.000 | Xóa phiếu; khôi phục | Xóa: tồn 10, khoản thu không tính; khôi phục: tồn 7, thu 600.000 |
+| CNH-14 | G-11 (rà soát trước) | Cao | Xóa phiếu gửi lại xưởng khi xưởng đã chuyển hàng đi | Q1 gửi 5 cái cho Hoàn Thiện A, hoàn thiện đã nhập về kho tổng 5 | Xóa phiếu gửi lại xưởng của chi nhánh | Không cho xóa, vì hàng đã về kho tổng (nếu không hàng bị nhân đôi) |
+| CNH-15 | US-CNH-02, BR-CNH-06 | Cao | Nhân viên chi nhánh chỉ thấy chi nhánh của mình | Nhân viên gán vào Q1; có Q1 và Q2 | Nhân viên mở Chi nhánh | Chỉ thấy Q1; không có nút nhận hàng từ kho tổng và gửi lại xưởng |
+| CNH-16 | 4.1 xóa mềm | Vừa | Xóa và khôi phục chi nhánh | Q1 còn 10 cái | Sửa chi nhánh → Xóa chi nhánh; khôi phục | Hộp hỏi nêu còn 10 cái; xóa xong không thấy; khôi phục thấy lại, tồn vẫn 10 |
+
+## Chi phí, vốn, lương, đầu kỳ, báo cáo, kết sổ, giá vốn FIFO (docs/spec/04 mục 4.2–4.4, docs/spec/05)
+
+File `test/ui/g-tien.mjs`, 20 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CP-01 | US-LG-01, BR-LG-02, 03 | Cao | Chi lương trừ ngày nghỉ | Lương tháng 7.800.000, 26 công | Ghi khoản chi → Lương nhân viên → tên, lương 7.800.000, nghỉ 2 ngày → Lưu | Một khoản Lương nhân viên 7.200.000 |
+| CP-02 | BR-LG-03 | Cao | Ghi nhiều hạng mục một lần, chưa trả thì không trừ quỹ | Quỹ 0 | Điền 2 hạng mục 1.000.000 và 500.000, để “Chưa thanh toán” → Lưu; mở 1 khoản → Thanh toán | 2 khoản; quỹ 0; sau khi trả khoản 1.000.000 quỹ −1.000.000 |
+| CP-03 | 4.3 lỗi nhập | Vừa | Chặn chi phí trống và lương thiếu tên | — | Lưu khi chưa điền; rồi điền lương không tên | Hai thông báo đúng, không lưu gì |
+| CP-04 | 4.2 | Cao | Chi đầu tư, góp vốn vào đúng quỹ | Quỹ 0 | Góp vốn 10.000.000 chuyển khoản; chi đầu tư 3.000.000 tiền mặt đã trả | Ngân hàng 10.000.000, tiền mặt −3.000.000; vốn ban đầu 10.000.000 |
+| CP-05 | 4.2 sửa, xóa | Vừa | Sửa rồi xóa khoản chi | Khoản chi 500.000 đã trả | Sửa thành 700.000; xóa | Quỹ −700.000 rồi về 0; nhật ký có dòng xóa |
+| QU-01 | 4.4, 5.5 | Cao | Nhập tồn quỹ đầu kỳ | Chưa có | Nhập tiền mặt 5.000.000, tài khoản 20.000.000 | Tồn quỹ 25.000.000, vốn ban đầu 25.000.000, doanh thu 0 |
+| QU-02 | 5.5 Bổ sung vốn | Vừa | Bổ sung vốn rồi xóa | Quỹ 0 | Vốn ban đầu → + Bổ sung vốn 2.000.000 tiền mặt; xóa khoản đó | Quỹ và vốn +2.000.000; xóa thì về 0 |
+| QU-03 | 5.5 Tồn quỹ | Cao | Tồn quỹ cộng đủ mọi nguồn tiền, đúng tiền mặt và ngân hàng | Khách trả 2.000.000 TM; trả NCC 300.000 CK; trả công xưởng 400.000 TM; đền 100.000; chi phí 150.000 TM; góp vốn 1.000.000 CK; mua NVL trả 200.000 TM | Mở Tồn quỹ | Tiền mặt 1.250.000; ngân hàng 700.000; tiền đền không tính |
+| OT-01 | 4.4, BR-DK-01, 04 | Cao | Nhập tồn đầu kỳ hàng thành phẩm | AO-01 Đen S 10, giá vốn 100.000 | Nhập tồn đầu kỳ → AO-01 Đen S 5 → Lưu | Tồn 15; vốn ban đầu 500.000; quỹ, doanh thu không đổi |
+| OT-02 | BR-DK-03 | Cao | Xóa dòng tồn đầu kỳ thì hoàn lại tồn | Đã nhập tồn đầu kỳ 5 cái | Nhập 5 cái rồi bấm Xóa dòng vừa nhập | Tồn về 10, vốn ban đầu 0, không còn phiếu đầu kỳ |
+| OT-03 | BR-DK-02 | Vừa | NVL đầu kỳ số âm = điều chỉnh giảm, không trừ quá số có | Chỉ tồn 10 | Tồn đầu kỳ NVL: +5 rồi −3 rồi −100 | Tồn 15 → 12; lần ba bị từ chối |
+| BC-01 | US-BC-01, 5.3 | Cao | Báo cáo lãi lỗ cơ bản | Nhập 20 cái giá 120.000, bán 10 cái giá 200.000 | Báo cáo 7 ngày | Doanh thu 2.000.000, lãi gộp 800.000 |
+| BC-02 | 5.3 trả hàng, hao hụt | Cao | Trả hàng không nhập lại, hàng tặng, kiểm thiếu vào đúng ô | Bán 10 × 200.000 (vốn 120.000); khách trả 2 không nhập lại; tặng 1; kiểm thiếu 1; chi phí 100.000 | Kết sổ hôm nay | Doanh thu 1.600.000; giá vốn 1.200.000; hao hụt 240.000; lãi ròng 60.000 |
+| BC-03 | 5.4 FIFO | Cao | Giá vốn nhập trước bán trước | AO-01 chưa có hàng | Nhập 10 cái giá 100.000; nhập 10 cái giá 140.000; bán 15 cái giá 200.000 | Giá vốn 1.700.000; 5 cái còn lại trị giá 700.000 |
+| BC-04 | 5.5 Vốn thực tế | Cao | Vốn thực tế cân với lãi | Góp vốn 5.000.000; nhập 20 × 120.000 trả đủ; bán 10 × 200.000 thu đủ | Xem Vốn thực tế | Quỹ 4.600.000 + kho 1.200.000 = 5.800.000; hơn vốn ban đầu đúng bằng lãi 800.000 |
+| BC-05 | 5.1 kỳ | Vừa | Lọc kỳ báo cáo | 1 phiếu bán hôm nay, 1 phiếu 10 ngày trước | Chọn Hôm nay, 7 ngày, 30 ngày | Số bán 10, 10, 13 |
+| BC-06 | BR-CNH, 5.3 | Cao | Lãi chi nhánh cộng vào lợi nhuận ròng | Q1 nhận 10 cái vốn 120.000, bán 5 × 200.000 | Báo cáo 7 ngày | Lợi nhuận ròng 400.000 |
+| KS-01 | 5.6 Kết sổ | Cao | Kết sổ cuối ngày đúng tiền thu chi trong ngày | Hôm nay thu 2.000.000 TM, chi phí 150.000 TM; hôm qua thu 999.000 | Kết sổ → Hôm nay; Hôm qua | Thu TM 2.000.000, chi TM 150.000; hôm qua không lẫn vào |
+| KS-02 | G-04 (rà soát trước) | Cao | Tiền đền của xưởng không phải tiền mặt chi ra | Hôm nay trừ đền xưởng 300.000 (không có tiền ra khỏi két) | Kết sổ hôm nay so với Tồn quỹ | Chi tiền mặt 0, khớp Tồn quỹ |
+| KS-03 | 5.6 Mã bán chạy | Vừa | Gợi ý mã bán chạy sắp hết | 30 ngày bán 30 cái, tồn 5 | Mở Mã bán chạy sắp hết | Có AO-01, còn đủ 5 ngày |
+
+## Mật mã, bàn giao, sao lưu, xuất file, cài đặt, lịch sử (docs/spec/06)
+
+File `test/ui/h-hethong.mjs`, 16 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| MM-01 | 6.3 | Cao | Đặt mật mã: chặn sai dạng, không lưu chữ thật | Chưa đặt mật mã | Đặt “12”; đặt 2468 / 2469; đặt 2468 hai lần | Hai lần đầu báo lỗi; lần ba lưu dạng băm |
+| MM-02 | US-PIN-01 | Cao | Hủy phiếu phải nhập mật mã; đúng thì 30 giây không hỏi lại | Đã đặt mật mã | Hủy phiếu bán → nhập đúng | Hỏi mật mã trước, đúng thì hủy được, hết 30 giây hỏi lại |
+| MM-03 | US-PIN-01 | Cao | Sai 5 lần thì khóa 5 phút, tải lại trang vẫn khóa | Đã đặt mật mã | Hủy phiếu → nhập sai 5 lần → tải lại → nhập đúng | Khóa 5 phút, không hủy được phiếu |
+| BG-01 | 6.4 | Cao | Nhắn bàn giao, máy khác thấy ngay | Chủ và nhân viên cùng mở app | Nhân viên gửi “Giao hàng 3h” ở Bàn giao | Máy chủ shop hiện tin và huy hiệu chưa đọc |
+| BG-02 | 6.4 notifs | Vừa | Tạo phiếu sắp hàng thì máy khác có thông báo | Chủ và nhân viên cùng mở app | Nhân viên tạo phiếu sắp hàng | Máy chủ shop có thông báo phiếu sắp hàng mới |
+| PK-02 | G-08 (rà soát trước) | Cao | Hủy phiếu bán tạo từ phiếu sắp hàng thì phiếu sắp mở lại | Phiếu sắp hàng đã bán xong | Hủy phiếu bán | Phiếu sắp hàng trở về chưa bán, soạn lại được |
+| SL-01 | 6.6, US-BK-01 | Cao | Xóa toàn bộ rồi khôi phục từ bản sao lưu | Có mã, phiếu, khoản thu | Đặt mật khẩu bảo mật → Xóa toàn bộ (nhập sai rồi đúng) → từ màn Nhân viên mở Cài đặt → Khôi phục bản sao lưu trước khi xóa | Sai thì không xóa; đúng thì sạch dữ liệu; khôi phục về đủ như cũ |
+| SL-03 | 6.6 | Cao | Mở Cài đặt từ màn bất kỳ đều thấy danh sách bản sao lưu | Đã có 1 bản sao lưu | Đang ở Kho → Cài đặt → kéo xuống Khôi phục dữ liệu | Thấy bản sao lưu và nút Khôi phục |
+| SL-02 | 6.6 | Cao | Tải toàn bộ dữ liệu JSON, không lộ mật mã | Có dữ liệu, đã đặt mật mã | Cài đặt → Tải toàn bộ dữ liệu (JSON) | File đủ số bản ghi, không có nhóm secure và pin |
+| XF-01 | 6.6 Xuất Excel | Cao | Xuất toàn bộ ra Excel | Có dữ liệu | Cài đặt → Xuất toàn bộ ra Excel | File .xlsx mở được, đủ các sheet, đúng tồn |
+| XF-02 | 6.6 PDF, x_pdf | Cao | Xuất PDF phiếu bán, báo cáo, kết sổ | Có 1 phiếu bán | Mở phiếu → Xuất PDF; Báo cáo → PDF; Kết sổ → PDF | 3 file PDF hợp lệ |
+| CS-01 | 6.7 | Vừa | Cài đặt: tên shop, màu, ẩn mục | Mặc định | Nhập tên shop, đổi màu, ẩn mục Đơn → Lưu → tải lại | Tên shop hiện trên phiếu; màu đổi; không còn mục Đơn ở thanh dưới |
+| CS-02 | 6.7 cỡ chữ, ngôn ngữ | Thấp | Đổi cỡ chữ và ngôn ngữ theo máy | Tiếng Việt, cỡ Vừa | Chọn cỡ lớn nhất, English → Lưu | Giao diện to hơn, có chữ tiếng Anh, không lỗi |
+| LS-01 | CR-001 Lịch sử thay đổi | Cao | Lịch sử thay đổi ghi ai, lúc nào, cũ → mới | Có dữ liệu | Sửa tên khách; mở Nhân viên → Lịch sử thay đổi | Có dòng Sửa, hiện tên cũ và tên mới |
+| LS-02 | CR-001 | Cao | Nhân viên thường không xem được lịch sử thay đổi | Nhân viên bán hàng | Gọi /api/audit bằng tài khoản nhân viên | Bị từ chối (403) |
+| AI-01 | CR-002 | Vừa | AI tắt: gõ lệnh, ghim lệnh, đính kèm vẫn có, không treo | Chưa bật AI | Ô tìm ở Kho: xem nút đính kèm; gõ “AO-01” rồi Enter | Có nút đính kèm, tìm ra AO-01, không lỗi |
+
+## Nhiều máy, mất mạng, tốc độ (docs/spec/00 NFR, docs/spec/07)
+
+File `test/ui/i-nhieumay.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DT-01 | NFR-06 thời gian thực | Cao | Máy A bán, máy B thấy tồn mới ngay | Hai máy cùng mở Kho, tồn 10 | Máy A bán 4 cái | Máy B thành 6 trong 2 giây, không tải lại |
+| DT-02 | NFR-07 | Cao | Ba máy cùng bán một mã: không mất lượt trừ kho | Tồn 20 | 3 máy cùng lúc bán 2, 3, 4 cái | Tồn 11, đủ 3 phiếu |
+| DT-03 | 7, merge ở server | Cao | Hai máy sửa hai ô khác nhau của một mã | Máy A, B cùng mở form sửa AO-01 | A đổi giá bán 250.000 và lưu; B đổi tên và lưu sau | Giữ cả hai thay đổi |
+| DT-05 | NFR-07 | Cao | Sửa tên mã trong lúc máy khác bán: không ghi đè tồn | Tồn 10; máy B đang mở form sửa AO-01 | Máy A bán 4 cái; máy B đổi tên rồi lưu | Tồn 6 và tên mới |
+| MM-10 | E6 (rà soát trước) | Cao | Mất mạng: phải báo cho người dùng biết | Đang mở Kho thì mất mạng | Ngắt mạng 5 giây, không bấm gì | App hiện thông báo mất kết nối, số liệu có thể cũ |
+| MM-11 | NFR mất mạng | Cao | Lưu phiếu khi mất mạng: không báo lưu thành công giả, không mất phiếu đang điền | Phiếu bán 3 cái đã điền, mạng rớt | Bấm Lưu; mạng có lại; lưu lại | Báo lưu không được; sau khi có mạng lưu được đúng 1 phiếu, tồn trừ 1 lần |
+| DT-04 | NFR-06 nối lại | Cao | Có mạng lại thì tự cập nhật dữ liệu mới | Máy B mất mạng; trong lúc đó máy A bán 4 cái | Máy B có mạng lại | Máy B tự cập nhật tồn trong 15 giây |
+| TD-02 | NFR-01, 02 tốc độ | Cao | 500 mã, 10.000 phiếu: mở app và báo cáo đủ nhanh | 500 mã, 300 khách, 10.000 phiếu (khoảng 1 năm) | Mở app; tìm mã; mở Báo cáo Tất cả | Mở app < 5 giây; tìm < 1 giây; báo cáo < 3 giây |
+
+## Quét mọi màn ở 3 cỡ: không tràn ngang, không lỗi console
+
+File `test/ui/k-bocuc.mjs`, 3 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| BCUC-360 | Bố cục, NFR điện thoại trước | Cao | Mọi màn và bảng ở bề rộng 360 px | Bản sao dữ liệu demo | Mở lần lượt 8 màn, 5 tab phiếu, 18 bảng chi tiết | Không tràn ngang, không lỗi |
+| BCUC-390 | Bố cục, NFR điện thoại trước | Cao | Mọi màn và bảng ở bề rộng 390 px | Bản sao dữ liệu demo | Mở lần lượt 8 màn, 5 tab phiếu, 18 bảng chi tiết | Không tràn ngang, không lỗi |
+| BCUC-1440 | Bố cục, NFR điện thoại trước | Cao | Mọi màn và bảng ở bề rộng 1440 px | Bản sao dữ liệu demo | Mở lần lượt 8 màn, 5 tab phiếu, 18 bảng chi tiết | Không tràn ngang, không lỗi |

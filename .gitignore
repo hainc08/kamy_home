@@ -4,3 +4,5 @@ local/data/
 kamyhome-*.json
 .env
 node_modules/
+test/ui/ket-qua/
+docs/bao-cao/

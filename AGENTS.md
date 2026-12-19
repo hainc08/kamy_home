@@ -44,6 +44,8 @@ npm start                            # http://127.0.0.1:8091 (cổng trong local
 KAMY_AUTH=none npm start             # bản demo: không đăng nhập, vào thẳng quyền chủ shop (uid demo-owner)
 KAMY_DB=file npm start               # không cần MySQL, lưu file JSON trong local/data
 npm test                             # test server (node:test, chế độ file, không cần MySQL)
+node test/ui/run.mjs [PH-,CN-12] [--vp=pc]  # testcase giao diện: Chrome thật, server và dữ liệu tạm; không có trong npm test
+node test/ui/tai-lieu.mjs            # sinh lại docs/kiem-thu/testcase.md từ test/ui/*.mjs
 python tools/xlsx-to-seed.py <file.xlsx>              # file "Xuất toàn bộ ra Excel" → local/data/seed-demo.json
 node local/import-json.mjs <file.json> [--replace]    # nạp file JSON (tắt server trước khi nạp)
 node local/reset-password.mjs <email>                 # đặt lại mật khẩu, in mật khẩu mới, đăng xuất mọi máy (tắt server trước)
