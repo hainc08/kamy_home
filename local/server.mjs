@@ -338,6 +338,35 @@ const HTML_FIXES = {
   link_domain: [
     ["APP_LINK='https://claude.ai/artifact/8sZ8msMPF8iMwgZU3EdNkr';", "APP_LINK=location.origin+'/';"],
   ],
+  // AI tắt: vẫn hiện lệnh ghim và nút đính kèm (sample_tay của shim, sample.off=1). Chữ gõ tay chạy như khi không có AI;
+  // chỉ file đính kèm và lệnh ghim mới mở bảng "Nhờ app AI khác".
+  ai_tat_van_hien: [
+    ["claude.use('sample').then(s=>{sample=s?aiWrap(s):s;attVis()});",
+     "claude.use('sample').then(async s=>{const k=s?null:await claude.use('sample_tay');sample=s||k?aiWrap(s||k):null;if(k)sample.off=1;attVis()});"],
+    ["if(tx==null){if(sample&&t.split(/\\s+/).length>=2&&!localHit(t))return aiCommand(t,'');if(!isCmd(t)){if(sample&&t.split(",
+     "if(tx==null){const kpP=window.kpPinOn;window.kpPinOn=0;if(kpP&&sample&&sample.off&&!(isCmd(t)&&localParse(t).items.length))return aiCommand(t,'');" +
+     "if(sample&&!sample.off&&t.split(/\\s+/).length>=2&&!localHit(t))return aiCommand(t,'');if(!isCmd(t)){if(sample&&!sample.off&&t.split("],
+    ["toast(sample?'AI đang đọc lệnh…'", "toast(sample&&!sample.off?'AI đang đọc lệnh…'"],
+    ["if(sample){try{r=await aiParse(t)}", "if(sample&&!sample.off){try{r=await aiParse(t)}"],
+    ["return sample&&t.split(/\\s+/).length>=2?aiCommand(t,''):go(t)}", "return sample&&!sample.off&&t.split(/\\s+/).length>=2?aiCommand(t,''):go(t)}"],
+    ["if(id==='pq'&&sample&&t.split(", "if(id==='pq'&&sample&&!sample.off&&t.split("],
+    ["if(id==='gq'&&(!sample||t.split(", "if(id==='gq'&&(!sample||sample.off||t.split("],
+    ["if(!sample||t.split(/\\s+/).length<2){inp.dispatchEvent", "if(!sample||sample.off||t.split(/\\s+/).length<2){inp.dispatchEvent"],
+    ["${sample&&RT.x_ai?'Thêm mã, hoặc nhờ AI", "${sample&&!sample.off&&RT.x_ai?'Thêm mã, hoặc nhờ AI"],
+    ["${sample&&RT.x_ai?'Gõ mã, hoặc nhờ AI", "${sample&&!sample.off&&RT.x_ai?'Gõ mã, hoặc nhờ AI"],
+    ["if(sample&&RT.x_ai&&(AT||t.split(/\\s+/).length>=2)){", "if(sample&&RT.x_ai&&(AT||!sample.off&&t.split(/\\s+/).length>=2)){AI_TXT=t;"],
+    // Form tạo/sửa mã: đi chung đường với ô tìm chính để bảng có đúng lệnh, ảnh và chỗ dán kết quả.
+    ["Điền mã hàng theo tài liệu và ảnh đính kèm, chèn ảnh sản phẩm':'');if(!t)return;",
+     "Điền mã hàng theo tài liệu và ảnh đính kèm, chèn ảnh sản phẩm':'');if(!t)return;if(sample.off)return aiCommand((editing?'Sửa mã '+editing+': ':'Tạo mã hàng mới: ')+t,'fq','fq');"],
+    ["toast(err?.code==='rate_limited'?'AI đang bận, thử lại sau ít phút. File", "toast(sample&&sample.off?'Làm theo bảng đang mở. File vẫn còn đính kèm.':err?.code==='rate_limited'?'AI đang bận, thử lại sau ít phút. File"],
+    ["toast(er?.code==='rate_limited'?'AI đang bận, thử lại sau ít phút. File", "toast(sample&&sample.off?'Làm theo bảng đang mở. File vẫn còn đính kèm.':er?.code==='rate_limited'?'AI đang bận, thử lại sau ít phút. File"],
+    ["if(!r){if(err?.code==='rate_limited')toast(", "if(!r){if(err?.code==='rate_limited'&&!(sample&&sample.off))toast("],
+    ["let items=[];if(sample){toast('AI đang đọc…'", "let items=[];if(sample&&!sample.off){toast('AI đang đọc…'"],
+    ["!=='vi'&&sample?'<button class=\"btn g s\" data-i18ai", "!=='vi'&&sample&&!sample.off?'<button class=\"btn g s\" data-i18ai"],
+    ["?'Kết quả từ AI khác':'⚠ AI của app đang bận hoặc đã hết lượt'", "?'Kết quả từ AI khác':(sample&&sample.off?'Nhờ app AI khác đọc giúp':'⚠ AI của app đang bận hoặc đã hết lượt')"],
+    ["nhập vải'):'⚠ AI của app đang bận hoặc đã hết lượt'", "nhập vải'):(sample&&sample.off?'Nhờ app AI khác đọc giúp':'⚠ AI của app đang bận hoặc đã hết lượt')"],
+    ["const q=$('#q');q.value=p.t;q.dispatchEvent(new Event('input',{bubbles:true}));", "const q=$('#q');q.value=p.t;q.dispatchEvent(new Event('input',{bubbles:true}));window.kpPinOn=1;"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");

@@ -17,7 +17,7 @@ Remote: `https://github.com/hainc08/kamy_home.git`, nhánh `main`.
 
 ## Quy tắc cứng
 
-- **Không sửa `index.html`.** Đây là prototype của khách (1,5 MB, 8.381 dòng), giống từng byte với `ref/kamyhome-index.txt`. Mọi thay đổi hành vi đi qua lớp shim hoặc server; server chèn `<script src="/kamy-shim.js">` trước thẻ `<script>` đầu tiên khi phục vụ trang. Kiểm: `cmp index.html ref/kamyhome-index.txt`. Lỗi trong chính file gốc thì sửa lúc phục vụ bằng `HTML_FIXES` trong `local/server.mjs` (thay đúng chuỗi, không khớp thì bỏ qua), kèm test. `HTML_FIXES` chia nhóm, mỗi nhóm chỉ áp khi mọi chuỗi của nhóm khớp đúng một lần. Các nhóm: sửa `@media(max-width:520px){` dòng 51 quên đóng; tồn âm vẫn cho phiếu làm tồn tăng; Kiểm kê ô âm hỏi lý do; tồn đầu kỳ chỉ chủ shop hoặc người có quyền `i_edit`; `kp_app` mở `window.KPAPP` (getter) vì toàn bộ script app nằm trong một khối `{ }`, biến `let/const` và hàm `async` không ra phạm vi toàn cục. Tính năng thêm (hộp lý do sửa tồn âm, màn Lịch sử thay đổi) nằm ở `local/kamy-patch.js`, server chèn trước `</body>`.
+- **Không sửa `index.html`.** Đây là prototype của khách (1,5 MB, 8.381 dòng), giống từng byte với `ref/kamyhome-index.txt`. Mọi thay đổi hành vi đi qua lớp shim hoặc server; server chèn `<script src="/kamy-shim.js">` trước thẻ `<script>` đầu tiên khi phục vụ trang. Kiểm: `cmp index.html ref/kamyhome-index.txt`. Lỗi trong chính file gốc thì sửa lúc phục vụ bằng `HTML_FIXES` trong `local/server.mjs` (thay đúng chuỗi, không khớp thì bỏ qua), kèm test. `HTML_FIXES` chia nhóm, mỗi nhóm chỉ áp khi mọi chuỗi của nhóm khớp đúng một lần. Các nhóm: sửa `@media(max-width:520px){` dòng 51 quên đóng; tồn âm vẫn cho phiếu làm tồn tăng; Kiểm kê ô âm hỏi lý do; tồn đầu kỳ chỉ chủ shop hoặc người có quyền `i_edit`; `kp_app` mở `window.KPAPP` (getter) vì toàn bộ script app nằm trong một khối `{ }`, biến `let/const` và hàm `async` không ra phạm vi toàn cục; `ai_tat_van_hien` giữ lệnh ghim và nút đính kèm khi AI tắt. Tính năng thêm (hộp lý do sửa tồn âm, màn Lịch sử thay đổi) nằm ở `local/kamy-patch.js`, server chèn trước `</body>`.
 - Số liệu (tồn, giá vốn, công nợ, tồn quỹ, lãi lỗ) phải khớp bản trên claude.ai với cùng dữ liệu. Không "sửa giúp" logic nghiệp vụ trong app.
 - Không đưa dữ liệu thật của khách lên git (file JSON xuất dữ liệu, ảnh, `.env`).
 
@@ -60,7 +60,7 @@ Nhánh: `main` mã nguồn chính; `demo` tự deploy lên Hostinger **kamyhome.
 
 Compose của kamyhome đặt `name: kamyhome`. Đừng bỏ dòng này: thư mục `local/` của kamyvai-web trùng tên, thiếu nó compose sẽ thay container `kamy-mysql` của kamyvai.
 
-Biến môi trường (giống kamyvai): `PORT`, `HOST`, `KAMY_DB` (`mysql`|`file`), `MYSQL_*` hoặc `DB_*` (Hostinger), `OWNER_EMAILS`, `KAMY_SIGNUP=invite` (bắt buộc khi lên mạng), `KAMY_AUTH=none` (bản demo không đăng nhập), `KAMY_NOINDEX=1`, `KAMY_DATA_DIR`, `ANTHROPIC_API_KEY` (bật AI, chưa làm: hiện `sample` = null, app tự ẩn nút AI).
+Biến môi trường (giống kamyvai): `PORT`, `HOST`, `KAMY_DB` (`mysql`|`file`), `MYSQL_*` hoặc `DB_*` (Hostinger), `OWNER_EMAILS`, `KAMY_SIGNUP=invite` (bắt buộc khi lên mạng), `KAMY_AUTH=none` (bản demo không đăng nhập), `KAMY_NOINDEX=1`, `KAMY_DATA_DIR`, `ANTHROPIC_API_KEY` (bật AI, chưa làm: shim trả `sample` = null và `sample_tay` luôn báo `rate_limited`; app gắn `sample.off=1`, chữ gõ tay không qua AI, file đính kèm và lệnh ghim mở bảng "Nhờ app AI khác").
 
 `npm test` chỉ kiểm server (merge, update, khóa, nạp JSON). Giao diện kiểm bằng cách chạy app và theo checklist ở spec mục 8; mở hai trình duyệt để thử cập nhật thời gian thực.
 
