@@ -23,11 +23,19 @@
 | BR-TK-02 | Email bắt buộc với Chủ shop, không bắt buộc với Member; đúng dạng, không trùng, không được là email của Admin. Chỉ để liên hệ (sau này gửi báo cáo), không cấp quyền gì |
 | BR-TK-03 | Mật khẩu 6–200 ký tự, khác tên tài khoản. Không ai xem lại được |
 | BR-TK-04 | Chỉ Admin tạo, sửa, khóa, xóa, đặt lại mật khẩu của Chủ shop. Không ai cấp được vai trò Admin qua app |
-| BR-TK-05 | Admin, Chủ shop làm mọi việc với tài khoản Member, gồm đặt lại mật khẩu bằng cách nhập mật khẩu mới |
-| BR-TK-06 | Khóa, xóa, đặt lại mật khẩu, đổi vai trò: đăng xuất ngay mọi máy của người đó |
+| BR-TK-05 | Admin, Chủ shop làm mọi việc với tài khoản Member, gồm đặt lại mật khẩu bằng cách nhập mật khẩu mới. Chủ shop mở Admin, Chủ shop khác hoặc chính mình thì chỉ xem. Admin mở tài khoản Admin: chỉ sửa tài khoản và tên hiển thị |
+| BR-TK-06 | Khóa, xóa, đặt lại mật khẩu, đổi vai trò: đăng xuất ngay mọi máy của người đó. Yêu cầu đang gửi dở lúc đó cũng bị từ chối (401) |
 | BR-TK-07 | Đổi vai trò: nhận quyền mẫu của vai trò mới |
 | BR-TK-08 | Xóa: hỏi mật mã thao tác (nếu đã đặt), báo số việc chưa xong. Phiếu và lịch sử cũ giữ nguyên |
 | BR-TK-09 | Mọi thay đổi tài khoản ghi vào Lịch sử thay đổi (ai, tài khoản nào), không có mật khẩu |
+| BR-TK-10 | Khôi phục bản sao lưu cũ: người được tạo hoặc đổi vai trò sau bản đó vẫn còn tài khoản; lúc server khởi động, họ nhận lại quyền mẫu của vai trò (quyền chi tiết chỉnh tay phải tích lại) |
+
+**Màn Nhân viên** (chỉ Admin, Chủ shop thấy mục này; Member gọi thẳng API bị 403):
+
+- **Danh sách:** nút "+ Tạo tài khoản"; mỗi người một dòng (tên hiển thị, tài khoản, vai trò, nhãn "Đã khóa"), nhóm theo Admin, Chủ shop, Thủ kho, Bán hàng, Nhân viên cắt, Nhân viên giao, nhóm trống thì ẩn. Không có nút sửa, khóa, xóa trên dòng. Bấm vào dòng thì mở chi tiết.
+- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; Chủ shop, Nhân viên cắt, Nhân viên giao chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
+- Lưu xong ở lại chi tiết. Lỗi hiện trong khối, giữ chữ đã gõ. Dữ liệu từ máy khác tới chỉ vẽ lại khối không sửa dở. Đang sửa dở mà quay lại hoặc sang mục khác: hỏi "Bỏ thay đổi chưa lưu?". Nút Back của điện thoại về danh sách.
+- Bản demo không đăng nhập giữ màn cũ.
 
 **Tài khoản cũ (đăng nhập bằng email):** lúc server khởi động bản mới, mỗi người được đặt tài khoản = phần trước @ (trùng thì thêm số, Admin được giữ tên trước), giữ nguyên mật khẩu, quyền, lịch sử. Quyền trong lời mời cũ được chuyển sang tài khoản, lời mời bị bỏ. Người đã bị xóa khỏi shop: tài khoản ở trạng thái khóa.
 

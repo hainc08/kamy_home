@@ -119,7 +119,7 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
    Dòng đầu phải là `Đã nạp ... vào mysql`; bảng: "đã nạp" = "file ghi" ở mọi nhóm. Sao lưu của server giữ cả `pin`, `secure`.
 5. Xóa IP khỏi Remote MySQL.
 6. Bật lại app (đặt lại `KAMY_SIGNUP=invite`).
-7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **quyền chi tiết ở màn Nhân viên** (về như lúc sao lưu; tài khoản, khóa và mật khẩu thì giữ như hiện tại); PIN và cài đặt (cũng về như lúc sao lưu).
+7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **quyền chi tiết ở màn Nhân viên** (về như lúc sao lưu; tài khoản, khóa và mật khẩu thì giữ như hiện tại; ai được tạo hoặc đổi vai trò sau bản sao lưu thì nhận quyền mẫu của vai trò, log server ghi "đã đặt lại quyền mẫu" kèm tên: mở từng người tích lại quyền); PIN và cài đặt (cũng về như lúc sao lưu).
 
 Lịch sử thay đổi không bị lệnh khôi phục nạp đè hay xóa: khôi phục xong vẫn xem được ai đã sửa gì trước sự cố. Bản thân lần khôi phục không ghi vào lịch sử.
 

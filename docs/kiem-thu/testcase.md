@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 167 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 178 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -84,10 +84,10 @@ File `test/ui/c-quyen.mjs`, 20 ca.
 | NV-04 | Ma trận quyền: Chỉ xem | Cao | Người chỉ xem kho không có nút ghi nào | Chỉ có quyền Xem kho | Mở trang chủ và chi tiết mã | Không có Tạo mã, Nhập, Bán, Khách trả, Sửa số tồn, Xóa mã |
 | NV-05 | NFR-02, G-07 | Cao | Server chặn nhân viên ghi dữ liệu ngoài quyền | Nhân viên Bán hàng, gọi thẳng vào server (không qua giao diện) | Đổi giá vốn mã; thêm khoản vốn; xóa nhật ký; tự xóa khoản thu | Server từ chối cả bốn |
 | NV-06 | NFR-02, R1 | Cao | Server không gửi dữ liệu ngoài quyền xuống máy nhân viên | Nhân viên chỉ xem kho; shop có lương, giá vốn, công nợ | Xem dữ liệu server gửi về máy nhân viên | Không có khoản lương, giá vốn, khoản thu chi |
-| NV-07 | G-13, 6.2 | Cao | Xóa tài khoản qua giao diện: bị đẩy ra ngay và không vào lại được | Nhân viên đang mở app | Admin mở Nhân viên → Xóa tài khoản → đồng ý | Máy nhân viên về màn đăng nhập; đăng nhập lại bị từ chối |
-| NV-08 | Cập nhật quyền tức thì | Cao | Đổi quyền thì máy nhân viên đổi ngay, không cần tải lại | Nhân viên Bán hàng đang mở app | Admin bấm Sửa, phân quyền → tích Nhập hàng → Lưu | Trong 3 giây máy nhân viên hiện nút Nhập hàng |
+| NV-07 | G-13, 6.2 | Cao | Xóa tài khoản qua giao diện: bị đẩy ra ngay và không vào lại được | Nhân viên đang mở app | Admin mở Nhân viên → bấm vào người đó → Xóa tài khoản → đồng ý | Máy nhân viên về màn đăng nhập; đăng nhập lại bị từ chối |
+| NV-08 | Cập nhật quyền tức thì | Cao | Đổi quyền thì máy nhân viên đổi ngay, không cần tải lại | Nhân viên Bán hàng đang mở app | Admin bấm vào người đó → tích Nhập hàng → Lưu quyền | Trong 3 giây máy nhân viên hiện nút Nhập hàng |
 | NV-09 | CR-001, G-01 | Cao | Nhân viên không có quyền thì không nhập được tồn đầu kỳ | Thủ kho không có quyền Ghi vốn | Tìm nút Nhập tồn đầu kỳ; gọi thẳng server | Không có nút, server từ chối; tồn không đổi |
-| NV-10 | G-05 | Cao | Chủ shop tạo được nhân viên, không tạo được Chủ shop, không sửa được Admin | Tài khoản vai trò Chủ shop | Mở Nhân viên → tạo tài khoản; xem thẻ Admin | Tạo được; danh sách vai trò không có Chủ shop; thẻ Admin và thẻ của chính mình không có nút |
+| NV-10 | G-05 | Cao | Chủ shop tạo được nhân viên, không tạo được Chủ shop, không sửa được Admin | Tài khoản vai trò Chủ shop | Mở Nhân viên → tạo tài khoản; mở chi tiết Admin và chính mình | Tạo được; danh sách vai trò không có Chủ shop; chi tiết Admin và của chính mình chỉ xem, không có ô nhập hay nút lưu |
 | NV-11 | 6.2 | Vừa | Màn Nhân viên không còn hướng dẫn mời qua Gmail, claude.ai | Admin | Mở Nhân viên | Không nhắc Gmail, claude.ai, Share |
 | NV-12 | G-16 | Vừa | Nhân viên có quyền sản xuất thêm được công đoạn | Nhân viên có Xem và Ghi sản xuất | Lưu cài đặt công đoạn | Server cho lưu (đặc tả 03 mục 3.1: quyền m_edit + m_view) |
 | NV-13 | Ma trận quyền: hủy phiếu | Cao | Không có quyền Hủy phiếu thì không thấy nút hủy | Nhân viên Bán hàng, có 1 phiếu bán | Mở đơn | Không có nút Hủy phiếu |
@@ -235,17 +235,28 @@ File `test/ui/k-bocuc.mjs`, 3 ca.
 
 ## Tài khoản, giao việc, trang việc của người cắt và người giao (docs/spec/03 mục 3.8, docs/spec/06 mục 6.2)
 
-File `test/ui/l-taikhoan.mjs`, 11 ca.
+File `test/ui/l-taikhoan.mjs`, 22 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| TK-01 | Đặt lại mật khẩu | Cao | Đặt lại mật khẩu nhân viên: máy đang mở bị đăng xuất, mật khẩu mới dùng được | Nhân viên đang mở app | Admin → Nhân viên → Đặt lại mật khẩu → nhập mật khẩu mới | Máy nhân viên về màn đăng nhập; mật khẩu cũ sai, mới đúng |
+| TK-01 | Đặt lại mật khẩu | Cao | Đặt lại mật khẩu nhân viên: máy đang mở bị đăng xuất, mật khẩu mới dùng được | Nhân viên đang mở app | Admin → Nhân viên → bấm vào người đó → nhập mật khẩu mới → Đặt lại mật khẩu | Máy nhân viên về màn đăng nhập; mật khẩu cũ sai, mới đúng |
 | TK-02 | Khóa tài khoản | Cao | Khóa rồi mở khóa tài khoản | Nhân viên cắt đang mở trang việc | Admin bấm Khóa; nhân viên đăng nhập lại; Admin bấm Mở khóa | Bị đẩy ra ngay, báo tài khoản đang bị khóa; mở khóa thì vào lại được |
 | TK-03 | Tạo tài khoản | Vừa | Form tạo tài khoản báo lỗi tại chỗ, không mất chữ đã gõ | Đã có tài khoản nv | Tạo nv (trùng); tên có dấu; Chủ shop thiếu email | Báo đúng lỗi trong hộp, hộp còn mở, chữ còn nguyên |
 | TK-04 | Chủ shop: PIN, sao lưu | Cao | Chủ shop không đổi được mật mã, không thấy sao lưu | Tài khoản Chủ shop | Mở Nhân viên, Cài đặt; gọi thẳng API đặt mật mã, đọc sao lưu | Không có phần sao lưu; server từ chối |
+| TK-05 | Danh sách tài khoản | Cao | Vào Nhân viên thấy danh sách gọn theo vai trò, chỉ Admin và Chủ shop thấy | Đủ các vai trò, một người bị khóa | Admin mở Nhân viên; Thủ kho tìm mục Nhân viên | Nhóm theo vai trò, mỗi dòng một người, không có nút sửa, khóa, xóa; người khóa có nhãn; Thủ kho không thấy mục và API trả 403 |
+| TK-06 | Chi tiết tài khoản | Cao | Bấm vào một người là thấy ngay quyền đang gán, đổi và lưu tại chỗ | Nhân viên Bán hàng | Bấm vào dòng; bỏ tích, tích thêm; Lưu quyền; tải lại màn | Ô tích đúng quyền đang có, số đếm từng nhóm đổi theo, lưu xong vẫn ở chi tiết |
+| TK-07 | Chi tiết tài khoản | Cao | Đang sửa dở mà quay lại thì hỏi; nút Back của điện thoại về danh sách | Đang ở chi tiết một người | Sửa tên; bấm ‹ Danh sách → Hủy; bấm Back → đồng ý; mở lại, bấm Back khi chưa sửa; mở lại, sửa dở, bấm sang Kho | Hủy thì còn nguyên chữ; đồng ý thì về danh sách, vẫn ở màn Nhân viên; chưa sửa thì không hỏi |
+| TK-08 | Chi tiết tài khoản | Cao | Máy khác đổi dữ liệu: phần đang nhập dở giữ nguyên, phần khác cập nhật | Admin đang gõ tên ở chi tiết | Chủ shop đổi quyền của người đó ở máy khác; người đó bị xóa | Tên đang gõ còn nguyên, ô quyền đổi theo; bị xóa thì về danh sách và báo |
+| TK-09 | Chi tiết tài khoản | Cao | Lưu thông tin, đổi vai trò, gán chi nhánh ngay trong chi tiết | Admin, có chi nhánh Q1 | Đặt trùng tài khoản; sửa đúng và gán Q1; đổi vai trò sang Nhân viên cắt | Trùng thì báo tại khối, giữ chữ; lưu được; đổi vai trò thì quyền chi tiết thay bằng câu mô tả |
+| TK-12 | Chi tiết tài khoản | Vừa | Rời màn giữa chừng không để lại mật khẩu đã gõ; tải lại trang rồi Back vẫn về danh sách | Đang gõ mật khẩu mới ở chi tiết | Sang Kho → Bỏ thay đổi; tải lại trang khi đang ở chi tiết, mở một người rồi bấm Back | Không còn ô mật khẩu trong trang; Back về danh sách ngay lần đầu |
+| TK-13 | Chi tiết tài khoản | Vừa | Vai trò vừa đổi ở máy khác thì không ghi đè bằng phần đang sửa dở | Admin đang tích quyền cho một Bán hàng | Máy khác đổi người đó thành Thủ kho; bấm Lưu quyền | Báo vai trò vừa đổi, vẫn là Thủ kho |
+| TK-10 | Chi tiết tài khoản | Vừa | Bố cục danh sách và chi tiết ở 360 px | Nhân viên tên dài | Mở danh sách, chi tiết | Không tràn ngang; nút, ô tích cao ít nhất 44 px; một cột |
+| TK-11 | Chi tiết tài khoản | Vừa | Bố cục danh sách và chi tiết ở 1440 px | Nhân viên tên dài | Mở danh sách, chi tiết | Không tràn ngang; nút, ô tích cao ít nhất 44 px; khối quyền và các khối khác nằm hai cột |
 | CV-01 | Giao việc cắt | Cao | Thủ kho giao phiếu cắt, máy người cắt hiện ngay; đổi người thì chuyển máy | Phiếu #1 chờ cắt; cat1, cat2 đang mở trang việc | Thủ kho mở phiếu → chọn cat1; rồi đổi sang cat2 | Phiếu hiện ở máy cat1, sau khi đổi thì mất ở cat1 và hiện ở cat2; danh sách phiếu cắt ghi tên người cắt |
 | CV-02 | Người cắt | Cao | Bắt đầu cắt, báo cắt xong theo màu, sửa lại; ba con số khớp danh sách trên cả hai máy | cat1 có 3 phiếu, mở ở hai máy | Máy 1 bắt đầu #1; báo xong Đen 98, Trắng 50; Sửa lại | Số: 3-0-3 → 3-1-2 → 2-0-2 → 3-1-2 ở cả hai máy; phiếu cắt và kho không đổi; Bàn giao có tin báo |
 | CV-03 | Người cắt | Vừa | Đang nhập số thì máy khác giao thêm việc, số đang gõ không mất | cat1 đang nhập số báo cắt | Admin giao thêm phiếu #2 | Hiện phiếu #2, ô đang nhập giữ nguyên |
+| CV-08 | Người cắt | Cao | Thủ kho sửa phiếu lúc người cắt đang nhập, số đã gõ vẫn đúng màu | cat1 nhập Đen 98, Trắng 47 cho phiếu #1 | Admin thêm màu Đỏ lên đầu phiếu; cat1 gửi | Đen 98, Trắng 47 giữ đúng màu; Đỏ hiện sẵn số cần cắt |
+| CV-09 | Người cắt | Vừa | Thủ kho đổi số cần cắt, ô chưa gõ lấy số mới | cat1 đang mở ô nhập, chưa gõ | Admin đổi Đen từ 100 thành 80 | Ô Đen hiện 80 |
 | CV-04 | Người giao | Cao | Người giao thấy khách, địa chỉ, hàng; bấm Đã giao, hoàn tác; không đụng kho và nợ | giao1 có đơn #1 (Chị Lan), #2 (khách lẻ) | Mở trang; bấm Đã giao đơn #1; Hoàn tác | 2-2-0 → 2-1-1 → 2-2-0; không thấy tiền; tồn và công nợ không đổi |
 | CV-05 | Giao đơn | Cao | Giao đơn bán cho người giao ngay trong đơn; đơn đã giao thì khóa chọn | Thủ kho mở đơn #1 | Chọn giao1; giao1 bấm Đã giao; mở lại đơn | Đơn ghi đã giao và giờ giao, không còn ô đổi người |
 | CV-06 | Bán hàng không giao việc | Vừa | Nhân viên Bán hàng không chọn được người giao nhưng xem được ai giao | Đơn #1 đã giao cho giao1 | Bán hàng mở đơn #1 và #2 | #1 ghi tên người giao, không có ô chọn; #2 không có khung |
