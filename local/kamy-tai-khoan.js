@@ -1,6 +1,6 @@
 /*
  * kamy-tai-khoan.js – phần chỉ có ở bản đăng nhập (server không chèn vào bản demo):
- *  1. kpStaff(el): màn Nhân viên quản lý theo tài khoản, thay renderStaff của app (HTML_FIXES nhan_vien_tai_khoan).
+ *  1. kpStaff(el): màn Nhân viên (danh sách → chi tiết từng tài khoản), thay renderStaff của app (HTML_FIXES nhan_vien_tai_khoan).
  *  2. kpJob(k, id): khung chọn người cắt, người giao trong phiếu cắt và đơn bán (HTML_FIXES giao_viec); tên người làm ở danh sách.
  *  3. Nút Đăng xuất trong Cài đặt.
  * Quyền do server kiểm (/api/accounts, /api/job); ở đây chỉ hiện đúng nút. Lớp .kpov, .kpbox ở kamy-patch.js.
@@ -28,105 +28,263 @@
     return b;
   }
 
-  /* ---------- 1. Màn Nhân viên ---------- */
-  let LIST = [], staffEl = null, seq = 0;
+  /* ---------- 1. Màn Nhân viên: danh sách → chi tiết ---------- */
+  const RANK = ["admin", "shop", "stock", "sales", "cut", "ship"], RIGHTS = ["sales", "stock"];
+  const css = document.createElement("style");
+  css.textContent = `#v-nhanvien.kpdetail>*:not(#nv){display:none!important}
+.kprow{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.kprow:first-child{border-top:0}.kprow:hover{background:var(--soft)}.kprow>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.kprow small{display:block;font-size:13px;color:var(--mut)}
+.kptag{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13px;white-space:nowrap}.kptag.bad{color:var(--bad)}
+[data-kpd] h2{margin:0;overflow-wrap:anywhere}[data-kpd] h3{margin:0 0 4px;font-size:17px}[data-kpd] .card{margin:0;min-width:0}[data-kpd] .hint{margin:4px 0 0}
+.kpgrid{display:grid;gap:14px;margin-top:14px;align-items:start}.kprt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+.kprt label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.kprt input{width:22px;height:22px;flex:none;accent-color:var(--ac)}
+[data-kpr]{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}[data-kpr]>div:first-child{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+@media(min-width:900px){.kpgrid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}.kpgrid>*{grid-column:2}.kpgrid>[data-blk=quyen]{grid-column:1;grid-row:1/-1}}`;
+  document.head.appendChild(css);
+
+  let LIST = [], ME = "", staffEl = null, seq = 0;
+  let open = "", listY = 0; // uid đang mở chi tiết ("" = danh sách)
+  const sec = () => document.getElementById("v-nhanvien");
+  const root = () => staffEl?.querySelector("[data-kpd]");
   const seen = (t) => (t ? new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "");
-  function branchSel(x) {
-    const B = Object.values(A().BRS || {}).filter((b) => b.status !== "deleted");
-    if (!B.length || !["sales", "stock"].includes(x.role)) return "";
-    const cur = B.find((b) => (b.staff || []).includes(x.uid))?.id || "";
-    return `<div class="row" style="margin:8px 0 0;gap:6px;align-items:center"><label class="f" style="margin:0" for="brst-u${h(x.uid)}">🏬 Làm việc ở</label><select class="in" id="brst-u${h(x.uid)}" data-brst="u" data-id="${h(x.uid)}" style="flex:1;min-width:0"><option value="">Kho tổng (thấy tất cả)</option>${B.map((b) => `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>Chi nhánh ${h(b.name)} (chỉ thấy chi nhánh này)</option>`).join("")}</select></div>`;
-  }
-  const card = (x, me) => `<div class="card" data-acc="${h(x.uid)}" style="margin:0 0 10px${x.locked ? ";opacity:.75" : ""}">
-    <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b style="font-size:17px">${h(x.name)}</b>${x.uid === me ? " (bạn)" : ""}<div class="hint" style="margin:0">Tài khoản: <b>${h(x.user)}</b>${x.email ? " · " + h(x.email) : ""}</div></div>
-    <span class="chip" style="min-height:28px;font-size:13px">${h(ROLE[x.role] || "Chưa có vai trò")}</span>${x.locked ? '<span class="chip" style="min-height:28px;font-size:13px;color:var(--bad)">🔒 Đã khóa</span>' : ""}</div>
-    ${x.jobs ? `<div class="hint" style="margin:4px 0 0">Đang được giao ${x.jobs} việc chưa xong</div>` : ""}${x.seenAt ? `<div class="hint" style="margin:4px 0 0">Mở app gần nhất: ${seen(x.seenAt)}</div>` : ""}
-    ${x.can === "all" ? branchSel(x) : ""}
-    ${x.can ? `<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn g s" data-kpa="edit" data-nopin>Sửa${x.can === "all" && ["sales", "stock"].includes(x.role) ? ", phân quyền" : ""}</button>${x.can === "all" ? `<button class="btn g s" data-kpa="pw" data-nopin>Đặt lại mật khẩu</button><button class="btn g s" data-kpa="lock" data-nopin>${x.locked ? "Mở khóa" : "Khóa"}</button><button class="btn r s" data-kpa="del">Xóa tài khoản</button>` : ""}</div>` : ""}</div>`;
+
   async function kpStaff(el) {
     staffEl = el;
+    el.onclick = onStaff;
     const k = ++seq;
     let b;
-    try { b = await api("/api/accounts"); } catch (e) { if (k === seq) el.innerHTML = `<div class="empty">${h(e.message)}</div>`; return; }
+    try { b = await api("/api/accounts"); }
+    catch (e) { if (k === seq && !root()) el.innerHTML = `<div class="empty">${h(e.message)}</div>`; return; }
     if (k !== seq) return; // đã có lần vẽ mới hơn
-    LIST = b.items;
-    const rank = ["admin", "shop", "stock", "sales", "cut", "ship"], L = LIST.slice().sort((x, y) => rank.indexOf(x.role) - rank.indexOf(y.role) || x.name.localeCompare(y.name, "vi"));
-    el.innerHTML = `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><div style="flex:1;min-width:180px"><b>${L.length} tài khoản</b><div class="hint" style="margin:0">Mỗi người một tài khoản. Nhân viên quên mật khẩu thì đặt lại ở thẻ của họ.</div></div><button class="btn" data-kpa="new" data-nopin>+ Tạo tài khoản</button></div>${L.map((x) => card(x, b.me)).join("")}`;
-    el.onclick = onStaff;
+    LIST = b.items; ME = b.me;
+    if (open && !LIST.some((x) => x.uid === open)) { A().toast("Tài khoản này không còn nữa", 4000); return toList(); }
+    if (open) drawDetail(); else drawList();
   }
   window.kpStaff = kpStaff;
   const redraw = () => staffEl && kpStaff(staffEl);
 
-  async function onStaff(e) {
-    const b = e.target.closest("[data-kpa]");
-    if (!b) return;
-    const a = b.dataset.kpa, x = LIST.find((y) => y.uid === b.closest("[data-acc]")?.dataset.acc);
-    if (a === "new") return form(null);
-    if (!x) return;
-    if (a === "edit") return form(x);
-    if (a === "pw") return pwForm(x);
-    if (a === "lock" && !(await A().ask(x.locked ? `Mở khóa tài khoản <b>${h(x.user)}</b>? ${h(x.name)} đăng nhập lại được bằng mật khẩu cũ.` : `Khóa tài khoản <b>${h(x.user)}</b>? ${h(x.name)} bị đăng xuất khỏi mọi máy và không vào được cho tới khi mở khóa.`, x.locked ? "Mở khóa" : "Khóa", x.locked ? "Mở khóa tài khoản?" : "Khóa tài khoản?"))) return;
-    if (a === "del" && !(await A().ask(`Xóa tài khoản <b>${h(x.user)}</b> (${h(x.name)})? Người này bị đăng xuất khỏi mọi máy và không vào lại được. Phiếu và lịch sử họ đã làm vẫn giữ.${x.jobs ? ` <b>Còn ${x.jobs} việc chưa xong</b>, nhớ giao cho người khác.` : ""}`, "Xóa tài khoản", "Xóa tài khoản?"))) return;
-    b.disabled = true;
-    try {
-      await api("/api/accounts/" + (a === "del" ? "delete" : "update"), a === "del" ? { uid: x.uid } : { uid: x.uid, locked: !x.locked });
-      A().toast(a === "del" ? "Đã xóa tài khoản " + x.user : x.locked ? "Đã mở khóa " + x.user : "Đã khóa " + x.user, 3000);
-    } catch (err) { A().toast(err.message, 4500); }
-    redraw();
+  function drawList() {
+    sec()?.classList.remove("kpdetail");
+    const row = (x) => `<button type="button" class="kprow" data-kpu="${h(x.uid)}" data-nopin><span><b>${h(x.name)}</b>${x.uid === ME ? " (bạn)" : ""}<small>${h(x.user)} · ${h(ROLE[x.role] || "Chưa có vai trò")}</small></span>${x.locked ? '<span class="kptag bad">🔒 Đã khóa</span>' : ""}<span aria-hidden="true" style="font-size:22px;color:var(--mut)">›</span></button>`;
+    const grp = (r, t) => { const L = LIST.filter((x) => (RANK.includes(x.role) ? x.role : "") === r).sort((a, b) => a.name.localeCompare(b.name, "vi")); return L.length ? `<h3 style="margin:16px 2px 6px;font-size:15px">${h(t)} (${L.length})</h3><div class="card" data-kpg="${r || "khac"}" style="padding:0;margin:0;overflow:hidden">${L.map(row).join("")}</div>` : ""; };
+    staffEl.innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${LIST.length} tài khoản</b><div class="hint" style="margin:0">Bấm vào một người để xem và sửa quyền, mật khẩu, khóa tài khoản.</div></div><button type="button" class="btn" data-kpa="new" data-nopin>+ Tạo tài khoản</button></div>${RANK.map((r) => grp(r, ROLE[r])).join("")}${grp("", "Chưa có vai trò")}`;
   }
 
-  // Hộp nhập: save(form) ném lỗi thì hiện lỗi ngay trong hộp, không mất chữ đã gõ.
-  function box(title, html, okText, save) {
-    const ov = document.createElement("div");
+  // Giá trị đang có trong khối; khác lúc vẽ là đang sửa dở.
+  const vals = (f) => JSON.stringify([...f.querySelectorAll("input,select")].map((i) => (i.type === "checkbox" ? i.checked : i.value)));
+  const dirty = () => [...(root()?.querySelectorAll("form") || [])].some((f) => vals(f) !== f.kpBase);
+
+  function openDetail(uid) {
+    listY = scrollY; open = uid;
+    try { history.pushState({ kpd: 1 }, "", location.hash); } catch {}
+    staffEl.innerHTML = '<div data-kpd><button type="button" class="btn g" data-kpa="list" data-nopin>‹ Danh sách</button><div data-kph style="margin-top:12px"></div><div class="kpgrid"></div></div>';
+    sec()?.classList.add("kpdetail");
+    drawDetail(); scrollTo(0, 0);
+    redraw(); // lấy số việc, lần mở app mới nhất
+  }
+  // Về danh sách; popped: nút Back đã tự bỏ bước lịch sử rồi.
+  let skip = false;
+  function toList(popped) {
+    open = "";
+    if (!popped && history.state?.kpd) { skip = true; history.back(); }
+    drawList(); scrollTo(0, listY);
+  }
+  // Rời hẳn màn: bỏ cả phần đã gõ (có thể có mật khẩu) khỏi trang.
+  function away() { open = ""; sec()?.classList.remove("kpdetail"); staffEl.innerHTML = ""; }
+  if (history.state?.kpd) history.replaceState(null, "", location.hash); // tải lại trang lúc đang ở chi tiết
+  let asking = false;
+  async function leave() {
+    if (asking) return false;
+    if (!dirty()) return true;
+    asking = true;
+    try { return await A().ask("Những gì vừa sửa ở tài khoản này chưa được lưu.", "Bỏ thay đổi", "Bỏ thay đổi chưa lưu?"); } finally { asking = false; }
+  }
+  addEventListener("popstate", async (e) => {
+    if (skip) { skip = false; e.stopImmediatePropagation(); if (open) try { history.pushState({ kpd: 1 }, "", location.hash); } catch {} return; }
+    if (!open || history.state?.kpd) return;
+    e.stopImmediatePropagation();
+    if (!dirty()) return toList(true);
+    try { history.pushState({ kpd: 1 }, "", location.hash); } catch {}
+    if (await leave()) toList();
+  }, true);
+  // Nút Quay lại của app và thanh mục: hỏi trước khi bỏ phần sửa dở.
+  let pass1 = false;
+  document.addEventListener("click", async (e) => {
+    const b = open && !pass1 && e.target.closest?.("#back,#nav button");
+    if (!b || ["ov", "ov2", "iv"].some((i) => document.getElementById(i)?.classList.contains("on"))) return;
+    const home = b.id === "back" || b.dataset.v === "nhanvien";
+    if (!home && !dirty()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!(await leave())) return;
+    if (home) return toList();
+    away(); pass1 = true;
+    try { b.click(); } finally { pass1 = false; }
+  }, true);
+  // Rời màn Nhân viên bằng đường khác thì lần sau vào lại từ danh sách.
+  if (sec()) new MutationObserver(() => { if (open && !sec().classList.contains("on")) away(); }).observe(sec(), { attributes: true, attributeFilter: ["class"] });
+
+  const branches = () => Object.values(A().BRS || {}).filter((b) => b.status !== "deleted");
+  const branchOf = (uid) => branches().find((b) => (b.staff || []).includes(uid))?.id || "";
+  const fld = (lab, name, val, o = "") => `<label class="f">${lab}<input class="in" name="${name}" value="${h(val)}" ${o}></label>`;
+  const USER_O = 'maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required';
+  const PW_O = 'maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" required';
+  const ERR = '<p class="kpe" role="alert" style="color:var(--bad);font-weight:600;margin:10px 0 0"></p>';
+  const okBtn = (t) => `${ERR}<button class="btn" data-ok data-nopin style="margin-top:10px">${t}</button>`;
+  const line = (a, b) => `<div style="margin-top:8px;overflow-wrap:anywhere"><span class="hint" style="margin:0">${a}</span><br>${h(b)}</div>`;
+
+  function blocks(x) {
+    const all = x.can === "all", B = branches(), br = RIGHTS.includes(x.role) && B.length, cur = branchOf(x.uid);
+    const out = {};
+    out.info = "<h3>Thông tin</h3>" + (x.can
+      ? fld("Tài khoản (dùng để đăng nhập)", "user", x.user, USER_O) + '<div class="hint">Chữ thường không dấu, số, dấu _ hoặc dấu chấm.</div>' + fld("Tên hiển thị", "nm", x.name, 'maxlength="60" autocomplete="off"')
+        + (all ? fld(`Email ${x.role === "shop" ? "(bắt buộc)" : "(không bắt buộc)"}`, "email", x.email || "", `type="email" inputmode="email" maxlength="180" autocomplete="off"${x.role === "shop" ? " required" : ""}`) : "")
+        + (all && br ? `<label class="f">Làm việc ở<select class="in" name="br"><option value="">Kho tổng (thấy tất cả)</option>${B.map((b) => `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>Chi nhánh ${h(b.name)} (chỉ thấy chi nhánh này)</option>`).join("")}</select></label>` : "")
+        + okBtn("Lưu thông tin")
+      : line("Tài khoản", x.user) + line("Tên hiển thị", x.name) + (x.email ? line("Email", x.email) : ""));
+    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "cut", "ship"];
+    if (x.role && !roles.includes(x.role)) roles.unshift(x.role);
+    const rights = RIGHTS.includes(x.role) ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view"); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights?.[k] ? " checked" : ""}>${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
+    out.quyen = "<h3>Vai trò và quyền</h3>" + (all
+      ? `<label class="f">Vai trò<select class="in" name="role">${x.role ? "" : '<option value="">Chưa có vai trò</option>'}${roles.map((r) => `<option value="${r}"${r === x.role ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label><div class="hint" data-rh></div>${rights}${okBtn("Lưu quyền")}`
+      : `<p style="margin:6px 0 0"><b>${h(ROLE[x.role] || "")}</b>. ${h(x.role === "admin" ? "Có mọi quyền trong app." : HINT[x.role] || "")}</p>`);
+    if (all) {
+      out.mk = "<h3>Mật khẩu</h3>" + fld("Mật khẩu mới (ít nhất 6 ký tự)", "pw", "", PW_O) + '<div class="hint">Mật khẩu cũ hết dùng, mọi máy đang đăng nhập bị đăng xuất. Ghi lại để đưa cho nhân viên: lưu xong không xem lại được.</div>' + okBtn("Đặt lại mật khẩu");
+      out.khoa = `<h3>Khóa và xóa</h3><div class="hint">${x.locked ? "Đang khóa: người này không đăng nhập được." : "Khóa thì người này bị đăng xuất khỏi mọi máy, mở khóa lại lúc nào cũng được."}</div>${ERR}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-kpa="lock" data-nopin>${x.locked ? "Mở khóa" : "Khóa"}</button><button type="button" class="btn r" data-kpa="del">Xóa tài khoản</button></div>`;
+    }
+    return out;
+  }
+
+  // Vẽ lại từng khối khi dữ liệu khác trước; khối đang sửa dở thì để nguyên.
+  function drawDetail() {
+    const x = LIST.find((y) => y.uid === open), r = root();
+    if (!x || !r) return;
+    r.querySelector("[data-kph]").innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2>${h(x.name)}</h2>${x.uid === ME ? "<span>(bạn)</span>" : ""}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span style="overflow-wrap:anywhere">${h(x.user)}</span><span class="kptag">${h(ROLE[x.role] || "Chưa có vai trò")}</span><span class="kptag${x.locked ? " bad" : ""}">${x.locked ? "🔒 Đã khóa" : "Đang hoạt động"}</span></div><div class="hint">Mở app gần nhất: ${seen(x.seenAt) || "chưa lần nào"} · Việc chưa xong: ${x.jobs || 0}</div>`;
+    const g = r.querySelector(".kpgrid"), B = blocks(x);
+    for (const k of ["info", "quyen", "mk", "khoa"]) {
+      let f = g.querySelector(`[data-blk="${k}"]`);
+      if (!B[k]) { f?.remove(); continue; }
+      if (!f) { f = document.createElement("form"); f.className = "card"; f.dataset.blk = k; f.autocomplete = "off"; f.kpHtml = ""; f.onsubmit = onSave; g.appendChild(f); }
+      else if (f.kpHtml === B[k] || vals(f) !== f.kpBase) continue;
+      f.innerHTML = f.kpHtml = B[k];
+      f.kpBase = vals(f); f.kpRole = x.role;
+      if (k === "quyen" && x.can === "all") { f.oninput = () => rightsUi(f); rightsUi(f); }
+    }
+  }
+  function rightsUi(f) {
+    const x = LIST.find((y) => y.uid === open), r = f.role.value, d = f.querySelector("[data-rts]");
+    f.querySelector("[data-rh]").textContent = (HINT[r] || "Chọn vai trò cho người này.") + (r !== x?.role && r ? " Đổi vai trò thì người này bị đăng xuất và nhận quyền mẫu của vai trò mới." : "");
+    if (d) d.hidden = r !== x?.role;
+    for (const g of f.querySelectorAll("[data-kpr]")) g.querySelector("[data-rn]").textContent = `${g.querySelectorAll("input:checked").length}/${g.querySelectorAll("input").length}`;
+    f.querySelector("[data-ok]").textContent = d && !d.hidden ? "Lưu quyền" : "Lưu vai trò";
+  }
+
+  // Gán chi nhánh qua đúng chỗ xử lý của app (nghe sự kiện change của ô data-brst), chờ app ghi xong.
+  async function setBranch(uid, to) {
+    if (branchOf(uid) === to) return;
+    const s = document.createElement("select");
+    s.hidden = true; s.dataset.brst = "u"; s.dataset.id = uid; s.append(new Option("", to, true, true));
+    document.body.append(s); s.dispatchEvent(new Event("change", { bubbles: true })); s.remove();
+    for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 100)); if (branchOf(uid) === to) return; }
+    throw new Error("Chưa đổi được chi nhánh, thử lại sau");
+  }
+
+  const SAVE = {
+    info: async (x, f) => {
+      const v = { uid: x.uid, user: f.user.value.trim(), name: f.nm.value.trim() };
+      if (f.email) v.email = f.email.value.trim();
+      const br = f.br?.value;
+      await api("/api/accounts/update", v);
+      if (br !== undefined) await setBranch(x.uid, br);
+      return "Đã lưu thông tin " + v.user;
+    },
+    quyen: async (x, f) => {
+      const role = f.role.value;
+      if (!role) throw new Error("Chưa chọn vai trò");
+      if (f.kpRole !== x.role) throw new Error(`Vai trò vừa được đổi thành ${ROLE[x.role]} ở máy khác. Quay lại danh sách rồi mở lại để xem quyền mới.`);
+      if (role !== x.role) { await api("/api/accounts/update", { uid: x.uid, role }); return `Đã đổi vai trò ${x.user} thành ${ROLE[role]}`; }
+      if (f.querySelector("[data-rt]")) await api("/api/accounts/update", { uid: x.uid, rights: Object.fromEntries([...f.querySelectorAll("[data-rt]")].map((i) => [i.dataset.rt, i.checked])) });
+      return "Đã lưu quyền cho " + x.user;
+    },
+    mk: async (x, f) => { await api("/api/accounts/password", { uid: x.uid, password: f.pw.value }); return "Đã đặt lại mật khẩu cho " + x.user; },
+  };
+  async function onSave(e) {
+    e.preventDefault();
+    const f = e.currentTarget, save = SAVE[f.dataset.blk], x = LIST.find((y) => y.uid === open);
+    if (!save || !x) return;
+    const err = f.querySelector(".kpe"), ok = f.querySelector("[data-ok]"), sent = vals(f);
+    if (ok.disabled) return;
+    err.textContent = ""; ok.disabled = true;
+    try {
+      A().toast(await save(x, f), 4000);
+      f.kpBase = sent; f.kpHtml = ""; // đã lưu: lần vẽ tới lấy số liệu mới, trừ khi vừa gõ thêm
+      await redraw();
+    } catch (er) { err.textContent = er.message; err.scrollIntoView({ block: "nearest" }); }
+    ok.disabled = false;
+  }
+
+  async function onStaff(e) {
+    const u = e.target.closest("[data-kpu]");
+    if (u) return openDetail(u.dataset.kpu);
+    const b = e.target.closest("[data-kpa]");
+    if (!b) return;
+    const a = b.dataset.kpa;
+    if (a === "new") return form();
+    if (a === "list") { if (await leave()) toList(); return; }
+    const x = LIST.find((y) => y.uid === open);
+    if (!x) return;
+    if (a === "lock" && !(await A().ask(x.locked ? `Mở khóa tài khoản <b>${h(x.user)}</b>? ${h(x.name)} đăng nhập lại được bằng mật khẩu cũ.` : `Khóa tài khoản <b>${h(x.user)}</b>? ${h(x.name)} bị đăng xuất khỏi mọi máy và không vào được cho tới khi mở khóa.`, x.locked ? "Mở khóa" : "Khóa", x.locked ? "Mở khóa tài khoản?" : "Khóa tài khoản?"))) return;
+    if (a === "del" && !(await A().ask(`Xóa tài khoản <b>${h(x.user)}</b> (${h(x.name)})? Người này bị đăng xuất khỏi mọi máy và không vào lại được. Phiếu và lịch sử họ đã làm vẫn giữ.${x.jobs ? ` <b>Còn ${x.jobs} việc chưa xong</b>, nhớ giao cho người khác.` : ""}`, "Xóa tài khoản", "Xóa tài khoản?"))) return;
+    const err = b.closest("form").querySelector(".kpe");
+    b.disabled = true; err.textContent = "";
+    try {
+      if (a === "del") {
+        seq++; // bỏ lần tải đang chạy để không báo "không còn nữa" cho chính người vừa xóa
+        await api("/api/accounts/delete", { uid: x.uid });
+        A().toast("Đã xóa tài khoản " + x.user, 3000);
+        LIST = LIST.filter((y) => y !== x);
+        if (open === x.uid) toList();
+      } else {
+        await api("/api/accounts/update", { uid: x.uid, locked: !x.locked });
+        A().toast(x.locked ? "Đã mở khóa " + x.user : "Đã khóa " + x.user, 3000);
+      }
+      await redraw();
+    } catch (er) { err.textContent = er.message; }
+    b.disabled = false;
+  }
+
+  // Hộp tạo tài khoản: lỗi hiện ngay trong hộp, không mất chữ đã gõ.
+  function form() {
+    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "cut", "ship"], ov = document.createElement("div");
     ov.className = "kpov";
-    ov.innerHTML = `<form class="kpbox" role="dialog" aria-modal="true" aria-label="${h(title)}" autocomplete="off"><h2>${h(title)}</h2>${html}<p class="kpe" role="alert" style="color:var(--bad);font-weight:600;margin:10px 0 0"></p>
-      <div class="row" style="margin-top:14px;gap:8px"><button class="btn" data-nopin>${h(okText)}</button><button type="button" class="btn g" data-kpx data-nopin>Đóng</button></div></form>`;
+    ov.innerHTML = `<form class="kpbox" role="dialog" aria-modal="true" aria-label="Tạo tài khoản" autocomplete="off"><h2>Tạo tài khoản</h2>
+      ${fld("Tài khoản (dùng để đăng nhập)", "user", "", USER_O + ' placeholder="VD: nv_cat"')}<div class="hint" style="margin:2px 0 0">Chữ thường không dấu, số, dấu _ hoặc dấu chấm.</div>
+      ${fld("Tên hiển thị", "nm", "", 'maxlength="60" autocomplete="off"')}
+      <label class="f">Vai trò<select class="in" name="role">${roles.map((r) => `<option value="${r}"${r === "sales" ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label><div class="hint" data-rh style="margin:2px 0 0"></div>
+      ${fld("Email <span data-em></span>", "email", "", 'type="email" inputmode="email" maxlength="180" autocomplete="off"')}<div class="hint" style="margin:2px 0 0">Chỉ để liên hệ, không dùng để đăng nhập.</div>
+      ${fld("Mật khẩu ban đầu (ít nhất 6 ký tự)", "pw", "", PW_O)}${ERR}
+      <div class="row" style="margin-top:14px;gap:8px"><button class="btn" data-nopin>Tạo tài khoản</button><button type="button" class="btn g" data-kpx data-nopin>Đóng</button></div></form>`;
     const f = ov.querySelector("form"), err = ov.querySelector(".kpe"), ok = f.querySelector(".btn:not([type])");
     f.onsubmit = async (e) => {
       e.preventDefault();
       err.textContent = ""; ok.disabled = true;
-      try { await save(f); ov.remove(); redraw(); } catch (x) { err.textContent = x.message; err.scrollIntoView({ block: "nearest" }); }
+      try {
+        const user = f.user.value.trim();
+        await api("/api/accounts/create", { user, name: f.nm.value.trim(), role: f.role.value, email: f.email.value.trim(), password: f.pw.value });
+        A().toast(`Đã tạo ${user}. Đưa tài khoản và mật khẩu cho nhân viên.`, 5000);
+        ov.remove(); redraw();
+      } catch (x) { err.textContent = x.message; err.scrollIntoView({ block: "nearest" }); }
       ok.disabled = false;
     };
     ov.querySelector("[data-kpx]").onclick = () => ov.remove();
-    document.body.appendChild(ov);
-    return f;
-  }
-  const fld = (lab, name, val, o = "") => `<label class="f" style="display:block;margin-top:10px">${lab}<input class="in" name="${name}" value="${h(val)}" ${o}></label>`;
-  const USER_O = 'maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" required';
-  const PW_O = 'maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password" required';
-
-  function form(x) {
-    const adm = x?.role === "admin";
-    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "cut", "ship"];
-    const rights = x && ["sales", "stock"].includes(x.role) ? `<details class="kprights" style="margin-top:12px"${x.rights ? " open" : ""}><summary><b>Quyền chi tiết</b></summary>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view"); return K.length ? `<div style="margin-top:8px"><div class="hint" style="margin:0">${h(g)}</div><div style="display:flex;flex-wrap:wrap;gap:2px 14px">${K.map(([k, l]) => `<label style="display:inline-flex;gap:6px;align-items:center;min-height:40px"><input type="checkbox" data-rt="${k}"${x.rights?.[k] ? " checked" : ""} style="width:20px;height:20px">${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</details>` : "";
-    const f = box(x ? "Sửa tài khoản" : "Tạo tài khoản",
-      fld("Tài khoản (dùng để đăng nhập)", "user", x?.user || "", USER_O + ' placeholder="VD: nv_cat"') + '<div class="hint" style="margin:2px 0 0">Chữ thường không dấu, số, dấu _ hoặc dấu chấm.</div>'
-      + fld("Tên hiển thị", "nm", x?.name || "", 'maxlength="60" autocomplete="off"')
-      + (adm ? "" : `<label class="f" style="display:block;margin-top:10px">Vai trò<select class="in" name="role">${roles.map((r) => `<option value="${r}"${r === (x?.role || "sales") ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label><div class="hint" data-rh style="margin:2px 0 0"></div>`
-        + fld('Email <span data-em></span>', "email", x?.email || "", 'type="email" inputmode="email" maxlength="180" autocomplete="off"') + '<div class="hint" style="margin:2px 0 0">Chỉ để liên hệ, không dùng để đăng nhập.</div>')
-      + (x ? "" : fld("Mật khẩu ban đầu (ít nhất 6 ký tự)", "pw", "", PW_O)) + rights,
-      x ? "Lưu" : "Tạo tài khoản",
-      async (f) => {
-        const v = { user: f.user.value.trim(), name: f.nm.value.trim() };
-        if (!adm) { v.role = f.role.value; v.email = f.email.value.trim(); }
-        if (!x) { await api("/api/accounts/create", { ...v, password: f.pw.value }); return A().toast(`Đã tạo ${v.user}. Đưa tài khoản và mật khẩu cho nhân viên.`, 5000); }
-        if (rights && v.role === x.role) v.rights = Object.fromEntries([...f.querySelectorAll("[data-rt]")].map((i) => [i.dataset.rt, i.checked]));
-        await api("/api/accounts/update", { uid: x.uid, ...v });
-        A().toast("Đã lưu tài khoản " + v.user, 3000);
-      });
-    if (adm) return;
     const roleUi = () => {
-      const r = f.role.value, d = f.querySelector(".kprights");
-      f.querySelector("[data-rh]").textContent = HINT[r] + (x && r !== x.role ? " Đổi vai trò thì người này bị đăng xuất và nhận quyền mẫu của vai trò mới." : "");
+      const r = f.role.value;
+      f.querySelector("[data-rh]").textContent = HINT[r];
       f.querySelector("[data-em]").textContent = r === "shop" ? "(bắt buộc)" : "(không bắt buộc)";
       f.email.required = r === "shop";
-      if (d) d.hidden = r !== x.role;
     };
     f.role.onchange = roleUi; roleUi();
+    document.body.appendChild(ov);
   }
-  const pwForm = (x) => box("Đặt lại mật khẩu", `<p style="margin:0">Tài khoản <b>${h(x.user)}</b> (${h(x.name)}). Mật khẩu cũ hết dùng và mọi máy đang đăng nhập bị đăng xuất.</p>${fld("Mật khẩu mới (ít nhất 6 ký tự)", "pw", "", PW_O)}<div class="hint" style="margin:2px 0 0">Ghi lại để đưa cho nhân viên: lưu xong không xem lại được.</div>`,
-    "Đặt lại mật khẩu", async (f) => { await api("/api/accounts/password", { uid: x.uid, password: f.pw.value }); A().toast("Đã đặt lại mật khẩu cho " + x.user, 4000); });
 
   /* ---------- 2. Giao việc ---------- */
   const J = { cut: {}, ship: {} }; // id phiếu -> việc
@@ -186,7 +344,7 @@
     const w = document.getElementById("setw");
     if (!w || w.querySelector("[data-kpout]")) return;
     const me = window.KPME || {};
-    w.insertAdjacentHTML("beforeend", `<div class="sec"><h3>Tài khoản</h3><div>Đang đăng nhập: <b>${h(me.name)}</b> (${h(me.user)}) · ${h(ROLE[me.role] || "")}</div>${me.owner ? "" : '<div class="hint" style="margin:4px 0 0">Muốn đổi mật khẩu, liên hệ quản trị để được đặt lại.</div>'}<button type="button" class="btn g" data-kpout data-nopin style="margin-top:8px">Đăng xuất</button></div>`);
+    w.insertAdjacentHTML("beforeend", `<div class="sec" style="margin-top:14px"><h3>Tài khoản</h3><div>Đang đăng nhập: <b>${h(me.name)}</b> (${h(me.user)}) · ${h(ROLE[me.role] || "")}</div>${me.owner ? "" : '<div class="hint" style="margin:4px 0 0">Muốn đổi mật khẩu, liên hệ quản trị để được đặt lại.</div>'}<button type="button" class="btn g" data-kpout data-nopin style="margin-top:8px">Đăng xuất</button></div>`);
     w.querySelector("[data-kpout]").onclick = (e) => { e.stopPropagation(); location.href = "/logout"; };
   }
 

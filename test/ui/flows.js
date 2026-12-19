@@ -2,6 +2,9 @@
 Object.assign(window.T, {
   has: (code) => T.until(() => { try { return __ev(code); } catch { return false; } }, 6000, code),
   ov2: () => document.querySelector("#ov2").classList.contains("on"),
+  // Màn Nhân viên: mở chi tiết một tài khoản; bấm nút lưu của một khối
+  acc: async (uid) => { show("nhanvien"); await T.sel(`[data-kpu="${uid}"]`); await T.until(() => T.q("[data-kpd]"), 4000, "màn chi tiết"); await T.sl(80); },
+  blk: async (b) => { await T.sel(`[data-blk="${b}"] [data-ok]`); },
   home: async () => { __ev("close()"); document.querySelector("#ov2").classList.remove("on"); show("kho"); await T.sl(80); },
   // Trả lời Đồng ý mọi hộp hỏi đang hiện, trả về nội dung từng hộp
   asks: async (n = 3, ms = 350) => {

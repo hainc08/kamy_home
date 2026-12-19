@@ -7,7 +7,7 @@
 <title>Kamyhome – việc của tôi</title>
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f4f1ef;color:#161616;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#f4f1ef;color:#161616;font:16px/1.5 "Be Vietnam Pro","Segoe UI",Roboto,system-ui,sans-serif;overflow-wrap:anywhere}
 header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e4dfdb}
 header div{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
 h1{flex:1;margin:0;font-size:18px;line-height:1.25}h1 small{display:block;font-size:13px;font-weight:400;color:#5f5f5f}
@@ -71,6 +71,8 @@ async function act(id, a, cut) {
   await load(); draw();
 }
 const stat = (L) => `<div class="st">${L.map(([t, v, c]) => `<div class="${c || ""}"><b>${n(v)}</b>${t}</div>`).join("")}</div>`;
+const mau = (l) => JSON.stringify([l.code, l.color]); // số đang gõ nhớ theo mã và màu: phiếu thêm, bớt dòng vẫn đúng chỗ
+const soGo = (l) => rep.v[mau(l)] ?? String(l.qty);
 const btn = (a, id, t, p) => `<button data-a="${a}" data-id="${h(id)}" class="${p ? "p" : ""}" ${busy ? "disabled" : ""}>${t}</button>`;
 const ten = (l) => `${h(l.code)}${l.name && l.name !== l.code ? ` <span class="sub">${h(l.name)}</span>` : ""}`;
 
@@ -80,7 +82,7 @@ function cutCard(x) {
   return `<div class="card" data-card="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no)}</span><span class="tag ${x.st}">${{ todo: "Chưa làm", doing: "Đang làm", reported: "Đã báo xong" }[x.st]}</span></div>
   <div class="sub">${gio(x.at)} · ${n(sum)} cái</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
   ${on ? `<p class="sub" style="margin:8px 0">Nhập số thực cắt của từng màu:</p>` : ""}
-  ${x.lines.map((l, i) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}${on ? ` <span class="sub">(cần ${n(l.qty)})</span>` : ""}</span>${on ? `<input inputmode="numeric" data-i="${i}" value="${h(rep.v[i])}" aria-label="Số đã cắt ${h(l.code)} ${h(l.color)}">` : `<b>${x.cut ? `${n(cutOf(l))} / ` : ""}${n(l.qty)}</b>`}</div>`).join("")}
+  ${x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}${on ? ` <span class="sub">(cần ${n(l.qty)})</span>` : ""}</span>${on ? `<input inputmode="numeric" data-i="${h(mau(l))}" value="${h(soGo(l))}" aria-label="Số đã cắt ${h(l.code)} ${h(l.color)}">` : `<b>${x.cut ? `${n(cutOf(l))} / ` : ""}${n(l.qty)}</b>`}</div>`).join("")}
   ${on && msg ? `<p class="e" role="alert">${h(msg)}</p>` : ""}
   <div class="act">${on ? btn("send", x.id, "Gửi báo cắt xong", 1) + btn("cancel", x.id, "Thôi")
     : x.st === "reported" ? btn("reopen", x.id, "Sửa lại")
@@ -105,9 +107,9 @@ function draw() {
       + (D.reported.length ? `<h2>Đã báo xong, chờ xác nhận (${n(D.reported.length)})</h2>` + D.reported.map(cutCard).join("") : "")
     : `<div class="day"><label for="d">Ngày giao</label><input type="date" id="d" value="${h(D.day)}" max="${homNay()}">${D.day !== homNay() ? `<button data-a="today">Hôm nay</button>` : ""}</div>`
       + stat([["Tổng số đơn", c.total], ["Chưa giao", c.todo, "wait"], ["Đã giao", c.done, "ok"]]) + top + (D.items.map(shipCard).join("") || '<p class="empty">Không có đơn nào.</p>');
-  if (f !== undefined) { const i = document.querySelector(`[data-i="${f}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (f !== undefined) { const i = document.querySelector(`[data-i="${CSS.escape(f)}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
-document.addEventListener("input", (e) => { if (rep && e.target.dataset.i !== undefined) rep.v[+e.target.dataset.i] = e.target.value; });
+document.addEventListener("input", (e) => { if (rep && e.target.dataset.i !== undefined) rep.v[e.target.dataset.i] = e.target.value; });
 document.addEventListener("change", (e) => { if (e.target.id === "d") { day = e.target.value === homNay() ? "" : e.target.value; load(); } });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-a]");
@@ -115,9 +117,9 @@ document.addEventListener("click", (e) => {
   const { a, id } = b.dataset, x = D.items.find((y) => y.id === id);
   if (a === "today") { day = ""; return load(); }
   if (a === "cancel") { rep = null; msg = ""; return draw(); }
-  if (a === "open") { rep = { id, v: x.lines.map((l) => String(l.qty)) }; msg = ""; draw(); return document.querySelector(`[data-card="${CSS.escape(id)}"] input`)?.select(); }
+  if (a === "open") { rep = { id, v: {} }; msg = ""; draw(); return document.querySelector(`[data-card="${CSS.escape(id)}"] input`)?.select(); }
   if (a === "send") {
-    const v = rep.v.map((s) => String(s).replace(/[.\s]/g, ""));
+    const v = x.lines.map((l) => soGo(l).replace(/[.\s]/g, ""));
     if (v.some((s) => s && !/^\d{1,7}$/.test(s))) { msg = "Chỉ nhập số nguyên, ví dụ 98"; return draw(); }
     return act(id, "report", x.lines.map((l, i) => ({ code: l.code, color: l.color, qty: +v[i] || 0 })));
   }
