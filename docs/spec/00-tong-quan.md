@@ -59,16 +59,16 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 
 ### 3.1 Loại người dùng
 
-| Loại | Cách xác định (bản web mới) | Phạm vi |
-| --- | --- | --- |
-| Chủ shop | email nằm trong `OWNER_EMAILS` (hoặc người đăng ký đầu tiên khi chưa cấu hình) | Toàn quyền + việc riêng của chủ (§3.3) |
-| Toàn quyền | người đăng nhập được, có quyền ghi, không có hồ sơ `staff` và không có lời mời | Như chủ, trừ việc riêng của chủ |
-| Quản lý | hồ sơ `staff` tích vai trò mẫu Quản lý | 30/31 quyền, trừ `a_staff` |
-| Nhân viên | hồ sơ `staff/{uid}` với các quyền được tích | Theo quyền |
-| Nhân viên chi nhánh | uid trong `branches.staff[]` hoặc email trong `branches.emails[]` | Chỉ chi nhánh của mình; không chuyển hàng từ kho tổng, không gửi xưởng |
-| Chưa được mời | đăng nhập nhưng không có `staff`/`invites` | Chỉ đọc lời mời/quyền của chính mình |
+| Vai trò | Khóa | Ai tạo | Phạm vi |
+| --- | --- | --- | --- |
+| Admin | email trong `OWNER_EMAILS` | IT, bằng lệnh `reset-password.mjs` | Toàn quyền + việc riêng (§3.3) |
+| Chủ shop | `shop` | Admin | 30 quyền của Quản lý, tạo và quản lý tài khoản Member, giao việc, xem lịch sử thay đổi. Không đụng tài khoản Admin, Chủ shop khác; không làm việc ở §3.3 |
+| Bán hàng | `sales` | Admin, Chủ shop | Theo quyền được tích (§3.2) |
+| Thủ kho | `stock` | Admin, Chủ shop | Theo quyền được tích (§3.2), cộng giao việc cắt và giao hàng |
+| Nhân viên cắt | `cut` | Admin, Chủ shop | Chỉ phiếu cắt được giao cho mình (`03` §3.8) |
+| Nhân viên giao | `ship` | Admin, Chủ shop | Chỉ đơn được giao cho mình (`03` §3.8) |
 
-`admin` = Chủ, Toàn quyền, hoặc nhân viên có `a_staff`. Chỉ `admin` thấy menu Nhân viên.
+Bốn vai trò cuối gọi chung là Member. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
 
 ### 3.2 31 quyền chi tiết và vai trò mẫu
 
@@ -109,19 +109,21 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
 
-Một người được tích nhiều vai trò mẫu (hợp các quyền) rồi chỉnh từng quyền. Màn thêm người mặc định chọn "Bán hàng".
+Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop = cột Quản lý cộng quản lý tài khoản. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
 
 **Quyền suy ra dùng trong các module:** `perm.partners` = k_edit ∨ k_del ∨ k_pay (cho phép thấy/sửa giá và tiền); `pv.partners` = k_view; `canType(t)`: in→s_in, ret→s_ret, out→s_out, rets→s_rets, pick→s_pick, prod→m_view, inv→i_view, khác→p_edit.
 
-### 3.3 Việc chỉ chủ shop làm được
+### 3.3 Việc chỉ Admin làm được
 
-Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Xem và khôi phục Nhật ký hủy xóa · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`).
+(Trong các file đặc tả khác, "chủ", "chủ shop làm được" ở các việc dưới đây nghĩa là Admin.)
+
+Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Xem và khôi phục Nhật ký hủy xóa · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu tài khoản Chủ shop.
 
 ### 3.4 Phạm vi dữ liệu
 
 - Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình (BR-SYS-01).
 - Sửa phiếu: chỉ chủ hoặc chính người tạo (BR-PH-10). Xóa phiếu sản xuất/khoản trả: người tạo hoặc Toàn quyền.
-- **Đợt 1 server chỉ kiểm:** đăng nhập; là thành viên mới được đọc/ghi; `staff`, `invites`, `settings` chỉ chủ ghi; `members/{uid}` tự ghi; `backups`, `secure` chỉ chủ đọc/ghi; `pin` mọi thành viên đọc, chủ ghi. 31 quyền chi tiết kiểm ở trình duyệt (R1).
+- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Bán hàng và Thủ kho, 31 quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit` (R1).
 
 ## 4. Đặc tả module
 

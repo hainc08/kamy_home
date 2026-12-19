@@ -71,12 +71,12 @@ Làm sau khi có câu trả lời Câu hỏi mở 1, 2 và bài đối chiếu s
 5. Kiểm, đủ cả 7 dòng mới coi là xong:
    - [ ] `https://<domain>/healthz` → `ok:true`, `store:"mysql"`
    - [ ] Trình duyệt báo HTTPS hợp lệ (ổ khóa)
-   - [ ] Email lạ đăng ký → "Email này chưa được chủ cửa hàng mời"
-   - [ ] Chủ đăng ký được, app hiện quyền chủ shop
-   - [ ] Chủ mời một email thử → email đó đăng ký được; chủ mở màn Nhân viên thấy người đó có đúng quyền
+   - [ ] Tạo Admin: dừng app, chạy `reset-password.mjs <email trong OWNER_EMAILS>` như mục 5, bật lại app
+   - [ ] Tài khoản lạ → "Tài khoản hoặc mật khẩu không đúng"; Admin đăng nhập được, có mục Sao lưu trong Cài đặt
+   - [ ] Admin tạo một tài khoản thử → đăng nhập được đúng quyền
    - [ ] **Ghi thử một phiếu rồi xóa** (xác nhận lệnh ghi qua được proxy Hostinger, không bị `bad-origin`)
    - [ ] Đăng xuất về form đăng nhập
-   - [ ] Xóa tài khoản thử: chủ xóa email thử khỏi màn Nhân viên và danh sách mời (không để sót sang go-live)
+   - [ ] Xóa tài khoản thử ở màn Nhân viên (không để sót sang go-live)
 
 ## 2. Đưa bản mới lên (deploy)
 
@@ -105,7 +105,7 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
 
 Ảnh (`kamyhome-prod-data/assets`) **không** nằm trong file sao lưu: mỗi tuần nén thư mục này trong File Manager rồi tải về máy. Sao lưu của Hostinger (tùy gói) là lớp thứ hai: kiểm trong hPanel gói đang có sao lưu tự động không.
 
-**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật). **Không** có **lịch sử thay đổi** (chỉ nằm trong database, dựa vào sao lưu database của Hostinger). **Không** có tài khoản đăng nhập (email, mật khẩu, phiên) và danh sách chủ: các bảng `users`, `sessions`, `meta` của database. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: chủ đăng ký lại (email trong `OWNER_EMAILS`), nhân viên phải được **mời lại** và chủ ghép quyền lại (tài khoản mới có mã mới, quyền cũ trong `staff` không tự gắn).
+**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật). **Không** có **lịch sử thay đổi** (chỉ nằm trong database, dựa vào sao lưu database của Hostinger). **Không** có mật khẩu và phiên đăng nhập: các bảng `users`, `sessions`, `meta` của database. Danh sách tài khoản (`accounts`) trong file không được nạp lại, để tài khoản đã khóa, đã xóa không sống lại. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: tạo lại Admin bằng `reset-password.mjs` (mục 5), rồi Admin tạo lại tài khoản cho từng người (tài khoản mới có mã mới, quyền và việc được giao cũ không tự gắn).
 
 **Khôi phục** (mất dữ liệu, ghi nhầm hàng loạt):
 
@@ -119,7 +119,7 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
    Dòng đầu phải là `Đã nạp ... vào mysql`; bảng: "đã nạp" = "file ghi" ở mọi nhóm. Sao lưu của server giữ cả `pin`, `secure`.
 5. Xóa IP khỏi Remote MySQL.
 6. Bật lại app (đặt lại `KAMY_SIGNUP=invite`).
-7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **màn Nhân viên và danh sách mời** (khôi phục trả về đúng như lúc sao lưu: người đã bị xóa sau thời điểm đó sẽ có lại quyền, phải xóa lại); PIN và cài đặt (cũng về như lúc sao lưu).
+7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **quyền chi tiết ở màn Nhân viên** (về như lúc sao lưu; tài khoản, khóa và mật khẩu thì giữ như hiện tại); PIN và cài đặt (cũng về như lúc sao lưu).
 
 Lịch sử thay đổi không bị lệnh khôi phục nạp đè hay xóa: khôi phục xong vẫn xem được ai đã sửa gì trước sự cố. Bản thân lần khôi phục không ghi vào lịch sử.
 
@@ -127,20 +127,23 @@ Lịch sử thay đổi không bị lệnh khôi phục nạp đè hay xóa: kh�
 
 ## 5. Quên mật khẩu
 
-Không có gửi email đặt lại. IT làm:
+**Member**: Admin hoặc Chủ shop vào Nhân viên → Đặt lại mật khẩu. **Chủ shop**: Admin đặt lại ở cùng chỗ. Không cần IT.
+
+**Admin quên mật khẩu, hoặc tạo Admin đầu tiên trên máy chủ trống**: IT làm:
 
 1. Dừng app (mục 0), mở Remote MySQL cho IP máy như mục 4. Dừng trước là bắt buộc: app đang chạy còn giữ mật khẩu cũ trong bộ nhớ, ai đăng nhập bằng mật khẩu cũ lúc đó vẫn vào được và giữ phiên 180 ngày.
-2. `node --env-file=local/.env.hostinger-prod-remote local/reset-password.mjs <email>`. In một dòng `Mật khẩu mới của <email>: ...`, đăng xuất mọi máy của email đó.
+2. `node --env-file=local/.env.hostinger-prod-remote local/reset-password.mjs <tài khoản hoặc email Admin>`. In hai dòng `Tài khoản: ...` và `Mật khẩu mới: ...`, đăng xuất mọi máy của người đó. Email trong `OWNER_EMAILS` chưa có tài khoản thì lệnh tạo luôn.
 3. Xóa IP khỏi Remote MySQL, bật lại app.
-4. Gửi mật khẩu mới cho người đó qua kênh riêng (gặp trực tiếp, gọi điện). App chưa có chỗ tự đổi mật khẩu đăng nhập: muốn đổi nữa thì chạy lại lệnh này.
+4. Gửi mật khẩu mới cho người đó qua kênh riêng (gặp trực tiếp, gọi điện).
 
-Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do chủ shop tự đặt lại trong app, không qua lệnh.
+Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do Admin tự đặt lại trong app, không qua lệnh.
 
 ## 6. Nhân viên
 
-- **Thêm**: chủ vào màn Nhân viên → mời email, chọn vai trò → gửi link (link là domain đang chạy). Người đó mở link, đăng ký bằng đúng email được mời. Chủ mở lại màn Nhân viên để ghép quyền.
-- **Bỏ**: chủ xóa người đó ở màn Nhân viên **và kiểm cả danh sách mời** (lời mời chưa ghép vẫn cho vào). Khi không còn ở cả hai chỗ, người đó bị đăng xuất ngay trên mọi máy và không đăng nhập lại được.
-- **Ai đã sửa gì**: màn Nhân viên → "🕘 Lịch sử thay đổi" (chủ shop và người có quyền Quản lý nhân viên).
+- **Thêm**: Nhân viên → + Tạo tài khoản → đưa tài khoản và mật khẩu cho người đó. Chủ shop chỉ tạo được Member.
+- **Nghỉ tạm**: Khóa. **Nghỉ hẳn**: Xóa tài khoản. Cả hai đăng xuất ngay mọi máy. Còn việc cắt, đơn chưa giao thì mở phiếu chọn người khác.
+- **Lần đầu cập nhật từ bản đăng nhập bằng email**: mọi người đăng nhập bằng phần trước @ của email, mật khẩu cũ. Trùng tên thì có thêm số: xem ở màn Nhân viên.
+- **Ai đã sửa gì**: màn Nhân viên → "🕘 Lịch sử thay đổi" (Admin và Chủ shop).
 
 ## 7. Theo dõi và sự cố
 
@@ -157,7 +160,7 @@ Làm một lần, ngoài giờ bán, ngày **[chờ chốt]** (Câu hỏi mở 4
 2. Chủ shop tải "Tải toàn bộ dữ liệu (JSON)" lần cuối và ảnh, chụp màn các ô trong `doi-chieu-so-lieu.md` mục 3.
 3. Dừng app (mục 0). Nạp vào database prod qua Remote MySQL tạm như mục 4 bước 3–5: `node --env-file=local/.env.hostinger-prod-remote local/import-json.mjs <file.json> --replace`.
 4. Ảnh: ở máy chạy `KAMY_DATA_DIR=<thư-mục-tạm> node local/import-assets.mjs <thư-mục-ảnh> <file.json>` (PowerShell: `$env:KAMY_DATA_DIR='<thư-mục-tạm>'; node local/import-assets.mjs ...`), nén `<thư-mục-tạm>/assets/legacy`, tải lên và giải nén vào `kamyhome-prod-data/assets/legacy` bằng File Manager. Bật lại app.
-5. Kiểm màn Nhân viên, danh sách mời: không còn email thử từ lúc dựng production. Các thao tác thử lúc đó vẫn còn trong Lịch sử thay đổi (không ảnh hưởng số liệu).
+5. Kiểm màn Nhân viên: không còn tài khoản thử từ lúc dựng production. Các thao tác thử lúc đó vẫn còn trong Lịch sử thay đổi (không ảnh hưởng số liệu).
 6. Đối chiếu số trên production theo `doi-chieu-so-lieu.md`. **Lệch một ô → dừng**, khách tiếp tục dùng claude.ai, không mở bản web cho nhân viên.
-7. Đạt → chủ đăng nhập, đặt lại mật mã thao tác (PIN) và mật khẩu bảo mật (không chuyển được từ claude.ai), mời lại nhân viên (mục 6).
+7. Đạt → chủ đăng nhập, đặt lại mật mã thao tác (PIN) và mật khẩu bảo mật (không chuyển được từ claude.ai), tạo tài khoản cho nhân viên (mục 6).
 8. 7 ngày đầu: mỗi ngày kiểm `/healthz`, có file sao lưu mới trong `backups/`, hỏi khách số cuối ngày có khớp sổ tay không.

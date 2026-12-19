@@ -138,3 +138,28 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-NCCV-02. Tiền trả NCC phân bổ FIFO vào phiếu mua cũ nhất. Trả (`msupay`): "Chọn nhà cung cấp", "Nhập số tiền trả"; trả vượt nợ hỏi xác nhận, phần dư là trả trước. Thanh toán một phiếu mua: "Số trả lớn hơn số còn chưa thanh toán".
 
 US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn giá 30.000, Then giá = 25.000. US-NVL-02. Given mã A định mức 0,5 cuộn chỉ/sp, When báo cắt 100 sp mã A, Then tồn chỉ giảm 50 và có `matmv use auto`.
+
+## 3.8 Giao việc cắt, giao hàng và trang việc (CR-003)
+
+**Giao việc.** Trong phiếu cắt đang chờ cắt có khung "Người cắt"; trong đơn bán (tại shop, online) có khung "Người giao hàng". Danh sách phiếu ghi tên người làm và tiến độ.
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-GV-01 | Admin, Chủ shop, Thủ kho chọn, đổi, bỏ người. Vai trò khác chỉ xem được ai đang làm |
+| BR-GV-02 | Phiếu cắt phải đang chờ cắt; đơn phải là phiếu bán, không phải xuất khác. Người nhận phải đúng vai trò và không bị khóa |
+| BR-GV-03 | Đổi người: người mới bắt đầu từ "Chưa làm", tiến độ cũ bỏ. App hỏi lại nếu người cũ đã bắt đầu |
+| BR-GV-04 | Đơn đã giao xong thì không đổi người được, người giao phải Hoàn tác trước |
+| BR-GV-05 | Phiếu cắt đã xác nhận hoặc đã xóa, đơn đã hủy: tự mất khỏi trang việc |
+| BR-GV-06 | Giao việc, tiến độ không đổi phiếu, tồn kho, vải, công nợ |
+
+**Trang việc của Nhân viên cắt.** Ba số: Tổng cần làm = Đang làm + Chưa làm. Mỗi phiếu: số phiếu, mã, màu, số lượng, ghi chú.
+
+- "Bắt đầu cắt": Chưa làm → Đang làm.
+- "Báo cắt xong": nhập số thực cắt từng màu (số nguyên, ít nhất một màu lớn hơn 0). Phiếu ra khỏi ba số trên, chuyển xuống mục "Đã báo xong, chờ xác nhận"; Bàn giao có tin báo; trong phiếu cắt hiện số đã báo. Thủ kho kiểm rồi bấm "Báo đã cắt, chuyển giao" như cũ: chỉ lúc đó mới trừ vải.
+- "Sửa lại": khi Thủ kho chưa xác nhận, về Đang làm.
+
+**Trang việc của Nhân viên giao.** Ba số: Tổng số đơn = Chưa giao + Đã giao. Gồm mọi đơn chưa giao và đơn đã giao trong ngày đang chọn (mặc định hôm nay, giờ Việt Nam). Mỗi đơn: số đơn, tên khách, điện thoại (bấm gọi), địa chỉ, hàng, số lượng. Nút "Đã giao", "Hoàn tác".
+
+Hai trang này không nạp app; server chỉ gửi đúng các trường trên, không giá, vốn, công nợ. Tự cập nhật khi có thay đổi. Mọi API khác trả 403.
+
+US-GV-01. Given phiếu #12 chờ cắt, When Thủ kho chọn nv_cat, Then trang của nv_cat hiện phiếu #12 ở Chưa làm mà không cần tải lại. US-GV-02. Given nv_cat và nv_cat_2 mỗi người một phiếu, When nv_cat gọi thẳng API với phiếu của nv_cat_2, Then 403. US-GV-03. Given 3 đơn chưa giao, When bấm Đã giao một đơn, Then ba số là 3, 2, 1; tồn và công nợ không đổi.

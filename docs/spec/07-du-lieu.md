@@ -14,11 +14,12 @@ CREATE TABLE docs (
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 -- users(email PK, uid UNIQUE, name, salt, hash, created_at)
 -- sessions(token PK, email, created_at)
+-- cột email là khóa tài khoản: email với Admin và tài khoản cũ, "u:<uid>" với tài khoản tạo trong app
 -- meta(k PK, v JSON)          -- owners
 ```
 
 - Tên nhóm và id: `^[A-Za-z0-9_\-@.+]{1,200}$`. Đường dẫn tài liệu dạng `nhóm/id`.
-- Id tự sinh: 20 ký tự [A-Za-z0-9]. Trừ: products (= mã), bom/matskip (= mã hàng), mats (= mã NVL), proofs (`{col}__{id}`), staff/members/reads/nreads (= uid), invites (= email), settings/meta/secure/pin (khóa cố định).
+- Id tự sinh: 20 ký tự [A-Za-z0-9]. Trừ: products (= mã), bom/matskip (= mã hàng), mats (= mã NVL), proofs (`{col}__{id}`), staff/members/accounts/reads/nreads (= uid), cutjobs (= id phiếu cắt), shipjobs (= id đơn bán), invites (= email), settings/meta/secure/pin (khóa cố định).
 - Thời gian: epoch ms (số). Tiền: số nguyên VND. Hầu hết bản ghi có `by`, `byName`, `at`; nhiều loại có `editedAt`, `editedBy`, `hist`.
 - Ảnh: id dạng `local/<timestamp>-<rand>.<ext>`, file ở `KAMY_DATA_DIR/assets`, xem qua `/_blob/{id}`.
 - Gợi ý GĐ2 (quan hệ): tách `lines` thành bảng dòng phiếu; tách `products.stock` thành bảng tồn (mã, màu, size, SL); giữ id cũ làm khóa.
@@ -55,6 +56,9 @@ CREATE TABLE docs (
 | backups | tự sinh | assetId, url, at, kind, by, counts | | 06 §6.6 |
 | staff | uid | rights{31}, levels, perms, updatedAt | | 06 §6.2 |
 | members | uid | name, email, role, joinedAt, seenAt | | 06 §6.2 |
+| accounts | uid | user, name, email, role (admin, shop, sales, stock, cut, ship), locked, at, by, pwAt | | 06 §6.2 |
+| cutjobs | id phiếu cắt | title, to, toName, st (todo, doing, reported), cut[{code, color, qty}], startedAt, reportedAt, by, at | id→cutords; to→accounts | 03 §3.8 |
+| shipjobs | id đơn bán | title, to, toName, st (todo, done), doneAt, by, at | id→moves; to→accounts | 03 §3.8 |
 | invites | email | email, name, rights, levels, perms, at | | 06 §6.2 |
 | meta/owner | cố định | uid, name | | |
 | secure/owner | cố định | salt, iter, hash, at | | 06 §6.3 |
@@ -104,9 +108,13 @@ erDiagram
 
 | Đường dẫn | Đọc | Ghi |
 | --- | --- | --- |
-| mọi nhóm (mặc định) | thành viên (chủ, có `staff`, hoặc có lời mời) | thành viên |
-| staff, invites, settings | thành viên | chủ |
-| members/{uid} | thành viên | chủ; người dùng tự ghi bản của mình |
-| backups, secure | chủ | chủ |
-| pin | thành viên | chủ |
-| invites/{email mình}, staff/{uid mình} | người chưa được mời đọc được bản của mình | — |
+| mọi nhóm (mặc định) | thành viên (Admin, Chủ shop, Bán hàng, Thủ kho đang hoạt động) | thành viên |
+| staff, meta | thành viên | Admin; Chủ shop sửa quyền Member qua `/api/accounts` |
+| settings | thành viên | Admin; riêng `openstock` thêm người có `i_edit` |
+| accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
+| cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
+| members/{uid} | thành viên | Admin; người dùng ghi bản của mình, tên và email server lấy từ tài khoản |
+| backups, secure, invites | Admin | Admin |
+| pin | thành viên | Admin |
+
+Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, `POST /api/viec/act` và đăng xuất; mọi API khác trả 403.

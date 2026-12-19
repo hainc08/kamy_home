@@ -2,33 +2,36 @@
 
 ## 6.1 Đăng nhập (mới, thay tài khoản Claude)
 
-**Màn đăng nhập:** Email, Tên hiển thị (lần đầu), Mật khẩu (≥ 6 ký tự), nút Đăng nhập. Email chưa có tài khoản = đăng ký với mật khẩu vừa nhập.
+**Màn đăng nhập:** Tài khoản, Mật khẩu, nút Đăng nhập, dòng "Quên mật khẩu? Liên hệ quản trị để được đặt lại.". Không tự đăng ký, không đăng nhập bằng email.
 
 | Mã | Quy tắc | Thông báo |
 | --- | --- | --- |
-| BR-AU-01 | Email đúng dạng | "Email không hợp lệ" |
-| BR-AU-02 | Mật khẩu ≥ 6 ký tự | "Mật khẩu cần ít nhất 6 ký tự" |
-| BR-AU-03 | Sai mật khẩu | "Sai mật khẩu" |
-| BR-AU-04 | `KAMY_SIGNUP=invite`: chỉ email chủ hoặc có lời mời được đăng ký | "Email này chưa được chủ cửa hàng mời" |
-| BR-AU-05 | Chủ shop = email trong `OWNER_EMAILS`; chưa cấu hình và đăng ký mở thì người đăng ký đầu tiên là chủ | — |
-| BR-AU-06 | Đăng xuất: `/logout` xóa phiên, về trang đăng nhập | — |
-| BR-AU-07 | Bản demo `KAMY_AUTH=none`: không đăng nhập, mọi người là chủ "Demo". Cấm dùng cho bản thật | — |
+| BR-AU-01 | Sai tài khoản hay sai mật khẩu báo giống nhau | "Tài khoản hoặc mật khẩu không đúng" |
+| BR-AU-02 | Sai 5 lần trong 15 phút thì khóa tên đó 15 phút, kể cả tên không có | "Sai quá nhiều lần, thử lại sau 15 phút" |
+| BR-AU-03 | Đúng mật khẩu nhưng tài khoản bị khóa | "Tài khoản đang bị khóa. Liên hệ quản trị." |
+| BR-AU-04 | Tên tài khoản không phân biệt hoa thường | — |
+| BR-AU-05 | Admin = email trong `OWNER_EMAILS`. Admin đầu tiên, hoặc Admin quên mật khẩu: IT chạy `node local/reset-password.mjs <email>` | — |
+| BR-AU-06 | Đăng xuất: Cài đặt → Đăng xuất (hoặc `/logout`), xóa phiên trên máy đó | — |
+| BR-AU-07 | Member, Chủ shop không tự đổi mật khẩu | — |
+| BR-AU-08 | Bản demo `KAMY_AUTH=none`: không đăng nhập, mọi người là chủ "Demo". Cấm dùng cho bản thật | — |
 
-US-AU-01. Given `KAMY_SIGNUP=invite` và chủ đã mời a@gmail.com, When a@gmail.com đăng ký lần đầu, Then tạo tài khoản và vào app với quyền trong lời mời. When b@gmail.com (không được mời) đăng ký, Then báo "Email này chưa được chủ cửa hàng mời".
+## 6.2 Nhân viên và tài khoản (Admin, Chủ shop)
 
-## 6.2 Nhân viên (admin)
+| Mã | Quy tắc |
+| --- | --- |
+| BR-TK-01 | Form tạo: tài khoản, tên hiển thị, vai trò, email, mật khẩu ban đầu. Tài khoản 2–32 ký tự: chữ thường không dấu, số, `_`, `.`; không trùng |
+| BR-TK-02 | Email bắt buộc với Chủ shop, không bắt buộc với Member; đúng dạng, không trùng, không được là email của Admin. Chỉ để liên hệ (sau này gửi báo cáo), không cấp quyền gì |
+| BR-TK-03 | Mật khẩu 6–200 ký tự, khác tên tài khoản. Không ai xem lại được |
+| BR-TK-04 | Chỉ Admin tạo, sửa, khóa, xóa, đặt lại mật khẩu của Chủ shop. Không ai cấp được vai trò Admin qua app |
+| BR-TK-05 | Admin, Chủ shop làm mọi việc với tài khoản Member, gồm đặt lại mật khẩu bằng cách nhập mật khẩu mới |
+| BR-TK-06 | Khóa, xóa, đặt lại mật khẩu, đổi vai trò: đăng xuất ngay mọi máy của người đó |
+| BR-TK-07 | Đổi vai trò: nhận quyền mẫu của vai trò mới |
+| BR-TK-08 | Xóa: hỏi mật mã thao tác (nếu đã đặt), báo số việc chưa xong. Phiếu và lịch sử cũ giữ nguyên |
+| BR-TK-09 | Mọi thay đổi tài khoản ghi vào Lịch sử thay đổi (ai, tài khoản nào), không có mật khẩu |
 
-**Luồng mời và ghép**
+**Tài khoản cũ (đăng nhập bằng email):** lúc server khởi động bản mới, mỗi người được đặt tài khoản = phần trước @ (trùng thì thêm số, Admin được giữ tên trước), giữ nguyên mật khẩu, quyền, lịch sử. Quyền trong lời mời cũ được chuyển sang tài khoản, lời mời bị bỏ. Người đã bị xóa khỏi shop: tài khoản ở trạng thái khóa.
 
-1. Admin nhập Gmail, tên, vai trò/quyền → `invites/{email} {email, name, rights, levels, perms, at}`.
-2. Gửi lời mời: chép link, chia sẻ, mở Gmail soạn sẵn, PDF thư mời. *(Bản web: không còn bước thêm người vào Share trên claude.ai; link trong thư mời phải là domain mới — R6.)*
-3. Nhân viên đăng nhập lần đầu → `members/{uid} {name, email, role, joinedAt, seenAt}`.
-4. Admin mở màn Nhân viên: khớp email → chép quyền sang `staff/{uid}` (giữ bản sửa mới nhất), xóa invite. Không khớp → nút "Ghép với…" ghép tay.
-5. Xóa nhân viên = xóa `staff` và `members` (PIN). Bản web: khóa luôn đăng nhập của email đó (mới).
-
-**Màn phân quyền:** 31 ô quyền theo nhóm (`00` §3.2), vai trò mẫu tích nhanh (nhiều vai trò = hợp quyền), Chọn tất cả / Bỏ hết; mặc định "Bán hàng". Nhân viên chi nhánh gán ở màn Chi nhánh (`staff[]`, `emails[]`).
-
-US-NV-01. Given admin mời x@gmail.com vai trò "Thủ kho", When x đăng nhập rồi admin mở màn Nhân viên, Then có `staff/{uid của x}` với quyền Thủ kho và lời mời bị xóa.
+US-NV-01. Given Admin tạo kho_1 vai trò Thủ kho, When người đó đăng nhập bằng kho_1, Then vào app với quyền Thủ kho, không phải làm bước ghép nào. US-NV-02. Given nhân viên đang mở app, When Chủ shop đặt lại mật khẩu, Then máy đó về màn đăng nhập, mật khẩu cũ không dùng được.
 
 ## 6.3 Mật mã thao tác (PIN) và mật khẩu bảo mật
 
