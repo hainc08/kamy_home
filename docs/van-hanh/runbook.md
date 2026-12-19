@@ -12,6 +12,7 @@ Chỗ ghi **[chờ chốt]** là thông tin chưa có (Câu hỏi mở trong `do
 | --- | --- |
 | Domain production | **[chờ chốt]** (Câu hỏi mở 1) |
 | Bản thử (demo) | `kamyhome.manabihub.me`, nhánh `demo`, không đăng nhập, dữ liệu Excel. Giữ để khách thử nghiệp vụ mới |
+| Bản dev | `kamy-home-dev.manabihub.me`, nhánh `dev` tự deploy, có đăng nhập thật như production (mục 0b) |
 | Mã nguồn | GitHub `hainc08/kamy_home`. yêu cầu mới làm và chốt trên `demo` → `dev` → `main` (CI xanh) → `prod` (tự deploy) |
 | Chạy | Hostinger Node.js, express, file chạy `local/server.mjs`, Node 22, **một tiến trình** (dữ liệu giữ trong bộ nhớ, không chạy hai bản cùng database) |
 | Database | MariaDB `u774510961_kamyhome_prod` (riêng, không dùng chung với demo) |
@@ -43,6 +44,21 @@ node --env-file=local/.env.hostinger-prod-remote local/<lệnh>.mjs ...
 ```
 
 Thiếu `--env-file` thì lệnh đọc `local/.env` và ghi vào **database trên máy**, không phải prod: luôn nhìn dòng đầu bảng in ra (`Đã nạp ... vào mysql`) và kiểm lại.
+
+## 0b. Bản dev (dựng ngày 19/12/2026)
+
+| Thứ | Giá trị |
+| --- | --- |
+| Domain | `kamy-home-dev.manabihub.me` (không dùng dấu `_`: không xin được chứng chỉ HTTPS) |
+| Database | `u774510961_kamyhome_dev` |
+| Thư mục dữ liệu | `/home/u774510961/kamyhome-dev-data` |
+| Biến môi trường | `KAMY_ENV`, `KAMY_DB`, `KAMY_SIGNUP`, `OWNER_EMAILS`, `KAMY_DATA_DIR` như production, thêm `KAMY_NOINDEX=1`; `DB_*` và `DATABASE_URL` do Hostinger tự ghi |
+
+Ghi nhận khi dựng thật:
+
+- Tạo website trên tên miền phụ của `manabihub.me`: Hostinger tự thêm DNS và chứng chỉ HTTPS, không phải sửa tay. Đừng mở domain trước khi tạo xong: máy đã hỏi sớm sẽ nhớ kết quả "không có" một lúc.
+- Database tạo bằng chức năng "setup website database" của Hostinger: mật khẩu do Hostinger sinh, chỉ nằm trong `DB_PASSWORD`, không xem lại được qua API. Cần nạp dữ liệu từ máy IT thì đặt mật khẩu mới cho database rồi sửa `DB_PASSWORD` **và** `DATABASE_URL`.
+- Đổi biến môi trường qua API là **thay cả bộ**: gửi thiếu `DB_*` là mất kết nối database. Sửa một biến thì làm trong hPanel.
 
 ## 1. Dựng production lần đầu (Task 9)
 
