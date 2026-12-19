@@ -275,6 +275,9 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
   }
   window.kpOpenHistory = openHistory;
 
+  // Lệnh ghim đang nằm ở ô tìm chính (cờ kpPinOn đặt trong HTML_FIXES): xóa trắng ô thì chữ gõ sau đó là tìm thường.
+  document.addEventListener("input", (e) => { if (e.target?.id === "q" && !e.target.value.trim()) window.kpPinOn = 0; });
+
   // Thẻ "Lịch sử thay đổi" trong màn Nhân viên, ngay trên Nhật ký hủy, xóa. Chủ shop và người có quyền Quản lý nhân viên.
   function card() {
     const sec = document.getElementById("v-nhanvien");

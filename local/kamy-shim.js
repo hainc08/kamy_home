@@ -3,7 +3,8 @@
  * db: giống Firestore (collection/doc/add/set{merge}/update/get/delete/orderBy/onSnapshot/acquire),
  *     đồng bộ qua /api/events. merge/update trộn ở server để hai máy không ghi đè nhau.
  * user: đăng nhập email + mật khẩu trên server máy này.
- * sample (AI): tắt (trả null) – app tự ẩn/báo chức năng AI.
+ * sample (AI): tắt (trả null). sample_tay: thay thế khi AI tắt, app chỉ nhận nó khi nhóm HTML_FIXES
+ *     ai_tat_van_hien khớp; mọi lần gọi báo 'rate_limited' để app mở bảng "Nhờ app AI khác".
  */
 (function () {
   "use strict";
@@ -264,7 +265,15 @@
     };
   }
 
-  const services = { db, user, sample: null, assets, downloads, dictation: makeDictation() };
+  // Giữ lệnh ghim và nút đính kèm khi chưa có AI: nhận file, rồi để app mở bảng chép lệnh sang app AI khác.
+  const aiOff = async () => {
+    throw Object.assign(err("rate_limited", "AI chưa bật"), {
+      text: "Bản web này chưa bật AI nên chưa trả lời được. Mở ❓ Hướng dẫn sử dụng để xem cách làm, hoặc nhờ app AI khác.",
+    });
+  };
+  const sampleTay = Object.assign(() => aiOff(), { json: () => aiOff(), limits: async () => ({ images: true }) });
+
+  const services = { db, user, sample: null, sample_tay: sampleTay, assets, downloads, dictation: makeDictation() };
   ready.then(connect);
   window.claude = {
     use: async (name) => {

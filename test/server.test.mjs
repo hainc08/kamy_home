@@ -5,6 +5,7 @@ import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import vm from "node:vm";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), "kamyhome-test-"));
@@ -65,6 +66,28 @@ test("GET / áp đủ các nhóm HTML_FIXES và chèn kamy-patch.js trước </b
   const js = await fetch(BASE + "/kamy-patch.js");
   assert.equal(js.status, 200);
   assert.match(await js.text(), /kpNegReason/);
+});
+
+test("AI tắt: lệnh ghim và nút đính kèm vẫn hiện, gõ chữ thường không bị đẩy sang AI", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  assert.ok(html.includes("claude.use('sample_tay')"), "app nhận AI thay thế của shim (cả nhóm ai_tat_van_hien đã khớp)");
+  assert.ok(!html.includes("if(sample&&t.split("), "không còn chỗ đẩy chữ gõ tay sang AI khi AI tắt");
+  assert.ok(html.includes("if(sample.off)return aiCommand((editing?"), "form tạo, sửa mã mở bảng có ảnh và chỗ dán kết quả");
+  // Dịch vụ sample_tay trong shim: luôn báo rate_limited để app mở bảng "Nhờ app AI khác"; AI thật vẫn tắt.
+  const el = { addEventListener() {}, appendChild() {}, style: {}, dataset: {}, classList: { add() {} } };
+  const win = { addEventListener() {} };
+  const ctx = vm.createContext({
+    window: win, crypto, console, setTimeout, clearTimeout, location: { reload() {} }, navigator: {}, Event: class {},
+    document: { ...el, createElement: () => ({ ...el }), body: el, head: el, documentElement: el, querySelector: () => null, readyState: "complete" },
+    EventSource: class { addEventListener() {} close() {} },
+    fetch: async () => ({ ok: true, status: 200, json: async () => ({ uid: "u", email: "", name: "", owner: true, member: true, demo: true }) }),
+  });
+  vm.runInContext(await (await fetch(BASE + "/kamy-shim.js")).text(), ctx);
+  assert.equal(await win.claude.use("sample"), null);
+  const s = await win.claude.use("sample_tay");
+  await assert.rejects(() => s([]), { code: "rate_limited" });
+  await assert.rejects(() => s.json("x"), { code: "rate_limited" });
+  assert.equal((await s.limits()).images, true);
 });
 
 test("lịch sử thay đổi: ghi thêm/sửa/xóa kèm người làm, nút bấm, số cũ → mới; bỏ bảng ghi tự động", async () => {
