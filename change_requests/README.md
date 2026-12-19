@@ -15,6 +15,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-007](2026-12-19-tim-ma-hien-du-hang-dang-lam.md) | 19/12/2026 | Tìm mã hiện đủ số chờ cắt, đã cắt chưa giao, các công đoạn đang cầm và tổng thực tế | Không có | Chưa | **Chưa làm**, chờ chốt (chưa merge vào dev) |
 | [CR-008](2026-12-19-tao-ma-tiep-nho-gia-khach.md) | 19/12/2026 | Hỏi tạo mã mới tiếp; nhớ giá bán theo từng khách ở xưởng và chi nhánh; ngôn ngữ, cỡ chữ (đã có sẵn) | Không có | Chưa | **Chưa làm**, chờ chốt (chưa merge vào dev) |
 | [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện, chi phí, chấm công, lương, báo cáo riêng như cửa hàng chính; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Chưa | **Chưa làm**, chờ chốt (chưa merge vào dev) |
+| [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, chỉ chủ shop, có mật khẩu bảo mật | Không có | Chưa | **Chưa làm**, chờ chốt (chưa merge vào dev) |
 
 ## Mẫu
 
