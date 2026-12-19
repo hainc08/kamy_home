@@ -12,7 +12,7 @@ Chỗ ghi **[chờ chốt]** là thông tin chưa có (Câu hỏi mở trong `do
 | --- | --- |
 | Domain production | **[chờ chốt]** (Câu hỏi mở 1) |
 | Bản thử (demo) | `kamyhome.manabihub.me`, nhánh `demo`, không đăng nhập, dữ liệu Excel. Giữ để khách thử nghiệp vụ mới |
-| Mã nguồn | GitHub `hainc08/kamy_home`. `dev` làm việc → `main` (CI xanh) → `prod` (tự deploy) |
+| Mã nguồn | GitHub `hainc08/kamy_home`. yêu cầu mới làm và chốt trên `demo` → `dev` → `main` (CI xanh) → `prod` (tự deploy) |
 | Chạy | Hostinger Node.js, express, file chạy `local/server.mjs`, Node 22, **một tiến trình** (dữ liệu giữ trong bộ nhớ, không chạy hai bản cùng database) |
 | Database | MariaDB `u774510961_kamyhome_prod` (riêng, không dùng chung với demo) |
 | Thư mục dữ liệu | `KAMY_DATA_DIR=/home/u774510961/kamyhome-prod-data`: `assets/` ảnh mới, `assets/legacy/` ảnh cũ từ claude.ai, `backups/` sao lưu tự động |
@@ -64,13 +64,13 @@ Làm sau khi có câu trả lời Câu hỏi mở 1, 2 và bài đối chiếu s
 
 ## 2. Đưa bản mới lên (deploy)
 
-1. Sửa trên `dev`, CI xanh.
-2. Merge `dev` → `main`, CI xanh.
-3. Thử trên demo trước nếu thay đổi chạm giao diện hoặc nghiệp vụ: merge `main` → `demo`, push, khách thử (**cần anh/chị cho phép**).
+1. Yêu cầu mới: làm trên `demo`, khách thử và chốt (mỗi yêu cầu một file trong `change_requests/`).
+2. Đã chốt: cherry-pick sang `dev`, ghi trạng thái trong file CR, CI xanh. Không merge thẳng `demo` ↔ `dev`.
+3. Merge `dev` → `main`, CI xanh.
 4. Merge `main` → `prod`, push (**cần anh/chị cho phép**). Hostinger tự build và khởi động lại (khoảng 1–2 phút; trong lúc đó app báo mất kết nối rồi tự nối lại).
 5. Kiểm `/healthz` (`uptimeS` nhỏ = vừa khởi động lại), mở app xem một màn có số.
 
-Chỉ đưa lên `demo`/`prod` commit đã xanh CI trên `main`.
+Chỉ đưa lên `prod` commit đã xanh CI trên `main`.
 
 ## 3. Quay lại bản trước (rollback)
 
@@ -89,7 +89,7 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
 
 Ảnh (`kamyhome-prod-data/assets`) **không** nằm trong file sao lưu: mỗi tuần nén thư mục này trong File Manager rồi tải về máy. Sao lưu của Hostinger (tùy gói) là lớp thứ hai: kiểm trong hPanel gói đang có sao lưu tự động không.
 
-**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật). **Không** có tài khoản đăng nhập (email, mật khẩu, phiên) và danh sách chủ: các bảng `users`, `sessions`, `meta` của database. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: chủ đăng ký lại (email trong `OWNER_EMAILS`), nhân viên phải được **mời lại** và chủ ghép quyền lại (tài khoản mới có mã mới, quyền cũ trong `staff` không tự gắn).
+**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật, lịch sử thay đổi). **Không** có tài khoản đăng nhập (email, mật khẩu, phiên) và danh sách chủ: các bảng `users`, `sessions`, `meta` của database. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: chủ đăng ký lại (email trong `OWNER_EMAILS`), nhân viên phải được **mời lại** và chủ ghép quyền lại (tài khoản mới có mã mới, quyền cũ trong `staff` không tự gắn).
 
 **Khôi phục** (mất dữ liệu, ghi nhầm hàng loạt):
 
@@ -105,6 +105,8 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
 6. Bật lại app (đặt lại `KAMY_SIGNUP=invite`).
 7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **màn Nhân viên và danh sách mời** (khôi phục trả về đúng như lúc sao lưu: người đã bị xóa sau thời điểm đó sẽ có lại quyền, phải xóa lại); PIN và cài đặt (cũng về như lúc sao lưu).
 
+Lịch sử thay đổi cũng về như lúc sao lưu: cần giữ phần sau đó (ai đã sửa gì trước sự cố) thì chụp màn "🕘 Lịch sử thay đổi" **trước** bước 2.
+
 `--replace` xóa các nhóm có trong file rồi nạp lại; không có `--replace` thì bản ghi tạo sau thời điểm sao lưu vẫn còn (trộn).
 
 ## 5. Quên mật khẩu
@@ -114,14 +116,15 @@ Không có gửi email đặt lại. IT làm:
 1. Dừng app (mục 0), mở Remote MySQL cho IP máy như mục 4. Dừng trước là bắt buộc: app đang chạy còn giữ mật khẩu cũ trong bộ nhớ, ai đăng nhập bằng mật khẩu cũ lúc đó vẫn vào được và giữ phiên 180 ngày.
 2. `node --env-file=local/.env.hostinger-prod-remote local/reset-password.mjs <email>`. In một dòng `Mật khẩu mới của <email>: ...`, đăng xuất mọi máy của email đó.
 3. Xóa IP khỏi Remote MySQL, bật lại app.
-4. Gửi mật khẩu mới cho người đó qua kênh riêng (gặp trực tiếp, gọi điện), nhắc đổi sau khi vào.
+4. Gửi mật khẩu mới cho người đó qua kênh riêng (gặp trực tiếp, gọi điện). App chưa có chỗ tự đổi mật khẩu đăng nhập: muốn đổi nữa thì chạy lại lệnh này.
 
 Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do chủ shop tự đặt lại trong app, không qua lệnh.
 
 ## 6. Nhân viên
 
 - **Thêm**: chủ vào màn Nhân viên → mời email, chọn vai trò → gửi link (link là domain đang chạy). Người đó mở link, đăng ký bằng đúng email được mời. Chủ mở lại màn Nhân viên để ghép quyền.
-- **Bỏ**: chủ xóa người đó ở màn Nhân viên **và kiểm cả danh sách mời** (lời mời chưa ghép vẫn cho vào). Người đó vẫn đăng nhập được nhưng không còn đọc, ghi dữ liệu nào (server chỉ cho chủ, người có `staff` hoặc lời mời truy cập). Muốn chặn cả đăng nhập: đặt lại mật khẩu cho email đó (mục 5) và không gửi mật khẩu mới.
+- **Bỏ**: chủ xóa người đó ở màn Nhân viên **và kiểm cả danh sách mời** (lời mời chưa ghép vẫn cho vào). Khi không còn ở cả hai chỗ, người đó bị đăng xuất ngay trên mọi máy và không đăng nhập lại được.
+- **Ai đã sửa gì**: màn Nhân viên → "🕘 Lịch sử thay đổi" (chủ shop và người có quyền Quản lý nhân viên).
 
 ## 7. Theo dõi và sự cố
 

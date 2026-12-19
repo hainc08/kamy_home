@@ -6,8 +6,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. Là
 
 | Mã | Ngày | Nội dung | Commit demo | Spec đã chốt | Trạng thái dev |
 | --- | --- | --- | --- | --- | --- |
-| [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Chưa | Chưa merge vào dev |
-| [CR-002](2026-12-19-lenh-ghim-nut-dinh-kem.md) | 19/12/2026 | Khôi phục lệnh ghim và nút đính kèm ảnh, file ở các ô tìm kiếm | 5f14d8a | Chưa | Chưa merge vào dev |
+| [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Chưa | Đã merge vào dev — c0c059e, 19/12/2026 |
+| [CR-002](2026-12-19-lenh-ghim-nut-dinh-kem.md) | 19/12/2026 | Khôi phục lệnh ghim và nút đính kèm ảnh, file ở các ô tìm kiếm | 5f14d8a | Chưa | Đã merge vào dev — f29f121, 19/12/2026 |
 
 ## Mẫu
 

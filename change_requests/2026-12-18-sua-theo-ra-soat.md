@@ -4,7 +4,7 @@
 - Người yêu cầu: chủ dự án (trả lời báo cáo rà soát luồng và kiểm thử tích hợp)
 - Commit demo: 47e585f
 - Spec đã chốt: Chưa (chờ duyệt bản đối chiếu với báo cáo của khách, nhóm E)
-- Trạng thái dev: **Chưa merge vào dev**
+- Trạng thái dev: Đã merge vào dev — commit c0c059e, ngày 19/12/2026
 
 ## Yêu cầu (nguyên văn)
 
@@ -30,4 +30,4 @@
 - Phân quyền chặt hơn ở server (câu 3): tạm hoãn theo yêu cầu.
 - Màn Lịch sử thay đổi chưa có lọc từ ngày đến ngày và xuất PDF (quy ước giao diện của khách).
 - Hỏi lý do khi sửa tồn: bản mới của khách hỏi ở mọi lần sửa; cần gộp khi nhận bản mới.
-- Khi đưa sang dev: sửa runbook mục 5 (thay "nhắc đổi mật khẩu" bằng hướng dẫn mật mã sửa, hủy, xóa).
+- Runbook mục 4, 5, 6 đã sửa theo khi đưa sang dev.
