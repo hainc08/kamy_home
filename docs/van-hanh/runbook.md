@@ -89,7 +89,7 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
 
 Ảnh (`kamyhome-prod-data/assets`) **không** nằm trong file sao lưu: mỗi tuần nén thư mục này trong File Manager rồi tải về máy. Sao lưu của Hostinger (tùy gói) là lớp thứ hai: kiểm trong hPanel gói đang có sao lưu tự động không.
 
-**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật, lịch sử thay đổi). **Không** có tài khoản đăng nhập (email, mật khẩu, phiên) và danh sách chủ: các bảng `users`, `sessions`, `meta` của database. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: chủ đăng ký lại (email trong `OWNER_EMAILS`), nhân viên phải được **mời lại** và chủ ghép quyền lại (tài khoản mới có mã mới, quyền cũ trong `staff` không tự gắn).
+**File sao lưu có gì, không có gì**: có toàn bộ dữ liệu app (hàng, phiếu, công nợ, thu chi, nhân viên `staff`, lời mời `invites`, cài đặt, PIN, mật khẩu bảo mật). **Không** có **lịch sử thay đổi** (chỉ nằm trong database, dựa vào sao lưu database của Hostinger). **Không** có tài khoản đăng nhập (email, mật khẩu, phiên) và danh sách chủ: các bảng `users`, `sessions`, `meta` của database. Khôi phục vào database còn nguyên bảng tài khoản thì mọi người đăng nhập như cũ. Nếu mất cả database: chủ đăng ký lại (email trong `OWNER_EMAILS`), nhân viên phải được **mời lại** và chủ ghép quyền lại (tài khoản mới có mã mới, quyền cũ trong `staff` không tự gắn).
 
 **Khôi phục** (mất dữ liệu, ghi nhầm hàng loạt):
 
@@ -105,7 +105,7 @@ Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` c
 6. Bật lại app (đặt lại `KAMY_SIGNUP=invite`).
 7. Chủ shop kiểm: vài số mình nhớ (tồn quỹ, công nợ lớn); **màn Nhân viên và danh sách mời** (khôi phục trả về đúng như lúc sao lưu: người đã bị xóa sau thời điểm đó sẽ có lại quyền, phải xóa lại); PIN và cài đặt (cũng về như lúc sao lưu).
 
-Lịch sử thay đổi cũng về như lúc sao lưu: cần giữ phần sau đó (ai đã sửa gì trước sự cố) thì chụp màn "🕘 Lịch sử thay đổi" **trước** bước 2.
+Lịch sử thay đổi không bị lệnh khôi phục nạp đè hay xóa: khôi phục xong vẫn xem được ai đã sửa gì trước sự cố. Bản thân lần khôi phục không ghi vào lịch sử.
 
 `--replace` xóa các nhóm có trong file rồi nạp lại; không có `--replace` thì bản ghi tạo sau thời điểm sao lưu vẫn còn (trộn).
 
@@ -141,7 +141,7 @@ Làm một lần, ngoài giờ bán, ngày **[chờ chốt]** (Câu hỏi mở 4
 2. Chủ shop tải "Tải toàn bộ dữ liệu (JSON)" lần cuối và ảnh, chụp màn các ô trong `doi-chieu-so-lieu.md` mục 3.
 3. Dừng app (mục 0). Nạp vào database prod qua Remote MySQL tạm như mục 4 bước 3–5: `node --env-file=local/.env.hostinger-prod-remote local/import-json.mjs <file.json> --replace`.
 4. Ảnh: ở máy chạy `KAMY_DATA_DIR=<thư-mục-tạm> node local/import-assets.mjs <thư-mục-ảnh> <file.json>` (PowerShell: `$env:KAMY_DATA_DIR='<thư-mục-tạm>'; node local/import-assets.mjs ...`), nén `<thư-mục-tạm>/assets/legacy`, tải lên và giải nén vào `kamyhome-prod-data/assets/legacy` bằng File Manager. Bật lại app.
-5. Kiểm màn Nhân viên, danh sách mời: không còn email thử từ lúc dựng production.
+5. Kiểm màn Nhân viên, danh sách mời: không còn email thử từ lúc dựng production. Các thao tác thử lúc đó vẫn còn trong Lịch sử thay đổi (không ảnh hưởng số liệu).
 6. Đối chiếu số trên production theo `doi-chieu-so-lieu.md`. **Lệch một ô → dừng**, khách tiếp tục dùng claude.ai, không mở bản web cho nhân viên.
 7. Đạt → chủ đăng nhập, đặt lại mật mã thao tác (PIN) và mật khẩu bảo mật (không chuyển được từ claude.ai), mời lại nhân viên (mục 6).
 8. 7 ngày đầu: mỗi ngày kiểm `/healthz`, có file sao lưu mới trong `backups/`, hỏi khách số cuối ngày có khớp sổ tay không.

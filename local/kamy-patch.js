@@ -131,6 +131,8 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
   const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"] };
 
   const parse = (s) => { if (s === undefined) return undefined; try { return JSON.parse(s); } catch { return s; } };
+  const rowText = (l) => [l.qty !== undefined ? "×" + vnd(l.qty) : "", l.m !== undefined ? vnd(l.m) + " m" : "",
+    l.unit ? "giá " + vnd(l.unit) + " đ" : "", l.price ? "giá " + vnd(l.price) + " đ" : "", l.cost ? "vốn " + vnd(l.cost) + " đ" : ""].filter(Boolean).join(", ");
   function fmtVal(k, v) {
     if (v === undefined || v === null || v === "") return "(trống)";
     if (typeof v === "boolean") return v ? "có" : "không";
@@ -141,14 +143,18 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     if (Array.isArray(v)) {
       if (v.length && typeof v[0] === "object" && v[0] && "qty" in v[0]) {
         const L = v.filter((l) => "qty" in l), more = v.reduce((a, l) => a + (+l.more || 0), 0);
-        if (L.length <= 4 && !more) return L.map((l) => `${[l.code, l.color, l.size].filter(Boolean).join(" ")} ×${vnd(l.qty)}`).join("; ");
+        if (L.length <= 4 && !more) return L.map((l) => `${[l.code, l.color, l.size].filter(Boolean).join(" ")} ×${vnd(l.qty)}${l.unit ? ` (${vnd(l.unit)} đ)` : ""}`).join("; ");
         const n = L.reduce((a, l) => a + Math.abs(+l.qty || 0), 0);
         return `${L.length + more} dòng${more ? "" : ", " + vnd(n) + " cái"}`;
       }
       if (v.every((x) => typeof x !== "object")) return v.join(", ") || "(trống)";
       return v.length + " mục";
     }
-    if (typeof v === "object") return ("_n" in v ? v._n : Object.keys(v).length) + " mục";
+    if (typeof v === "object") {
+      if ("qty" in v || "m" in v) return rowText(v); // một dòng hàng: số lượng và giá
+      if (v.val !== undefined) return "trị giá " + vnd(v.val) + " đ";
+      return ("_n" in v ? v._n : Object.keys(v).length) + " mục";
+    }
     const s = String(v);
     return s.length > 80 ? s.slice(0, 77) + "…" : s;
   }
@@ -158,7 +164,7 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     if (k === "stock") { const [c, z] = sub.split("__"); return `Tồn ${c} / ${z || "SL tổng"}`; }
     if (k === "rights") return rl[sub] || "Quyền " + sub;
     if (k === "levels") return "Vai trò: " + sub;
-    return (FIELD[k] || k) + " › " + sub;
+    return path.split(".").map((x) => FIELD[x] || x).join(" › ");
   }
   function entName(e) {
     const base = COLL[e.c] || e.c;
@@ -181,10 +187,11 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     const empty = (v) => { const x = parse(v); return x === undefined || x === null || x === "" || x === false || (Array.isArray(x) && !x.length); };
     const keep = ([p, , b]) => !skip.includes(p) && !(e.op === "add" && empty(b)); // thêm mới: bỏ trường trống
     const L = (e.ch || []).filter(keep).map(([p, a, b]) => {
-      const k = p.split(".")[0], A = parse(a), B = parse(b);
+      const ps = p.split("."), last = ps[ps.length - 1], k = ps.length > 1 && FIELD[last] ? last : ps[0], A = parse(a), B = parse(b);
       if (e.op === "add") return `<b>${h(fieldLabel(p, rl))}</b>: ${h(fmtVal(k, B))}`;
       return `<b>${h(fieldLabel(p, rl))}</b>: <span class="kpold">${h(fmtVal(k, A))}</span> → ${h(fmtVal(k, B))}`;
     });
+    if (e.cut) L.push(`còn ${vnd(e.cut)} chỗ đổi nữa, không lưu chi tiết`);
     if (e.op === "add") { // thêm mới: chỉ vài trường chính, còn lại ở "xem thêm"
       const pri = ["lines", "amount", "total", "price", "cost", "qty", "name", "code", "phone"];
       const idx = (e.ch || []).filter(keep).map((c, i) => [pri.indexOf(c[0].split(".")[0]), i]).filter(([r]) => r >= 0).sort((x, y) => x[0] - y[0]).map(([, i]) => i);
@@ -194,19 +201,34 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     return L;
   }
 
-  const S = { days: 7, op: "", who: "", q: "", items: [], open: {} };
+  // days: số ngày gần đây, 0 = tất cả, -1 = theo ô từ ngày – đến ngày (from, to dạng yyyy-mm-dd).
+  const S = { days: 7, from: "", to: "", op: "", who: "", q: "", items: [], people: [], next: "", open: {}, seq: 0 };
+  const dayMs = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
   const dayStart = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - (n - 1) * 864e5; };
 
-  async function load() {
-    const from = S.days ? dayStart(S.days) : 0;
+  // more = true: tải tiếp phần cũ hơn, nối vào danh sách đang có.
+  async function load(more) {
+    const seq = ++S.seq;
+    const qs = new URLSearchParams();
+    if (S.days > 0) qs.set("from", dayStart(S.days));
+    if (S.days < 0) {
+      if (S.from) qs.set("from", dayMs(S.from));
+      if (S.to) { const t = new Date(dayMs(S.to)); t.setDate(t.getDate() + 1); qs.set("to", t.getTime() - 1); }
+    }
+    if (S.who) qs.set("uid", S.who);
+    if (S.op) qs.set("op", S.op);
+    if (more && S.next) qs.set("before", S.next);
+    qs.set("limit", "500");
     const box = document.querySelector("#kph .kplist");
-    if (box) box.innerHTML = '<p class="hint">Đang tải…</p>';
+    if (box && !more) box.innerHTML = '<p class="hint">Đang tải…</p>';
     try {
-      const r = await fetch("/api/audit?from=" + from, { cache: "no-store" });
+      const r = await fetch("/api/audit?" + qs, { cache: "no-store" });
       if (!r.ok) throw new Error(r.status === 403 ? "Chỉ chủ shop hoặc người quản lý nhân viên xem được lịch sử." : "Không tải được lịch sử.");
       const b = await r.json();
-      S.items = b.items || []; S.more = !!b.more;
-    } catch (err) { S.items = []; if (box) box.innerHTML = `<p class="hint">${h(err.message)}</p>`; return; }
+      if (seq !== S.seq) return; // đã bấm bộ lọc khác trong lúc chờ
+      S.items = more ? S.items.concat(b.items || []) : b.items || [];
+      S.next = b.next || ""; S.people = b.people || [];
+    } catch (err) { if (seq !== S.seq) return; if (more) { g(() => A().toast(err.message, 4000)); return draw(); } S.items = []; S.next = ""; if (box) box.innerHTML = `<p class="hint">${h(err.message)}</p>`; return; }
     draw();
   }
 
@@ -215,14 +237,14 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     const w = document.getElementById("kph");
     if (!w) return;
     const rl = RLAB();
-    const names = [...new Set(S.items.map((e) => e.name))].sort();
+    const ppl = S.people.slice().sort((a, b) => a[1].localeCompare(b[1], "vi"));
     const sel = w.querySelector("[data-kpwho]");
-    sel.innerHTML = `<option value="">Mọi người</option>${names.map((n) => `<option ${n === S.who ? "selected" : ""}>${h(n)}</option>`).join("")}`;
+    sel.innerHTML = `<option value="">Mọi người</option>${ppl.map(([id, n]) => `<option value="${h(id)}" ${id === S.who ? "selected" : ""}>${h(n)}</option>`).join("")}`;
+    w.querySelector("[data-kpfrom]").value = S.from; w.querySelector("[data-kpto]").value = S.to;
     w.querySelectorAll("[data-kpdays]").forEach((b) => b.classList.toggle("on", +b.dataset.kpdays === S.days));
     w.querySelectorAll("[data-kpop]").forEach((b) => b.classList.toggle("on", b.dataset.kpop === S.op));
     const toks = norm(S.q).split(/\s+/).filter(Boolean);
-    const L = S.items.filter((e) => (!S.op || e.op === S.op) && (!S.who || e.name === S.who) &&
-      (!toks.length || toks.every((t) => norm([e.name, e.btn, e.ctx, entName(e), e.t, ...(e.ch || []).flat(), (OP[e.op] || [""])[0]].join(" ")).includes(t))));
+    const L = S.items.filter((e) => (!toks.length || toks.every((t) => norm([e.name, e.btn, e.ctx, entName(e), e.t, ...(e.ch || []).flat(), (OP[e.op] || [""])[0]].join(" ")).includes(t))));
     // Gom theo thao tác: cùng người, cùng lần bấm (act), cách nhau dưới 20 giây.
     const G = [];
     for (const e of L) {
@@ -231,22 +253,23 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
       else G.push({ uid: e.uid, act: e.act, at: e.at, name: e.name, owner: e.owner, btn: e.btn, ctx: e.ctx, items: [e] });
     }
     let html = "", day = "";
-    for (const gr of G.slice(0, 400)) {
+    for (const gr of G) {
       const d = new Date(gr.at);
       const dk = d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
       if (dk !== day) { day = dk; html += `<div class="kpday">${h(dk)}</div>`; }
       const what = gr.btn ? `${h(gr.btn)}${gr.ctx && gr.ctx !== gr.btn ? ` <span class="kpctx">· ${h(gr.ctx)}</span>` : ""}` : `<span class="kpctx">${h(gr.ctx || "Cập nhật")}</span>`;
-      const key = gr.items[0].id;
+      const key = gr.items[0].aid;
       const lines = gr.items.slice().reverse().map((e) => { // trong một thao tác: theo thứ tự đã làm
-        const ch = changeLines(e, rl), open = S.open[e.id], max = e.op === "edit" ? 4 : 3;
+        const ch = changeLines(e, rl), open = S.open[e.aid], max = e.op === "edit" ? 4 : 3;
         const shown = open ? ch : ch.slice(0, max);
         const extra = ch.length - shown.length;
-        return `<div class="kpl"><span class="kptag ${OP[e.op][1]}">${OP[e.op][0]}</span><b>${h(entName(e))}</b>${shown.length ? `<div class="kpch">${shown.join(" · ")}${extra > 0 ? ` <button class="kpmore" data-kpmore="${h(e.id)}" data-nopin>+${extra} thay đổi</button>` : ""}</div>` : ""}</div>`;
+        return `<div class="kpl"><span class="kptag ${OP[e.op][1]}">${OP[e.op][0]}</span><b>${h(entName(e))}</b>${shown.length ? `<div class="kpch">${shown.join(" · ")}${extra > 0 ? ` <button class="kpmore" data-kpmore="${h(e.aid)}" data-nopin>+${extra} thay đổi</button>` : ""}</div>` : ""}</div>`;
       }).join("");
       html += `<div class="kpg" data-k="${h(key)}"><div class="kpgh"><span class="kpt">${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span><span class="kpwho">👤 ${h(gr.name)}${gr.owner && !/chủ shop/i.test(gr.name) ? " (chủ shop)" : ""}</span><span class="kpwhat">${what}</span></div>${lines}</div>`;
     }
-    w.querySelector(".kpsum").textContent = `${L.length} thay đổi trong ${G.length} thao tác${S.more ? " (chỉ hiện 2.000 thay đổi mới nhất, hãy chọn khoảng ngày ngắn hơn)" : ""}${G.length > 400 ? ". Đang hiện 400 thao tác mới nhất" : ""}.`;
-    w.querySelector(".kplist").innerHTML = html || '<p class="hint">Chưa có thay đổi nào trong khoảng này.</p>';
+    w.querySelector(".kpsum").textContent = `${L.length} thay đổi trong ${G.length} thao tác${S.next ? `${toks.length ? `. Đang tìm trong ${vnd(S.items.length)} thay đổi đã tải` : ""}. Còn phần cũ hơn, bấm "Xem cũ hơn" ở cuối danh sách` : ""}.`;
+    w.querySelector(".kplist").innerHTML = (html || `<p class="hint">${S.next ? "Chưa thấy trong phần đã tải." : "Chưa có thay đổi nào trong khoảng này."}</p>`) +
+      (S.next ? '<button class="btn g" data-kpold data-nopin style="width:100%;margin-top:10px">Xem cũ hơn</button>' : "");
   }
 
   function openHistory() {
@@ -256,6 +279,7 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     w.innerHTML = `<div class="kpw"><div class="kphd">
 <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🕘 Lịch sử thay đổi</h2><button class="btn g" data-kpx data-nopin>Đóng</button></div>
 <div class="kpchips"><button data-kpdays="1" data-nopin>Hôm nay</button><button data-kpdays="7" data-nopin>7 ngày</button><button data-kpdays="30" data-nopin>30 ngày</button><button data-kpdays="0" data-nopin>Tất cả</button></div>
+<div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><input type="date" data-kpfrom aria-label="Từ ngày" style="flex:1;min-width:130px"><span>đến</span><input type="date" data-kpto aria-label="Đến ngày" style="flex:1;min-width:130px"></div>
 <div class="kpchips"><button data-kpop="" data-nopin>Tất cả</button><button data-kpop="add" data-nopin>Thêm mới</button><button data-kpop="edit" data-nopin>Chỉnh sửa</button><button data-kpop="del" data-nopin>Xóa, hủy</button></div>
 <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-kpwho aria-label="Người thực hiện" style="flex:1;min-width:150px"></select><input data-kpq placeholder="Tìm: mã hàng, tên khách, người sửa…" style="flex:2;min-width:180px" value="${h(S.q)}"><button class="btn g s" data-kpre data-nopin>Tải lại</button></div>
 <p class="kpsum"></p></div><div class="kplist"></div></div>`;
@@ -264,11 +288,13 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
       if (!b) return;
       if ("kpx" in b.dataset) { w.remove(); return; }
       if ("kpre" in b.dataset) return load();
-      if (b.dataset.kpdays !== undefined) { S.days = +b.dataset.kpdays; return load(); }
-      if (b.dataset.kpop !== undefined) { S.op = b.dataset.kpop; return draw(); }
+      if (b.dataset.kpdays !== undefined) { S.days = +b.dataset.kpdays; S.from = S.to = ""; return load(); }
+      if ("kpold" in b.dataset) { b.disabled = true; b.textContent = "Đang tải…"; return load(true); }
+      if (b.dataset.kpop !== undefined) { S.op = b.dataset.kpop; return load(); }
       if (b.dataset.kpmore) { S.open[b.dataset.kpmore] = 1; return draw(); }
     });
-    w.querySelector("[data-kpwho]").onchange = (e) => { S.who = e.target.value; draw(); };
+    w.querySelector("[data-kpwho]").onchange = (e) => { S.who = e.target.value; load(); };
+    for (const k of ["from", "to"]) w.querySelector(`[data-kp${k}]`).onchange = (e) => { S[k] = e.target.value; S.days = S.from || S.to ? -1 : 7; load(); };
     w.querySelector("[data-kpq]").oninput = (e) => { S.q = e.target.value; draw(); };
     document.body.appendChild(w);
     load();

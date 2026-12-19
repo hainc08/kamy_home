@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { fileStore, mysqlStore } from "./store.mjs";
+import { fileStore, mysqlStore, okName, AUDIT } from "./store.mjs";
 import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
@@ -109,8 +109,6 @@ const sameOrigin = (req) => {
 };
 
 /* ---------- dữ liệu & quyền ---------- */
-const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
-const okName = (s) => typeof s === "string" && SAFE.test(s) && s !== "." && s !== "..";
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const db = state.docs; // bảng -> { id: data }
 const stop = async () => { try { await store.close(); } finally { process.exit(0); } };
@@ -120,9 +118,9 @@ process.on("SIGTERM", stop);
 const isMember = (u) => !!u && (u.owner || !!db.staff?.[u.uid] || !!db.invites?.[u.email]);
 // Quyền chi tiết chủ shop tích cho nhân viên (staff/{uid}.rights, lúc chưa ghép thì nằm ở invites/{email}.rights).
 const rightsOf = (u) => (u && (db.staff?.[u.uid]?.rights || db.invites?.[u.email]?.rights)) || {};
-const canManageStaff = (u) => !!u && (u.owner || (isMember(u) && !!rightsOf(u).a_staff));
+const hasRight = (u, k) => { const r = rightsOf(u); return isObj(r) && Object.hasOwn(r, k) && !!r[k]; };
+const canManageStaff = (u) => !!u && (u.owner || (isMember(u) && hasRight(u, "a_staff")));
 const OWNER_ONLY = new Set(["backups", "secure"]);
-const AUDIT = "audit"; // lịch sử thay đổi: chỉ ghi ở server, đọc qua /api/audit, không gửi trong snapshot
 function canRead(u, c, id) {
   if (!u || c === AUDIT) return false;
   if (OWNER_ONLY.has(c)) return u.owner;
@@ -135,11 +133,11 @@ function canWrite(u, c, id) {
   if (u.owner) return true;
   if (OWNER_ONLY.has(c) || !isMember(u)) return false;
   // Nhân viên có quyền "Quản lý nhân viên" thêm, sửa, xóa nhân viên và lời mời như chủ shop.
-  if (c === "staff" || c === "invites") return !!rightsOf(u).a_staff;
+  if (c === "staff" || c === "invites") return hasRight(u, "a_staff");
   // Tồn đầu kỳ: chủ shop hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác, mật mã: chỉ chủ shop.
-  if (c === "settings") return id === "openstock" && !!rightsOf(u).i_edit;
+  if (c === "settings") return id === "openstock" && hasRight(u, "i_edit");
   if (c === "pin") return false;
-  if (c === "members") return id === u.uid;
+  if (c === "members") return id === u.uid || hasRight(u, "a_staff"); // ghép, xóa nhân viên: app ghi cả members
   return true;
 }
 // Người không còn là thành viên (bị xóa khỏi Nhân viên, lời mời bị gỡ): đăng xuất mọi máy, ngắt realtime.
@@ -159,6 +157,9 @@ async function kickNonMembers() {
    Bỏ các bảng ghi tự động (đã đọc, giờ mở app, nhật ký xóa...) và các trường chỉ là dấu thời gian. */
 const AUDIT_SKIP = new Set([AUDIT, "reads", "nreads", "meta", "members", "notifs", "logs", "chat", "backups", "secure"]);
 const AUDIT_IGNORE = new Set(["updatedAt", "editedAt", "seenAt", "by", "byName", "hist", "ed", "_t"]);
+// Một dòng hàng rút gọn: chỉ các trường đơn (mã, màu, size, số lượng, giá...), bỏ danh sách con.
+const pickRow = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && typeof v !== "object" && v !== "").slice(0, 20)
+  .map(([k, v]) => [k, typeof v === "string" ? v.slice(0, 60) : v]));
 // Giá trị lưu vào lịch sử: chuỗi JSON ngắn. Mảng dài: dòng hàng giữ 10 dòng chính, còn lại chỉ đếm số mục; chuỗi dài cắt bớt.
 function clip(v) {
   if (v === undefined) return undefined;
@@ -166,28 +167,57 @@ function clip(v) {
   if (s.length <= 300) return s;
   if (Array.isArray(v)) {
     s = v.length && isObj(v[0]) && "qty" in v[0]
-      ? JSON.stringify(v.slice(0, 10).map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty })).concat(v.length > 10 ? [{ more: v.length - 10 }] : []))
+      ? JSON.stringify(v.slice(0, 10).map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty, unit: l.unit })).concat(v.length > 10 ? [{ more: v.length - 10 }] : []))
       : JSON.stringify({ _n: v.length });
     if (s.length <= 1500) return s;
     return JSON.stringify({ _n: v.length });
   }
-  if (isObj(v)) return JSON.stringify({ _n: Object.keys(v).length });
+  if (isObj(v)) return JSON.stringify({ ...pickRow(v), _n: Object.keys(v).length });
   return JSON.stringify(String(v).slice(0, 280) + "…");
 }
+// Mảng các object: so từng dòng theo id, hoặc mã + màu + size (dòng trùng thì đánh số), không theo vị trí.
+const rowName = (r) => [r.code, r.color, r.size].filter(Boolean).join(" ") || String(r.mat || r.name || r.id || "");
+function keyRows(list) {
+  const m = new Map();
+  list.forEach((r, i) => {
+    const name = rowName(r) || "dòng " + (i + 1), base = r.id ? "id:" + r.id : name;
+    let k = base, n = 1;
+    while (m.has(k)) k = base + " (" + ++n + ")";
+    m.set(k, { r, label: n > 1 ? name + " (" + n + ")" : name });
+  });
+  return m;
+}
+const isRows = (v) => Array.isArray(v) && v.length > 0 && v.every(isObj);
+const DIFF_MAX = 200;
+// Trả về [[đường dẫn, cũ, mới]] tới tận trường đã đổi. Quá DIFF_MAX thì out.cut = số chỗ đổi không lưu chi tiết.
 function auditDiff(prev, next, c) {
   const out = [];
-  const a = isObj(prev) ? prev : {}, b = isObj(next) ? next : {};
-  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
-    if (AUDIT_IGNORE.has(k) || (c === "settings" && k === "at")) continue; // settings.at chỉ là giờ lưu
-    const x = a[k], y = b[k];
-    if (JSON.stringify(x) === JSON.stringify(y)) continue;
-    if (isObj(x) || isObj(y)) { // một tầng: tồn theo màu__size, quyền...
+  out.cut = 0;
+  const add = (p, x, y) => { if (out.length < DIFF_MAX) out.push([p, clip(x), clip(y)]); else out.cut++; };
+  const whole = !isObj(prev) || !Object.keys(prev).length; // thêm mới: giữ gọn theo trường, không tách từng dòng
+  const walk = (p, x, y, depth) => {
+    if (JSON.stringify(x) === JSON.stringify(y)) return;
+    if (!whole && depth < 6 && (isRows(x) || isRows(y)) && [x, y].every((v) => v === undefined || (Array.isArray(v) && v.every(isObj)))) {
+      const a = keyRows(x || []), b = keyRows(y || []);
+      for (const k of new Set([...a.keys(), ...b.keys()])) {
+        const u = a.get(k), v = b.get(k), q = p + "." + (v || u).label;
+        if (u && v && [u.r, v.r].some((r) => Object.values(r).some((z) => z !== null && typeof z === "object"))) walk(q, u.r, v.r, depth + 1);
+        else if (JSON.stringify(u?.r) !== JSON.stringify(v?.r)) add(q, u && pickRow(u.r), v && pickRow(v.r));
+      }
+      return;
+    }
+    if (depth < 6 && (isObj(x) || isObj(y))) {
       const xo = isObj(x) ? x : {}, yo = isObj(y) ? y : {};
-      for (const j of new Set([...Object.keys(xo), ...Object.keys(yo)]))
-        if (JSON.stringify(xo[j]) !== JSON.stringify(yo[j])) out.push([k + "." + j, clip(xo[j]), clip(yo[j])]);
-    } else out.push([k, clip(x), clip(y)]);
-    if (out.length >= 60) break;
-  }
+      if (depth > 1 && (!isObj(x) || !isObj(y))) return add(p, x, y);
+      for (const k of new Set([...Object.keys(xo), ...Object.keys(yo)])) {
+        if (AUDIT_IGNORE.has(k) || (depth === 0 && c === "settings" && k === "at")) continue; // settings.at chỉ là giờ lưu
+        walk(p ? p + "." + k : k, xo[k], yo[k], depth + 1);
+      }
+      return;
+    }
+    add(p, x, y);
+  };
+  walk("", isObj(prev) ? prev : {}, isObj(next) ? next : {}, 0);
   return out;
 }
 const docTitle = (d) => (isObj(d) ? String(d.code || d.name || d.title || d.text || d.note || "").slice(0, 120) : "");
@@ -196,6 +226,9 @@ function displayName(u) {
   if (db.meta?.owner?.uid === u.uid && db.meta.owner.name) return db.meta.owner.name;
   return db.members?.[u.uid]?.name || db.staff?.[u.uid]?.name || u.name || u.email;
 }
+// Mã dòng lịch sử: thời điểm (hệ 36) + số đếm, tăng dần kể cả khi ghi nhiều dòng trong cùng mili giây.
+let auditSeq = 0;
+const auditId = (at) => at.toString(36).padStart(8, "0") + "-" + (auditSeq++ % 36 ** 5).toString(36).padStart(5, "0") + newId(4);
 async function audit(u, act, kind, c, id, prev, next) {
   if (!u || AUDIT_SKIP.has(c)) return;
   const op = kind === "del" ? "del" : prev === undefined ? "add" : "edit";
@@ -204,21 +237,19 @@ async function audit(u, act, kind, c, id, prev, next) {
   const at = Date.now();
   const e = {
     at, uid: u.uid, name: displayName(u), owner: !!u.owner, op, c, id,
-    t: docTitle(next) || docTitle(prev), ch,
+    t: docTitle(next) || docTitle(prev), ch, ...(ch.cut ? { cut: ch.cut } : {}),
     ...(op === "del" ? { old: clip(prev) } : {}),
     ...(op !== "del" && isObj(next) && next.type ? { ty: String(next.type) } : op === "del" && isObj(prev) && prev.type ? { ty: String(prev.type) } : {}),
     ...(op !== "del" && isObj(next) && next.partner ? { pa: String(next.partner) } : {}),
     ...(isObj(next) && next.reason ? { rs: String(next.reason) } : isObj(prev) && prev.reason ? { rs: String(prev.reason) } : {}),
     ...(isObj(act) ? { act: String(act.id || "").slice(0, 40), btn: String(act.btn || "").slice(0, 80), ctx: String(act.ctx || "").slice(0, 120) } : {}),
   };
-  const aid = at.toString(36) + "-" + newId(6);
-  (db[AUDIT] ||= {})[aid] = e;
-  try { await store.saveDoc(AUDIT, aid, e); } catch (err) { console.error("Lỗi ghi lịch sử:", err.message); }
+  const aid = auditId(at);
+  try { await store.addAudit(aid, e); } catch (err) { console.error("Lỗi ghi lịch sử:", err.message); }
 }
 function snapshotFor(u) {
   const out = {};
   for (const [c, docs] of Object.entries(db)) {
-    if (c === AUDIT) continue;
     const o = {};
     for (const [id, d] of Object.entries(docs)) if (canRead(u, c, id)) o[id] = d;
     out[c] = o;
@@ -487,13 +518,32 @@ const server = http.createServer(async (req, res) => {
       for (const [email, x] of Object.entries(users)) if (want.has(x.uid)) out[x.uid] = { name: x.name || "", email };
       return send(res, 200, out);
     }
-    // Lịch sử thay đổi: chủ shop và người có quyền "Quản lý nhân viên". ?from=&to= (ms), mới nhất trước, tối đa 2000 dòng.
+    // Lịch sử thay đổi: chủ shop và người có quyền "Quản lý nhân viên". Mới nhất trước, mỗi trang tối đa 2000 dòng.
+    // ?from=&to= (ms), uid=, op=add|edit|del, limit=, before=<next của trang trước> để xem phần cũ hơn.
     if (req.method === "GET" && p === "/api/audit") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
-      const from = +url.searchParams.get("from") || 0, to = +url.searchParams.get("to") || Infinity;
-      const L = Object.entries(db[AUDIT] || {}).filter(([, e]) => e.at >= from && e.at <= to)
-        .sort((a, b) => b[1].at - a[1].at).slice(0, 2000).map(([id, e]) => ({ id, ...e }));
-      return send(res, 200, { items: L, more: L.length === 2000 });
+      const qs = url.searchParams, ms = (k) => Math.max(0, Math.floor(+qs.get(k) || 0));
+      const limit = Math.min(Math.max(ms("limit") || 2000, 1), 2000), uid = qs.get("uid") || "", op = qs.get("op") || "";
+      const lo = ms("from").toString(36).padStart(8, "0");
+      let hi = qs.has("to") ? (ms("to") + 1).toString(36).padStart(8, "0") : "~";
+      const cur = qs.get("before") || "";
+      if (cur && cur < hi) hi = cur;
+      const items = [];
+      let next = "";
+      for (let scanned = 0; items.length < limit; ) { // lọc theo người, thao tác: đọc từng đợt tới khi đủ trang
+        const rows = await store.listAudit({ lo, hi, limit: 2000 });
+        for (const [id, e] of rows) {
+          hi = id;
+          if ((!uid || e.uid === uid) && (!op || e.op === op)) items.push({ ...e, aid: id }); // id: mã bản ghi, aid: mã dòng lịch sử
+          if (items.length >= limit) break;
+        }
+        scanned += rows.length;
+        if (rows.length < 2000 && (!rows.length || hi === rows.at(-1)[0])) { next = ""; break; }
+        next = hi;
+        if (scanned >= 20000) break; // trang sau đọc tiếp từ đây
+      }
+      const people = Object.keys(users).map((email) => userByEmail(email)).map((x) => [x.uid, displayName(x)]);
+      return send(res, 200, { items, next, people });
     }
     if (req.method === "POST" && p === "/api/assets") {
       if (!isMember(u)) return send(res, 403, { error: "permission-denied" });

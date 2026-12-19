@@ -4,6 +4,7 @@
  *    SQL chỉ dùng cú pháp chung của hai bên: không CAST(? AS JSON), không "VALUES (...) AS n" (MariaDB không có).
  *  - "file":  file JSON trong data/ (dự phòng, không cần MySQL)
  * Cả hai có chung giao diện: init() nạp toàn bộ lên bộ nhớ; các hàm saveX / delX ghi xuống nơi lưu.
+ * Riêng lịch sử thay đổi (bảng "audit") tăng mãi nên KHÔNG nạp lên bộ nhớ: addAudit ghi, listAudit đọc từng trang từ nơi lưu.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -11,21 +12,38 @@ import path from "node:path";
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return def; } };
 const writeJson = (f, v) => { const t = f + ".tmp"; fs.writeFileSync(t, JSON.stringify(v)); fs.renameSync(t, f); };
 
+// Tên bảng, id hợp lệ. Cấm tên có sẵn trong Object.prototype (__proto__, constructor...): db["__proto__"] là gốc của mọi object.
+const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
+export const okName = (s) => typeof s === "string" && SAFE.test(s) && s !== "." && s !== ".." && !(s in {});
+
+export const AUDIT = "audit";
+
 export function fileStore(DATA) {
   const DB_DIR = path.join(DATA, "db");
   fs.mkdirSync(DB_DIR, { recursive: true });
   const F = { users: path.join(DATA, "users.json"), sessions: path.join(DATA, "sessions.json"), owner: path.join(DATA, "owner.json") };
-  let st;
+  const AUDIT_F = path.join(DB_DIR, AUDIT + ".json");
+  let st, auditMap;
   return {
     kind: "file",
     async init() {
       const docs = {};
-      for (const f of fs.readdirSync(DB_DIR)) if (f.endsWith(".json")) docs[f.slice(0, -5)] = readJson(path.join(DB_DIR, f), {});
+      for (const f of fs.readdirSync(DB_DIR)) if (f.endsWith(".json") && f !== AUDIT + ".json") docs[f.slice(0, -5)] = readJson(path.join(DB_DIR, f), {});
       st = { docs, users: readJson(F.users, {}), sessions: readJson(F.sessions, {}), owners: readJson(F.owner, []) };
       return st;
     },
     async saveDoc(c) { writeJson(path.join(DB_DIR, c + ".json"), st.docs[c] || {}); },
     async delDoc(c) { writeJson(path.join(DB_DIR, c + ".json"), st.docs[c] || {}); },
+    // Nạp cả nhóm (import-json): rows = [[id, data]]; replace: xóa sạch nhóm trước.
+    async importDocs(c, rows, replace) {
+      st.docs[c] = { ...(replace ? {} : st.docs[c]), ...Object.fromEntries(rows) };
+      writeJson(path.join(DB_DIR, c + ".json"), st.docs[c]);
+    },
+    async addAudit(id, e) { auditMap ||= readJson(AUDIT_F, {}); auditMap[id] = e; writeJson(AUDIT_F, auditMap); },
+    async listAudit({ lo, hi, limit }) {
+      auditMap ||= readJson(AUDIT_F, {});
+      return Object.entries(auditMap).filter(([id]) => id >= lo && id < hi).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, limit);
+    },
     async saveUser() { writeJson(F.users, st.users); },
     async saveSession() { writeJson(F.sessions, st.sessions); },
     async delSession() { writeJson(F.sessions, st.sessions); },
@@ -62,7 +80,7 @@ export async function mysqlStore(env) {
       const sql = fs.readFileSync(new URL("./mysql-init/01-schema.sql", import.meta.url), "utf8")
         .split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
       for (const stmt of sql.split(";").map((x) => x.trim()).filter(Boolean)) await pool.query(stmt);
-      const [d] = await pool.query("SELECT coll, id, data FROM docs");
+      const [d] = await pool.query("SELECT coll, id, data FROM docs WHERE coll <> ?", [AUDIT]);
       const docs = {};
       for (const r of d) (docs[r.coll] ||= {})[r.id] = parse(r.data);
       const [u] = await pool.query("SELECT email, uid, name, salt, hash FROM users");
@@ -77,6 +95,33 @@ export async function mysqlStore(env) {
     saveDoc: (c, id, data) =>
       q("INSERT INTO docs (coll, id, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)", [c, id, JSON.stringify(data)]),
     delDoc: (c, id) => q("DELETE FROM docs WHERE coll = ? AND id = ?", [c, id]),
+    // Nạp cả nhóm (import-json) trong một giao dịch, gộp nhiều dòng mỗi lệnh: lỗi giữa chừng thì nhóm giữ nguyên như cũ.
+    async importDocs(c, rows, replace) {
+      const cn = await pool.getConnection();
+      try {
+        await cn.beginTransaction();
+        if (replace) await cn.query("DELETE FROM docs WHERE coll = ?", [c]);
+        let vals = [], size = 0;
+        const flush = async () => {
+          if (vals.length) await cn.query("INSERT INTO docs (coll, id, data) VALUES ? ON DUPLICATE KEY UPDATE data = VALUES(data)", [vals]);
+          vals = []; size = 0;
+        };
+        for (const [id, data] of rows) {
+          const j = JSON.stringify(data);
+          if (vals.length && (vals.length >= 500 || size + j.length > 1e6)) await flush();
+          vals.push([c, id, j]); size += j.length;
+        }
+        await flush();
+        await cn.commit();
+      } catch (e) { await cn.rollback(); throw e; }
+      finally { cn.release(); }
+    },
+    // id của lịch sử bắt đầu bằng thời điểm ghi (hệ 36) nên lọc, sắp theo khóa chính (coll, id) là theo thời gian.
+    addAudit: (id, e) => q("INSERT INTO docs (coll, id, data) VALUES (?, ?, ?)", [AUDIT, id, JSON.stringify(e)]),
+    async listAudit({ lo, hi, limit }) {
+      const [r] = await pool.query("SELECT id, data FROM docs WHERE coll = ? AND id >= ? AND id < ? ORDER BY id DESC LIMIT ?", [AUDIT, lo, hi, limit]);
+      return r.map((x) => [x.id, parse(x.data)]);
+    },
     saveUser: (email, u) =>
       q("INSERT INTO users (email, uid, name, salt, hash) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), salt = VALUES(salt), hash = VALUES(hash)",
         [email, u.uid, u.name || "", u.salt, u.hash]),

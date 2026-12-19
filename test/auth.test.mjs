@@ -86,3 +86,26 @@ test("lịch sử ghi đúng tên người sửa", async () => {
   assert.equal(L[0].name, "QL");
   assert.equal(L[0].owner, false);
 });
+
+test("người quản lý nhân viên ghép và xóa trọn vẹn (staff, members, invites) như app làm", async () => {
+  await call(own, "/api/set", { c: "invites", id: "gh@test.local", data: { rights: { s_out: true } } });
+  const ql = (await login("ql@test.local")).ck, gh = await login("gh@test.local", "GH"), bh = (await login("bh@test.local")).ck;
+  const uid = (await call(gh.ck, "/api/me")).body.uid;
+  assert.equal((await call(ql, "/api/set", { c: "staff", id: uid, data: { rights: { s_out: true } } })).status, 200);
+  assert.equal((await call(ql, "/api/set", { c: "members", id: uid, data: { name: "GH", email: "gh@test.local" } })).status, 200, "ghép: ghi members");
+  assert.equal((await call(ql, "/api/delete", { c: "invites", id: "gh@test.local" })).status, 200);
+  assert.equal((await call(bh, "/api/set", { c: "members", id: uid, data: { name: "giả" } })).status, 403, "người thường không sửa tên người khác");
+  assert.equal((await call(ql, "/api/delete", { c: "staff", id: uid })).status, 200);
+  assert.equal((await call(ql, "/api/delete", { c: "members", id: uid })).status, 200, "xóa: bỏ khỏi danh sách");
+  assert.equal((await call(gh.ck, "/api/me")).status, 401, "người bị xóa văng ra ngay");
+  assert.equal((await login("gh@test.local")).status, 403);
+});
+
+test("nhân viên không tự cấp được quyền qua tên bảng __proto__", async () => {
+  const bh = (await login("bh@test.local")).ck;
+  for (const c of ["__proto__", "constructor", "toString"])
+    assert.equal((await call(bh, "/api/set", { c, id: "a_staff", data: { x: 1 } })).status, 400, c);
+  assert.equal((await call(bh, "/api/set", { c: "partners", id: "__proto__", data: { x: 1 } })).status, 400);
+  assert.equal((await call(bh, "/api/audit")).status, 403);
+  assert.equal((await call(bh, "/api/set", { c: "invites", id: "z@test.local", data: {} })).status, 403);
+});

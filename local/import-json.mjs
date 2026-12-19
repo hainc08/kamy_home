@@ -6,12 +6,13 @@
  * server giữ dữ liệu trong bộ nhớ, chỉ đọc lại khi khởi động.
  * Bỏ qua secure, pin của file xuất từ claude.ai (mã băm hệ cũ: đặt lại trên hệ thống mới).
  * File sao lưu của server (by: "server-backup") thì nạp đủ, kể cả secure, pin.
+ * Lịch sử thay đổi (audit) không bao giờ bị nạp đè hay xóa: khôi phục xong vẫn xem được ai đã sửa gì trước đó.
  */
 import fs from "node:fs";
 import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fileStore, mysqlStore } from "./store.mjs";
+import { fileStore, mysqlStore, okName, AUDIT } from "./store.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -24,8 +25,6 @@ if (typeof process.loadEnvFile === "function" && fs.existsSync(path.join(HERE, "
 const DATA = process.env.KAMY_DATA_DIR || path.join(HERE, "data");
 
 // File xuất từ claude.ai: bỏ secure, pin (mã băm của hệ cũ). Bản sao lưu của chính server (by: "server-backup") thì giữ.
-const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
-
 const raw = fs.readFileSync(file);
 const dump = JSON.parse((file.endsWith(".gz") ? zlib.gunzipSync(raw) : raw).toString("utf8"));
 const SKIP = new Set(dump?.by === "server-backup" ? [] : ["secure", "pin"]);
@@ -39,17 +38,19 @@ let bad = 0;
 for (const [c, list] of Object.entries(dump.cols)) {
   if (SKIP.has(c)) { console.log(`Bỏ nhóm ${c} (${Array.isArray(list) ? list.length : 0} bản ghi): mã băm của hệ cũ, đặt lại trên hệ thống mới`); continue; }
   if (!Array.isArray(list)) continue;
-  if (!SAFE.test(c)) { console.warn("Bỏ nhóm tên lạ:", c); continue; }
-  if (replace) for (const id of Object.keys(db[c] || {})) { delete db[c][id]; await store.delDoc(c, id); }
+  if (c === AUDIT) { console.log("Giữ nguyên lịch sử thay đổi đang có (không nạp từ file)"); continue; }
+  if (!okName(c)) { console.warn("Bỏ nhóm tên lạ:", c); continue; }
+  const ok = new Map();
   let n = 0;
   for (const r of list) {
     const id = String(r?.id ?? "");
-    if (!SAFE.test(id) || r.data === null || typeof r.data !== "object") { bad++; continue; }
-    (db[c] ||= {})[id] = r.data;
-    await store.saveDoc(c, id, r.data);
+    if (!okName(id) || r.data === null || typeof r.data !== "object") { bad++; continue; }
+    ok.set(id, r.data);
     n++;
   }
-  rows.push([c, n, dump.counts?.[c] ?? "", Object.keys(db[c] || {}).length]);
+  const has = new Set([...(replace ? [] : Object.keys(db[c] || {})), ...ok.keys()]).size;
+  await store.importDocs(c, [...ok], replace);
+  rows.push([c, n, dump.counts?.[c] ?? "", has]);
 }
 await store.close();
 

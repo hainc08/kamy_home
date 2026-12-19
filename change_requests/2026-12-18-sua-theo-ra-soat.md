@@ -25,9 +25,15 @@
 
 `npm test` 14/14; `index.html` giống `ref/kamyhome-index.txt`; thử trên trình duyệt (máy tính, điện thoại); kiểm bản chạy trên kamyhome.manabihub.me.
 
+## Sửa thêm trên dev (soát trước khi lên production, 19/12/2026 — demo chưa có)
+
+- Chặn cách nhân viên tự cấp quyền Quản lý nhân viên qua tên bảng đặc biệt (`__proto__`).
+- Người có quyền Quản lý nhân viên ghép và xóa nhân viên được trọn vẹn (trước đó báo "chỉ có quyền xem").
+- Lịch sử thay đổi: thấy đúng dòng hàng, giá, tồn đầu kỳ đã đổi; lọc từ ngày đến ngày; nút "Xem cũ hơn"; không còn chiếm bộ nhớ và làm chậm khôi phục khi dùng lâu.
+
 ## Còn lại / ghi chú
 
 - Phân quyền chặt hơn ở server (câu 3): tạm hoãn theo yêu cầu.
-- Màn Lịch sử thay đổi chưa có lọc từ ngày đến ngày và xuất PDF (quy ước giao diện của khách).
+- Màn Lịch sử thay đổi chưa có xuất PDF (quy ước giao diện của khách); lọc từ ngày đến ngày mới có trên dev.
 - Hỏi lý do khi sửa tồn: bản mới của khách hỏi ở mọi lần sửa; cần gộp khi nhận bản mới.
 - Runbook mục 4, 5, 6 đã sửa theo khi đưa sang dev.
