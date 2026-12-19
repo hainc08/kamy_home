@@ -3,7 +3,8 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { startServer, tmpDir } from "../helpers.mjs";
+import { startServer, tmpDir, seedUsers, newPw } from "../helpers.mjs";
+export const PW = newPw(); // mật khẩu Admin của lần chạy này
 
 const CHROME = process.env.CHROME || ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((f) => fs.existsSync(f));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -58,7 +59,7 @@ export async function openChrome() {
         return r.result.value;
       };
       pg.ev = (code) => pg.run(`Promise.resolve(__ev(${JSON.stringify(code)}))`);
-      pg.goto = async (url = "/" + hash) => { await S("Page.navigate", { url: base + url }); for (let i = 0; i < 150; i++) { if (await pg.run("!!window.T&&document.readyState!=='loading'&&location.origin!=='null'&&!!window.__ev").catch(() => false)) return; await sleep(60); } throw new Error("trang không nạp"); };
+      pg.goto = async (url = "/" + hash) => { await S("Page.navigate", { url: base + url }); for (let i = 0; i < 150; i++) { if (await pg.run("!!window.T&&document.readyState!=='loading'&&location.origin!=='null'&&(!!window.__ev||!!document.documentElement.dataset.kpPage)").catch(() => false)) return; await sleep(60); } throw new Error("trang không nạp"); };
       pg.ready = () => pg.run(async () => { await T.until(() => { try { return __ev("!!db") && T.vis(document.querySelector("#nav")); } catch { return false; } }, 15000, "app sẵn sàng"); await T.sl(250); });
       pg.open = async () => { await pg.goto(); await pg.ready(); return pg; };
       pg.shot = async (file) => { const r = await S("Page.captureScreenshot", { format: "png" }); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(r.data, "base64")); };
@@ -75,6 +76,7 @@ export async function openChrome() {
 export async function env({ auth = "none", extra = {}, files } = {}) {
   const dir = tmpDir();
   if (files) { fs.mkdirSync(path.join(dir, "db"), { recursive: true }); for (const [c, m] of Object.entries(files)) fs.writeFileSync(path.join(dir, "db", c + ".json"), JSON.stringify(m)); }
+  if (extra.OWNER_EMAILS) seedUsers(dir, extra.OWNER_EMAILS.split(",").map((email) => ({ email, pw: PW })));
   const o = { dir, env: { KAMY_AUTH: auth, KAMY_NOINDEX: "1", ...extra } };
   const srv = await startServer(o).catch(() => startServer(o)); // trùng cổng ngẫu nhiên thì thử lại một lần
   const s = {
