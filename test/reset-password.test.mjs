@@ -1,38 +1,53 @@
-// Lệnh đặt lại mật khẩu (chế độ file).
+// Lệnh đặt lại mật khẩu và tạo Admin đầu tiên (chế độ file).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
-import { ROOT, startServer, login } from "./helpers.mjs";
+import { ROOT, startServer, login, seedUsers, newPw, tmpDir } from "./helpers.mjs";
 
-const reset = (dir, email) => spawnSync(process.execPath, [path.join(ROOT, "local", "reset-password.mjs"), email], {
-  env: { ...process.env, KAMY_DB: "file", KAMY_DATA_DIR: dir }, encoding: "utf8",
+const OWNERS = { OWNER_EMAILS: "quen@b.vn" };
+const reset = (dir, arg, env = OWNERS) => spawnSync(process.execPath, [path.join(ROOT, "local", "reset-password.mjs"), arg], {
+  env: { ...process.env, KAMY_DB: "file", KAMY_DATA_DIR: dir, ...env }, encoding: "utf8",
+});
+const out = (r) => { const m = r.stdout.trim().match(/^Tài khoản: (\S+)\r?\nMật khẩu mới: (\S{12})$/); assert.ok(m, r.stdout + r.stderr); return { user: m[1], pw: m[2] }; };
+
+test("đặt lại mật khẩu bằng tên tài khoản hoặc email Admin; mật khẩu và phiên cũ hết dùng", async () => {
+  const dir = tmpDir(), cu = newPw();
+  seedUsers(dir, [{ email: "quen@b.vn", pw: cu }]);
+  let s = await startServer({ dir, env: OWNERS });
+  const { cookie } = await login(s.base, "quen", cu);
+  await s.stop();
+  for (const arg of ["quen", "quen@b.vn"]) {
+    const { user, pw } = out(reset(dir, arg));
+    assert.equal(user, "quen");
+    s = await startServer({ dir, env: OWNERS });
+    try {
+      assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 401);
+      assert.equal((await login(s.base, "quen", cu)).status, 401);
+      assert.equal((await login(s.base, "quen", pw)).status, 200);
+    } finally { await s.stop(); }
+  }
 });
 
-test("đặt lại mật khẩu rồi đăng nhập được bằng mật khẩu mới, mật khẩu cũ hết dùng", async () => {
-  let s = await startServer();
-  const { cookie } = await login(s.base, "quen@b.vn", "matkhaucu");
-  await s.stop();
-
-  const r = reset(s.dir, "quen@b.vn");
-  assert.equal(r.status, 0, r.stderr);
-  const lines = r.stdout.trim().split("\n");
-  assert.equal(lines.length, 1);
-  const m = lines[0].match(/^Mật khẩu mới của quen@b\.vn: (\S{12})$/);
-  assert.ok(m, lines[0]);
-
-  s = await startServer({ dir: s.dir });
+test("máy chủ trống: tạo Admin đầu tiên, đăng nhập được với toàn quyền", async () => {
+  const dir = tmpDir(), { user, pw } = out(reset(dir, "quen@b.vn"));
+  const s = await startServer({ dir, env: OWNERS });
   try {
-    assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 401); // phiên cũ bị xóa
-    assert.equal((await login(s.base, "quen@b.vn", "matkhaucu")).status, 401);
-    assert.equal((await login(s.base, "quen@b.vn", m[1])).status, 200);
+    const l = await login(s.base, user, pw);
+    assert.equal(l.status, 200);
+    const me = await (await fetch(s.base + "/api/me", { headers: { Cookie: l.cookie } })).json();
+    assert.deepEqual([me.owner, me.role, me.user], [true, "admin", "quen"]);
   } finally { await s.stop(); }
 });
 
-test("email chưa có thì báo lỗi, exit 1", async () => {
-  const s = await startServer();
-  await s.stop();
-  const r = reset(s.dir, "khongco@b.vn");
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /khongco@b\.vn/);
+test("tài khoản không có, hoặc email không nằm trong OWNER_EMAILS: báo lỗi, exit 1, không tạo gì", () => {
+  const dir = tmpDir();
+  for (const arg of ["khongco", "khongco@b.vn"]) {
+    const r = reset(dir, arg);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /khongco/);
+  }
+  const f = path.join(dir, "users.json");
+  assert.deepEqual(fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {}, {});
 });

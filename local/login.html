@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" data-kp-page="login">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kamyhome – đăng nhập</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;background:#f4f1ec;color:#161616;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+form{background:#fff;width:min(380px,100%);padding:28px 24px;border-radius:16px;box-shadow:0 6px 30px #0002;display:grid;gap:14px}
+h1{margin:0;font-size:24px;letter-spacing:-.01em}h1 b{color:#d81b60}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:16px;font-weight:400;border:1px solid #cfc8c2;border-radius:10px;background:#fff;color:inherit}
+button{min-height:48px;font:inherit;font-weight:700;background:#d81b60;color:#fff;border:0;border-radius:10px;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #d81b60;outline-offset:2px}
+.e{margin:0;color:#b00020;font-weight:600}.e:empty{display:none}
+small{color:#5f5f5f}
+</style>
+</head>
+<body>
+<form>
+  <h1>kamy<b>home</b></h1>
+  <label>Tài khoản<input name="user" required maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus></label>
+  <label>Mật khẩu<input name="password" type="password" required maxlength="200" autocomplete="current-password"></label>
+  <p class="e" role="alert"></p>
+  <button>Đăng nhập</button>
+  <small>Quên mật khẩu? Liên hệ quản trị để được đặt lại.</small>
+</form>
+<script>
+const f = document.querySelector("form"), e = document.querySelector(".e"), b = document.querySelector("button");
+f.onsubmit = async (ev) => {
+  ev.preventDefault();
+  e.textContent = ""; b.disabled = true;
+  try {
+    const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user: f.user.value, password: f.password.value }) });
+    if (r.ok) return location.replace("/");
+    e.textContent = (await r.json().catch(() => ({}))).error || "Không đăng nhập được, thử lại sau";
+  } catch { e.textContent = "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."; }
+  b.disabled = false; f.password.value = ""; f.password.focus();
+};
+</script>
+</body>
+</html>

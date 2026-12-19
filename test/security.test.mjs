@@ -3,32 +3,36 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { startServer, login } from "./helpers.mjs";
+import { startServer, login, seedUsers, tmpDir } from "./helpers.mjs";
 
-// Chỉ chủ shop, nhân viên mới đăng nhập được: các email thử ở đây đều là chủ shop.
+// Các tài khoản thử đều là Admin có sẵn; tên tài khoản là phần trước @.
 const ENV = { OWNER_EMAILS: "chu@b.vn,khoa@b.vn,dem@b.vn,con@b.vn,cu@b.vn" };
 let s;
-before(async () => { s = await startServer({ env: ENV }); });
+before(async () => {
+  const dir = tmpDir();
+  seedUsers(dir, ENV.OWNER_EMAILS.split(",").map((email) => ({ email, pw: "matkhau1" })));
+  s = await startServer({ dir, env: ENV });
+});
 after(async () => { await s?.stop(); });
 
 test("sai 5 lần thì khóa 15 phút, kể cả lần sau nhập đúng", async () => {
-  assert.equal((await login(s.base, "khoa@b.vn", "matkhau1")).status, 200); // đăng ký
-  for (let i = 0; i < 5; i++) assert.equal((await login(s.base, "khoa@b.vn", "sai-sai-sai")).status, 401);
-  const r = await login(s.base, "khoa@b.vn", "matkhau1");
+  assert.equal((await login(s.base, "khoa", "matkhau1")).status, 200);
+  for (let i = 0; i < 5; i++) assert.equal((await login(s.base, "khoa", "sai-sai-sai")).status, 401);
+  const r = await login(s.base, "khoa", "matkhau1");
   assert.equal(r.status, 429);
   assert.equal(r.body.error, "Sai quá nhiều lần, thử lại sau 15 phút");
 });
 
 test("đăng nhập đúng xóa bộ đếm sai", async () => {
-  await login(s.base, "dem@b.vn", "matkhau1");
-  for (let i = 0; i < 4; i++) await login(s.base, "dem@b.vn", "sai-sai-sai");
-  assert.equal((await login(s.base, "dem@b.vn", "matkhau1")).status, 200);
-  for (let i = 0; i < 4; i++) await login(s.base, "dem@b.vn", "sai-sai-sai");
-  assert.equal((await login(s.base, "dem@b.vn", "matkhau1")).status, 200);
+  await login(s.base, "dem", "matkhau1");
+  for (let i = 0; i < 4; i++) await login(s.base, "dem", "sai-sai-sai");
+  assert.equal((await login(s.base, "dem", "matkhau1")).status, 200);
+  for (let i = 0; i < 4; i++) await login(s.base, "dem", "sai-sai-sai");
+  assert.equal((await login(s.base, "dem", "matkhau1")).status, 200);
 });
 
 test("POST có Origin lạ bị chặn, cùng nguồn thì qua", async () => {
-  const { cookie } = await login(s.base, "chu@b.vn", "matkhau1");
+  const { cookie } = await login(s.base, "chu", "matkhau1");
   const post = (origin) => fetch(s.base + "/api/set", {
     method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie, ...(origin ? { Origin: origin } : {}) },
     body: JSON.stringify({ c: "partners", id: "o1", data: { name: "x" } }),
@@ -49,14 +53,14 @@ test("header bảo mật có mặt", async () => {
 });
 
 test("tài khoản và phiên còn sau khi khởi động lại", async () => {
-  const { cookie } = await login(s.base, "con@b.vn", "matkhau1");
+  const { cookie } = await login(s.base, "con", "matkhau1");
   await s.stop();
   s = await startServer({ dir: s.dir, env: ENV });
   assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 200);
 });
 
 test("phiên quá 180 ngày bị từ chối", async () => {
-  const { cookie } = await login(s.base, "cu@b.vn", "matkhau1");
+  const { cookie } = await login(s.base, "cu", "matkhau1");
   const token = cookie.split("=")[1];
   assert.equal((await fetch(s.base + "/api/me", { headers: { Cookie: cookie } })).status, 200);
   await s.stop();
@@ -69,7 +73,7 @@ test("phiên quá 180 ngày bị từ chối", async () => {
 });
 
 test("sau proxy: Origin khớp X-Forwarded-Host thì qua, Origin lạ vẫn bị chặn", async () => {
-  const { cookie } = await login(s.base, "chu@b.vn", "matkhau1");
+  const { cookie } = await login(s.base, "chu", "matkhau1");
   const post = (origin) => fetch(s.base + "/api/set", {
     method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie, Origin: origin, "X-Forwarded-Host": "kamyhome.example.vn", "X-Forwarded-Proto": "https" },
     body: JSON.stringify({ c: "partners", id: "o2", data: { name: "y" } }),

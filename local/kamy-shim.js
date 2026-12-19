@@ -2,7 +2,7 @@
  * kamy-shim.js – tạo window.claude cho app Kamyhome khi chạy trên local/server.mjs (dựng từ shim của Kamy vải).
  * db: giống Firestore (collection/doc/add/set{merge}/update/get/delete/orderBy/onSnapshot/acquire),
  *     đồng bộ qua /api/events. merge/update trộn ở server để hai máy không ghi đè nhau.
- * user: đăng nhập email + mật khẩu trên server máy này.
+ * user: người đang đăng nhập (màn đăng nhập là login.html, server phục vụ khi chưa có phiên).
  * sample (AI): tắt (trả null). sample_tay: thay thế khi AI tắt, app chỉ nhận nó khi nhóm HTML_FIXES
  *     ai_tat_van_hien khớp; mọi lần gọi báo 'rate_limited' để app mở bảng "Nhờ app AI khác".
  */
@@ -17,41 +17,12 @@
     return Array.from(b, (x) => a[x % a.length]).join("");
   };
 
-  /* ---------- đăng nhập ---------- */
-  function loginForm() {
-    return new Promise((resolve) => {
-      const show = () => {
-        const w = document.createElement("div");
-        w.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f4f1ec;display:flex;align-items:center;justify-content:center;font:16px system-ui,sans-serif";
-        w.innerHTML =
-          '<form style="background:#fff;padding:28px;border-radius:14px;box-shadow:0 6px 30px #0002;width:min(360px,92vw);display:grid;gap:12px">' +
-          '<h2 style="margin:0 0 4px">Kamyhome – đăng nhập</h2>' +
-          '<input name="email" type="email" placeholder="Email" required autocomplete="username" style="padding:10px;font-size:16px">' +
-          '<input name="name" placeholder="Tên hiển thị (lần đầu)" autocomplete="name" style="padding:10px;font-size:16px">' +
-          '<input name="password" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" required autocomplete="current-password" style="padding:10px;font-size:16px">' +
-          '<button style="padding:11px;font-size:16px;background:#d81b60;color:#fff;border:0;border-radius:8px">Đăng nhập</button>' +
-          '<small style="color:#666">Email mới sẽ được tạo tài khoản với mật khẩu vừa nhập. Người đăng ký đầu tiên là chủ cửa hàng.</small>' +
-          '<div class="e" style="color:#b00020"></div></form>';
-        const f = w.querySelector("form");
-        f.onsubmit = async (ev) => {
-          ev.preventDefault();
-          const fd = Object.fromEntries(new FormData(f));
-          const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fd) });
-          const b = await r.json().catch(() => ({}));
-          if (!r.ok) { w.querySelector(".e").textContent = b.error || "Không đăng nhập được"; return; }
-          w.remove(); resolve();
-        };
-        document.body.appendChild(w);
-      };
-      if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
-    });
-  }
+  /* ---------- người đang đăng nhập ---------- */
   async function getMe() {
-    for (;;) {
-      const r = await fetch("/api/me", { cache: "no-store" });
-      if (r.ok) return r.json();
-      await loginForm();
-    }
+    const r = await fetch("/api/me", { cache: "no-store" });
+    if (r.ok) return (window.KPME = await r.json());
+    if (r.status === 401) location.reload(); // hết phiên: server trả màn đăng nhập
+    return new Promise(() => {});
   }
   const ready = getMe();
 
@@ -134,6 +105,7 @@
     act = { id: newId().slice(0, 12), btn: txt(b.querySelector(":scope > b,:scope > strong")) || txt(b) || b.getAttribute("aria-label") || "", ctx: txt(h), t: Date.now() };
   }, true);
   const curAct = () => (act && Date.now() - act.t < 15000 ? { id: act.id, btn: act.btn, ctx: act.ctx } : { id: "", btn: "", ctx: "" });
+  window.kpAct = curAct; // kamy-tai-khoan.js gửi kèm khi gọi API tài khoản, giao việc
 
   const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
   // kind: "set" | "merge" | "update" | "del". Cập nhật bộ nhớ đệm ngay, server trả lỗi thì hoàn lại.
@@ -202,13 +174,12 @@
     id: async () => (await ready).uid,
     me: async () => { const u = await ready; return { name: u.name, email: u.email }; },
     isOwner: async () => !!(await ready).owner,
-    canEdit: async () => !!(await ready).owner,
+    // Chủ shop là "người chỉnh sửa": app cho quản lý nhân viên, quyền còn lại lấy theo staff/{uid}.
+    canEdit: async () => { const u = await ready; return !!u.owner || u.role === "shop"; },
     can: async (perm) => {
       if (perm !== "data.write") return false;
       const u = await ready;
-      if (u.owner) return true;
-      await loadedP;
-      return !!((cache.staff || {})[u.uid] || (cache.invites || {})[u.email]);
+      return !!(u.owner || u.member);
     },
     // {uid: {name, email}} – chỉ chủ shop lấy được (danh sách nhân viên)
     profiles: async (ids) => {

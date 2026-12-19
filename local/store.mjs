@@ -17,6 +17,7 @@ const SAFE = /^[A-Za-z0-9_\-@.+]{1,200}$/;
 export const okName = (s) => typeof s === "string" && SAFE.test(s) && s !== "." && s !== ".." && !(s in {});
 
 export const AUDIT = "audit";
+export const ACCOUNTS = "accounts"; // tài khoản (accounts.mjs): chỉ server ghi qua /api/accounts, không nạp lại từ file sao lưu
 
 export function fileStore(DATA) {
   const DB_DIR = path.join(DATA, "db");
@@ -45,6 +46,7 @@ export function fileStore(DATA) {
       return Object.entries(auditMap).filter(([id]) => id >= lo && id < hi).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, limit);
     },
     async saveUser() { writeJson(F.users, st.users); },
+    async delUser() { writeJson(F.users, st.users); },
     async saveSession() { writeJson(F.sessions, st.sessions); },
     async delSession() { writeJson(F.sessions, st.sessions); },
     async setOwners(list) { writeJson(F.owner, list); },
@@ -125,6 +127,7 @@ export async function mysqlStore(env) {
     saveUser: (email, u) =>
       q("INSERT INTO users (email, uid, name, salt, hash) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), salt = VALUES(salt), hash = VALUES(hash)",
         [email, u.uid, u.name || "", u.salt, u.hash]),
+    delUser: (key) => q("DELETE FROM users WHERE email = ?", [key]),
     saveSession: (token, s) => q("INSERT INTO sessions (token, email) VALUES (?, ?)", [token, s.email]),
     delSession: (token) => q("DELETE FROM sessions WHERE token = ?", [token]),
     setOwners: (list) =>

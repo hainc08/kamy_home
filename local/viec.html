@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Trang việc của Nhân viên cắt và Nhân viên giao. Không nạp app, chỉ gọi /api/viec*. Server chỉ gửi các trường hiện ở đây. -->
+<html lang="vi" data-kp-page="viec">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kamyhome – việc của tôi</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f1ef;color:#161616;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e4dfdb}
+header div{max-width:760px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+h1{flex:1;margin:0;font-size:18px;line-height:1.25}h1 small{display:block;font-size:13px;font-weight:400;color:#5f5f5f}
+main{max-width:760px;margin:0 auto;padding:14px}
+h2{font-size:17px;margin:22px 0 8px}
+button,a.out{font:inherit;font-weight:700;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #cfc8c2;background:#fff;color:inherit;cursor:pointer}
+a.out{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px}
+button.p{background:#d81b60;border-color:#d81b60;color:#fff}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #d81b60;outline-offset:2px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st div{background:#fff;border:1px solid #e4dfdb;border-radius:14px;padding:10px 8px;text-align:center;font-size:13px;color:#5f5f5f}
+.st b{display:block;font-size:28px;line-height:1.2;color:#161616}.st .ok b{color:#1b7a45}.st .wait b{color:#b45309}
+.card{background:#fff;border:1px solid #e4dfdb;border-radius:14px;padding:14px;margin:10px 0}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:17px}
+.tag{flex:none;font-size:12.5px;border-radius:999px;padding:2px 10px;background:#eee;color:#444}.tag.doing{background:#fff0d6;color:#8a4b00}.tag.done,.tag.reported{background:#dff3e7;color:#14613a}
+.sub{color:#5f5f5f;font-size:14px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #eee9e5}.ln b{white-space:nowrap}
+.ln input{width:96px;min-height:46px;font:inherit;font-size:18px;text-align:right;padding:0 10px;border:1px solid #cfc8c2;border-radius:10px}
+.note{background:#fff8e1;border-radius:10px;padding:8px 10px;margin:8px 0}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.act button{flex:1}
+.tel{display:inline-block;font-weight:700;font-size:17px;color:#b3124c;padding:8px 0}
+.day{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.day input{min-height:44px;font:inherit;font-size:16px;padding:0 10px;border:1px solid #cfc8c2;border-radius:10px;background:#fff}
+.e{color:#b00020;font-weight:600;margin:10px 0 0}.e:empty{display:none}
+.empty{text-align:center;color:#5f5f5f;padding:30px 10px}
+#off{background:#b00020;color:#fff;text-align:center;padding:6px 12px;font-size:14px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1 id="t">Việc của tôi</h1><a class="out" href="/logout">Đăng xuất</a></div></header>
+<div id="off" role="status" hidden>Mất kết nối, đang thử lại. Số liệu có thể chưa mới.</div>
+<main id="m"><p class="empty">Đang tải…</p></main>
+<script>
+const $ = (s) => document.querySelector(s);
+const h = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const n = (v) => (+v || 0).toLocaleString("vi-VN");
+const gio = (t) => new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+const homNay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
+let D = null, day = "", rep = null, msg = "", busy = false, seq = 0; // rep: { id, v } số đang nhập khi báo cắt xong
+
+async function load() {
+  const k = ++seq;
+  let r;
+  try { r = await fetch("/api/viec?day=" + (day || homNay()), { cache: "no-store" }); } catch { $("#off").hidden = false; return; }
+  if (r.status === 401 || r.status === 403 || r.status === 404) return location.reload(); // hết phiên, bị khóa hoặc đổi vai trò
+  if (!r.ok) { $("#off").hidden = false; return; }
+  const b = await r.json();
+  if (k !== seq) return;
+  D = b; $("#off").hidden = true;
+  if (rep && !D.items.some((x) => x.id === rep.id)) { rep = null; msg = "Phiếu đang nhập không còn trong danh sách của bạn."; }
+  draw();
+}
+async function act(id, a, cut) {
+  if (busy) return;
+  busy = true; msg = ""; draw();
+  try {
+    const r = await fetch("/api/viec/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, a, cut, act: { id: Math.random().toString(36).slice(2, 14), btn: { start: "Bắt đầu cắt", report: "Báo cắt xong", reopen: "Sửa lại", done: "Đã giao", undo: "Hoàn tác" }[a], ctx: "Trang việc" } }) });
+    if (r.status === 401) return location.reload();
+    if (r.ok) rep = null; else msg = (await r.json().catch(() => ({}))).error || "Chưa lưu được, thử lại sau";
+  } catch { msg = "Chưa lưu được. Kiểm tra mạng rồi bấm lại."; }
+  busy = false;
+  await load(); draw();
+}
+const stat = (L) => `<div class="st">${L.map(([t, v, c]) => `<div class="${c || ""}"><b>${n(v)}</b>${t}</div>`).join("")}</div>`;
+const btn = (a, id, t, p) => `<button data-a="${a}" data-id="${h(id)}" class="${p ? "p" : ""}" ${busy ? "disabled" : ""}>${t}</button>`;
+const ten = (l) => `${h(l.code)}${l.name && l.name !== l.code ? ` <span class="sub">${h(l.name)}</span>` : ""}`;
+
+function cutCard(x) {
+  const on = rep && rep.id === x.id, sum = x.lines.reduce((a, l) => a + l.qty, 0);
+  const cutOf = (l) => (x.cut || []).find((c) => c.code === l.code && c.color === l.color)?.qty || 0;
+  return `<div class="card" data-card="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no)}</span><span class="tag ${x.st}">${{ todo: "Chưa làm", doing: "Đang làm", reported: "Đã báo xong" }[x.st]}</span></div>
+  <div class="sub">${gio(x.at)} · ${n(sum)} cái</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
+  ${on ? `<p class="sub" style="margin:8px 0">Nhập số thực cắt của từng màu:</p>` : ""}
+  ${x.lines.map((l, i) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}${on ? ` <span class="sub">(cần ${n(l.qty)})</span>` : ""}</span>${on ? `<input inputmode="numeric" data-i="${i}" value="${h(rep.v[i])}" aria-label="Số đã cắt ${h(l.code)} ${h(l.color)}">` : `<b>${x.cut ? `${n(cutOf(l))} / ` : ""}${n(l.qty)}</b>`}</div>`).join("")}
+  ${on && msg ? `<p class="e" role="alert">${h(msg)}</p>` : ""}
+  <div class="act">${on ? btn("send", x.id, "Gửi báo cắt xong", 1) + btn("cancel", x.id, "Thôi")
+    : x.st === "reported" ? btn("reopen", x.id, "Sửa lại")
+    : (x.st === "todo" ? btn("start", x.id, "Bắt đầu cắt", 1) : "") + btn("open", x.id, "Báo cắt xong", x.st === "doing")}</div></div>`;
+}
+function shipCard(x) {
+  const tel = x.phone.replace(/[^\d+]/g, "");
+  return `<div class="card" data-card="${h(x.id)}"><div class="hd"><span>Đơn ${h(x.no)}</span><span class="tag ${x.st}">${x.st === "done" ? "Đã giao" : "Chưa giao"}</span></div>
+  <div style="font-weight:700;margin-top:4px">${h(x.name)}</div>${tel ? `<a class="tel" href="tel:${h(tel)}">📞 ${h(x.phone)}</a>` : `<div class="sub">Chưa có số điện thoại</div>`}
+  <div>${x.address ? "📍 " + h(x.address) : `<span class="sub">Chưa có địa chỉ, hỏi lại shop</span>`}</div>
+  <div style="margin-top:8px">${x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br><span class="sub">${h([l.color, l.size].filter(Boolean).join(" · "))}</span></span><b>×${n(l.qty)}</b></div>`).join("")}</div>
+  ${x.st === "done" ? `<div class="sub">Giao lúc ${gio(x.doneAt)}</div>` : ""}
+  <div class="act">${x.st === "done" ? btn("undo", x.id, "Hoàn tác") : btn("done", x.id, "Đã giao", 1)}</div></div>`;
+}
+function draw() {
+  if (!D) return;
+  const cut = D.role === "cut", c = D.counts, f = document.activeElement?.dataset?.i; // giữ con trỏ khi danh sách tự cập nhật
+  $("#t").innerHTML = `${cut ? "Việc cắt" : "Đơn cần giao"}<small>${h(D.name)}</small>`;
+  const top = msg && !rep ? `<p class="e" role="alert">${h(msg)}</p>` : "";
+  $("#m").innerHTML = cut
+    ? stat([["Tổng cần làm", c.total], ["Đang làm", c.doing, "ok"], ["Chưa làm", c.todo, "wait"]]) + top + (D.items.map(cutCard).join("") || '<p class="empty">Không có phiếu nào cần cắt.</p>')
+      + (D.reported.length ? `<h2>Đã báo xong, chờ xác nhận (${n(D.reported.length)})</h2>` + D.reported.map(cutCard).join("") : "")
+    : `<div class="day"><label for="d">Ngày giao</label><input type="date" id="d" value="${h(D.day)}" max="${homNay()}">${D.day !== homNay() ? `<button data-a="today">Hôm nay</button>` : ""}</div>`
+      + stat([["Tổng số đơn", c.total], ["Chưa giao", c.todo, "wait"], ["Đã giao", c.done, "ok"]]) + top + (D.items.map(shipCard).join("") || '<p class="empty">Không có đơn nào.</p>');
+  if (f !== undefined) { const i = document.querySelector(`[data-i="${f}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+}
+document.addEventListener("input", (e) => { if (rep && e.target.dataset.i !== undefined) rep.v[+e.target.dataset.i] = e.target.value; });
+document.addEventListener("change", (e) => { if (e.target.id === "d") { day = e.target.value === homNay() ? "" : e.target.value; load(); } });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  const { a, id } = b.dataset, x = D.items.find((y) => y.id === id);
+  if (a === "today") { day = ""; return load(); }
+  if (a === "cancel") { rep = null; msg = ""; return draw(); }
+  if (a === "open") { rep = { id, v: x.lines.map((l) => String(l.qty)) }; msg = ""; draw(); return document.querySelector(`[data-card="${CSS.escape(id)}"] input`)?.select(); }
+  if (a === "send") {
+    const v = rep.v.map((s) => String(s).replace(/[.\s]/g, ""));
+    if (v.some((s) => s && !/^\d{1,7}$/.test(s))) { msg = "Chỉ nhập số nguyên, ví dụ 98"; return draw(); }
+    return act(id, "report", x.lines.map((l, i) => ({ code: l.code, color: l.color, qty: +v[i] || 0 })));
+  }
+  act(id, a);
+});
+function connect() {
+  const es = new EventSource("/api/viec/events");
+  es.addEventListener("viec", load);
+  es.onerror = () => { $("#off").hidden = false; if (es.readyState === EventSource.CLOSED) { load(); setTimeout(connect, 3000); } };
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+connect();
+</script>
+</body>
+</html>

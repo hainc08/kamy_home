@@ -1,8 +1,10 @@
 // Khởi một server con cho test (chế độ file, thư mục dữ liệu tạm).
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { hashPw } from "../local/auth.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "..");
 export const tmpDir = (p = "kamyhome-test-") => fs.mkdtempSync(path.join(os.tmpdir(), p));
@@ -24,9 +26,34 @@ export async function startServer({ env = {}, dir = tmpDir() } = {}) {
   throw new Error("server không lên:\n" + out);
 }
 
-// Đăng nhập (email mới = đăng ký). Trả { status, cookie }.
-export async function login(base, email, password) {
-  const r = await fetch(base + "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+// Tài khoản Admin như đã có từ trước (bảng users khóa bằng email); server đặt tên = phần trước @ lúc khởi động.
+export function seedUsers(dir, list) {
+  const f = path.join(dir, "users.json"), users = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+  for (const { email, pw, uid = crypto.randomBytes(14).toString("hex"), name = email.split("@")[0] } of list) {
+    const salt = crypto.randomBytes(16).toString("hex");
+    users[email] = { uid, name, salt, hash: hashPw(pw, salt) };
+  }
+  fs.writeFileSync(f, JSON.stringify(users));
+}
+export const newPw = () => crypto.randomBytes(9).toString("hex"); // mật khẩu thử, chỉ trong bộ nhớ
+
+// Đăng nhập bằng tài khoản. Trả { status, body, cookie }.
+export async function login(base, user, password) {
+  const r = await fetch(base + "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user, password }) });
   const sc = r.headers.get("set-cookie") || "";
   return { status: r.status, body: await r.json().catch(() => ({})), cookie: sc.split(";")[0] };
+}
+// Gọi API: có body thì POST, không thì GET.
+export async function call(base, cookie, p, body) {
+  const h = cookie ? { Cookie: cookie } : {};
+  const r = await fetch(base + p, body === undefined ? { headers: h, redirect: "manual" } : { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(body) });
+  return { status: r.status, body: await r.json().catch(() => ({})) };
+}
+// Tạo tài khoản qua API rồi đăng nhập. Trả { uid, cookie, pw }.
+export async function mkAcc(base, admin, o) {
+  const pw = o.password || newPw(), r = await call(base, admin, "/api/accounts/create", { name: o.user, ...o, password: pw });
+  if (r.status !== 200) throw new Error(`tạo ${o.user}: ${r.status} ${r.body.error}`);
+  if (o.rights) { const x = await call(base, admin, "/api/accounts/update", { uid: r.body.uid, rights: o.rights }); if (x.status !== 200) throw new Error("đặt quyền: " + x.body.error); }
+  const l = await login(base, o.user, pw);
+  return { uid: r.body.uid, cookie: l.cookie, pw };
 }

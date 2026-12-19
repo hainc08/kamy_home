@@ -116,7 +116,7 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", capital: "Vốn, chi phí", msup: "NCC nguyên vật liệu",
     msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
     ships: "Phiếu trở hàng", cutords: "Phiếu cắt hàng", staff: "Nhân viên", invites: "Lời mời nhân viên", settings: "Cài đặt", pin: "Mật mã sửa, xóa",
-    proofs: "Chứng từ", matskip: "Bỏ qua NVL",
+    proofs: "Chứng từ", matskip: "Bỏ qua NVL", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:",
   };
   const FIELD = {
     name: "Tên", code: "Mã", price: "Giá bán", cost: "Giá vốn", stock: "Tồn", minStock: "Tồn tối thiểu", colors: "Màu", sizes: "Size",
@@ -125,9 +125,14 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     dir: "Thu / chi", method: "Hình thức", at: "Ngày", total: "Tổng tiền", paid: "Đã trả", discount: "Giảm giá", ship: "Phí ship",
     debt: "Nợ", rows: "Các dòng", email: "Email", role: "Vai trò", supplier: "Nhà cung cấp", kind: "Loại", title: "Tiêu đề", val: "Giá trị",
     restock: "Cộng lại kho", move: "Phiếu", group: "Nhóm", cat: "Danh mục", desc: "Mô tả", hash: "Mật mã",
+    user: "Tài khoản", locked: "Khóa", pwAt: "Đặt lại mật khẩu", toName: "Người làm", st: "Tiến độ", cut: "Số đã cắt", doneAt: "Giao lúc",
   };
   const MONEY = new Set(["price", "cost", "amount", "total", "paid", "discount", "ship", "debt", "val", "unit"]);
   const RLAB = () => { const o = {}; g(() => A().RGR.forEach((gr) => gr[1].forEach(([k, l]) => (o[k] = gr[0] + ": " + l))), 0); return o; };
+  const VAL = {
+    role: { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", cut: "Nhân viên cắt", ship: "Nhân viên giao", editor: "Quản lý", contributor: "Nhân viên" },
+    st: { todo: "chưa làm", doing: "đang cắt", reported: "đã báo cắt xong", done: "đã giao" },
+  };
   const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"] };
 
   const parse = (s) => { if (s === undefined) return undefined; try { return JSON.parse(s); } catch { return s; } };
@@ -135,6 +140,8 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     l.unit ? "giá " + vnd(l.unit) + " đ" : "", l.price ? "giá " + vnd(l.price) + " đ" : "", l.cost ? "vốn " + vnd(l.cost) + " đ" : ""].filter(Boolean).join(", ");
   function fmtVal(k, v) {
     if (v === undefined || v === null || v === "") return "(trống)";
+    if (VAL[k] && VAL[k][v]) return VAL[k][v];
+    if (k === "pwAt" || k === "doneAt") return new Date(v).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
     if (typeof v === "boolean") return v ? "có" : "không";
     if (typeof v === "number") {
       if (/^(at|date|day|due)$/.test(k) && v > 1e11) return new Date(v).toLocaleDateString("vi-VN");
@@ -182,8 +189,10 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
   }
   // Trường đã nằm trong tên dòng (loại phiếu, lý do, khách) thì không lặp lại khi thêm mới.
   const IN_TITLE = { moves: ["type", "reason", "partner"], payments: ["partner"], products: ["code"] };
+  // Trường nội bộ, người đọc không cần.
+  const JOB = ["title", "to", "by", "at", "startedAt", "reportedAt"], HIDE = { accounts: ["at", "by"], cutjobs: JOB, shipjobs: JOB };
   function changeLines(e, rl) {
-    const skip = e.op === "add" ? IN_TITLE[e.c] || [] : [];
+    const skip = [...(e.op === "add" ? IN_TITLE[e.c] || [] : []), ...(HIDE[e.c] || [])];
     const empty = (v) => { const x = parse(v); return x === undefined || x === null || x === "" || x === false || (Array.isArray(x) && !x.length); };
     const keep = ([p, , b]) => !skip.includes(p) && !(e.op === "add" && empty(b)); // thêm mới: bỏ trường trống
     const L = (e.ch || []).filter(keep).map(([p, a, b]) => {

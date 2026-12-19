@@ -3,6 +3,7 @@
  * - Phục vụ ../index.html, tự chèn <script src="/kamy-shim.js"> trước thẻ <script> đầu tiên (file gốc giữ nguyên).
  * - Dữ liệu: MySQL (bảng docs) hoặc file JSON (KAMY_DB=file); ảnh: <data>/assets/.
  * - Đồng bộ thời gian thực qua Server-Sent Events (/api/events).
+ * - Tài khoản 3 cấp (Admin, Chủ shop, Member): accounts.mjs. Người cắt, người giao chỉ có trang việc của mình: jobs.mjs, viec.html.
  * - Quyền: docs/spec/07-du-lieu.md mục 7.4. 31 quyền chi tiết vẫn kiểm ở trình duyệt.
  * Chạy:  node local/server.mjs   (cổng mặc định 8091, đổi bằng biến PORT hoặc config.json)
  */
@@ -11,15 +12,19 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { fileStore, mysqlStore, okName, AUDIT } from "./store.mjs";
+import { fileStore, mysqlStore, okName, AUDIT, ACCOUNTS } from "./store.mjs";
 import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
+import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
+import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
+const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
+const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return def; } };
 const config = readJson(path.join(HERE, "config.json"), {});
@@ -32,8 +37,6 @@ for (const d of [DATA, ASSET_DIR]) fs.mkdirSync(d, { recursive: true });
 
 const PORT = +(process.env.PORT || config.port || 8091);
 const HOST = process.env.HOST || config.host || "127.0.0.1";
-// KAMY_SIGNUP=invite: chỉ chủ (OWNER_EMAILS) và người đã được mời mới tạo được tài khoản. Bắt buộc khi đưa lên mạng.
-const SIGNUP = process.env.KAMY_SIGNUP || config.signup || "open";
 const NOINDEX = (process.env.KAMY_NOINDEX || "") === "1";
 // KAMY_AUTH=none: bản demo không đăng nhập – mọi người vào là chủ shop "Demo". KHÔNG dùng cho bản thật.
 const NO_AUTH = (process.env.KAMY_AUTH || config.auth || "password") === "none";
@@ -68,9 +71,9 @@ const ownerEmails = () => {
 };
 
 /* ---------- tài khoản & phiên ---------- */
-const users = state.users; // email -> { uid, name, salt, hash }
+const users = state.users; // khóa (email, hoặc "u:<uid>" với tài khoản tạo mới) -> { uid, name, salt, hash }
 if (NO_AUTH) users[DEMO_EMAIL] ||= { uid: DEMO_UID, name: "Demo", salt: "", hash: "" }; // chỉ trong bộ nhớ
-const sessions = state.sessions; // token -> { email, at }
+const sessions = state.sessions; // token -> { email: khóa tài khoản, at }
 const newId = (n = 20) => {
   const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const b = crypto.randomBytes(n);
@@ -81,23 +84,33 @@ const cookieOf = (req, k) => {
   const m = (req.headers.cookie || "").split(/;\s*/).find((c) => c.startsWith(k + "="));
   return m ? decodeURIComponent(m.slice(k.length + 1)) : "";
 };
-function userByEmail(email) {
-  const x = users[email];
-  return x ? { uid: x.uid, email, name: x.name || "", owner: ownerEmails().includes(email) } : null;
+// Admin (owner) chỉ xét theo khóa email trong OWNER_EMAILS, không theo role hay email khai trong tài khoản.
+function userByKey(key) {
+  const x = Object.hasOwn(users, key) ? users[key] : null;
+  if (!x) return null;
+  const a = state.docs[ACCOUNTS]?.[x.uid] || {}, owner = ownerEmails().includes(key);
+  return { uid: x.uid, key, user: a.user || "", email: a.email ?? (key.includes("@") ? key : ""), name: a.name || x.name || "", owner, role: owner ? "admin" : a.role || "", locked: !owner && !!a.locked };
 }
+const keyOfUid = (uid) => Object.keys(users).find((k) => users[k].uid === uid) || "";
+const keyOfUser = (user) => { const e = Object.entries(state.docs[ACCOUNTS] || {}).find(([, a]) => a.user === user); return e ? keyOfUid(e[0]) : ""; };
 const SESSION_MS = 180 * 24 * 3600 * 1000; // NFR-01: phiên hết hạn sau 180 ngày
 function who(req) {
-  if (NO_AUTH) return userByEmail(DEMO_EMAIL);
+  if (NO_AUTH) return userByKey(DEMO_EMAIL);
   const tok = cookieOf(req, COOKIE), s = sessions[tok];
   if (!s) return null;
   if (!(Date.now() - (+s.at || 0) < SESSION_MS)) { delete sessions[tok]; store.delSession(tok).catch(() => {}); return null; }
-  return userByEmail(s.email);
+  const u = userByKey(s.email);
+  return isMember(u) ? u : null;
 }
 
-// Chống dò mật khẩu: sai 5 lần trong 15 phút thì khóa email đó 15 phút (tính trong bộ nhớ).
+// Chống dò mật khẩu: sai 5 lần trong 15 phút thì khóa tên tài khoản đó 15 phút, kể cả tên không có (tính trong bộ nhớ).
 const FAIL_MAX = 5, FAIL_WIN = 15 * 60 * 1000;
-const fails = new Map(); // email -> [mốc thời gian sai]
-const failsOf = (email) => { const L = (fails.get(email) || []).filter((t) => Date.now() - t < FAIL_WIN); fails.set(email, L); return L; };
+const fails = new Map(); // tài khoản -> [mốc thời gian sai]
+const failsOf = (user) => (fails.get(user) || []).filter((t) => Date.now() - t < FAIL_WIN);
+function addFail(user) {
+  if (fails.size > 5000) for (const k of [...fails.keys()]) if (!failsOf(k).length) fails.delete(k); // dọn tên đã hết hạn
+  fails.set(user, [...failsOf(user), Date.now()]);
+}
 
 // Chặn trang web khác gửi lệnh ghi bằng cookie của người dùng: Origin (nếu có) phải trùng Host
 // hoặc X-Forwarded-Host (sau proxy Hostinger). Trang lạ không tự đặt được X-Forwarded-Host mà không qua CORS preflight.
@@ -115,41 +128,42 @@ const stop = async () => { try { await store.close(); } finally { process.exit(0
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
-const isMember = (u) => !!u && (u.owner || !!db.staff?.[u.uid] || !!db.invites?.[u.email]);
-// Quyền chi tiết chủ shop tích cho nhân viên (staff/{uid}.rights, lúc chưa ghép thì nằm ở invites/{email}.rights).
-const rightsOf = (u) => (u && (db.staff?.[u.uid]?.rights || db.invites?.[u.email]?.rights)) || {};
-const hasRight = (u, k) => { const r = rightsOf(u); return isObj(r) && Object.hasOwn(r, k) && !!r[k]; };
-const canManageStaff = (u) => !!u && (u.owner || (isMember(u) && hasRight(u, "a_staff")));
-const OWNER_ONLY = new Set(["backups", "secure"]);
+const isWorker = (u) => !!u && !u.owner && WORKER.includes(u.role);
+const isMember = (u) => !!u && (u.owner || (!u.locked && (isWorker(u) || (["shop", ...MEMBER].includes(u.role) && !!db.staff?.[u.uid]))));
+// Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
+const hasRight = (u, k) => { const r = db.staff?.[u.uid]?.rights; return isObj(r) && Object.hasOwn(r, k) && !!r[k]; };
+const canManageStaff = (u) => isMember(u) && (u.owner || u.role === "shop");
+const canAssign = (u) => isMember(u) && (u.owner || u.role === "shop" || u.role === "stock");
+const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
+// Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
+const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, ...JOB_COLLS]);
 function canRead(u, c, id) {
-  if (!u || c === AUDIT) return false;
-  if (OWNER_ONLY.has(c)) return u.owner;
-  if (isMember(u)) return true;
-  // Người chưa được mời: chỉ thấy lời mời / quyền của chính mình (để app biết trạng thái).
-  return (c === "invites" && id === u.email) || (c === "staff" && id === u.uid);
+  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS) return false;
+  return !OWNER_ONLY.has(c) || u.owner;
 }
 function canWrite(u, c, id) {
-  if (!u || c === AUDIT) return false;
+  if (!isMember(u) || isWorker(u) || SERVER_ONLY.has(c)) return false;
   if (u.owner) return true;
-  if (OWNER_ONLY.has(c) || !isMember(u)) return false;
-  // Nhân viên có quyền "Quản lý nhân viên" thêm, sửa, xóa nhân viên và lời mời như chủ shop.
-  if (c === "staff" || c === "invites") return hasRight(u, "a_staff");
-  // Tồn đầu kỳ: chủ shop hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác, mật mã: chỉ chủ shop.
+  // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
+  if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
+  // Tồn đầu kỳ: Admin hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác: chỉ Admin.
   if (c === "settings") return id === "openstock" && hasRight(u, "i_edit");
-  if (c === "pin") return false;
-  if (c === "members") return id === u.uid || hasRight(u, "a_staff"); // ghép, xóa nhân viên: app ghi cả members
+  if (c === "members") return id === u.uid;
   return true;
 }
 // Người không còn là thành viên (bị xóa khỏi Nhân viên, lời mời bị gỡ): đăng xuất mọi máy, ngắt realtime.
 async function kickNonMembers() {
   for (const [tok, s] of Object.entries(sessions)) {
-    const x = userByEmail(s.email);
-    if (x && !x.owner && !isMember(x)) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
+    if (!isMember(userByKey(s.email))) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
   }
   for (const cl of [...clients]) {
-    const x = userByEmail(cl.email);
-    if (!x || (!x.owner && !isMember(x))) { clients.delete(cl); cl.res.end(); }
+    if (!isMember(userByKey(cl.key))) { clients.delete(cl); cl.res.end(); }
   }
+}
+// Đăng xuất mọi máy của một tài khoản (khóa, xóa, đặt lại mật khẩu, đổi vai trò).
+async function dropSessions(key) {
+  for (const [tok, s] of Object.entries(sessions)) if (s.email === key) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
+  for (const cl of [...clients]) if (cl.key === key) { clients.delete(cl); cl.res.end(); }
 }
 
 /* ---------- lịch sử thay đổi ----------
@@ -223,8 +237,7 @@ function auditDiff(prev, next, c) {
 const docTitle = (d) => (isObj(d) ? String(d.code || d.name || d.title || d.text || d.note || "").slice(0, 120) : "");
 function displayName(u) {
   if (NO_AUTH) return "Chủ shop";
-  if (db.meta?.owner?.uid === u.uid && db.meta.owner.name) return db.meta.owner.name;
-  return db.members?.[u.uid]?.name || db.staff?.[u.uid]?.name || u.name || u.email;
+  return u.name || u.user || u.email;
 }
 // Mã dòng lịch sử: thời điểm (hệ 36) + số đếm, tăng dần kể cả khi ghi nhiều dòng trong cùng mili giây.
 let auditSeq = 0;
@@ -258,14 +271,21 @@ function snapshotFor(u) {
 }
 
 /* ---------- realtime (SSE) ---------- */
-const clients = new Set(); // { res, email }
+const clients = new Set(); // { res, key }
 const sse = (res, ev, data) => res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`);
+// Thay đổi này có thể làm danh sách việc của người cắt, người giao khác đi không. Chỉ báo "tải lại", không gửi dữ liệu.
+function touchesWorker(u, op) {
+  if (JOB_COLLS.includes(op.c)) return true;
+  if (u.role === "cut") return op.c === "cutords" && db.cutjobs?.[op.id]?.to === u.uid;
+  return op.c === "partners" || (op.c === "moves" && db.shipjobs?.[op.id]?.to === u.uid);
+}
 function broadcast(op) {
   const permsChanged = op.c === "staff" || op.c === "invites";
   for (const cl of clients) {
-    const u = userByEmail(cl.email);
+    const u = userByKey(cl.key);
     if (!u) continue;
-    if (permsChanged) sse(cl.res, "snapshot", snapshotFor(u)); // quyền có thể đổi: gửi lại toàn bộ
+    if (isWorker(u)) { if (touchesWorker(u, op)) sse(cl.res, "viec", {}); }
+    else if (permsChanged) sse(cl.res, "snapshot", snapshotFor(u)); // quyền có thể đổi: gửi lại toàn bộ
     else if (canRead(u, op.c, op.id)) sse(cl.res, "op", op);
   }
 }
@@ -294,6 +314,134 @@ async function writeDoc(kind, c, id, data, origin, who = null, act = null) {
   return { status: 200 };
 }
 
+/* ---------- tài khoản (docs/spec/06 mục 6.2) ---------- */
+// Lúc khởi động: tài khoản đăng nhập bằng email từ trước được đặt tên (phần trước @), giữ nguyên mật khẩu và quyền.
+if (!NO_AUTH) {
+  const m = migrateAccounts({ users, docs: db, ownerEmails: ownerEmails() });
+  const put = async (c, id, d) => { (db[c] ||= {})[id] = d; await store.saveDoc(c, id, d); };
+  for (const [id, d] of Object.entries(m.staff)) await put("staff", id, d);
+  for (const [id, d] of Object.entries(m.accounts)) await put(ACCOUNTS, id, d);
+  for (const e of m.dropInvites) { delete db.invites[e]; await store.delDoc("invites", e); }
+  const n = Object.keys(m.accounts).length;
+  if (n) console.log(`Đã đặt tên tài khoản cho ${n} người đăng nhập bằng email trước đây`);
+  if (!Object.keys(users).some((k) => ownerEmails().includes(k))) console.warn("Chưa có tài khoản Admin. Tạo bằng: node local/reset-password.mjs <email trong OWNER_EMAILS>");
+}
+// Mọi thay đổi tài khoản chạy lần lượt: hai người tạo cùng một tên thì chỉ một người được.
+let accChain = Promise.resolve();
+const serial = (fn) => { const p = accChain.then(fn); accChain = p.catch(() => {}); return p; };
+class Deny extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const must = (msg, status = 400) => { if (msg) throw new Deny(status, msg); }; // msg rỗng hoặc false: hợp lệ
+const okWrite = (r) => { if (r.status !== 200) throw new Deny(r.status, "Chưa lưu được, thử lại sau"); };
+const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a.role === "shop" ? "editor" : "contributor", name: a.name, email: a.email || "" });
+
+// "all": toàn bộ; "name": chỉ tên tài khoản, tên hiển thị (Admin sửa Admin); "": không được đụng vào.
+const canEditAcc = (u, x) => (x.owner ? (u.owner ? "name" : "") : u.owner || MEMBER.includes(x.role) ? "all" : "");
+function accountList(u) {
+  const jobs = {}; // số việc chưa xong của từng người cắt, người giao
+  for (const [id, j] of Object.entries(db.cutjobs || {})) if (j.st !== "reported" && db.cutords?.[id]?.status === "open") jobs[j.to] = (jobs[j.to] || 0) + 1;
+  for (const [id, j] of Object.entries(db.shipjobs || {})) if (j.st !== "done" && db.moves?.[id]) jobs[j.to] = (jobs[j.to] || 0) + 1;
+  return Object.keys(users).map((k) => userByKey(k)).filter((x) => db[ACCOUNTS]?.[x.uid]).map((x) => ({
+    uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
+    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(db.staff?.[x.uid] && !x.owner ? { rights: db.staff[x.uid].rights || {} } : {}),
+  }));
+}
+function mustEmail(email, uid) {
+  must(checkEmail(email));
+  must(ownerEmails().includes(email) && "Email này là của Admin, hãy dùng email khác");
+  const dup = Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.email === email) || (Object.hasOwn(users, email) && users[email].uid !== uid);
+  must(dup && "Email này đã dùng cho tài khoản khác");
+}
+const mustFree = (user, uid) => must(Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.user === user) && "Tên tài khoản này đã có người dùng", 409);
+const mustRole = (u, role) => {
+  must(!(MEMBER.includes(role) || role === "shop") && "Chọn vai trò cho tài khoản");
+  must(role === "shop" && !u.owner && "Chỉ Admin cấp được vai trò Chủ shop", 403);
+};
+const cleanName = (s, d) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || d;
+const cleanEmail = (s) => String(s ?? "").trim().toLowerCase();
+
+async function accountApi(op, b, u) {
+  const act = b.act;
+  const write = async (kind, c, uid, d) => okWrite(await writeDoc(kind, c, uid, d, "", u, act));
+  if (op === "create") {
+    const user = normUser(b.user), email = cleanEmail(b.email), role = String(b.role || "");
+    mustRole(u, role);
+    must(checkUser(user)); mustFree(user);
+    must(role === "shop" && !email && "Tài khoản Chủ shop cần có email");
+    if (email) mustEmail(email);
+    must(checkPw(b.password, user));
+    const uid = newId(28), key = "u:" + uid, salt = crypto.randomBytes(16).toString("hex"), name = cleanName(b.name, user);
+    const a = { user, name, email, role, locked: false, at: Date.now(), by: u.uid };
+    users[key] = { uid, name, salt, hash: hashPw(b.password, salt) };
+    try {
+      await store.saveUser(key, users[key]);
+      if (!WORKER.includes(role)) {
+        await write("set", "members", uid, memberDoc(a));
+        await write("set", "staff", uid, staffDoc(cleanRights(role)));
+      }
+      await write("set", ACCOUNTS, uid, a);
+    } catch (e) {
+      delete users[key];
+      await store.delUser(key).catch(() => {});
+      for (const c of ["members", "staff"]) if (db[c]?.[uid]) await writeDoc("del", c, uid, null, "", u, act);
+      if (e instanceof Deny) throw e;
+      console.error("Lỗi tạo tài khoản:", e.message);
+      throw new Deny(503, "Chưa lưu được, thử lại sau");
+    }
+    return { uid, user };
+  }
+  const uid = String(b.uid || ""), key = keyOfUid(uid), x = key ? userByKey(key) : null;
+  const cur = x && Object.hasOwn(db[ACCOUNTS] || {}, uid) ? db[ACCOUNTS][uid] : null;
+  must(!cur && "Không tìm thấy tài khoản này", 404);
+  const can = canEditAcc(u, x);
+  must((!can || (can === "name" && op !== "update")) && "Không có quyền sửa tài khoản này", 403);
+  if (op === "update") {
+    const a = { ...cur };
+    must(can === "name" && ["email", "role", "locked", "rights"].some((k) => b[k] !== undefined) && "Với Admin chỉ sửa được tên tài khoản và tên hiển thị", 403);
+    if (b.user !== undefined) { a.user = normUser(b.user); must(checkUser(a.user)); mustFree(a.user, uid); }
+    if (b.name !== undefined) a.name = cleanName(b.name, a.user);
+    if (b.role !== undefined) { mustRole(u, b.role); a.role = b.role; }
+    if (b.email !== undefined) { a.email = cleanEmail(b.email); if (a.email && a.email !== cur.email) mustEmail(a.email, uid); }
+    must(a.role === "shop" && !a.email && "Tài khoản Chủ shop cần có email");
+    if (b.locked !== undefined) a.locked = !!b.locked;
+    const worker = WORKER.includes(a.role), newRole = a.role !== cur.role;
+    must(b.rights !== undefined && (!isObj(b.rights) || worker) && "Vai trò này không có quyền chi tiết");
+    if (!x.owner && (newRole || (a.locked && !cur.locked))) await dropSessions(key);
+    if (!x.owner) {
+      if (!worker) {
+        await write("set", "members", uid, memberDoc(a, db.members?.[uid]));
+        if (newRole || b.rights || !db.staff?.[uid]) await write("set", "staff", uid, staffDoc(cleanRights(a.role, b.rights)));
+      }
+      await write("set", ACCOUNTS, uid, a);
+      if (worker) for (const c of ["staff", "members"]) if (db[c]?.[uid]) await write("del", c, uid, null);
+    } else await write("set", ACCOUNTS, uid, a);
+    return { uid, user: a.user };
+  }
+  if (op === "password") {
+    must(checkPw(b.password, cur.user));
+    const old = users[key], salt = crypto.randomBytes(16).toString("hex");
+    users[key] = { ...old, salt, hash: hashPw(b.password, salt) };
+    try { await store.saveUser(key, users[key]); }
+    catch (e) { users[key] = old; console.error("Lỗi ghi DB:", e.message); throw new Deny(503, "Chưa lưu được, thử lại sau"); }
+    fails.delete(cur.user);
+    await dropSessions(key);
+    await write("set", ACCOUNTS, uid, { ...cur, pwAt: Date.now() }); // lịch sử ghi "đã đặt lại", không có mật khẩu
+    return { uid };
+  }
+  if (op === "delete") {
+    // Khóa trước: lỗi giữa chừng thì tài khoản vẫn không vào được.
+    await write("set", ACCOUNTS, uid, { ...cur, locked: true });
+    await dropSessions(key);
+    for (const c of ["staff", "members"]) if (db[c]?.[uid]) await write("del", c, uid, null);
+    const old = users[key];
+    delete users[key];
+    try { await store.delUser(key); }
+    catch (e) { users[key] = old; console.error("Lỗi ghi DB:", e.message); throw new Deny(503, "Chưa xóa được, tài khoản đã bị khóa. Thử lại sau"); }
+    await write("del", ACCOUNTS, uid, null);
+    return { uid };
+  }
+  throw new Deny(404, "not_found");
+}
+
 // Khóa ngắn khi ghi tồn kho (doc.acquire trong app). Chỉ trong bộ nhớ, tự hết hạn.
 const locks = new Map(); // "c/id" -> { holder, until }
 function acquire(c, id, holder, ttlMs) {
@@ -313,7 +461,7 @@ async function body(req, limit = 60e6) {
   for await (const ch of req) { n += ch.length; if (n > limit) throw new Error("too_large"); chunks.push(ch); }
   return Buffer.concat(chunks);
 }
-const jsonBody = async (req) => JSON.parse((await body(req)).toString("utf8") || "{}");
+const jsonBody = async (req, limit) => JSON.parse((await body(req, limit)).toString("utf8") || "{}");
 
 const MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", heic: "image/heic", pdf: "application/pdf", json: "application/json" };
 const extOf = (type) => Object.entries(MIME).find(([, m]) => m === String(type || "").split(";")[0].trim())?.[0] || "bin";
@@ -344,7 +492,7 @@ const HTML_FIXES = {
     ["<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];",
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
      "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
-     "get OT(){return OT},get db(){return db},get me(){return me},get TYPES(){return TYPES},get REASON(){return REASON},get RGR(){return RGR}," +
+     "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get REASON(){return REASON},get RGR(){return RGR}," +
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
   ],
   css_media_520: [
@@ -364,6 +512,15 @@ const HTML_FIXES = {
   // Nhập tồn đầu kỳ: chỉ chủ shop hoặc người được ủy quyền "Ghi vốn, chi phí, NVL" (server cũng chỉ cho nhóm này lưu).
   ton_dau_ky_quyen: [
     ["const otCan=()=>otCanP()||otCanM();", "const otCan=()=>(isOwn||R('i_edit'))&&(otCanP()||otCanM());"],
+  ],
+  // Màn Nhân viên: quản lý theo tài khoản (kamy-tai-khoan.js). Bản demo không có file đó nên giữ màn gốc.
+  nhan_vien_tai_khoan: [
+    ["async function renderStaff(){\n const el=$('#nv');", "async function renderStaff(){\n const el=$('#nv');if(window.kpStaff&&admin)return kpStaff(el);"],
+  ],
+  // Phiếu cắt, đơn bán: thêm khung chọn người cắt, người giao (kamy-tai-khoan.js).
+  giao_viec: [
+    ["function viewOrder(id){navMark(viewOrder,arguments);", "function viewOrder(id){navMark(viewOrder,arguments);if(window.kpJob)setTimeout(()=>kpJob('ship',id),0);"],
+    ["function coView(id){navMark(coView,[id]);", "function coView(id){navMark(coView,[id]);if(window.kpJob)setTimeout(()=>kpJob('cut',id),0);"],
   ],
   // Link trong thư mời nhân viên, Excel, file xuất trỏ về domain đang chạy thay vì artifact trên claude.ai.
   link_domain: [
@@ -404,7 +561,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + '<script src="/kamy-patch.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -422,11 +579,12 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && (p === "/" || p === "/index.html")) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(appHtml());
+      const u = who(req);
+      return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : PATCH));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : ACC_JS));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;
@@ -440,34 +598,15 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });
 
-    /* đăng nhập: email lần đầu = đăng ký với mật khẩu đó */
+    /* Đăng nhập bằng tài khoản. Không tự đăng ký. Sai tên hay sai mật khẩu trả lời như nhau, kể cả thời gian. */
     if (req.method === "POST" && p === "/api/login") {
-      const { email: e0, password, name } = await jsonBody(req);
-      const email = String(e0 || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: "Email không hợp lệ" });
-      if (!password || String(password).length < 6) return send(res, 400, { error: "Mật khẩu cần ít nhất 6 ký tự" });
-      let u = users[email];
-      if (u) {
-        if (failsOf(email).length >= FAIL_MAX) return send(res, 429, { error: "Sai quá nhiều lần, thử lại sau 15 phút" });
-        if (!u.hash || hashPw(password, u.salt) !== u.hash) { failsOf(email).push(Date.now()); return send(res, 401, { error: "Sai mật khẩu" }); }
-        fails.delete(email);
-        if (name && !u.name) { u.name = String(name).slice(0, 80); await store.saveUser(email, u); }
-      } else {
-        if (SIGNUP === "invite" && !ownerEmails().includes(email) && !db.invites?.[email])
-          return send(res, 403, { error: "Email này chưa được chủ cửa hàng mời" });
-        const salt = crypto.randomBytes(16).toString("hex");
-        u = { uid: newId(28), name: String(name || email.split("@")[0]).slice(0, 80), salt, hash: hashPw(password, salt) };
-        users[email] = u; // gán trước khi ghi: store file ghi cả bảng users
-        await store.saveUser(email, u);
-        if (SIGNUP !== "invite" && !ownerEmails().length) {
-          await store.setOwners([email]);
-          state.owners = [email];
-        }
-      }
-      // Chỉ chủ shop và người đang là nhân viên / được mời mới vào được. Nhân viên đã bị xóa bị chặn ở đây.
-      const lu = userByEmail(email);
-      if (!lu.owner && !isMember(lu))
-        return send(res, 403, { error: "Tài khoản này không còn quyền vào cửa hàng. Hãy liên hệ chủ shop." });
+      const b = await jsonBody(req, 1e5), user = normUser(b?.user).slice(0, 64), password = String(b?.password ?? "").slice(0, 500);
+      if (failsOf(user).length >= FAIL_MAX) return send(res, 429, { error: "Sai quá nhiều lần, thử lại sau 15 phút" });
+      const email = user ? keyOfUser(user) : "", x = email ? users[email] : null;
+      const ok = hashPw(password, x?.salt || "kamyhome") === x?.hash;
+      if (!x || !ok) { addFail(user); return send(res, 401, { error: "Tài khoản hoặc mật khẩu không đúng" }); }
+      fails.delete(user);
+      if (!isMember(userByKey(email))) return send(res, 403, { error: "Tài khoản đang bị khóa. Liên hệ quản trị." });
       const token = crypto.randomBytes(32).toString("hex");
       sessions[token] = { email, at: Date.now() };
       await store.saveSession(token, sessions[token]);
@@ -481,26 +620,58 @@ const server = http.createServer(async (req, res) => {
     }
 
     const u = who(req);
+    if (u && isWorker(u) && p.startsWith("/api/viec")) {
+      if (req.method === "GET" && p === "/api/viec") {
+        const day = url.searchParams.get("day") || "";
+        const L = u.role === "cut" ? cutList(db, u.uid) : shipList(db, u.uid, /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : vnDay());
+        return send(res, 200, { name: u.name, role: u.role, ...L });
+      }
+      if (req.method === "GET" && p === "/api/viec/events") {
+        res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+        const cl = { res, key: u.key };
+        clients.add(cl);
+        sse(res, "viec", {});
+        req.on("close", () => clients.delete(cl));
+        return;
+      }
+      if (req.method === "POST" && p === "/api/viec/act") {
+        const b = await jsonBody(req, 1e6), r = workerAct(db, u, isObj(b) ? b : {});
+        if (r.error) return send(res, r.status, { error: r.error });
+        const w = await writeDoc("set", r.c, r.id, r.data, "", u, b.act);
+        if (w.status !== 200) return send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
+        if (b.a === "report") { // báo cho thủ kho, chủ shop ở Bàn giao
+          const text = `✂️ ${u.name} báo cắt xong ${r.data.title}: ${r.data.cut.filter((l) => l.qty).map((l) => `${l.code} ${l.color} ${l.qty}`).join(", ")}. Mở phiếu cắt hàng để Báo đã cắt.`;
+          await writeDoc("set", "chat", newId(), { text: text.slice(0, 2000), by: u.uid, name: u.name, role: "staff", at: Date.now() }, "", u, b.act);
+        }
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 404, { error: "not_found" });
+    }
+    if (u && isWorker(u) && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return send(res, 403, { error: "permission-denied" });
     if (p === "/api/me") {
       if (!u) return send(res, 401, { error: "login" });
-      return send(res, 200, { uid: u.uid, email: u.email, name: u.name, owner: u.owner, member: isMember(u), demo: NO_AUTH });
+      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH });
     }
     if (!u && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return send(res, 401, { error: "session_expired" });
 
     if (req.method === "GET" && p === "/api/events") {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
-      const cl = { res, email: u.email };
+      const cl = { res, key: u.key };
       clients.add(cl);
       sse(res, "snapshot", snapshotFor(u));
       req.on("close", () => clients.delete(cl));
       return;
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {
-      const { c, id, data, merge, origin, act } = await jsonBody(req);
+      let { c, id, data, merge, origin, act } = await jsonBody(req);
       if (!okName(c) || !okName(id)) return send(res, 400, { error: "invalid-argument" });
       if (!canWrite(u, c, id)) return send(res, 403, { error: "permission-denied" });
       if (p !== "/api/delete" && !isObj(data)) return send(res, 400, { error: "invalid-argument" });
       const kind = p === "/api/delete" ? "del" : p === "/api/update" ? "update" : merge ? "merge" : "set";
+      if (c === "members" && !u.owner) { // app tự ghi giờ mở app; tên, email lấy từ tài khoản để không giả tên được
+        if (kind === "del") return send(res, 403, { error: "permission-denied" });
+        data = { ...data, name: u.name, email: u.email };
+      }
       const r = await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true }) : send(res, r.status, { error: r.error });
     }
@@ -510,12 +681,30 @@ const server = http.createServer(async (req, res) => {
       if (!canWrite(u, c, id)) return send(res, 403, { error: "permission-denied" });
       return send(res, 200, { acquired: acquire(c, id, String(holder || u.uid), ttlMs) });
     }
+    if (p === "/api/accounts" || p.startsWith("/api/accounts/")) {
+      if (NO_AUTH || !canManageStaff(u)) return send(res, 403, { error: NO_AUTH ? "Bản demo không có đăng nhập nên không tạo tài khoản" : "Không có quyền quản lý tài khoản" });
+      if (req.method === "GET") return send(res, 200, { me: u.uid, owner: u.owner, items: accountList(u) });
+      const b = await jsonBody(req, 1e5);
+      try { return send(res, 200, await serial(() => accountApi(p.slice(14), isObj(b) ? b : {}, u))); }
+      catch (e) { if (e instanceof Deny) return send(res, e.status, { error: e.message }); throw e; }
+    }
+    if (req.method === "GET" && p === "/api/workers") {
+      if (!canAssign(u)) return send(res, 403, { error: "permission-denied" });
+      return send(res, 200, { items: Object.entries(db[ACCOUNTS] || {}).filter(([, a]) => WORKER.includes(a.role) && !a.locked).map(([uid, a]) => ({ uid, name: a.name, user: a.user, role: a.role })) });
+    }
+    if (req.method === "POST" && p === "/api/job/assign") {
+      if (NO_AUTH || !canAssign(u)) return send(res, 403, { error: "Không có quyền giao việc" });
+      const b = await jsonBody(req, 1e5), r = assign(db, isObj(b) ? b : {}, u.uid);
+      if (r.error) return send(res, r.status, { error: r.error });
+      const w = r.c ? await writeDoc(r.del ? "del" : "set", r.c, r.id, r.data, "", u, b.act) : { status: 200 };
+      return w.status === 200 ? send(res, 200, { ok: true }) : send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
+    }
     if (req.method === "POST" && p === "/api/profiles") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
       const { ids } = await jsonBody(req);
       const want = new Set(Array.isArray(ids) ? ids.map(String) : []);
       const out = {};
-      for (const [email, x] of Object.entries(users)) if (want.has(x.uid)) out[x.uid] = { name: x.name || "", email };
+      for (const key of Object.keys(users)) { const x = userByKey(key); if (want.has(x.uid)) out[x.uid] = { name: x.name, email: x.owner && !u.owner ? "" : x.email }; }
       return send(res, 200, out);
     }
     // Lịch sử thay đổi: chủ shop và người có quyền "Quản lý nhân viên". Mới nhất trước, mỗi trang tối đa 2000 dòng.
@@ -542,7 +731,7 @@ const server = http.createServer(async (req, res) => {
         next = hi;
         if (scanned >= 20000) break; // trang sau đọc tiếp từ đây
       }
-      const people = Object.keys(users).map((email) => userByEmail(email)).map((x) => [x.uid, displayName(x)]);
+      const people = Object.keys(users).map((key) => userByKey(key)).map((x) => [x.uid, displayName(x)]);
       return send(res, 200, { items, next, people });
     }
     if (req.method === "POST" && p === "/api/assets") {
