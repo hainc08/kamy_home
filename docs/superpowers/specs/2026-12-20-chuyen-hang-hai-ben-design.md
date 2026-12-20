@@ -55,12 +55,12 @@ Phiếu `back` đang chờ mà kho tổng không nhận: `refuse_back` {reason},
 - Mọi bước chạy lần lượt ở server. Trình duyệt gửi kèm trạng thái đang thấy; khác trạng thái thật thì trả 409 "Phiếu này vừa được xử lý ở máy khác".
 - Một bước ghi nhiều bản (tồn, `bmoves`, phí, phiếu): ghi trong một transaction MySQL, lỗi thì không bản nào đổi.
 - Server chờ khóa `products/*` giống máy khách (`acquire`) để không đè lên người đang bán.
-- Mã hàng, màu, size đang nằm trong phiếu đang chuyển: không cho đổi mã, đổi tên màu hoặc size, xóa. Chi nhánh còn phiếu đang chuyển: không cho xóa.
+- Mã hàng, màu, size đang nằm trong phiếu đang chuyển: không cho xóa. Đổi mã, tên màu, tên size thì được, phiếu đổi theo cùng lúc (đổi 20/12/2026 theo yêu cầu). Chi nhánh còn phiếu đang chuyển: không cho xóa.
 - **Vốn thực tế** thêm dòng "Hàng đang chuyển" = giá trị FIFO của (kho tổng + đang chuyển) trừ giá trị kho tổng, nên tổng không đổi trong lúc chờ.
 
 ## Điểm tự chốt
 
-1. Ngày của phiếu trong báo cáo là **lúc kho tổng xác nhận cuối**, để giá vốn các đơn đã bán trước đó không bị tính lại.
+1. ~~Ngày của phiếu trong báo cáo là lúc kho tổng xác nhận cuối.~~ Đổi 20/12/2026 theo yêu cầu: là **ngày lập phiếu**. Giá vốn các đơn chi nhánh bán trong lúc chờ có thể được tính lại khi phiếu hoàn tất.
 2. Hủy (bước xin hủy) phải có mật mã và lý do theo CR-005. Chi nhánh sửa số nhận, kho tổng trả lại kiểm: không hỏi mật mã, vì bên kia còn phải xác nhận. Trả lại và không nhận hàng trả về vẫn bắt buộc lý do.
 3. Nhận 0 cái thì không xác nhận được, phải hủy phiếu.
 4. Chi nhánh chỉ sửa số của các dòng đã gửi, không thêm mã, màu, size khác.

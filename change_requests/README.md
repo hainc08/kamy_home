@@ -19,10 +19,11 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
 | [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
 | [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | **Chưa làm**, đợt 3: phần C cùng CR-006, phần A và B trước CR-008, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-015](2026-12-20-muc-phieu-huy-xoa-sua-trong-cai-dat.md) | 20/12/2026 | Mục "Phiếu đã hủy, xóa, sửa" trong Cài đặt: gom một chỗ, tra theo ngày, khôi phục hoặc mở sửa lại | Không có | Chưa | **Chưa làm**, chờ duyệt cách làm (chưa merge vào dev) |
 
 ## Còn phải làm (cập nhật 20/12/2026)
 
-Đã code 6/13 CR: CR-001, 002, 003, 004, 005, 010. Chưa code 7 CR, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013.
+Đã code 6/14 CR: CR-001, 002, 003, 004, 005, 010. Chưa code 8 CR (CR-015 chờ duyệt cách làm), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |

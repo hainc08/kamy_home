@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 220 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 222 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -292,7 +292,7 @@ File `test/ui/m-matma.mjs`, 21 ca.
 
 ## Chuyển hàng hai bên xác nhận (CR-004, docs/spec/04 mục 4.1): hai máy, đăng nhập thật, bấm nút như người dùng
 
-File `test/ui/n-chuyen.mjs`, 21 ca.
+File `test/ui/n-chuyen.mjs`, 23 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -317,3 +317,5 @@ File `test/ui/n-chuyen.mjs`, 21 ca.
 | CH-18 | CR-004 | Vừa | Mất mạng lúc gửi: phiếu đang soạn còn nguyên, gửi lại không trừ kho hai lần | Server nhận lệnh nhưng trả lời bị mất | Chuyển 10 cái, lỗi mạng; bấm Xác nhận lần nữa | Báo chưa kết nối; lần hai ra đúng phiếu cũ, kho 10 |
 | CH-19 | CR-004 | Cao | Hủy phiếu đã hoàn tất mà chi nhánh đã bán bớt: báo trước mã sẽ âm | Q1 nhận 10, đã bán 7 | Cửa hàng chính hủy phiếu nhận hàng; Q1 đồng ý | Cả hai hộp hỏi ghi “Tồn chi nhánh sẽ âm: AO-01 Đen S (còn 3)”; quay lại thì không đổi gì |
 | CH-20 | CR-004, BC 5.5 | Cao | Tổng tài sản và tiền vốn hàng không tụt khi hàng đang chuyển | Kho 20 cái vốn 2.200.000 | Xem Tổng quan đầu tư và Tiền vốn trong kho trước và sau khi gửi 10 cái | Hai tổng giữ nguyên, có dòng Đang chuyển |
+| CH-21 | CR-004 | Cao | Mã đang chuyển vẫn sửa được thông tin, phiếu đổi theo | Kho 20 cái, đã gửi 10 cái AO-01 Đen S | Sửa mã: đổi AO-01 thành AO-09, màu Đen thành Đen nhám; Q1 nhận 8; kho tổng xác nhận. Sau đó gửi tiếp rồi thử xóa size đang chuyển | Lưu được, phiếu hiện AO-09 Đen nhám, kho 12, Q1 8; xóa size đang chuyển thì bị chặn |
+| CH-22 | CR-004 | Cao | Ngày của phiếu chuyển là ngày lập phiếu | Phiếu lập 3 ngày trước, chờ kho tổng xác nhận, phí 30.000 | Cửa hàng chính xác nhận hôm nay | Phiếu chi nhánh và khoản phí mang ngày lập phiếu |

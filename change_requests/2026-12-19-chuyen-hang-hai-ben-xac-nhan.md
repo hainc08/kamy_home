@@ -85,10 +85,18 @@
 | 4.4 | Ai được ủy quyền là được phép | Thêm quyền "Xác nhận chuyển hàng, đơn giao" |
 | 4.5 | Chi nhánh trả thì bên kia xác nhận 1 lần là xong | Đưa vào CR này, quy tắc 11 |
 
+## Yêu cầu bổ sung (20/12/2026, nguyên văn)
+
+> Mã đang chuyển đi cho phép sửa lại thông tin
+> Ngày của phiếu theo ngày phiếu đã làm
+
+Commit baff846.
+
 ## Đã làm và điểm tự chốt
 
-- Đủ 11 quy tắc ở trên. Ca kiểm: CH-01 đến CH-20 (`docs/kiem-thu/testcase.md`), `test/transfer.test.mjs`, `test/transfer-api.test.mjs`.
-- Ngày của phiếu trong báo cáo là lúc kho tổng xác nhận cuối.
+- Đủ 11 quy tắc ở trên. Ca kiểm: CH-01 đến CH-22 (`docs/kiem-thu/testcase.md`), `test/transfer.test.mjs`, `test/transfer-api.test.mjs`.
+- Ngày của phiếu trong báo cáo là ngày lập phiếu *(sửa 20/12/2026 theo yêu cầu bổ sung)*.
+- Mã đang chuyển sửa được thông tin, gồm đổi mã, tên màu, size; phiếu đổi theo *(sửa 20/12/2026 theo yêu cầu bổ sung)*. Chỉ chặn xóa.
 - Phiếu đã hủy không khôi phục được, lập phiếu mới. Nhận 0 cái thì phải bấm Hủy phiếu.
 - Chỉ hủy phiếu mới hỏi mật mã. Sửa số nhận không hỏi vì kho tổng còn xác nhận lại.
 - Hủy phiếu đã hoàn tất mà chi nhánh đã bán bớt: vẫn hủy được, có báo trước mã nào sẽ âm.
