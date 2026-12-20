@@ -3,7 +3,7 @@
  * Server chèn <script src="/kamy-patch.js"> trước </body>; các chỗ gọi vào đây được chèn bằng HTML_FIXES (local/server.mjs).
  *  1. Kiểm kê sửa ô đang âm: hỏi lý do – "Sai tồn đầu kỳ" (ghi thành tồn đầu kỳ, vào vốn tồn ban đầu, không tính lãi lỗ)
  *     hoặc "Hao hụt, mất, thừa" (chênh lệch kiểm kho, tính vào mục hao hụt của báo cáo lãi như trước).
- *  2. Lịch sử thay đổi: thẻ trong màn Nhân viên, mở danh sách mọi lần thêm/sửa/xóa (ai, lúc nào, cũ → mới). Dữ liệu từ /api/audit.
+ *  2. Lịch sử chỉnh sửa: nút dưới "Chi nhánh cửa hàng" ở trang chủ, thẻ trong màn Nhân viên. Ai, lúc nào, ở đâu, lý do, cũ → mới. Dữ liệu từ /api/audit.
  *  3. Mật mã và lý do: hộp hỏi trước mọi lần sửa, hủy, xóa, khôi phục (kpPinGate, kpPinAsk); server kiểm và cấp vé ở /api/pin/ticket.
  * Biến của app nằm trong khối { } nên đọc qua window.KPAPP (server chèn bằng HTML_FIXES kp_app): db, isOwn, admin, R, K, P, PA, MB, OT,
  * otSave, otPc, otFirst, TYPES, REASON, RGR, toast.
@@ -42,9 +42,10 @@
 #kph .kpch{color:var(--mut,#6b6b6b)}#kph .kpch b{color:var(--ink,#161616);font-weight:600}
 #kph .kpold{text-decoration:line-through;color:var(--mut,#6b6b6b)}
 #kph .kpmore{border:0;background:none;color:var(--ac,#d81b60);font:inherit;font-size:13px;padding:2px 0;cursor:pointer}
+#kph .kpwhyl{margin:4px 0 0 54px;font-size:14px}#kph .kpck{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}#kph .kpck input{width:20px;height:20px}
 #kph .kpsum{font-size:14px;color:var(--mut,#6b6b6b);margin:10px 0 0}
 #kph select,#kph input{height:40px;border:1px solid var(--line,#e4dfdb);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--bg,#fff);color:inherit}
-@media(max-width:600px){#kph .kpl{margin-left:0}}
+@media(max-width:600px){#kph .kpl,#kph .kpwhyl{margin-left:0}}
 #kppin{z-index:2147483000}#kppin .kpbox{max-width:400px}#kppin label{display:block;font-weight:700;margin:12px 0 6px}
 #kppin input{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--line,#e4dfdb);border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;background:transparent;color:inherit}
 #kppin [name=pin]{font-size:24px;letter-spacing:8px;text-align:center}
@@ -201,13 +202,23 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     const k = window.kpTicket;
     return !(k && b.matches("#sh2 [data-y]") && Date.now() - (k.used || k.at) < 120000);
   }
+  // Nút lưu bản sửa mở được không qua nút "Sửa" (bấm thẳng vào khoản thu, sửa số tồn, lệnh AI): hỏi ở đây, trước khi app ghi gì.
+  const SAVE_RX = /^(Lưu số tồn|Xác nhận sửa|Đồng ý sửa|Đồng ý lưu|Đổi mã)$/;
+  document.addEventListener("click", async (e) => {
+    const b = window.kpPinGate && e.target.closest?.("button");
+    if (!b || b.closest("#kppin") || !(SAVE_RX.test(b.textContent.trim()) || (b.id === "fsave" && g(() => A().editing, "")))) return;
+    if (window.kpPinPass === b) { window.kpPinPass = null; return; }
+    if (window.kpTicket && !window.kpTicket.used) return; // đã hỏi lúc bấm Sửa
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (await pinGate(b.textContent.trim().toLowerCase())) { window.kpPinPass = b; b.click(); }
+  }, true);
   (function pinOn() { // server bật chặn thì thay hộp mật mã của app
     if (!window.KPME) return setTimeout(pinOn, 30);
     if (window.KPME.guard) { window.kpPinGate = pinGate; window.kpPinAsk = pinAsk; }
   })();
 
   /* =====================================================================
-     2. Lịch sử thay đổi
+     2. Lịch sử chỉnh sửa
      ===================================================================== */
   const COLL = {
     products: "Mã hàng", moves: "Phiếu kho", payments: "Thu chi", partners: "Khách / NCC", mats: "Nguyên vật liệu", matmv: "Phiếu NVL",
@@ -231,7 +242,9 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     role: { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", cut: "Nhân viên cắt", ship: "Nhân viên giao", editor: "Quản lý", contributor: "Nhân viên" },
     st: { todo: "chưa làm", doing: "đang cắt", reported: "đã báo cắt xong", done: "đã giao" },
   };
-  const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"] };
+  const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"], res: ["Khôi phục", "kp-add"], wipe: ["Xóa lịch sử", "kp-del"] };
+  const opk = (e) => (OP[e.k] ? e.k : e.op);
+  const brName = (id) => (id ? g(() => A().BRS[id].name, "") || "Chi nhánh đã xóa" : "Cửa hàng chính");
 
   const parse = (s) => { if (s === undefined) return undefined; try { return JSON.parse(s); } catch { return s; } };
   const rowText = (l) => [l.qty !== undefined ? "×" + vnd(l.qty) : "", l.m !== undefined ? vnd(l.m) + " m" : "",
@@ -272,6 +285,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     return path.split(".").map((x) => FIELD[x] || x).join(" › ");
   }
   function entName(e) {
+    if (e.op === "wipe") return e.all ? `Xóa toàn bộ lịch sử: ${vnd(e.n)} dòng` : `Xóa ${vnd(e.n)} dòng lịch sử`;
     const base = COLL[e.c] || e.c;
     if (e.c === "moves") {
       const t = g(() => A().TYPES[e.ty], "") || "Phiếu kho";
@@ -309,7 +323,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   }
 
   // days: số ngày gần đây, 0 = tất cả, -1 = theo ô từ ngày – đến ngày (from, to dạng yyyy-mm-dd).
-  const S = { days: 7, from: "", to: "", op: "", who: "", q: "", items: [], people: [], next: "", open: {}, seq: 0 };
+  const S = { days: 7, from: "", to: "", op: "", who: "", br: "", add: false, q: "", items: [], people: [], next: "", open: {}, seq: 0 };
   const dayMs = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
   const dayStart = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - (n - 1) * 864e5; };
 
@@ -324,13 +338,15 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     }
     if (S.who) qs.set("uid", S.who);
     if (S.op) qs.set("op", S.op);
+    if (S.br) qs.set("br", S.br);
+    if (!S.add) qs.set("add", "0");
     if (more && S.next) qs.set("before", S.next);
     qs.set("limit", "500");
     const box = document.querySelector("#kph .kplist");
     if (box && !more) box.innerHTML = '<p class="hint">Đang tải…</p>';
     try {
       const r = await fetch("/api/audit?" + qs, { cache: "no-store" });
-      if (!r.ok) throw new Error(r.status === 403 ? "Chỉ chủ shop hoặc người quản lý nhân viên xem được lịch sử." : "Không tải được lịch sử.");
+      if (!r.ok) throw new Error(r.status === 403 ? "Tài khoản này chưa được cấp quyền Xem lịch sử chỉnh sửa." : "Không tải được lịch sử.");
       const b = await r.json();
       if (seq !== S.seq) return; // đã bấm bộ lọc khác trong lúc chờ
       S.items = more ? S.items.concat(b.items || []) : b.items || [];
@@ -347,11 +363,16 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     const ppl = S.people.slice().sort((a, b) => a[1].localeCompare(b[1], "vi"));
     const sel = w.querySelector("[data-kpwho]");
     sel.innerHTML = `<option value="">Mọi người</option>${ppl.map(([id, n]) => `<option value="${h(id)}" ${id === S.who ? "selected" : ""}>${h(n)}</option>`).join("")}`;
+    const brs = Object.entries(g(() => A().BRS, {}) || {}).filter(([, b]) => b.status !== "deleted" || S.br);
+    const bs = w.querySelector("[data-kpbr]");
+    bs.hidden = !brs.length;
+    bs.innerHTML = [["", "Mọi nơi"], ["main", "Cửa hàng chính"], ...brs.map(([id, b]) => [id, b.name])].map(([id, n]) => `<option value="${h(id)}" ${id === S.br ? "selected" : ""}>${h(n)}</option>`).join("");
+    w.querySelector("[data-kpadd]").checked = S.add;
     w.querySelector("[data-kpfrom]").value = S.from; w.querySelector("[data-kpto]").value = S.to;
     w.querySelectorAll("[data-kpdays]").forEach((b) => b.classList.toggle("on", +b.dataset.kpdays === S.days));
     w.querySelectorAll("[data-kpop]").forEach((b) => b.classList.toggle("on", b.dataset.kpop === S.op));
     const toks = norm(S.q).split(/\s+/).filter(Boolean);
-    const L = S.items.filter((e) => (!toks.length || toks.every((t) => norm([e.name, e.btn, e.ctx, entName(e), e.t, ...(e.ch || []).flat(), (OP[e.op] || [""])[0]].join(" ")).includes(t))));
+    const L = S.items.filter((e) => (!toks.length || toks.every((t) => norm([e.name, e.btn, e.ctx, e.why, brName(e.br), entName(e), e.t, ...(e.ch || []).flat(), OP[opk(e)][0]].join(" ")).includes(t))));
     // Gom theo thao tác: cùng người, cùng lần bấm (act), cách nhau dưới 20 giây.
     const G = [];
     for (const e of L) {
@@ -359,20 +380,22 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       if (last && last.uid === e.uid && e.act && last.act === e.act && last.at - e.at < 20000) last.items.push(e);
       else G.push({ uid: e.uid, act: e.act, at: e.at, name: e.name, owner: e.owner, btn: e.btn, ctx: e.ctx, items: [e] });
     }
+    S.groups = Object.fromEntries(G.map((x) => [x.items[0].aid, x]));
     let html = "", day = "";
     for (const gr of G) {
       const d = new Date(gr.at);
       const dk = d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
       if (dk !== day) { day = dk; html += `<div class="kpday">${h(dk)}</div>`; }
+      const wh = gr.items.find((e) => e.why)?.why, wipe = gr.items[0].op === "wipe", br = gr.items.find((e) => e.br)?.br;
       const what = gr.btn ? `${h(gr.btn)}${gr.ctx && gr.ctx !== gr.btn ? ` <span class="kpctx">· ${h(gr.ctx)}</span>` : ""}` : `<span class="kpctx">${h(gr.ctx || "Cập nhật")}</span>`;
       const key = gr.items[0].aid;
       const lines = gr.items.slice().reverse().map((e) => { // trong một thao tác: theo thứ tự đã làm
-        const ch = changeLines(e, rl), open = S.open[e.aid], max = e.op === "edit" ? 4 : 3;
+        const ch = changeLines(e, rl), open = S.open[e.aid], max = e.op === "edit" ? 4 : 3, k = opk(e);
         const shown = open ? ch : ch.slice(0, max);
         const extra = ch.length - shown.length;
-        return `<div class="kpl"><span class="kptag ${OP[e.op][1]}">${OP[e.op][0]}</span><b>${h(entName(e))}</b>${shown.length ? `<div class="kpch">${shown.join(" · ")}${extra > 0 ? ` <button class="kpmore" data-kpmore="${h(e.aid)}" data-nopin>+${extra} thay đổi</button>` : ""}</div>` : ""}</div>`;
+        return `<div class="kpl"><span class="kptag ${OP[k][1]}">${OP[k][0]}</span><b>${h(entName(e))}</b>${shown.length ? `<div class="kpch">${shown.join(" · ")}${extra > 0 ? ` <button class="kpmore" data-kpmore="${h(e.aid)}" data-nopin>+${extra} thay đổi</button>` : ""}</div>` : ""}</div>`;
       }).join("");
-      html += `<div class="kpg" data-k="${h(key)}"><div class="kpgh"><span class="kpt">${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span><span class="kpwho">👤 ${h(gr.name)}${gr.owner && !/chủ shop/i.test(gr.name) ? " (chủ shop)" : ""}</span><span class="kpwhat">${what}</span></div>${lines}</div>`;
+      html += `<div class="kpg" data-k="${h(key)}"><div class="kpgh"><span class="kpt">${d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span><span class="kpwho">👤 ${h(gr.name)}${gr.owner && !/chủ shop/i.test(gr.name) ? " (chủ shop)" : ""}</span><span class="kpwhat">${what}</span>${canWipe() && !wipe ? `<button class="kpmore" data-kpdel="${h(key)}" data-nopin aria-label="Xóa mục lịch sử này">🗑 Xóa</button>` : ""}</div><div class="kpwhyl">${wh ? `Lý do: <b>${h(wh)}</b>` : "Không có lý do"}${brs.length ? ` <span class="kpctx">· ${h(brName(br))}</span>` : ""}</div>${lines}</div>`;
     }
     w.querySelector(".kpsum").textContent = `${L.length} thay đổi trong ${G.length} thao tác${S.next ? `${toks.length ? `. Đang tìm trong ${vnd(S.items.length)} thay đổi đã tải` : ""}. Còn phần cũ hơn, bấm "Xem cũ hơn" ở cuối danh sách` : ""}.`;
     w.querySelector(".kplist").innerHTML = (html || `<p class="hint">${S.next ? "Chưa thấy trong phần đã tải." : "Chưa có thay đổi nào trong khoảng này."}</p>`) +
@@ -384,11 +407,12 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     const w = document.createElement("div");
     w.id = "kph";
     w.innerHTML = `<div class="kpw"><div class="kphd">
-<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🕘 Lịch sử thay đổi</h2><button class="btn g" data-kpx data-nopin>Đóng</button></div>
+<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🕘 Lịch sử chỉnh sửa</h2><button class="btn g" data-kpx data-nopin>Đóng</button></div>
 <div class="kpchips"><button data-kpdays="1" data-nopin>Hôm nay</button><button data-kpdays="7" data-nopin>7 ngày</button><button data-kpdays="30" data-nopin>30 ngày</button><button data-kpdays="0" data-nopin>Tất cả</button></div>
 <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><input type="date" data-kpfrom aria-label="Từ ngày" style="flex:1;min-width:130px"><span>đến</span><input type="date" data-kpto aria-label="Đến ngày" style="flex:1;min-width:130px"></div>
-<div class="kpchips"><button data-kpop="" data-nopin>Tất cả</button><button data-kpop="add" data-nopin>Thêm mới</button><button data-kpop="edit" data-nopin>Chỉnh sửa</button><button data-kpop="del" data-nopin>Xóa, hủy</button></div>
-<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-kpwho aria-label="Người thực hiện" style="flex:1;min-width:150px"></select><input data-kpq placeholder="Tìm: mã hàng, tên khách, người sửa…" style="flex:2;min-width:180px" value="${h(S.q)}"><button class="btn g s" data-kpre data-nopin>Tải lại</button></div>
+<div class="kpchips"><button data-kpop="" data-nopin>Tất cả</button><button data-kpop="edit" data-nopin>Chỉnh sửa</button><button data-kpop="del" data-nopin>Hủy, xóa</button><button data-kpop="res" data-nopin>Khôi phục</button></div>
+<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-kpwho aria-label="Người thực hiện" style="flex:1;min-width:150px"></select><select data-kpbr aria-label="Nơi" style="flex:1;min-width:150px"></select><input data-kpq placeholder="Tìm: mã hàng, tên khách, lý do…" style="flex:2;min-width:180px" value="${h(S.q)}"><button class="btn g s" data-kpre data-nopin>Tải lại</button></div>
+<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><label class="kpck"><input type="checkbox" data-kpadd> Hiện cả tạo mới</label>${canWipe() ? '<span><button class="btn g s" data-kpsave data-nopin>Tải lịch sử về máy</button> <button class="btn g s" data-kpwipe data-nopin>🗑 Xóa tất cả</button></span>' : ""}</div>
 <p class="kpsum"></p></div><div class="kplist"></div></div>`;
     w.addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -398,8 +422,13 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       if (b.dataset.kpdays !== undefined) { S.days = +b.dataset.kpdays; S.from = S.to = ""; return load(); }
       if ("kpold" in b.dataset) { b.disabled = true; b.textContent = "Đang tải…"; return load(true); }
       if (b.dataset.kpop !== undefined) { S.op = b.dataset.kpop; return load(); }
+      if (b.dataset.kpdel) return delGroup(S.groups[b.dataset.kpdel]);
+      if ("kpwipe" in b.dataset) return wipeAll();
+      if ("kpsave" in b.dataset) return saveAll(b);
       if (b.dataset.kpmore) { S.open[b.dataset.kpmore] = 1; return draw(); }
     });
+    w.querySelector("[data-kpbr]").onchange = (e) => { S.br = e.target.value; load(); };
+    w.querySelector("[data-kpadd]").onchange = (e) => { S.add = e.target.checked; load(); };
     w.querySelector("[data-kpwho]").onchange = (e) => { S.who = e.target.value; load(); };
     for (const k of ["from", "to"]) w.querySelector(`[data-kp${k}]`).onchange = (e) => { S[k] = e.target.value; S.days = S.from || S.to ? -1 : 7; load(); };
     w.querySelector("[data-kpq]").oninput = (e) => { S.q = e.target.value; draw(); };
@@ -408,10 +437,76 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   }
   window.kpOpenHistory = openHistory;
 
+  /* Xóa lịch sử (CR-010): chỉ Admin, Chủ shop; server kiểm lại và ghi dấu vết không xóa được. */
+  const canWipe = () => !!(g(() => A().isOwn, false) || g(() => A().admin, false));
+  const tell = (s) => g(() => A().toast(s, 4000));
+  async function delGroup(gr) {
+    if (!gr) return;
+    if (window.kpPinGate ? !(await pinGate("xóa mục lịch sử này")) : !confirm("Xóa mục lịch sử này?")) return;
+    const r = await api("/api/audit/delete", { ids: gr.items.map((e) => e.aid), act: window.kpAct() });
+    tell(r.status === 200 ? "Đã xóa mục lịch sử" : r.status === 428 ? "Chưa xóa được: cần mật mã và lý do" : "Chưa xóa được, thử lại");
+    if (window.kpTicket) window.kpTicket.used = Date.now();
+    if (r.status === 200) load();
+  }
+  // Tải toàn bộ lịch sử (không theo bộ lọc) thành một file JSON.
+  async function saveAll(btn) {
+    const t0 = btn.textContent, items = [];
+    btn.disabled = true; btn.textContent = "Đang tải…";
+    try {
+      for (let before = ""; ; ) {
+        const r = await fetch("/api/audit?limit=2000" + (before ? "&before=" + encodeURIComponent(before) : ""), { cache: "no-store" });
+        if (!r.ok) throw new Error("audit " + r.status);
+        const b = await r.json(); items.push(...b.items);
+        if (!b.next) break;
+        before = b.next;
+      }
+      const d = await window.claude.use("downloads"), n = new Date();
+      await d.save({ filename: `kamyhome-lich-su-${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}.json`, data: JSON.stringify({ app: "kamyhome", kind: "history", at: n.toISOString(), items }, null, 1) });
+      tell(`Đã tải ${vnd(items.length)} dòng lịch sử về máy`);
+    } catch { tell("Chưa tải được lịch sử, thử lại"); }
+    btn.disabled = false; btn.textContent = t0;
+  }
+  function wipeAll() {
+    const ov = document.createElement("div");
+    ov.className = "kpov"; ov.id = "kpwipe"; ov.style.zIndex = 9500;
+    ov.innerHTML = `<div class="kpbox" role="dialog" aria-modal="true"><h2>Xóa toàn bộ lịch sử?</h2>
+<p class="hint">Xóa mọi dòng lịch sử của cửa hàng và các chi nhánh, không chỉ phần đang lọc. <b>Không khôi phục được</b> và không nằm trong bản sao lưu. Phiếu, kho, công nợ không bị ảnh hưởng.</p>
+<button class="btn g" data-sv data-nopin style="width:100%">Tải lịch sử về máy trước</button>
+<label style="display:block;font-weight:700;margin:14px 0 6px" for="kpwpw">Mật khẩu bảo mật</label>
+<input class="in" id="kpwpw" type="password" autocomplete="off" style="width:100%;min-height:46px">
+<div class="hint" style="margin-top:4px">Là mật khẩu Admin đặt trong Cài đặt, mục Dữ liệu và bảo mật.</div>
+<div class="kpwe" role="alert" style="color:#b91c1c;font-size:14px;min-height:20px;margin:8px 0"></div>
+<div class="row" style="gap:8px"><button class="btn r" data-ok data-nopin>Xóa toàn bộ lịch sử</button><button class="btn g" data-no data-nopin>Không xóa</button></div></div>`;
+    const q = (s) => ov.querySelector(s), er = q(".kpwe");
+    q("[data-no]").onclick = () => ov.remove();
+    q("[data-sv]").onclick = (e) => saveAll(e.target);
+    q("[data-ok]").onclick = async (e) => {
+      const i = q("#kpwpw"), b = e.target;
+      if (!i.value) { er.textContent = "Nhập mật khẩu bảo mật"; return i.focus(); }
+      b.disabled = true;
+      const r = await api("/api/audit/wipe", { password: i.value });
+      b.disabled = false; i.value = "";
+      if (r.status === 200) { ov.remove(); tell(`Đã xóa ${vnd(r.n)} dòng lịch sử`); return load(); }
+      er.textContent = { "pw-unset": "Chưa đặt mật khẩu bảo mật. Admin đặt trong Cài đặt, mục Dữ liệu và bảo mật.", "pw-wrong": `Mật khẩu không đúng, còn ${r.left} lần`, "pw-locked": `Nhập sai nhiều lần. Thử lại sau ${mins(r.wait)} phút` }[r.error] || "Chưa xóa được, thử lại";
+    };
+    document.body.appendChild(ov);
+    setTimeout(() => q("#kpwpw").focus(), 50);
+  }
+
   // Lệnh ghim đang nằm ở ô tìm chính (cờ kpPinOn đặt trong HTML_FIXES): xóa trắng ô thì chữ gõ sau đó là tìm thường.
   document.addEventListener("input", (e) => { if (e.target?.id === "q" && !e.target.value.trim()) window.kpPinOn = 0; });
 
-  // Thẻ "Lịch sử thay đổi" trong màn Nhân viên, ngay trên Nhật ký hủy, xóa. Chủ shop và người có quyền Quản lý nhân viên.
+  // Nút mở lịch sử ngay dưới "Chi nhánh cửa hàng" ở trang chủ; người của chi nhánh chỉ có màn chi nhánh nên đặt ở cuối màn đó.
+  const canSee = () => canWipe() || !!g(() => A().R("h_view"), false);
+  const mkBtn = (id, cls) => { const b = document.createElement("button"); b.id = id; b.className = cls; b.dataset.nopin = ""; b.innerHTML = "🕘 <span>Lịch sử chỉnh sửa</span>"; b.onclick = (e) => { e.stopPropagation(); openHistory(); }; return b; };
+  function homeBtn() {
+    const ok = canSee(), at = document.getElementById("gbr"); let b = document.getElementById("gkph");
+    if (!ok) { b?.remove(); document.getElementById("gkph2")?.remove(); if (document.getElementById("kph") && window.KPME) document.getElementById("kph").remove(); return; }
+    if (at && !b) { b = mkBtn("gkph", "btn g hgb"); b.style.setProperty("--hc", "#475569"); at.after(b); }
+    const w = document.body.classList.contains("bronly") && document.querySelector('#sh #brw[data-brv="view"]');
+    if (w && !document.getElementById("gkph2")) { const c = mkBtn("gkph2", "btn g"); c.style.cssText = "width:100%;margin-top:12px"; w.appendChild(c); }
+  }
+  // Thẻ "Lịch sử chỉnh sửa" trong màn Nhân viên, ngay trên Nhật ký hủy, xóa. Chủ shop và người có quyền Quản lý nhân viên.
   function card() {
     const sec = document.getElementById("v-nhanvien");
     if (!sec) return;
@@ -423,11 +518,11 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     c.id = "kphc";
     c.className = "card";
     c.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:22px;flex-wrap:wrap";
-    c.innerHTML = `<div style="flex:1;min-width:200px"><b style="font-size:17px">🕘 Lịch sử thay đổi</b><div class="hint" style="margin:4px 0 0">Mọi lần thêm, sửa, xóa trong phần mềm: ai làm, lúc nào, số cũ → số mới.</div></div><button class="btn" data-kph data-nopin>Xem lịch sử</button>`;
+    c.innerHTML = `<div style="flex:1;min-width:200px"><b style="font-size:17px">🕘 Lịch sử chỉnh sửa</b><div class="hint" style="margin:4px 0 0">Mọi lần sửa, hủy, xóa, khôi phục: ai làm, lúc nào, lý do, số cũ → số mới.</div></div><button class="btn" data-kph data-nopin>Xem lịch sử</button>`;
     c.querySelector("[data-kph]").onclick = openHistory;
     const lg = document.getElementById("lgw");
     if (lg) sec.insertBefore(c, lg); else sec.appendChild(c);
   }
   // renderStaff của app là hàm async trong khối { } nên không bọc được: kiểm định kỳ khi màn Nhân viên đang mở.
-  setInterval(() => { try { if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1500);
+  setInterval(() => { try { homeBtn(); if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1000);
 })();

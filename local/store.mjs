@@ -19,12 +19,24 @@ export const okName = (s) => typeof s === "string" && SAFE.test(s) && s !== "." 
 export const AUDIT = "audit";
 export const ACCOUNTS = "accounts"; // tài khoản (accounts.mjs): chỉ server ghi qua /api/accounts, không nạp lại từ file sao lưu
 
+// Dấu vết của mỗi lần xóa lịch sử: mã kết thúc bằng _keep, không lệnh xóa nào đụng tới.
+const KEEP = "_keep";
+// q = { ids } (xóa từng mục) hoặc { before } (mọi dòng ghi trước mốc này)
+const auditPick = (q) => { const S = q.ids && new Set(q.ids); return (id) => !id.endsWith(KEEP) && (S ? S.has(id) : id < q.before); };
+const auditWhere = (q) => (q.ids ? ["coll = ? AND RIGHT(id, 5) <> ? AND id IN (?)", [AUDIT, KEEP, q.ids]] : ["coll = ? AND RIGHT(id, 5) <> ? AND id < ?", [AUDIT, KEEP, q.before]]);
+
 export function fileStore(DATA) {
   const DB_DIR = path.join(DATA, "db");
   fs.mkdirSync(DB_DIR, { recursive: true });
   const F = { users: path.join(DATA, "users.json"), sessions: path.join(DATA, "sessions.json"), owner: path.join(DATA, "owner.json") };
   const AUDIT_F = path.join(DB_DIR, AUDIT + ".json");
   let st, auditMap;
+  const dropAudit = (q) => {
+    auditMap ||= readJson(AUDIT_F, {});
+    const L = Object.keys(auditMap).filter(auditPick(q));
+    if (L.length) { const next = { ...auditMap }; for (const id of L) delete next[id]; writeJson(AUDIT_F, next); auditMap = next; }
+    return L.length;
+  };
   return {
     kind: "file",
     async init() {
@@ -45,6 +57,9 @@ export function fileStore(DATA) {
       auditMap ||= readJson(AUDIT_F, {});
       return Object.entries(auditMap).filter(([id]) => id >= lo && id < hi).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, limit);
     },
+    async countAudit(q) { auditMap ||= readJson(AUDIT_F, {}); return Object.keys(auditMap).filter(auditPick(q)).length; },
+    async delAudit(ids) { return dropAudit({ ids }); },
+    async wipeAudit(before) { return dropAudit({ before }); },
     async saveUser() { writeJson(F.users, st.users); },
     async delUser() { writeJson(F.users, st.users); },
     async saveSession() { writeJson(F.sessions, st.sessions); },
@@ -124,6 +139,9 @@ export async function mysqlStore(env) {
       const [r] = await pool.query("SELECT id, data FROM docs WHERE coll = ? AND id >= ? AND id < ? ORDER BY id DESC LIMIT ?", [AUDIT, lo, hi, limit]);
       return r.map((x) => [x.id, parse(x.data)]);
     },
+    async countAudit(q) { const [w, a] = auditWhere(q); const [r] = await pool.query("SELECT COUNT(*) AS n FROM docs WHERE " + w, a); return +r[0].n; },
+    async delAudit(ids) { const [w, a] = auditWhere({ ids }); return (await pool.query("DELETE FROM docs WHERE " + w, a))[0].affectedRows; },
+    async wipeAudit(before) { const [w, a] = auditWhere({ before }); return (await pool.query("DELETE FROM docs WHERE " + w, a))[0].affectedRows; },
     saveUser: (email, u) =>
       q("INSERT INTO users (email, uid, name, salt, hash) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), salt = VALUES(salt), hash = VALUES(hash)",
         [email, u.uid, u.name || "", u.salt, u.hash]),

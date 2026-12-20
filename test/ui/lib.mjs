@@ -96,6 +96,6 @@ export async function env({ auth = "none", extra = {}, files, noPin } = {}) {
     list: (c) => Object.entries(s.all(c)).map(([id, d]) => ({ id, ...d })),
     seed: async (cols) => { for (const [c, m] of Object.entries(cols)) for (const [id, data] of Object.entries(m)) { const r = await s.post("/api/set", { c, id, data }); if (r.status !== 200) throw new Error(`seed ${c}/${id}: ${r.status}`); } },
   };
-  if (extra.KAMY_GUARD === "on" && !noPin) await setPin(srv.base, "", PIN);
+  if (extra.KAMY_GUARD === "on" && auth === "none" && !noPin) await setPin(srv.base, "", PIN);
   return s;
 }

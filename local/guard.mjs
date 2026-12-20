@@ -31,6 +31,7 @@ const AUTO = {
   ships: (a, b) => step(a, b, ["open", "part"], ["part", "done"], ["status", "dist", "picks", "pkn"]),
   cutords: (a, b) => step(a, b, ["open"], ["done"], [...DONE, "cut", "mdoc"]),
 };
+export const autoColl = (c) => Object.hasOwn(AUTO, c); // nhóm mà lần sửa không cần vé nghĩa là app tự cập nhật
 // Danh sách đầu kỳ: thêm dòng thì được, đổi hoặc bỏ dòng đã có thì cần vé.
 function rowsChanged(a, b) {
   const n = new Map((Array.isArray(b?.rows) ? b.rows : []).map((r, i) => [r?.id ?? i, r]));

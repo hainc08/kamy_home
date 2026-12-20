@@ -17,7 +17,8 @@ import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
 import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
-import { needTicket, checkHash, makeGuard } from "./guard.mjs";
+import { needTicket, checkHash, makeGuard, autoColl } from "./guard.mjs";
+import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -126,6 +127,7 @@ const sameOrigin = (req) => {
 
 /* ---------- mật mã và lý do (guard.mjs) ---------- */
 const guard = makeGuard();
+const AUTO = Symbol("auto"); // lần sửa app tự cập nhật, không phải người dùng sửa
 const WHY = Symbol("why"); // lý do server đã kiểm, gắn vào act; máy khách gửi JSON không giả được
 const sidOf = (req) => (NO_AUTH ? "demo" : cookieOf(req, COOKIE));
 // Mã băm mật mã chỉ ở server: máy nào cũng chỉ biết "đã đặt, lúc nào".
@@ -157,6 +159,16 @@ async function pinTicket(req, u, b) {
   return [200, { ticket: guard.issue(sid, u.uid, r), free: guard.free(sid) }];
 }
 
+// Mật khẩu bảo mật của Admin (secure/owner). Trả null nếu đúng, không thì [mã lỗi, nội dung].
+async function checkOwnerPw(u, pw) {
+  const d = db.secure?.owner, key = "pw:" + u.uid, wait = guard.locked(key);
+  if (!d?.hash) return [409, { error: "pw-unset" }];
+  if (wait) return [423, { error: "pw-locked", wait }];
+  if (await checkHash(String(pw ?? "").slice(0, 200), d)) { guard.reset(key); return null; }
+  const f = guard.fail(key);
+  return f.wait ? [423, { error: "pw-locked", wait: f.wait }] : [403, { error: "pw-wrong", left: f.left }];
+}
+
 /* ---------- dữ liệu & quyền ---------- */
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const db = state.docs; // bảng -> { id: data }
@@ -169,6 +181,9 @@ const isMember = (u) => !!u && (u.owner || (!u.locked && (isWorker(u) || (["shop
 // Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
 const hasRight = (u, k) => { const r = db.staff?.[u.uid]?.rights; return isObj(r) && Object.hasOwn(r, k) && !!r[k]; };
 const canManageStaff = (u) => isMember(u) && (u.owner || u.role === "shop");
+const canHistory = (u) => canManageStaff(u) || (isMember(u) && !isWorker(u) && hasRight(u, "h_view"));
+// Chi nhánh của nhân viên, như myBr trong app: có tên trong danh sách nhân viên của chi nhánh còn hoạt động.
+const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.status !== "deleted" && ((b.staff || []).includes(u.uid) || (u.email && (b.emails || []).includes(u.email))))?.[0] || "";
 const canAssign = (u) => isMember(u) && (u.owner || u.role === "shop" || u.role === "stock");
 const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
@@ -294,7 +309,8 @@ async function audit(u, act, kind, c, id, prev, next) {
     ...(op !== "del" && isObj(next) && next.partner ? { pa: String(next.partner) } : {}),
     ...(isObj(next) && next.reason ? { rs: String(next.reason) } : isObj(prev) && prev.reason ? { rs: String(prev.reason) } : {}),
     ...(isObj(act) ? { act: String(act.id || "").slice(0, 40), btn: String(act.btn || "").slice(0, 80), ctx: String(act.ctx || "").slice(0, 120), ...(act[WHY] ? { why: act[WHY] } : {}) } : {}),
-    ...(brOf(next) || brOf(prev) ? { br: brOf(next) || brOf(prev) } : {}),
+    ...(op === "edit" && act?.[AUTO] ? { auto: 1 } : {}),
+    ...(c === "branches" || brOf(next) || brOf(prev) ? { br: c === "branches" ? id : brOf(next) || brOf(prev) } : {}),
   };
   const aid = auditId(at);
   try { await store.addAudit(aid, e); } catch (err) { console.error("Lỗi ghi lịch sử:", err.message); }
@@ -540,11 +556,13 @@ const legacyFile = (id) => {
 const HTML_FIXES = {
   // Script của app nằm trong một khối { }: biến let/const và hàm async không ra phạm vi toàn cục.
   // Mở một cửa đọc (getter, đọc lúc gọi) cho kamy-patch.js. Thiếu nhóm này thì patch tự tắt phần cần dữ liệu app.
+  // Quyền xem lịch sử chỉnh sửa: ô tích trong màn Nhân viên, nhóm Quản trị.
+  quyen_lich_su: [["['Quản trị',[['a_staff','Quản lý nhân viên']]]", "['Quản trị',[['a_staff','Quản lý nhân viên'],['h_view','Xem lịch sử chỉnh sửa']]]"]],
   kp_app: [
     ["<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];",
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
      "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
-     "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get REASON(){return REASON},get RGR(){return RGR}," +
+     "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get editing(){return editing},get REASON(){return REASON},get RGR(){return RGR}," +
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
   ],
   // Mật mã và lý do (CR-005): hộp hỏi ở kamy-patch.js thay hộp mật mã của app khi server bật chặn (window.kpPinGate, kpPinAsk).
@@ -741,8 +759,10 @@ const server = http.createServer(async (req, res) => {
       }
       if (c === "pin" && kind !== "del" && !(id === "main" && kind === "set" && String(data.hash || "").length > 20)) return send(res, 400, { error: "invalid-argument" });
       const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
-      act = withTicket(req, act, !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data }, db));
+      const need = !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data }, db);
+      act = withTicket(req, act, need);
       if (!act) return send(res, 428, { error: "ticket" });
+      if (!need && autoColl(c)) act[AUTO] = true;
       const r = await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[WHY] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }
@@ -788,12 +808,13 @@ const server = http.createServer(async (req, res) => {
       for (const key of Object.keys(users)) { const x = userByKey(key); if (want.has(x.uid)) out[x.uid] = { name: x.name, email: x.owner && !u.owner ? "" : x.email }; }
       return send(res, 200, out);
     }
-    // Lịch sử thay đổi: chủ shop và người có quyền "Quản lý nhân viên". Mới nhất trước, mỗi trang tối đa 2000 dòng.
-    // ?from=&to= (ms), uid=, op=add|edit|del, limit=, before=<next của trang trước> để xem phần cũ hơn.
+    // Lịch sử chỉnh sửa: Admin, Chủ shop, người có quyền h_view (dòng và trường được xem: audit-view.mjs). Mới nhất trước, mỗi trang tối đa 2000 dòng.
+    // ?from=&to= (ms), uid=, op=add|edit|del|res (theo opOf), br=<mã chi nhánh>|main, add=0 bỏ dòng tạo mới và app tự cập nhật, limit=, before=<next của trang trước> để xem phần cũ hơn.
     if (req.method === "GET" && p === "/api/audit") {
-      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      if (!canHistory(u)) return send(res, 403, { error: "permission-denied" });
+      const all = canManageStaff(u), viewer = { all, right: (k) => hasRight(u, k), branch: all ? "" : branchOf(u) };
       const qs = url.searchParams, ms = (k) => Math.max(0, Math.floor(+qs.get(k) || 0));
-      const limit = Math.min(Math.max(ms("limit") || 2000, 1), 2000), uid = qs.get("uid") || "", op = qs.get("op") || "";
+      const limit = Math.min(Math.max(ms("limit") || 2000, 1), 2000), uid = qs.get("uid") || "", op = qs.get("op") || "", br = qs.get("br") || "", noAdd = qs.get("add") === "0";
       const lo = ms("from").toString(36).padStart(8, "0");
       let hi = qs.has("to") ? (ms("to") + 1).toString(36).padStart(8, "0") : "~";
       const cur = qs.get("before") || "";
@@ -802,9 +823,12 @@ const server = http.createServer(async (req, res) => {
       let next = "";
       for (let scanned = 0; items.length < limit; ) { // lọc theo người, thao tác: đọc từng đợt tới khi đủ trang
         const rows = await store.listAudit({ lo, hi, limit: 2000 });
-        for (const [id, e] of rows) {
+        for (const [id, e0] of rows) {
           hi = id;
-          if ((!uid || e.uid === uid) && (!op || e.op === op)) items.push({ ...e, aid: id }); // id: mã bản ghi, aid: mã dòng lịch sử
+          const k = opOf(e0);
+          if ((uid && e0.uid !== uid) || (op && k !== op) || (br && (e0.br || "main") !== br) || (noAdd && (k === "add" || e0.auto))) continue;
+          const e = viewAudit(e0, viewer);
+          if (e) items.push({ ...e, k, aid: id }); // id: mã bản ghi, aid: mã dòng lịch sử
           if (items.length >= limit) break;
         }
         scanned += rows.length;
@@ -814,6 +838,29 @@ const server = http.createServer(async (req, res) => {
       }
       const people = Object.keys(users).map((key) => userByKey(key)).map((x) => [x.uid, displayName(x)]);
       return send(res, 200, { items, next, people });
+    }
+    /* Xóa lịch sử (CR-010): Admin, Chủ shop. Ghi dấu vết trước rồi mới xóa; dấu vết (mã kết thúc bằng _keep) không xóa được. */
+    if (req.method === "POST" && (p === "/api/audit/delete" || p === "/api/audit/wipe")) {
+      const b = await jsonBody(req, 1e6);
+      still();
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      const at = Date.now(), all = p.endsWith("wipe"), lo = at.toString(36).padStart(8, "0"); // xóa tất cả: chỉ dòng ghi trước lúc này
+      let why = "", ids = [];
+      if (all) {
+        const r = await pinSerial(() => checkOwnerPw(u, b?.password));
+        if (r) return send(res, ...r);
+      } else {
+        ids = [...new Set((Array.isArray(b?.ids) ? b.ids : []).map(String))].filter((x) => x && x.length < 60 && !x.endsWith("_keep"));
+        if (!ids.length || ids.length > 500) return send(res, 400, { error: "invalid-argument" });
+        const act = withTicket(req, b.act, true);
+        if (!act) return send(res, 428, { error: "ticket" });
+        why = act[WHY] || "";
+      }
+      const n = await store.countAudit(all ? { before: lo } : { ids });
+      if (!n) return send(res, 200, { n });
+      await store.addAudit(auditId(at) + "_keep", { at, uid: u.uid, name: displayName(u), owner: !!u.owner, op: "wipe", c: "audit", id: "", t: "", ch: [], n, ...(all ? { all: 1 } : {}), ...(why ? { why } : {}) });
+      if (all) await store.wipeAudit(lo); else await store.delAudit(ids);
+      return send(res, 200, { n });
     }
     if (req.method === "POST" && p === "/api/assets") {
       if (!isMember(u)) return send(res, 403, { error: "permission-denied" });
