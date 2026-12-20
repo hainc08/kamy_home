@@ -1,14 +1,18 @@
-# CR-014: Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi; không cho trùng tên
+# CR-014: Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi; công nợ vận chuyển; không cho trùng tên
 
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/02` mục 2.1, `04` mục 4.1, `03` mục 3.5 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Còn 1 câu chờ khách, xem cuối file
+- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-006 (chặn mã hàng trùng), CR-008 (giá theo tệp khách), CR-009 (chi nhánh có tệp khách riêng, server chỉ gửi dữ liệu của chi nhánh đó, nhập hàng NCC), CR-012 (phiếu trở hàng)
 
 ## Yêu cầu (nguyên văn)
 
 > 4 tất cả các tệp khách của hàng va chi nhánh sẽ là riêng biệt mọi thứ khi bán đơn không lưu thông tin của nhau khi click vào ô chọn khách hàng cũng như bên vận chuyện hoặc có thể nhà cung cấp, trừ trường hợp chung 1 khách , khi có khách/ ncc / đơn vị vận chuyển chung tên ở mọi giao diện nào cũng không được phép xác nhận đặt tên khách /hoặc ncc/ đơn vị vận chuyển bắt buộc phải ghi thêm kí tự riêng để phân biệt,
+
+Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay hay ghi nợ):
+
+> mặc định là chưa thah toán nêu thánh toán sẽ tự điền, theo dõi thêm công nợ riêng cho từng đơn vị , nhưng trong giao diện của hàng chính đều có thể xem được mọi thông tin của chi nhánh
 
 ## Hiện tại
 
@@ -19,6 +23,7 @@
 | Công nợ | Cửa hàng chính và từng chi nhánh đã tính riêng, kể cả với cùng một khách |
 | Nhà cung cấp | Một danh sách chung, chưa chia theo nơi |
 | Đơn vị vận chuyển | **Chưa có.** Phiếu trở hàng chỉ có ô Phí vận chuyển và người giao là nhân viên |
+| Phí vận chuyển | Chuyển hàng sang chi nhánh là ghi ngay một khoản chi phí **đã thanh toán**, trừ Tồn quỹ liền. Không ghi nợ ai |
 | Trùng tên khách, NCC hàng | **Không kiểm**, tạo hai người cùng tên được |
 | Trùng tên NCC vải, NPL | Không báo, app âm thầm dùng NCC cũ, số điện thoại và địa chỉ vừa gõ bị bỏ |
 | Trùng tên đơn vị gia công | Đã chặn, trong cùng công đoạn |
@@ -30,7 +35,7 @@
 2. Mọi ô chọn, ô tìm, gợi ý, danh bạ và lệnh AI ở một nơi chỉ hiện người của nơi đó và người dùng chung.
 3. **Dùng chung:** Admin, Chủ shop mở thẻ người đó, chọn "Dùng chung" và tích những nơi được dùng. Vẫn là một người, một tên. Công nợ, giá đã nhớ (CR-008) và lịch sử mua tính riêng từng nơi như hiện nay.
 4. Bán cho một khách không tự làm khách đó thành dùng chung nữa.
-5. Admin, Chủ shop xem được danh bạ mọi nơi, có nhãn ghi nơi. Nhân viên chi nhánh chỉ thấy nơi mình. Phần server không gửi dữ liệu nơi khác làm trong CR-009.
+5. **Cửa hàng chính xem được mọi chi nhánh:** khách, NCC, đơn vị vận chuyển, phiếu và công nợ, có nhãn ghi nơi và bộ lọc theo nơi. Nhân viên cửa hàng chính xem theo quyền đang có (xem công nợ, xem tiền). Riêng báo cáo, chi phí, lương của chi nhánh vẫn chỉ Admin, Chủ shop xem, như đã chốt ở CR-009. Ô chọn khách lúc bán hàng vẫn chỉ hiện khách của cửa hàng chính và khách dùng chung. Nhân viên chi nhánh chỉ thấy nơi mình. Phần server không gửi dữ liệu nơi khác làm trong CR-009.
 6. Nhà cung cấp cũng chia theo nơi. Nợ NCC của chi nhánh vẫn là nợ của shop và trả từ Tồn quỹ chung, theo CR-009 phần F đã chốt.
 
 ## Phần B. Đơn vị vận chuyển
@@ -38,7 +43,20 @@
 1. Thêm danh bạ đơn vị vận chuyển: tên, số điện thoại, địa chỉ, ghi chú.
 2. Phiếu trở hàng có ô chọn đơn vị vận chuyển, có nút "+ Thêm mới". Không bắt buộc chọn. Tên in trên phiếu.
 3. Đơn vị vận chuyển khác với người giao (nhân viên có tài khoản, CR-003): một phiếu có thể có cả hai.
-4. Phí vận chuyển giữ cách ghi như hiện nay, không đổi cách tính tiền, cho tới khi có câu trả lời 14.1.
+4. Ô Phí vận chuyển có ở phiếu chuyển sang chi nhánh (như hiện nay) và thêm ở phiếu trở cho khách. Đây là phí **shop trả**, không cộng vào tiền khách nợ. Khách tự trả cước thì để trống.
+
+### Công nợ vận chuyển
+
+1. Phí vận chuyển mặc định là **Chưa thanh toán**. Ô "Đã trả" để trống, người ghi phiếu tự điền số tiền nếu đã trả; có nút "Trả đủ" để điền nhanh. Chọn Tiền mặt hoặc Chuyển khoản.
+2. Còn nợ thì bắt buộc chọn đơn vị vận chuyển, để biết nợ ai. Trả đủ ngay thì không bắt buộc.
+3. Mỗi đơn vị có công nợ riêng: tổng phí, đã trả, còn nợ, danh sách từng chuyến. Đơn vị dùng chung nhiều nơi thì xem được tổng và tách theo từng nơi.
+4. Trả nợ: mở đơn vị, bấm "Thanh toán", nhập số tiền. Tiền trừ vào chuyến cũ nhất trước, trả một phần được. Không cho trả quá số đang nợ.
+5. Cách tính dùng đúng quy tắc khoản chi "Chưa thanh toán" app đang có: phí tính vào **chi phí ngay khi ghi**, **Tồn quỹ chỉ trừ khi trả tiền**. Không đổi công thức.
+6. Ai trả được tiền: người có quyền ghi chi phí (`i_edit`). Nhân viên chi nhánh ghi phí và thấy nợ của nơi mình, không trả nợ thay. Trả từ Tồn quỹ chung.
+7. Phí ghi lúc phiếu hoàn tất (CR-004, CR-012), tính cho nơi nhận hàng (CR-009). Hủy phiếu thì xóa phí và phần nợ. Nếu phí đã trả, báo rõ số tiền sẽ cộng lại vào Tồn quỹ trước khi xác nhận.
+8. Sửa, hủy một lần thanh toán phải có mật mã và lý do (CR-005).
+9. Phí đã ghi trước khi cập nhật giữ nguyên là đã thanh toán.
+10. Cước mua vải không thuộc phần này: cước đó đang nằm trong giá vải, giữ nguyên.
 
 ## Phần C. Không cho trùng tên
 
@@ -68,18 +86,27 @@
 5. Hai máy cùng tạo một tên: chỉ một người được tạo.
 6. NCC và đơn vị vận chuyển: như điều 1 và 3.
 7. Trước và sau khi cập nhật: số khách, NCC, công nợ từng người, tồn quỹ giống hệt nhau.
-8. Đúng trên cả điện thoại và máy tính.
+8. Chuyển hàng sang chi nhánh B, phí 200.000, đơn vị "Xe Tùng", không điền đã trả: chi phí +200.000, Tồn quỹ không đổi, nợ Xe Tùng 200.000. Trả 150.000: Tồn quỹ −150.000, còn nợ 50.000, chi phí không đổi.
+9. Phí 200.000, bấm "Trả đủ" lúc ghi phiếu: chi phí +200.000, Tồn quỹ −200.000, không có nợ.
+10. Còn nợ mà chưa chọn đơn vị vận chuyển: không lưu được, có báo.
+11. Hủy phiếu ở điều 8 khi đã trả 150.000: hết nợ 50.000, Tồn quỹ +150.000, chi phí −200.000.
+12. Hai đơn vị vận chuyển: trả nợ người này, nợ người kia không đổi.
+13. Cửa hàng chính lọc chi nhánh B: thấy khách, NCC, đơn vị vận chuyển và công nợ của B. Nhân viên B không thấy của cửa hàng chính và C.
+14. Đúng trên cả điện thoại và máy tính.
 
-## Câu chờ khách
+## Đã chốt với khách, 20/12/2026
 
-| Câu | Nội dung | Nếu khách chưa trả lời |
+| Câu | Khách trả lời | Áp dụng |
 | --- | --- | --- |
-| 14.1 | Phí trả cho đơn vị vận chuyển có cần **theo dõi công nợ** không (nợ lại, cuối tháng trả một lần), hay trả ngay từng chuyến? | Làm phần danh bạ và chặn trùng trước, chưa có công nợ vận chuyển |
+| 14.1 | Mặc định chưa thanh toán, có thanh toán thì tự điền; theo dõi công nợ riêng từng đơn vị | Phần B, mục Công nợ vận chuyển |
+| Thêm | Giao diện cửa hàng chính xem được mọi thông tin của chi nhánh | Phần A, điều 5 |
 
 ## Tự chốt, không hỏi khách
 
 - NCC chia theo nơi: khách viết "hoặc có thể", chọn chia cho đồng nhất với khách hàng.
 - Chặn trùng trên toàn shop chứ không chỉ trong một nơi: theo chữ "ở mọi giao diện nào cũng không được phép".
+- Phí còn nợ bắt buộc có tên đơn vị vận chuyển; tiền trả trừ vào chuyến cũ nhất trước.
+- "Xem được mọi thông tin của chi nhánh" không mở báo cáo, chi phí, lương của chi nhánh cho nhân viên cửa hàng chính: giữ điều khách đã chốt ở CR-009.
 - Công nợ khách dùng chung tính riêng từng nơi: giữ như hiện nay.
 
 ## Ngoài phạm vi
