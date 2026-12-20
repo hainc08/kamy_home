@@ -1,0 +1,181 @@
+/*
+ * Chuyển hàng giữa kho tổng và chi nhánh, hai bên xác nhận (CR-004, docs/spec/04 mục 4.1). Hàm thuần trên dữ liệu bộ nhớ;
+ * server.mjs kiểm đăng nhập, chạy lần lượt và ghi các bản trong ops cùng một lúc.
+ * transfers/{id}: { br, type: in|back, dest, st, lines (gửi), recv (nhận), hold (đang giữ ngoài kho tổng), note, fee, feeM, by, byName, at, x, hist }
+ * st: wait_br → wait_main → done; x_br, x_main (một bên xin hủy, chờ bên kia) → cancel. Phiếu back bắt đầu ở wait_main.
+ * Xong thì bmoves dùng cùng mã. Phiếu back ghi bmoves ngay (chi nhánh trừ liền), có xf: 1 tới khi kho tổng xác nhận.
+ */
+const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
+const bad = (status, error) => ({ status, error });
+const key = (l) => l.color + "__" + l.size, full = (l) => l.code + "|" + key(l);
+const OPEN = new Set(["wait_br", "wait_main", "x_br", "x_main"]);
+const isOpen = (t) => OPEN.has(t?.st);
+const moving = (t) => isOpen(t) && t.x?.prev !== "done"; // x.prev = done: hàng đã tới nơi, chỉ đang xin hủy
+
+// Số hàng tốt đang trên đường, theo mã rồi theo "Màu__Size".
+export function inTransit(db) {
+  const o = {};
+  for (const t of Object.values(db.transfers || {})) {
+    if (!moving(t) || (t.type === "back" && t.dest !== "good")) continue;
+    for (const l of t.type === "in" ? t.hold : t.lines) if (l.qty) { const c = (o[l.code] ||= {}); c[key(l)] = (c[key(l)] || 0) + l.qty; }
+  }
+  return o;
+}
+// Các ô màu, size của một mã đang nằm trong phiếu chưa xong: không được đổi tên, xóa.
+export function busy(db, code) {
+  const s = new Set();
+  for (const t of Object.values(db.transfers || {})) if (isOpen(t)) for (const l of t.lines) if (l.code === code) s.add(key(l));
+  return s;
+}
+export const pending = (db, br) => Object.values(db.transfers || {}).filter((t) => isOpen(t) && t.br === br).length;
+
+// Gộp dòng trùng, bỏ trường lạ. null nếu có dòng sai. zero: cho phép số 0 (số nhận).
+function clean(L, zero) {
+  if (!Array.isArray(L) || L.length > 2000) return null;
+  const m = new Map();
+  for (const l of L) {
+    if (!l || [l.code, l.color, l.size].some((v) => typeof v !== "string") || !Number.isInteger(l.qty) || l.qty < 0 || l.qty > 1e6 || (!zero && !l.qty)) return null;
+    const k = full(l), o = m.get(k);
+    if (o) o.qty += l.qty; else m.set(k, { code: l.code, color: l.color, size: l.size, qty: l.qty, unit: 0, cost: Math.max(0, +l.cost || 0) });
+  }
+  return [...m.values()];
+}
+// Tồn của một chi nhánh, như brStock trong app.
+function branchStock(db, br) {
+  const o = new Map(), add = (k, v) => o.set(k, (o.get(k) || 0) + v);
+  for (const m of Object.values(db.bmoves || {})) {
+    if (m.status === "deleted" || m.br !== br) continue;
+    const s = ["in", "xin", "badj"].includes(m.type) || (m.type === "ret" && m.restock !== false) ? 1 : ["out", "back", "wsh", "xout"].includes(m.type) ? -1 : 0;
+    if (s) for (const l of m.lines || []) { const q = +l.qty || 0, z = s < 0 ? Math.min(Math.max(q, 0), Math.max(0, +l.z0 || 0)) : 0; add(full(l), s * (q - z)); if (z) add(full({ ...l, size: "" }), s * z); }
+  }
+  return o;
+}
+const name = (l, left) => `${l.code} ${l.color} ${l.size ? "size " + l.size : "SL tổng"} (còn ${left})`;
+
+// Cộng trừ kho tổng. list: [dòng, số cộng (âm là trừ)]. Trả { ops } hoặc lỗi thiếu hàng. Mã, màu, size không còn thì bỏ qua, như app.
+function stock(db, list, now) {
+  const D = new Map();
+  const add = (l, size, v) => { if (v) { const k = full({ ...l, size }); const o = D.get(k) || { l: { ...l, size }, v: 0 }; o.v += v; D.set(k, o); } };
+  for (const [l, v] of list) {
+    const q = Math.abs(v), z = Math.min(q, Math.max(0, +l.z0 || 0)); // z0: phiếu cũ lấy một phần từ ô SL tổng
+    add(l, l.size, Math.sign(v) * (q - z)); add(l, "", Math.sign(v) * z);
+  }
+  const next = {}, short = [];
+  for (const { l, v } of D.values()) {
+    const p = own(db.products, l.code);
+    if (!v || !p || !(p.colors || []).includes(l.color) || (l.size !== "" && !(p.sizes || []).includes(l.size))) continue;
+    const st = (next[l.code] ||= { ...p.stock }), have = +st[key(l)] || 0;
+    st[key(l)] = have + v;
+    if (v < 0 && have + v < 0) short.push(name(l, have));
+  }
+  if (short.length) return bad(409, "Kho tổng không đủ: " + short.join(", "));
+  return { ops: Object.entries(next).map(([id, st]) => ({ kind: "set", c: "products", id, data: { ...db.products[id], stock: st, updatedAt: now } })) };
+}
+
+const FROM = { accept: ["wait_br"], confirm: ["wait_main"], recheck: ["wait_main"], refuse_back: ["wait_main"], cancel: ["wait_br", "wait_main", "done"], agree: ["x_br", "x_main"], refuse: ["x_br", "x_main"] };
+/* b: { a, id, st (trạng thái máy khách đang thấy), ... }. who: { uid, name, boss (Admin, Chủ shop), tOk, sell, branch }.
+   Trả { ops, doc } hoặc { status, error }. */
+export function step(db, b, who, now = Date.now()) {
+  const id = b.id, mainSide = who.boss || (!!who.tOk && !who.branch), brSide = (br) => who.boss || (!!who.sell && who.branch === br);
+  const H = (t, act, txt = "", thay = false) => [...(t?.hist || []), { at: now, by: who.uid, byName: who.name, act, txt, ...(thay ? { thay: true } : {}) }];
+  const set = (c, i, data) => ({ kind: "set", c, id: i, data });
+  const reason = typeof b.reason === "string" ? b.reason.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+  const sum = (L) => L.reduce((a, l) => a + l.qty, 0);
+
+  if (b.a === "create") {
+    const old = own(db.transfers, id);
+    if (old?.by === who.uid) return { ops: [], doc: old }; // gửi lại do mất mạng
+    if (old || own(db.bmoves, id)) return bad(409, "Phiếu này đã có, tải lại trang");
+    if (b.type !== "in" && b.type !== "back") return bad(400, "invalid-argument");
+    const br = own(db.branches, b.br), lines = clean(b.lines), fee = b.type === "in" ? +b.fee || 0 : 0;
+    if (!br || br.status === "deleted") return bad(400, "Chọn chi nhánh đang hoạt động");
+    if (!(who.boss || (who.sell && (b.type === "in" ? !who.branch : !who.branch || who.branch === b.br)))) return bad(403, "Không có quyền lập phiếu này");
+    if (!lines?.length) return bad(400, "Chưa có dòng hàng hợp lệ");
+    for (const l of lines) { const p = own(db.products, l.code); if (!p || !(p.colors || []).includes(l.color) || (l.size !== "" && !(p.sizes || []).includes(l.size))) return bad(400, `Không còn ${l.code} ${l.color} ${l.size}, tải lại trang`); }
+    if (!(fee >= 0 && fee <= 1e12)) return bad(400, "Phí chuyển hàng không hợp lệ");
+    const t = {
+      br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines, recv: null, hold: b.type === "in" ? lines : [],
+      note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái"),
+    };
+    if (b.type === "in") { const r = stock(db, lines.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
+    const S = branchStock(db, b.br), short = lines.filter((l) => (S.get(full(l)) || 0) < l.qty);
+    if (short.length) return bad(409, "Chi nhánh không đủ: " + short.map((l) => name(l, S.get(full(l)) || 0)).join(", "));
+    const m = { br: b.br, type: "back", partner: "", lines, restock: null, dest: t.dest, unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist: t.hist, xf: 1 };
+    return { ops: [set("bmoves", id, m), set("transfers", id, t)], doc: t };
+  }
+
+  const from = own(FROM, b.a), m = own(db.bmoves, id);
+  if (!from) return bad(400, "invalid-argument");
+  let t = own(db.transfers, id);
+  if (!t && m && ["in", "back"].includes(m.type)) t = { // phiếu có từ trước CR-004: đã hoàn tất
+    br: m.br, type: m.type, dest: m.dest || "", st: m.status === "deleted" ? "cancel" : "done", lines: m.lines || [], recv: null, hold: [], note: m.note || "", fee: +m.fee || 0, feeM: m.feeM || "cash", by: m.by || "", byName: m.byName || "", at: m.at || now, x: null, hist: m.hist || [],
+  };
+  if (!t) return bad(404, "Không tìm thấy phiếu này");
+  const isBr = brSide(t.br), creator = !who.branch && !!who.uid && t.by === who.uid;
+  if (!isBr && !mainSide && !creator) return bad(403, "Phiếu này không thuộc phần việc của bạn");
+  if (b.st !== t.st || !from.includes(t.st)) return bad(409, "Phiếu này vừa được xử lý ở máy khác, xem lại phiếu");
+  const no = bad(403, "Bạn không có quyền làm bước này");
+  const done = (o, ops = []) => { const doc = { ...t, ...o }; return { ops: [...ops, set("transfers", id, doc)], doc }; };
+
+  if (b.a === "accept") {
+    if (!isBr) return no;
+    const got = clean(b.recv, true), sent = new Map(t.lines.map((l) => [full(l), l]));
+    if (!got || got.some((l) => !sent.has(full(l)))) return bad(400, "Số nhận không hợp lệ, tải lại phiếu rồi nhập lại");
+    if (!sum(got)) return bad(400, "Không nhận cái nào thì bấm Hủy phiếu");
+    const Q = new Map(got.map((l) => [full(l), l.qty])), held = new Map(t.hold.map((l) => [full(l), l.qty]));
+    const recv = t.lines.map((l) => ({ ...l, qty: Q.get(full(l)) || 0 })), hold = t.lines.map((l) => ({ ...l, qty: Math.max(l.qty, Q.get(full(l)) || 0) }));
+    const r = stock(db, hold.map((l) => [l, (held.get(full(l)) || 0) - l.qty]), now);
+    if (r.error) return r;
+    const same = recv.every((l, i) => l.qty === t.lines[i].qty);
+    return done({ st: "wait_main", recv, hold, hist: H(t, same ? "Chi nhánh xác nhận đủ" : "Chi nhánh sửa số nhận", same ? sum(recv) + " cái" : `${sum(t.lines)} → ${sum(recv)} cái`, who.branch !== t.br) }, r.ops);
+  }
+  if (b.a === "confirm") {
+    if (!mainSide) return no;
+    const hist = H(t, "Kho tổng xác nhận");
+    if (t.type === "back") {
+      if (!m) return bad(404, "Không tìm thấy phiếu trả hàng");
+      const r = stock(db, t.dest === "good" ? t.lines.map((l) => [l, l.qty]) : [], now), { xf, ...rest } = m;
+      return r.error ? r : done({ st: "done", hist }, [...r.ops, set("bmoves", id, { ...rest, hist })]);
+    }
+    const lines = t.recv.filter((l) => l.qty), got = new Map(lines.map((l) => [full(l), l.qty]));
+    const r = stock(db, t.hold.map((l) => [l, l.qty - (got.get(full(l)) || 0)]), now);
+    if (r.error) return r;
+    const cap = t.fee > 0 ? id.slice(0, 190) + "-phi" : "";
+    const bm = { br: t.br, type: "in", partner: "", lines, restock: null, dest: "", unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist, ...(cap ? { fee: t.fee, feeM: t.feeM, feeCap: cap } : {}) };
+    const who_ = { by: who.uid, byName: who.name };
+    return done({ st: "done", hold: [], hist }, [...r.ops, set("bmoves", id, bm), ...(cap ? [set("capital", cap, {
+      kind: "exp", cat: "Chuyển hàng chi nhánh", amount: t.fee, method: t.feeM, note: ("Phiếu chuyển hàng sang " + (own(db.branches, t.br)?.name || "chi nhánh")).slice(0, 300), at: now, paid: true, paidAt: now, paidBy: who_.by, paidByName: who_.byName, bmove: id, ...who_,
+    })] : [])]);
+  }
+  if (b.a === "recheck") {
+    if (!mainSide) return no;
+    if (t.type !== "in") return bad(409, "Phiếu trả hàng chỉ có nhận hoặc không nhận");
+    if (!reason) return bad(400, "Ghi lý do để chi nhánh biết cần kiểm gì");
+    return done({ st: "wait_br", hist: H(t, "Trả lại để chi nhánh kiểm", reason) });
+  }
+  const x = { by: who.uid, byName: who.name, at: now, reason };
+  if (b.a === "refuse_back") {
+    if (!mainSide) return no;
+    if (t.type !== "back" || !m) return bad(409, "Phiếu này không phải phiếu trả hàng");
+    if (!reason) return bad(400, "Ghi lý do không nhận hàng");
+    const hist = H(t, "Kho tổng không nhận", reason), { xf, ...rest } = m;
+    return done({ st: "cancel", x: { ...x, side: "main", prev: t.st }, hist }, [set("bmoves", id, { ...rest, status: "deleted", delAt: now, delBy: who.uid, hist })]);
+  }
+  if (b.a === "cancel") {
+    const asBr = who.boss ? b.side === "br" : who.branch === t.br;
+    if (!reason) return bad(400, "Ghi lý do hủy phiếu");
+    return done({ st: asBr ? "x_br" : "x_main", x: { ...x, side: asBr ? "br" : "main", prev: t.st }, hist: H(t, (asBr ? "Chi nhánh" : "Kho tổng") + " xin hủy", reason, asBr && who.branch !== t.br) });
+  }
+  // agree, refuse: bên kia trả lời
+  const byBr = t.st === "x_main", thay = byBr && who.branch !== t.br, side = byBr ? "Chi nhánh" : "Kho tổng";
+  if (!(byBr ? isBr : mainSide)) return no;
+  if (b.a === "refuse") return done({ st: t.x.prev, x: null, hist: H(t, side + " không đồng ý hủy", reason, thay) });
+  const hist = H(t, side + " đồng ý hủy", "", thay), wasDone = t.x.prev === "done";
+  const back = t.type === "in" ? (wasDone ? m?.lines || [] : t.hold).map((l) => [l, +l.qty || 0]) : wasDone && t.dest === "good" ? t.lines.map((l) => [l, -(+l.qty || 0)]) : [];
+  const r = stock(db, back, now);
+  if (r.error) return r;
+  const ops = [...r.ops];
+  if (m) { const { xf, ...rest } = m; ops.push(set("bmoves", id, { ...rest, status: "deleted", delAt: now, delBy: who.uid, hist })); }
+  if (m?.feeCap && own(db.capital, m.feeCap)) ops.push({ kind: "del", c: "capital", id: m.feeCap });
+  return done({ st: "cancel", hold: [], hist }, ops);
+}
