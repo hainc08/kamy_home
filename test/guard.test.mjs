@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { needTicket, checkHash, makeGuard } from "../local/guard.mjs";
+import { isRestore, needTicket, checkHash, makeGuard } from "../local/guard.mjs";
 
 const row = (id, val) => ({ id, val });
 // [mô tả, kind, bảng, id, bản cũ, bản sau khi trộn, cần vé]
@@ -129,4 +129,10 @@ test("khôi phục bản ghi đã xóa hẳn cần vé, tạo mới trùng mã t
   const t = (c, id, d) => needTicket("set", c, id, undefined, d, db);
   assert.deepEqual([t("moves", "m1", {}), t("payments", "p1", {}), t("capital", "c1", {}), t("products", "A", { ...A, updatedAt: 9 }), t("bom", "A", { mats: [1] })], [true, true, true, true, true]);
   assert.deepEqual([t("moves", "m2", {}), t("products", "A", { ...A, createdAt: 99 }), t("bom", "A", { mats: [2] })], [false, false, false]);
+});
+
+test("tạo lại mã NVL trùng mã đã xóa không phải là khôi phục, trừ khi đúng nội dung cũ", () => {
+  const old = { id: "VAI01", code: "VAI01", name: "Kate", price: 9 }, db = { logs: { l: { kind: "mat", data: old } } }, { id, ...d } = old;
+  assert.equal(isRestore("mats", "VAI01", { code: "VAI01", name: "Đũi", price: 5 }, db), false);
+  assert.equal(isRestore("mats", "VAI01", d, db), true);
 });

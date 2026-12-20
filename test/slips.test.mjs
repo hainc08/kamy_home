@@ -1,7 +1,7 @@
 // Mục phiếu đã hủy, xóa, sửa: gom ba nguồn thành một danh sách (CR-015)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SLIPS, fromLog, fromTransfer, fromAudit, sumOf } from "../local/slips.mjs";
+import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf } from "../local/slips.mjs";
 
 const L = (qty = 2, o = {}) => ({ code: "A", color: "Đen", size: "S", qty, unit: 10, cost: 7, ...o });
 const log = (kind, data, o = {}) => ({ kind, title: "T", at: 50, by: "u", byName: "N", data, ...o });
@@ -48,4 +48,11 @@ test("tóm tắt số lượng, số tiền", () => {
   assert.deepEqual(sumOf("moves", { lines: [{ qty: 2 }] }), { qty: 2, amount: 0 });
   assert.deepEqual(sumOf("payments", { amount: 9 }), { qty: 0, amount: 9 }); assert.deepEqual(sumOf("matmv", { type: "buy", lines: [{ qty: 2, price: 4 }] }), { qty: 0, amount: 8 });
   assert.deepEqual(sumOf("x", null), { qty: 0, amount: 0 });
+});
+
+test("nhật ký hỏng không làm sập; 10.000 dòng nhật ký vẫn nhanh", () => {
+  assert.deepEqual(sumOf("moves", { lines: [null, { qty: 2, unit: 5 }] }), { qty: 2, amount: 10 });
+  const logs = Object.fromEntries(Array.from({ length: 10000 }, (_, i) => ["l" + i, { kind: "pay", at: i, data: { id: "y" + (i % 9000), amount: 1 } }])), db = { logs }, last = lastLogs(db), t = Date.now();
+  const done = Object.entries(logs).filter(([id, x]) => fromLog(id, x, db, last).done).length;
+  assert.equal(done, 1000); assert.ok(Date.now() - t < 1000, "quá chậm: " + (Date.now() - t));
 });

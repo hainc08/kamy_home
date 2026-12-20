@@ -18,9 +18,15 @@ const brOf = (d) => String(d?.br || d?.branch || "");
 export const logDoc = (x) => (x?.kind === "move" ? x.data?.move : x?.data) || null;
 const logId = (x) => { const d = logDoc(x); return String((x.kind === "bom" ? String(x.title || "").replace(/^Định mức\s*/, "").trim() : x.kind === "product" ? d?.code : d?.id) || ""); };
 
-export function fromLog(id, x, db) {
+// Lần xóa mới nhất của từng thứ: "loại|mã" → lúc xóa. Lập một lần cho cả danh sách, đừng dò lại nhật ký cho từng dòng.
+export function lastLogs(db) {
+  const m = new Map();
+  for (const x of Object.values(db.logs || {})) { const i = x && logId(x); if (i) { const k = x.kind + "|" + i; m.set(k, Math.max(m.get(k) || 0, +x.at || 0)); } }
+  return m;
+}
+export function fromLog(id, x, db, last = lastLogs(db)) {
   const c = KIND[x.kind] || "", d = logDoc(x), did = logId(x), cur = own(db[c], did), at = +x.at || 0;
-  const again = !!did && Object.values(db.logs || {}).some((y) => y !== x && y.kind === x.kind && (+y.at || 0) > at && logId(y) === did); // đã có lại rồi bị xóa lần nữa
+  const again = !!did && last.get(x.kind + "|" + did) > at; // đã có lại rồi bị xóa lần nữa
   const done = +x.restoredAt || ((cur && cur.status !== "deleted") || again ? 1 : 0);
   const no = done || !c || !d || !did || x.kind === "branch" || (x.kind === "prod" && d.op === "done") || (SOFT.has(x.kind) && !cur);
   return {
@@ -47,7 +53,7 @@ export function fromAudit(aid, e, db) {
 }
 // Tổng số cái và tiền của một phiếu (đã che phần không được xem).
 export function sumOf(c, d) {
-  const L = Array.isArray(d?.lines) ? d.lines : [], add = (f) => L.reduce((a, l) => a + f(l), 0), n = (v) => +v || 0;
+  const L = (Array.isArray(d?.lines) ? d.lines : []).filter((l) => l && typeof l === "object"), add = (f) => L.reduce((a, l) => a + f(l), 0), n = (v) => +v || 0;
   return { qty: c === "matmv" ? 0 : add((l) => Math.abs(n(l.qty))), amount: Math.round(d?.amount != null ? n(d.amount) : c === "matmv" ? add((l) => n(l.qty) * n(l.price)) : add((l) => n(l.qty) * n(l.unit))) };
 }
 // Mã hàng có trong phiếu, để tìm theo mã.

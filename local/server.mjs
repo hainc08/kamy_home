@@ -20,7 +20,7 @@ import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.m
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
-import { SLIPS, fromLog, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
+import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -655,7 +655,7 @@ const HTML_FIXES = {
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst(),brStock:b=>brStock(b),get MH(){return MH},get MU(){return MU},fifoVal:w=>fifoVal(w),pcost:(c,o)=>pcost(c,o)," +
      // CR-015 (kamy-phieu.js): hàm khôi phục và form sửa của app
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
-     "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k)};"],
+     "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
   ],
   // Chủ shop khôi phục được như Admin (CR-015); Nhật ký hủy, xóa chuyển vào Cài đặt (kamy-phieu.js).
   chu_shop_khoi_phuc: [
@@ -1076,13 +1076,13 @@ const server = http.createServer(async (req, res) => {
           if (items.length >= limit || scanned >= 20000) { next = hi; break; }
         }
       } else {
-        const K = (r) => r.at.toString(36).padStart(9, "0") + "|" + r.key, L = [];
-        for (const [id, x] of Object.entries(db.logs || {})) { const r = fromLog(id, x, db); if (fit(r)) L.push([r, () => logView(x, r)]); }
+        const K = (r) => r.at.toString(36).padStart(9, "0") + "|" + r.key, L = [], last = lastLogs(db), safe = (f) => { try { return f(); } catch { return null; } }; // một dòng hỏng không làm mất cả danh sách
+        for (const [id, x] of Object.entries(db.logs || {})) { const r = safe(() => fromLog(id, x, db, last)); if (fit(r)) L.push([r, () => logView(x, r)]); }
         if (tab === "huy") for (const [id, t] of Object.entries(db.transfers || {})) { const r = fromTransfer(id, t); if (fit(r)) L.push([r, () => viewDoc("transfers", t, r.br, viewer)]); }
         L.sort((a, b) => (K(a[0]) < K(b[0]) ? 1 : -1));
         for (const [r, see] of L) {
           if (before && K(r) >= before) continue;
-          const d = see(); if (!d) continue;
+          const d = safe(see); if (!d) continue;
           if (items.length >= limit) { next = K(items.at(-1)); break; }
           items.push({ ...shut(r), sum: sumOf(r.c, d), codes: codesOf(d) });
         }

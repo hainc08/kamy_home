@@ -163,7 +163,13 @@ ${has ? table(r.c, old, r.tab === "sua" && !r.gone ? now || {} : null) : ""}${lo
       if (!(await A().ask(`Khôi phục lại <b>${h(title(r))}</b> như trước khi bị xóa?`, "Khôi phục", "Khôi phục phiếu?"))) return;
       await A().db.doc(r.c + "/" + r.id).update({ status: k.prev && k.prev !== "deleted" ? k.prev : "open", hist: A().slH(k, "Khôi phục phiếu") });
       toast("Đã khôi phục: " + title(r), 4000);
-    } else await A().restoreLog(log); // app tự hỏi lại, kiểm kho, báo lỗi
+    } else {
+      if (r.kind === "move") { // app bỏ qua màu, size không còn: công nợ đổi mà kho không đổi
+        const bad = usable("moves", log?.data?.move?.lines)[1];
+        if (bad.length) return toast(`Không khôi phục được: ${bad.join(", ")} không còn trong danh mục. Thêm lại mã, màu, size đó trước.`, 8000);
+      }
+      await A().restoreLog(log);
+    }
     const b = await api("/api/slips/one?key=" + encodeURIComponent(r.key));
     if (!b.row?.done) return;
     if (log && !log.restoredAt && b.row.done === 1) await A().db.doc("logs/" + log.id).update({ restoredAt: Date.now(), restoredBy: g(() => A().me, "") || "", restoredByName: g(() => A().myNm(), "") }).catch(() => {});
@@ -174,7 +180,7 @@ ${has ? table(r.c, old, r.tab === "sua" && !r.gone ? now || {} : null) : ""}${lo
     const ok = [], bad = [];
     for (const l of L || []) {
       const p = l.mat ? g(() => A().MATS[l.mat]) : g(() => A().P[l.code]);
-      const fit = p && (l.mat || c === "cutords" || ((p.colors || []).includes(l.color) && (!l.size || (p.sizes || []).includes(l.size))));
+      const fit = p && (l.mat || c === "cutords" || ((!p.colors?.length || p.colors.includes(l.color)) && (!l.size || !p.sizes?.length || p.sizes.includes(l.size))));
       if (fit) ok.push(l); else bad.push(l.mat || [l.code, l.color, l.size].filter(Boolean).join(" "));
     }
     return [ok, [...new Set(bad)]];
@@ -201,12 +207,21 @@ ${has ? table(r.c, old, r.tab === "sua" && !r.gone ? now || {} : null) : ""}${lo
     } else if (r.c === "matmv") {
       const c = (v) => String(v).replace(".", ",");
       X.matMove(cur.type, { edit: k, lines: lines.map((l) => (cur.type === "buy" ? { mat: l.mat, qty: c(l.bq != null ? l.bq : l.qty), price: l.bp != null ? l.bp : Math.round(+l.price || 0) } : { mat: l.mat, qty: c(l.qty) })), method: old.method, supId: old.supId, supplier: old.supplier, note: old.note });
-    } else if (r.c === "picks") await X.loadPick({ ...k, lines, partner, reason: old.reason || k.reason }, "pick");
-    else if (r.c === "cutords") await X.coEdit({ ...k, lines });
-    else if (r.c === "ships") await X.shEdit({ ...k, lines, partner, br: old.br || "" });
+    } else if (r.c === "picks") await X.loadPick({ ...old, id, lines, partner }, "pick");
+    else if (r.c === "cutords") await X.coEdit({ ...old, id, lines });
+    else if (r.c === "ships") await X.shEdit({ ...old, id, lines, partner, br: old.br || "" });
     else return;
     if (document.getElementById("kps1")) return; // form không mở được, app đã báo lý do
+    NOTE = NBOX[r.c] ? { c: r.c, id, v: old.note || "" } : null;
     toast(`Đã điền số cũ. Xem lại rồi bấm lưu.${bad.length ? ` Đã bỏ ${bad.join(", ")} vì không còn trong danh mục.` : ""}${gone ? " Khách, NCC cũ đã bị xóa, hãy chọn lại." : ""}`, 8000);
+  }
+  // Ba loại này ghi chú nằm ở hộp hỏi cuối, app điền ghi chú hiện tại: thay bằng ghi chú cũ khi hộp đó hiện ra.
+  const NBOX = { picks: "pk-n", cutords: "co-n", ships: "sh-n" };
+  let NOTE = null;
+  function oldNote() {
+    const e = NOTE && document.getElementById(NBOX[NOTE.c]); if (!e || e.dataset.kpn) return;
+    if (A().editId(NOTE.c) !== NOTE.id) return void (NOTE = null);
+    e.dataset.kpn = 1; e.value = NOTE.v; e.addEventListener("input", () => { if (NOTE) NOTE.v = e.value; });
   }
   async function again(t) {
     const [lines, bad] = usable("transfers", t.lines), X = A();
@@ -241,7 +256,7 @@ ${has ? table(r.c, old, r.tab === "sua" && !r.gone ? now || {} : null) : ""}${lo
   (function start() {
     const sh = document.getElementById("sh");
     if (!g(() => A().db, null) || !sh) return setTimeout(start, 200);
-    new MutationObserver(() => g(buttons)).observe(sh, { childList: true });
+    new MutationObserver(() => { g(buttons); g(oldNote); }).observe(sh, { childList: true });
     setInterval(() => g(buttons), 1000);
   })();
   window.kpPhieu = { open: (t) => open(t) };

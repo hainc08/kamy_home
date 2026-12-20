@@ -44,7 +44,7 @@ const AUTO = {
 };
 export const freeColl = (c) => FREE.has(c);
 export const autoColl = (c) => Object.hasOwn(AUTO, c); // nhóm mà lần sửa không cần vé nghĩa là app tự cập nhật
-// Ghi lại một bản đã xóa hẳn (có trong Nhật ký hủy xóa) là khôi phục. Mã hàng, định mức có thể được tạo mới trùng mã nên so cả nội dung.
+// Ghi lại một bản đã xóa hẳn (có trong Nhật ký hủy xóa) là khôi phục. Mã hàng, định mức, NVL có thể được tạo mới trùng mã nên so cả nội dung.
 export function isRestore(c, id, next, db) {
   if (FREE.has(c)) return false;
   for (const x of Object.values(db.logs || {})) {
@@ -52,6 +52,7 @@ export function isRestore(c, id, next, db) {
     if (!isObj(d)) continue;
     if (c === "products") { if (x.kind === "product" && d.code === id && Object.keys(d).every((k) => k === "updatedAt" || same(d[k], next[k]))) return true; }
     else if (c === "bom") { if (x.kind === "bom" && String(x.title || "").replace(/^Định mức\s*/, "").trim() === id && same(d, next)) return true; }
+    else if (c === "mats") { if (x.kind === "mat" && d.id === id && Object.keys(d).every((k) => k === "id" || same(d[k], next[k]))) return true; }
     else if (d.id === id || d.move?.id === id || (Array.isArray(d.pays) && d.pays.some((y) => y?.id === id))) return true;
   }
   return false;

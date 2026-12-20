@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 240 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 241 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -326,7 +326,7 @@ File `test/ui/n-chuyen.mjs`, 24 ca.
 
 ## Mục Phiếu đã hủy, xóa, sửa trong Cài đặt (CR-015)
 
-File `test/ui/o-phieu.mjs`, 14 ca.
+File `test/ui/o-phieu.mjs`, 15 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -344,3 +344,4 @@ File `test/ui/o-phieu.mjs`, 14 ca.
 | PH2-12 | CR-015 | Cao | Phiếu đã hủy sau khi sửa thì báo, không cho sửa | Đơn sửa rồi hủy | Thẻ Đã sửa → mở | Ghi phiếu đã bị hủy, xóa sau đó; không có nút sửa |
 | PH2-13 | CR-015 | Cao | Mã, màu không còn thì bỏ dòng đó và báo tên | Đơn cũ có dòng màu Đỏ, nay mã không còn màu Đỏ | Sửa lại theo bản cũ | Form còn dòng Đen, thông báo nêu Đỏ |
 | PH2-14 | CR-015 | Cao | Phiếu chuyển đã hủy: lập lại thành phiếu mới | Phiếu chuyển 6 cái cho Q1 đã hủy, phí 30.000 | Đã hủy → Lập lại phiếu → Lưu | Có phiếu mới chờ duyệt 6 cái, kho trừ 6, phí giữ nguyên; phiếu cũ vẫn đã hủy |
+| PH2-15 | CR-015 | Cao | Màu của phiếu không còn thì không khôi phục nửa chừng | Phiếu nhập 5 Tím đã hủy, mã không còn màu Tím | Khôi phục | Báo tên dòng; tồn, công nợ, phiếu không đổi |
