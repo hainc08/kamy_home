@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Cách làm đã chốt 20/12/2026
-- Trạng thái dev: **Chưa merge vào dev**, đã code trên nhánh `cr-015`
+- Trạng thái dev: Đã merge vào dev — commit 6b15e3e, ngày 20/12/2026 (chờ test)
 - Liên quan: CR-001, CR-005, CR-010 (Lịch sử chỉnh sửa), CR-004 (phiếu chuyển hàng)
 
 ## Yêu cầu (nguyên văn)
