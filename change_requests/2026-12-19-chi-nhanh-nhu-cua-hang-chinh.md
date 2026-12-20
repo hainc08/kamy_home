@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3 và giả định G5, `04` mục 4.1 đến 4.3, `05`, `07` mục 7.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Trạng thái dev: **Chưa làm**, đợt 5 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-003 (vai trò, tài khoản), CR-004 (chuyển hàng hai bên xác nhận), CR-006 phần C (gợi ý mã), CR-008 phần B (nhớ giá theo khách)
 
 ## Yêu cầu (nguyên văn)

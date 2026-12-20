@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.1 và 1.4, `04` mục 4.1 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Trạng thái dev: **Chưa làm**, đợt 3 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-006 (chặn mã trùng), CR-009 (giá riêng của chi nhánh), CR-012 (giá khi chủ shop xác nhận đơn giao). Bản đối chiếu với báo cáo của khách, mục A1 và A2
 
 ## Yêu cầu (nguyên văn)

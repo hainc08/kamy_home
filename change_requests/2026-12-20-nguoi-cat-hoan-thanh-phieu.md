@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.4 và 3.8, `07` mục 7.4 khi làm)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Không có câu nào phải hỏi lại khách, các điểm tự chốt ở cuối file
+- Trạng thái dev: **Chưa làm**, đợt 4 (chưa merge vào dev). Không có câu nào phải hỏi lại khách, các điểm tự chốt ở cuối file
 - Liên quan: CR-003 (giao việc cắt, trang việc; CR này **thay** bước Thủ kho xác nhận), CR-005 (mật mã khi sửa, xóa), CR-007 (số chờ cắt, đã cắt chưa giao)
 
 ## Yêu cầu (nguyên văn)

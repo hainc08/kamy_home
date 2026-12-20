@@ -9,16 +9,37 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Chưa | Đã merge vào dev — c0c059e, 19/12/2026 |
 | [CR-002](2026-12-19-lenh-ghim-nut-dinh-kem.md) | 19/12/2026 | Khôi phục lệnh ghim và nút đính kèm ảnh, file ở các ô tìm kiếm | 5f14d8a | Chưa | Đã merge vào dev — f29f121, 19/12/2026 |
 | [CR-003](2026-12-19-phan-quyen-tai-khoan.md) | 19/12/2026 | Đăng nhập bằng tài khoản, 3 cấp Admin, Chủ shop, Member; giao việc cắt, giao hàng; trang việc; màn Nhân viên danh sách → chi tiết | Không có (làm thẳng trên dev) | Rồi, 19/12/2026 | Đã merge vào dev — 7756277, 19/12/2026 (chờ test) |
-| [CR-004](2026-12-19-chuyen-hang-hai-ben-xac-nhan.md) | 19/12/2026 | Chuyển hàng sang chi nhánh phải được chi nhánh và kho tổng xác nhận, hủy phiếu có lý do và bên kia đồng ý | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
-| [CR-005](2026-12-19-mat-ma-ly-do-lich-su-chinh-sua.md) | 19/12/2026 | Sửa, hủy, xóa phải nhập mật mã và lý do; màn Lịch sử chỉnh sửa dưới mục Chi nhánh | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 |
-| [CR-006](2026-12-19-trung-ma-ton-dau-ky-tim-nhanh.md) | 19/12/2026 | Chặn mã trùng ngay khi gõ; tồn đầu kỳ có khu vực sản xuất và tạo mã mới tại chỗ; gợi ý mã ở trang chủ | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
-| [CR-007](2026-12-19-tim-ma-hien-du-hang-dang-lam.md) | 19/12/2026 | Tìm mã hiện đủ kho chính, chi nhánh, đang chuyển, chờ cắt, đã cắt chưa giao, các công đoạn và tổng thực tế | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
-| [CR-008](2026-12-19-tao-ma-tiep-nho-gia-khach.md) | 19/12/2026 | Hỏi tạo mã mới tiếp; nhớ giá bán theo từng khách; giá lẻ, giá buôn riêng cho xưởng và từng chi nhánh | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
-| [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
-| [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, Admin và Chủ shop, có mật khẩu bảo mật | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 |
-| [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
-| [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
-| [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-004](2026-12-19-chuyen-hang-hai-ben-xac-nhan.md) | 19/12/2026 | Chuyển hàng sang chi nhánh phải được chi nhánh và kho tổng xác nhận, hủy phiếu có lý do và bên kia đồng ý | Không có | Chưa | **Chưa làm**, đợt 2, làm tiếp theo, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-005](2026-12-19-mat-ma-ly-do-lich-su-chinh-sua.md) | 19/12/2026 | Sửa, hủy, xóa phải nhập mật mã và lý do; màn Lịch sử chỉnh sửa dưới mục Chi nhánh | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
+| [CR-006](2026-12-19-trung-ma-ton-dau-ky-tim-nhanh.md) | 19/12/2026 | Chặn mã trùng ngay khi gõ; tồn đầu kỳ có khu vực sản xuất và tạo mã mới tại chỗ; gợi ý mã ở trang chủ | Không có | Chưa | **Chưa làm**, đợt 3, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-007](2026-12-19-tim-ma-hien-du-hang-dang-lam.md) | 19/12/2026 | Tìm mã hiện đủ kho chính, chi nhánh, đang chuyển, chờ cắt, đã cắt chưa giao, các công đoạn và tổng thực tế | Không có | Chưa | **Chưa làm**, đợt 4, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-008](2026-12-19-tao-ma-tiep-nho-gia-khach.md) | 19/12/2026 | Hỏi tạo mã mới tiếp; nhớ giá bán theo từng khách; giá lẻ, giá buôn riêng cho xưởng và từng chi nhánh | Không có | Chưa | **Chưa làm**, đợt 3, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Chưa | **Chưa làm**, đợt 5, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, Admin và Chủ shop, có mật khẩu bảo mật | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
+| [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
+| [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
+| [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | **Chưa làm**, đợt 3: phần C cùng CR-006, phần A và B trước CR-008, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+
+## Còn phải làm (cập nhật 20/12/2026)
+
+Đã code 5/13 CR: CR-001, 002, 003, 005, 010. Chưa code 8 CR, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013.
+
+| Đợt | CR | Trạng thái |
+| --- | --- | --- |
+| 1 | CR-005, CR-010 | Đã lên trang dev, chờ test |
+| 2 | CR-004 | Chưa làm, làm tiếp theo |
+| 3 | CR-006 và CR-014 phần C; rồi CR-014 phần A, B; rồi CR-008 | Chưa làm |
+| 4 | CR-011, CR-012, CR-007 | Chưa làm |
+| 5 | CR-009 | Chưa làm |
+
+Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
+
+- CR-001, CR-002: chưa cập nhật vào `docs/spec/`.
+- CR-001: màn lịch sử chưa xuất được PDF.
+- CR-003: server chưa chặn từng quyền chi tiết của Bán hàng, Thủ kho (NV-02, NV-05, NV-06), mới ẩn trên màn hình.
+- CR-003: Chủ shop chưa lưu được Cài đặt (công đoạn sản xuất, danh mục chi phí).
+- CR-003: quy tắc khóa 15 phút khi sai mật khẩu 5 lần, chờ chủ dự án quyết.
+- CR-003: chưa gửi báo cáo hằng ngày qua email.
 
 ## Mẫu
 

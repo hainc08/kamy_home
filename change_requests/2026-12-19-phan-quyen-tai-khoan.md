@@ -4,7 +4,7 @@
 - Người yêu cầu: chủ dự án
 - Commit demo: không có (demo không đăng nhập nên không thử được phân quyền; chủ dự án duyệt làm thẳng trên dev)
 - Spec đã chốt: Rồi (19/12/2026, `docs/spec/00` mục 3, `03` mục 3.8, `06` mục 6.1 và 6.2)
-- Trạng thái dev: Xong trên nhánh dev ở máy — commit a0aa092, 6bd5ef4, bb7f080, 7756277, ngày 19/12/2026. Đã đẩy lên trang dev 19/12/2026, chờ chủ dự án test
+- Trạng thái dev: Đã merge vào dev — commit 7756277 (cùng a0aa092, 6bd5ef4, bb7f080), ngày 19/12/2026; đã lên trang dev 19/12/2026, chờ chủ dự án test. Còn việc nhỏ ở cuối file
 
 ## Yêu cầu (nguyên văn)
 

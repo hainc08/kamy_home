@@ -4,7 +4,7 @@
 - Người yêu cầu: chủ dự án (trả lời báo cáo rà soát luồng và kiểm thử tích hợp)
 - Commit demo: 47e585f
 - Spec đã chốt: Chưa (chờ duyệt bản đối chiếu với báo cáo của khách, nhóm E)
-- Trạng thái dev: Đã merge vào dev — commit c0c059e, ngày 19/12/2026
+- Trạng thái dev: Đã merge vào dev — commit c0c059e, ngày 19/12/2026; đã lên trang dev. Còn cập nhật spec và việc nhỏ ở cuối file
 
 ## Yêu cầu (nguyên văn)
 

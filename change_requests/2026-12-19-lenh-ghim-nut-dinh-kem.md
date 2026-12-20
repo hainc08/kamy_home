@@ -4,7 +4,7 @@
 - Người yêu cầu: chủ dự án
 - Commit demo: 5f14d8a
 - Spec đã chốt: Chưa
-- Trạng thái dev: Đã merge vào dev — commit f29f121, ngày 19/12/2026
+- Trạng thái dev: Đã merge vào dev — commit f29f121, ngày 19/12/2026; đã lên trang dev. Còn cập nhật spec
 
 ## Yêu cầu (nguyên văn)
 

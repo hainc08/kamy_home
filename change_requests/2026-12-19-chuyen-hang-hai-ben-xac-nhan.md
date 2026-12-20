@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/04` mục 4.1, `06` mục 6.9 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Trạng thái dev: **Chưa làm**, đợt 2, làm tiếp theo (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-005 (mật mã, lý do, lịch sử chỉnh sửa), CR-012 (người giao chốt số thực tế trước khi vào luồng này)
 
 ## Yêu cầu (nguyên văn)
