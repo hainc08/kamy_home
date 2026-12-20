@@ -57,7 +57,7 @@ function clean(L, zero) {
   return [...m.values()];
 }
 // Tồn của một chi nhánh, như brStock trong app.
-function branchStock(db, br) {
+export function branchStock(db, br) {
   const o = new Map(), add = (k, v) => o.set(k, (o.get(k) || 0) + v);
   for (const m of Object.values(db.bmoves || {})) {
     if (m.status === "deleted" || m.br !== br) continue;

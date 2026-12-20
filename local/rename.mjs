@@ -3,7 +3,7 @@
  * App tự đổi moves. Phiếu chuyển chưa xong do transfer.mjs (rename) lo vì còn kiểm màu, size và ghi vào lịch sử phiếu.
  * Thêm nhóm dữ liệu mới có chứa mã hàng thì thêm vào COLLS kèm ca trong test/rename.test.mjs.
  */
-import { isOpen } from "./transfer.mjs";
+import { isOpen, branchStock } from "./transfer.mjs";
 
 const COLLS = ["bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs"];
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -37,4 +37,25 @@ export function renameSlips(db, to, ren) {
     if (moved) ops.push({ kind: "del", c: "bom", id: from });
   }
   return ops;
+}
+
+// Nơi còn giữ mã này (CR-016): mọi nơi đều 0 mới đổi được mã. Trả ["kho tổng 5", ...]; số âm cũng là chưa về 0.
+export function leftOver(db, code) {
+  const out = [], add = (name, n, some) => { if (some) out.push(n ? `${name} ${n}` : `${name} lệch size`); }; // tổng 0 mà từng size khác 0
+  const st = Object.values(own(db.products, code)?.stock || {}).map((v) => +v || 0);
+  add("kho tổng", st.reduce((a, v) => a + v, 0), st.some(Boolean));
+  for (const [id, b] of Object.entries(db.branches || {})) {
+    if (b.status === "deleted") continue;
+    const q = [...branchStock(db, id)].filter(([k]) => k.startsWith(code + "|")).map(([, v]) => v);
+    add(b.name || "chi nhánh", q.reduce((a, v) => a + v, 0), q.some(Boolean));
+  }
+  const xf = Object.values(db.transfers || {}).filter(isOpen).flatMap((t) => t.lines.filter((l) => l.code === code));
+  add("đang chuyển", xf.reduce((a, l) => a + (+l.qty || 0), 0), xf.length);
+  const H = {}, hold = (u, l, v) => { if (u === "CUT" || own(db.munits, u)) { const o = (H[u] ||= {}); o[l.color] = (o[l.color] || 0) + v; } }; // như mHoldOf trong app; CUT âm là giao không qua phiếu cắt, không phải hàng
+  for (const d of Object.values(db.mprod || {})) {
+    for (const l of d.lines || []) if (l.code === code) { const q = +l.qty || 0; if (d.from) hold(d.from, l, -q); if (d.op !== "done") hold(l.to, l, q); }
+    if (d.from) for (const l of d.extra || []) if (l.code === code) hold(d.from, l, +l.qty || 0);
+  }
+  for (const [u, o] of Object.entries(H)) { const q = Object.values(o).map((v) => (u === "CUT" ? Math.max(0, v) : v)); add(u === "CUT" ? "đã cắt chưa giao" : db.munits[u].name || "xưởng", q.reduce((a, v) => a + v, 0), q.some(Boolean)); }
+  return out;
 }

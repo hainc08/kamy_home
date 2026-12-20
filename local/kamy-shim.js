@@ -147,7 +147,7 @@
     if (ren) window.kpRen = null;
     const a = curAct(), post = () => fetch(kind === "del" ? "/api/delete" : kind === "update" ? "/api/update" : "/api/set", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, v: VER, ren, act: a }),
+        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, v: VER, ren, bulk: (kind === "del" && window.kpBulk) || undefined, act: a }),
       });
     inflight++;
     try {

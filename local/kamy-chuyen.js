@@ -25,6 +25,7 @@
 #kpxd .kpxb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#kpxd .kpxb .btn{min-height:46px}
 #kpxwhy{z-index:2147483000}#kpxwhy textarea{width:100%;box-sizing:border-box;min-height:80px;border:1.5px solid var(--line,#e4dfdb);border-radius:12px;padding:10px;font:inherit;font-size:16px;background:transparent;color:inherit}
 #kpxwhy .kpe{color:#b91c1c;font-size:14px;min-height:20px;margin:6px 0}#kpxwhy .row{display:flex;gap:8px}#kpxwhy .row .btn{flex:1;min-height:46px}`;
+  css.textContent += ".kpstop{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:#fde8e8;color:#9b1c1c;vertical-align:middle;white-space:nowrap}";
   document.head.appendChild(css);
 
   /* ---------- ai làm được gì (server kiểm lại) ---------- */
@@ -242,6 +243,17 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
   const keysOf = (code) => { const K = new Set(); for (const t of Object.values(XF)) if (OPEN.includes(t.st)) for (const l of t.lines) if (l.code === code) K.add(key(l)); return K; };
   const total = (code) => Object.values(qty(code)).reduce((a, v) => a + v, 0);
 
+  // Nơi còn giữ mã, giống leftOver ở rename.mjs.
+  function leftOver(code) {
+    const out = [], add = (name, vals) => { const q = vals.map((v) => +v || 0); if (q.some(Boolean)) { const n = q.reduce((a, v) => a + v, 0); out.push(n ? `${name} ${n}` : `${name} lệch size`); } };
+    add("kho tổng", Object.values(g(() => A().P[code].stock, {}) || {}));
+    for (const [id, b] of Object.entries(g(() => A().BRS, {}) || {})) if (b.status !== "deleted") add(b.name || "chi nhánh", Object.values(g(() => A().brStock(id)[code], {}) || {}));
+    add("đang chuyển", Object.values(XF).filter((t) => OPEN.includes(t.st)).flatMap((t) => t.lines.filter((l) => l.code === code).map((l) => l.qty)));
+    const MU = g(() => A().MU, {}) || {};
+    for (const [u, o] of Object.entries(g(() => A().MH, {}) || {})) if (u === "CUT" || MU[u]) add(u === "CUT" ? "đã cắt chưa giao" : MU[u].name || "xưởng", Object.values(o[code] || {}).map((v) => (u === "CUT" ? Math.max(0, v) : v)));
+    return out;
+  }
+
   window.kpXf = {
     // Gọi từ brCommit: gửi phiếu mới. Trả mã phiếu, null nếu chưa lưu được (phiếu đang soạn giữ nguyên).
     async create(BS, L) {
@@ -269,6 +281,36 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       if (hit === undefined) return false;
       toast(cols ? `${code} ${hit.replace("__", " ")} đang nằm trong phiếu chuyển hàng: đổi tên được, chưa xóa được.` : "Mã này đang có hàng chuyển đi chi nhánh, xử lý xong phiếu rồi xóa.", 6000);
       return true;
+    },
+    /* Mã hàng (CR-016): không xóa, chỉ dừng kinh doanh; mọi nơi về 0 mới đổi được mã. Server kiểm lại (rename.mjs leftOver). */
+    noRen(code) {
+      const L = leftOver(code);
+      if (L.length) toast(`${code} còn hàng (${L.join(", ")}), về 0 hết mới đổi được mã.`, 6000);
+      return !!L.length;
+    },
+    lock(code) { // khóa ô mã ở form sửa khi còn hàng
+      const i = document.getElementById("fcode"), d = document.getElementById("fdel"); if (!i) return;
+      if (d && code) d.textContent = g(() => A().P[code].stop) ? "Kinh doanh lại" : "Dừng kinh doanh";
+      const L = code ? leftOver(code) : []; let n = document.getElementById("kpfcode");
+      i.readOnly = !!L.length; i.style.opacity = L.length ? ".6" : "";
+      if (!L.length) return n?.remove();
+      if (!n) { n = document.createElement("div"); n.id = "kpfcode"; n.className = "hint"; i.after(n); }
+      n.textContent = `Còn hàng (${L.join(", ")}) nên chưa đổi được mã.`;
+    },
+    async stop(code) {
+      const p = g(() => A().P[code]); if (!p) return;
+      if (!A().R("p_del")) return toast("Bạn chưa được cấp quyền dừng kinh doanh mã");
+      const on = !p.stop, L = leftOver(code);
+      if (!(await A().ask(on ? `Dừng kinh doanh mã <b>${h(code)}</b>? Không nhập thêm, không lập phiếu cắt mới được nữa. ${L.length ? `Hàng đang còn (${h(L.join(", "))}) vẫn bán, trả, chuyển bình thường. ` : ""}Phiếu cũ giữ nguyên, mở lại được bất cứ lúc nào.`
+        : `Kinh doanh lại mã <b>${h(code)}</b>?`, on ? "Dừng kinh doanh" : "Kinh doanh lại"))) return;
+      if (window.kpPinGate && !(await window.kpPinGate((on ? "dừng kinh doanh" : "kinh doanh lại") + " mã " + code))) return;
+      try { await A().db.doc("products/" + code).update({ stop: on ? { at: Date.now(), by: A().me || "", byName: A().myNm() } : null, updatedAt: Date.now() }); } catch (e) { return toast(e.kpMsg || e.message || "Chưa lưu được", 5000); }
+      A().close(); toast((on ? "Đã dừng kinh doanh " : "Đã kinh doanh lại ") + code);
+    },
+    noStop(codes) {
+      const L = [...new Set(codes)].filter((c) => g(() => A().P[c].stop));
+      if (L.length) toast(`${L.join(", ")} đã dừng kinh doanh, không nhập thêm hoặc cắt mới được. Muốn làm tiếp thì mở mã, bấm Kinh doanh lại.`, 6000);
+      return !!L.length;
     },
     // Gọi ngay trước khi app lưu mã đã sửa: shim gửi kèm bảng đổi tên để server đổi luôn trong mọi phiếu (local/rename.mjs).
     ren(from, to, cols, sizes) {

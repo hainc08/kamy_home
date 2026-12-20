@@ -3,7 +3,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { renameSlips } from "../local/rename.mjs";
+import { renameSlips, leftOver } from "../local/rename.mjs";
 import { startServer, seedUsers, newPw, tmpDir, login, call, mkAcc, setPin, ticket } from "./helpers.mjs";
 
 const L = (code = "A", color = "Đen", size = "S", o = {}) => ({ code, color, size, qty: 1, ...o });
@@ -35,6 +35,19 @@ test("định mức sang mã mới kèm màu; mã mới đã có định mức t
   assert.deepEqual(run({ bom: { A: bom } }, REN, "A"), { "set bom/A": { mats: [{ mat: "v" }], cmats: { Than: [1] } } });
   assert.deepEqual(run({ bom: { A: { mats: [] } } }, REN, "A"), {});
 });
+test("leftOver: kho tổng, chi nhánh, đang chuyển, xưởng; bù trừ giữa size, số âm vẫn là chưa về 0", () => {
+  const db = (o) => ({ products: { A: { stock: {} } }, branches: { b: { name: "Q1" }, x: { name: "cũ", status: "deleted" } }, munits: { u: { name: "May 1" } }, ...o });
+  assert.deepEqual(leftOver(db({}), "A"), []);
+  assert.deepEqual(leftOver(db({ products: { A: { stock: { a__S: 3, a__M: -3 } } } }), "A"), ["kho tổng lệch size"]);
+  assert.deepEqual(leftOver(db({ products: { A: { stock: { a__S: -2 } } } }), "A"), ["kho tổng -2"]);
+  assert.deepEqual(leftOver(db({ bmoves: { i: { br: "b", type: "xin", lines: [L()] }, j: { br: "x", type: "xin", lines: [L()] } } }), "A"), ["Q1 1"]);
+  assert.deepEqual(leftOver(db({ transfers: { t: { st: "wait_br", lines: [L()] }, d: { st: "done", lines: [L()] } } }), "A"), ["đang chuyển 1"]);
+  const inn = { op: "in", lines: [{ ...L(), to: "u" }, { ...L("C"), to: "u" }] };
+  assert.deepEqual(leftOver(db({ mprod: { i: inn } }), "A"), ["May 1 1"]);
+  assert.deepEqual(leftOver(db({ mprod: { i: inn, o: { op: "done", from: "u", lines: [{ ...L(), to: "KHO" }] } } }), "A"), []);
+  assert.deepEqual(leftOver(db({ mprod: { i: { op: "in", lines: [{ ...L(), to: "CUT" }] } } }), "A"), ["đã cắt chưa giao 1"]);
+  assert.deepEqual(leftOver(db({ mprod: { i: { op: "in", from: "CUT", lines: [{ ...L(), to: "u" }] } } }), "A"), ["May 1 1"]);
+});
 
 const stops = []; after(async () => { for (const s of stops) await s(); });
 test("server: đổi cùng một lần ghi, cần mật mã, chỉ từ mã đang có sang mã chưa có; lịch sử ghi là app tự cập nhật", async () => {
@@ -45,14 +58,17 @@ test("server: đổi cùng một lần ghi, cần mật mã, chỉ từ mã đan
   const all = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"), "utf8"));
   const p = { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} }, set = (c, id, data) => call(s.base, own, "/api/set", { c, id, data });
   for (const id of ["A", "Z"]) await set("products", id, { ...p, code: id });
+  await set("branches", "b1", { name: "Q1", staff: [] });
   await set("bmoves", "m", { br: "b1", type: "xin", lines: [L()] });
   const np = { ...p, code: "B", colors: ["Than"] }, ren = { from: "A", colors: { "Đen": "Than" }, sizes: {} };
   const save = (id, data, r, tk) => call(s.base, nv.cookie, "/api/set", { c: "products", id, data, ren: r, act: { id: "x", btn: "Lưu mã hàng", tk } });
-  assert.equal((await save("B", np, ren)).status, 428); assert.equal(all("bmoves").m.lines[0].code, "A");
   const tk = await ticket(s.base, nv.cookie, PIN);
   assert.equal((await save("Z", { ...p, code: "Z" }, ren, tk)).status, 400, "gộp vào mã đang có");
   assert.equal((await save("B", np, { ...ren, from: "KHONG" }, tk)).status, 400, "mã cũ không có");
-  assert.equal((await save("B", np, ren, tk)).status, 200);
+  const con = await save("B", np, ren, tk); assert.equal(con.status, 409); assert.match(con.body.error, /A còn hàng \(Q1 1\)/);
+  await set("bmoves", "m2", { br: "b1", type: "xout", lines: [L()] });
+  assert.equal((await save("B", np, ren)).status, 428); assert.equal(all("bmoves").m.lines[0].code, "A");
+  assert.equal((await save("B", np, ren, tk)).status, 200); assert.equal(all("products").A, undefined, "mã cũ bỏ cùng lúc");
   assert.deepEqual([all("bmoves").m.lines[0].code, all("bmoves").m.lines[0].color, all("products").B.colors], ["B", "Than", ["Than"]]);
   const H = (await call(s.base, own, "/api/audit?limit=20")).body.items; assert.ok(H, "đọc lịch sử");
   const e = H.find((x) => x.c === "bmoves" && x.op === "edit"); assert.equal(e?.auto, 1);
@@ -60,4 +76,16 @@ test("server: đổi cùng một lần ghi, cần mật mã, chỉ từ mã đan
   assert.equal((await save("B", { ...np, colors: ["Xám"] }, { from: "B", colors: { Than: "Xám" }, sizes: {} }, tk)).status, 200);
   assert.equal(all("bmoves").m.lines[0].color, "Xám");
   const q = (await call(s.base, own, "/api/audit?limit=20")).body.items.find((x) => x.c === "products" && x.op === "edit"); assert.equal(q.auto, undefined);
+});
+test("mã hàng không xóa được kể cả Admin; dừng kinh doanh cần quyền, mật mã và lý do", async () => {
+  const dir = tmpDir(), pw = newPw(), PIN = "2468"; seedUsers(dir, [{ email: "chu@shop.vn", pw }]);
+  const s = await startServer({ dir, env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@shop.vn" } }); stops.push(s.stop);
+  const own = (await login(s.base, "chu", pw)).cookie; await setPin(s.base, own, PIN);
+  const mk = async (user, rights) => { const a = await mkAcc(s.base, own, { user, role: "sales", rights }); return { ...a, tk: await ticket(s.base, a.cookie, PIN) }; };
+  const a = await mk("coquyen", { p_edit: true, p_del: true }), b = await mk("khongquyen", { p_edit: true }), tk = await ticket(s.base, own, PIN);
+  await call(s.base, own, "/api/set", { c: "products", id: "A", data: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } });
+  for (const [ck, t, o] of [[own, tk, {}], [a.cookie, a.tk, {}], [a.cookie, a.tk, { bulk: true }]]) assert.equal((await call(s.base, ck, "/api/delete", { c: "products", id: "A", act: { tk: t }, ...o })).status, 409);
+  const stop = (u, t) => call(s.base, u.cookie, "/api/update", { c: "products", id: "A", data: { stop: { at: 1 } }, act: { tk: t } });
+  assert.deepEqual([(await stop(b, b.tk)).status, (await stop(a)).status, (await stop(a, a.tk)).status], [403, 428, 200]);
+  assert.equal((await call(s.base, own, "/api/delete", { c: "products", id: "A", bulk: true, act: { tk } })).status, 200, "Admin xóa toàn bộ dữ liệu, khôi phục bản sao lưu");
 });

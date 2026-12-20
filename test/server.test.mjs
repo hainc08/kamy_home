@@ -98,7 +98,7 @@ test("lịch sử thay đổi: ghi thêm/sửa/xóa kèm người làm, nút b�
   await post("/api/update", { c: "products", id: "H1", data: { stock: { "Đen__S": 0 }, updatedAt: 5 }, act });
   await post("/api/update", { c: "products", id: "H1", data: { updatedAt: 6 } }); // chỉ đổi dấu thời gian: không ghi
   await post("/api/set", { c: "reads", id: "demo-owner", data: { chat: 1 } }); // bảng tự động: không ghi
-  await post("/api/delete", { c: "products", id: "H1", act: { id: "act2", btn: "Xóa mã", ctx: "" } });
+  await post("/api/delete", { c: "products", id: "H1", bulk: true, act: { id: "act2", btn: "Xóa mã", ctx: "" } });
   const r = await fetch(BASE + "/api/audit?from=0");
   assert.equal(r.status, 200);
   const L = (await r.json()).items.filter((e) => e.c === "products" && e.id === "H1");

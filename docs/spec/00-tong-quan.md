@@ -79,7 +79,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | Kho | p_view | Xem kho (luôn bật) | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | p_add | Thêm mã | — | — | ✔ | — | ✔ |
 | | p_edit | Sửa mã | — | — | ✔ | — | ✔ |
-| | p_del | Xóa mã | — | — | ✔ | — | ✔ |
+| | p_del | Dừng kinh doanh mã (CR-016; prototype: Xóa mã) | — | — | ✔ | — | ✔ |
 | | p_cost | Xem giá vốn | — | ✔ | — | — | ✔ |
 | Nhập | s_in | Nhập hàng | — | — | ✔ | — | ✔ |
 | | s_ret | Nhận khách trả | — | — | ✔ | — | ✔ |

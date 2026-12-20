@@ -19,7 +19,7 @@ import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, chec
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
-import { renameSlips } from "./rename.mjs";
+import { renameSlips, leftOver } from "./rename.mjs";
 import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -648,7 +648,7 @@ const HTML_FIXES = {
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
      "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
      "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get editing(){return editing||PICK_EDIT},get REASON(){return REASON},get RGR(){return RGR}," +
-     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst(),brStock:b=>brStock(b),fifoVal:w=>fifoVal(w),pcost:(c,o)=>pcost(c,o)};"],
+     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst(),brStock:b=>brStock(b),get MH(){return MH},get MU(){return MU},fifoVal:w=>fifoVal(w),pcost:(c,o)=>pcost(c,o)};"],
   ],
   // Mật mã và lý do (CR-005): hộp hỏi ở kamy-patch.js thay hộp mật mã của app khi server bật chặn (window.kpPinGate, kpPinAsk).
   mat_ma_ly_do: [
@@ -667,12 +667,29 @@ const HTML_FIXES = {
     ["async function brDel(m){", "async function brDel(m){if(m.type==='in'||m.type==='back')return kpXf.cancel(m);"],
     ["async function brRestore(m){", "async function brRestore(m){if(m.type==='in'||m.type==='back')return kpXf.noRestore(m);"],
     ["function brDoc(id){navMark(brDoc,[id]);", "function brDoc(id){navMark(brDoc,[id]);if(window.kpXf&&kpXf.open(id))return;"],
-    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,fCol,fSz))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
-    ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p||kpXf.busy(code))return;"],
+    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,fCol,fSz)||code!==editing&&kpXf.noRen(editing))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
+    ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p)return;return kpXf.stop(code);"],
     ["await db.doc('products/'+code).set({...P[editing],...data,stock:st});", "kpXf.ren(editing,code,fCol,fSz);await db.doc('products/'+code).set({...P[editing],...data,stock:st});"],
     ["{const ch=(OT.rows||[]).some(r=>r.code===editing);if(ch)await otSave((OT.rows||[]).map(r=>r.code===editing?{...r,code}:r))}", "{}"], // server đổi tồn đầu kỳ cùng lúc (rename.mjs)
     ["m.type!=='back'||m.dest!=='dmg'", "m.type!=='back'||m.dest!=='dmg'||m.xf"],
     ["const BK_COLS=['matskip',", "const BK_COLS=['transfers','matskip',"],
+  ],
+  // Không xóa mã, chỉ dừng kinh doanh; còn hàng thì không đổi mã (CR-016). Luật ở server, kamy-chuyen.js (noRen, lock, stop, noStop).
+  dung_kinh_doanh: [
+    ["['p_del','Xóa mã']", "['p_del','Dừng kinh doanh mã']"],
+    ["data-delp>Xóa mã</button>", "data-delp>${p.stop?'Kinh doanh lại':'Dừng kinh doanh'}</button>"],
+    ["<h2 style=\"margin:0\">${esc(p.code)}</h2>", "<h2 style=\"margin:0\">${esc(p.code)}${p.stop?' <span class=\"kpstop\">Dừng kinh doanh</span>':''}</h2>"],
+    ["<div class=\"cd\">${esc(p.code)}</div><div class=\"nm\">${esc(p.name||'')}${p.price?' · <span style=\"white-space:nowrap\">'", "<div class=\"cd\">${esc(p.code)}${p.stop?' <span class=\"kpstop\">Dừng kinh doanh</span>':''}</div><div class=\"nm\">${esc(p.name||'')}${p.price?' · <span style=\"white-space:nowrap\">'"],
+    ["$('#fcode').value=p.code;", "$('#fcode').value=p.code;window.kpXf&&kpXf.lock(code);"],
+    ["editing=null;fImgs=[];galRender();$('#pf').reset();", "editing=null;fImgs=[];galRender();$('#pf').reset();window.kpXf&&kpXf.lock(null);"],
+    ["(n,p)=>n>0&&n<=lowT(p)", "(n,p)=>n>0&&n<=lowT(p)&&!p?.stop"],
+    ["else if(!KF)arr.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));", "else if(!KF)arr.sort((a,b)=>(!!a.stop-!!b.stop)||(b.updatedAt||0)-(a.updatedAt||0));"],
+    ["function addLine(code){", "function addLine(code){if(PT==='in'&&kpXf.noStop([code]))return;"],
+    ["zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);", "if(C.type==='in'&&!C.edit&&kpXf.noStop(lines.map(l=>l.code)))return false;zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);"],
+    ["function coSave(){", "function coSave(){if(!PRD.cord.id&&kpXf.noStop(PRD.codes))return;"],
+    ["const {L,err,warn,ext}=mCollect();const EXA=", "const {L,err,warn,ext}=mCollect();if(t==='cat'&&op==='in'&&!PRD.cdone&&kpXf.noStop(L.map(l=>l.code)))return;const EXA="],
+    ["async function wipe(prog){let n=0;", "async function wipe(prog){window.kpBulk=true;let n=0;"],
+    ["FO={rows:[]}}catch{}return n}", "FO={rows:[]}}catch{}window.kpBulk=false;return n}"],
   ],
   // Hàng đang chuyển: tính vào Vốn thực tế (đúng giá vốn từng đợt: lô kho tổng phủ thêm số đang đi đường) và hiện ở chi tiết mã.
   dang_chuyen: [
@@ -867,7 +884,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {
-      let { c, id, data, merge, origin, act, v, ren } = await jsonBody(req);
+      let { c, id, data, merge, origin, act, v, ren, bulk } = await jsonBody(req);
       still();
       // Trang mở từ trước bản này (shim luôn gửi origin) trừ kho trước rồi mới ghi phiếu: chặn từ lần ghi đầu để kho không bị trừ mà không có phiếu.
       if (origin && v !== CLIENT_VER) return send(res, 409, { error: "Phần mềm vừa có bản mới, tải lại trang rồi làm lại" });
@@ -885,11 +902,19 @@ const server = http.createServer(async (req, res) => {
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
+      // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
+      if (c === "products" && kind === "del" && prev && !(u.owner && bulk === true)) return send(res, 409, { error: "Mã hàng không xóa được, chỉ dừng kinh doanh" });
+      if (c === "products" && kind !== "del" && !canManageStaff(u) && !hasRight(u, "p_del") && JSON.stringify((prev || db.products?.[ren?.from])?.stop) !== JSON.stringify(next.stop)) return send(res, 403, { error: "permission-denied" });
       // Sửa mã hàng có kèm đổi mã, tên màu, tên size: mọi phiếu đổi theo trong cùng một lần ghi (moves do app tự đổi).
       ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
       if (ren && [...Object.values(ren.colors), ...Object.values(ren.sizes)].some((x) => typeof x !== "string")) return send(res, 400, { error: "invalid-argument" });
       if (ren && ren.from !== id && (prev || !Object.hasOwn(db.products || {}, ren.from))) return send(res, 400, { error: "invalid-argument" });
-      const plan = () => { const t = xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) }); return t.error ? t : { ops: [...t.ops, ...renameSlips(db, id, ren)] }; };
+      const plan = () => { // đổi mã: mọi nơi phải hết hàng, mã cũ bỏ trong cùng lần ghi
+        const moved = ren.from !== id, left = moved ? leftOver(db, ren.from) : [];
+        if (left.length) return { status: 409, error: `${ren.from} còn hàng (${left.join(", ")}), về 0 hết mới đổi được mã` };
+        const t = xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) });
+        return t.error ? t : { ops: [...t.ops, ...renameSlips(db, id, ren), ...(moved ? [{ kind: "del", c: "products", id: ren.from }] : [])] };
+      };
       const moved = ren ? plan() : { ops: [] };
       if (moved.error) return send(res, moved.status, { error: moved.error });
       const block = moved.ops.length ? "" : transferBlock(c, id, prev, next);

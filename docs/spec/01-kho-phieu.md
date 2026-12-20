@@ -28,8 +28,8 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 - BR-SP-01. Tạo mới có bảng nhập tồn màu × size; ô > 0 sinh phiếu `moves {type:'in', reason:'init', unit=cost}`.
 - BR-SP-02. Sửa mã: tồn chuyển theo tên gốc của màu/size. Xóa màu/size đang có tồn → hỏi "…Số này sẽ bị xóa khỏi kho." rồi mất tồn, không có phiếu (Q4).
-- BR-SP-03. Đổi mã: hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5). Bản web (20/12/2026) sửa lỗi của prototype: đổi mã, tên màu, tên size thì phiếu chi nhánh, phiếu chuyển, phiếu sản xuất, đền xưởng, sắp hàng, trở hàng, phiếu cắt, việc cắt được giao, NVL đã dùng, định mức, tồn đầu kỳ và phiếu trong nhật ký xóa cũng đổi theo, cùng một lần ghi với mã hàng (`local/rename.mjs`); không đổi được sang mã đang có.
-- BR-SP-04. Xóa mã (`p_del`): hỏi, xóa, ghi `logs` kind `product`. Phiếu cũ giữ nguyên. Dòng tồn đầu kỳ của mã bị bỏ khỏi Vốn ban đầu.
+- BR-SP-03. Đổi mã chỉ khi kho tổng, mọi chi nhánh, hàng đang chuyển, hàng ở xưởng, đã cắt chưa giao đều 0 (CR-016; `leftOver` ở `local/rename.mjs`). Khi đó hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5). Bản web (20/12/2026) sửa lỗi của prototype: đổi mã, tên màu, tên size thì phiếu chi nhánh, phiếu chuyển, phiếu sản xuất, đền xưởng, sắp hàng, trở hàng, phiếu cắt, việc cắt được giao, NVL đã dùng, định mức, tồn đầu kỳ và phiếu trong nhật ký xóa cũng đổi theo, cùng một lần ghi với mã hàng (`local/rename.mjs`); không đổi được sang mã đang có.
+- BR-SP-04. Không xóa mã (CR-016). Nút "Dừng kinh doanh" (`p_del`, mật mã, lý do) ghi `products.stop = {at, by, byName}`; "Kinh doanh lại" bỏ đi. Mã đã dừng: có nhãn, xếp cuối, không nhập thêm, không lập phiếu cắt mới; vẫn bán, trả, chuyển, kiểm kê hàng còn lại. Server từ chối xóa `products`, trừ khi Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu. Prototype: xóa được, ghi `logs` kind `product`; dòng nhật ký cũ vẫn khôi phục được.
 - BR-SP-05. Tạo hàng loạt (AI điền bảng): mỗi dòng mã, tên, giá bán, giá vốn, màu, size (phân cách `,;/`), giá may/giặt/hoàn thiện, ảnh. Lỗi theo dòng: "Mã này đã có trong kho, sẽ bỏ qua", "Mã bị trùng trong danh sách", "Màu bị trùng". Mã có tồn sinh `moves in/init` ghi chú "Tạo hàng loạt".
 
 **Thông báo lỗi (nguyên văn):** "Bạn không có quyền sửa mã hàng" · "Mã chỉ gồm chữ không dấu, số, dấu - hoặc _" · "Mã X đã có rồi" · "Bạn chưa được cấp quyền sửa mã" / "…thêm mã" · "Cần ít nhất 1 màu" · "Màu “X” bị trùng. Mỗi mã chỉ được có mỗi màu 1 lần." · "Cần ít nhất 1 size".
@@ -49,7 +49,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | Màn | Thành phần | Hành động |
 | --- | --- | --- |
 | Kho (tab mặc định) | Ô số liệu: số mã; tổng SP = Σ max(0, tồn) kèm số đang âm; NVL sắp hết; đang sản xuất; "Shop đang nợ (NCC, tiền công)". Thanh lệnh/tìm (AI, giọng nói). Bộ lọc nhanh. Lưới thẻ mã | Bấm thẻ → Chi tiết mã |
-| Chi tiết mã | Ảnh, giá, bảng tồn màu × size, tồn từng chi nhánh | Bắt đầu sản xuất (m_edit) · Nhập mã này · Bán / xuất · Sửa mã, màu, size, ảnh · Sửa số tồn · Xóa mã |
+| Chi tiết mã | Ảnh, giá, bảng tồn màu × size, tồn từng chi nhánh | Bắt đầu sản xuất (m_edit) · Nhập mã này · Bán / xuất · Sửa mã, màu, size, ảnh · Sửa số tồn · Dừng kinh doanh |
 | Chi tiết hàng tồn | Mỗi dòng mã × màu, cột là size | Lọc chữ, màu, size, khoảng tồn, còn/hết; sắp tăng/giảm; theo mã; PDF |
 
 **Bộ lọc nhanh:** Hết hàng (tổng = 0) · Sắp hết (0 < tổng ≤ lowT) · < 50 · < 100. `lowT(p) = minStock > 0 ? minStock : 10`.
