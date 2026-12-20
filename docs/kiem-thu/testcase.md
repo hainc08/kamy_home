@@ -2,14 +2,14 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 222 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 223 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
 
 ## Kho, mã hàng, phiếu nhập xuất, phiếu sắp hàng, đơn hàng (docs/spec/01)
 
-File `test/ui/a-kho.mjs`, 30 ca.
+File `test/ui/a-kho.mjs`, 31 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,7 @@ File `test/ui/a-kho.mjs`, 30 ca.
 | PH-16 | NFR-13 | Vừa | Tải lại trang khi đang làm dở thì còn bản nháp | Phiếu bán đang điền Đen S 2 | Đợi tự lưu nháp → tải lại trang → Tiếp tục | Hỏi bản nháp; tiếp tục thì còn đủ số |
 | PK-01 | US-PK-01, 1.6 | Cao | Phiếu sắp hàng chuyển thành phiếu bán | Đen S tồn 10 | Tạo phiếu sắp hàng 5 cái cho Khách Một; mở phiếu → chuyển thành phiếu bán → lưu | Lúc sắp hàng kho không đổi; bán xong tồn 5, phiếu sắp hàng đã xong và gắn phiếu bán |
 | DH-01 | 1.7, BR-CN-02 | Vừa | Lọc đơn theo loại và “Chỉ đơn còn nợ” | 1 phiếu nhập đã trả đủ, 1 phiếu bán đủ tiền, 1 phiếu bán còn nợ | Đơn hàng → Tất cả ngày → loại Bán → tích Chỉ đơn còn nợ | Lần lượt 3, 2, 1 đơn |
+| KHO-41 | BR-SP-03 | Cao | Đổi mã và tên màu: tồn chi nhánh, hàng ở xưởng, định mức, tồn đầu kỳ đổi theo | AO-01 Đen S: Q1 có 10, xưởng may giữ 5; có định mức và dòng tồn đầu kỳ | Sửa AO-01 thành AO-09, màu Đen thành Than → Lưu | Q1 có 10 và xưởng giữ 5 ở AO-09 Than, không còn gì ở AO-01 |
 
 ## Khách, NCC, công nợ, thanh toán, chứng từ (docs/spec/02)
 

@@ -9,7 +9,7 @@ const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] 
 const bad = (status, error) => ({ status, error });
 const key = (l) => l.color + "__" + l.size, full = (l) => l.code + "|" + key(l);
 const OPEN = new Set(["wait_br", "wait_main", "x_br", "x_main"]);
-const isOpen = (t) => OPEN.has(t?.st);
+export const isOpen = (t) => OPEN.has(t?.st);
 const moving = (t) => isOpen(t) && t.x?.prev !== "done"; // x.prev = done: hàng đã tới nơi, chỉ đang xin hủy
 
 // Số hàng tốt đang trên đường, theo mã rồi theo "Màu__Size".

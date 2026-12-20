@@ -28,7 +28,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 - BR-SP-01. Tạo mới có bảng nhập tồn màu × size; ô > 0 sinh phiếu `moves {type:'in', reason:'init', unit=cost}`.
 - BR-SP-02. Sửa mã: tồn chuyển theo tên gốc của màu/size. Xóa màu/size đang có tồn → hỏi "…Số này sẽ bị xóa khỏi kho." rồi mất tồn, không có phiếu (Q4).
-- BR-SP-03. Đổi mã: hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5).
+- BR-SP-03. Đổi mã: hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5). Bản web (20/12/2026) sửa lỗi của prototype: đổi mã, tên màu, tên size thì phiếu chi nhánh, phiếu chuyển, phiếu sản xuất, đền xưởng, sắp hàng, trở hàng, phiếu cắt, việc cắt được giao, NVL đã dùng, định mức, tồn đầu kỳ và phiếu trong nhật ký xóa cũng đổi theo, cùng một lần ghi với mã hàng (`local/rename.mjs`); không đổi được sang mã đang có.
 - BR-SP-04. Xóa mã (`p_del`): hỏi, xóa, ghi `logs` kind `product`. Phiếu cũ giữ nguyên. Dòng tồn đầu kỳ của mã bị bỏ khỏi Vốn ban đầu.
 - BR-SP-05. Tạo hàng loạt (AI điền bảng): mỗi dòng mã, tên, giá bán, giá vốn, màu, size (phân cách `,;/`), giá may/giặt/hoàn thiện, ảnh. Lỗi theo dòng: "Mã này đã có trong kho, sẽ bỏ qua", "Mã bị trùng trong danh sách", "Màu bị trùng". Mã có tồn sinh `moves in/init` ghi chú "Tạo hàng loạt".
 

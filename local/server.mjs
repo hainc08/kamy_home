@@ -19,13 +19,14 @@ import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, chec
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
+import { renameSlips } from "./rename.mjs";
 import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 2; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 3; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
@@ -406,7 +407,7 @@ async function writeMany(ops, who, act) {
     return { status: 503, error: "Chưa lưu được, thử lại sau" };
   }
   for (const o of L) broadcast(o.kind === "del" ? { type: "del", c: o.c, id: o.id } : { type: "set", c: o.c, id: o.id, data: o.data });
-  for (const o of L) await audit(who, o.c === "products" ? { ...act, [AUTO]: true } : act, o.kind, o.c, o.id, o.prev, o.kind === "del" ? undefined : o.data);
+  for (const o of L) await audit(who, (o.auto ?? o.c === "products") ? { ...act, [AUTO]: true } : act, o.kind, o.c, o.id, o.prev, o.kind === "del" ? undefined : o.data);
   return { status: 200 };
 }
 let xfChain = Promise.resolve(); // từng phiếu một: hai máy bấm cùng lúc thì máy sau thấy phiếu đã đổi
@@ -669,6 +670,7 @@ const HTML_FIXES = {
     ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,fCol,fSz))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
     ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p||kpXf.busy(code))return;"],
     ["await db.doc('products/'+code).set({...P[editing],...data,stock:st});", "kpXf.ren(editing,code,fCol,fSz);await db.doc('products/'+code).set({...P[editing],...data,stock:st});"],
+    ["{const ch=(OT.rows||[]).some(r=>r.code===editing);if(ch)await otSave((OT.rows||[]).map(r=>r.code===editing?{...r,code}:r))}", "{}"], // server đổi tồn đầu kỳ cùng lúc (rename.mjs)
     ["m.type!=='back'||m.dest!=='dmg'", "m.type!=='back'||m.dest!=='dmg'||m.xf"],
     ["const BK_COLS=['matskip',", "const BK_COLS=['transfers','matskip',"],
   ],
@@ -883,10 +885,11 @@ const server = http.createServer(async (req, res) => {
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
-      // Sửa mã hàng có kèm đổi mã, tên màu, tên size: phiếu chuyển chưa xong đổi theo trong cùng một lần ghi.
+      // Sửa mã hàng có kèm đổi mã, tên màu, tên size: mọi phiếu đổi theo trong cùng một lần ghi (moves do app tự đổi).
       ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
       if (ren && [...Object.values(ren.colors), ...Object.values(ren.sizes)].some((x) => typeof x !== "string")) return send(res, 400, { error: "invalid-argument" });
-      const plan = () => xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) });
+      if (ren && ren.from !== id && (prev || !Object.hasOwn(db.products || {}, ren.from))) return send(res, 400, { error: "invalid-argument" });
+      const plan = () => { const t = xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) }); return t.error ? t : { ops: [...t.ops, ...renameSlips(db, id, ren)] }; };
       const moved = ren ? plan() : { ops: [] };
       if (moved.error) return send(res, moved.status, { error: moved.error });
       const block = moved.ops.length ? "" : transferBlock(c, id, prev, next);
@@ -897,7 +900,7 @@ const server = http.createServer(async (req, res) => {
       if (!need && autoColl(c)) act[AUTO] = true;
       if (need && prev === undefined && isRestore(c, id, data, db)) act[RES] = true;
       const r = moved.ops.length
-        ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
+        ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
         : await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }

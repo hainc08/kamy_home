@@ -270,11 +270,11 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       toast(cols ? `${code} ${hit.replace("__", " ")} đang nằm trong phiếu chuyển hàng: đổi tên được, chưa xóa được.` : "Mã này đang có hàng chuyển đi chi nhánh, xử lý xong phiếu rồi xóa.", 6000);
       return true;
     },
-    // Gọi ngay trước khi app lưu mã đã sửa: shim gửi kèm bảng đổi tên để server đổi luôn trong phiếu đang chuyển.
+    // Gọi ngay trước khi app lưu mã đã sửa: shim gửi kèm bảng đổi tên để server đổi luôn trong mọi phiếu (local/rename.mjs).
     ren(from, to, cols, sizes) {
       const M = (L) => Object.fromEntries((L || []).filter((x) => x.orig && x.name.trim() && x.name.trim() !== x.orig).map((x) => [x.orig, x.name.trim()]));
       const colors = M(cols), zs = M(sizes);
-      window.kpRen = keysOf(from).size && (from !== to || Object.keys(colors).length || Object.keys(zs).length) ? { from, to, colors, sizes: zs } : null;
+      window.kpRen = from !== to || Object.keys(colors).length || Object.keys(zs).length ? { from, to, colors, sizes: zs } : null;
     },
     qty, total, value, cost,
     note: (code) => { const n = total(code); return n ? ` · 🚚 Đang chuyển: ${n} cái` : ""; },
