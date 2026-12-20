@@ -101,6 +101,10 @@ Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay 
 | 14.1 | Mặc định chưa thanh toán, có thanh toán thì tự điền; theo dõi công nợ riêng từng đơn vị | Phần B, mục Công nợ vận chuyển |
 | Thêm | Giao diện cửa hàng chính xem được mọi thông tin của chi nhánh | Phần A, điều 5 |
 
+## Cần chủ dự án đồng ý trước khi code
+
+**Thêm dòng "Đơn vị vận chuyển" vào phần "Shop còn nợ" của báo cáo Vốn thực tế.** Hiện phần này chỉ gồm NCC hàng, NCC vải và NVL, xưởng gia công. Nếu không thêm, phí vận chuyển còn nợ đã tính vào chi phí nhưng không nằm trong số shop đang nợ, nên "Sau khi trả hết nợ" và "So với vốn ban đầu" cao hơn thực tế đúng bằng số nợ vận chuyển. Ví dụ nợ Xe Tùng 200.000 thì hai số này cao hơn 200.000. Đây là thay đổi công thức báo cáo nên phải có đồng ý. Các số khác (Tồn quỹ, Vốn thực tế, lãi lỗ) giữ nguyên.
+
 ## Tự chốt, không hỏi khách
 
 - NCC chia theo nơi: khách viết "hoặc có thể", chọn chia cho đồng nhất với khách hàng.
