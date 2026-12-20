@@ -25,6 +25,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
+const CLIENT_VER = 2; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
@@ -646,7 +647,7 @@ const HTML_FIXES = {
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
      "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
      "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get editing(){return editing||PICK_EDIT},get REASON(){return REASON},get RGR(){return RGR}," +
-     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
+     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst(),brStock:b=>brStock(b),fifoVal:w=>fifoVal(w),pcost:(c,o)=>pcost(c,o)};"],
   ],
   // Mật mã và lý do (CR-005): hộp hỏi ở kamy-patch.js thay hộp mật mã của app khi server bật chặn (window.kpPinGate, kpPinAsk).
   mat_ma_ly_do: [
@@ -674,13 +675,21 @@ const HTML_FIXES = {
   dang_chuyen: [
     ["const pools=RC.S[w]||{};let v=0;", "const pools=RC.S[w==='M+'?'M':w]||{};let v=0;"],
     ["const qOf={};if(w==='M'){", "const qOf={};if(w==='M+')for(const c in P)for(const [k,q] of Object.entries(kpXf.qty(c))){const kk=c+'|'+k.split('__')[0];qOf[kk]=(qOf[kk]||0)+q}if(w==='M'||w==='M+'){"],
-    ["r.all=r.tq+r.kho+r.brT+r.wip+r.nvl+r.fab+r.kh;", "r.tr=0;try{const a=fifoVal('M+'),b=fifoVal('M');if(a!=null&&b!=null)r.tr=a-b;else for(const c in P)for(const [k,q] of Object.entries(kpXf.qty(c)))r.tr+=q*pcost(c,k.split('__')[0]);r.tr=Math.round(r.tr)}catch{}r.all=r.tq+r.kho+r.tr+r.brT+r.wip+r.nvl+r.fab+r.kh;"],
+    ["r.all=r.tq+r.kho+r.brT+r.wip+r.nvl+r.fab+r.kh;", "r.tr=kpXf.value();r.all=r.tq+r.kho+r.tr+r.brT+r.wip+r.nvl+r.fab+r.kh;"],
     ["v.wip?[row('Hàng đang sản xuất (vải, NVL, công đã làm)',v.wip)]:[]", "v.tr?[row('🚚 Hàng đang chuyển giữa kho tổng và chi nhánh',v.tr)]:[],v.wip?[row('Hàng đang sản xuất (vải, NVL, công đã làm)',v.wip)]:[]"],
     ["v.kho+v.brT+v.wip+v.nvl+v.fab)", "v.kho+v.tr+v.brT+v.wip+v.nvl+v.fab)"],
     ["const all=total(p)+L.reduce(", "const all=total(p)+kpXf.total(code)+L.reduce("],
     ["const all=total(p)+me0+L.reduce(", "const all=total(p)+kpXf.total(code)+me0+L.reduce("],
     ["· kho chính ${total(p)}${L.map(", "· kho chính ${total(p)}${kpXf.note(code)}${L.map("],
     ["· kho chính ${total(p)} · ${esc(brName(id))}", "· kho chính ${total(p)}${kpXf.note(code)} · ${esc(brName(id))}"],
+  ],
+  // Cùng phần hàng đang chuyển đó ở hai chỗ tính tổng tài sản khác: Tổng quan đầu tư và Tiền vốn trong kho.
+  dang_chuyen_tai_san: [
+    ["br=Math.round(br);fab=Math.round(fab);wip=Math.round(wip);\n return `${br?", "br=Math.round(br);fab=Math.round(fab);wip=Math.round(wip);const tr=kpXf.value();\n return `${tr?`<div><b class=\"money\">${money(tr)}</b><span>hàng đang chuyển giữa kho tổng và chi nhánh</span></div>`:''}${br?"],
+    ["money(sv+mv+invAll+br+fab+wip)", "money(sv+mv+invAll+tr+br+fab+wip)"],
+    ["+capBr().reduce((a,x)=>a+x.v,0);\n{const _kc=kCapSheet;", "+capBr().reduce((a,x)=>a+x.v,0)+(window.kpXf?kpXf.cost():0);\n{const _kc=kCapSheet;"],
+    ["const tb=B.reduce((a,x)=>a+x.v,0);\n  const p1=", "const tb=B.reduce((a,x)=>a+x.v,0),kt=kpXf.cost();\n  const p1="],
+    ["${money(main+tb)}</span></b><br>Kho chính: ${money(main)}", "${money(main+tb+kt)}</span></b><br>Kho chính: ${money(main)}${kt?`<br>🚚 Đang chuyển: ${money(kt)}`:''}"],
   ],
   css_media_520: [
     ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
@@ -849,13 +858,16 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
       const cl = { res, key: u.key };
       clients.add(cl);
+      sse(res, "ver", CLIENT_VER);
       sse(res, "snapshot", snapshotFor(u));
       req.on("close", () => clients.delete(cl));
       return;
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {
-      let { c, id, data, merge, origin, act } = await jsonBody(req);
+      let { c, id, data, merge, origin, act, v } = await jsonBody(req);
       still();
+      // Trang mở từ trước bản này (shim luôn gửi origin) trừ kho trước rồi mới ghi phiếu: chặn từ lần ghi đầu để kho không bị trừ mà không có phiếu.
+      if (origin && v !== CLIENT_VER) return send(res, 409, { error: "Phần mềm vừa có bản mới, tải lại trang rồi làm lại" });
       if (!okName(c) || !okName(id)) return send(res, 400, { error: "invalid-argument" });
       if (!canWrite(u, c, id)) return send(res, 403, { error: "permission-denied" });
       if (p !== "/api/delete" && !isObj(data)) return send(res, 400, { error: "invalid-argument" });
@@ -868,6 +880,8 @@ const server = http.createServer(async (req, res) => {
       const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
       const next = kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data };
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
+      // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
+      if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
       const block = transferBlock(c, id, prev, next);
       if (block) return send(res, 409, { error: block });
       const need = !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, next, db);

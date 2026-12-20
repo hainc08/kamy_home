@@ -46,7 +46,8 @@ CREATE TABLE docs (
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
 | capital | tự sinh | kind, cat, amount, method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
 | branches | tự sinh | name, phone, addr, note, staff[], emails[], status, hist | | 04 §4.1 |
-| bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist | →branches, partners, mprod | 04 §4.1 |
+| bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf | →branches, partners, mprod | 04 §4.1 |
+| transfers | tự sinh, xong thì trùng mã `bmoves` | br, type `in`/`back`, dest, st, lines, recv, hold, note, fee, feeM, by, byName, at, x{side, prev, by, byName, at, reason}, hist[] | →branches, products, bmoves | 04 §4.1a |
 | bpays | tự sinh | br, partner, amount, method, dir, bmove, note, status | →branches, bmoves | 04 §4.1 |
 | proofs | `{col}__{id}` | col, id, imgs[], at, editedAt | → bản ghi bất kỳ | 02 §2.5 |
 | chat | tự sinh | text, by, name, role, pick, at | | 06 §6.4 |
@@ -94,6 +95,8 @@ erDiagram
   munits ||--o{ mpay : "unit"
   mprod ||--o{ mpay : "prod (pen)"
   cutords ||--o| mprod : "mdoc"
+  branches ||--o{ transfers : "br"
+  transfers ||--o| bmoves : "cùng mã"
   branches ||--o{ bmoves : "br"
   partners ||--o{ bmoves : "partner"
   bmoves ||--o{ bpays : "bmove"
@@ -113,6 +116,8 @@ erDiagram
 | settings | thành viên | Admin; riêng `openstock` thêm người có `i_edit` |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
+| transfers | thành viên | chỉ server qua `POST /api/transfer` (`04` §4.1a); Admin ghi thẳng khi sao lưu, khôi phục, xóa toàn bộ |
+| bmoves loại `in`, `back` | thành viên | như transfers; các loại khác theo mặc định |
 | members/{uid} | thành viên | Admin; người dùng ghi bản của mình, tên và email server lấy từ tài khoản |
 | backups, secure, invites | Admin | Admin |
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |

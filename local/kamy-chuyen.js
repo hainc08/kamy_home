@@ -85,6 +85,13 @@
       setTimeout(() => t.focus(), 50);
     });
   }
+  // Hủy phiếu chuyển đã hoàn tất mà chi nhánh đã bán bớt: báo trước mã nào sẽ âm. Trả false nếu người dùng quay lại.
+  async function okNeg(t, yes) {
+    const S = g(() => A().brStock(t.br), {}) || {}, sumOf = new Map();
+    if (t.type === "in") for (const l of t.lines || []) sumOf.set(full(l), { l, n: (sumOf.get(full(l))?.n || 0) + (+l.qty || 0) });
+    const neg = [...sumOf.values()].map(({ l, n }) => ({ l, n, have: +(S[l.code] || {})[key(l)] || 0 })).filter((x) => x.have - x.n < 0);
+    return !neg.length || A().ask(`Chi nhánh đã bán bớt hàng của phiếu này. Hủy phiếu thì <b style="color:var(--bad)">Tồn chi nhánh sẽ âm: ${neg.map(({ l, have }) => h(`${l.code} ${l.color} ${l.size} (còn ${have})`)).join(", ")}</b>.`, yes, "Hủy phiếu đã hoàn tất?");
+  }
   async function askCancel() { // trả { ok, reason }: bật mật mã thì lý do nằm trong vé
     if (!window.kpPinGate) { const reason = await askWhy("Hủy phiếu chuyển hàng", "Gửi yêu cầu hủy"); return { ok: !!reason, reason }; }
     const k = window.kpTicket;
@@ -151,6 +158,8 @@ ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
     }
     const BB = [...document.querySelectorAll("#kpxd [data-xa]")]; BB.forEach((x) => (x.disabled = true));
     try {
+      const fin = a === "cancel" ? t.st === "done" : a === "agree" && t.x?.prev === "done";
+      if (fin && !(await okNeg({ ...t, lines: t.recv || t.lines }, a === "agree" ? "Đồng ý hủy" : "Vẫn xin hủy"))) return;
       if (a === "cancel") { const r = await askCancel(); if (!r.ok) return; body.reason = r.reason; }
       if (a === "recheck") { body.reason = await askWhy("Trả lại để chi nhánh kiểm", "Trả lại"); if (!body.reason) return; }
       if (a === "refuse_back") { body.reason = await askWhy("Không nhận hàng trả về", "Không nhận hàng"); if (!body.reason) return; }
@@ -220,6 +229,16 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     }
     return o;
   }
+  // Giá trị hàng đang chuyển theo giá vốn từng đợt, như fifoVal tính kho tổng; chưa tính được theo đợt thì lấy giá vốn của mã.
+  function value() {
+    return g(() => {
+      const a = A().fifoVal("M+"), b = A().fifoVal("M");
+      if (a != null && b != null) return Math.round(a - b);
+      let v = 0; for (const c in A().P) for (const [k, q] of Object.entries(qty(c))) v += q * A().pcost(c, k.split("__")[0]);
+      return Math.round(v);
+    }, 0);
+  }
+  const cost = () => Object.entries(g(() => A().P, {}) || {}).reduce((a, [c, p]) => a + total(c) * (+p.cost || 0), 0);
   const total = (code) => Object.values(qty(code)).reduce((a, v) => a + v, 0);
 
   window.kpXf = {
@@ -237,6 +256,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     list,
     // Gọi từ brDel: phiếu chuyển không xóa thẳng mà xin bên kia đồng ý. Phiếu có từ trước cũng đi đường này.
     async cancel(m) {
+      if (!(await okNeg(m, "Vẫn xin hủy"))) return;
       const r = await askCancel(); if (!r.ok) return;
       if (await send({ a: "cancel", id: m.id, st: XF[m.id]?.st || "done", reason: r.reason })) { toast(DONE.cancel, 4000); open(m.id); }
     },
@@ -250,7 +270,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       if (hit) toast("Mã này đang có hàng chuyển đi chi nhánh, xử lý xong phiếu rồi đổi.", 6000);
       return hit;
     },
-    qty, total,
+    qty, total, value, cost,
     note: (code) => { const n = total(code); return n ? ` · 🚚 Đang chuyển: ${n} cái` : ""; },
   };
 

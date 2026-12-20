@@ -10,10 +10,10 @@
 
 | type | Nghĩa | Tồn CN | Kho tổng | Vượt tồn |
 | --- | --- | --- | --- | --- |
-| in | Nhận hàng từ kho tổng (có phí vận chuyển) | + | − | Chặn |
+| in | Nhận hàng từ kho tổng (có phí vận chuyển). Chỉ ghi khi phiếu chuyển hoàn tất (§4.1a) | + | − (lúc lập phiếu chuyển) | Chặn |
 | out | Bán hàng (giá, công nợ) | − | | **Cảnh báo** "Lưu vẫn được, tồn chi nhánh sẽ âm." |
 | ret | Khách trả hàng | + (0 nếu `restock:false`) | | |
-| back | Trả về kho tổng; `dest:'good'` vào kho chính, `'dmg'` vào hàng hỏng | − | + (good) | Chặn |
+| back | Trả về kho tổng; `dest:'good'` vào kho chính, `'dmg'` vào hàng hỏng. Còn `xf:1` là đang chờ kho tổng nhận | − | + (good, lúc kho tổng xác nhận) | Chặn |
 | wsh | Gửi lại xưởng → tạo `mprod {op:'in', br}` | − | | Chặn |
 | xin | Nhập khác | + | | |
 | xout | Xuất khác (hỏng, tặng), tính vào hao hụt | − | | Chặn |
@@ -21,17 +21,45 @@
 
 Lỗi chặn: "Không lưu được: vượt tồn {kho tổng | chi nhánh} (…)".
 
-**Trường `bmoves`:** br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist.
+**Trường `bmoves`:** br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf.
 
-- BR-CNH-01. Quyền chung: `canType('out')` hoặc `canType('in')`; phiếu in, wsh cần thêm m_view.
+- BR-CNH-01. Quyền chung: `canType('out')` hoặc `canType('in')`; phiếu wsh cần thêm m_view. Phiếu in, back đi theo quyền ở §4.1a.
 - BR-CNH-02. Thanh toán (`bpays {br, partner, amount, method, dir, bmove, note, status}`): bán cho khách lẻ mặc định trả đủ; khách có tên mặc định trả 0. dir = in khi bán, out khi khách trả.
 - BR-CNH-03. Công nợ khách chi nhánh: `brBal = ndBr-nợ đầu kỳ + Σ tiền bán − Σ tiền khách trả − thu + chi`.
-- BR-CNH-04. Phí chuyển hàng (chỉ loại in, TM/CK) → `capital {kind:'exp', cat:'Chuyển hàng chi nhánh', paid:true, bmove}`; xóa phiếu thì xóa khoản chi, khôi phục thì tạo lại. Chuyển hàng không tính doanh thu.
-- BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`.
+- BR-CNH-04. Phí chuyển hàng (chỉ loại in, TM/CK) → `capital {kind:'exp', cat:'Chuyển hàng chi nhánh', paid:true, bmove}`; ghi lúc hoàn tất, mã `<mã phiếu>-phi`; hủy phiếu thì xóa khoản chi. Chuyển hàng không tính doanh thu.
+- BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`. Không áp dụng cho in, back: hai loại này hủy theo §4.1a, đã hủy thì không khôi phục, lập phiếu mới.
 - BR-CNH-06. Nhân viên chi nhánh bị khóa trong chi nhánh của mình, chỉ chọn khách chi nhánh đó; không làm in/wsh: "Chuyển hàng từ kho tổng và gửi lại xưởng do kho tổng làm".
 
-US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.
+US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, B xác nhận đủ và kho tổng xác nhận cuối, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.
 US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Then chỉ thấy B, không thấy nút nhận hàng từ kho tổng.
+
+### 4.1a Chuyển hàng hai bên xác nhận (CR-004)
+
+Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST /api/transfer`, server kiểm quyền và ghi tất cả các bản liên quan một lần.
+
+| `st` | Nghĩa | Bên xử lý | Làm được |
+| --- | --- | --- | --- |
+| `wait_br` | Chờ chi nhánh duyệt | Chi nhánh | Xác nhận đủ, sửa số nhận rồi xác nhận |
+| `wait_main` | Chờ kho tổng xác nhận | Kho tổng | Xác nhận hoàn tất; trả lại để kiểm (có lý do); với hàng trả về: không nhận (có lý do) |
+| `x_br` | Chi nhánh xin hủy | Kho tổng | Đồng ý, không đồng ý |
+| `x_main` | Kho tổng xin hủy | Chi nhánh | Đồng ý, không đồng ý |
+| `done` | Hoàn tất | Một trong hai | Xin hủy |
+| `cancel` | Đã hủy | — | — |
+
+- BR-CH-01. Kho tổng gửi: trừ kho tổng ngay lúc lập phiếu, chi nhánh chưa cộng. Thiếu hàng thì không lập được, báo mã, màu, size thiếu.
+- BR-CH-02. Chi nhánh chỉ cộng khi kho tổng xác nhận cuối, theo số chi nhánh nhận. Nhận thiếu thì phần thiếu quay về kho tổng; nhận nhiều hơn thì kho tổng trừ thêm, không đủ thì chặn. Chỉ sửa số của dòng đã gửi; nhận 0 cái thì phải hủy phiếu.
+- BR-CH-03. Chi nhánh trả về: chi nhánh trừ ngay, kho tổng xác nhận một lần là xong. Kho tổng không nhận thì hàng quay về chi nhánh.
+- BR-CH-04. Hủy: một bên xin kèm lý do (mật mã theo `06` §6.3), bên kia đồng ý mới hủy. Không đồng ý thì phiếu về trạng thái trước đó. Hủy phiếu đã hoàn tất thì trả tồn như cũ và xóa khoản phí; tồn chi nhánh sẽ âm ở mã nào thì hộp hỏi báo trước.
+- BR-CH-05. Bên kho tổng: Admin, Chủ shop, hoặc người có quyền `t_ok` và không thuộc chi nhánh nào. Lập phiếu gửi đi chỉ cần `s_out` hoặc `s_in`; người lập được xin hủy phiếu của mình. Bên chi nhánh: nhân viên đúng chi nhánh có `s_out` hoặc `s_in`; Admin, Chủ shop làm thay, nhật ký phiếu ghi "xác nhận thay".
+- BR-CH-06. Hai máy bấm cùng lúc: máy sau nhận 409 "Phiếu này vừa được xử lý ở máy khác", tồn không đổi thêm. Gửi lại do mất mạng không tạo phiếu thứ hai.
+- BR-CH-07. Đang có phiếu chưa xong thì không xóa, đổi tên mã, màu, size có trong phiếu, và không xóa chi nhánh đó.
+- BR-CH-08. Ngày của phiếu trong báo cáo là lúc kho tổng xác nhận cuối.
+- BR-CH-09. Áp dụng cho mọi đường tạo phiếu: màn Chi nhánh, Phiếu xuất, phiếu sắp hàng, phiếu trở hàng. Phiếu có trước CR-004 coi như hoàn tất.
+- BR-CH-10. "Hàng đang chuyển" là hàng của shop: hiện ở chi tiết mã và tính vào Vốn thực tế (`05` §5.5).
+
+**Màn hình.** Trong chi nhánh: thanh đỏ "Có N đơn mới cần duyệt", thanh phiếu kho tổng xin hủy. Trang chủ: thanh cam "Có N đơn từ chi nhánh chờ xác nhận (… xác nhận, … xin hủy)". Nút "Phiếu chuyển hàng" mở danh sách Cần xử lý, Đang chờ bên kia, Đã xong. Chi tiết phiếu có cột Gửi, Nhận (dòng lệch tô màu) và nhật ký phiếu. Hết việc thì thanh tự mất, máy bên kia thấy ngay.
+
+US-CH-01. Given kho tổng 20, When gửi 10 sang B, Then kho tổng 10, đang chuyển 10, B 0, Vốn thực tế không đổi. US-CH-02. Given phiếu trên, When B nhận 8 và kho tổng xác nhận, Then kho tổng 12, B 8, đang chuyển 0. US-CH-03. Given nhân viên chi nhánh C, When gọi thẳng server để xác nhận phiếu của B, Then bị từ chối 403.
 
 ## 4.2 Chi phí, đầu tư, vốn (`capital`, i_edit)
 

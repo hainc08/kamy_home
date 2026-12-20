@@ -171,7 +171,7 @@ export function step(db, b, who, now = Date.now()) {
   if (!(byBr ? isBr : mainSide)) return no;
   if (b.a === "refuse") return done({ st: t.x.prev, x: null, hist: H(t, side + " không đồng ý hủy", reason, thay) });
   const hist = H(t, side + " đồng ý hủy", "", thay), wasDone = t.x.prev === "done";
-  const back = t.type === "in" ? (wasDone ? m?.lines || [] : t.hold).map((l) => [l, +l.qty || 0]) : wasDone && t.dest === "good" ? t.lines.map((l) => [l, -(+l.qty || 0)]) : [];
+  const back = t.type === "in" ? (wasDone ? m?.lines || [] : t.hold).map((l) => [l, +l.qty || 0]) : wasDone && t.dest === "good" ? t.lines.map((l) => [{ ...l, z0: 0 }, -(+l.qty || 0)]) : []; // app cũ cộng phiếu trả vào đúng ô size, không chia theo z0
   const r = stock(db, back, now);
   if (r.error) return r;
   const ops = [...r.ops];

@@ -101,3 +101,7 @@ test("lập phiếu sai", () => {
   bad(db, () => do_(db, "accept", BOSS, { id: "khongco", recv: L(1) }), 404); bad(db, () => do_(db, "bay", BOSS), 400);
 });
 test("gửi lại cùng một phiếu do mất mạng: không trừ kho lần hai", () => { const db = mk(); gui(db); ok(gui(db)); assert.equal(kho(db), 10); bad(db, () => gui(db, 1, {}, BOSS), 409); });
+test("hủy phiếu trả hàng tốt có từ trước còn z0: trừ đúng ô size, không đụng ô SL tổng", () => {
+  const db = mk({ bmoves: { t1: { br: "b1", type: "back", dest: "good", by: "kho", at: 5, lines: L(10, { z0: 4 }) } } }); db.products.A.stock["Đen__"] = 4;
+  ok(do_(db, "cancel", B1, { reason: "Nhầm" })); ok(do_(db, "agree", BOSS)); assert.deepEqual([kho(db), db.products.A.stock["Đen__"], db.bmoves.t1.status], [10, 4, "deleted"]);
+});

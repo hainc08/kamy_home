@@ -107,6 +107,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | Tiện ích | x_pdf | Xuất PDF | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | x_tem | In tem | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Chi nhánh | t_ok | Xác nhận chuyển hàng, đơn giao (`04` §4.1a) | — | — | — | — | — |
 | Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
 | | h_view | Xem lịch sử chỉnh sửa (`06` §6.9) | — | — | — | — | — |
 
@@ -124,7 +125,7 @@ Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo 
 
 - Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình (BR-SYS-01).
 - Sửa phiếu: chỉ chủ hoặc chính người tạo (BR-PH-10). Xóa phiếu sản xuất/khoản trả: người tạo hoặc Toàn quyền.
-- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Bán hàng và Thủ kho, quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit` và `h_view` (R1). Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
+- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Bán hàng và Thủ kho, quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit`, `h_view` và chuyển hàng: `t_ok`, đúng chi nhánh, `s_out`/`s_in` (`04` §4.1a) (R1). Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
 - **Xóa lịch sử chỉnh sửa:** Admin và Chủ shop (`06` §6.9).
 
 ## 4. Đặc tả module
@@ -146,7 +147,7 @@ flowchart LR
   SH[Trở hàng] -->|chia| PK
   KHO -->|moves out| BAN[Bán] --> CN[Công nợ khách]
   CN -->|payments in| TQ[Tồn quỹ]
-  KHO -->|bmoves in| BR[(Chi nhánh)] -->|bmoves out| CNB[Công nợ khách CN]
+  KHO -->|transfers, hai bên xác nhận → bmoves in| BR[(Chi nhánh)] -->|bmoves out| CNB[Công nợ khách CN]
   BR -->|back| KHO
   BR -->|wsh| X2
   X2 & X3 -->|tiền công| NX[Nợ xưởng] -->|mpay| TQ

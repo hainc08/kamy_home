@@ -115,3 +115,17 @@ test("không đăng nhập, không bật mật mã: lý do lấy từ phiếu g�
   await set("products", "AO-01", { code: "AO-01", colors: ["Đen"], sizes: ["S"], stock: { [D]: 5 } }); await set("branches", "b1", { name: "Q1" });
   await xf({ a: "create", id: "k1", type: "in", br: "b1", lines: line(5) }); assert.equal((await xf({ a: "cancel", id: "k1", st: "wait_br" })).status, 400); assert.equal((await xf({ a: "cancel", id: "k1", st: "wait_br", reason: "Nhầm" })).status, 200);
 });
+test("trang mở từ trước bản mới: bị chặn ngay lần ghi đầu, kho không bị trừ mất", async () => {
+  const { s, nv, stock } = S, t = await stock(), w = (p, b) => call(s.base, nv.cookie, p, { origin: "tabcu", ...b });
+  for (let i = 0; i < 2; i++) { const r = await w("/api/update", { c: "products", id: "AO-01", data: { stock: { [D]: t - 10 } } }); assert.equal(r.status, 409); assert.match(r.body.error, /tải lại trang/); }
+  assert.equal((await w("/api/set", { c: "bmoves", id: "tabcu", data: { br: "b1", type: "in", lines: line(10) } })).status, 409); assert.equal((await w("/api/delete", { c: "products", id: "AO-01" })).status, 409);
+  assert.equal(await stock(), t);
+  const v = +/const VER = (\d+)/.exec(await (await fetch(s.base + "/kamy-shim.js")).text())[1];
+  assert.equal((await w("/api/update", { c: "products", id: "AO-01", data: { updatedAt: 1 }, v })).status, 200, "trang mới ghi bình thường");
+});
+test("không tự thêm, bớt mình khỏi chi nhánh để đứng cả hai bên; chủ shop thì gán được", async () => {
+  const { s, set, b1, kho, boss, all } = S, up = (w, id, data) => call(s.base, w.cookie, "/api/update", { c: "branches", id, data }), b = (await all("branches")).b1;
+  for (const [w, d] of [[kho, { staff: [...b.staff, kho.uid] }], [b1, { staff: [] }], [kho, { emails: ["x@shop.vn"] }]]) assert.equal((await up(w, "b1", d)).status, 403);
+  assert.equal((await set("branches", "bmoi", { name: "Mới", staff: [kho.uid] }, kho.cookie)).status, 403); assert.deepEqual((await all("branches")).b1.staff, b.staff);
+  assert.equal((await up(boss, "b1", { staff: [...b.staff, "u9"] })).status, 200); assert.equal((await up(boss, "b1", { staff: b.staff })).status, 200);
+});

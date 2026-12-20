@@ -8,6 +8,8 @@
  */
 (function () {
   "use strict";
+  // Tăng cùng CLIENT_VER ở server.mjs khi trang mở từ trước không được ghi tiếp: server từ chối lần ghi đầu, trang tự tải lại khi không có form mở.
+  const VER = 2;
   const ORIGIN = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
@@ -77,6 +79,11 @@
       if (!loaded) { loaded = true; loadedResolve(); }
       notify("*");
     });
+    es.addEventListener("ver", (e) => {
+      if (+e.data === VER) return;
+      const up = () => (formOpen() ? setTimeout(up, 5000) : location.reload());
+      up();
+    });
     es.addEventListener("op", (e) => {
       const op = JSON.parse(e.data);
       if (op.origin === ORIGIN) return;
@@ -138,7 +145,7 @@
     let r;
     const a = curAct(), post = () => fetch(kind === "del" ? "/api/delete" : kind === "update" ? "/api/update" : "/api/set", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, act: a }),
+        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, v: VER, act: a }),
       });
     inflight++;
     try {

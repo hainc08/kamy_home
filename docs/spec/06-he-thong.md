@@ -79,13 +79,13 @@ US-PIN-01. Given đã đặt mật mã, When nhân viên bấm "Hủy phiếu" v
 
 | Chức năng | Quy tắc |
 | --- | --- |
-| Nội dung sao lưu | 21 nhóm: matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
+| Nội dung sao lưu | 22 nhóm: transfers, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
 | Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu (Q7) |
 | Loại | auto, manual, before-reset, before-restore |
-| Khôi phục | Sao lưu before-restore → xóa sạch 21 nhóm → ghi lại từ bản chọn |
-| Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 21 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
+| Khôi phục | Sao lưu before-restore → xóa sạch 22 nhóm → ghi lại từ bản chọn |
+| Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 22 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
 | Xuất Excel | Sheet: Thông tin, Mã hàng, Tồn kho theo màu, Phiếu nhập xuất (có cột Giá vốn FIFO), Thu chi, Khách - NCC, Nhân viên, Bàn giao, Nhật ký hủy xóa, sheet ẩn "Du lieu goc" |
-| Tải toàn bộ dữ liệu (JSON) | `{v:1, kind:'full-export', app, at, by, link, cols, counts, missing, skipped:['secure','pin'], note, assets[{id, url, refs}]}`; gồm 21 nhóm + settings, staff, members, invites, logs, notifs, proofs, reads, nreads, backups, meta |
+| Tải toàn bộ dữ liệu (JSON) | `{v:1, kind:'full-export', app, at, by, link, cols, counts, missing, skipped:['secure','pin'], note, assets[{id, url, refs}]}`; gồm 22 nhóm + settings, staff, members, invites, logs, notifs, proofs, reads, nreads, backups, meta |
 | Nạp dữ liệu cũ (mới) | `node local/import-json.mjs <file>`: ghi `cols` vào bảng `docs` giữ nguyên id, bỏ `secure`, `pin`; in bảng so sánh với `counts`; thứ tự nạp theo spec IT mục 6 |
 
 US-BK-01. Given có dữ liệu, When chủ bấm Xóa toàn bộ và nhập đúng mật khẩu, Then có bản before-reset, 21 nhóm rỗng, nhân viên và cài đặt còn nguyên.
