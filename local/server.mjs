@@ -159,6 +159,19 @@ async function pinTicket(req, u, b) {
   return [200, { ticket: guard.issue(sid, u.uid, r), free: guard.free(sid) }];
 }
 
+// Các dòng lịch sử được chọn, kèm dòng khác của cùng một lần bấm (cùng người, cùng act, cách nhau dưới 20 giây): màn hình có thể đang ẩn phần app tự cập nhật.
+async function auditCluster(ids) {
+  const out = new Set(), T = (id) => parseInt(id.slice(0, 8), 36), key = (t) => Math.max(0, t).toString(36).padStart(8, "0");
+  for (const id of ids) {
+    const t = T(id);
+    if (out.has(id) || !(t > 0)) continue;
+    const rows = await store.listAudit({ lo: key(t - 20000), hi: key(t + 20001), limit: 5000 }), me = rows.find(([x]) => x === id)?.[1];
+    if (!me) continue;
+    for (const [x, e] of rows) if (x === id || (me.act && e.act === me.act && e.uid === me.uid && !x.endsWith("_keep"))) out.add(x);
+  }
+  return [...out];
+}
+
 // Mật khẩu bảo mật của Admin (secure/owner). Trả null nếu đúng, không thì [mã lỗi, nội dung].
 async function checkOwnerPw(u, pw) {
   const d = db.secure?.owner, key = "pw:" + u.uid, wait = guard.locked(key);
@@ -855,8 +868,9 @@ const server = http.createServer(async (req, res) => {
         const act = withTicket(req, b.act, true);
         if (!act) return send(res, 428, { error: "ticket" });
         why = act[WHY] || "";
+        ids = await auditCluster(ids);
       }
-      const n = await store.countAudit(all ? { before: lo } : { ids });
+      const n = all ? await store.countAudit({ before: lo }) : ids.length;
       if (!n) return send(res, 200, { n });
       await store.addAudit(auditId(at) + "_keep", { at, uid: u.uid, name: displayName(u), owner: !!u.owner, op: "wipe", c: "audit", id: "", t: "", ch: [], n, ...(all ? { all: 1 } : {}), ...(why ? { why } : {}) });
       if (all) await store.wipeAudit(lo); else await store.delAudit(ids);

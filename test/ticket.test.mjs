@@ -173,6 +173,18 @@ test("xóa từng mục: chỉ Admin, Chủ shop, cần vé; ghi dấu vết, d�
   assert.equal((await hist())[0].aid, v.aid);
   for (const b of [{}, { ids: [] }, { ids: "x" }, { ids: Array(501).fill(0).map((_, i) => "a" + i) }]) assert.equal((await call(chu.cookie, "/api/audit/delete", { ...b, act })).status, 400);
 });
+test("xóa một mục thì xóa cả cụm của thao tác, gồm dòng tự cập nhật đang ẩn; thao tác khác cùng lúc còn nguyên", async () => {
+  await add("partners", "cum", { name: "Cụm", kind: "customer" });
+  const act = { id: "cum1", btn: "Sửa", tk: await ticket(s.base, own, PIN, "Cụm") };
+  await call(own, "/api/update", { c: "partners", id: "cum", data: { name: "Cụm 2" }, act });
+  await call(own, "/api/update", { c: "products", id: "A1", data: { stock: { a: 55 } }, act });
+  await call(own, "/api/update", { c: "products", id: "A1", data: { stock: { a: 56 } }, act: { id: "cum2" } });
+  const L = await hist(), cum = L.filter((e) => e.act === "cum1");
+  assert.equal(cum.length, 2);
+  assert.deepEqual((await call(own, "/api/audit/delete", { ids: [cum.find((e) => e.c === "partners").aid], act: { id: "xoa", tk: act.tk } })).body, { n: 2 });
+  const sau = await hist();
+  assert.equal(sau.filter((e) => e.act === "cum1").length, 0); assert.equal(sau.filter((e) => e.act === "cum2").length, 1);
+});
 test("xóa tất cả: cần mật khẩu bảo mật đúng; sai 5 lần khóa; dữ liệu khác giữ nguyên; dòng ghi sau còn", async () => {
   const wipe = (ck, password) => call(ck, "/api/audit/wipe", { password });
   assert.equal((await wipe(own, OPW)).status, 409);
@@ -187,7 +199,7 @@ test("xóa tất cả: cần mật khẩu bảo mật đúng; sai 5 lần khóa;
   assert.ok(x.body.n > 10);
   await add("products", "SAU", { code: "SAU" });
   const L = await hist();
-  assert.ok(L.slice(1).every((e) => e.op === "wipe") && L[0].id === "SAU" && L[1].all === 1 && L.length === 3, JSON.stringify(L.map((e) => [e.op, e.id])));
+  assert.ok(L.slice(1).every((e) => e.op === "wipe") && L[0].id === "SAU" && L[1].all === 1 && L.length === 4, JSON.stringify(L.map((e) => [e.op, e.id])));
   assert.equal(JSON.stringify([rec("products"), rec("moves"), rec("bmoves")]).replace(/,"SAU":\{[^}]*\}/, ""), giu);
   assert.ok(!JSON.stringify(L).includes(OPW));
   for (let i = 0; i < 4; i++) assert.equal((await wipe(own, "sai")).status, 403);
