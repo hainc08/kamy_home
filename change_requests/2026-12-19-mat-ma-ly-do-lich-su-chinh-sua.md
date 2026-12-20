@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi (20/12/2026, `docs/spec/06` mục 6.3, 6.9; `00` mục 3.2; `07` mục 7.4)
-- Trạng thái dev: Đã merge vào dev — commit 0feef52, ngày 20/12/2026
+- Trạng thái dev: Đã merge vào dev — commit 4276f6c, ngày 20/12/2026
 - Liên quan: CR-001 (đã có màn Lịch sử thay đổi), CR-004 (lý do hủy phiếu chuyển hàng)
 
 ## Yêu cầu (nguyên văn)
@@ -78,7 +78,7 @@
 
 ## Đã kiểm
 
-`test/guard.test.mjs`, `test/ticket.test.mjs`, `test/audit-view.test.mjs`; giao diện LD-01..LD-08, SU-01..SU-04, SU-07, SU-08, và cả bộ giao diện ở chế độ bắt buộc mật mã (`--guard`).
+`test/guard.test.mjs`, `test/ticket.test.mjs`, `test/audit-view.test.mjs`; giao diện LD-01..LD-13, SU-01..SU-04, SU-07, SU-08, và cả bộ giao diện ở chế độ bắt buộc mật mã (`--guard`).
 
 ## Lưu ý khi đưa lên
 

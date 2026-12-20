@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi (20/12/2026, `docs/spec/06` mục 6.9; `00` mục 3.4; `07` mục 7.4)
-- Trạng thái dev: Đã merge vào dev — commit 0feef52, ngày 20/12/2026
+- Trạng thái dev: Đã merge vào dev — commit 4276f6c, ngày 20/12/2026
 - Liên quan: CR-001 (màn Lịch sử thay đổi), CR-003 (ba cấp tài khoản), CR-005 (đổi tên thành "Lịch sử chỉnh sửa", chuyển ra dưới mục Chi nhánh)
 
 ## Yêu cầu (nguyên văn)
