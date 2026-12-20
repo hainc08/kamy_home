@@ -53,7 +53,7 @@ CREATE TABLE docs (
 | chat | tự sinh | text, by, name, role, pick, at | | 06 §6.4 |
 | notifs | tự sinh | kind, ref, act, text, to[], by, byName, at | | 06 §6.4 |
 | reads / nreads | uid | chat / at | | 06 §6.4 |
-| logs | tự sinh | kind, title, detail, data, by, byName, at, restoredAt, restoredBy | | 06 §6.5 |
+| logs | tự sinh | kind, title, detail, data, why, by, byName, at, restoredAt, restoredBy | | 06 §6.5, §6.10 |
 | backups | tự sinh | assetId, url, at, kind, by, counts | | 06 §6.6 |
 | staff | uid | rights{31}, levels, perms, updatedAt | | 06 §6.2 |
 | members | uid | name, email, role, joinedAt, seenAt | | 06 §6.2 |

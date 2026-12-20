@@ -142,3 +142,7 @@ tc("KHO-42", "CR-016", "Cao", "Xóa màu, size còn hàng thì bị chặn", { g
   await p.run(async () => { await T.until(() => __ev("BM.length===1")); __ev("editProduct('AO-01')"); await T.sl(250); __ev("fCol=fCol.filter(x=>x.orig!=='Trắng')"); await T.sel("#fsave"); await T.toast(/AO-01 màu Trắng còn hàng \(Q1 4\)/); await T.sl(300); });
   yes(s.all("products")["AO-01"].colors.includes("Trắng"), "màu còn nguyên");
 });
+tc("KHO-43", "CR-015", "Cao", "Đổi tên màu thì phiếu cũ đổi theo, đổi chéo hai tên cũng đúng", { given: "AO-01 hết hàng, màu Đen, Trắng; đơn cũ bán 3 Đen S và 2 Trắng M", steps: "Sửa mã: Đen → Trắng, Trắng → Đen → Lưu", expect: "Đơn cũ thành 3 Trắng S và 2 Đen M, không trộn", seed: { ...base({}), moves: { m1: move("out", [["Đen", "S", 3, 200000], ["Trắng", "M", 2, 200000]]) } } }, async ({ s, p }) => {
+  await p.run(async () => { await T.until(() => __ev("MV.length===1")); __ev("editProduct('AO-01')"); await T.sl(250); __ev("{const a=fCol.find(x=>x.orig==='Đen'),b=fCol.find(x=>x.orig==='Trắng');a.name='Trắng';b.name='Đen'}"); await T.sel("#fsave"); await T.asks(2); await T.sl(600); });
+  eq(s.all("moves").m1.lines.map((l) => [l.color, l.size, l.qty]), [["Trắng", "S", 3], ["Đen", "M", 2]], "đơn cũ");
+});

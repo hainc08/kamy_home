@@ -51,8 +51,10 @@ Object.assign(window.T, {
     await T.sl(150); return { rc, asks, toasts: T.toasts.slice(k).map((x) => x.s) };
   },
   slip: async (o) => { await T.slipFill(o); await T.slipMoney(o); return T.slipSave(); },
-  // Khôi phục dòng nhật ký hủy, xóa mới nhất (màn Nhân viên)
-  restore: async () => { __ev("close()"); show("nhanvien"); await T.sl(250); await T.sel("#lglist [data-lgid]"); await T.sel("#sh [data-rs]"); const a = await T.asks(2); await T.sl(500); return a; },
+  // Mục Phiếu đã hủy, xóa, sửa: mở thẻ, mở dòng đầu tiên khớp chữ (hoặc mới nhất)
+  slips: async (tab, re) => { __ev("close()"); kpPhieu.open(tab); const r = await T.until(() => T.qa("#kps [data-kpsk]").find((x) => !re || re.test(T.n(x))), 5000, "dòng " + (re || "đầu tiên")); r.click(); await T.until(() => T.q("#kps1"), 4000, "nội dung phiếu"); return T.n(T.q("#kps1")); },
+  // Khôi phục phiếu hủy (huy) hoặc xóa (xoa) mới nhất
+  restore: async (tab = "huy") => { await T.slips(tab); await T.sel("#sh [data-kpsr]"); const a = await T.asks(2); await T.until(() => T.q("#kps"), 4000, "về danh sách").catch(() => {}); await T.sl(300); return a; },
 });
 // Sản xuất: tab cat|theu|may|giat|ht, op in (giao) | out (trả, chuyển); cells {"Đen|m1":100} (mã mặc định AO-01; LOSS = hàng hỏng); sizes {"Đen|S":40} khi hoàn thiện về kho
 Object.assign(window.T, {

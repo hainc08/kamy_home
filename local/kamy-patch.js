@@ -471,7 +471,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     const ov = document.createElement("div");
     ov.className = "kpov"; ov.id = "kpwipe"; ov.style.zIndex = 9500;
     ov.innerHTML = `<div class="kpbox" role="dialog" aria-modal="true"><h2>Xóa toàn bộ lịch sử?</h2>
-<p class="hint">Xóa mọi dòng lịch sử của cửa hàng và các chi nhánh, không chỉ phần đang lọc. <b>Không khôi phục được</b> và không nằm trong bản sao lưu. Phiếu, kho, công nợ không bị ảnh hưởng.</p>
+<p class="hint">Xóa mọi dòng lịch sử của cửa hàng và các chi nhánh, không chỉ phần đang lọc. <b>Không khôi phục được</b> và không nằm trong bản sao lưu. Phiếu, kho, công nợ không bị ảnh hưởng. Phần Đã sửa của thời gian này cũng mất, không xem lại bản cũ được.</p>
 <button class="btn g" data-sv data-nopin style="width:100%">Tải lịch sử về máy trước</button>
 <label style="display:block;font-weight:700;margin:14px 0 6px" for="kpwpw">Mật khẩu bảo mật</label>
 <input class="in" id="kpwpw" type="password" autocomplete="off" style="width:100%;min-height:46px">

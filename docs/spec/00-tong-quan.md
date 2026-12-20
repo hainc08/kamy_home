@@ -109,7 +109,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Chi nhánh | t_ok | Xác nhận chuyển hàng, đơn giao (`04` §4.1a) | — | — | — | — | — |
 | Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
-| | h_view | Xem lịch sử chỉnh sửa (`06` §6.9) | — | — | — | — | — |
+| | h_view | Xem lịch sử chỉnh sửa, phiếu đã hủy, xóa, sửa (`06` §6.9, §6.10) | — | — | — | — | — |
 
 Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop = cột Quản lý cộng quản lý tài khoản. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
 
@@ -119,7 +119,7 @@ Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai
 
 (Trong các file đặc tả khác, "chủ", "chủ shop làm được" ở các việc dưới đây nghĩa là Admin.)
 
-Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Xem và khôi phục Nhật ký hủy xóa · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu tài khoản Chủ shop.
+Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu tài khoản Chủ shop.
 
 ### 3.4 Phạm vi dữ liệu
 

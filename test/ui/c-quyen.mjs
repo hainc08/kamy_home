@@ -6,7 +6,7 @@ import { PW, PIN } from "./lib.mjs";
 const OWNER = "chu@shop.vn"; // đăng nhập bằng tài khoản "chu"
 export const ON = { auth: "password", env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: OWNER } };
 const K_ALL = ["p_view", "p_add", "p_edit", "p_del", "p_cost", "s_in", "s_ret", "s_out", "s_rets", "s_pick", "m_view", "m_edit", "m_done", "m_pay", "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff"];
-const only = (...k) => Object.fromEntries(K_ALL.map((x) => [x, x === "p_view" || k.includes(x)]));
+export const only = (...k) => Object.fromEntries(K_ALL.map((x) => [x, x === "p_view" || k.includes(x)]));
 export const SALES = only("s_out", "s_rets", "s_pick", "k_view", "o_view", "o_edit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai");
 const post = (s, p, b, c) => s.post(p, b, c);
 // Cửa hàng có Admin và một nhân viên (tài khoản nv) với bộ quyền cho trước; a_staff nghĩa là Chủ shop.

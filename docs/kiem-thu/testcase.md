@@ -2,14 +2,14 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 225 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 240 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
 
 ## Kho, mã hàng, phiếu nhập xuất, phiếu sắp hàng, đơn hàng (docs/spec/01)
 
-File `test/ui/a-kho.mjs`, 32 ca.
+File `test/ui/a-kho.mjs`, 33 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,7 @@ File `test/ui/a-kho.mjs`, 32 ca.
 | DH-01 | 1.7, BR-CN-02 | Vừa | Lọc đơn theo loại và “Chỉ đơn còn nợ” | 1 phiếu nhập đã trả đủ, 1 phiếu bán đủ tiền, 1 phiếu bán còn nợ | Đơn hàng → Tất cả ngày → loại Bán → tích Chỉ đơn còn nợ | Lần lượt 3, 2, 1 đơn |
 | KHO-41 | BR-SP-03, CR-016 | Cao | Còn hàng thì không đổi được mã; đổi tên màu thì tồn chi nhánh, hàng ở xưởng, tồn đầu kỳ đổi theo | AO-01 Đen S: Q1 có 10, xưởng may giữ 5; có định mức và dòng tồn đầu kỳ | Mở sửa AO-01, thử đổi thành AO-09; trả mã cũ, đổi màu Đen thành Than → Lưu | Ô mã bị khóa, báo còn ở đâu; Q1 có 10 và xưởng giữ 5 ở màu Than |
 | KHO-42 | CR-016 | Cao | Xóa màu, size còn hàng thì bị chặn | AO-01: Đen còn ở kho tổng; Q1 còn 4 Trắng size M, kho tổng hết Trắng | Sửa AO-01, bỏ màu Trắng → Lưu | Báo màu Trắng còn ở Q1, không hỏi xóa số tồn, mã giữ nguyên |
+| KHO-43 | CR-015 | Cao | Đổi tên màu thì phiếu cũ đổi theo, đổi chéo hai tên cũng đúng | AO-01 hết hàng, màu Đen, Trắng; đơn cũ bán 3 Đen S và 2 Trắng M | Sửa mã: Đen → Trắng, Trắng → Đen → Lưu | Đơn cũ thành 3 Trắng S và 2 Đen M, không trộn |
 
 ## Khách, NCC, công nợ, thanh toán, chứng từ (docs/spec/02)
 
@@ -322,3 +323,24 @@ File `test/ui/n-chuyen.mjs`, 24 ca.
 | CH-21 | CR-004 | Cao | Mã đang chuyển vẫn sửa được thông tin, phiếu đổi theo | Kho 20 cái, đã gửi 10 cái AO-01 Đen S | Sửa mã: đổi màu Đen thành Đen nhám; Q1 nhận 8; kho tổng xác nhận. Sau đó gửi tiếp rồi thử xóa size đang chuyển | Lưu được, phiếu hiện AO-01 Đen nhám, kho 12, Q1 8; xóa size đang chuyển thì bị chặn |
 | CH-22 | CR-004 | Cao | Ngày của phiếu chuyển là ngày lập phiếu | Phiếu lập 3 ngày trước, chờ kho tổng xác nhận, phí 30.000 | Cửa hàng chính xác nhận hôm nay | Phiếu chi nhánh và khoản phí mang ngày lập phiếu |
 | CH-23 | CR-004 | Cao | Chỉ phía chi nhánh, Chủ shop, Admin lập được phiếu trả hàng về kho tổng | Q1 có 10; một nhân viên của Q1 sau đó chuyển về cửa hàng chính | Mở màn Q1, xem nút Trả về kho; gọi thẳng lập phiếu | Nhân viên Q1 và Admin có nút; nhân viên cửa hàng chính không có nút, server từ chối |
+
+## Mục Phiếu đã hủy, xóa, sửa trong Cài đặt (CR-015)
+
+File `test/ui/o-phieu.mjs`, 14 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| PH2-01 | CR-015 | Cao | Hủy đơn bán, khôi phục ở mục mới | Đơn 3 cái, khách trả 100.000 | Cài đặt → Phiếu đã hủy, xóa, sửa → Đã hủy → mở phiếu → Khôi phục | Tồn, công nợ, khoản thu về đúng số trước khi hủy; dòng ghi Đã khôi phục |
+| PH2-02 | CR-015 | Cao | Kho không đủ thì không khôi phục, không đổi gì | Đã hủy đơn 5 cái, kho còn 2 | Khôi phục đơn | Báo không đủ hàng; kho, phiếu giữ nguyên |
+| PH2-03 | CR-015 | Cao | Xóa phiếu chi nhánh, phiếu cắt, phiếu trở hàng rồi khôi phục | Mỗi loại một phiếu | Xóa từng phiếu ở màn cũ; khôi phục ở thẻ Đã xóa | Phiếu có lại, tồn chi nhánh đúng; dòng ghi Đã khôi phục |
+| PH2-04 | CR-015 | Cao | Lọc theo ngày, nơi, loại, chữ | Nhật ký: hôm nay ở kho tổng, 10 ngày trước ở Q1, 60 ngày trước | Bấm 7 ngày, 30 ngày, Tất cả; chọn nơi, loại; gõ chữ không dấu | Đúng dòng mỗi lần |
+| PH2-05 | CR-015 | Cao | Chủ shop khôi phục được; nút cũ và nút mới khớp nhau | Tài khoản Chủ shop | Xóa khoản thu; khôi phục ở mục mới | Khoản thu có lại, ghi Đã khôi phục |
+| PH2-06 | CR-015 | Cao | Nhân viên chi nhánh chỉ thấy phần mình, không có nút | Nhân viên Q1 có quyền Xem lịch sử; nhật ký của Q1 và kho tổng | Mở mục từ cuối màn chi nhánh | Chỉ thấy phiếu Q1, không có Khôi phục; bỏ quyền thì không còn nút |
+| PH2-07 | CR-015 | Cao | Phiếu 40 dòng bị sửa vẫn xem đủ bản cũ, không tràn màn | Đơn 40 dòng, sửa số lượng dòng 40 | Thẻ Đã sửa → mở | Đủ 40 dòng, dòng đổi được tô; không cuộn ngang |
+| PH2-08 | CR-015 | TB | Chưa lưu Cài đặt thì hỏi trước khi mở | Đang gõ tên mục trong Cài đặt | Bấm Phiếu đã hủy, xóa, sửa → Quay lại | Hỏi trước, chữ đang gõ còn nguyên |
+| PH2-09 | CR-015 | Cao | Đơn 5 sửa thành 3: mở bản cũ, đóng thì vẫn 3, lưu thì về 5 | Đơn 5 cái đã sửa còn 3, khách đổi sang Khách Hai | Đã sửa → Sửa lại theo bản cũ → đóng; mở lại → Lưu | Chưa lưu thì không đổi gì; lưu thì 5 cái, tồn, công nợ đúng, giữ mã và ngày phiếu |
+| PH2-10 | CR-015 | Cao | Phiếu bán chi nhánh: mở bản cũ và lưu | Q1 bán 4 cái, sửa còn 1 | Sửa lại theo bản cũ → Lưu | Phiếu về 4 cái, tồn chi nhánh đúng |
+| PH2-11 | CR-015 | Cao | Thu chi, chi phí, NVL, sắp hàng, cắt, trở hàng mở ra đúng số cũ | Mỗi loại một phiếu đã sửa | Sửa lại theo bản cũ từng phiếu | Form có số cũ, chưa lưu gì |
+| PH2-12 | CR-015 | Cao | Phiếu đã hủy sau khi sửa thì báo, không cho sửa | Đơn sửa rồi hủy | Thẻ Đã sửa → mở | Ghi phiếu đã bị hủy, xóa sau đó; không có nút sửa |
+| PH2-13 | CR-015 | Cao | Mã, màu không còn thì bỏ dòng đó và báo tên | Đơn cũ có dòng màu Đỏ, nay mã không còn màu Đỏ | Sửa lại theo bản cũ | Form còn dòng Đen, thông báo nêu Đỏ |
+| PH2-14 | CR-015 | Cao | Phiếu chuyển đã hủy: lập lại thành phiếu mới | Phiếu chuyển 6 cái cho Q1 đã hủy, phí 30.000 | Đã hủy → Lập lại phiếu → Lưu | Có phiếu mới chờ duyệt 6 cái, kho trừ 6, phí giữ nguyên; phiếu cũ vẫn đã hủy |

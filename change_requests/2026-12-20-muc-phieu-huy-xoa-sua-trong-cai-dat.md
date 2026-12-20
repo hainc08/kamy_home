@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Cách làm đã chốt 20/12/2026
-- Trạng thái dev: **Chưa làm**, cách làm đã duyệt 20/12/2026, chờ duyệt kế hoạch `docs/superpowers/plans/2026-12-20-phieu-huy-xoa-sua.md` (chưa merge vào dev)
+- Trạng thái dev: **Chưa merge vào dev**, đã code trên nhánh `cr-015`
 - Liên quan: CR-001, CR-005, CR-010 (Lịch sử chỉnh sửa), CR-004 (phiếu chuyển hàng)
 
 ## Yêu cầu (nguyên văn)
@@ -40,3 +40,15 @@ Một mục trong Cài đặt, có ba thẻ **Đã hủy**, **Đã xóa**, **Đ�
 ## Cách hiểu cần xác nhận
 
 "Phiếu tự hủy" hiểu là phiếu do người dùng tự bấm hủy. App hiện không có phiếu nào tự hủy theo thời gian.
+
+## Đã làm (20/12/2026)
+
+- Spec: `docs/spec/06-he-thong.md` mục 6.10. Ca kiểm giao diện: PH2-01 đến PH2-14, KHO-43.
+- Chủ shop khôi phục được như Admin (trước đây chỉ Admin).
+- Thêm "Sửa lại theo bản cũ" cho: phiếu kho, phiếu bán, trả, nhập khác, xuất khác của chi nhánh, thu chi, vốn và chi phí, phiếu NVL, sắp hàng, cắt hàng, trở hàng. Phiếu sản xuất, trả tiền công, trả NCC NVL, thu nợ chi nhánh chỉ xem được bản cũ, vì app không có form sửa cho các loại này.
+- Server từ chối người không phải Admin, Chủ shop khôi phục phiếu; nút Khôi phục nằm trong từng phiếu cũng ẩn với họ.
+- Đổi tên màu, size của mã hết hàng: server đổi trong mọi phiếu kho cùng một lần ghi.
+
+## Còn thiếu
+
+- Danh sách này chưa xuất được PDF (Nhật ký hủy, xóa cũ có).

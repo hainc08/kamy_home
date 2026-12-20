@@ -73,6 +73,8 @@ US-PIN-01. Given đã đặt mật mã, When nhân viên bấm "Hủy phiếu" v
 
 ## 6.5 Nhật ký hủy xóa (chủ)
 
+Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.10), không còn danh sách ở màn Nhân viên.
+
 `logs {kind, title, detail, data, by, byName, at, restoredAt, restoredBy}`. Kind: move, pay, product, partner, chat, pick, prod, mpay, bmove, branch, bpay, cutord, ship, reset. Khôi phục được: move, pay, product, partner, chat, pick, prod (không gồm prod op=done). Khôi phục phiếu tính lại tồn, công nợ; chặn nếu mã đã xóa hoặc kho không đủ. Lọc loại, ngày, tìm không dấu, PDF.
 
 ## 6.6 Sao lưu, khôi phục, xuất dữ liệu (chủ)
@@ -126,9 +128,22 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - BR-LS-02. Xóa một mục: mật mã và lý do; xóa cả cụm của thao tác đó, gồm dòng đang ẩn.
 - BR-LS-03. Xóa tất cả: mật khẩu bảo mật, server kiểm, sai 5 lần khóa 5 phút. Không theo bộ lọc. Có nút tải lịch sử về máy (JSON) trước khi xóa.
 - BR-LS-04. Mỗi lần xóa ghi một dòng: ai, lúc nào, bao nhiêu dòng, lý do. Dòng này không xóa được.
-- Không đụng tới Nhật ký hủy xóa (§6.5) và không nằm trong sao lưu.
+- Không đụng tới Nhật ký hủy xóa (§6.5) và không nằm trong sao lưu. Xóa lịch sử thì thẻ Đã sửa (§6.10) của thời gian đó cũng mất, màn xóa có báo.
 
-## 6.10 Khác
+## 6.10 Phiếu đã hủy, xóa, sửa (CR-015)
+
+- **Mở:** nút "🗂 Phiếu đã hủy, xóa, sửa" đầu màn Cài đặt; màn Nhân viên (thay Nhật ký hủy, xóa cũ); cuối màn chi nhánh với người của chi nhánh.
+- **Ba thẻ:** Đã hủy (phiếu kho, phiếu chuyển hàng) · Đã xóa (mọi loại còn lại) · Đã sửa (mỗi lần người dùng sửa một phiếu là một dòng; phần app tự cập nhật không tính).
+- **Lọc:** ngày hủy, xóa, sửa (Hôm nay, 7 ngày, 30 ngày, Tất cả, từ ngày đến ngày), loại phiếu, nơi, gõ chữ không dấu, kể cả mã hàng. Mỗi dòng có ngày phiếu, người làm, giờ, lý do, số cái, số tiền.
+- BR-PH-01. Ai xem: như Lịch sử chỉnh sửa (§6.9), server lọc. Khôi phục, sửa lại, lập lại: chỉ Admin, Chủ shop; server từ chối người khác (403), kể cả khi có mật mã.
+- BR-PH-02. Khôi phục: mật mã, lý do; tồn, công nợ, quỹ tính lại như app. Kho không đủ hoặc mã đã xóa thì báo, không đổi gì. Khôi phục rồi thì dòng ghi "Đã khôi phục", không bấm lại được. Không khôi phục ở đây: chi nhánh đã xóa, phiếu hoàn thiện về kho, lần xóa toàn bộ dữ liệu.
+- BR-PH-03. Đã sửa: hiện bản trước khi sửa cạnh bản hiện tại, tô dòng khác nhau. "Sửa lại theo bản cũ" mở form sửa của app với số cũ; chưa lưu thì không đổi gì; giữ mã phiếu, ngày, số tiền đã trả hiện tại. Mã, màu, size, khách không còn thì bỏ và báo tên.
+- BR-PH-04. Phiếu chuyển hàng đã hủy: "Lập lại phiếu" mở form điền sẵn, lưu thành phiếu mới, hai bên xác nhận từ đầu.
+- BR-PH-05. Server lưu đủ bản trước khi sửa trong dòng lịch sử (`audit.was`, tối đa 200.000 ký tự). Lần sửa trước khi có bản này chỉ xem được ở Lịch sử chỉnh sửa.
+- BR-PH-06. Lý do hủy, xóa trong `logs.why` do server ghi từ hộp mật mã. `logs` chỉ gửi xuống máy Admin, Chủ shop; nhân viên chỉ thêm được dòng mới.
+- API: `GET /api/slips`, `GET /api/slips/one` (`local/slips.mjs`); màn hình ở `local/kamy-phieu.js`.
+
+## 6.11 Khác
 
 - Trang chủ: Khu vực sản xuất, chi phí · Nhập NVL · Bán thanh lý · Kết sổ cuối ngày · Chi nhánh · Nhập tồn đầu kỳ.
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.
