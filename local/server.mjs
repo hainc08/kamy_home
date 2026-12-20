@@ -18,7 +18,7 @@ import { hashPw } from "./auth.mjs";
 import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
-import { step as xfStep, busy as xfBusy, pending as xfPending } from "./transfer.mjs";
+import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -666,8 +666,9 @@ const HTML_FIXES = {
     ["async function brDel(m){", "async function brDel(m){if(m.type==='in'||m.type==='back')return kpXf.cancel(m);"],
     ["async function brRestore(m){", "async function brRestore(m){if(m.type==='in'||m.type==='back')return kpXf.noRestore(m);"],
     ["function brDoc(id){navMark(brDoc,[id]);", "function brDoc(id){navMark(brDoc,[id]);if(window.kpXf&&kpXf.open(id))return;"],
-    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,code,fCol,fSz))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
+    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,fCol,fSz))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
     ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p||kpXf.busy(code))return;"],
+    ["await db.doc('products/'+code).set({...P[editing],...data,stock:st});", "kpXf.ren(editing,code,fCol,fSz);await db.doc('products/'+code).set({...P[editing],...data,stock:st});"],
     ["m.type!=='back'||m.dest!=='dmg'", "m.type!=='back'||m.dest!=='dmg'||m.xf"],
     ["const BK_COLS=['matskip',", "const BK_COLS=['transfers','matskip',"],
   ],
@@ -864,7 +865,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {
-      let { c, id, data, merge, origin, act, v } = await jsonBody(req);
+      let { c, id, data, merge, origin, act, v, ren } = await jsonBody(req);
       still();
       // Trang mở từ trước bản này (shim luôn gửi origin) trừ kho trước rồi mới ghi phiếu: chặn từ lần ghi đầu để kho không bị trừ mà không có phiếu.
       if (origin && v !== CLIENT_VER) return send(res, 409, { error: "Phần mềm vừa có bản mới, tải lại trang rồi làm lại" });
@@ -882,14 +883,22 @@ const server = http.createServer(async (req, res) => {
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
-      const block = transferBlock(c, id, prev, next);
+      // Sửa mã hàng có kèm đổi mã, tên màu, tên size: phiếu chuyển chưa xong đổi theo trong cùng một lần ghi.
+      ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
+      if (ren && [...Object.values(ren.colors), ...Object.values(ren.sizes)].some((x) => typeof x !== "string")) return send(res, 400, { error: "invalid-argument" });
+      const plan = () => xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) });
+      const moved = ren ? plan() : { ops: [] };
+      if (moved.error) return send(res, moved.status, { error: moved.error });
+      const block = moved.ops.length ? "" : transferBlock(c, id, prev, next);
       if (block) return send(res, 409, { error: block });
-      const need = !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, next, db);
+      const need = !!moved.ops.length || !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, next, db);
       act = withTicket(req, act, need, c);
       if (!act) return send(res, 428, { error: "ticket" });
       if (!need && autoColl(c)) act[AUTO] = true;
       if (need && prev === undefined && isRestore(c, id, data, db)) act[RES] = true;
-      const r = await writeDoc(kind, c, id, data, origin, u, act);
+      const r = moved.ops.length
+        ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
+        : await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }
     if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)) }) : send(res, 403, { error: "permission-denied" });

@@ -129,3 +129,17 @@ test("không tự thêm, bớt mình khỏi chi nhánh để đứng cả hai b�
   assert.equal((await set("branches", "bmoi", { name: "Mới", staff: [kho.uid] }, kho.cookie)).status, 403); assert.deepEqual((await all("branches")).b1.staff, b.staff);
   assert.equal((await up(boss, "b1", { staff: [...b.staff, "u9"] })).status, 200); assert.equal((await up(boss, "b1", { staff: b.staff })).status, 200);
 });
+test("mã đang chuyển: đổi mã, màu, size được, phiếu đổi theo; xóa màu đang chuyển thì không", async () => {
+  const { s, own, nv, boss, xf, kho, b2, set, all } = S, p = { code: "DM-01", colors: ["Đen", "Đỏ"], sizes: ["S"], stock: { [D]: 9 } }, ln = (c, z, q, k = "DM-01") => [{ code: k, color: c, size: z, qty: q, cost: 1 }], id = "doi1";
+  await set("products", "DM-01", p); assert.equal((await xf(boss.cookie, { a: "create", id, type: "in", br: "b2", lines: ln("Đen", "S", 4) })).status, 200);
+  const np = { ...p, code: "DM-02", colors: ["Đen nhám", "Đỏ"], sizes: ["M"], stock: { "Đen nhám__M": 5 } }, ren = { from: "DM-01", colors: { "Đen": "Đen nhám" }, sizes: { S: "M" } };
+  const save = async (id, data, ren, tk) => call(s.base, nv.cookie, "/api/set", { c: "products", id, data, ren, act: { id: "dm", tk } }), tk = await ticket(s.base, nv.cookie, PIN);
+  assert.equal((await save("DM-02", np, ren)).status, 428, "thiếu mật mã"); assert.equal((await all("transfers"))[id].lines[0].code, "DM-01");
+  assert.equal((await save("DM-01", { ...p, colors: ["Đỏ"] }, { from: "DM-01", colors: {}, sizes: {} }, tk)).status, 409, "bỏ hẳn màu");
+  assert.equal((await save("DM-02", { ...np, colors: ["Đỏ"] }, ren, tk)).status, 409, "đổi sang màu không có");
+  assert.equal((await save("DM-02", np, ren, tk)).status, 200); const t = (await all("transfers"))[id];
+  assert.deepEqual([t.lines, t.hold].map((L) => L.map((l) => [l.code, l.color, l.size, l.qty])), [[["DM-02", "Đen nhám", "M", 4]], [["DM-02", "Đen nhám", "M", 4]]]); assert.match(t.hist.at(-1).txt, /DM-01 Đen S → DM-02 Đen nhám M/);
+  assert.equal((await call(s.base, nv.cookie, "/api/delete", { c: "products", id: "DM-01", act: { id: "dm", tk } })).status, 200, "mã cũ xóa được");
+  await xf(b2.cookie, { a: "accept", id, st: "wait_br", recv: ln("Đen nhám", "M", 3, "DM-02") }); assert.equal((await xf(kho.cookie, { a: "confirm", id, st: "wait_main" })).status, 200);
+  assert.deepEqual([(await all("products"))["DM-02"].stock["Đen nhám__M"], (await all("bmoves"))[id].lines[0].code], [6, "DM-02"]); void own;
+});

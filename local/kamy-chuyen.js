@@ -239,6 +239,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     }, 0);
   }
   const cost = () => Object.entries(g(() => A().P, {}) || {}).reduce((a, [c, p]) => a + total(c) * (+p.cost || 0), 0);
+  const keysOf = (code) => { const K = new Set(); for (const t of Object.values(XF)) if (OPEN.includes(t.st)) for (const l of t.lines) if (l.code === code) K.add(key(l)); return K; };
   const total = (code) => Object.values(qty(code)).reduce((a, v) => a + v, 0);
 
   window.kpXf = {
@@ -261,14 +262,19 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       if (await send({ a: "cancel", id: m.id, st: XF[m.id]?.st || "done", reason: r.reason })) { toast(DONE.cancel, 4000); open(m.id); }
     },
     noRestore() { toast("Phiếu chuyển hàng đã hủy không khôi phục được. Lập phiếu mới nếu cần chuyển lại.", 6000); },
-    // Mã đang có hàng trên đường. Truyền thêm mã mới, dòng màu, dòng size của form sửa thì chỉ chặn khi đổi đúng phần đang chuyển.
-    busy(code, next, cols, sizes) {
-      const K = new Set();
-      for (const t of Object.values(XF)) if (OPEN.includes(t.st)) for (const l of t.lines) if (l.code === code) K.add(key(l));
-      const kept = (L, v) => (L || []).some((x) => x.orig === v && x.name.trim() === v);
-      const hit = [...K].some((k) => { const i = k.lastIndexOf("__"), z = k.slice(i + 2); return !cols || next !== code || !kept(cols, k.slice(0, i)) || (z && !kept(sizes, z)); });
-      if (hit) toast("Mã này đang có hàng chuyển đi chi nhánh, xử lý xong phiếu rồi đổi.", 6000);
-      return hit;
+    // Mã đang có hàng trên đường. Có dòng màu, dòng size của form sửa thì chỉ chặn khi xóa đúng màu, size đang chuyển; đổi tên thì được.
+    busy(code, cols, sizes) {
+      const K = keysOf(code), kept = (L, v) => (L || []).some((x) => x.orig === v && x.name.trim());
+      const hit = [...K].find((k) => { const i = k.lastIndexOf("__"), z = k.slice(i + 2); return !cols || !kept(cols, k.slice(0, i)) || (z && !kept(sizes, z)); });
+      if (hit === undefined) return false;
+      toast(cols ? `${code} ${hit.replace("__", " ")} đang nằm trong phiếu chuyển hàng: đổi tên được, chưa xóa được.` : "Mã này đang có hàng chuyển đi chi nhánh, xử lý xong phiếu rồi xóa.", 6000);
+      return true;
+    },
+    // Gọi ngay trước khi app lưu mã đã sửa: shim gửi kèm bảng đổi tên để server đổi luôn trong phiếu đang chuyển.
+    ren(from, to, cols, sizes) {
+      const M = (L) => Object.fromEntries((L || []).filter((x) => x.orig && x.name.trim() && x.name.trim() !== x.orig).map((x) => [x.orig, x.name.trim()]));
+      const colors = M(cols), zs = M(sizes);
+      window.kpRen = keysOf(from).size && (from !== to || Object.keys(colors).length || Object.keys(zs).length) ? { from, to, colors, sizes: zs } : null;
     },
     qty, total, value, cost,
     note: (code) => { const n = total(code); return n ? ` · 🚚 Đang chuyển: ${n} cái` : ""; },

@@ -27,6 +27,22 @@ export function busy(db, code) {
   for (const t of Object.values(db.transfers || {})) if (isOpen(t)) for (const l of t.lines) if (l.code === code) s.add(key(l));
   return s;
 }
+// Sửa mã đang chuyển: đổi mã, tên màu, tên size trong các phiếu chưa xong theo mã đã sửa (p). ren: { from, colors: {cũ: mới}, sizes: {cũ: mới} }.
+// Trả { ops } hoặc lỗi khi mã đã sửa không còn màu, size mà phiếu đang dùng.
+export function rename(db, code, p, ren, who, now = Date.now()) {
+  const to = (m, v) => own(m, v) ?? v, ops = [];
+  for (const [id, t] of Object.entries(db.transfers || {})) {
+    if (!isOpen(t) || !t.lines.some((l) => l.code === ren.from)) continue;
+    const map = (L) => L && L.map((l) => (l.code !== ren.from ? l : { ...l, code, color: to(ren.colors, l.color), size: l.size && to(ren.sizes, l.size) }));
+    const lines = map(t.lines), lost = lines.find((l) => l.code === code && (!(p.colors || []).includes(l.color) || (l.size && !(p.sizes || []).includes(l.size))));
+    if (lost) return bad(409, `${ren.from} ${lost.color} ${lost.size} đang nằm trong phiếu chuyển hàng chưa xong, đổi tên được nhưng chưa xóa được`);
+    if (lines.every((l, i) => full(l) === full(t.lines[i]))) continue;
+    const txt = [...new Set(lines.flatMap((l, i) => (full(l) === full(t.lines[i]) ? [] : [`${name3(t.lines[i])} → ${name3(l)}`])))].join(", ").slice(0, 300);
+    ops.push({ kind: "set", c: "transfers", id, data: { ...t, lines, recv: map(t.recv), hold: map(t.hold), hist: [...(t.hist || []), { at: now, by: who.uid, byName: who.name, act: "Đổi thông tin mã", txt }] } });
+  }
+  return { ops };
+}
+const name3 = (l) => [l.code, l.color, l.size].filter(Boolean).join(" ");
 export const pending = (db, br) => Object.values(db.transfers || {}).filter((t) => isOpen(t) && t.br === br).length;
 
 // Gộp dòng trùng, bỏ trường lạ. null nếu có dòng sai. zero: cho phép số 0 (số nhận).
@@ -141,10 +157,10 @@ export function step(db, b, who, now = Date.now()) {
     const r = stock(db, t.hold.map((l) => [l, l.qty - (got.get(full(l)) || 0)]), now);
     if (r.error) return r;
     const cap = t.fee > 0 ? id.slice(0, 190) + "-phi" : "";
-    const bm = { br: t.br, type: "in", partner: "", lines, restock: null, dest: "", unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist, ...(cap ? { fee: t.fee, feeM: t.feeM, feeCap: cap } : {}) };
+    const bm = { br: t.br, type: "in", partner: "", lines, restock: null, dest: "", unit: "", note: t.note, by: t.by, byName: t.byName, at: t.at, hist, ...(cap ? { fee: t.fee, feeM: t.feeM, feeCap: cap } : {}) };
     const who_ = { by: who.uid, byName: who.name };
     return done({ st: "done", hold: [], hist }, [...r.ops, set("bmoves", id, bm), ...(cap ? [set("capital", cap, {
-      kind: "exp", cat: "Chuyển hàng chi nhánh", amount: t.fee, method: t.feeM, note: ("Phiếu chuyển hàng sang " + (own(db.branches, t.br)?.name || "chi nhánh")).slice(0, 300), at: now, paid: true, paidAt: now, paidBy: who_.by, paidByName: who_.byName, bmove: id, ...who_,
+      kind: "exp", cat: "Chuyển hàng chi nhánh", amount: t.fee, method: t.feeM, note: ("Phiếu chuyển hàng sang " + (own(db.branches, t.br)?.name || "chi nhánh")).slice(0, 300), at: t.at, paid: true, paidAt: t.at, paidBy: who_.by, paidByName: who_.byName, bmove: id, ...who_,
     })] : [])]);
   }
   if (b.a === "recheck") {

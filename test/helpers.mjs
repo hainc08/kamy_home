@@ -2,6 +2,7 @@
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { hashPw } from "../local/auth.mjs";
@@ -9,8 +10,12 @@ import { hashPw } from "../local/auth.mjs";
 export const ROOT = path.resolve(import.meta.dirname, "..");
 export const tmpDir = (p = "kamyhome-test-") => fs.mkdtempSync(path.join(os.tmpdir(), p));
 
+// Cổng trống do hệ điều hành cấp: chọn ngẫu nhiên có lúc trùng, test nối nhầm sang server của lượt chạy khác.
+const freePort = () => new Promise((ok, no) => { const s = net.createServer().once("error", no).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+
 // startServer({env, dir}) -> { base, dir, stop() }. env cộng thêm vào KAMY_DB=file, KAMY_DATA_DIR=dir, PORT ngẫu nhiên.
-export async function startServer({ env = {}, dir = tmpDir(), port = 20000 + Math.floor(Math.random() * 20000) } = {}) {
+export async function startServer({ env = {}, dir = tmpDir(), port } = {}) {
+  port ||= await freePort();
   const base = `http://127.0.0.1:${port}`;
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(KAMY_|MYSQL_|DB_|OWNER_EMAILS)/.test(k)));
   const srv = spawn(process.execPath, [path.join(ROOT, "local", "server.mjs")], {

@@ -105,3 +105,8 @@ test("hủy phiếu trả hàng tốt có từ trước còn z0: trừ đúng ô
   const db = mk({ bmoves: { t1: { br: "b1", type: "back", dest: "good", by: "kho", at: 5, lines: L(10, { z0: 4 }) } } }); db.products.A.stock["Đen__"] = 4;
   ok(do_(db, "cancel", B1, { reason: "Nhầm" })); ok(do_(db, "agree", BOSS)); assert.deepEqual([kho(db), db.products.A.stock["Đen__"], db.bmoves.t1.status], [10, 4, "deleted"]);
 });
+test("ngày của phiếu và của khoản phí là ngày lập phiếu, không phải ngày xác nhận", () => {
+  const db = mk(); gui(db, 10, { fee: 5 }); const t0 = T(db).at; do_(db, "accept", B1, { recv: L(10) });
+  const r = step(db, { id: "t1", a: "confirm", st: "wait_main" }, KHO, t0 + 86400000 * 3), v = (c) => r.ops.find((o) => o.c === c).data;
+  assert.deepEqual([v("bmoves").at, v("capital").at, v("bmoves").hist.at(-1).at], [t0, t0, t0 + 86400000 * 3]);
+});
