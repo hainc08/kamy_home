@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa
-- Trạng thái dev: **Chưa làm**, chờ duyệt cách làm (chưa merge vào dev)
+- Spec đã chốt: Cách làm đã chốt 20/12/2026
+- Trạng thái dev: **Chưa làm**, cách làm đã duyệt 20/12/2026, chờ duyệt kế hoạch `docs/superpowers/plans/2026-12-20-phieu-huy-xoa-sua.md` (chưa merge vào dev)
 - Liên quan: CR-001, CR-005, CR-010 (Lịch sử chỉnh sửa), CR-004 (phiếu chuyển hàng)
 
 ## Yêu cầu (nguyên văn)
