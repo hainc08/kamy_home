@@ -94,20 +94,34 @@
 
   /* Thao tác người dùng vừa bấm: gửi kèm mỗi lần ghi để Lịch sử thay đổi ghi "bấm nút gì, ở màn nào".
      Các lần ghi trong 15 giây sau một lần bấm cùng một mã act (một thao tác có thể ghi nhiều bản). */
-  let act = null;
+  let act = null, inflight = 0;
   const txt = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) : "");
   document.addEventListener("click", (e) => {
     const b = e.target && e.target.closest && e.target.closest("button,[role=button],a,label,.pr,[data-ord],[data-y]");
-    if (!b) return;
+    if (!b || b.closest("#kppin,#pinov")) return; // bấm trong hộp mật mã không phải thao tác mới
+    // Vé đã dùng cho thao tác trước: lần bấm sau là việc khác. Nút trong hộp hỏi lại (#sh2) vẫn thuộc thao tác đang làm.
+    const k = window.kpTicket;
+    if (k && ((k.used && !inflight && Date.now() - k.used > 3000 && !b.closest("#sh2")) || Date.now() - k.at > 58 * 60000)) window.kpTicket = null;
     const box = b.closest("#sh,#sh2,.kpbox,.sheet,section");
     const h = box && box.querySelector("h2,h3");
     // Nút có tiêu đề in đậm + dòng mô tả: chỉ lấy tiêu đề.
     act = { id: newId().slice(0, 12), btn: txt(b.querySelector(":scope > b,:scope > strong")) || txt(b) || b.getAttribute("aria-label") || "", ctx: txt(h), t: Date.now() };
   }, true);
-  const curAct = () => (act && Date.now() - act.t < 15000 ? { id: act.id, btn: act.btn, ctx: act.ctx } : { id: "", btn: "", ctx: "" });
+  const tk = () => (window.kpTicket ? { tk: window.kpTicket.id } : {}); // vé sau khi nhập mật mã và lý do (kamy-patch.js)
+  const curAct = () => ({ ...(act && Date.now() - act.t < 15000 ? { id: act.id, btn: act.btn, ctx: act.ctx } : { id: "", btn: "", ctx: "" }), ...tk() });
   window.kpAct = curAct; // kamy-tai-khoan.js gửi kèm khi gọi API tài khoản, giao việc
 
   const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  // Lưới đỡ: server báo cần mật mã mà chưa hỏi trước (vé hết hạn, server vừa khởi động lại, nút bị sót). Nhiều lần ghi cùng lúc chỉ hỏi một lần.
+  window.kpTicketLost = [];
+  let regate = null;
+  const askAgain = (bad, info) => {
+    if (window.kpTicket && window.kpTicket.id !== bad) return Promise.resolve(true); // lần ghi khác vừa hỏi xong
+    window.kpTicketLost.push(info);
+    if (!window.kpPinGate) return Promise.resolve(false);
+    window.kpTicket = null;
+    return (regate ||= window.kpPinGate("lưu thay đổi này").finally(() => { regate = null; }));
+  };
   // kind: "set" | "merge" | "update" | "del". Cập nhật bộ nhớ đệm ngay, server trả lỗi thì hoàn lại.
   async function write(kind, c, id, data) {
     await loadedP;
@@ -120,18 +134,22 @@
     else delete t[id];
     notify(c);
     let r;
-    try {
-      r = await fetch(kind === "del" ? "/api/delete" : kind === "update" ? "/api/update" : "/api/set", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, act: curAct() }),
+    const a = curAct(), post = () => fetch(kind === "del" ? "/api/delete" : kind === "update" ? "/api/update" : "/api/set", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, act: a }),
       });
+    inflight++;
+    try {
+      r = await post();
+      if (r.status === 428 && (await askAgain(a.tk, { c, id, kind, f: Object.keys(data || {}).filter((k) => JSON.stringify(data[k]) !== JSON.stringify(prev?.[k])), btn: a.btn }))) { delete a.tk; Object.assign(a, tk()); r = await post(); }
+      if (r.ok && window.kpTicket && window.kpTicket.id === a.tk && (await r.clone().json()).why) window.kpTicket.used = Date.now();
     } catch { r = null; }
+    inflight--;
     if (!r || !r.ok) {
       if (prev === undefined) delete t[id]; else t[id] = prev;
       notify(c);
       const b = r ? await r.json().catch(() => ({})) : {};
-      throw err(b.error || "unavailable", r && r.status === 403 ? "Không có quyền ghi" : "Không lưu được, kiểm tra server");
+      throw err(b.error || "unavailable", r && r.status === 403 ? "Không có quyền ghi" : r && r.status === 428 ? "Chưa nhập mật mã và lý do nên chưa lưu" : "Không lưu được, kiểm tra server");
     }
   }
 

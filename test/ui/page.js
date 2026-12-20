@@ -22,3 +22,11 @@ window.T = (() => {
   const dump = (r = root()) => ({ txt: (r.innerText || document.body.innerText).replace(/[ \t]+/g, " ").replace(/\n+/g, "\n").slice(0, 2500), btns: qa("button,[data-go],[data-open],.btn", r).map((b) => n(b).slice(0, 40) + JSON.stringify({ ...b.dataset, ...(b.id ? { id: b.id } : {}) })), ins: qa("input,select,textarea", r).map((i) => `${i.tagName}#${i.id}[${i.type}]${JSON.stringify(i.dataset)} ph=${i.placeholder || ""} v=${i.value}`) });
   return { sl, vis, n, q, qa, until, btn, click, sel, set, ok2, toasts, toast, dump, root, text: (s) => n(s ? document.querySelector(s) : document.body) };
 })();
+// Hộp mật mã và lý do: tự điền như người dùng, trừ khi ca đặt window.__pinTay = 1.
+T.pin = (pin = "2468", why = "Nhập sai số lượng") => {
+  const b = document.querySelector("#kppin"); if (!b) return false;
+  const i = b.querySelector("[name=pin]"); if (i) T.set(i, pin);
+  if (why) [...b.querySelectorAll("[data-why]")].find((x) => T.n(x) === why).click();
+  b.querySelector("[data-ok]").click(); return true;
+};
+addEventListener("DOMContentLoaded", () => new MutationObserver(() => { const b = document.querySelector("#kppin"); if (b && !window.__pinTay && !b.dataset.auto) { b.dataset.auto = 1; T.pin(); } }).observe(document.body, { childList: true }));

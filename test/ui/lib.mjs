@@ -3,8 +3,9 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { startServer, tmpDir, seedUsers, newPw } from "../helpers.mjs";
+import { startServer, tmpDir, seedUsers, newPw, setPin } from "../helpers.mjs";
 export const PW = newPw(); // mật khẩu Admin của lần chạy này
+export const PIN = "2468"; // mật mã thử, page.js tự điền khi hộp hỏi hiện (trừ khi ca đặt window.__pinTay)
 
 const CHROME = process.env.CHROME || ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((f) => fs.existsSync(f));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,18 +74,28 @@ export async function openChrome() {
 
 // Server tạm + cách đọc dữ liệu thật server đã lưu (file JSON), không qua bộ nhớ của trang.
 // files {coll:{id:data}}: ghi sẵn vào thư mục dữ liệu trước khi server chạy (dùng khi dữ liệu lớn).
-export async function env({ auth = "none", extra = {}, files } = {}) {
+export async function env({ auth = "none", extra = {}, files, noPin } = {}) {
   const dir = tmpDir();
   if (files) { fs.mkdirSync(path.join(dir, "db"), { recursive: true }); for (const [c, m] of Object.entries(files)) fs.writeFileSync(path.join(dir, "db", c + ".json"), JSON.stringify(m)); }
   if (extra.OWNER_EMAILS) seedUsers(dir, extra.OWNER_EMAILS.split(",").map((email) => ({ email, pw: PW })));
   const o = { dir, env: { KAMY_AUTH: auth, KAMY_NOINDEX: "1", ...extra } };
   const srv = await startServer(o).catch(() => startServer(o)); // trùng cổng ngẫu nhiên thì thử lại một lần
+  let cur = srv;
   const s = {
     ...srv,
-    post: async (p, body, cookie) => { const r = await fetch(srv.base + p, { method: "POST", headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json().catch(() => ({})) }; },
+    raw: async (p, body, cookie) => { const r = await fetch(srv.base + p, { method: "POST", headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json().catch(() => ({})) }; },
+    // Cần mật mã và lý do thì tự xin vé rồi gửi lại: ca nào kiểm chính việc chặn thì dùng s.raw.
+    post: async (p, body, cookie) => {
+      const r = await s.raw(p, body, cookie); if (r.status !== 428) return r;
+      const t = await s.raw("/api/pin/ticket", { pin: PIN, reason: "Test" }, cookie); if (t.status !== 200) throw new Error("xin vé: " + t.body.error);
+      return s.raw(p, { ...body, act: { ...body.act, tk: t.body.ticket } }, cookie);
+    },
+    restart: async () => { await cur.stop(); cur = await startServer({ ...o, port: srv.port }); }, // cùng cổng, cùng dữ liệu
+    stop: () => cur.stop(),
     all: (c) => { try { return JSON.parse(fs.readFileSync(path.join(srv.dir, "db", c + ".json"), "utf8")); } catch { return {}; } },
     list: (c) => Object.entries(s.all(c)).map(([id, d]) => ({ id, ...d })),
     seed: async (cols) => { for (const [c, m] of Object.entries(cols)) for (const [id, data] of Object.entries(m)) { const r = await s.post("/api/set", { c, id, data }); if (r.status !== 200) throw new Error(`seed ${c}/${id}: ${r.status}`); } },
   };
+  if (extra.KAMY_GUARD === "on" && !noPin) await setPin(srv.base, "", PIN);
   return s;
 }

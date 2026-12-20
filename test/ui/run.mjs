@@ -10,16 +10,18 @@ const want = (process.argv[2] || "").startsWith("--") ? [] : (process.argv[2] ||
 const list = CASES.filter((c) => !want.length || want.some((w) => c.id.startsWith(w)));
 const dup = CASES.map((c) => c.id).filter((x, i, a) => a.indexOf(x) !== i);
 if (dup.length) throw new Error("Trùng mã ca: " + dup);
+const GUARD = process.argv.includes("--guard"); // bắt buộc mật mã và lý do như bản thật; ca nào bị hỏi giữa chừng (lưới đỡ của shim) là lỗi
 const OUT = path.resolve(arg("out", path.join(import.meta.dirname, "ket-qua")));
 fs.mkdirSync(OUT, { recursive: true });
 const limit = (pr, ms) => { let t; return Promise.race([pr, new Promise((_, j) => (t = setTimeout(() => j(new Error(`quá ${ms / 1000} giây`)), ms)))]).finally(() => clearTimeout(t)); };
 
 const C = await openChrome(), res = [];
 async function one(c) {
-  const t0 = Date.now(), { fn, solo, seed, files, raw, env: extra, auth, init, okErr, ms, ...r } = c, pages = [];
+  const t0 = Date.now(), { fn, solo, seed, files, raw, env: extra0, auth, init, okErr, ms, noPin, lost, ...r } = c, pages = [];
+  const extra = { ...(GUARD ? { KAMY_GUARD: "on" } : {}), ...extra0 };
   let s;
   try {
-    s = await env({ auth, extra, files: files?.() });
+    s = await env({ auth, extra, files: files?.(), noPin });
     if (seed) await s.seed(seed);
     const page = async (o = {}) => {
       const p = await C.page(s.base, { init, cookie: o.cookie, vp: (arg("vp") || o.vp || c.vp) === "pc" ? PC : PHONE });
@@ -29,6 +31,7 @@ async function one(c) {
     await limit(fn({ s, p, page, C, r }), ms || 60000);
     const err = pages.flatMap((p) => p.errors).filter((e) => !okErr?.test(e));
     if (err.length) throw new Error("lỗi console: " + err[0]);
+    if (!lost) for (const p of pages) { const L = await p.run(() => window.kpTicketLost || []).catch(() => []); if (L.length) throw new Error("hỏi mật mã giữa chừng: " + JSON.stringify(L)); }
     r.kq = "Đạt";
   } catch (e) {
     r.kq = e instanceof Unsure ? "Chưa kết luận" : "Lỗi"; r.why = e.message;

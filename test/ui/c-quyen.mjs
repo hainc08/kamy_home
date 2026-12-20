@@ -1,7 +1,7 @@
 // Đăng nhập, nhân viên, phân quyền (docs/spec/00 mục 3, docs/spec/06)
 import { tc, eq, has, yes, stock as st, base, move } from "./tc.mjs";
-import { login, mkAcc } from "../helpers.mjs";
-import { PW } from "./lib.mjs";
+import { login, mkAcc, setPin } from "../helpers.mjs";
+import { PW, PIN } from "./lib.mjs";
 
 const OWNER = "chu@shop.vn"; // đăng nhập bằng tài khoản "chu"
 export const ON = { auth: "password", env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: OWNER } };
@@ -12,6 +12,7 @@ const post = (s, p, b, c) => s.post(p, b, c);
 // Cửa hàng có Admin và một nhân viên (tài khoản nv) với bộ quyền cho trước; a_staff nghĩa là Chủ shop.
 export async function shop(s, rights, data = base()) {
   const o = await login(s.base, "chu", PW); if (o.status !== 200) throw new Error("chủ không đăng nhập được: " + o.status);
+  await setPin(s.base, o.cookie, PIN);
   for (const [c, m] of Object.entries(data)) for (const [id, d] of Object.entries(m)) { const r = await post(s, "/api/set", { c, id, data: d }, o.cookie); if (r.status !== 200) throw new Error(`nạp ${c}/${id}: ${r.status}`); }
   if (!rights) return { own: o.cookie };
   const n = await mkAcc(s.base, o.cookie, rights.a_staff ? { user: "nv", name: "Nhân viên", role: "shop", email: "nv@shop.vn" } : { user: "nv", name: "Nhân viên", role: "sales", rights });

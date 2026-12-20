@@ -4,6 +4,7 @@
  *  1. Kiểm kê sửa ô đang âm: hỏi lý do – "Sai tồn đầu kỳ" (ghi thành tồn đầu kỳ, vào vốn tồn ban đầu, không tính lãi lỗ)
  *     hoặc "Hao hụt, mất, thừa" (chênh lệch kiểm kho, tính vào mục hao hụt của báo cáo lãi như trước).
  *  2. Lịch sử thay đổi: thẻ trong màn Nhân viên, mở danh sách mọi lần thêm/sửa/xóa (ai, lúc nào, cũ → mới). Dữ liệu từ /api/audit.
+ *  3. Mật mã và lý do: hộp hỏi trước mọi lần sửa, hủy, xóa, khôi phục (kpPinGate, kpPinAsk); server kiểm và cấp vé ở /api/pin/ticket.
  * Biến của app nằm trong khối { } nên đọc qua window.KPAPP (server chèn bằng HTML_FIXES kp_app): db, isOwn, admin, R, K, P, PA, MB, OT,
  * otSave, otPc, otFirst, TYPES, REASON, RGR, toast.
  */
@@ -43,7 +44,15 @@
 #kph .kpmore{border:0;background:none;color:var(--ac,#d81b60);font:inherit;font-size:13px;padding:2px 0;cursor:pointer}
 #kph .kpsum{font-size:14px;color:var(--mut,#6b6b6b);margin:10px 0 0}
 #kph select,#kph input{height:40px;border:1px solid var(--line,#e4dfdb);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--bg,#fff);color:inherit}
-@media(max-width:600px){#kph .kpl{margin-left:0}}`;
+@media(max-width:600px){#kph .kpl{margin-left:0}}
+#kppin{z-index:2147483000}#kppin .kpbox{max-width:400px}#kppin label{display:block;font-weight:700;margin:12px 0 6px}
+#kppin input{width:100%;box-sizing:border-box;min-height:46px;border:1.5px solid var(--line,#e4dfdb);border-radius:12px;padding:8px 12px;font:inherit;font-size:16px;background:transparent;color:inherit}
+#kppin [name=pin]{font-size:24px;letter-spacing:8px;text-align:center}
+#kppin .kpwhy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#kppin .kpwhy button{min-height:44px;border:1.5px solid var(--line,#e4dfdb);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:15px;cursor:pointer;padding:6px 8px}
+#kppin .kpwhy button.on{border-color:var(--ac,#d81b60);background:var(--ac,#d81b60);color:#fff}
+#kppin .kpe{color:#b91c1c;font-size:14px;min-height:20px;margin:8px 0}#kppin .row{display:flex;gap:8px}#kppin .row .btn{flex:1;min-height:46px}
+#kppin .kplnk{background:none;border:0;color:inherit;font:inherit;font-size:14px;text-decoration:underline;padding:10px 0 0;cursor:pointer}`;
   document.head.appendChild(css);
 
   /* =====================================================================
@@ -107,6 +116,95 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     await otSave([...(A().OT.rows || []), { id: "ot" + now.toString(36) + "k", k: "p", code, lines, mv: ref.id, at, val, ...who, ed: now }]);
     try { A().toast(`Đã cộng vào tồn đầu kỳ ngày ${new Date(at).toLocaleDateString("vi-VN")}: ${vnd(val)} đ`, 5000); } catch {}
   };
+
+  /* =====================================================================
+     3. Mật mã và lý do
+     ===================================================================== */
+  const WHYS = ["Nhập sai số lượng", "Sai giá", "Khách đổi ý"];
+  const mins = (ms) => Math.max(1, Math.ceil(ms / 60000));
+  const pinErr = { "pin-wrong": (b) => `Mật mã không đúng, còn ${b.left} lần`, "pin-locked": (b) => `Nhập sai nhiều lần. Thử lại sau ${mins(b.wait)} phút`, "pin-needed": () => "Nhập mật mã", reason: () => "Chưa ghi lý do" };
+  const api = async (p, b) => {
+    try {
+      const r = await fetch(p, b ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) } : { cache: "no-store" });
+      return { status: r.status, ...(await r.json().catch(() => ({}))) };
+    } catch { return { status: 0, error: "net" }; }
+  };
+  let opening = false;
+  // Hỏi mật mã (trừ khi vừa nhập trong 5 phút) và lý do. Trả true khi server đã cấp vé (window.kpTicket).
+  async function pinGate(what) {
+    if (opening) return false; // bấm hai lần liền: chỉ một hộp
+    opening = true;
+    try {
+      for (;;) {
+        const st = await api("/api/pin");
+        if (st.status !== 200) { g(() => A().toast("Chưa kết nối được server, thử lại sau.", 3500)); return false; }
+        if (st.set) return await askPin(what, st.free > 5000);
+        if (!g(() => A().isOwn, false)) return await pinNote();
+        if (!(await new Promise((r) => window.pinSet(r)))) return false;
+      }
+    } finally { opening = false; }
+  }
+  function overlay(html) {
+    const ov = document.createElement("div");
+    ov.id = "kppin"; ov.className = "kpov";
+    ov.innerHTML = `<div class="kpbox" role="dialog" aria-modal="true" aria-label="Mật mã và lý do">${html}</div>`;
+    document.body.appendChild(ov);
+    return ov;
+  }
+  const pinNote = () => new Promise((done) => {
+    const ov = overlay(`<h2>Chưa sửa được</h2><p class="hint">Chưa đặt mật mã. Nhờ Admin đặt mật mã trong Cài đặt.</p><div class="row"><button class="btn" data-no data-nopin>Đã hiểu</button></div>`);
+    ov.querySelector("[data-no]").onclick = () => { ov.remove(); done(false); };
+  });
+  const askPin = (what, free) => new Promise((done) => {
+    const old = window.kpTicket && !window.kpTicket.used ? window.kpTicket.reason : ""; // vé trước chưa dùng: điền sẵn lý do cũ
+    const ov = overlay(`<h2>🔒 ${free ? "Ghi lý do" : "Mật mã và lý do"}</h2><p class="hint" style="margin:0">Để <b>${h(what || "sửa, hủy hoặc xóa")}</b>.</p>
+${free ? "" : '<label for="kppinin">Mật mã</label><input id="kppinin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">'}
+<label for="kpwhyin">Lý do</label><div class="kpwhy">${[...WHYS, "Khác"].map((x) => `<button type="button" data-why data-nopin>${x}</button>`).join("")}</div>
+<input id="kpwhyin" name="why" maxlength="300" autocomplete="off" placeholder="Hoặc gõ lý do">
+<div class="kpe" role="alert"></div><div class="row"><button class="btn" data-ok data-nopin>Xác nhận</button><button class="btn g" data-no data-nopin>Hủy</button></div>
+${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</button>'}`);
+    const q = (s) => ov.querySelector(s), pin = q("[name=pin]"), why = q("[name=why]"), er = q(".kpe"), B = [...ov.querySelectorAll("[data-why]")];
+    const mark = () => B.forEach((b) => b.classList.toggle("on", b.textContent === why.value));
+    const fin = (v) => { ov.remove(); done(v); };
+    why.value = old; mark(); why.oninput = mark;
+    for (const b of B) b.onclick = () => {
+      const other = b.textContent === "Khác";
+      why.value = other ? "" : b.textContent; mark(); b.classList.add("on");
+      if (other) why.focus();
+    };
+    const go = async () => {
+      if (pin && !pin.value.trim()) { er.textContent = "Nhập mật mã"; return pin.focus(); }
+      if (!why.value.trim()) { er.textContent = "Chưa ghi lý do"; return; }
+      const ok = q("[data-ok]"); if (ok.disabled) return;
+      ok.disabled = true; er.textContent = "";
+      const r = await api("/api/pin/ticket", { pin: pin ? pin.value.trim() : undefined, reason: why.value });
+      ok.disabled = false;
+      if (r.status === 200) { window.kpTicket = { id: r.ticket, reason: why.value.trim(), at: Date.now(), used: 0 }; return fin(true); }
+      if (r.error === "pin-needed" && !pin) { ov.remove(); return done(askPin(what, false)); } // vừa hết 5 phút
+      if (r.error === "pin-unset") { fin(false); g(() => A().toast("Mật mã vừa bị gỡ. Nhờ Admin đặt lại trong Cài đặt.", 4000)); return; }
+      er.textContent = pinErr[r.error] ? pinErr[r.error](r) : "Chưa kết nối được server, thử lại sau.";
+      if (pin && /^pin/.test(r.error || "")) { pin.value = ""; pin.focus(); }
+    };
+    q("[data-ok]").onclick = go;
+    q("[data-no]").onclick = () => fin(false);
+    ov.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); fin(false); } else if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); go(); } };
+    if (q("[data-forgot]")) q("[data-forgot]").onclick = () => {
+      if (!g(() => A().isOwn, false)) { er.textContent = "Nhờ Admin đặt lại mật mã trong Cài đặt."; return; }
+      ov.remove(); window.pinSet(() => done(askPin(what, false)));
+    };
+    setTimeout(() => (pin || why).focus(), 50);
+  });
+  // Nút b có phải hỏi không. Nút đồng ý trong hộp "Bạn có chắc" của chính thao tác vừa hỏi thì không hỏi lại.
+  window.kpPinPass = null;
+  function pinAsk(b) {
+    if (window.kpPinPass === b) { window.kpPinPass = null; return false; }
+    const k = window.kpTicket;
+    return !(k && b.matches("#sh2 [data-y]") && Date.now() - (k.used || k.at) < 120000);
+  }
+  (function pinOn() { // server bật chặn thì thay hộp mật mã của app
+    if (!window.KPME) return setTimeout(pinOn, 30);
+    if (window.KPME.guard) { window.kpPinGate = pinGate; window.kpPinAsk = pinAsk; }
+  })();
 
   /* =====================================================================
      2. Lịch sử thay đổi

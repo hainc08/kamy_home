@@ -547,6 +547,16 @@ const HTML_FIXES = {
      "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get REASON(){return REASON},get RGR(){return RGR}," +
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
   ],
+  // Mật mã và lý do (CR-005): hộp hỏi ở kamy-patch.js thay hộp mật mã của app khi server bật chặn (window.kpPinGate, kpPinAsk).
+  mat_ma_ly_do: [
+    ["function pinGate(what){", "function pinGate(what){if(window.kpPinGate)return kpPinGate(what);"],
+    ["if(!b||!pinNeed(b))return;if(!PIN_LD||(PIN&&PIN.hash&&Date.now()>=PIN_OK)){", "if(!b||!pinNeed(b))return;if(window.kpPinAsk?kpPinAsk(b):!PIN_LD||(PIN&&PIN.hash&&Date.now()>=PIN_OK)){"],
+    ["if(await pinGate(t))b.click()}},true);", "if(await pinGate(t)){window.kpPinPass=b;b.click()}}},true);"],
+    ["kể cả lệnh AI.`:'Chưa đặt mật mã. Hiện ai có quyền cũng sửa, xóa được mà không cần mật mã.'", "kể cả lệnh AI.`+(window.kpPinGate?' Lần nào cũng phải ghi lý do.':''):window.kpPinGate?'Chưa đặt mật mã. Phải đặt thì mọi người mới sửa, hủy, xóa, khôi phục được.':'Chưa đặt mật mã. Hiện ai có quyền cũng sửa, xóa được mà không cần mật mã.'"],
+  ],
+  bao_thieu_mat_ma: [
+    ["const c=String(e?.code||'');return c==='invalid_argument'", "const c=String(e?.code||'');return c==='ticket'?'Chưa lưu vì chưa nhập mật mã và lý do.':c==='invalid_argument'"],
+  ],
   css_media_520: [
     ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
     ["border:2px solid var(--ac);font-weight:800}}\n#stat{", "border:2px solid var(--ac);font-weight:800}\n#stat{"],
@@ -734,7 +744,7 @@ const server = http.createServer(async (req, res) => {
       act = withTicket(req, act, !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data }, db));
       if (!act) return send(res, 428, { error: "ticket" });
       const r = await writeDoc(kind, c, id, data, origin, u, act);
-      return r.status === 200 ? send(res, 200, { ok: true }) : send(res, r.status, { error: r.error });
+      return r.status === 200 ? send(res, 200, { ok: true, ...(act[WHY] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }
     if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)) }) : send(res, 403, { error: "permission-denied" });
     if (req.method === "POST" && p === "/api/pin/ticket") {
