@@ -3,9 +3,9 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { startServer, login, call as call0, mkAcc, seedUsers, newPw, tmpDir } from "./helpers.mjs";
+import { startServer, login, call as call0, mkAcc, seedUsers, newPw, tmpDir, setPin, ticket } from "./helpers.mjs";
 
-const PW = newPw(), dir = tmpDir();
+const PW = newPw(), PIN = "48213", dir = tmpDir();
 let s, own, A = {};
 const call = (ck, p, b) => call0(s.base, ck, p, b);
 const set = (c, id, data) => call(own, "/api/set", { c, id, data });
@@ -18,6 +18,7 @@ before(async () => {
   seedUsers(dir, [{ email: "chu@t.vn", pw: PW }]);
   s = await startServer({ dir, env: { OWNER_EMAILS: "chu@t.vn" } });
   own = (await login(s.base, "chu", PW)).cookie;
+  await setPin(s.base, own, PIN);
   for (const [k, role] of [["shop", "shop"], ["stock", "stock"], ["sales", "sales"], ["cat1", "cut"], ["cat2", "cut"], ["giao1", "ship"], ["giao2", "ship"]])
     A[k] = await mkAcc(s.base, own, { user: k + "_tk", role, email: role === "shop" ? "shop@t.vn" : "" });
   await set("products", "AO1", { code: "AO1", name: "Áo một", cost: 55555, price: 99999 });
@@ -118,7 +119,7 @@ test("người giao: thấy khách, địa chỉ, hàng; không thấy tiền; g
   assert.equal(await act("giao1", "m1", "undo"), 200);
   assert.deepEqual((await viec("giao1")).counts, { total: 2, todo: 2, done: 0 });
   assert.deepEqual([rec("moves"), rec("products"), rec("partners")], truoc);
-  await call(own, "/api/delete", { c: "moves", id: "m2" });
+  await call(own, "/api/delete", { c: "moves", id: "m2", act: { tk: await ticket(s.base, own, PIN) } });
   assert.deepEqual((await viec("giao1")).items.map((x) => x.id), ["m1"], "đơn hủy tự biến mất");
 });
 

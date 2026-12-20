@@ -17,6 +17,7 @@ import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
 import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
+import { needTicket, checkHash, makeGuard } from "./guard.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,8 @@ const HOST = process.env.HOST || config.host || "127.0.0.1";
 const NOINDEX = (process.env.KAMY_NOINDEX || "") === "1";
 // KAMY_AUTH=none: bản demo không đăng nhập – mọi người vào là chủ shop "Demo". KHÔNG dùng cho bản thật.
 const NO_AUTH = (process.env.KAMY_AUTH || config.auth || "password") === "none";
+// Bắt buộc mật mã và lý do khi sửa, hủy, xóa (CR-005). Có đăng nhập thì luôn bật; KAMY_GUARD=on chỉ để bật khi thử không đăng nhập.
+const GUARD = !NO_AUTH || process.env.KAMY_GUARD === "on";
 const DEMO_EMAIL = "demo@kamyhome.local";
 const DEMO_UID = "demo-owner";
 const COOKIE = "kamyhome_sid";
@@ -120,6 +123,39 @@ const sameOrigin = (req) => {
   const hosts = [req.headers.host, ...String(req.headers["x-forwarded-host"] || "").split(",")].map((h) => String(h || "").trim()).filter(Boolean);
   return hosts.some((h) => o === `http://${h}` || o === `https://${h}`);
 };
+
+/* ---------- mật mã và lý do (guard.mjs) ---------- */
+const guard = makeGuard();
+const WHY = Symbol("why"); // lý do server đã kiểm, gắn vào act; máy khách gửi JSON không giả được
+const sidOf = (req) => (NO_AUTH ? "demo" : cookieOf(req, COOKIE));
+// Mã băm mật mã chỉ ở server: máy nào cũng chỉ biết "đã đặt, lúc nào".
+const pub = (c, d) => (c === "pin" && d?.hash ? { hash: "x", at: d.at } : d);
+// Trả act có kèm lý do nếu vé dùng được, null nếu cần vé mà không có.
+function withTicket(req, act, need) {
+  const a = isObj(act) ? act : {}, why = guard.take(sidOf(req), a.tk), id = String(a.id || "");
+  if (need && GUARD && why === null) return null;
+  if (why !== null && need) guard.mark(a.tk, id);
+  return { ...a, ...(why !== null && (need || guard.marked(a.tk, id)) ? { [WHY]: why } : {}) };
+}
+let pinChain = Promise.resolve(); // kiểm lần lượt: gửi dồn nhiều mật mã một lúc vẫn chỉ được 5 lần sai
+const pinSerial = (fn) => { const p = pinChain.then(fn); pinChain = p.catch(() => {}); return p; };
+async function pinTicket(req, u, b) {
+  const sid = sidOf(req), d = db.pin?.main;
+  if (!d?.hash) return [409, { error: "pin-unset" }];
+  const wait = guard.locked(u.uid);
+  if (wait) return [423, { error: "pin-locked", wait }];
+  const r = typeof b.reason === "string" ? b.reason.trim() : "";
+  if (!r || r.length > 300) return [400, { error: "reason" }];
+  if (!guard.free(sid)) {
+    if (!b.pin) return [403, { error: "pin-needed" }];
+    if (!(await checkHash(String(b.pin).slice(0, 50), d))) {
+      const f = guard.fail(u.uid);
+      return f.wait ? [423, { error: "pin-locked", wait: f.wait }] : [403, { error: "pin-wrong", left: f.left }];
+    }
+    guard.reset(u.uid); guard.passed(sid);
+  }
+  return [200, { ticket: guard.issue(sid, u.uid, r), free: guard.free(sid) }];
+}
 
 /* ---------- dữ liệu & quyền ---------- */
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -234,6 +270,7 @@ function auditDiff(prev, next, c) {
   walk("", isObj(prev) ? prev : {}, isObj(next) ? next : {}, 0);
   return out;
 }
+const brOf = (d) => (isObj(d) ? String(d.br || d.branch || "") : ""); // chi nhánh của bản ghi
 const docTitle = (d) => (isObj(d) ? String(d.code || d.name || d.title || d.text || d.note || "").slice(0, 120) : "");
 function displayName(u) {
   if (NO_AUTH) return "Chủ shop";
@@ -244,6 +281,7 @@ let auditSeq = 0;
 const auditId = (at) => at.toString(36).padStart(8, "0") + "-" + (auditSeq++ % 36 ** 5).toString(36).padStart(5, "0") + newId(4);
 async function audit(u, act, kind, c, id, prev, next) {
   if (!u || AUDIT_SKIP.has(c)) return;
+  prev = pub(c, prev); next = pub(c, next); // mã băm mật mã không vào lịch sử
   const op = kind === "del" ? "del" : prev === undefined ? "add" : "edit";
   const ch = op === "del" ? [] : auditDiff(op === "add" ? {} : prev, next, c);
   if (op === "edit" && !ch.length) return;
@@ -255,7 +293,8 @@ async function audit(u, act, kind, c, id, prev, next) {
     ...(op !== "del" && isObj(next) && next.type ? { ty: String(next.type) } : op === "del" && isObj(prev) && prev.type ? { ty: String(prev.type) } : {}),
     ...(op !== "del" && isObj(next) && next.partner ? { pa: String(next.partner) } : {}),
     ...(isObj(next) && next.reason ? { rs: String(next.reason) } : isObj(prev) && prev.reason ? { rs: String(prev.reason) } : {}),
-    ...(isObj(act) ? { act: String(act.id || "").slice(0, 40), btn: String(act.btn || "").slice(0, 80), ctx: String(act.ctx || "").slice(0, 120) } : {}),
+    ...(isObj(act) ? { act: String(act.id || "").slice(0, 40), btn: String(act.btn || "").slice(0, 80), ctx: String(act.ctx || "").slice(0, 120), ...(act[WHY] ? { why: act[WHY] } : {}) } : {}),
+    ...(brOf(next) || brOf(prev) ? { br: brOf(next) || brOf(prev) } : {}),
   };
   const aid = auditId(at);
   try { await store.addAudit(aid, e); } catch (err) { console.error("Lỗi ghi lịch sử:", err.message); }
@@ -264,7 +303,7 @@ function snapshotFor(u) {
   const out = {};
   for (const [c, docs] of Object.entries(db)) {
     const o = {};
-    for (const [id, d] of Object.entries(docs)) if (canRead(u, c, id)) o[id] = d;
+    for (const [id, d] of Object.entries(docs)) if (canRead(u, c, id)) o[id] = pub(c, d);
     out[c] = o;
   }
   return out;
@@ -308,7 +347,8 @@ async function writeDoc(kind, c, id, data, origin, who = null, act = null) {
     console.error("Lỗi ghi DB:", e.message);
     return { status: 503, error: "unavailable" };
   }
-  broadcast(kind === "del" ? { type: "del", c, id, origin } : { type: "set", c, id, data: next, origin });
+  broadcast(kind === "del" ? { type: "del", c, id, origin } : { type: "set", c, id, data: pub(c, next), origin });
+  if (c === "pin") guard.relock();
   if (c === "staff" || c === "invites") await kickNonMembers();
   if (!(kind === "del" && !had)) await audit(who, act, kind, c, id, prev, next);
   return { status: 200 };
@@ -369,8 +409,8 @@ const mustRole = (u, role) => {
 const cleanName = (s, d) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || d;
 const cleanEmail = (s) => String(s ?? "").trim().toLowerCase();
 
-async function accountApi(op, b, u) {
-  const act = b.act;
+async function accountApi(op, b, u, req) {
+  let act = b.act;
   const write = async (kind, c, uid, d) => okWrite(await writeDoc(kind, c, uid, d, "", u, act));
   if (op === "create") {
     const user = normUser(b.user), email = cleanEmail(b.email), role = String(b.role || "");
@@ -438,6 +478,8 @@ async function accountApi(op, b, u) {
     return { uid };
   }
   if (op === "delete") {
+    act = withTicket(req, act, true);
+    must(!act && "Cần nhập mật mã và lý do để xóa tài khoản", 428);
     // Khóa trước: lỗi giữa chừng thì tài khoản vẫn không vào được.
     await write("set", ACCOUNTS, uid, { ...cur, locked: true });
     await dropSessions(key);
@@ -664,7 +706,7 @@ const server = http.createServer(async (req, res) => {
     if (u && isWorker(u) && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return send(res, 403, { error: "permission-denied" });
     if (p === "/api/me") {
       if (!u) return send(res, 401, { error: "login" });
-      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH });
+      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH, guard: GUARD });
     }
     if (!u && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return send(res, 401, { error: "session_expired" });
 
@@ -687,8 +729,19 @@ const server = http.createServer(async (req, res) => {
         if (kind === "del") return send(res, 403, { error: "permission-denied" });
         data = { ...data, name: u.name, email: u.email };
       }
+      if (c === "pin" && kind !== "del" && !(id === "main" && kind === "set" && String(data.hash || "").length > 20)) return send(res, 400, { error: "invalid-argument" });
+      const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
+      act = withTicket(req, act, !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data }, db));
+      if (!act) return send(res, 428, { error: "ticket" });
       const r = await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true }) : send(res, r.status, { error: r.error });
+    }
+    if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)) }) : send(res, 403, { error: "permission-denied" });
+    if (req.method === "POST" && p === "/api/pin/ticket") {
+      const b = await jsonBody(req, 1e5);
+      still();
+      const [st, out] = await pinSerial(() => pinTicket(req, u, isObj(b) ? b : {}));
+      return send(res, st, out);
     }
     if (req.method === "POST" && p === "/api/acquire") {
       const { c, id, holder, ttlMs } = await jsonBody(req);
@@ -701,7 +754,7 @@ const server = http.createServer(async (req, res) => {
       if (NO_AUTH || !canManageStaff(u)) return send(res, 403, { error: NO_AUTH ? "Bản demo không có đăng nhập nên không tạo tài khoản" : "Không có quyền quản lý tài khoản" });
       if (req.method === "GET") return send(res, 200, { me: u.uid, owner: u.owner, items: accountList(u) });
       const b = await jsonBody(req, 1e5);
-      return send(res, 200, await serial(() => { still(); return accountApi(p.slice(14), isObj(b) ? b : {}, u); })); // kiểm lại khi tới lượt
+      return send(res, 200, await serial(() => { still(); return accountApi(p.slice(14), isObj(b) ? b : {}, u, req); })); // kiểm lại khi tới lượt
     }
     if (req.method === "GET" && p === "/api/workers") {
       if (!canAssign(u)) return send(res, 403, { error: "permission-denied" });

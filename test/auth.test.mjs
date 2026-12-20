@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { startServer, login, call as call0, mkAcc, seedUsers, newPw, tmpDir } from "./helpers.mjs";
+import { startServer, login, call as call0, mkAcc, seedUsers, newPw, tmpDir, setPin, ticket } from "./helpers.mjs";
 
 const ENV = { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@test.local,chu2@test.local" };
-const PW = newPw(), dir = tmpDir();
+const PW = newPw(), PIN = "48213", dir = tmpDir();
 let s, own, A = {};
 const call = (ck, p, b) => call0(s.base, ck, p, b);
 const set = (ck, c, id, data) => call(ck, "/api/set", { c, id, data }).then((r) => r.status);
@@ -21,6 +21,7 @@ before(async () => {
   fs.writeFileSync(path.join(dir, "db", "invites.json"), JSON.stringify({ "moi@test.local": { rights: { s_out: true } } }));
   s = await startServer({ dir, env: ENV });
   own = (await login(s.base, "chu", PW)).cookie;
+  await setPin(s.base, own, PIN);
   A.shop = await mkAcc(s.base, own, { user: "chushop", role: "shop", email: "shop@test.local" });
   for (const role of ["sales", "stock", "cut", "ship"]) A[role] = await mkAcc(s.base, A.shop.cookie, { user: "nv_" + role, role });
 });
@@ -128,7 +129,7 @@ test("khóa, đổi vai trò, xóa: đăng xuất ngay; mở khóa thì vào l�
   const c3 = (await login(s.base, "khoa", m.pw)).cookie;
   assert.equal((await call(c3, "/api/viec")).status, 200);
   assert.equal(rec("staff")[m.uid], undefined);
-  assert.equal((await call(own, "/api/accounts/delete", { uid: m.uid })).status, 200);
+  assert.equal((await call(own, "/api/accounts/delete", { uid: m.uid, act: { tk: await ticket(s.base, own, PIN) } })).status, 200);
   assert.equal((await call(c3, "/api/viec")).status, 401);
   assert.equal((await login(s.base, "khoa", m.pw)).status, 401);
   assert.equal((await call(own, "/api/accounts/create", { user: "khoa", role: "ship", password: PW })).status, 200);
@@ -196,7 +197,7 @@ test("yêu cầu đang gửi dở lúc bị khóa, xóa thì không làm đượ
     half(kho.cookie, "/api/assets", { x: 1 }),
   ];
   await new Promise((r) => setTimeout(r, 300)); // server đã nhận phần đầu
-  assert.equal((await call(own, "/api/accounts/delete", { uid: boss.uid })).status, 200);
+  assert.equal((await call(own, "/api/accounts/delete", { uid: boss.uid, act: { tk: await ticket(s.base, own, PIN) } })).status, 200);
   for (const x of [kho, cat]) assert.equal((await call(own, "/api/accounts/update", { uid: x.uid, locked: true })).status, 200);
   assert.deepEqual(await Promise.all(L.map((x) => x.finish())), [401, 401, 401, 401, 401, 401]);
   assert.equal(Object.values(rec("accounts")).some((a) => a.user === "cua_sau"), false);

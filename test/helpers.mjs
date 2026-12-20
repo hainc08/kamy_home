@@ -49,6 +49,18 @@ export async function call(base, cookie, p, body) {
   const r = await fetch(base + p, body === undefined ? { headers: h, redirect: "manual" } : { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: JSON.stringify(body) });
   return { status: r.status, body: await r.json().catch(() => ({})) };
 }
+// Admin đặt mật mã thao tác như app làm (pinSet trong index.html), số vòng băm nhỏ cho nhanh.
+export async function setPin(base, admin, pin) {
+  const salt = crypto.randomBytes(16), iter = 1000, hash = crypto.pbkdf2Sync(pin, salt, iter, 32, "sha256").toString("base64");
+  const r = await call(base, admin, "/api/set", { c: "pin", id: "main", data: { salt: salt.toString("base64"), iter, hash, at: Date.now(), by: "" } });
+  if (r.status !== 200) throw new Error("đặt mật mã: " + r.status);
+}
+// Nhập mật mã và lý do, trả mã vé để gửi kèm act.tk.
+export async function ticket(base, cookie, pin, reason = "Nhập sai số lượng") {
+  const r = await call(base, cookie, "/api/pin/ticket", { pin, reason });
+  if (r.status !== 200) throw new Error(`xin vé: ${r.status} ${r.body.error}`);
+  return r.body.ticket;
+}
 // Tạo tài khoản qua API rồi đăng nhập. Trả { uid, cookie, pw }.
 export async function mkAcc(base, admin, o) {
   const pw = o.password || newPw(), r = await call(base, admin, "/api/accounts/create", { name: o.user, ...o, password: pw });

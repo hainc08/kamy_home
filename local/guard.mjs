@@ -80,8 +80,12 @@ export function makeGuard({ now = Date.now } = {}) {
       const t = typeof id === "string" ? tickets.get(id) : null;
       return t && t.session === session && left(t.until) ? t.reason : null;
     },
+    // Thao tác (act) đã dùng vé: phần app tự cập nhật trong cùng thao tác cũng ghi lý do.
+    mark(id, act) { const t = tickets.get(id); if (t && act) t.act = act; },
+    marked: (id, act) => !!act && tickets.get(id)?.act === act,
     free: (session) => left(free.get(session)),
     passed(session) { free.set(session, now() + FREE_MS); },
+    relock() { free.clear(); }, // đổi mật mã: mọi máy nhập lại
     fail(uid) {
       const f = fails.get(uid), n = (f && !(f.until && !left(f.until)) ? f.n : 0) + 1;
       fails.set(uid, { n, until: n >= FAILS ? now() + LOCK_MS : 0 });
