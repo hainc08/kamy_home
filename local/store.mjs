@@ -47,6 +47,19 @@ export function fileStore(DATA) {
     },
     async saveDoc(c) { writeJson(path.join(DB_DIR, c + ".json"), st.docs[c] || {}); },
     async delDoc(c) { writeJson(path.join(DB_DIR, c + ".json"), st.docs[c] || {}); },
+    // Ghi nhiều bản thuộc nhiều nhóm như một lần ghi: lỗi giữa chừng thì trả các file đã ghi về như cũ.
+    async saveMany(ops) {
+      const next = {}, undo = [];
+      for (const o of ops) { const t = (next[o.c] ||= { ...st.docs[o.c] }); if (o.kind === "del") delete t[o.id]; else t[o.id] = o.data; }
+      try {
+        for (const [c, t] of Object.entries(next)) {
+          const f = path.join(DB_DIR, c + ".json"), old = fs.existsSync(f) && fs.statSync(f).isFile() ? fs.readFileSync(f) : null;
+          writeJson(f, t);
+          undo.push([f, old]);
+        }
+      } catch (e) { for (const [f, old] of undo) if (old) fs.writeFileSync(f, old); else fs.unlinkSync(f); throw e; }
+      Object.assign(st.docs, next);
+    },
     // Nạp cả nhóm (import-json): rows = [[id, data]]; replace: xóa sạch nhóm trước.
     async importDocs(c, rows, replace) {
       st.docs[c] = { ...(replace ? {} : st.docs[c]), ...Object.fromEntries(rows) };
@@ -112,6 +125,23 @@ export async function mysqlStore(env) {
     saveDoc: (c, id, data) =>
       q("INSERT INTO docs (coll, id, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)", [c, id, JSON.stringify(data)]),
     delDoc: (c, id) => q("DELETE FROM docs WHERE coll = ? AND id = ?", [c, id]),
+    // Ghi nhiều bản thuộc nhiều nhóm trong một giao dịch, xếp hàng chung với các lần ghi khác.
+    saveMany(ops) {
+      const p = chain.then(async () => {
+        const cn = await pool.getConnection();
+        try {
+          await cn.beginTransaction();
+          for (const o of ops) {
+            if (o.kind === "del") await cn.execute("DELETE FROM docs WHERE coll = ? AND id = ?", [o.c, o.id]);
+            else await cn.execute("INSERT INTO docs (coll, id, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)", [o.c, o.id, JSON.stringify(o.data)]);
+          }
+          await cn.commit();
+        } catch (e) { await cn.rollback().catch(() => {}); throw e; }
+        finally { cn.release(); }
+      });
+      chain = p.catch(() => {});
+      return p;
+    },
     // Nạp cả nhóm (import-json) trong một giao dịch, gộp nhiều dòng mỗi lệnh: lỗi giữa chừng thì nhóm giữ nguyên như cũ.
     async importDocs(c, rows, replace) {
       const cn = await pool.getConnection();

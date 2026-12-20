@@ -1,0 +1,117 @@
+// API chuyển hàng: ghi một lần nhiều bản, ai được làm bước nào, chặn ghi thẳng (CR-004)
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { startServer, seedUsers, newPw, tmpDir, login, call, mkAcc, setPin, ticket } from "./helpers.mjs";
+import { fileStore } from "../local/store.mjs";
+
+const PIN = "2468", D = "Đen__S";
+const stops = []; after(async () => { for (const s of stops) await s(); });
+const line = (qty) => [{ code: "AO-01", color: "Đen", size: "S", qty, cost: 100 }];
+
+test("saveMany: ghi nhiều nhóm một lần; một nhóm lỗi thì các nhóm kia về như cũ", async () => {
+  const dir = tmpDir(), s = fileStore(dir); await s.init();
+  await s.saveMany([{ kind: "set", c: "products", id: "A", data: { n: 1 } }, { kind: "set", c: "transfers", id: "t", data: { st: "x" } }]);
+  const read = async () => (await fileStore(dir).init()).docs;
+  assert.deepEqual(await read(), { products: { A: { n: 1 } }, transfers: { t: { st: "x" } } });
+  fs.mkdirSync(path.join(dir, "db", "capital.json"));
+  await assert.rejects(s.saveMany([{ kind: "set", c: "products", id: "A", data: { n: 2 } }, { kind: "del", c: "transfers", id: "t" }, { kind: "set", c: "bmoves", id: "m", data: {} }, { kind: "set", c: "capital", id: "c", data: {} }]));
+  fs.rmdirSync(path.join(dir, "db", "capital.json"));
+  const d = await read(); assert.deepEqual([d.products, d.transfers, d.bmoves || {}], [{ A: { n: 1 } }, { t: { st: "x" } }, {}]);
+});
+
+let n = 0;
+async function shop() {
+  const dir = tmpDir(), pw = newPw();
+  seedUsers(dir, [{ email: "chu@shop.vn", pw }]);
+  const s = await startServer({ dir, env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@shop.vn" } }); stops.push(s.stop);
+  const own = (await login(s.base, "chu", pw)).cookie; await setPin(s.base, own, PIN);
+  const set = (c, id, data, ck = own, act) => call(s.base, ck, "/api/set", { c, id, data, act });
+  const mk = (user, rights) => mkAcc(s.base, own, { user, role: "sales", rights });
+  const b1 = await mk("banmot", { s_out: true, t_ok: true }), b2 = await mk("banhai", { s_out: true, t_ok: true }), nv = await mk("nhanvien", { s_out: true }), nv2 = await mk("nhanvienhai", { s_out: true }), kho = await mk("thukho", { t_ok: true });
+  const boss = await mkAcc(s.base, own, { user: "chushop", role: "shop", email: "cs@shop.vn" });
+  await set("products", "AO-01", { code: "AO-01", colors: ["Đen", "Đỏ"], sizes: ["S"], stock: { [D]: 100 } });
+  await set("branches", "b1", { name: "Q1", staff: [b1.uid] }); await set("branches", "b2", { name: "Q2", staff: [b2.uid] });
+  const all = async (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"), "utf8"));
+  const xf = (ck, b) => call(s.base, ck, "/api/transfer", { origin: "t", ...b });
+  const tao = async (ck = nv.cookie, o = {}) => { const id = "p" + ++n, r = await xf(ck, { a: "create", id, type: "in", br: "b1", lines: line(10), ...o }); assert.equal(r.status, 200, JSON.stringify(r.body)); return id; };
+  return { s, dir, own, b1, b2, nv, nv2, kho, boss, set, all, xf, tao, stock: async () => (await all("products"))["AO-01"].stock[D] };
+}
+let S; before(async () => { S = await shop(); });
+
+test("từng bên chỉ làm được phần của mình", async () => {
+  const { xf, b1, b2, nv, kho, tao, stock, all } = S, t0 = await stock(), id = await tao(nv.cookie, { fee: 5000 });
+  assert.equal(await stock(), t0 - 10);
+  const ac = { a: "accept", id, st: "wait_br", recv: line(8) };
+  assert.equal((await xf(b2.cookie, ac)).status, 403); assert.equal((await xf(kho.cookie, ac)).status, 403); assert.equal((await xf("", ac)).status, 401);
+  assert.deepEqual((await xf(b1.cookie, ac)).body, { ok: true, st: "wait_main" });
+  const cf = { a: "confirm", id, st: "wait_main" };
+  for (const w of [b1, nv]) assert.equal((await xf(w.cookie, cf)).status, 403);
+  assert.equal((await xf(kho.cookie, cf)).status, 200);
+  assert.equal(await stock(), t0 - 8); assert.equal((await all("bmoves"))[id].lines[0].qty, 8); assert.equal((await all("capital"))[id + "-phi"].amount, 5000);
+});
+test("Chủ shop nhận thay chi nhánh, lịch sử ghi làm thay", async () => {
+  const { xf, boss, tao, all } = S, id = await tao(); assert.equal((await xf(boss.cookie, { a: "accept", id, st: "wait_br", recv: line(10) })).status, 200);
+  assert.equal((await all("transfers"))[id].hist.at(-1).thay, true);
+});
+test("hủy phải có mật mã và lý do; lý do vào phiếu và vào lịch sử", async () => {
+  const { s, xf, nv, nv2, b1, own, tao, all } = S, id = await tao(), act = { id: "a1", btn: "Hủy phiếu" };
+  const no = await xf(nv.cookie, { a: "cancel", id, st: "wait_br", reason: "tự khai", act }); assert.deepEqual([no.status, no.body.error], [428, "ticket"]);
+  assert.equal((await xf(nv2.cookie, { a: "cancel", id, st: "wait_br", act: { ...act, tk: await ticket(s.base, nv2.cookie, PIN) } })).status, 403);
+  const tk = await ticket(s.base, nv.cookie, PIN, "Lập nhầm chi nhánh");
+  assert.equal((await xf(nv.cookie, { a: "cancel", id, st: "wait_br", reason: "tự khai", act: { ...act, tk } })).status, 200);
+  assert.equal((await all("transfers"))[id].x.reason, "Lập nhầm chi nhánh");
+  const L = (await call(s.base, own, "/api/audit")).body.items; assert.equal(L.find((e) => e.c === "transfers" && e.id === id && e.op === "edit").why, "Lập nhầm chi nhánh");
+  assert.equal((await xf(b1.cookie, { a: "agree", id, st: "x_main" })).status, 200); assert.equal((await all("transfers"))[id].st, "cancel");
+});
+test("lý do trả lại kiểm cũng vào lịch sử", async () => {
+  const { s, xf, b1, kho, own, tao } = S, id = await tao(); await xf(b1.cookie, { a: "accept", id, st: "wait_br", recv: line(9) });
+  assert.equal((await xf(kho.cookie, { a: "recheck", id, st: "wait_main" })).status, 400); assert.equal((await xf(kho.cookie, { a: "recheck", id, st: "wait_main", reason: "Đếm lại" })).status, 200);
+  assert.equal((await call(s.base, own, "/api/audit")).body.items.find((e) => e.c === "transfers" && e.id === id).why, "Đếm lại");
+});
+test("hai máy xác nhận cùng lúc: chỉ một lần được tính", async () => {
+  const { xf, b1, kho, boss, tao, stock, all } = S, id = await tao(); await xf(b1.cookie, { a: "accept", id, st: "wait_br", recv: line(7) }); const t = await stock();
+  const r = await Promise.all([kho, boss].map((w) => xf(w.cookie, { a: "confirm", id, st: "wait_main" })));
+  assert.deepEqual(r.map((x) => x.status).sort(), [200, 409]); assert.equal(await stock(), t + 3); assert.equal((await all("bmoves"))[id].lines[0].qty, 7);
+});
+test("máy khác đang giữ khóa kho: chờ rồi vẫn đúng; giữ lâu quá thì báo bận", async () => {
+  const { s, own, xf, nv, stock } = S, hold = (ttlMs) => call(s.base, own, "/api/acquire", { c: "products", id: "AO-01", holder: "may-khac", ttlMs });
+  const t = await stock(); await hold(600); const a = Date.now(), id = await S.tao(); assert.ok(Date.now() - a >= 400, "không chờ"); assert.equal(await stock(), t - 10);
+  await hold(8000); const r = await xf(nv.cookie, { a: "create", id: "ban1", type: "in", br: "b1", lines: line(1) }); assert.equal(r.status, 409); assert.match(r.body.error, /đang bận/); assert.equal(await stock(), t - 10);
+  await hold(100); await new Promise((r) => setTimeout(r, 150)); assert.equal((await call(s.base, own, "/api/acquire", { c: "products", id: "AO-01", holder: "x2", ttlMs: 100 })).body.acquired, true);
+  await new Promise((r) => setTimeout(r, 150)); await S.tao(); assert.equal((await call(s.base, own, "/api/acquire", { c: "products", id: "AO-01", holder: "x3", ttlMs: 100 })).body.acquired, true, "khóa đã nhả"); await new Promise((r) => setTimeout(r, 150));
+  void id;
+});
+test("nhân viên, Chủ shop không ghi thẳng phiếu chuyển; phiếu bán chi nhánh vẫn ghi được", async () => {
+  const { s, set, own, nv, b1, boss, all } = S;
+  for (const w of [nv, b1, boss]) {
+    assert.equal((await set("transfers", "gia", { st: "done" }, w.cookie)).status, 403);
+    for (const type of ["in", "back"]) assert.equal((await set("bmoves", "gia", { br: "b1", type, lines: line(5) }, w.cookie)).status, 403);
+  }
+  await set("bmoves", "cu1", { br: "b1", type: "in", lines: line(5), note: "", at: 1 }, own); const old = (await all("bmoves")).cu1, tk = await ticket(s.base, nv.cookie, PIN);
+  for (const d of [{ status: "deleted" }, { lines: line(9) }, { type: "out" }, { br: "b2" }]) assert.equal((await set("bmoves", "cu1", { ...old, ...d }, nv.cookie, { id: "z", tk })).status, 403, JSON.stringify(d));
+  assert.equal((await call(s.base, nv.cookie, "/api/delete", { c: "bmoves", id: "cu1", act: { id: "z", tk } })).status, 403);
+  assert.equal((await set("bmoves", "ban", { br: "b1", type: "out", lines: line(1), at: 2 }, b1.cookie)).status, 200);
+  assert.equal((await set("bmoves", "ban", { br: "b1", type: "in", lines: line(1), at: 2 }, b1.cookie, { id: "z2", tk: await ticket(s.base, b1.cookie, PIN) })).status, 403, "đổi phiếu bán thành phiếu chuyển");
+});
+test("mã, màu, chi nhánh còn phiếu chuyển thì không xóa được", async () => {
+  const { s, set, own, boss, xf, b2, kho } = S; await set("products", "QU-01", { code: "QU-01", colors: ["Đen", "Đỏ"], sizes: ["S"], stock: { [D]: 5 } });
+  const id = "giu1"; assert.equal((await xf(boss.cookie, { a: "create", id, type: "in", br: "b2", lines: [{ ...line(5)[0], code: "QU-01" }] })).status, 200);
+  const tk = await ticket(s.base, own, PIN), act = { id: "q", tk }, p = { code: "QU-01", colors: ["Đen", "Đỏ"], sizes: ["S"], stock: { [D]: 0 } };
+  const del = (c, i) => call(s.base, own, "/api/delete", { c, id: i, act });
+  for (const r of [await del("products", "QU-01"), await set("products", "QU-01", { ...p, colors: ["Đỏ"] }, own, act), await set("products", "QU-01", { ...p, sizes: ["M"] }, own, act), await del("branches", "b2"), await set("branches", "b2", { name: "Q2", staff: [b2.uid], status: "deleted" }, own, act)]) { assert.equal(r.status, 409); assert.match(r.body.error, /chuyển/); }
+  assert.equal((await set("products", "QU-01", { ...p, colors: ["Đen"] }, own, act)).status, 200, "màu khác vẫn bỏ được");
+  await xf(b2.cookie, { a: "accept", id, st: "wait_br", recv: [{ ...line(5)[0], code: "QU-01" }] }); assert.equal((await xf(kho.cookie, { a: "confirm", id, st: "wait_main" })).status, 200);
+  assert.equal((await del("products", "QU-01")).status, 200);
+});
+test("người cắt, người giao không dùng được; gửi sai thì 400", async () => {
+  const { s, own, xf } = S, w = await mkAcc(s.base, own, { user: "nguoicat", role: "cut" });
+  assert.equal((await xf(w.cookie, { a: "create", id: "c1", type: "in", br: "b1", lines: line(1) })).status, 403);
+  for (const b of [{ a: "create", id: "../x" }, { a: "create" }, { a: "bay", id: "c2" }]) assert.equal((await xf(own, b)).status, 400);
+});
+test("không đăng nhập, không bật mật mã: lý do lấy từ phiếu gửi lên", async () => {
+  const s = await startServer({ env: { KAMY_AUTH: "none", KAMY_NOINDEX: "1" } }); stops.push(s.stop); const set = (c, id, data) => call(s.base, "", "/api/set", { c, id, data }), xf = (b) => call(s.base, "", "/api/transfer", b);
+  await set("products", "AO-01", { code: "AO-01", colors: ["Đen"], sizes: ["S"], stock: { [D]: 5 } }); await set("branches", "b1", { name: "Q1" });
+  await xf({ a: "create", id: "k1", type: "in", br: "b1", lines: line(5) }); assert.equal((await xf({ a: "cancel", id: "k1", st: "wait_br" })).status, 400); assert.equal((await xf({ a: "cancel", id: "k1", st: "wait_br", reason: "Nhầm" })).status, 200);
+});

@@ -18,6 +18,7 @@ import { hashPw } from "./auth.mjs";
 import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
+import { step as xfStep, busy as xfBusy, pending as xfPending } from "./transfer.mjs";
 import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -212,6 +213,7 @@ function canRead(u, c, id) {
 function canWrite(u, c, id) {
   if (!isMember(u) || isWorker(u) || SERVER_ONLY.has(c)) return false;
   if (u.owner) return true;
+  if (c === "transfers") return false; // phiếu chuyển hàng: qua /api/transfer. Admin ghi thẳng được để khôi phục bản sao lưu
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
   // Tồn đầu kỳ: Admin hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác: chỉ Admin.
@@ -386,6 +388,69 @@ async function writeDoc(kind, c, id, data, origin, who = null, act = null) {
   if (!(kind === "del" && !had)) await audit(who, act, kind, c, id, prev, next);
   return { status: 200 };
 }
+
+/* ---------- chuyển hàng hai bên xác nhận (CR-004, transfer.mjs) ---------- */
+// Ghi nhiều bản như một: hoặc vào đủ, hoặc không bản nào.
+async function writeMany(ops, who, act) {
+  const L = ops.map((o) => {
+    const t = (db[o.c] ||= {}), had = Object.hasOwn(t, o.id), prev = had ? t[o.id] : undefined;
+    if (o.kind === "del") delete t[o.id]; else t[o.id] = o.data;
+    return { ...o, had, prev };
+  });
+  try { await store.saveMany(ops); }
+  catch (e) {
+    for (const o of L.reverse()) if (db[o.c][o.id] === (o.kind === "del" ? undefined : o.data)) { if (o.had) db[o.c][o.id] = o.prev; else delete db[o.c][o.id]; }
+    console.error("Lỗi ghi DB:", e.message);
+    return { status: 503, error: "Chưa lưu được, thử lại sau" };
+  }
+  for (const o of L) broadcast(o.kind === "del" ? { type: "del", c: o.c, id: o.id } : { type: "set", c: o.c, id: o.id, data: o.data });
+  for (const o of L) await audit(who, o.c === "products" ? { ...act, [AUTO]: true } : act, o.kind, o.c, o.id, o.prev, o.kind === "del" ? undefined : o.data);
+  return { status: 200 };
+}
+let xfChain = Promise.resolve(); // từng phiếu một: hai máy bấm cùng lúc thì máy sau thấy phiếu đã đổi
+const xfSerial = (fn) => { const p = xfChain.then(fn); xfChain = p.catch(() => {}); return p; };
+// App ghi tồn theo kiểu đọc rồi ghi cả bảng tồn, có khóa products/<mã> trong lúc đó: chờ khóa thì hai bên không đè số của nhau.
+async function withLocks(codes, fn) {
+  const holder = "xf:" + newId(8), end = Date.now() + 4000, got = [];
+  try {
+    for (const code of codes) {
+      while (!acquire("products", code, holder, 15000)) { if (Date.now() > end) throw new Deny(409, "Kho đang bận, thử lại sau vài giây"); await new Promise((r) => setTimeout(r, 60)); }
+      got.push("products/" + code);
+    }
+    return await fn();
+  } finally { for (const k of got) if (locks.get(k)?.holder === holder) locks.delete(k); }
+}
+async function transferApi(req, b, whoNow) {
+  if (!okName(b.id) || b.id.length > 100) throw new Deny(400, "invalid-argument");
+  const src = (b.a === "create" ? b : db.transfers?.[b.id] || db.bmoves?.[b.id])?.lines;
+  const codes = [...new Set((Array.isArray(src) ? src : []).map((l) => l?.code).filter((c) => okName(c) && Object.hasOwn(db.products || {}, c)))].sort();
+  return withLocks(codes, async () => {
+    const u = whoNow(), boss = canManageStaff(u); // sau khi chờ khóa
+    const who = { uid: u.uid, name: displayName(u), boss, tOk: hasRight(u, "t_ok"), sell: hasRight(u, "s_out") || hasRight(u, "s_in"), branch: boss ? "" : branchOf(u) };
+    const act = b.a === "cancel" ? withTicket(req, b.act, true) : isObj(b.act) ? { ...b.act } : {};
+    if (!act) throw new Deny(428, "ticket");
+    const reason = b.a === "cancel" && GUARD ? act[WHY] : typeof b.reason === "string" ? b.reason.trim().slice(0, 300) : "";
+    if (reason) act[WHY] = reason;
+    const r = xfStep(db, { ...b, reason }, who);
+    if (r.error) throw new Deny(r.status, r.error);
+    if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
+    return { ok: true, st: r.doc.st };
+  });
+}
+// Ghi thẳng làm hỏng phiếu đang chuyển: trả câu báo lỗi, "" nếu được.
+function transferBlock(c, id, prev, next) {
+  if (c === "products" && prev) {
+    for (const k of xfBusy(db, id)) {
+      const i = k.lastIndexOf("__"), color = k.slice(0, i), size = k.slice(i + 2);
+      if (!next || !(next.colors || []).includes(color) || (size && !(next.sizes || []).includes(size))) return `Mã ${id} ${color} ${size} đang nằm trong phiếu chuyển hàng chưa xong`;
+    }
+  }
+  if (c === "branches" && prev && (!next || next.status === "deleted") && xfPending(db, id)) return "Chi nhánh còn phiếu chuyển hàng chưa xong";
+  return "";
+}
+const XF_KEYS = ["br", "type", "lines", "status", "dest", "fee", "feeM", "feeCap", "at", "xf"];
+const isXf = (d) => d?.type === "in" || d?.type === "back";
+const xfDirect = (prev, next) => (isXf(prev) || isXf(next)) && (!prev || !next || XF_KEYS.some((k) => JSON.stringify(prev[k]) !== JSON.stringify(next[k])));
 
 /* ---------- tài khoản (docs/spec/06 mục 6.2) ---------- */
 const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a.role === "shop" ? "editor" : "contributor", name: a.name, email: a.email || "" });
@@ -574,7 +639,7 @@ const HTML_FIXES = {
   // Script của app nằm trong một khối { }: biến let/const và hàm async không ra phạm vi toàn cục.
   // Mở một cửa đọc (getter, đọc lúc gọi) cho kamy-patch.js. Thiếu nhóm này thì patch tự tắt phần cần dữ liệu app.
   // Quyền xem lịch sử chỉnh sửa: ô tích trong màn Nhân viên, nhóm Quản trị.
-  quyen_lich_su: [["['Quản trị',[['a_staff','Quản lý nhân viên']]]", "['Quản trị',[['a_staff','Quản lý nhân viên'],['h_view','Xem lịch sử chỉnh sửa']]]"]],
+  quyen_lich_su: [["['Quản trị',[['a_staff','Quản lý nhân viên']]]", "['Quản trị',[['a_staff','Quản lý nhân viên'],['h_view','Xem lịch sử chỉnh sửa'],['t_ok','Xác nhận chuyển hàng, đơn giao']]]"]],
   kp_app: [
     ["<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];",
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
@@ -776,7 +841,11 @@ const server = http.createServer(async (req, res) => {
       }
       if (c === "pin" && kind !== "del" && !(id === "main" && kind === "set" && String(data.hash || "").length > 20)) return send(res, 400, { error: "invalid-argument" });
       const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
-      const need = !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data }, db);
+      const next = kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data };
+      if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
+      const block = transferBlock(c, id, prev, next);
+      if (block) return send(res, 409, { error: block });
+      const need = !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, next, db);
       act = withTicket(req, act, need, c);
       if (!act) return send(res, 428, { error: "ticket" });
       if (!need && autoColl(c)) act[AUTO] = true;
@@ -790,6 +859,10 @@ const server = http.createServer(async (req, res) => {
       still();
       const [st, out] = await pinSerial(() => pinTicket(req, u, isObj(b) ? b : {}));
       return send(res, st, out);
+    }
+    if (req.method === "POST" && p === "/api/transfer") {
+      const b = await jsonBody(req, 5e6);
+      return send(res, 200, await xfSerial(() => transferApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/acquire") {
       const { c, id, holder, ttlMs } = await jsonBody(req);
