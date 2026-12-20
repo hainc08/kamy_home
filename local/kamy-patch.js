@@ -387,7 +387,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       const dk = d.toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
       if (dk !== day) { day = dk; html += `<div class="kpday">${h(dk)}</div>`; }
       const wh = gr.items.find((e) => e.why)?.why, wipe = gr.items[0].op === "wipe", br = gr.items.find((e) => e.br)?.br;
-      const what = gr.btn ? `${h(gr.btn)}${gr.ctx && gr.ctx !== gr.btn ? ` <span class="kpctx">· ${h(gr.ctx)}</span>` : ""}` : `<span class="kpctx">${h(gr.ctx || "Cập nhật")}</span>`;
+      const what = gr.btn ? `${h(gr.btn)}${gr.ctx && gr.ctx !== gr.btn && gr.ctx !== "Bạn có chắc không?" ? ` <span class="kpctx">· ${h(gr.ctx)}</span>` : ""}` : `<span class="kpctx">${h(gr.ctx || "Cập nhật")}</span>`;
       const key = gr.items[0].aid;
       const lines = gr.items.slice().reverse().map((e) => { // trong một thao tác: theo thứ tự đã làm
         const ch = changeLines(e, rl), open = S.open[e.aid], max = e.op === "edit" ? 4 : 3, k = opk(e);
@@ -502,7 +502,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   function homeBtn() {
     const ok = canSee(), at = document.getElementById("gbr"); let b = document.getElementById("gkph");
     if (!ok) { b?.remove(); document.getElementById("gkph2")?.remove(); if (document.getElementById("kph") && window.KPME) document.getElementById("kph").remove(); return; }
-    if (at && !b) { b = mkBtn("gkph", "btn g hgb"); b.style.setProperty("--hc", "#475569"); at.after(b); }
+    if (at && !b) { b = mkBtn("gkph", "btn g hgb"); b.style.setProperty("--hc", "#475569"); b.style.order = 24; b.innerHTML = '<i class="hgi">🕘</i><span>Lịch sử chỉnh sửa</span>'; at.after(b); } // trang chủ xếp 3 ô một hàng theo order: 21 Chi nhánh, 22, 23, rồi 24 nằm ngay dưới Chi nhánh
     const w = document.body.classList.contains("bronly") && document.querySelector('#sh #brw[data-brv="view"]');
     if (w && !document.getElementById("gkph2")) { const c = mkBtn("gkph2", "btn g"); c.style.cssText = "width:100%;margin-top:12px"; w.appendChild(c); }
   }
