@@ -15,6 +15,7 @@ export function writeBackup(dir, docs, now = Date.now()) {
   fs.mkdirSync(dir, { recursive: true });
   const cols = {}, counts = {};
   for (const [c, m] of Object.entries(docs)) {
+    if (c === "pin") continue; // mật mã thao tác không nằm trong sao lưu (CR-005): khôi phục sang máy mới thì Admin đặt lại
     cols[c] = Object.entries(m || {}).map(([id, data]) => ({ id, data }));
     counts[c] = cols[c].length;
   }

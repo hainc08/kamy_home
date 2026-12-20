@@ -145,7 +145,7 @@ test("lịch sử: chỉ Admin, Chủ shop và người có quyền Xem lịch s
   assert.deepEqual(await ids("op=del&br=b2"), ["xb2"]);
   assert.ok((await ids("br=main")).every((id) => !/^x?b[12]$/.test(id)));
   const D = (await hist(own, "add=0")).body.items;
-  assert.ok(D.every((e) => e.k !== "add" && !e.auto) && D.some((e) => e.id === "xb1" && e.k === "del"), "mặc định của màn: chỉ sửa, hủy, xóa, khôi phục");
+  assert.ok(D.every((e) => e.why || (e.k !== "add" && !e.auto)) && D.some((e) => e.id === "xb1" && e.k === "del"), "mặc định của màn: chỉ sửa, hủy, xóa, khôi phục");
   assert.ok((await hist(own, "add=1")).body.items.some((e) => e.k === "add"));
 });
 
@@ -172,6 +172,22 @@ test("xóa từng mục: chỉ Admin, Chủ shop, cần vé; ghi dấu vết, d�
   assert.equal((await call(chu.cookie, "/api/audit/delete", { ids: [v.aid], act })).status, 400);
   assert.equal((await hist())[0].aid, v.aid);
   for (const b of [{}, { ids: [] }, { ids: "x" }, { ids: Array(501).fill(0).map((_, i) => "a" + i) }]) assert.equal((await call(chu.cookie, "/api/audit/delete", { ...b, act })).status, 400);
+});
+test("lý do đi theo mọi lần ghi của thao tác; khôi phục và kiểm kê vải đúng loại; vé cũ không cản nhắn tin", async () => {
+  const act = async (id, why) => ({ id, btn: "x", tk: await ticket(s.base, own, PIN, why) }), dong = async (id, q = "add=0") => (await hist(own, q)).filter((e) => e.act === id).map((e) => [e.c, e.k, e.why]);
+  await add("bom", "A1", { mats: [{ mat: "n", qty: 1 }] });
+  await call(own, "/api/set", { c: "bom", id: "A1", data: { mats: [{ mat: "n", qty: 2 }] }, act: await act("dm", "Sai định mức") });
+  assert.deepEqual(await dong("dm"), [["bom", "edit", "Sai định mức"]]);
+  await call(own, "/api/set", { c: "moves", id: "dk", data: { type: "in", reason: "init", lines: [] }, act: await act("dauky", "Quên nhập") });
+  assert.deepEqual(await dong("dauky"), [["moves", "add", "Quên nhập"]]);
+  await add("logs", "lg", { kind: "pay", data: { id: "kp1" } });
+  assert.equal((await call(own, "/api/set", { c: "payments", id: "kp1", data: { amount: 5 } })).status, 428);
+  assert.equal((await call(own, "/api/set", { c: "payments", id: "kp1", data: { amount: 5 }, act: await act("kphuc", "Xóa nhầm") })).status, 200);
+  assert.deepEqual(await dong("kphuc", "op=res"), [["payments", "res", "Xóa nhầm"]]);
+  await call(own, "/api/set", { c: "matmv", id: "kkv", data: { type: "use", fkk: { reason: "Mất" }, lines: [] }, act: await act("kkvai", "Kiểm kê") });
+  assert.deepEqual(await dong("kkvai"), [["matmv", "edit", "Kiểm kê"]]);
+  assert.equal((await call(own, "/api/set", { c: "chat", id: "t1", data: { text: "a" }, act: { id: "q", tk: "het-han" } })).status, 200);
+  assert.equal((await call(own, "/api/update", { c: "products", id: "A1", data: { stock: { a: 1 } }, act: { id: "q", tk: "het-han" } })).status, 428);
 });
 test("xóa một mục thì xóa cả cụm của thao tác, gồm dòng tự cập nhật đang ẩn; thao tác khác cùng lúc còn nguyên", async () => {
   await add("partners", "cum", { name: "Cụm", kind: "customer" });

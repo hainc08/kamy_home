@@ -17,7 +17,7 @@ import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
 import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
-import { needTicket, checkHash, makeGuard, autoColl } from "./guard.mjs";
+import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -128,16 +128,20 @@ const sameOrigin = (req) => {
 /* ---------- mật mã và lý do (guard.mjs) ---------- */
 const guard = makeGuard();
 const AUTO = Symbol("auto"); // lần sửa app tự cập nhật, không phải người dùng sửa
+const RES = Symbol("res"); // ghi lại bản đã xóa hẳn: khôi phục
+const USED = Symbol("used"); // vé đã dùng cho lần ghi cần vé
 const WHY = Symbol("why"); // lý do server đã kiểm, gắn vào act; máy khách gửi JSON không giả được
 const sidOf = (req) => (NO_AUTH ? "demo" : cookieOf(req, COOKIE));
 // Mã băm mật mã chỉ ở server: máy nào cũng chỉ biết "đã đặt, lúc nào".
 const pub = (c, d) => (c === "pin" && d?.hash ? { hash: "x", at: d.at } : d);
 // Trả act có kèm lý do nếu vé dùng được, null nếu cần vé mà không có.
-function withTicket(req, act, need) {
+// Vé quá hạn thì từ chối ngay từ lần ghi đầu của thao tác, kể cả phần app tự cập nhật, để không lưu nửa chừng; nhắn tin, thông báo… thì cho qua.
+function withTicket(req, act, need, c = "") {
   const a = isObj(act) ? act : {}, why = guard.take(sidOf(req), a.tk), id = String(a.id || "");
-  if (GUARD && why === null && (need || a.tk)) return null; // vé hết hạn: dừng ngay từ lần ghi đầu, không để lưu nửa chừng
+  if (GUARD && why === null && (need || (a.tk && !freeColl(c)))) return null;
   if (why !== null && need) guard.mark(a.tk, id);
-  return { ...a, ...(why !== null && (need || guard.marked(a.tk, id)) ? { [WHY]: why } : {}) };
+  const used = why !== null && (need || guard.marked(a.tk, id));
+  return { ...a, ...(used ? { [USED]: true } : {}), ...(used || (why !== null && id && guard.fresh(a.tk) && !freeColl(c)) ? { [WHY]: why } : {}) };
 }
 let pinChain = Promise.resolve(); // kiểm lần lượt: gửi dồn nhiều mật mã một lúc vẫn chỉ được 5 lần sai
 const pinSerial = (fn) => { const p = pinChain.then(fn); pinChain = p.catch(() => {}); return p; };
@@ -322,7 +326,7 @@ async function audit(u, act, kind, c, id, prev, next) {
     ...(op !== "del" && isObj(next) && next.partner ? { pa: String(next.partner) } : {}),
     ...(isObj(next) && next.reason ? { rs: String(next.reason) } : isObj(prev) && prev.reason ? { rs: String(prev.reason) } : {}),
     ...(isObj(act) ? { act: String(act.id || "").slice(0, 40), btn: String(act.btn || "").slice(0, 80), ctx: String(act.ctx || "").slice(0, 120), ...(act[WHY] ? { why: act[WHY] } : {}) } : {}),
-    ...(op === "edit" && act?.[AUTO] ? { auto: 1 } : {}),
+    ...(op === "edit" && act?.[AUTO] ? { auto: 1 } : {}), ...(act?.[RES] ? { res: 1 } : {}), ...(op === "add" && next?.fkk ? { kk: 1 } : {}),
     ...(c === "branches" || brOf(next) || brOf(prev) ? { br: c === "branches" ? id : brOf(next) || brOf(prev) } : {}),
   };
   const aid = auditId(at);
@@ -575,7 +579,7 @@ const HTML_FIXES = {
     ["<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];",
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
      "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
-     "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get editing(){return editing},get REASON(){return REASON},get RGR(){return RGR}," +
+     "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get editing(){return editing||PICK_EDIT},get REASON(){return REASON},get RGR(){return RGR}," +
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
   ],
   // Mật mã và lý do (CR-005): hộp hỏi ở kamy-patch.js thay hộp mật mã của app khi server bật chặn (window.kpPinGate, kpPinAsk).
@@ -773,11 +777,12 @@ const server = http.createServer(async (req, res) => {
       if (c === "pin" && kind !== "del" && !(id === "main" && kind === "set" && String(data.hash || "").length > 20)) return send(res, 400, { error: "invalid-argument" });
       const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
       const need = !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data }, db);
-      act = withTicket(req, act, need);
+      act = withTicket(req, act, need, c);
       if (!act) return send(res, 428, { error: "ticket" });
       if (!need && autoColl(c)) act[AUTO] = true;
+      if (need && prev === undefined && isRestore(c, id, data, db)) act[RES] = true;
       const r = await writeDoc(kind, c, id, data, origin, u, act);
-      return r.status === 200 ? send(res, 200, { ok: true, ...(act[WHY] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
+      return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }
     if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)) }) : send(res, 403, { error: "permission-denied" });
     if (req.method === "POST" && p === "/api/pin/ticket") {
@@ -822,7 +827,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, out);
     }
     // Lịch sử chỉnh sửa: Admin, Chủ shop, người có quyền h_view (dòng và trường được xem: audit-view.mjs). Mới nhất trước, mỗi trang tối đa 2000 dòng.
-    // ?from=&to= (ms), uid=, op=add|edit|del|res (theo opOf), br=<mã chi nhánh>|main, add=0 bỏ dòng tạo mới và app tự cập nhật, limit=, before=<next của trang trước> để xem phần cũ hơn.
+    // ?from=&to= (ms), uid=, op=add|edit|del|res (theo opOf), br=<mã chi nhánh>|main, add=0 bỏ dòng tạo mới và app tự cập nhật, trừ dòng có lý do, limit=, before=<next của trang trước> để xem phần cũ hơn.
     if (req.method === "GET" && p === "/api/audit") {
       if (!canHistory(u)) return send(res, 403, { error: "permission-denied" });
       const all = canManageStaff(u), viewer = { all, right: (k) => hasRight(u, k), branch: all ? "" : branchOf(u) };
@@ -839,7 +844,7 @@ const server = http.createServer(async (req, res) => {
         for (const [id, e0] of rows) {
           hi = id;
           const k = opOf(e0);
-          if ((uid && e0.uid !== uid) || (op && k !== op) || (br && (e0.br || "main") !== br) || (noAdd && (k === "add" || e0.auto))) continue;
+          if ((uid && e0.uid !== uid) || (op && (k !== op || e0.auto)) || (br && (e0.br || "main") !== br) || (noAdd && !e0.why && (k === "add" || e0.auto))) continue;
           const e = viewAudit(e0, viewer);
           if (e) items.push({ ...e, k, aid: id }); // id: mã bản ghi, aid: mã dòng lịch sử
           if (items.length >= limit) break;

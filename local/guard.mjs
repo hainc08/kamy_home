@@ -16,12 +16,23 @@ const DONE = ["status", "doneAt", "doneBy", "doneByName"];
 const ND = ["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"]; // nợ đầu kỳ
 // Trường app tự cập nhật: danh sách, hoặc hàm (cũ, mới) trả danh sách.
 const step = (a, b, from, to, f) => (from.includes(a.status || "open") && to.includes(b.status) ? f : []);
+// Trả tiền phiếu vải, NVL: chỉ được thêm lần trả và tăng số đã trả; bớt hoặc đổi lần trả cũ là sửa.
+const payAdded = (a, b) => {
+  const x = Array.isArray(a.pays) ? a.pays : [], y = Array.isArray(b.pays) ? b.pays : [];
+  return y.length > x.length && x.every((v, i) => same(v, y[i])) && (+b.paid || 0) >= (+a.paid || 0);
+};
+// Đo cây vải: chỉ thêm số đo (cols[].ma) cho cây chưa đo; đo lại hoặc đổi phần khác là sửa.
+const rollMeasured = (a, b) => {
+  const bare = (f) => ({ ...f, cols: (f.cols || []).map(({ ma, ...c }) => c) });
+  return isObj(a) && isObj(b) && Array.isArray(a.cols) && Array.isArray(b.cols) && same(bare(a), bare(b)) &&
+    a.cols.every((c, i) => Object.entries(c.ma || {}).every(([k, v]) => same(v, b.cols[i].ma?.[k])));
+};
 const AUTO = {
   products: ["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel"],
   mats: (a) => ["stock", "price", "lastPrice", "pricePrev", "imgs", "colors", "allQty", ...(a.name ? [] : ["name"])],
-  matmv: (a) => ["paid", "pays", "fab", "froll", "flost", ...(a.auto ? ["lines"] : [])],
+  matmv: (a, b) => [...(payAdded(a, b) ? ["paid", "pays"] : []), ...(rollMeasured(a.fab, b.fab) ? ["fab"] : []), "froll", "flost", ...(a.auto ? ["lines"] : [])],
   capital: (a, b) => (!a.paid && b.paid ? ["paid", "method", "paidAt", "paidBy", "paidByName", "paidNote"] : []),
-  mprod: (a, b) => ((+b.xwage || 0) > (+a.xwage || 0) ? ["wage", "xwage"] : []),
+  mprod: (a, b) => { const w = (+b.wage || 0) - (+a.wage || 0), x = (+b.xwage || 0) - (+a.xwage || 0); return x > 0 && Math.abs(w - x) < 1 ? ["wage", "xwage"] : []; },
   bmoves: ["fee", "feeM", "feeCap"],
   partners: (a) => [...(a.branch ? [] : ["branch"]), ...(+a.nd ? [] : ND)],
   msup: (a) => ["fab", ...(+a.nd ? [] : ND)],
@@ -31,7 +42,20 @@ const AUTO = {
   ships: (a, b) => step(a, b, ["open", "part"], ["part", "done"], ["status", "dist", "picks", "pkn"]),
   cutords: (a, b) => step(a, b, ["open"], ["done"], [...DONE, "cut", "mdoc"]),
 };
+export const freeColl = (c) => FREE.has(c);
 export const autoColl = (c) => Object.hasOwn(AUTO, c); // nhóm mà lần sửa không cần vé nghĩa là app tự cập nhật
+// Ghi lại một bản đã xóa hẳn (có trong Nhật ký hủy xóa) là khôi phục. Mã hàng, định mức có thể được tạo mới trùng mã nên so cả nội dung.
+export function isRestore(c, id, next, db) {
+  if (FREE.has(c)) return false;
+  for (const x of Object.values(db.logs || {})) {
+    const d = x?.data;
+    if (!isObj(d)) continue;
+    if (c === "products") { if (x.kind === "product" && d.code === id && Object.keys(d).every((k) => k === "updatedAt" || same(d[k], next[k]))) return true; }
+    else if (c === "bom") { if (x.kind === "bom" && String(x.title || "").replace(/^Định mức\s*/, "").trim() === id && same(d, next)) return true; }
+    else if (d.id === id || d.move?.id === id || (Array.isArray(d.pays) && d.pays.some((y) => y?.id === id))) return true;
+  }
+  return false;
+}
 // Danh sách đầu kỳ: thêm dòng thì được, đổi hoặc bỏ dòng đã có thì cần vé.
 function rowsChanged(a, b) {
   const n = new Map((Array.isArray(b?.rows) ? b.rows : []).map((r, i) => [r?.id ?? i, r]));
@@ -45,7 +69,7 @@ export function needTicket(kind, c, id, prev, next, db = {}) {
     if (prev === undefined) return false;
     return !(c === "mpay" && prev.kind === "pen" && prev.prod && !Object.hasOwn(db.mprod || {}, prev.prod)); // app tự dọn mỗi 60 giây
   }
-  if (prev === undefined) return (c === "moves" && next.type === "adj") || (c === "bmoves" && next.type === "badj");
+  if (prev === undefined) return (c === "moves" && next.type === "adj") || (c === "bmoves" && next.type === "badj") || (c === "matmv" && !!next.fkk) || isRestore(c, id, next, db);
   if (c === "bom") return false;
   if (c === "settings") return (id === "openstock" || id === "fundopen") && rowsChanged(prev, next);
   const a = isObj(prev) ? prev : {}, b = isObj(next) ? next : {};
@@ -83,6 +107,7 @@ export function makeGuard({ now = Date.now } = {}) {
     },
     // Thao tác (act) đã dùng vé: phần app tự cập nhật trong cùng thao tác cũng ghi lý do.
     mark(id, act) { const t = tickets.get(id); if (t && act) t.act = act; },
+    fresh: (id) => !!tickets.get(id) && !tickets.get(id).act, // chưa dùng cho lần ghi cần vé nào
     marked: (id, act) => !!act && tickets.get(id)?.act === act,
     free: (session) => left(free.get(session)),
     passed(session) { free.set(session, now() + FREE_MS); },

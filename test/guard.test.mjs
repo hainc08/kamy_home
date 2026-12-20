@@ -38,6 +38,16 @@ const CASES = [
   ["nhập vải đổi giá, tồn", "update", "mats", "v", { price: 1, stock: 1, name: "" }, { price: 2, lastPrice: 2, stock: 5, name: "Kate" }, false],
   ["đổi tên vải", "update", "mats", "v", { name: "Kate" }, { name: "Kaki" }, true],
   ["trả tiền phiếu vải", "update", "matmv", "b", { paid: 0 }, { paid: 5, pays: [1] }, false],
+  ["xóa khoản đã trả của phiếu vải", "update", "matmv", "b", { paid: 5, pays: [1] }, { paid: 0, pays: [] }, true],
+  ["tăng số đã trả mà không có lần trả", "update", "matmv", "b", { paid: 5, pays: [1] }, { paid: 9, pays: [1] }, true],
+  ["đổi lần trả cũ", "update", "matmv", "b", { paid: 5, pays: [1] }, { paid: 9, pays: [2, 3] }, true],
+  ["đo cây vải lần đầu", "update", "matmv", "b", { fab: { q: 9, cols: [{ rl: [5, 4] }] } }, { fab: { q: 9, cols: [{ rl: [5, 4], ma: { 0: 4 } }] } }, false],
+  ["đo thêm cây khác", "update", "matmv", "b", { fab: { cols: [{ ma: { 0: 4 } }] } }, { fab: { cols: [{ ma: { 0: 4, 1: 3 } }] } }, false],
+  ["đo lại cây đã đo", "update", "matmv", "b", { fab: { cols: [{ ma: { 0: 4 } }] } }, { fab: { cols: [{ ma: { 0: 3 } }] } }, true],
+  ["xóa cây trong phiếu vải", "update", "matmv", "b", { fab: { cols: [{ rl: [5] }] } }, { fab: {} }, true],
+  ["kiểm kê vải", "set", "matmv", "k", undefined, { type: "use", fkk: { reason: "Mất" }, lines: [] }, true],
+  ["xuất vải, NVL", "set", "matmv", "k", undefined, { type: "use", lines: [] }, false],
+  ["tăng tiền công không khớp phần cộng thêm", "update", "mprod", "d", { wage: 10, xwage: 0 }, { wage: 900, xwage: 1 }, true],
   ["phiếu tự trừ NVL cập nhật giá", "update", "matmv", "b", { auto: true, lines: [1] }, { auto: true, lines: [2] }, false],
   ["sửa phiếu nhập vải", "update", "matmv", "b", { lines: [1] }, { lines: [2] }, true],
   ["cộng thêm công", "update", "mprod", "d", { wage: 10, xwage: 0 }, { wage: 15, xwage: 5 }, false],
@@ -111,4 +121,12 @@ test("checkHash khớp cách băm của app (PBKDF2-SHA256, base64)", async () =
   assert.equal(await checkHash("4822", d), false);
   assert.equal(await checkHash(pin, {}), false);
   assert.equal(await checkHash(pin, null), false);
+});
+
+test("khôi phục bản ghi đã xóa hẳn cần vé, tạo mới trùng mã thì không", () => {
+  const A = { code: "A", name: "Áo", colors: ["Đen"], createdAt: 5, updatedAt: 6 };
+  const db = { logs: { l1: { kind: "move", data: { move: { id: "m1" }, pays: [{ id: "p1" }] } }, l2: { kind: "product", data: A }, l3: { kind: "capital", data: { id: "c1" } }, l4: { kind: "bom", title: "Định mức A", data: { mats: [1] } }, l5: { kind: "reset", data: null } } };
+  const t = (c, id, d) => needTicket("set", c, id, undefined, d, db);
+  assert.deepEqual([t("moves", "m1", {}), t("payments", "p1", {}), t("capital", "c1", {}), t("products", "A", { ...A, updatedAt: 9 }), t("bom", "A", { mats: [1] })], [true, true, true, true, true]);
+  assert.deepEqual([t("moves", "m2", {}), t("products", "A", { ...A, createdAt: 99 }), t("bom", "A", { mats: [2] })], [false, false, false]);
 });

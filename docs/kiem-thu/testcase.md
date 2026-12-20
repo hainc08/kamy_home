@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 194 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 199 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -264,7 +264,7 @@ File `test/ui/l-taikhoan.mjs`, 22 ca.
 
 ## Mật mã và lý do khi sửa, hủy, xóa; màn Lịch sử chỉnh sửa; xóa lịch sử (CR-005, CR-010)
 
-File `test/ui/m-matma.mjs`, 16 ca.
+File `test/ui/m-matma.mjs`, 21 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -276,6 +276,11 @@ File `test/ui/m-matma.mjs`, 16 ca.
 | LD-06 | CR-005 | Cao | Chưa đặt mật mã: nhân viên thấy lời nhắc, Admin được mở hộp đặt | Chưa đặt mật mã | Nhân viên, rồi Admin bấm Sửa khách | Nhân viên: nhờ Admin đặt; Admin: hộp đặt mật mã, đặt xong làm tiếp |
 | LD-07 | CR-005 | Cao | Bán hàng, thu tiền, nhập hàng, báo cắt, giao may, về kho không hỏi mật mã | Đã đặt mật mã | Làm lần lượt từng việc | Không hiện hộp nào, số liệu đúng |
 | LD-08 | CR-005 | Vừa | Hộp mật mã vừa màn 360 px, nút đủ lớn | Điện thoại 360 px | Mở hộp | Không tràn ngang; nút và ô cao ít nhất 44 px |
+| LD-09 | CR-005 | Cao | Đo lại cây vải: hỏi trước khi ghi, bấm Hủy thì tồn và số đo giữ nguyên | Cây 50 m đã đo còn 48 | Bấm Đo lại → Hủy; Đo lại → xác nhận, gõ 45 | Hủy: tồn 98, cây vẫn 48; xác nhận: tồn 95 |
+| LD-10 | CR-005 | Cao | Sửa phiếu NVL để quá lâu rồi lưu: hỏi lại trước, bấm Hủy hai lần vẫn không lưu nửa chừng | Form sửa phiếu mua 10 cái đã mở 61 phút | Sửa thành 5, Lưu → Hủy; Lưu → Hủy; Lưu → xác nhận | Hủy: tồn 10, phiếu 10; xác nhận: tồn 5, phiếu 5 |
+| LD-11 | CR-005 | Cao | Khôi phục phiếu đã hủy: có lý do, nằm trong nhóm Khôi phục | Đã hủy phiếu a | Nhật ký hủy xóa → Khôi phục, lý do Khách đổi ý | Lịch sử có dòng Khôi phục kèm lý do |
+| LD-12 | CR-005 | Cao | Mở sửa phiếu A rồi thoát, sửa khoản thu: hỏi lý do mới | Đã nhập lý do Sai giá để sửa phiếu A rồi thoát | Thu chi → khoản thu → 70.000 → Lưu | Hỏi lại; lịch sử ghi lý do mới |
+| LD-13 | CR-005 | Cao | Kiểm kê vải phải có mật mã và lý do | Cây vải 50 m | Kiểm kê còn 20 → Lưu kiểm kê → Hủy hộp; làm lại, xác nhận | Hủy: tồn 100; xác nhận: tồn 70, lịch sử mặc định có dòng sửa |
 | SU-01 | CR-005 | Cao | Nút Lịch sử chỉnh sửa nằm ngay dưới Chi nhánh ở trang chủ, chỉ người được xem mới thấy | Admin, nhân viên bán hàng | Mở Kho; Admin tích quyền xem lịch sử ở màn Nhân viên; bỏ tích | Admin thấy nút sau nút Chi nhánh; nhân viên chỉ thấy khi có quyền, không phải tải lại; không có nút xóa |
 | SU-02 | CR-005 | Cao | Mỗi mục có giờ, người, nơi, việc, lý do, số cũ → mới; dòng cũ ghi Không có lý do | Đã hủy một phiếu có lý do | Mở Lịch sử chỉnh sửa; bật Hiện cả tạo mới | Mặc định chỉ thấy việc hủy kèm lý do; bật lên thì có cả dòng thêm mới |
 | SU-03 | CR-005 | Cao | Lọc theo ngày, người, nơi, loại việc, tìm theo lý do | Đã hủy một phiếu có lý do | Hủy phiếu kho; đổi tên chi nhánh; lần lượt chọn từng bộ lọc | Danh sách đúng theo từng bộ lọc |

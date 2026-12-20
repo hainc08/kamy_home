@@ -58,9 +58,9 @@ US-PIN-01. Given đã đặt mật mã, When nhân viên bấm "Hủy phiếu" v
 
 **Mật mã và lý do (CR-005).**
 
-- BR-PIN-01. Sửa, hủy, xóa, khôi phục dữ liệu đã lưu phải có mật mã và lý do (1–300 ký tự), nhập chung một hộp. Tạo mới, xem, in, nhắn tin không hỏi. Kiểm kê, sửa số tồn tính là sửa.
-- BR-PIN-02. Server kiểm: nhập đúng thì cấp "vé" gắn với phiên đăng nhập, dùng được 60 phút cho thao tác đang làm. Ghi mà thiếu vé thì bị từ chối (428), không có gì bị đổi. Server khởi động lại thì phải nhập lại.
-- BR-PIN-03. Phần app tự cập nhật khi bán, nhập, sản xuất (tồn, giá vốn, định mức…) không cần vé. Danh sách trường ở `AUTO` trong `local/guard.mjs`. Người rành kỹ thuật gọi thẳng server vẫn đổi được các trường này; lịch sử vẫn ghi lại.
+- BR-PIN-01. Sửa, hủy, xóa, khôi phục dữ liệu đã lưu phải có mật mã và lý do (1–300 ký tự), nhập chung một hộp. Tạo mới, xem, in, nhắn tin không hỏi. Kiểm kê hàng, kiểm kê vải, sửa số tồn tính là sửa. Ghi lại một bản đã xóa hẳn (có trong Nhật ký hủy xóa) tính là khôi phục.
+- BR-PIN-02. Server kiểm: nhập đúng thì cấp "vé" gắn với phiên đăng nhập, dùng được 60 phút cho thao tác đang làm. Ghi mà thiếu vé thì bị từ chối (428), không có gì bị đổi. Đóng form mà chưa lưu thì vé bị bỏ, việc sau phải ghi lý do mới. Vé quá hạn hoặc server khởi động lại thì phải nhập lại, server chặn ngay từ lần ghi đầu để không lưu nửa chừng.
+- BR-PIN-03. Phần app tự cập nhật khi bán, nhập, sản xuất (tồn, giá vốn, định mức, thêm lần trả tiền phiếu vải, đo cây vải lần đầu, cộng thêm tiền công…) không cần vé. Bớt khoản đã trả, đo lại cây, sửa tiền công thì cần. Danh sách trường ở `AUTO` trong `local/guard.mjs`. Người rành kỹ thuật gọi thẳng server vẫn đổi được các trường này; lịch sử vẫn ghi lại.
 - BR-PIN-04. Một mật mã chung cho cả shop, Admin đặt. Chưa đặt thì không ai sửa, hủy, xóa được.
 - BR-PIN-05. Mật mã và mã băm không nằm trong lịch sử, sao lưu, hay dữ liệu gửi về trình duyệt.
 
@@ -121,7 +121,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - **Mở:** nút "🕘 Lịch sử chỉnh sửa" ngay dưới Chi nhánh ở trang chủ; người của chi nhánh thấy ở cuối màn chi nhánh; thẻ trong màn Nhân viên.
 - **Ai xem:** Admin, Chủ shop, người có quyền `h_view`. Người của chi nhánh chỉ thấy dòng của chi nhánh mình. Dòng về vốn, vải, NVL, tiền công, sản xuất, công nợ chỉ hiện khi có quyền xem mục đó; giá vốn, tiền công bị bỏ khỏi dòng nếu thiếu `p_cost`, `m_pay`. Server lọc.
 - **Mỗi mục:** giờ, người, nơi, việc đã làm, lý do, số cũ → số mới. Các lần ghi của cùng một thao tác gom thành một mục. Không có lý do thì ghi "Không có lý do".
-- **Lọc:** ngày, người, nơi, loại (Chỉnh sửa; Hủy, xóa; Khôi phục), gõ chữ. Mặc định không hiện tạo mới và phần app tự cập nhật; tích "Hiện cả tạo mới" để xem.
+- **Lọc:** ngày, người, nơi, loại (Chỉnh sửa; Hủy, xóa; Khôi phục), gõ chữ. Mặc định không hiện tạo mới và phần app tự cập nhật, trừ dòng có lý do; tích "Hiện cả tạo mới" để xem.
 - BR-LS-01. Không ai sửa được lịch sử. Chỉ Admin, Chủ shop xóa được.
 - BR-LS-02. Xóa một mục: mật mã và lý do; xóa cả cụm của thao tác đó, gồm dòng đang ẩn.
 - BR-LS-03. Xóa tất cả: mật khẩu bảo mật, server kiểm, sai 5 lần khóa 5 phút. Không theo bộ lọc. Có nút tải lịch sử về máy (JSON) trước khi xóa.

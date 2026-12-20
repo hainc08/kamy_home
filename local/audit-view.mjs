@@ -25,9 +25,9 @@ export function viewAudit(e, { all, right, branch } = {}) {
   return { ...e, ch, ...(e.old !== undefined ? { old: clean(e.old, bad) } : {}) };
 }
 
-// Loại việc người xem hiểu: xóa mềm (status = deleted) là xóa, mở lại là khôi phục, kiểm kê là sửa tồn.
+// Loại việc người xem hiểu: xóa mềm (status = deleted) là xóa, mở lại hoặc ghi lại bản đã xóa hẳn là khôi phục, kiểm kê (hàng, vải) là sửa tồn.
 export function opOf(e) {
-  if (e.op === "add") return e.ty === "adj" || e.ty === "badj" ? "edit" : "add";
+  if (e.op === "add") return e.res ? "res" : e.kk || e.ty === "adj" || e.ty === "badj" ? "edit" : "add";
   if (e.op !== "edit") return e.op;
   const st = (e.ch || []).find(([p]) => p === "status");
   return st?.[2] === '"deleted"' ? "del" : st?.[1] === '"deleted"' ? "res" : "edit";

@@ -50,11 +50,11 @@ test("lịch sao lưu: lần tới đúng 02:00 giờ Việt Nam", async () => {
   assert.equal(msUntilNext2am(Date.UTC(2026, 11, 18, 3, 0)), 16 * 3600 * 1000);    // 10:00 VN → 16 giờ
 });
 
-test("khôi phục bản sao lưu của server giữ secure và pin (mật mã thao tác)", () => {
+test("bản sao lưu của server giữ secure, không chứa mật mã thao tác (CR-005 quy tắc 11)", () => {
   const dir = tmpDir(), dir2 = tmpDir();
   const f = writeBackup(dir, { products: { A: { code: "A" } }, pin: { main: { hash: "h" } }, secure: { owner: { hash: "s" } } }, Date.now());
   const out = execFileSync(process.execPath, [IMPORT, f], { env: { ...process.env, KAMY_DB: "file", KAMY_DATA_DIR: dir2 }, encoding: "utf8" });
-  assert.deepEqual(readJson(path.join(dir2, "db/pin.json")), { main: { hash: "h" } });
+  assert.equal(fs.existsSync(path.join(dir2, "db/pin.json")), false);
   assert.deepEqual(readJson(path.join(dir2, "db/secure.json")), { owner: { hash: "s" } });
   assert.doesNotMatch(out, /Bỏ nhóm/);
 });

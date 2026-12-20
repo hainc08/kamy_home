@@ -96,12 +96,14 @@
      Các lần ghi trong 15 giây sau một lần bấm cùng một mã act (một thao tác có thể ghi nhiều bản). */
   let act = null, inflight = 0;
   const txt = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) : "");
+  const formOpen = () => { try { return !!document.querySelector("#ov.on,#ov2.on,.kpov") || !!window.KPAPP?.editing; } catch { return true; } };
   document.addEventListener("click", (e) => {
     const b = e.target && e.target.closest && e.target.closest("button,[role=button],a,label,.pr,[data-ord],[data-y]");
     if (!b || b.closest("#kppin,#pinov")) return; // bấm trong hộp mật mã không phải thao tác mới
     // Vé đã dùng cho thao tác trước: lần bấm sau là việc khác. Nút trong hộp hỏi lại (#sh2) vẫn thuộc thao tác đang làm.
     const k = window.kpTicket;
-    if (k && ((k.used && !inflight && Date.now() - k.used > 3000 && !b.closest("#sh2")) || Date.now() - k.at > 58 * 60000)) window.kpTicket = null;
+    // Vé chưa dùng: form của nó đã đóng thì bỏ, để việc khác phải ghi lý do mới. Form còn mở thì giữ cả vé quá hạn: server từ chối từ lần ghi đầu, không lưu nửa chừng.
+    if (k && !inflight && (k.used ? Date.now() - k.used > 3000 && !b.closest("#sh2") : Date.now() - k.at > 1500 && !formOpen())) window.kpTicket = null;
     const box = b.closest("#sh,#sh2,.kpbox,.sheet,section");
     const h = box && box.querySelector("h2,h3");
     // Nút có tiêu đề in đậm + dòng mô tả: chỉ lấy tiêu đề.
@@ -119,7 +121,7 @@
     if (window.kpTicket && window.kpTicket.id !== bad) return Promise.resolve(true); // lần ghi khác vừa hỏi xong
     window.kpTicketLost.push(info);
     if (!window.kpPinGate) return Promise.resolve(false);
-    window.kpTicket = null;
+    if (window.kpTicket) window.kpTicket.dead = true; // giữ lại vé chết: bấm Hủy rồi lưu lại thì server vẫn chặn từ lần ghi đầu
     return (regate ||= window.kpPinGate("lưu thay đổi này").finally(() => { regate = null; }));
   };
   // kind: "set" | "merge" | "update" | "del". Cập nhật bộ nhớ đệm ngay, server trả lỗi thì hoàn lại.

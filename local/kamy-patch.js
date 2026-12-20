@@ -200,15 +200,16 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   function pinAsk(b) {
     if (window.kpPinPass === b) { window.kpPinPass = null; return false; }
     const k = window.kpTicket;
-    return !(k && b.matches("#sh2 [data-y]") && Date.now() - (k.used || k.at) < 120000);
+    return !(k && !k.dead && b.matches("#sh2 [data-y]") && Date.now() - (k.used || k.at) < 120000);
   }
   // Nút lưu bản sửa mở được không qua nút "Sửa" (bấm thẳng vào khoản thu, sửa số tồn, lệnh AI): hỏi ở đây, trước khi app ghi gì.
-  const SAVE_RX = /^(Lưu số tồn|Xác nhận sửa|Đồng ý sửa|Đồng ý lưu|Đổi mã)$/;
+  const SAVE_RX = /^(Lưu số tồn|Xác nhận sửa|Đồng ý sửa|Đồng ý lưu|Đổi mã|Lưu thay đổi|Lưu kiểm kê|Đo lại)$/;
   document.addEventListener("click", async (e) => {
     const b = window.kpPinGate && e.target.closest?.("button");
     if (!b || b.closest("#kppin") || !(SAVE_RX.test(b.textContent.trim()) || (b.id === "fsave" && g(() => A().editing, "")))) return;
     if (window.kpPinPass === b) { window.kpPinPass = null; return; }
-    if (window.kpTicket && !window.kpTicket.used) return; // đã hỏi lúc bấm Sửa
+    const k = window.kpTicket;
+    if (k && !k.dead && Date.now() - k.at < 58 * 60000 && (!k.used || (b.closest("#sh2") && Date.now() - k.used < 120000))) return; // đã hỏi lúc bấm Sửa
     e.preventDefault(); e.stopImmediatePropagation();
     if (await pinGate(b.textContent.trim().toLowerCase())) { window.kpPinPass = b; b.click(); }
   }, true);
