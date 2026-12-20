@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/06` mục 6.3, 6.9 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev), chờ chốt mục "Cần chốt"
+- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-001 (đã có màn Lịch sử thay đổi), CR-004 (lý do hủy phiếu chuyển hàng)
 
 ## Yêu cầu (nguyên văn)
@@ -29,8 +29,11 @@
 4. Không có lý do thì không lưu. Lý do tối đa 300 ký tự.
 5. Một lần bấm có thể làm đổi nhiều chỗ (phiếu, tồn, công nợ) nhưng chỉ hỏi một lần và hiện một mục trong lịch sử.
 6. Nhập sai 5 lần thì khóa 5 phút như hiện nay, nhưng đếm ở server theo tài khoản.
-7. Không ai sửa hay xóa được lịch sử, kể cả Admin.
-8. Mật mã không bao giờ xuất hiện trong lịch sử, nhật ký hay file sao lưu.
+7. Không ai sửa được lịch sử. Xóa thì chỉ theo CR-010.
+8. Nhập đúng mật mã thì **5 phút** sau không hỏi lại mật mã trên máy đó. Lý do vẫn phải ghi mỗi lần.
+9. Một mật mã chung cho cả shop. Chưa đặt thì không cho sửa, hủy, xóa.
+10. Xem lịch sử: Admin, Chủ shop, và người được tích quyền mới **"Xem lịch sử chỉnh sửa"**. Người của chi nhánh được ủy quyền chỉ thấy lịch sử chi nhánh mình. Giá vốn, chi phí, lương trong lịch sử bị ẩn với người không có quyền xem các mục đó, để không lộ số liệu qua đường này.
+11. Mật mã không bao giờ xuất hiện trong lịch sử, nhật ký hay file sao lưu.
 
 ## Màn Lịch sử chỉnh sửa
 
@@ -44,26 +47,27 @@
 
 1. Sửa phiếu bán từ 3 cái còn 2, nhập đúng mật mã và lý do "Khách đổi ý": lịch sử có một mục ghi đủ người, giờ, 3 → 2 và lý do.
 2. Để trống lý do, hoặc sai mật mã: không có dữ liệu nào bị đổi.
-3. Sửa hai phiếu liền nhau: lần nào cũng phải ghi lý do.
+3. Sửa hai phiếu trong 5 phút: lần hai không hỏi mật mã nhưng vẫn phải ghi lý do. Quá 5 phút thì hỏi lại mật mã.
 4. Gửi lệnh sửa, xóa phiếu thẳng lên server mà thiếu mật mã hoặc lý do: bị từ chối.
 5. Chọn từ ngày đến ngày: chỉ hiện đúng các mục trong khoảng đó.
 6. Tạo phiếu mới và bán hàng bình thường không bị hỏi mật mã.
-7. Hiển thị đúng trên điện thoại và máy tính.
+7. Người không được ủy quyền không thấy màn Lịch sử, gọi thẳng lên server cũng bị từ chối.
+8. Hiển thị đúng trên điện thoại và máy tính.
 
 ## Rủi ro
 
 - **Mật mã hiện chưa chặn thật.** App kiểm ngay trên trình duyệt và mọi nhân viên đều tải về được mã băm, mật mã 4 số có thể dò ra. Cần chuyển phần kiểm sang server.
 - Một lần bán cũng tự cập nhật tồn của mã hàng, nên server phải phân biệt người dùng sửa với app tự cập nhật. Cách làm cụ thể phải có bản thiết kế trước khi code.
-- Hỏi mật mã ở mọi lần sửa sẽ làm chậm người dùng nhiều, nhất là lúc chỉnh liên tục (xem câu 2).
+- Hỏi mật mã ở mọi lần sửa sẽ làm chậm người dùng nhiều, nhất là lúc chỉnh liên tục. Khoảng 5 phút không hỏi lại giảm bớt việc này.
 
-## Cần chốt
+## Đã chốt với khách (20/12/2026)
 
-| # | Câu hỏi | Đề xuất |
+| Câu | Khách trả lời | Áp dụng |
 | --- | --- | --- |
-| 1 | Một mật mã chung cho cả shop, hay mỗi người một mật mã? | Giữ một mật mã chung do Admin đặt như hiện nay. Lịch sử đã ghi đúng người nhờ tài khoản đăng nhập |
-| 2 | Vừa nhập đúng, 30 giây sau có hỏi lại mật mã không? | Giữ miễn mật mã 30 giây, nhưng lý do thì lần nào cũng phải ghi |
-| 3 | Chưa đặt mật mã thì sao? | Không cho sửa, hủy, xóa cho tới khi Admin đặt. Admin mở app sẽ được nhắc |
-| 4 | Ai xem được Lịch sử chỉnh sửa? | Admin, Chủ shop như hiện nay. Nhân viên chi nhánh không thấy |
+| 5.1 | Mật mã chung | Như đề xuất |
+| 5.2 | Không hỏi lại trong 5 phút | 5 phút thay cho 30 giây. Lý do vẫn ghi mỗi lần, đúng yêu cầu gốc |
+| 5.3 | Chưa cho sửa | Như đề xuất |
+| 5.4 | Được ủy quyền là được xem | Thêm quyền "Xem lịch sử chỉnh sửa" |
 
 ## Ngoài phạm vi
 

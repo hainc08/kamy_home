@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.1 và 1.4, `04` mục 4.1 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev), chờ chốt mục "Cần chốt"
+- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-006 (chặn mã trùng). Bản đối chiếu với báo cáo của khách, mục A1 và A2
 
 ## Yêu cầu (nguyên văn)
@@ -71,14 +71,15 @@ Cách làm ở kamyhome giữ giống Kamy vải để người dùng cả hai a
 7. Đổi giá chung A01 thành 220.000: Lan vẫn 175.000, khách mới 220.000.
 8. Đúng trên cả điện thoại và máy tính.
 
-## Cần chốt
+## Đã chốt với khách (20/12/2026)
 
-| # | Câu hỏi | Đề xuất |
+| Câu | Khách trả lời | Áp dụng |
 | --- | --- | --- |
-| 1 | Yêu cầu này khách gửi cho kamyhome, hay là bản cũ của Kamy vải gửi lại? | Làm A và B cho kamyhome vì báo cáo ngày 18/12 của khách về kamyhome cũng có hai ý này. Bỏ C |
-| 2 | Cỡ chữ ở kamyhome cần chỉnh tự do (kéo to nhỏ) hơn 4 mức hiện có không? | Không. Nếu khách cần thì thêm thanh kéo 70 đến 160% như Kamy vải |
-| 3 | Sửa phiếu cũ mà chỉ sửa ghi chú, có tính là lần gần nhất không? | Có, để giống Kamy vải. App không lưu riêng lúc đổi giá |
-| 4 | Số tồn ban đầu để trống khi tạo mã tiếp, trong khi khách viết "lưu lại hết thông tin"? | Để trống. Giữ lại dễ sinh tồn ảo |
+| 8.1 | Bỏ qua | Không làm thêm ngôn ngữ, cỡ chữ (bỏ ý C) |
+| 8.2 | Bỏ số tồn ban đầu | Để trống, đúng phần A quy tắc 4 |
+| 8.3 | Có | Phiếu bán hoặc sửa sau cùng là giá gần nhất |
+
+Khách trả lời cả ba câu cho kamyhome, nên phần A và B làm ở kamyhome.
 
 ## Ngoài phạm vi
 

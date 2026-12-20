@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.1, `03` mục 3.2, `04` mục 4.4, `05` mục 5.5 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev), chờ chốt mục "Cần chốt"
+- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-001 (ai được nhập tồn đầu kỳ)
 
 ## Yêu cầu (nguyên văn)
@@ -43,6 +43,8 @@
 2. Chọn nhà gia công → chọn mã hàng → điền số cái theo màu; công đoạn nào đang theo dõi theo size thì điền theo size.
 3. Lưu xong, nhà gia công đó "đang cầm" đúng số đã nhập. Từ đó trả hàng, chuyển công đoạn, xuất về kho như phiếu bình thường.
 4. Đây là hàng có sẵn từ trước, nên **không** trừ vải và NVL, **không** tạo tiền công, **không** trừ Tồn quỹ, không vào lãi lỗ, không tính là hàng giao trong kỳ ở báo cáo sản xuất. Tiền công còn nợ từ trước nhập ở Nợ đầu kỳ như hiện nay.
+   - **Giá trị** mỗi cái do app tự tính gần đúng: trung bình vải, NVL và công các bước đã làm, cùng cách Vốn thực tế đang tính hàng đang sản xuất. Vì hai bên dùng một cách tính nên không sinh lãi ảo. Giá trị này cộng vào **Vốn ban đầu**.
+   - Giá trị phải **đi theo hàng** tới lúc về kho và bán ra. Nếu không, app coi phần làm trước đó là 0 đ, giá vốn bị thấp và báo lãi cao hơn thật.
 5. Xóa một dòng đã nhập thì trừ lại số đang cầm. Hàng đã chuyển tiếp thì không cho xóa và báo rõ lý do.
 
 ### B2. Tạo mới ngay tại màn này
@@ -56,7 +58,7 @@
 
 1. Tạo xong mã hiện ngay trên đầu danh sách, mở sẵn ô để điền số lượng. Không rời màn, các số đang điền dở không mất.
 2. Mã và số tồn được lưu **cùng một lần** khi bấm "Lưu tồn đầu kỳ". Bỏ giữa chừng thì không có mã nào được tạo thừa.
-3. Giá vốn hoặc giá để trống thì nhắc: "Chưa có giá, giá trị tồn đầu kỳ của mã này sẽ là 0 đ". Vẫn cho lưu. Giá trị được chốt lúc lưu, sửa giá sau này không đổi Vốn ban đầu.
+3. Giá vốn hoặc giá để trống thì nhắc: "Chưa có giá, giá trị tồn đầu kỳ của mã này sẽ là 0 đ". Vẫn cho lưu và tạm tính 0 đ. Khi mã **có giá lần đầu**, app tự cập nhật giá trị của dòng đó, gồm cả Vốn ban đầu và giá vốn hàng đầu kỳ. Từ đó giá trị được chốt, đổi giá về sau không làm đổi Vốn ban đầu nữa.
 4. Mã trùng xử lý theo Phần A, có nút "Dùng mã đang có" để điền số luôn.
 5. Quyền giữ như từng loại hiện nay: người không được tạo mã hàng, NVL hay nhà gia công thì không thấy nút đó.
 
@@ -80,16 +82,18 @@
 4. Trong màn đầu kỳ, tạo mã B05 (2 màu, 3 size) và điền số rồi lưu một lần: có mã B05 và đúng tồn. Làm tương tự với vải, NVL và nhà gia công mới.
 5. Tạo mã B06 trong màn đầu kỳ rồi đóng, không lưu: không có B06 trong kho.
 6. Gõ "76" ở trang chủ: hiện các mã có 76, bấm một mã thì mở đúng chi tiết.
+   - Nhập đầu kỳ 100 cái đang may, mỗi cái app tính 60.000: Vốn ban đầu và Vốn thực tế cùng tăng 6.000.000, chênh lệch không đổi. Hoàn thiện rồi bán: giá vốn gồm 60.000 này cộng công các bước sau.
+   - Nhập đầu kỳ 10 cái B07 chưa có giá: Vốn ban đầu +0. Sau đó điền giá vốn 50.000: Vốn ban đầu +500.000. Đổi tiếp thành 70.000: Vốn ban đầu không đổi.
 7. Đúng trên cả điện thoại và máy tính.
 
-## Cần chốt
+## Đã chốt với khách (20/12/2026)
 
-| # | Câu hỏi | Đề xuất |
+| Câu | Khách trả lời | Áp dụng |
 | --- | --- | --- |
-| 1 | Hàng đang sản xuất nhập đầu kỳ có cộng vào **Vốn ban đầu** không? | Có. Vốn thực tế đã tính hàng đang sản xuất, nếu Vốn ban đầu không tính thì phần chênh lệch báo lãi ảo đúng bằng số hàng này. Đây là **thêm một khoản vào công thức Vốn ban đầu**, trái quy tắc "không đổi công thức", nên cần bạn đồng ý rõ |
-| 2 | Giá trị một cái đang sản xuất tính thế nào? | Dùng cách app đang tính cho hàng đang sản xuất (vải, NVL, công các bước đã làm), chốt lúc lưu. Mã mới chưa có định mức thì cho gõ tay giá mỗi cái |
-| 3 | Tạo mã ở màn đầu kỳ có cần đủ ảnh, giá gia công, định mức NVL không? | Không, chỉ ô tối thiểu cho nhanh. Bổ sung sau ở màn Sửa mã |
-| 4 | Hiểu "bấm các số mã hàng" như trên đã đúng chưa? | Cần hỏi lại khách. Nếu ý khách là bấm vào ô thống kê "N mã hàng" để hiện danh sách thì sửa Phần C |
+| 6.1 | Có tính. Mọi cách nhập số lượng hàng, NVL, vải ở khu vực tồn đầu kỳ đều vào vốn ban đầu. Chỉ nhập ngoài khu vực này mới là hàng mới | Như đề xuất. Đây là **thêm một khoản vào công thức Vốn ban đầu**, khách đã đồng ý rõ |
+| 6.2 | App tự tính giá xấp xỉ theo từng đợt, lấy trung bình. Mã chưa có giá thì chưa tính, khi có thì tự cập nhật | Tính trung bình. Tự cập nhật **một lần** khi có giá đầu tiên rồi chốt, áp dụng cho mọi loại tồn đầu kỳ |
+| 6.3 | Không phản hồi | Theo đề xuất: chỉ bắt buộc ô tối thiểu |
+| 6.4 | Ở màn hình chính, gõ ký tự, số trùng với sản phẩm thì hiện mã liên quan | Đúng như Phần C |
 
 ## Ngoài phạm vi
 

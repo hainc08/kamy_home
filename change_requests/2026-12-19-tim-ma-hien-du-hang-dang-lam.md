@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.2, `03` mục 3.3 và 3.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev), chờ chốt mục "Cần chốt"
+- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-003 (thợ cắt báo cắt xong), CR-006 phần B (hàng đang sản xuất nhập đầu kỳ), phần C (bảng gợi ý mã ở trang chủ)
 
 ## Yêu cầu (nguyên văn)
@@ -12,7 +12,7 @@
 
 ## Cách hiểu
 
-- "Khu vực này" khách không nói rõ là màn nào. Tạm hiểu là **kết quả tìm mã ở trang chủ** và **ô Gõ mã hàng ở khu vực sản xuất**.
+- "Khu vực này": khách xác nhận là **giao diện tìm kiếm**. Tìm và chọn một mã xong thì hiện đủ mã đó đang nằm ở những đâu, tức màn **chi tiết mã**. Ô Gõ mã hàng ở khu vực sản xuất có dòng gọn.
 - "Phiếu cắt chưa được thợ cắt duyệt": phiếu cắt đang **Chờ cắt**, tức chưa xác nhận đã cắt.
 - "Đã cắt chưa chuyển giao đi": hàng nằm ở **Phiếu cắt nháp**.
 
@@ -33,33 +33,38 @@ Ví dụ khi tìm mã 8506:
 
 ```
 8506 · Quần jean ống rộng
-Kho chính            40
-Đang làm            230
-   Đã cắt, chưa giao  50
-   Nhà may           100
-   Giặt               80
-Tổng thực tế        270
-Chờ cắt (chưa cắt)  120
+Kho chính               40
+Chi nhánh               25
+   Chi nhánh A          15
+   Chi nhánh B          10
+Đang chuyển             10
+Đang làm               230
+   Đã cắt, chưa giao    50  (!)
+   Nhà may             100
+   Giặt                 80
+Tổng thực tế           305
+Chờ cắt (chưa tính)    120
 ```
 
 ### Quy tắc
 
 1. **Đang làm** = đã cắt chưa giao + tất cả công đoạn đang cầm, gồm cả công đoạn tự tạo.
-2. **Tổng thực tế** = kho chính + đang làm. Đây là số hàng đã có thật.
+2. **Tổng thực tế** = kho chính + các chi nhánh + đang chuyển (CR-004) + đang làm. Đây là số hàng đã có thật. Thiếu dòng "đang chuyển" thì tổng tụt ảo trong lúc chờ chi nhánh xác nhận.
 3. **Chờ cắt** để dòng riêng, không cộng vào Tổng thực tế, vì vải chưa cắt thành hàng.
 4. Một cái hàng chỉ được đếm ở **một** nơi. Phiếu cắt xác nhận xong thì số rời khỏi "Chờ cắt" và sang "Đã cắt, chưa giao".
 5. Khâu nào bằng 0 thì ẩn. Số âm do ghi phiếu sai thì hiện màu đỏ, không giấu.
 6. Phiếu cắt đã xóa không tính. Hàng hao hụt, hàng lỗi không tính.
 7. Bấm vào mã thì chi tiết có bảng theo **màu**: nơi đang cầm, màu, số lượng. Hai dòng mới ghi kèm số phiếu cắt, bấm vào mở phiếu.
-8. Dòng Chờ cắt ghi thêm tình trạng của thợ: chưa làm, đang cắt, đã báo xong chờ xác nhận.
-9. Chỉ người có quyền Xem sản xuất (`m_view`) thấy các dòng sản xuất. Người khác thấy như hiện nay.
+8. Dòng Chờ cắt ghi **cả số trên phiếu và số thợ báo đã cắt**, ví dụ "Phiếu 120 · thợ báo đã cắt 118, chờ xác nhận". Chưa xác nhận thì chưa cộng vào Tổng thực tế.
+   - Hàng đã cắt mà chưa giao đi đâu thì luôn hiện, có dấu nhắc màu cam cho tới khi giao hết.
+9. Chỉ người có quyền Xem sản xuất (`m_view`) thấy các dòng sản xuất. Người khác thấy như hiện nay. Người của chi nhánh chỉ thấy số của kho chính và chi nhánh mình (CR-009).
 10. Số tự cập nhật khi có người ghi phiếu, không cần tải lại trang.
 11. Chỉ đổi phần hiển thị. Công thức tồn kho, giá vốn, báo cáo, Vốn thực tế giữ nguyên.
 
 ### Nơi hiển thị
 
 - Trang chủ: thẻ mã hàng trong kết quả tìm, và màn chi tiết mã.
-- Khu vực sản xuất: mỗi mã trong danh sách gợi ý của ô Gõ mã hàng có một dòng gọn, ví dụ "Kho 40 · Đang làm 230 · Chờ cắt 120".
+- Khu vực sản xuất: mỗi mã trong danh sách gợi ý của ô Gõ mã hàng có một dòng gọn, ví dụ "Kho 40 · Chi nhánh 25 · Đang làm 230 · Chờ cắt 120".
 - Bảng gợi ý của CR-006 phần C dùng cùng dòng gọn này.
 
 ## Điều kiện nghiệm thu
@@ -71,16 +76,17 @@ Chờ cắt (chưa cắt)  120
 5. Xóa phiếu cắt đang chờ: số Chờ cắt mất ngay, máy khác cũng thấy.
 6. Cộng các dòng theo màu ở chi tiết bằng đúng số trên thẻ.
 7. Tài khoản không có quyền Xem sản xuất không thấy các dòng này.
-8. Đúng trên cả điện thoại và máy tính.
+8. Chuyển 10 cái sang chi nhánh: kho chính giảm 10, Đang chuyển 10, Tổng thực tế không đổi. Xác nhận xong: chi nhánh tăng 10, Tổng vẫn không đổi. Chi nhánh bán 2: Tổng giảm 2.
+9. Đúng trên cả điện thoại và máy tính.
 
-## Cần chốt
+## Đã chốt với khách (20/12/2026)
 
-| # | Câu hỏi | Đề xuất |
+| Câu | Khách trả lời | Áp dụng |
 | --- | --- | --- |
-| 1 | "Khu vực này" là màn nào? | Làm cả trang chủ và khu vực sản xuất. Nên xin khách ảnh chụp màn hình để chắc |
-| 2 | Có cộng số Chờ cắt vào tổng không? | Không cộng, để dòng riêng. Khách muốn "số lượng thực tế", mà hàng này chưa cắt |
-| 3 | Thợ đã báo cắt xong nhưng Thủ kho chưa xác nhận thì lấy số nào? | Vẫn nằm ở Chờ cắt theo số trên phiếu, ghi thêm "thợ báo đã cắt N". Thủ kho xác nhận mới thành số chính thức |
-| 4 | Tổng thực tế có gồm hàng ở chi nhánh không? | Không cộng, vì chi tiết mã đã có phần chi nhánh riêng. Muốn cộng thì thêm một dòng "Chi nhánh" |
+| 7.1 | Trong giao diện tìm kiếm, tìm và xác nhận mã xong thì hiện đủ mã đang ở các vị trí nào | Màn chi tiết mã là nơi chính |
+| 7.2 | Chờ cắt chưa cộng vào thực tế, nhưng xem chi tiết một mã thì vẫn hiện | Như đề xuất |
+| 7.3 | Hàng đã cắt chưa giao đi thì luôn hiển thị thông báo. Tìm mã thì hiện cả số trên phiếu cắt, số đã cắt, các công đoạn, xưởng và chi nhánh | Quy tắc 8 |
+| 7.4 | Có gồm chi nhánh, chi nhánh vẫn có phần riêng để xem | Cộng vào Tổng thực tế. **Khác đề xuất ban đầu** |
 
 ## Ngoài phạm vi
 
