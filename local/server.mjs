@@ -133,7 +133,7 @@ const pub = (c, d) => (c === "pin" && d?.hash ? { hash: "x", at: d.at } : d);
 // Trả act có kèm lý do nếu vé dùng được, null nếu cần vé mà không có.
 function withTicket(req, act, need) {
   const a = isObj(act) ? act : {}, why = guard.take(sidOf(req), a.tk), id = String(a.id || "");
-  if (need && GUARD && why === null) return null;
+  if (GUARD && why === null && (need || a.tk)) return null; // vé hết hạn: dừng ngay từ lần ghi đầu, không để lưu nửa chừng
   if (why !== null && need) guard.mark(a.tk, id);
   return { ...a, ...(why !== null && (need || guard.marked(a.tk, id)) ? { [WHY]: why } : {}) };
 }
@@ -281,7 +281,7 @@ let auditSeq = 0;
 const auditId = (at) => at.toString(36).padStart(8, "0") + "-" + (auditSeq++ % 36 ** 5).toString(36).padStart(5, "0") + newId(4);
 async function audit(u, act, kind, c, id, prev, next) {
   if (!u || AUDIT_SKIP.has(c)) return;
-  prev = pub(c, prev); next = pub(c, next); // mã băm mật mã không vào lịch sử
+  if (c === "pin") { prev = prev && { at: prev.at }; next = next && { at: next.at }; } // mã băm mật mã không vào lịch sử
   const op = kind === "del" ? "del" : prev === undefined ? "add" : "edit";
   const ch = op === "del" ? [] : auditDiff(op === "add" ? {} : prev, next, c);
   if (op === "edit" && !ch.length) return;

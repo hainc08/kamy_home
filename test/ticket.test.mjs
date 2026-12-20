@@ -111,8 +111,10 @@ test("xóa tài khoản cần vé; mật mã không nằm trong lịch sử; kh�
   assert.ok(L.items.some((e) => e.c === "accounts" && e.op === "del" && e.why === "Nghỉ việc"));
   assert.ok(!JSON.stringify(L).includes(PIN));
   assert.ok(L.items.some((e) => e.c === "pin"), "có ghi lần đổi mật mã");
-  assert.ok(!JSON.stringify(L).includes(rec("pin").main.hash) && !/salt/.test(JSON.stringify(L)), "không có mã băm");
+  assert.ok(!JSON.stringify(L).includes(rec("pin").main.hash) && !/"hash|salt/.test(JSON.stringify(L.items.filter((e) => e.c === "pin"))), "không có mã băm");
   await s.stop(); s = await startServer({ dir, env: ENV });
   assert.equal((await price(own, 400, tk)).status, 428);
+  // vé cũ bị từ chối ngay ở lần ghi đầu của thao tác, kể cả phần app tự cập nhật: không để lưu nửa chừng
+  assert.equal((await call(own, "/api/update", { c: "products", id: "A1", data: { stock: { a: 1 } }, act: { id: "q", tk } })).status, 428);
   assert.equal((await call(own, "/api/pin")).body.free, 0);
 });

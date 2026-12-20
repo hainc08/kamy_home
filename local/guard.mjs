@@ -17,7 +17,7 @@ const ND = ["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"]; 
 // Trường app tự cập nhật: danh sách, hoặc hàm (cũ, mới) trả danh sách.
 const step = (a, b, from, to, f) => (from.includes(a.status || "open") && to.includes(b.status) ? f : []);
 const AUTO = {
-  products: ["stock", "cost", "costLock", "mrates", "cfab", "cdel"],
+  products: ["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel"],
   mats: (a) => ["stock", "price", "lastPrice", "pricePrev", "imgs", "colors", "allQty", ...(a.name ? [] : ["name"])],
   matmv: (a) => ["paid", "pays", "fab", "froll", "flost", ...(a.auto ? ["lines"] : [])],
   capital: (a, b) => (!a.paid && b.paid ? ["paid", "method", "paidAt", "paidBy", "paidByName", "paidNote"] : []),
