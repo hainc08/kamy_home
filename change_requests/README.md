@@ -16,6 +16,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-008](2026-12-19-tao-ma-tiep-nho-gia-khach.md) | 19/12/2026 | Hỏi tạo mã mới tiếp; nhớ giá bán theo từng khách ở xưởng và chi nhánh; ngôn ngữ, cỡ chữ (đã có sẵn) | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
 | [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026, còn 1 câu (chưa merge vào dev) |
 | [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, Admin và Chủ shop, có mật khẩu bảo mật | Không có | Chưa | **Chưa làm**, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
 
 ## Mẫu
 

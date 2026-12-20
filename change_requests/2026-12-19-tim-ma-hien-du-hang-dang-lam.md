@@ -4,7 +4,7 @@
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.2, `03` mục 3.3 và 3.4 sau khi duyệt)
 - Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
-- Liên quan: CR-003 (thợ cắt báo cắt xong), CR-006 phần B (hàng đang sản xuất nhập đầu kỳ), phần C (bảng gợi ý mã ở trang chủ)
+- Liên quan: CR-003, CR-011 (thợ cắt hoàn thành phiếu), CR-006 phần B (hàng đang sản xuất nhập đầu kỳ), phần C (bảng gợi ý mã ở trang chủ)
 
 ## Yêu cầu (nguyên văn)
 
@@ -55,7 +55,7 @@ Chờ cắt (chưa tính)    120
 5. Khâu nào bằng 0 thì ẩn. Số âm do ghi phiếu sai thì hiện màu đỏ, không giấu.
 6. Phiếu cắt đã xóa không tính. Hàng hao hụt, hàng lỗi không tính.
 7. Bấm vào mã thì chi tiết có bảng theo **màu**: nơi đang cầm, màu, số lượng. Hai dòng mới ghi kèm số phiếu cắt, bấm vào mở phiếu.
-8. Dòng Chờ cắt ghi **cả số trên phiếu và số thợ báo đã cắt**, ví dụ "Phiếu 120 · thợ báo đã cắt 118, chờ xác nhận". Chưa xác nhận thì chưa cộng vào Tổng thực tế.
+8. Dòng Chờ cắt ghi số trên phiếu, tên người cắt và tình trạng (chưa làm, đang cắt). Dòng "Đã cắt, chưa giao" ghi **cả số trên phiếu và số đã cắt**, ví dụ "Phiếu 120 · đã cắt 118". Theo CR-011, người cắt hoàn thành là số chuyển ngay sang dòng này và được cộng vào Tổng thực tế, không còn bước chờ Thủ kho xác nhận.
    - Hàng đã cắt mà chưa giao đi đâu thì luôn hiện, có dấu nhắc màu cam cho tới khi giao hết.
 9. Chỉ người có quyền Xem sản xuất (`m_view`) thấy các dòng sản xuất. Người khác thấy như hiện nay. Người của chi nhánh chỉ thấy số của kho chính và chi nhánh mình (CR-009).
 10. Số tự cập nhật khi có người ghi phiếu, không cần tải lại trang.
