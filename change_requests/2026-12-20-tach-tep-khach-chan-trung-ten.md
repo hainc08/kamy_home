@@ -13,6 +13,8 @@
 Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay hay ghi nợ):
 
 > mặc định là chưa thah toán nêu thánh toán sẽ tự điền, theo dõi thêm công nợ riêng cho từng đơn vị , nhưng trong giao diện của hàng chính đều có thể xem được mọi thông tin của chi nhánh
+>
+> Quy luật chung, phân luồng mọi thứ riêng nhưng gian hàng chính luôn kiểm soát thống kê mọi thứ của các chi nhánh
 
 ## Hiện tại
 
@@ -28,6 +30,15 @@ Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay 
 | Trùng tên NCC vải, NPL | Không báo, app âm thầm dùng NCC cũ, số điện thoại và địa chỉ vừa gõ bị bỏ |
 | Trùng tên đơn vị gia công | Đã chặn, trong cùng công đoạn |
 | Nhập nợ đầu kỳ hàng loạt | Tìm người theo tên và lấy người **đầu tiên** khớp. Có hai người trùng tên thì nợ có thể ghi nhầm người |
+
+## Quy tắc chung (khách chốt 20/12/2026)
+
+> Quy luật chung, phân luồng mọi thứ riêng nhưng gian hàng chính luôn kiểm soát thống kê mọi thứ của các chi nhánh
+
+1. **Tách riêng:** khách, NCC, đơn vị vận chuyển, phiếu, công nợ, chi phí, lương, báo cáo đều ghi rõ thuộc nơi nào. Chi nhánh chỉ thấy phần của mình.
+2. **Cửa hàng chính thấy hết:** mỗi màn danh sách và thống kê ở cửa hàng chính có bộ lọc "Tất cả / Cửa hàng chính / từng chi nhánh". Số "Tất cả" luôn bằng tổng các nơi cộng lại.
+3. **Ai được xem:** Admin, Chủ shop xem và thao tác được mọi thứ. Nhân viên cửa hàng chính theo quyền được cấp; báo cáo, chi phí, lương của chi nhánh vẫn chỉ Admin, Chủ shop.
+4. Tính năng mới nào có dữ liệu của chi nhánh cũng phải theo ba điều trên.
 
 ## Phần A. Tách tệp theo nơi
 
@@ -92,7 +103,8 @@ Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay 
 11. Hủy phiếu ở điều 8 khi đã trả 150.000: hết nợ 50.000, Tồn quỹ +150.000, chi phí −200.000.
 12. Hai đơn vị vận chuyển: trả nợ người này, nợ người kia không đổi.
 13. Cửa hàng chính lọc chi nhánh B: thấy khách, NCC, đơn vị vận chuyển và công nợ của B. Nhân viên B không thấy của cửa hàng chính và C.
-14. Đúng trên cả điện thoại và máy tính.
+14. Nợ vận chuyển ở cửa hàng chính 100.000, B 200.000, C 50.000: lọc "Tất cả" ra 350.000, lọc từng nơi ra đúng số của nơi đó. Khách nợ và nợ NCC cũng vậy.
+15. Đúng trên cả điện thoại và máy tính.
 
 ## Đã chốt với khách, 20/12/2026
 

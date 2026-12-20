@@ -118,6 +118,8 @@ Nhân viên chi nhánh hiện bị giới hạn **chỉ trên màn hình**. Serv
 
 ## Đã chốt với khách (20/12/2026)
 
+**Quy tắc chung, khách chốt thêm 20/12/2026:** mọi thứ tách riêng từng nơi, nhưng cửa hàng chính luôn kiểm soát và thống kê được mọi chi nhánh. Chi tiết ở CR-014, mục "Quy tắc chung". Không đổi các câu đã chốt dưới đây.
+
 | Câu | Khách trả lời | Áp dụng |
 | --- | --- | --- |
 | 9.1 | Ở chi nhánh không ai được xem báo cáo, chi phí, lương | Chỉ Admin, Chủ shop xem. Bỏ vai trò Quản lý chi nhánh. **Khác đề xuất ban đầu** |
