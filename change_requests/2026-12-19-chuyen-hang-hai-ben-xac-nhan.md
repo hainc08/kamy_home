@@ -4,7 +4,7 @@
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/04` mục 4.1, `06` mục 6.9 sau khi duyệt)
 - Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
-- Liên quan: CR-005 (mật mã, lý do, lịch sử chỉnh sửa)
+- Liên quan: CR-005 (mật mã, lý do, lịch sử chỉnh sửa), CR-012 (người giao chốt số thực tế trước khi vào luồng này)
 
 ## Yêu cầu (nguyên văn)
 
@@ -51,7 +51,7 @@
 5. Lý do hủy bắt buộc, không để trống. Phiếu hiện ai hủy, lúc nào, lý do gì.
 6. Chi nhánh sửa số thì kho tổng thấy số gửi và số nhận cạnh nhau, dòng khác nhau được tô màu.
 7. Hai người bấm cùng lúc: người sau nhận thông báo phiếu đã được xử lý, tồn không bị trừ hai lần.
-8. Xác nhận ở cửa hàng chính: Admin, Chủ shop, và người được tích quyền mới **"Xác nhận chuyển hàng"** ở màn Nhân viên. Admin, Chủ shop được làm thay chi nhánh, phiếu ghi rõ "xác nhận thay". Server kiểm quyền: nhân viên chi nhánh chỉ xử lý phiếu của chi nhánh mình và không xác nhận thay kho tổng.
+8. Xác nhận ở cửa hàng chính: Admin, Chủ shop, và người được tích quyền mới **"Xác nhận chuyển hàng, đơn giao"** ở màn Nhân viên (dùng chung với CR-012). Admin, Chủ shop được làm thay chi nhánh, phiếu ghi rõ "xác nhận thay". Server kiểm quyền: nhân viên chi nhánh chỉ xử lý phiếu của chi nhánh mình và không xác nhận thay kho tổng.
 9. Áp dụng cho mọi đường tạo phiếu: màn Chi nhánh, màn Phiếu xuất, phiếu sắp hàng, phiếu trở hàng.
 10. Phiếu đã lưu trước khi có CR này coi như Hoàn tất.
 11. **Chi nhánh trả hàng về kho tổng:** chi nhánh trừ ngay, hàng nằm ở "Đang chuyển", kho tổng xác nhận **một lần** là xong và cộng tồn. Kho tổng không nhận thì ghi lý do, hàng quay về chi nhánh.
@@ -82,7 +82,7 @@
 | 4.1 | Có trừ. Hủy thì tồn quay về, tránh trường hợp chốt lâu mà nhân viên vẫn nhận thêm đơn gây thiếu hàng | Trừ ngay khi tạo phiếu. **Khác đề xuất ban đầu** |
 | 4.2 | Không cần | Chi nhánh xin hủy, kho tổng đồng ý là xong |
 | 4.3 | Chủ shop có toàn quyền | Được xác nhận thay chi nhánh |
-| 4.4 | Ai được ủy quyền là được phép | Thêm quyền "Xác nhận chuyển hàng" |
+| 4.4 | Ai được ủy quyền là được phép | Thêm quyền "Xác nhận chuyển hàng, đơn giao" |
 | 4.5 | Chi nhánh trả thì bên kia xác nhận 1 lần là xong | Đưa vào CR này, quy tắc 11 |
 
 ## Ngoài phạm vi

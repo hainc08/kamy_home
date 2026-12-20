@@ -49,7 +49,7 @@ Chờ cắt (chưa tính)    120
 ### Quy tắc
 
 1. **Đang làm** = đã cắt chưa giao + tất cả công đoạn đang cầm, gồm cả công đoạn tự tạo.
-2. **Tổng thực tế** = kho chính + các chi nhánh + đang chuyển (CR-004) + đang làm. Đây là số hàng đã có thật. Thiếu dòng "đang chuyển" thì tổng tụt ảo trong lúc chờ chi nhánh xác nhận.
+2. **Tổng thực tế** = kho chính + các chi nhánh + đang chuyển (CR-004) + đang giao khách (CR-012) + đang làm. Đây là số hàng đã có thật. Thiếu dòng "đang chuyển" thì tổng tụt ảo trong lúc chờ chi nhánh xác nhận.
 3. **Chờ cắt** để dòng riêng, không cộng vào Tổng thực tế, vì vải chưa cắt thành hàng.
 4. Một cái hàng chỉ được đếm ở **một** nơi. Phiếu cắt xác nhận xong thì số rời khỏi "Chờ cắt" và sang "Đã cắt, chưa giao".
 5. Khâu nào bằng 0 thì ẩn. Số âm do ghi phiếu sai thì hiện màu đỏ, không giấu.

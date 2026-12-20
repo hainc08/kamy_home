@@ -14,6 +14,8 @@
 
 > Ở giao diện màn hình chính khi bấm các số mã hãng liên quan đến hàng chính phẩm sẽ hiện ra để chọn xem chi tiết không phải gõ đầy đủ nữa
 
+> (20/12/2026, khách nhắc lại) các mã hàng khi tạo mới, hàng chính phẩm, nguyên vật liệu, vải không được cho phép xác nhận khi trùng mã hàng cảnh báo yêu cầu sửa xong mới cho phép xác nhận
+
 ## Cách hiểu
 
 - "cắt may gặp hoàn thiện": hiểu là cắt, may, **giặt**, hoàn thiện, cùng các công đoạn khác shop đang dùng.
@@ -31,7 +33,8 @@
 4. Áp dụng cho mã hàng, mã vải, mã NVL; tên nhà gia công thì không trùng trong cùng một công đoạn. Mã vải và mã NVL dùng chung một danh sách nên không được trùng nhau.
 5. Server từ chối tạo mã đã có, không ghi đè.
 6. Đổi mã của hàng đang có sang một mã khác đã tồn tại cũng bị chặn như vậy.
-7. Giữ nguyên: phiếu **mua vải** gõ mã vải đang có nghĩa là mua thêm vải đó, không phải tạo trùng.
+7. Tạo hàng loạt: hiện app tự **bỏ qua** dòng trùng rồi vẫn cho xác nhận. Đổi thành tô đỏ dòng trùng (trùng mã trong kho hoặc trùng nhau trong danh sách), nút xác nhận khóa tới khi sửa hoặc xóa dòng đó.
+8. Giữ nguyên: phiếu **mua vải** gõ mã vải đang có nghĩa là mua thêm vải đó, không phải tạo trùng.
 
 ## Phần B. Nhập tồn đầu kỳ
 
