@@ -66,9 +66,10 @@ export function fileStore(DATA) {
       writeJson(path.join(DB_DIR, c + ".json"), st.docs[c]);
     },
     async addAudit(id, e) { auditMap ||= readJson(AUDIT_F, {}); auditMap[id] = e; writeJson(AUDIT_F, auditMap); },
-    async listAudit({ lo, hi, limit }) {
+    // Bỏ trường was (bản đầy đủ trước khi sửa, có thể dài) trừ khi gọi với full.
+    async listAudit({ lo, hi, limit, full }) {
       auditMap ||= readJson(AUDIT_F, {});
-      return Object.entries(auditMap).filter(([id]) => id >= lo && id < hi).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, limit);
+      return Object.entries(auditMap).filter(([id]) => id >= lo && id < hi).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, limit).map(([id, e]) => { if (full || !("was" in e)) return [id, e]; const { was, ...o } = e; return [id, o]; });
     },
     async countAudit(q) { auditMap ||= readJson(AUDIT_F, {}); return Object.keys(auditMap).filter(auditPick(q)).length; },
     async delAudit(ids) { return dropAudit({ ids }); },
@@ -165,8 +166,8 @@ export async function mysqlStore(env) {
     },
     // id của lịch sử bắt đầu bằng thời điểm ghi (hệ 36) nên lọc, sắp theo khóa chính (coll, id) là theo thời gian.
     addAudit: (id, e) => q("INSERT INTO docs (coll, id, data) VALUES (?, ?, ?)", [AUDIT, id, JSON.stringify(e)]),
-    async listAudit({ lo, hi, limit }) {
-      const [r] = await pool.query("SELECT id, data FROM docs WHERE coll = ? AND id >= ? AND id < ? ORDER BY id DESC LIMIT ?", [AUDIT, lo, hi, limit]);
+    async listAudit({ lo, hi, limit, full }) {
+      const [r] = await pool.query("SELECT id, " + (full ? "data" : "JSON_REMOVE(data, '$.was') AS data") + " FROM docs WHERE coll = ? AND id >= ? AND id < ? ORDER BY id DESC LIMIT ?", [AUDIT, lo, hi, limit]);
       return r.map((x) => [x.id, parse(x.data)]);
     },
     async countAudit(q) { const [w, a] = auditWhere(q); const [r] = await pool.query("SELECT COUNT(*) AS n FROM docs WHERE " + w, a); return +r[0].n; },

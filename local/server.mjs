@@ -20,13 +20,14 @@ import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.m
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
-import { viewAudit, opOf } from "./audit-view.mjs";
+import { SLIPS, fromLog, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
+import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 3; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 4; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
@@ -211,6 +212,7 @@ const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, ...JOB_COLLS]);
 function canRead(u, c, id) {
   if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS) return false;
+  if (c === "logs") return canManageStaff(u); // có giá vốn: người khác xem qua /api/slips đã lọc quyền
   return !OWNER_ONLY.has(c) || u.owner;
 }
 function canWrite(u, c, id) {
@@ -322,11 +324,12 @@ async function audit(u, act, kind, c, id, prev, next) {
   const op = kind === "del" ? "del" : prev === undefined ? "add" : "edit";
   const ch = op === "del" ? [] : auditDiff(op === "add" ? {} : prev, next, c);
   if (op === "edit" && !ch.length) return;
+  const was = op === "edit" && !act?.[AUTO] && SLIPS.has(c) && !(c === "bmoves" && isXf(prev)) ? JSON.stringify(prev) : ""; // bản đầy đủ trước khi sửa, cho mục phiếu đã sửa
   const at = Date.now();
   const e = {
     at, uid: u.uid, name: displayName(u), owner: !!u.owner, op, c, id,
     t: docTitle(next) || docTitle(prev), ch, ...(ch.cut ? { cut: ch.cut } : {}),
-    ...(op === "del" ? { old: clip(prev) } : {}),
+    ...(op === "del" ? { old: clip(prev) } : {}), ...(was && was.length <= 200000 ? { w: 1, was } : {}),
     ...(op !== "del" && isObj(next) && next.type ? { ty: String(next.type) } : op === "del" && isObj(prev) && prev.type ? { ty: String(prev.type) } : {}),
     ...(op !== "del" && isObj(next) && next.partner ? { pa: String(next.partner) } : {}),
     ...(isObj(next) && next.reason ? { rs: String(next.reason) } : isObj(prev) && prev.reason ? { rs: String(prev.reason) } : {}),
@@ -671,6 +674,7 @@ const HTML_FIXES = {
     ["canType('out')&&['back','📤 Trả về kho (lỗi, hỏng)']", "canType('out')&&kpXf.canBack(id)&&['back','📤 Trả về kho (lỗi, hỏng)']"],
     ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p)return;return kpXf.stop(code);"],
     ["await db.doc('products/'+code).set({...P[editing],...data,stock:st});", "kpXf.ren(editing,code,fCol,fSz);await db.doc('products/'+code).set({...P[editing],...data,stock:st});"],
+    ["for(const m of MV.filter(m=>(m.lines||[]).some(l=>l.code===editing))){const lines=m.lines.map(l=>l.code!==editing?l:{...l,code,color:cm[l.color]||l.color,size:zm[l.size]||l.size});await db.doc('moves/'+m.id).update({lines})}", ""], // server đổi mọi phiếu cùng lúc (rename.mjs)
     ["{const ch=(OT.rows||[]).some(r=>r.code===editing);if(ch)await otSave((OT.rows||[]).map(r=>r.code===editing?{...r,code}:r))}", "{}"], // server đổi tồn đầu kỳ cùng lúc (rename.mjs)
     ["m.type!=='back'||m.dest!=='dmg'", "m.type!=='back'||m.dest!=='dmg'||m.xf"],
     ["const BK_COLS=['matskip',", "const BK_COLS=['transfers','matskip',"],
@@ -908,7 +912,7 @@ const server = http.createServer(async (req, res) => {
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
       if (c === "products" && kind === "del" && prev && !(u.owner && bulk === true)) return send(res, 409, { error: "Mã hàng không xóa được, chỉ dừng kinh doanh" });
       if (c === "products" && kind !== "del" && !canManageStaff(u) && !hasRight(u, "p_del") && JSON.stringify((prev || db.products?.[ren?.from])?.stop) !== JSON.stringify(next.stop)) return send(res, 403, { error: "permission-denied" });
-      // Sửa mã hàng có kèm đổi mã, tên màu, tên size: mọi phiếu đổi theo trong cùng một lần ghi (moves do app tự đổi).
+      // Sửa mã hàng có kèm đổi mã, tên màu, tên size: mọi phiếu đổi theo trong cùng một lần ghi.
       ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
       if (ren && [...Object.values(ren.colors), ...Object.values(ren.sizes)].some((x) => typeof x !== "string")) return send(res, 400, { error: "invalid-argument" });
       if (ren && ren.from !== id && (prev || !Object.hasOwn(db.products || {}, ren.from))) return send(res, 400, { error: "invalid-argument" });
@@ -922,10 +926,15 @@ const server = http.createServer(async (req, res) => {
       if (moved.error) return send(res, moved.status, { error: moved.error });
       const block = (moved.ops.length ? "" : transferBlock(c, id, prev, next)) || (c === "products" && next && prev && !(u.owner && bulk === true) ? dropBlock(db, id, prev, next, ren) : "");
       if (block) return send(res, 409, { error: block });
+      if (!canManageStaff(u)) {
+        if (c === "logs" && (kind !== "set" || prev !== undefined)) return send(res, 403, { error: "permission-denied" }); // nhân viên chỉ thêm dòng mới
+        if (kind !== "del" && (prev === undefined ? isRestore(c, id, data, db) : prev?.status === "deleted" && next.status !== "deleted")) return send(res, 403, { error: "permission-denied" }); // khôi phục: Admin, Chủ shop (CR-015)
+      } else if (c === "logs" && kind === "del" && !u.owner) return send(res, 403, { error: "permission-denied" });
       const need = !!moved.ops.length || !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, next, db);
       act = withTicket(req, act, need, c);
       if (!act) return send(res, 428, { error: "ticket" });
       if (!need && autoColl(c)) act[AUTO] = true;
+      if (c === "logs" && kind !== "del") { const { why, ...d } = data; data = prev === undefined && act[WHY] ? { ...d, why: act[WHY] } : d; } // lý do lấy từ vé
       if (need && prev === undefined && isRestore(c, id, data, db)) act[RES] = true;
       const r = moved.ops.length
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
@@ -1008,6 +1017,63 @@ const server = http.createServer(async (req, res) => {
       }
       const people = Object.keys(users).map((key) => userByKey(key)).map((x) => [x.uid, displayName(x)]);
       return send(res, 200, { items, next, people });
+    }
+    // Mục phiếu đã hủy, xóa, sửa (CR-015). ?tab=huy|xoa|sua, from=&to= (ms, lúc hủy/xóa/sửa), kind=<nhóm,nhóm>, br=<mã>|main, limit=, before=<next>
+    if (req.method === "GET" && (p === "/api/slips" || p === "/api/slips/one")) {
+      if (!canHistory(u)) return send(res, 403, { error: "permission-denied" });
+      const all = canManageStaff(u), viewer = { all, right: (k) => hasRight(u, k), branch: all ? "" : branchOf(u) }, qs = url.searchParams;
+      const shut = (r) => (all ? r : { ...r, back: "" }); // người khác chỉ xem
+      const logView = (x, r) => { const d = viewDoc(r.c, logDoc(x), r.br, viewer); return d || (all ? {} : null); };
+      if (p.endsWith("one")) {
+        const key = qs.get("key") || "", id = key.slice(2), get = (c) => (Object.hasOwn(db[c] || {}, id) ? db[c][id] : null), now = (r) => viewDoc(r.c, Object.hasOwn(db[r.c] || {}, r.id) ? db[r.c][r.id] : null, r.br, viewer);
+        let r = null, old = null, log;
+        if (key.startsWith("l:") && get("logs")) {
+          const x = get("logs"); r = fromLog(id, x, db); old = logView(x, r);
+          if (all) log = { ...x, id }; // app khôi phục từ đúng dòng nhật ký này
+          if (old && x.kind === "move" && (all || hasRight(u, "k_view"))) old = { ...old, pays: x.data?.pays || [] };
+        } else if (key.startsWith("t:") && get("transfers")) { r = fromTransfer(id, get("transfers")); old = r && viewDoc("transfers", get("transfers"), r.br, viewer); }
+        else if (key.startsWith("a:")) {
+          const [[aid, e0] = []] = await store.listAudit({ lo: id, hi: id + "~", limit: 1, full: true }), e = aid === id ? viewAudit(e0, viewer) : null;
+          r = e && fromAudit(id, e, db); old = r && (e.was ? JSON.parse(e.was) : {});
+        }
+        if (!r || !old) return send(res, 404, { error: "not_found" });
+        return send(res, 200, { row: { ...shut(r), sum: sumOf(r.c, old) }, old, now: now(r), ...(log ? { log } : {}) });
+      }
+      const tab = qs.get("tab") || "huy", num = (k, d) => (qs.has(k) ? +qs.get(k) || 0 : d), from = num("from", 0), to = num("to", Infinity), br = qs.get("br") || "", before = qs.get("before") || "";
+      const limit = Math.min(Math.max(Math.floor(num("limit", 200)), 1), 500), kinds = new Set((qs.get("kind") || "").split(",").filter(Boolean));
+      const fit = (r) => r && r.tab === tab && r.at >= from && r.at <= to && (!kinds.size || kinds.has(r.c)) && (!br || (r.br || "main") === br);
+      const items = []; let next = "";
+      if (tab === "sua") {
+        const T = (t) => Math.max(0, Math.floor(t)).toString(36).padStart(8, "0"), lo = T(from);
+        let hi = to === Infinity ? "~" : T(to + 1);
+        if (before && before < hi) hi = before;
+        for (let scanned = 0; ; ) {
+          const rows = await store.listAudit({ lo, hi, limit: 2000 });
+          for (const [aid, e0] of rows) {
+            hi = aid;
+            const r = fromAudit(aid, e0, db), e = fit(r) && viewAudit(e0, viewer);
+            if (!e) continue;
+            const d = viewDoc(r.c, db[r.c]?.[r.id], r.br, viewer);
+            items.push({ ...shut(r), ch: e.ch, sum: sumOf(r.c, d), codes: codesOf(d) });
+            if (items.length >= limit) break;
+          }
+          scanned += rows.length;
+          if (rows.length < 2000 && (!rows.length || hi === rows.at(-1)[0])) break;
+          if (items.length >= limit || scanned >= 20000) { next = hi; break; }
+        }
+      } else {
+        const K = (r) => r.at.toString(36).padStart(9, "0") + "|" + r.key, L = [];
+        for (const [id, x] of Object.entries(db.logs || {})) { const r = fromLog(id, x, db); if (fit(r)) L.push([r, () => logView(x, r)]); }
+        if (tab === "huy") for (const [id, t] of Object.entries(db.transfers || {})) { const r = fromTransfer(id, t); if (fit(r)) L.push([r, () => viewDoc("transfers", t, r.br, viewer)]); }
+        L.sort((a, b) => (K(a[0]) < K(b[0]) ? 1 : -1));
+        for (const [r, see] of L) {
+          if (before && K(r) >= before) continue;
+          const d = see(); if (!d) continue;
+          if (items.length >= limit) { next = K(items.at(-1)); break; }
+          items.push({ ...shut(r), sum: sumOf(r.c, d), codes: codesOf(d) });
+        }
+      }
+      return send(res, 200, { items, next });
     }
     /* Xóa lịch sử (CR-010): Admin, Chủ shop. Ghi dấu vết trước rồi mới xóa; dấu vết (mã kết thúc bằng _keep) không xóa được. */
     if (req.method === "POST" && (p === "/api/audit/delete" || p === "/api/audit/wipe")) {

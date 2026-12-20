@@ -22,7 +22,15 @@ export function viewAudit(e, { all, right, branch } = {}) {
   if (!bad.size) return e;
   const ch = (e.ch || []).filter(([p]) => !p.split(".").some((k) => bad.has(k))).map(([p, a, b]) => [p, clean(a, bad), clean(b, bad)]).filter(([, a, b]) => a !== b);
   if (e.op === "edit" && !ch.length) return null;
-  return { ...e, ch, ...(e.old !== undefined ? { old: clean(e.old, bad) } : {}) };
+  return { ...e, ch, ...(e.old !== undefined ? { old: clean(e.old, bad) } : {}), ...(e.was !== undefined ? { was: clean(e.was, bad) } : {}) };
+}
+
+// Cùng luật đó cho cả một bản ghi (mục phiếu đã hủy, xóa, sửa). Trả bản đã che, null nếu không được xem. Tin nhắn, việc xóa toàn bộ: chỉ Admin, Chủ shop.
+export function viewDoc(c, d, br, viewer) {
+  if (viewer.all) return d;
+  if (!c || c === "chat" || !d) return null;
+  const e = viewAudit({ op: "del", c, br, ty: d.type, ch: [], old: JSON.stringify(d) }, viewer);
+  return e && JSON.parse(e.old);
 }
 
 // Loại việc người xem hiểu: xóa mềm (status = deleted) là xóa, mở lại hoặc ghi lại bản đã xóa hẳn là khôi phục, kiểm kê (hàng, vải) là sửa tồn.

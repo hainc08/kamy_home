@@ -11,7 +11,7 @@ const REN = { from: "A", colors: { "Đen": "Than", "Than": "Đen" }, sizes: { S:
 const run = (db, ren = REN, to = "B") => Object.fromEntries(renameSlips(db, to, ren).map((o) => [`${o.kind} ${o.c}/${o.id}`, o.data]));
 
 test("dòng phiếu của mọi nhóm đổi mã, màu, size; mã khác và phiếu không liên quan giữ nguyên", () => {
-  for (const c of ["bmoves", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs"]) {
+  for (const c of ["moves", "bmoves", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs"]) {
     const r = run({ [c]: { x: { note: "A", lines: [L(), L("C"), L("A", "Than")] }, y: { lines: [L("C")] } } });
     assert.deepEqual(r, { [`set ${c}/x`]: { note: "A", lines: [L("B", "Than", "M"), L("C"), L("B", "Đen", "M")] } }, c); // hoán đổi tên hai màu không bị đổi hai lần
   }

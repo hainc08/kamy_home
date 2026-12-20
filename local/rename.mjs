@@ -1,11 +1,11 @@
 /*
  * Đổi mã hàng, tên màu, tên size thì mọi phiếu đã có đổi theo (BR-SP-03). Hàm thuần trên dữ liệu bộ nhớ; server.mjs ghi cùng một lần với mã hàng.
- * App tự đổi moves. Phiếu chuyển chưa xong do transfer.mjs (rename) lo vì còn kiểm màu, size và ghi vào lịch sử phiếu.
+ * Phiếu chuyển chưa xong do transfer.mjs (rename) lo vì còn kiểm màu, size và ghi vào lịch sử phiếu.
  * Thêm nhóm dữ liệu mới có chứa mã hàng thì thêm vào COLLS kèm ca trong test/rename.test.mjs.
  */
 import { isOpen, branchStock } from "./transfer.mjs";
 
-const COLLS = ["bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs"];
+const COLLS = ["moves", "bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs"];
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 
