@@ -55,7 +55,7 @@
 
 1. Trang chủ hiện thanh cảnh báo nổi bật: "Có N đơn giao chờ xác nhận, M đơn xin hủy". Dùng chung thanh với CR-004. Hết việc thì thanh tự mất.
 2. Mở đơn thấy số cần giao và số thực tế cạnh nhau, dòng khác nhau được tô màu, kèm giá, tiền, số khách trả và cách trả.
-3. Giá lấy theo thứ tự: giá ghi trên phiếu trở hàng → giá lần gần nhất của khách đó (CR-008) → giá bán chung. Chủ shop sửa được trước khi xác nhận.
+3. Giá lấy theo thứ tự: giá ghi trên phiếu trở hàng → giá lần gần nhất của khách đó → giá lẻ hoặc giá buôn theo loại khách (CR-008). Chủ shop sửa được trước khi xác nhận.
 4. Số khách trả mặc định như màn bán hàng hiện nay: khách có tên là 0 (ghi nợ), khách lẻ là trả đủ.
 5. Xác nhận là tạo đơn bán theo **số thực tế**, tính doanh thu, công nợ, tiền thu vào lúc đó. Không cần bước nào khác.
 6. Ai được xác nhận: Admin, Chủ shop, và người được tích quyền "Xác nhận chuyển hàng, đơn giao" (chung với CR-004).

@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3 và giả định G5, `04` mục 4.1 đến 4.3, `05`, `07` mục 7.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, **còn 1 câu** về giá bán chung (mục "Còn phải hỏi")
+- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-003 (vai trò, tài khoản), CR-004 (chuyển hàng hai bên xác nhận), CR-006 phần C (gợi ý mã), CR-008 phần B (nhớ giá theo khách)
 
 ## Yêu cầu (nguyên văn)
@@ -125,14 +125,7 @@ Nhân viên chi nhánh hiện bị giới hạn **chỉ trên màn hình**. Serv
 | 9.3 | Cho phép, nhưng phần ủy quyền có mục cho phép hoặc không cho phép nhập | Phần F. **Khác đề xuất ban đầu** |
 | 9.4 | Tiền bán ở chi nhánh báo cáo tổng trong báo cáo chính của chủ, vẫn có báo cáo ở chi nhánh | Vào Tồn quỹ chung, bỏ quỹ riêng và phiếu nộp tiền. Báo cáo chi nhánh do chủ mở xem |
 | 9.5 | Giữ nguyên nguyên tắc cũ | Điền số ngày nghỉ như hiện nay, không làm bảng chấm từng ngày |
-| 9.6 | Được phép đổi | Người chi nhánh được đổi giá bán chung của mã. Phạm vi áp dụng: xem dưới |
-
-## Còn phải hỏi
-
-Chi nhánh đổi giá bán chung của một mã thì giá đó áp dụng ở đâu?
-
-- **Đề xuất:** chỉ ở chi nhánh đó. Mỗi chi nhánh có giá riêng, chưa đổi thì theo giá cửa hàng chính.
-- **Cách khác:** đổi cho cả cửa hàng chính và mọi chi nhánh. Rủi ro: một nhân viên chi nhánh sửa nhầm là tất cả các nơi bán sai giá, ảnh hưởng thẳng doanh thu và lãi.
+| 9.6 | Được phép đổi. Chỉ áp dụng cho khách của chi nhánh, xưởng không liên quan. Giá theo tệp khách lẻ và khách buôn | Mỗi chi nhánh có giá lẻ, giá buôn riêng. Quy tắc đầy đủ ở **CR-008 Phần D** |
 
 ## Ngoài phạm vi
 

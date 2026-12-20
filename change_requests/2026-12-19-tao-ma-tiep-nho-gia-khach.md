@@ -1,10 +1,10 @@
-# CR-008: Hỏi tạo mã tiếp, nhớ giá bán theo từng khách, ngôn ngữ và cỡ chữ
+# CR-008: Hỏi tạo mã tiếp, nhớ giá bán theo từng khách, giá lẻ và giá buôn
 
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.1 và 1.4, `04` mục 4.1 sau khi duyệt)
 - Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
-- Liên quan: CR-006 (chặn mã trùng). Bản đối chiếu với báo cáo của khách, mục A1 và A2
+- Liên quan: CR-006 (chặn mã trùng), CR-009 (giá riêng của chi nhánh), CR-012 (giá khi chủ shop xác nhận đơn giao). Bản đối chiếu với báo cáo của khách, mục A1 và A2
 
 ## Yêu cầu (nguyên văn)
 
@@ -13,6 +13,8 @@
 > Những mã bán hàng đã bán cho khách nào rồi Thì tự nhớ giá của mã đó ở thời điểm thay đổi hoặc phát sinh gần nhất theo đến về sau Áp dụng cả ở xưởng xuất đi và chi nhánh bán đi
 
 > Phần bán vải trong cài đặt thêm tiêng anh và tiếng trung, chỉnh cỡ chữ to bé tuỳ thích
+
+> (20/12/2026) Chi nhánh đổi bán giá hàng chỉ liên quan đến các khách hàng của chi nhánh, từ xưởng bán ra sẽ không liên quan , hệ thống tự động cập nhập giá bán riêng theo luồng khách, giá áp dụng theo từng tệp khách lẻ và khách buôn
 
 ## Lưu ý: yêu cầu này đã có ở app Kamy vải
 
@@ -47,18 +49,42 @@ Cách làm ở kamyhome giữ giống Kamy vải để người dùng cả hai a
 **Sau khi đổi:**
 
 1. Chọn khách và mã thì giá tự điền là giá **lần gần nhất** đã bán mã đó cho **đúng khách đó**.
-2. Tìm theo thứ tự: đúng mã, màu, size → cùng mã, màu → cùng mã. Không có thì dùng giá bán chung của mã.
+2. Tìm theo thứ tự: đúng mã, màu, size → cùng mã, màu → cùng mã. Không có thì dùng **giá theo tệp khách** ở Phần D.
 3. "Gần nhất" tính theo lúc bán hoặc lúc sửa phiếu, cái nào sau thì lấy.
 4. Xưởng và từng chi nhánh nhớ **riêng**. Giá bán ở chi nhánh B không ảnh hưởng giá ở xưởng hay chi nhánh khác.
 5. Không lấy giá từ: phiếu đã hủy, phiếu xuất khác 0 đ, phiếu bán thanh lý.
-6. Khách lẻ không ghi tên thì dùng giá bán chung.
-7. Dưới ô giá ghi rõ nguồn: "Giá bán cho khách này ngày 10/12/2026. Giá chung: 200.000". Bấm vào giá chung để dùng giá chung.
+6. Khách vãng lai không ghi tên thì dùng giá lẻ của nơi bán.
+7. Dưới ô giá ghi rõ nguồn: "Giá bán cho khách này ngày 10/12/2026. Giá buôn hiện tại: 200.000". Bấm vào giá hiện tại để dùng giá đó.
 8. Người bán vẫn sửa được giá. Giá đã tự gõ thì không bị điền đè khi đổi khách. Lưu phiếu xong, giá mới là giá được nhớ cho lần sau.
-9. Đổi giá bán chung của mã không làm đổi giá đã nhớ của khách cũ.
+9. Đổi giá lẻ, giá buôn không tự làm đổi giá đã nhớ của khách cũ, vì có thể là giá đã thỏa thuận riêng. Nếu giá của tệp khách đã đổi **sau** lần bán gần nhất thì dòng ở quy tắc 7 hiện màu cam: "Giá buôn đã đổi thành 220.000 ngày 15/12/2026", bấm một lần để dùng giá mới. Nhờ vậy không bán nhầm giá cũ mà không biết.
 10. Dùng được ngay với các phiếu bán cũ, không phải nhập lại. Không đổi phiếu đã lưu, công nợ, báo cáo.
 11. Cảnh báo bán dưới giá thành giữ nguyên.
 
 Áp dụng: phiếu bán ở xưởng, phiếu bán ở chi nhánh, phiếu sắp hàng và phiếu trở hàng chuyển thành phiếu bán.
+
+## Phần D. Giá lẻ và giá buôn
+
+**Hiện tại:** mỗi mã chỉ có một giá bán. Khách không chia loại lẻ, buôn.
+
+**Sau khi đổi:**
+
+1. Mỗi mã có **giá lẻ** và **giá buôn**. Giá bán đang có thành giá lẻ. Giá buôn để trống thì dùng giá lẻ, nên lúc mới cập nhật không giá nào thay đổi.
+2. Mỗi khách có ô **Loại khách**: Khách lẻ hoặc Khách buôn. Khách cũ mặc định là Khách lẻ, sửa được ở thẻ khách, và chọn được nhiều khách để đổi cùng lúc.
+3. **Cửa hàng chính (xưởng) và từng chi nhánh có giá riêng.** Chi nhánh đổi giá thì chỉ khách mua ở chi nhánh đó bị ảnh hưởng. Xưởng và chi nhánh khác giữ nguyên.
+4. Chi nhánh chưa đặt giá riêng cho một mã thì dùng giá của xưởng, xưởng đổi thì theo. Đã đặt riêng thì không theo nữa, có nút "Dùng lại giá xưởng".
+5. Khi bán, giá tự điền theo thứ tự:
+
+| Thứ tự | Giá lấy từ |
+| --- | --- |
+| 1 | Giá gần nhất đã bán cho đúng khách đó, tại đúng nơi bán (Phần B) |
+| 2 | Giá của nơi bán theo loại khách (lẻ hoặc buôn) |
+| 3 | Giá của xưởng theo loại khách |
+| 4 | Giá lẻ của xưởng |
+
+6. Đổi khách trên phiếu đang soạn thì giá tự cập nhật theo khách mới. Dòng đã tự gõ giá thì giữ nguyên.
+7. Ai đổi giá: ở xưởng là người có quyền Sửa mã như hiện nay. Ở chi nhánh là người có quyền mới **"Đổi giá bán ở chi nhánh"**, mặc định bật cho Bán hàng và Thủ kho thuộc chi nhánh, chủ shop bỏ tích được. Server kiểm quyền và chỉ cho đổi giá của chi nhánh mình.
+8. Đổi giá phải có mật mã, lý do và vào Lịch sử chỉnh sửa (CR-005).
+9. Đổi giá không ảnh hưởng phiếu đã lưu, công nợ, giá vốn, giá trị tồn kho.
 
 ## Điều kiện nghiệm thu
 
@@ -68,7 +94,11 @@ Cách làm ở kamyhome giữ giống Kamy vải để người dùng cả hai a
 4. Sửa phiếu của Lan thành 175.000: lần sau điền 175.000.
 5. Chi nhánh B bán A01 cho Lan 190.000: ở B lần sau điền 190.000, ở xưởng vẫn 175.000.
 6. Hủy phiếu gần nhất: quay về giá của lần trước đó.
-7. Đổi giá chung A01 thành 220.000: Lan vẫn 175.000, khách mới 220.000.
+7. Đổi giá lẻ A01 ở xưởng thành 220.000: Lan vẫn điền 175.000 kèm dòng màu cam báo giá đã đổi, khách lẻ mới 220.000.
+   - A01 giá lẻ 200.000, giá buôn 170.000: khách buôn mới tự điền 170.000, khách lẻ mới 200.000.
+   - Chi nhánh B đổi giá lẻ thành 230.000: khách lẻ mới ở B 230.000; ở xưởng và chi nhánh C vẫn 200.000. Khách buôn ở B vẫn 170.000.
+   - Người của B gửi lệnh đổi giá của C hoặc của xưởng thẳng lên server: bị từ chối.
+   - Cập nhật xong mà chưa nhập giá buôn nào: mọi giá tự điền vẫn là giá bán cũ.
 8. Đúng trên cả điện thoại và máy tính.
 
 ## Đã chốt với khách (20/12/2026)
@@ -78,9 +108,10 @@ Cách làm ở kamyhome giữ giống Kamy vải để người dùng cả hai a
 | 8.1 | Bỏ qua | Không làm thêm ngôn ngữ, cỡ chữ (bỏ ý C) |
 | 8.2 | Bỏ số tồn ban đầu | Để trống, đúng phần A quy tắc 4 |
 | 8.3 | Có | Phiếu bán hoặc sửa sau cùng là giá gần nhất |
+| Bổ sung | Chi nhánh đổi giá chỉ áp dụng cho khách của chi nhánh, xưởng không liên quan. Giá theo tệp khách lẻ và khách buôn | Thêm Phần D |
 
 Khách trả lời cả ba câu cho kamyhome, nên phần A và B làm ở kamyhome.
 
 ## Ngoài phạm vi
 
-Nhớ giá nhập theo nhà cung cấp; bảng giá riêng nhập tay cho từng khách; in hóa đơn bằng tiếng Anh, tiếng Trung; mọi thay đổi ở app Kamy vải.
+Nhớ giá nhập theo nhà cung cấp; bảng giá riêng nhập tay cho từng khách; thêm loại khách khác ngoài lẻ và buôn; tự chuyển lẻ, buôn theo số lượng mua; in hóa đơn bằng tiếng Anh, tiếng Trung; mọi thay đổi ở app Kamy vải.
