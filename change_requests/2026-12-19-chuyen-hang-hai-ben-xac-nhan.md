@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/04` mục 4.1, `06` mục 6.9 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 2, làm tiếp theo (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Spec đã chốt: Rồi, 20/12/2026 (`docs/spec/04` mục 4.1a, `05` mục 5.5, `07` mục 7.4)
+- Trạng thái dev: **Đã merge vào dev** — commit 005ed92, ngày 20/12/2026, chờ test. Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-005 (mật mã, lý do, lịch sử chỉnh sửa), CR-012 (người giao chốt số thực tế trước khi vào luồng này)
 
 ## Yêu cầu (nguyên văn)
@@ -84,6 +84,18 @@
 | 4.3 | Chủ shop có toàn quyền | Được xác nhận thay chi nhánh |
 | 4.4 | Ai được ủy quyền là được phép | Thêm quyền "Xác nhận chuyển hàng, đơn giao" |
 | 4.5 | Chi nhánh trả thì bên kia xác nhận 1 lần là xong | Đưa vào CR này, quy tắc 11 |
+
+## Đã làm và điểm tự chốt
+
+- Đủ 11 quy tắc ở trên. Ca kiểm: CH-01 đến CH-20 (`docs/kiem-thu/testcase.md`), `test/transfer.test.mjs`, `test/transfer-api.test.mjs`.
+- Ngày của phiếu trong báo cáo là lúc kho tổng xác nhận cuối.
+- Phiếu đã hủy không khôi phục được, lập phiếu mới. Nhận 0 cái thì phải bấm Hủy phiếu.
+- Chỉ hủy phiếu mới hỏi mật mã. Sửa số nhận không hỏi vì kho tổng còn xác nhận lại.
+- Hủy phiếu đã hoàn tất mà chi nhánh đã bán bớt: vẫn hủy được, có báo trước mã nào sẽ âm.
+- Chỉ Admin, Chủ shop gán nhân viên vào chi nhánh.
+- Phí chuyển hàng vẫn ghi đã trả. Đổi sang chưa thanh toán làm ở CR-014.
+
+Chưa làm: nút Xuất PDF trên phiếu chuyển; mất mạng lúc gửi rồi sửa nội dung và gửi lại thì có thể thành hai phiếu (nhìn thấy trong danh sách, hủy phiếu thừa được).
 
 ## Ngoài phạm vi
 

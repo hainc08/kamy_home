@@ -9,7 +9,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Chưa | Đã merge vào dev — c0c059e, 19/12/2026 |
 | [CR-002](2026-12-19-lenh-ghim-nut-dinh-kem.md) | 19/12/2026 | Khôi phục lệnh ghim và nút đính kèm ảnh, file ở các ô tìm kiếm | 5f14d8a | Chưa | Đã merge vào dev — f29f121, 19/12/2026 |
 | [CR-003](2026-12-19-phan-quyen-tai-khoan.md) | 19/12/2026 | Đăng nhập bằng tài khoản, 3 cấp Admin, Chủ shop, Member; giao việc cắt, giao hàng; trang việc; màn Nhân viên danh sách → chi tiết | Không có (làm thẳng trên dev) | Rồi, 19/12/2026 | Đã merge vào dev — 7756277, 19/12/2026 (chờ test) |
-| [CR-004](2026-12-19-chuyen-hang-hai-ben-xac-nhan.md) | 19/12/2026 | Chuyển hàng sang chi nhánh phải được chi nhánh và kho tổng xác nhận, hủy phiếu có lý do và bên kia đồng ý | Không có | Chưa | **Chưa làm**, đợt 2, làm tiếp theo, khách đã chốt 20/12/2026 (chưa merge vào dev) |
+| [CR-004](2026-12-19-chuyen-hang-hai-ben-xac-nhan.md) | 19/12/2026 | Chuyển hàng sang chi nhánh phải được chi nhánh và kho tổng xác nhận, hủy phiếu có lý do và bên kia đồng ý | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 005ed92, 20/12/2026 (chờ test) |
 | [CR-005](2026-12-19-mat-ma-ly-do-lich-su-chinh-sua.md) | 19/12/2026 | Sửa, hủy, xóa phải nhập mật mã và lý do; màn Lịch sử chỉnh sửa dưới mục Chi nhánh | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
 | [CR-006](2026-12-19-trung-ma-ton-dau-ky-tim-nhanh.md) | 19/12/2026 | Chặn mã trùng ngay khi gõ; tồn đầu kỳ có khu vực sản xuất và tạo mã mới tại chỗ; gợi ý mã ở trang chủ | Không có | Chưa | **Chưa làm**, đợt 3, khách đã chốt 20/12/2026 (chưa merge vào dev) |
 | [CR-007](2026-12-19-tim-ma-hien-du-hang-dang-lam.md) | 19/12/2026 | Tìm mã hiện đủ kho chính, chi nhánh, đang chuyển, chờ cắt, đã cắt chưa giao, các công đoạn và tổng thực tế | Không có | Chưa | **Chưa làm**, đợt 4, khách đã chốt 20/12/2026 (chưa merge vào dev) |
@@ -22,13 +22,13 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 ## Còn phải làm (cập nhật 20/12/2026)
 
-Đã code 5/13 CR: CR-001, 002, 003, 005, 010. Chưa code 8 CR, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013.
+Đã code 6/13 CR: CR-001, 002, 003, 004, 005, 010. Chưa code 7 CR, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
 | 1 | CR-005, CR-010 | Đã lên trang dev, chờ test |
-| 2 | CR-004 | Chưa làm, làm tiếp theo |
-| 3 | CR-006 và CR-014 phần C; rồi CR-014 phần A, B; rồi CR-008 | Chưa làm |
+| 2 | CR-004 | Đã code, chờ test |
+| 3 | CR-006 và CR-014 phần C; rồi CR-014 phần A, B; rồi CR-008 | Chưa làm, làm tiếp theo |
 | 4 | CR-011, CR-012, CR-007 | Chưa làm |
 | 5 | CR-009 | Chưa làm |
 

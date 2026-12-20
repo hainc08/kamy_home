@@ -118,10 +118,13 @@ erDiagram
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
 | transfers | thành viên | chỉ server qua `POST /api/transfer` (`04` §4.1a); Admin ghi thẳng khi sao lưu, khôi phục, xóa toàn bộ |
 | bmoves loại `in`, `back` | thành viên | như transfers; các loại khác theo mặc định |
+| branches: `staff`, `emails` | thành viên | Admin, Chủ shop; các trường khác theo mặc định |
 | members/{uid} | thành viên | Admin; người dùng ghi bản của mình, tên và email server lấy từ tài khoản |
 | backups, secure, invites | Admin | Admin |
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |
 | audit (lịch sử chỉnh sửa) | `GET /api/audit`: Admin, Chủ shop, người có `h_view` (server lọc dòng, bỏ giá vốn, tiền công) | chỉ server ghi; xóa qua `/api/audit/delete`, `/api/audit/wipe`: Admin, Chủ shop |
+
+**Phiên bản trang:** trang gửi kèm số phiên bản (`VER` trong `kamy-shim.js`); trang mở từ trước một bản không tương thích bị từ chối (409) ngay lần ghi đầu và phải tải lại.
 
 **Vé thao tác:** sửa, hủy, xóa, khôi phục phải kèm vé lấy từ `POST /api/pin/ticket` (mật mã + lý do), thiếu thì 428 (`06` §6.3). Áp dụng cho mọi người, kể cả Admin, và cả khi xóa tài khoản. Bản chạy không đăng nhập (`KAMY_AUTH=none`) không chặn, trừ khi đặt `KAMY_GUARD=on` (dùng để kiểm thử).
 

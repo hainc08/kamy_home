@@ -55,7 +55,8 @@ Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST 
 - BR-CH-07. Đang có phiếu chưa xong thì không xóa, đổi tên mã, màu, size có trong phiếu, và không xóa chi nhánh đó.
 - BR-CH-08. Ngày của phiếu trong báo cáo là lúc kho tổng xác nhận cuối.
 - BR-CH-09. Áp dụng cho mọi đường tạo phiếu: màn Chi nhánh, Phiếu xuất, phiếu sắp hàng, phiếu trở hàng. Phiếu có trước CR-004 coi như hoàn tất.
-- BR-CH-10. "Hàng đang chuyển" là hàng của shop: hiện ở chi tiết mã và tính vào Vốn thực tế (`05` §5.5).
+- BR-CH-10. "Hàng đang chuyển" là hàng của shop: hiện ở chi tiết mã và tính vào Vốn thực tế, Tổng tài sản, Tiền vốn trong kho (`05` §5.5).
+- BR-CH-11. Chỉ Admin, Chủ shop gán hoặc bỏ nhân viên của chi nhánh (server chặn), vì việc này quyết định ai được xác nhận bên nào.
 
 **Màn hình.** Trong chi nhánh: thanh đỏ "Có N đơn mới cần duyệt", thanh phiếu kho tổng xin hủy. Trang chủ: thanh cam "Có N đơn từ chi nhánh chờ xác nhận (… xác nhận, … xin hủy)". Nút "Phiếu chuyển hàng" mở danh sách Cần xử lý, Đang chờ bên kia, Đã xong. Chi tiết phiếu có cột Gửi, Nhận (dòng lệch tô màu) và nhật ký phiếu. Hết việc thì thanh tự mất, máy bên kia thấy ngay.
 

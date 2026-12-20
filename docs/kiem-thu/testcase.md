@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 199 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 220 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -152,7 +152,7 @@ File `test/ui/f-chinhanh.mjs`, 16 ca.
 | CNH-09 | 4.1 back dmg | Vừa | Trả hàng hỏng về kho tổng vào mục hàng hỏng | Q1 có 10, kho tổng 20 | Trả về kho 3 cái, hàng hỏng | Q1 còn 7, kho tổng vẫn 20, hàng hỏng 3 |
 | CNH-10 | 4.1 wsh | Cao | Gửi lại xưởng từ chi nhánh | Q1 có 10 | Gửi lại xưởng 5 cái → Hoàn Thiện A | Q1 còn 5, xưởng giữ 5, có phiếu sản xuất |
 | CNH-11 | 4.1 xin, xout | Vừa | Nhập khác, xuất khác ở chi nhánh; xuất quá tồn bị chặn | Q1 có 10 | Nhập khác 5; xuất khác 3; xuất khác 100 | Tồn 15 → 12; lần ba bị chặn |
-| CNH-12 | BR-CNH-04, 05 | Cao | Xóa rồi khôi phục phiếu chuyển hàng có phí | Đã chuyển 10 cái phí 30.000 | Xóa phiếu; khôi phục phiếu | Xóa: kho tổng 20, Q1 0, bỏ khoản phí; khôi phục: 10/10 và có lại khoản phí |
+| CNH-12 | BR-CNH-04, 05 | Cao | Hủy phiếu chuyển hàng có phí, hai bên đồng ý; không khôi phục được | Đã chuyển xong 10 cái phí 30.000 | Hủy phiếu, đồng ý hủy; gọi khôi phục | Hủy: kho tổng 20, Q1 0, bỏ khoản phí; khôi phục: báo lập phiếu mới, số không đổi |
 | CNH-13 | BR-CNH-05 | Cao | Xóa phiếu bán chi nhánh thì khoản thu đi theo | Q1 bán 3 cái thu 600.000 | Xóa phiếu; khôi phục | Xóa: tồn 10, khoản thu không tính; khôi phục: tồn 7, thu 600.000 |
 | CNH-14 | G-11 (rà soát trước) | Cao | Xóa phiếu gửi lại xưởng khi xưởng đã chuyển hàng đi | Q1 gửi 5 cái cho Hoàn Thiện A, hoàn thiện đã nhập về kho tổng 5 | Xóa phiếu gửi lại xưởng của chi nhánh | Không cho xóa, vì hàng đã về kho tổng (nếu không hàng bị nhân đôi) |
 | CNH-15 | US-CNH-02, BR-CNH-06 | Cao | Nhân viên chi nhánh chỉ thấy chi nhánh của mình | Nhân viên gán vào Q1; có Q1 và Q2 | Nhân viên mở Chi nhánh | Chỉ thấy Q1; không có nút nhận hàng từ kho tổng và gửi lại xưởng |
@@ -289,3 +289,31 @@ File `test/ui/m-matma.mjs`, 21 ca.
 | SU-06 | CR-010 | Cao | Xóa tất cả lịch sử: tải về trước, cần mật khẩu bảo mật | Đã hủy một phiếu có lý do | Đặt mật khẩu bảo mật; Xóa tất cả → tải về → sai mật khẩu → đúng | File tải có đủ dòng; sai thì không xóa; đúng thì chỉ còn dấu vết |
 | SU-07 | CR-005 | Vừa | Bố cục màn lịch sử ở 360 px | Đã hủy một phiếu có lý do | Mở lịch sử | Không tràn ngang |
 | SU-08 | CR-005 | Vừa | Bố cục màn lịch sử ở 1440 px | Đã hủy một phiếu có lý do | Mở lịch sử | Không tràn ngang |
+
+## Chuyển hàng hai bên xác nhận (CR-004, docs/spec/04 mục 4.1): hai máy, đăng nhập thật, bấm nút như người dùng
+
+File `test/ui/n-chuyen.mjs`, 21 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CH-01 | CR-004, US-CNH-01 | Cao | Chuyển hàng: kho trừ ngay, chi nhánh chưa cộng, phiếu chờ duyệt | Kho tổng 20 cái | Chuyển 10 cái sang Q1 | Kho 10, Q1 0, phiếu hiện “Chờ chi nhánh duyệt” |
+| CH-02 | CR-004 | Cao | Chi nhánh sửa số nhận, kho tổng xác nhận thì tồn mới theo số thật | Đã gửi 10 cái | Nhân viên Q1 sửa thành 8, xác nhận; cửa hàng chính xác nhận hoàn tất | Cửa hàng chính thấy Gửi 10 · Nhận 8 tô màu; xong: kho 12, Q1 8 |
+| CH-03 | CR-004 | Cao | Chi nhánh hủy, kho tổng đồng ý thì hàng về kho | Đã gửi 10 cái, phí 30.000 | Q1 bấm Hủy phiếu (mật mã, lý do); cửa hàng chính Đồng ý hủy | Kho 20, Q1 0, không có khoản phí; phiếu ghi lý do |
+| CH-04 | CR-004 | Cao | Không đồng ý hủy: phiếu về bước trước | Đã gửi 10 cái | Cửa hàng chính xin hủy; Q1 bấm Không đồng ý hủy; Q1 xác nhận nhận đủ | Phiếu về Chờ chi nhánh duyệt, làm tiếp được |
+| CH-05 | CR-004 | Cao | Hủy phiếu đã hoàn tất có phí | Phiếu 10 cái nhận 8, phí 30.000, đã xong | Cửa hàng chính hủy; Q1 đồng ý | Trước hủy có 1 khoản phí; sau: kho 20, Q1 0, mất khoản phí |
+| CH-06 | CR-004 | Cao | Chi nhánh trả hàng tốt: kho xác nhận một lần | Q1 có 10, kho 20 | Q1 trả 3 cái hàng tốt; cửa hàng chính bấm Đã nhận hàng | Q1 còn 7 ngay, kho vẫn 20; xác nhận xong kho 23 |
+| CH-07 | CR-004 | Cao | Hai máy cùng bấm xác nhận: chỉ tính một lần | Phiếu chờ kho tổng | Hai máy của chủ cùng bấm Xác nhận hoàn tất | Một máy báo vừa được xử lý ở máy khác; Q1 cộng một lần |
+| CH-08 | CR-004 | Cao | Lập từ màn Xuất hàng và từ phiếu sắp hàng: đều chờ duyệt | Kho 20 cái, có phiếu sắp hàng 4 cái cho Q1 | Màn Xuất hàng chọn Chuyển hàng đi chi nhánh 5 cái; mở phiếu sắp hàng bấm chuyển | Hai phiếu chờ duyệt, kho còn 11, phiếu sắp hàng xong |
+| CH-09 | CR-004 | Cao | Có đơn mới: màn chi nhánh hiện thanh đỏ, không cần tải lại | Q1 đang mở app; Q2 có nhân viên khác | Cửa hàng chính chuyển hàng sang Q1 | Q1 hiện “Có 1 đơn mới cần duyệt”, bấm vào thấy phiếu; Q2 không hiện |
+| CH-10 | CR-004 | Cao | Trang chủ cửa hàng chính hiện thanh cam khi chi nhánh trả lời | Hai phiếu đã gửi | Q1 xác nhận một phiếu, hủy một phiếu | “Có 2 đơn từ chi nhánh chờ xác nhận (1 xác nhận, 1 xin hủy)”; xử lý xong thanh mất |
+| CH-11 | CR-004 | Cao | Kho tổng xin hủy: chi nhánh được báo | Đã gửi 10 cái | Cửa hàng chính hủy phiếu | Q1 thấy “Có 1 phiếu kho tổng xin hủy, chờ xác nhận” |
+| CH-12 | CR-004, 06 | Cao | Người không có quyền Xác nhận chuyển hàng không thấy thanh và nút | Nhân viên kho tổng không được tích quyền; sau đó được tích | Q1 xác nhận một phiếu; mở app nhân viên kho tổng | Chưa tích: không có thanh, phiếu không có nút xác nhận; tích rồi thì có |
+| CH-13A | NFR giao diện | Vừa | Thanh báo, danh sách, phiếu không tràn ngang (390 px) | Phiếu chờ duyệt và phiếu chờ xác nhận | Xem màn chi nhánh, trang chủ, danh sách, chi tiết phiếu | Không phần nào rộng quá màn hình |
+| CH-13B | NFR giao diện | Vừa | Thanh báo, danh sách, phiếu không tràn ngang (1440 px) | Phiếu chờ duyệt và phiếu chờ xác nhận | Xem màn chi nhánh, trang chủ, danh sách, chi tiết phiếu | Không phần nào rộng quá màn hình |
+| CH-14 | CR-004, BC 5.5 | Cao | Vốn thực tế không đổi ở mọi bước chuyển hàng | Kho 20 cái: 10 cái vốn 100.000, 10 cái vốn 120.000 | Gửi 10; nhận 8; kho xác nhận; hủy; đồng ý hủy | Vốn thực tế sau từng bước bằng số ban đầu 2.200.000; màn Vốn thực tế có dòng Hàng đang chuyển |
+| CH-15 | CR-004 | Cao | Chi tiết mã hiện số đang chuyển, tổng không đổi | Kho 20 cái, đã gửi 10 | Mở mã AO-01 ở kho và ở chi nhánh; thử xóa mã, đổi mã | “Đang chuyển: 10 cái”, tổng 20; xóa và đổi mã bị chặn |
+| CH-16 | CR-004, BC 5.5 | Cao | Chi nhánh trả hàng đang chờ: Vốn thực tế không đổi | Q1 có 10 cái, kho 20 | Q1 trả 3 cái hàng tốt; kho xác nhận | Vốn thực tế giữ nguyên ở cả hai bước |
+| CH-17 | CR-004 | Cao | Phiếu có từ trước: hủy cũng phải bên kia đồng ý | Phiếu nhận hàng 10 cái lập trước khi có luồng mới | Cửa hàng chính mở phiếu, Xóa phiếu; Q1 đồng ý | Chưa đồng ý thì tồn giữ nguyên; đồng ý rồi kho 30, Q1 0; không có nút khôi phục |
+| CH-18 | CR-004 | Vừa | Mất mạng lúc gửi: phiếu đang soạn còn nguyên, gửi lại không trừ kho hai lần | Server nhận lệnh nhưng trả lời bị mất | Chuyển 10 cái, lỗi mạng; bấm Xác nhận lần nữa | Báo chưa kết nối; lần hai ra đúng phiếu cũ, kho 10 |
+| CH-19 | CR-004 | Cao | Hủy phiếu đã hoàn tất mà chi nhánh đã bán bớt: báo trước mã sẽ âm | Q1 nhận 10, đã bán 7 | Cửa hàng chính hủy phiếu nhận hàng; Q1 đồng ý | Cả hai hộp hỏi ghi “Tồn chi nhánh sẽ âm: AO-01 Đen S (còn 3)”; quay lại thì không đổi gì |
+| CH-20 | CR-004, BC 5.5 | Cao | Tổng tài sản và tiền vốn hàng không tụt khi hàng đang chuyển | Kho 20 cái vốn 2.200.000 | Xem Tổng quan đầu tư và Tiền vốn trong kho trước và sau khi gửi 10 cái | Hai tổng giữ nguyên, có dòng Đang chuyển |
