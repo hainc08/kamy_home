@@ -244,13 +244,14 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
   const total = (code) => Object.values(qty(code)).reduce((a, v) => a + v, 0);
 
   // Nơi còn giữ mã, giống leftOver ở rename.mjs.
-  function leftOver(code) {
+  function leftOver(code, only = () => true) {
+    const cells = (o) => Object.entries(o || {}).filter(([k]) => { const i = k.lastIndexOf("__"); return only(k.slice(0, i), k.slice(i + 2)); }).map(([, v]) => v);
     const out = [], add = (name, vals) => { const q = vals.map((v) => +v || 0); if (q.some(Boolean)) { const n = q.reduce((a, v) => a + v, 0); out.push(n ? `${name} ${n}` : `${name} lệch size`); } };
-    add("kho tổng", Object.values(g(() => A().P[code].stock, {}) || {}));
-    for (const [id, b] of Object.entries(g(() => A().BRS, {}) || {})) if (b.status !== "deleted") add(b.name || "chi nhánh", Object.values(g(() => A().brStock(id)[code], {}) || {}));
-    add("đang chuyển", Object.values(XF).filter((t) => OPEN.includes(t.st)).flatMap((t) => t.lines.filter((l) => l.code === code).map((l) => l.qty)));
+    add("kho tổng", cells(g(() => A().P[code].stock, {})));
+    for (const [id, b] of Object.entries(g(() => A().BRS, {}) || {})) if (b.status !== "deleted") add(b.name || "chi nhánh", cells(g(() => A().brStock(id)[code], {})));
+    add("đang chuyển", Object.values(XF).filter((t) => OPEN.includes(t.st)).flatMap((t) => t.lines.filter((l) => l.code === code && only(l.color, l.size)).map((l) => l.qty)));
     const MU = g(() => A().MU, {}) || {};
-    for (const [u, o] of Object.entries(g(() => A().MH, {}) || {})) if (u === "CUT" || MU[u]) add(u === "CUT" ? "đã cắt chưa giao" : MU[u].name || "xưởng", Object.values(o[code] || {}).map((v) => (u === "CUT" ? Math.max(0, v) : v)));
+    for (const [u, o] of Object.entries(g(() => A().MH, {}) || {})) if (u === "CUT" || MU[u]) add(u === "CUT" ? "đã cắt chưa giao" : MU[u].name || "xưởng", Object.entries(o[code] || {}).filter(([c]) => only(c)).map(([, v]) => (u === "CUT" ? Math.max(0, v) : v)));
     return out;
   }
 
@@ -288,6 +289,17 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       if (L.length) toast(`${code} còn hàng (${L.join(", ")}), về 0 hết mới đổi được mã.`, 6000);
       return !!L.length;
     },
+    // Bỏ màu, size còn hàng ở bất cứ đâu (dropBlock ở rename.mjs). cols, sizes: dòng của form sửa.
+    noDrop(code, cols, sizes) {
+      const p = g(() => A().P[code]); if (!p) return false;
+      for (const [L, rows, name, z] of [[p.colors, cols, "màu"], [p.sizes, sizes, "size", 1]]) for (const v of L || []) {
+        if ((rows || []).some((x) => x.orig === v && x.name.trim())) continue;
+        const left = leftOver(code, (c, s) => (z ? s : c) === v);
+        if (left.length) { toast(`${code} ${name} ${v} còn hàng (${left.join(", ")}), về 0 hết mới xóa được.`, 6000); return true; }
+      }
+      return false;
+    },
+    canBack: (br) => isBr(me(), { br }), // trả hàng về kho tổng: chỉ phía chi nhánh, Chủ shop, Admin (server kiểm lại)
     lock(code) { // khóa ô mã ở form sửa khi còn hàng
       const i = document.getElementById("fcode"), d = document.getElementById("fdel"); if (!i) return;
       if (d && code) d.textContent = g(() => A().P[code].stop) ? "Kinh doanh lại" : "Dừng kinh doanh";

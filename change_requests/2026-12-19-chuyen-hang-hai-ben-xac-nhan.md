@@ -108,3 +108,7 @@ Chưa làm: nút Xuất PDF trên phiếu chuyển; mất mạng lúc gửi rồ
 ## Ngoài phạm vi
 
 Đơn bán cho khách tại cửa hàng và tại chi nhánh; gửi lại xưởng; thông báo qua Zalo, email.
+
+## Bổ sung 20/12/2026 (chủ dự án chốt)
+
+- Phiếu trả hàng về kho tổng chỉ phía chi nhánh, Chủ shop, Admin lập được. Trước đó nhân viên cửa hàng chính và Thủ kho có quyền bán cũng lập thay được, chi nhánh bị trừ tồn mà không biết.

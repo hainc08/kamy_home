@@ -19,7 +19,7 @@ import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, chec
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
-import { renameSlips, leftOver } from "./rename.mjs";
+import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { viewAudit, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -667,7 +667,8 @@ const HTML_FIXES = {
     ["async function brDel(m){", "async function brDel(m){if(m.type==='in'||m.type==='back')return kpXf.cancel(m);"],
     ["async function brRestore(m){", "async function brRestore(m){if(m.type==='in'||m.type==='back')return kpXf.noRestore(m);"],
     ["function brDoc(id){navMark(brDoc,[id]);", "function brDoc(id){navMark(brDoc,[id]);if(window.kpXf&&kpXf.open(id))return;"],
-    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,fCol,fSz)||code!==editing&&kpXf.noRen(editing))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
+    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,fCol,fSz)||kpXf.noDrop(editing,fCol,fSz)||code!==editing&&kpXf.noRen(editing))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
+    ["canType('out')&&['back','📤 Trả về kho (lỗi, hỏng)']", "canType('out')&&kpXf.canBack(id)&&['back','📤 Trả về kho (lỗi, hỏng)']"],
     ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p)return;return kpXf.stop(code);"],
     ["await db.doc('products/'+code).set({...P[editing],...data,stock:st});", "kpXf.ren(editing,code,fCol,fSz);await db.doc('products/'+code).set({...P[editing],...data,stock:st});"],
     ["{const ch=(OT.rows||[]).some(r=>r.code===editing);if(ch)await otSave((OT.rows||[]).map(r=>r.code===editing?{...r,code}:r))}", "{}"], // server đổi tồn đầu kỳ cùng lúc (rename.mjs)
@@ -680,6 +681,8 @@ const HTML_FIXES = {
     ["data-delp>Xóa mã</button>", "data-delp>${p.stop?'Kinh doanh lại':'Dừng kinh doanh'}</button>"],
     ["<h2 style=\"margin:0\">${esc(p.code)}</h2>", "<h2 style=\"margin:0\">${esc(p.code)}${p.stop?' <span class=\"kpstop\">Dừng kinh doanh</span>':''}</h2>"],
     ["<div class=\"cd\">${esc(p.code)}</div><div class=\"nm\">${esc(p.name||'')}${p.price?' · <span style=\"white-space:nowrap\">'", "<div class=\"cd\">${esc(p.code)}${p.stop?' <span class=\"kpstop\">Dừng kinh doanh</span>':''}</div><div class=\"nm\">${esc(p.name||'')}${p.price?' · <span style=\"white-space:nowrap\">'"],
+    ["const i=+b.dataset.cdel,c=fCol[i],q=colQty(c);", "const i=+b.dataset.cdel,c=fCol[i],q=colQty(c);if(editing&&c.orig&&kpXf.noDrop(editing,fCol.filter(x=>x!==c),fSz))return;"],
+    ["const i=+b.dataset.zdel,z=fSz[i],q=szQty(z);", "const i=+b.dataset.zdel,z=fSz[i],q=szQty(z);if(editing&&z.orig&&kpXf.noDrop(editing,fCol,fSz.filter(x=>x!==z)))return;"],
     ["$('#fcode').value=p.code;", "$('#fcode').value=p.code;window.kpXf&&kpXf.lock(code);"],
     ["editing=null;fImgs=[];galRender();$('#pf').reset();", "editing=null;fImgs=[];galRender();$('#pf').reset();window.kpXf&&kpXf.lock(null);"],
     ["(n,p)=>n>0&&n<=lowT(p)", "(n,p)=>n>0&&n<=lowT(p)&&!p?.stop"],
@@ -917,7 +920,7 @@ const server = http.createServer(async (req, res) => {
       };
       const moved = ren ? plan() : { ops: [] };
       if (moved.error) return send(res, moved.status, { error: moved.error });
-      const block = moved.ops.length ? "" : transferBlock(c, id, prev, next);
+      const block = (moved.ops.length ? "" : transferBlock(c, id, prev, next)) || (c === "products" && next && prev && !(u.owner && bulk === true) ? dropBlock(db, id, prev, next, ren) : "");
       if (block) return send(res, 409, { error: block });
       const need = !!moved.ops.length || !(kind === "update" && prev === undefined) && needTicket(kind, c, id, prev, next, db);
       act = withTicket(req, act, need, c);

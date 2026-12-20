@@ -230,7 +230,7 @@ Xem `05-bao-cao.md`.
 | Q1 [LỆCH-01] | Vai trò mẫu "Chỉ xem kho" đang có quyền `o_edit` (Sửa phiếu). Có cố ý không? | Chủ shop |
 | Q2 [LỆCH-02] | Bán vượt tồn hiện **cho phép** sau xác nhận "Vẫn bán?", kho âm (spec IT ghi "chặn"). Giữ cho phép hay chặn? | Chủ shop |
 | Q3 [LỆCH-03] | Tiền bán thanh lý hàng hỏng và tiền bán lại vải/NVL có vào lợi nhuận nhưng **không vào tồn quỹ**. Có phải lỗi? | Chủ shop + kế toán |
-| Q4 [LỆCH-04] | Sửa mã mà xóa màu/size đang có tồn: tồn bị mất mà không có phiếu điều chỉnh. Có cần ghi phiếu `adj`? | Chủ shop |
+| Q4 [LỆCH-04] | **Đã chốt 20/12/2026 (CR-016):** màu, size còn hàng ở bất cứ đâu thì không xóa được, về 0 mới xóa | Chủ shop |
 | Q5 [LỆCH-05] | Đổi mã hàng chỉ đổi trong `moves`; phiếu sắp hàng, chi nhánh, sản xuất, định mức, phiếu cắt vẫn giữ mã cũ. Có cần đổi theo? | Chủ shop |
 | Q6 [LỆCH-06] | Hướng dẫn nói Kết sổ cuối ngày có ô nhập tiền mặt đếm thực tế và lưu bản chốt; code chỉ có xem + PDF. Cần làm thêm? | Chủ shop |
 | Q7 [LỆCH-07] | "Sao lưu tự động hằng ngày" chỉ chạy khi chủ mở app. Có cần sao lưu ở server độc lập (NFR-06 đã đề xuất)? | Chủ shop |

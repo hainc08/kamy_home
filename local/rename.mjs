@@ -40,22 +40,33 @@ export function renameSlips(db, to, ren) {
 }
 
 // Nơi còn giữ mã này (CR-016): mọi nơi đều 0 mới đổi được mã. Trả ["kho tổng 5", ...]; số âm cũng là chưa về 0.
-export function leftOver(db, code) {
+// only(màu, size): chỉ xét các ô đó, mặc định mọi ô. Xưởng chỉ giữ theo màu nên size là undefined.
+export function leftOver(db, code, only = () => true) {
+  const cell = (k) => { const i = k.lastIndexOf("__"); return only(k.slice(0, i), k.slice(i + 2)); };
   const out = [], add = (name, n, some) => { if (some) out.push(n ? `${name} ${n}` : `${name} lệch size`); }; // tổng 0 mà từng size khác 0
-  const st = Object.values(own(db.products, code)?.stock || {}).map((v) => +v || 0);
+  const st = Object.entries(own(db.products, code)?.stock || {}).filter(([k]) => cell(k)).map(([, v]) => +v || 0);
   add("kho tổng", st.reduce((a, v) => a + v, 0), st.some(Boolean));
   for (const [id, b] of Object.entries(db.branches || {})) {
     if (b.status === "deleted") continue;
-    const q = [...branchStock(db, id)].filter(([k]) => k.startsWith(code + "|")).map(([, v]) => v);
+    const q = [...branchStock(db, id)].filter(([k]) => k.startsWith(code + "|") && cell(k.slice(code.length + 1))).map(([, v]) => v);
     add(b.name || "chi nhánh", q.reduce((a, v) => a + v, 0), q.some(Boolean));
   }
-  const xf = Object.values(db.transfers || {}).filter(isOpen).flatMap((t) => t.lines.filter((l) => l.code === code));
+  const xf = Object.values(db.transfers || {}).filter(isOpen).flatMap((t) => t.lines.filter((l) => l.code === code && only(l.color, l.size)));
   add("đang chuyển", xf.reduce((a, l) => a + (+l.qty || 0), 0), xf.length);
-  const H = {}, hold = (u, l, v) => { if (u === "CUT" || own(db.munits, u)) { const o = (H[u] ||= {}); o[l.color] = (o[l.color] || 0) + v; } }; // như mHoldOf trong app; CUT âm là giao không qua phiếu cắt, không phải hàng
+  const H = {}, hold = (u, l, v) => { if (only(l.color) && (u === "CUT" || own(db.munits, u))) { const o = (H[u] ||= {}); o[l.color] = (o[l.color] || 0) + v; } }; // như mHoldOf trong app; CUT âm là giao không qua phiếu cắt, không phải hàng
   for (const d of Object.values(db.mprod || {})) {
     for (const l of d.lines || []) if (l.code === code) { const q = +l.qty || 0; if (d.from) hold(d.from, l, -q); if (d.op !== "done") hold(l.to, l, q); }
     if (d.from) for (const l of d.extra || []) if (l.code === code) hold(d.from, l, +l.qty || 0);
   }
   for (const [u, o] of Object.entries(H)) { const q = Object.values(o).map((v) => (u === "CUT" ? Math.max(0, v) : v)); add(u === "CUT" ? "đã cắt chưa giao" : db.munits[u].name || "xưởng", q.reduce((a, v) => a + v, 0), q.some(Boolean)); }
   return out;
+}
+// Sửa mã hàng mà bỏ màu, size còn hàng ở bất cứ đâu (CR-016). ren: đổi tên kèm theo, không tính là bỏ. Trả câu báo lỗi, "" nếu được.
+export function dropBlock(db, code, prev, next, ren) {
+  const gone = (f) => { const m = ren?.[f] || {}, to = new Set(Object.values(m)), keep = new Set(next[f] || []); return (prev[f] || []).filter((v) => (own(m, v) === undefined ? !keep.has(v) || to.has(v) : !keep.has(m[v]))); };
+  for (const [f, name] of [["colors", "màu"], ["sizes", "size"]]) for (const v of gone(f)) {
+    const L = leftOver(db, code, (c, z) => (f === "colors" ? c : z) === v);
+    if (L.length) return `${code} ${name} ${v} còn hàng (${L.join(", ")}), về 0 hết mới xóa được`;
+  }
+  return "";
 }

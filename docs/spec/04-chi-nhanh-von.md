@@ -55,6 +55,7 @@ Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST 
 - BR-CH-07. Mã đang chuyển vẫn sửa được thông tin, gồm đổi mã, tên màu, tên size: phiếu chưa xong đổi theo trong cùng một lần ghi và ghi vào nhật ký phiếu. Chỉ không được xóa mã, màu, size có trong phiếu chưa xong, và không xóa chi nhánh đó.
 - BR-CH-08. Ngày của phiếu trong báo cáo, và của khoản phí chuyển hàng, là ngày lập phiếu. Xác nhận muộn thì số của ngày lập phiếu đổi theo; nhật ký phiếu vẫn ghi giờ thật của từng bước.
 - BR-CH-09. Áp dụng cho mọi đường tạo phiếu: màn Chi nhánh, Phiếu xuất, phiếu sắp hàng, phiếu trở hàng. Phiếu có trước CR-004 coi như hoàn tất.
+- BR-CH-10. Phiếu trả hàng về kho tổng chỉ nhân viên bán của chi nhánh đó, Chủ shop, Admin lập được; Chủ shop, Admin lập thì nhật ký phiếu ghi làm thay chi nhánh. Nhân viên cửa hàng chính, Thủ kho bị server từ chối và không thấy nút.
 - BR-CH-10. "Hàng đang chuyển" là hàng của shop: hiện ở chi tiết mã và tính vào Vốn thực tế, Tổng tài sản, Tiền vốn trong kho (`05` §5.5).
 - BR-CH-11. Chỉ Admin, Chủ shop gán hoặc bỏ nhân viên của chi nhánh (server chặn), vì việc này quyết định ai được xác nhận bên nào.
 

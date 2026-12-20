@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, 20/12/2026
-- Trạng thái dev: **Đã merge vào dev trên máy, 20/12/2026** (chưa đẩy lên GitHub, chờ test)
+- Trạng thái dev: **Đã merge vào dev — commit 5815db0, ngày 20/12/2026** (chờ test); phần bổ sung chưa đẩy
 - Liên quan: CR-004 (mã đang chuyển), CR-015 (nhật ký hủy, xóa)
 
 ## Yêu cầu (nguyên văn)
@@ -26,4 +26,7 @@ Server chặn cả ba việc (đổi mã, xóa mã, dừng kinh doanh thiếu qu
 
 - Mã đã dừng vẫn bán được hàng còn lại, vì phải bán hết thì tồn mới về 0.
 - Mã tạo nhầm cũng không xóa được: hết hàng thì đổi thành mã đúng, hoặc dừng kinh doanh.
-- Xóa một màu, một size còn hàng vẫn theo prototype: app hỏi rồi bỏ số tồn đó (Q4, LỆCH-04).
+
+## Bổ sung 20/12/2026 (chủ dự án chốt)
+
+- Màu, size còn hàng ở bất cứ đâu (kho tổng, chi nhánh, đang chuyển, ở xưởng) không xóa được, về 0 mới xóa. App chặn ngay khi bấm Xóa, server chặn khi lưu. Thay luật cũ là hỏi rồi bỏ số tồn (Q4, LỆCH-04).

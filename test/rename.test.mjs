@@ -89,3 +89,20 @@ test("mã hàng không xóa được kể cả Admin; dừng kinh doanh cần qu
   assert.deepEqual([(await stop(b, b.tk)).status, (await stop(a)).status, (await stop(a, a.tk)).status], [403, 428, 200]);
   assert.equal((await call(s.base, own, "/api/delete", { c: "products", id: "A", bulk: true, act: { tk } })).status, 200, "Admin xóa toàn bộ dữ liệu, khôi phục bản sao lưu");
 });
+test("xóa màu, size còn hàng ở bất cứ đâu thì chặn; về 0 thì xóa được", async () => {
+  const dir = tmpDir(), pw = newPw(); seedUsers(dir, [{ email: "chu@shop.vn", pw }]);
+  const s = await startServer({ dir, env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@shop.vn" } }); stops.push(s.stop);
+  const own = (await login(s.base, "chu", pw)).cookie; await setPin(s.base, own, "2468"); const tk = await ticket(s.base, own, "2468");
+  const set = (c, id, data, o = {}) => call(s.base, own, "/api/set", { c, id, data, act: { id: "x", tk }, ...o });
+  const p = { code: "A", colors: ["Đen", "Trắng", "Đỏ"], sizes: ["S", "M"], stock: { "Đen__S": 2, "Đen__M": 0, "Trắng__S": 0, "Đỏ__S": 0 } };
+  await set("products", "A", p); await set("branches", "b1", { name: "Q1", staff: [] }); await set("munits", "m1", { name: "May 1" });
+  await set("bmoves", "m", { br: "b1", type: "xin", lines: [L("A", "Trắng", "S", { qty: 3 })] });
+  await set("mprod", "x", { lines: [{ code: "A", color: "Đỏ", qty: 4, to: "m1" }] });
+  const drop = async (o, ren) => { const r = await set("products", "A", { ...p, ...o }, ren ? { ren: { from: "A", colors: {}, sizes: {}, ...ren } } : {}); return [r.status, r.body.error || ""]; };
+  const no = async (re, ...a) => { const [st, m] = await drop(...a); assert.equal(st, 409); assert.match(m, re); };
+  await no(/Đen.*kho tổng 2/, { colors: ["Trắng", "Đỏ"] }); await no(/Trắng.*Q1 3/, { colors: ["Đen", "Đỏ"] }); await no(/Đỏ.*May 1 4/, { colors: ["Đen", "Trắng"] }); await no(/size S.*kho tổng 2/, { sizes: ["M"] });
+  await no(/Đen/, { colors: ["Đen", "Đỏ"] }, { colors: { "Trắng": "Đen" } }); // xóa Đen rồi đặt tên Trắng thành Đen
+  const upd = await call(s.base, own, "/api/update", { c: "products", id: "A", data: { colors: ["Đỏ"] }, act: { id: "x", tk } }); assert.equal(upd.status, 409);
+  assert.deepEqual(await drop({ sizes: ["S"], stock: { "Đen__S": 2 } }), [200, ""], "size M hết hàng");
+  assert.deepEqual(await drop({ colors: ["Than", "Trắng", "Đỏ"], sizes: ["S"], stock: { "Than__S": 2 } }, { colors: { "Đen": "Than" } }), [200, ""], "đổi tên không phải xóa");
+});

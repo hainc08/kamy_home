@@ -85,6 +85,7 @@ test("trả hàng tốt: chi nhánh trừ ngay, kho xác nhận một lần thì
 test("kho không nhận hàng trả về: hàng quay lại chi nhánh", () => { const db = HAS(); back(db, "good"); bad(db, () => do_(db, "refuse_back", KHO, {}), 400); ok(do_(db, "refuse_back", KHO, { reason: "Sai hàng" })); assert.deepEqual([db.bmoves.t1.status, kho(db), T(db).st, T(db).x.reason], ["deleted", 20, "cancel", "Sai hàng"]); });
 test("hàng hỏng: không cộng kho, không tính vào Đang chuyển hàng tốt", () => { const db = HAS(); back(db, "dmg"); assert.deepEqual(inTransit(db), {}); ok(do_(db, "confirm", KHO)); assert.deepEqual([kho(db), "xf" in db.bmoves.t1], [20, false]); });
 test("trả quá tồn chi nhánh, hoặc chi nhánh khác: bị chặn", () => { const db = HAS(); bad(db, () => run(db, { a: "create", type: "back", br: "b1", dest: "good", lines: L(6) }, B1), 409, /còn 5/); bad(db, () => back(db, "good", B2), 403); });
+test("phiếu trả hàng: nhân viên cửa hàng chính không lập thay chi nhánh; Chủ shop lập thì ghi làm thay", () => { const db = HAS(); for (const w of [NV, KHO]) bad(db, () => back(db, "good", w), 403, /Chỉ nhân viên/); ok(back(db, "good", BOSS)); assert.equal(T(db).hist[0].thay, true); });
 test("hủy phiếu trả đã xong khi kho tổng không đủ: chặn", () => {
   const db = HAS(); back(db, "good"); do_(db, "confirm", KHO); db.products.A.stock[D] = 1; do_(db, "cancel", B1, { reason: "x" }); bad(db, () => do_(db, "agree", KHO), 409, /còn 1/);
   db.products.A.stock[D] = 9; ok(do_(db, "agree", KHO)); assert.deepEqual([kho(db), db.bmoves.t1.status], [6, "deleted"]);

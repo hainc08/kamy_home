@@ -105,13 +105,14 @@ export function step(db, b, who, now = Date.now()) {
     if (b.type !== "in" && b.type !== "back") return bad(400, "invalid-argument");
     const br = own(db.branches, b.br), lines = clean(b.lines), fee = b.type === "in" ? +b.fee || 0 : 0;
     if (!br || br.status === "deleted") return bad(400, "Chọn chi nhánh đang hoạt động");
-    if (!(who.boss || (who.sell && (b.type === "in" ? !who.branch : !who.branch || who.branch === b.br)))) return bad(403, "Không có quyền lập phiếu này");
+    if (b.type === "back" && !brSide(b.br)) return bad(403, "Chỉ nhân viên chi nhánh này, Chủ shop hoặc Admin lập được phiếu trả hàng về kho tổng");
+    if (b.type === "in" && !(who.boss || (who.sell && !who.branch))) return bad(403, "Không có quyền lập phiếu này");
     if (!lines?.length) return bad(400, "Chưa có dòng hàng hợp lệ");
     for (const l of lines) { const p = own(db.products, l.code); if (!p || !(p.colors || []).includes(l.color) || (l.size !== "" && !(p.sizes || []).includes(l.size))) return bad(400, `Không còn ${l.code} ${l.color} ${l.size}, tải lại trang`); }
     if (!(fee >= 0 && fee <= 1e12)) return bad(400, "Phí chuyển hàng không hợp lệ");
     const t = {
       br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines, recv: null, hold: b.type === "in" ? lines : [],
-      note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái"),
+      note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
     };
     if (b.type === "in") { const r = stock(db, lines.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
     const S = branchStock(db, b.br), short = lines.filter((l) => (S.get(full(l)) || 0) < l.qty);

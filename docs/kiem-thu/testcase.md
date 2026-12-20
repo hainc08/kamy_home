@@ -2,14 +2,14 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 223 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 225 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
 
 ## Kho, mã hàng, phiếu nhập xuất, phiếu sắp hàng, đơn hàng (docs/spec/01)
 
-File `test/ui/a-kho.mjs`, 31 ca.
+File `test/ui/a-kho.mjs`, 32 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ File `test/ui/a-kho.mjs`, 31 ca.
 | KHO-02 | US-SP-01 | Cao | Không cho tạo trùng mã | Đã có AO-01 | Tạo mã mới cũng tên AO-01 → Lưu | Báo “Mã AO-01 đã có rồi”, mã cũ không đổi |
 | KHO-03 | BR-SP-01 | Vừa | Chặn mã có ký tự lạ và mã không có màu | Form tạo mã | Lưu mã “ÁO/1”; lưu mã A02 không có màu | Báo lỗi mã; báo “Cần ít nhất 1 màu”; không lưu gì |
 | KHO-04 | US-SP-02, BR-SP-03, CR-016 | Cao | Mã hết hàng thì đổi được mã, phiếu cũ đổi theo | AO-01 tồn 0 mọi nơi, có 3 phiếu | Sửa AO-01 → đổi thành AO-99 → Lưu → đồng ý | Còn AO-99, không còn AO-01, 3 phiếu hiện AO-99 |
-| KHO-05 | BR-SP-02, LỆCH-04 | Vừa | Xóa màu đang có tồn thì hỏi trước | Đen có tồn 30 | Sửa AO-01 → xóa màu Đen → đồng ý → Lưu | Có hỏi số tồn sẽ bị xóa khỏi kho; lưu xong không còn tồn Đen (như prototype, không sinh phiếu điều chỉnh) |
+| KHO-05 | BR-SP-02, CR-016 | Vừa | Bấm Xóa màu, Xóa size đang còn hàng thì bị chặn; màu hết hàng xóa được | Đen size S 10, M 20; Trắng 0 | Sửa AO-01 → bấm xóa màu Đen, xóa size M; xóa màu Trắng → Lưu | Đen và M bị chặn, báo còn ở đâu, không hỏi; Trắng xóa được, tồn giữ nguyên |
 | KHO-06 | BR-SP-04, CR-016 | Cao | Không xóa được mã, chỉ dừng kinh doanh và kinh doanh lại | AO-01 tồn 30 | Chi tiết mã → Dừng kinh doanh; thử nhập thêm, bán 1 cái; Kinh doanh lại | Không có nút Xóa mã; mã còn, tồn 30, có nhãn; không nhập thêm được, bán được; mở lại thì nhập được |
 | KHO-07 | 1.2 Bộ lọc nhanh | Vừa | Ô số liệu và bộ lọc Hết hàng, Sắp hết | 3 mã: tồn 0, 5 và 60 | Mở Kho; bấm ô “mã đã hết hàng”; bấm ô “mã sắp hết” | 3 mã, 65 sản phẩm; hết hàng ra H0; sắp hết ra H5 |
 | KHO-08 | Mục 8, tìm không dấu | Vừa | Tìm mã theo tên không dấu | A1 “Áo khoác đỏ”, A2 “Quần bò” | Gõ “ao khoac do” ở ô tìm Kho | Chỉ còn A1 |
@@ -44,6 +44,7 @@ File `test/ui/a-kho.mjs`, 31 ca.
 | PK-01 | US-PK-01, 1.6 | Cao | Phiếu sắp hàng chuyển thành phiếu bán | Đen S tồn 10 | Tạo phiếu sắp hàng 5 cái cho Khách Một; mở phiếu → chuyển thành phiếu bán → lưu | Lúc sắp hàng kho không đổi; bán xong tồn 5, phiếu sắp hàng đã xong và gắn phiếu bán |
 | DH-01 | 1.7, BR-CN-02 | Vừa | Lọc đơn theo loại và “Chỉ đơn còn nợ” | 1 phiếu nhập đã trả đủ, 1 phiếu bán đủ tiền, 1 phiếu bán còn nợ | Đơn hàng → Tất cả ngày → loại Bán → tích Chỉ đơn còn nợ | Lần lượt 3, 2, 1 đơn |
 | KHO-41 | BR-SP-03, CR-016 | Cao | Còn hàng thì không đổi được mã; đổi tên màu thì tồn chi nhánh, hàng ở xưởng, tồn đầu kỳ đổi theo | AO-01 Đen S: Q1 có 10, xưởng may giữ 5; có định mức và dòng tồn đầu kỳ | Mở sửa AO-01, thử đổi thành AO-09; trả mã cũ, đổi màu Đen thành Than → Lưu | Ô mã bị khóa, báo còn ở đâu; Q1 có 10 và xưởng giữ 5 ở màu Than |
+| KHO-42 | CR-016 | Cao | Xóa màu, size còn hàng thì bị chặn | AO-01: Đen còn ở kho tổng; Q1 còn 4 Trắng size M, kho tổng hết Trắng | Sửa AO-01, bỏ màu Trắng → Lưu | Báo màu Trắng còn ở Q1, không hỏi xóa số tồn, mã giữ nguyên |
 
 ## Khách, NCC, công nợ, thanh toán, chứng từ (docs/spec/02)
 
@@ -293,7 +294,7 @@ File `test/ui/m-matma.mjs`, 21 ca.
 
 ## Chuyển hàng hai bên xác nhận (CR-004, docs/spec/04 mục 4.1): hai máy, đăng nhập thật, bấm nút như người dùng
 
-File `test/ui/n-chuyen.mjs`, 23 ca.
+File `test/ui/n-chuyen.mjs`, 24 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -320,3 +321,4 @@ File `test/ui/n-chuyen.mjs`, 23 ca.
 | CH-20 | CR-004, BC 5.5 | Cao | Tổng tài sản và tiền vốn hàng không tụt khi hàng đang chuyển | Kho 20 cái vốn 2.200.000 | Xem Tổng quan đầu tư và Tiền vốn trong kho trước và sau khi gửi 10 cái | Hai tổng giữ nguyên, có dòng Đang chuyển |
 | CH-21 | CR-004 | Cao | Mã đang chuyển vẫn sửa được thông tin, phiếu đổi theo | Kho 20 cái, đã gửi 10 cái AO-01 Đen S | Sửa mã: đổi màu Đen thành Đen nhám; Q1 nhận 8; kho tổng xác nhận. Sau đó gửi tiếp rồi thử xóa size đang chuyển | Lưu được, phiếu hiện AO-01 Đen nhám, kho 12, Q1 8; xóa size đang chuyển thì bị chặn |
 | CH-22 | CR-004 | Cao | Ngày của phiếu chuyển là ngày lập phiếu | Phiếu lập 3 ngày trước, chờ kho tổng xác nhận, phí 30.000 | Cửa hàng chính xác nhận hôm nay | Phiếu chi nhánh và khoản phí mang ngày lập phiếu |
+| CH-23 | CR-004 | Cao | Chỉ phía chi nhánh, Chủ shop, Admin lập được phiếu trả hàng về kho tổng | Q1 có 10; một nhân viên của Q1 sau đó chuyển về cửa hàng chính | Mở màn Q1, xem nút Trả về kho; gọi thẳng lập phiếu | Nhân viên Q1 và Admin có nút; nhân viên cửa hàng chính không có nút, server từ chối |

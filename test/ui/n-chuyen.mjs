@@ -112,3 +112,8 @@ tc("CH-22", "CR-004", "Cao", "Ngày của phiếu chuyển là ngày lập phi�
   const at = Date.now() - 3 * Dy, L = [{ code: "AO-01", color: "Đen", size: "S", qty: 5, unit: 0, cost: 100000 }], { p } = await two(c, data({ transfers: { z1: { br: "b1", type: "in", dest: "", st: "wait_main", lines: L, recv: L, hold: L, note: "", fee: 30000, feeM: "cash", by: "x", byName: "x", at, x: null, hist: [{ at, by: "x", byName: "x", act: "Lập phiếu", txt: "5 cái" }] } } }));
   await lam(p, "z1", "confirm"); eq([c.s.all("bmoves").z1.at, c.s.list("capital")[0].at], [at, at], "ngày");
 });
+tc("CH-23", "CR-004", "Cao", "Chỉ phía chi nhánh, Chủ shop, Admin lập được phiếu trả hàng về kho tổng", { ...O, given: "Q1 có 10; một nhân viên của Q1 sau đó chuyển về cửa hàng chính", steps: "Mở màn Q1, xem nút Trả về kho; gọi thẳng lập phiếu", expect: "Nhân viên Q1 và Admin có nút; nhân viên cửa hàng chính không có nút, server từ chối" }, async (c) => {
+  const { p, q, own, nv } = await two(c, has10()), nut = (x) => x.run(async () => { __ev("close();brView('b1')"); await T.sl(250); return /Trả về kho/.test(T.text("#sh")); });
+  eq([await nut(p), await nut(q)], [true, true], "Admin, nhân viên Q1"); await c.s.post("/api/set", { c: "branches", id: "b1", data: { name: "Cửa hàng Q1", staff: [], at: 1 } }, own); await q.run(() => T.until(() => !__ev("myBr()"), 4000)); eq(await nut(q), false, "nhân viên cửa hàng chính");
+  const r = await c.s.raw("/api/transfer", { a: "create", id: "thu1", type: "back", br: "b1", dest: "good", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, nv); eq([r.status, (await bs(p))[D]], [403, 10], "server chặn, tồn Q1 giữ nguyên");
+});
