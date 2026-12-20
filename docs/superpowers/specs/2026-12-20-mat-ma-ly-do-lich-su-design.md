@@ -38,7 +38,7 @@ App ghi từng bản một qua `/api/set|update|delete`. Bán một đơn cũng 
 | Nhóm | App tự cập nhật (không cần vé) |
 | --- | --- |
 | mọi nhóm | `updatedAt, hist` |
-| products | `stock, cost, costLock, mrates, cfab, cdel` |
+| products | `stock, cost, costPrev, costLock, mrates, cfab, cdel` |
 | mats | `stock, price, lastPrice, pricePrev, imgs, colors, allQty`; `name` khi đang trống |
 | matmv | `paid, pays, fab, froll, flost`; `lines` khi là phiếu tự trừ (`auto`) |
 | capital | `paid, method, paidAt, paidBy, paidByName, paidNote`, chỉ khi đang chưa trả |

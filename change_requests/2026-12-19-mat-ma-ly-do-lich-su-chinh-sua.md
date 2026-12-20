@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/06` mục 6.3, 6.9 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Spec đã chốt: Rồi (20/12/2026, `docs/spec/06` mục 6.3, 6.9; `00` mục 3.2; `07` mục 7.4)
+- Trạng thái dev: Đã merge vào dev — commit 0feef52, ngày 20/12/2026
 - Liên quan: CR-001 (đã có màn Lịch sử thay đổi), CR-004 (lý do hủy phiếu chuyển hàng)
 
 ## Yêu cầu (nguyên văn)
@@ -68,6 +68,21 @@
 | 5.2 | Không hỏi lại trong 5 phút | 5 phút thay cho 30 giây. Lý do vẫn ghi mỗi lần, đúng yêu cầu gốc |
 | 5.3 | Chưa cho sửa | Như đề xuất |
 | 5.4 | Được ủy quyền là được xem | Thêm quyền "Xem lịch sử chỉnh sửa" |
+
+## Đã đổi
+
+- Server kiểm mật mã và lý do, thiếu thì từ chối: `local/guard.mjs`, `local/server.mjs`. Áp dụng cho mọi người, kể cả Admin.
+- Hộp mật mã kèm lý do, màn Lịch sử chỉnh sửa: `local/kamy-patch.js`. Lọc theo quyền người xem: `local/audit-view.mjs`.
+- Quyền mới "Xem lịch sử chỉnh sửa" trong màn Nhân viên, nhóm Quản trị. Mặc định không ai có.
+- Mã băm mật mã không còn gửi về trình duyệt và không còn chép vào lịch sử. Dòng lịch sử cũ ghi lúc đặt mật mã trước đây có thể còn mã băm: đặt mật mã mới, hoặc xóa dòng đó (CR-010).
+
+## Đã kiểm
+
+`test/guard.test.mjs`, `test/ticket.test.mjs`, `test/audit-view.test.mjs`; giao diện LD-01..LD-08, SU-01..SU-04, SU-07, SU-08, và cả bộ giao diện ở chế độ bắt buộc mật mã (`--guard`).
+
+## Lưu ý khi đưa lên
+
+Admin phải đặt mật mã ngay sau khi cập nhật. Chưa đặt thì không ai sửa, hủy, xóa được.
 
 ## Ngoài phạm vi
 

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 178 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 194 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -192,8 +192,8 @@ File `test/ui/h-hethong.mjs`, 16 ca.
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | MM-01 | 6.3 | Cao | Đặt mật mã: chặn sai dạng, không lưu chữ thật | Chưa đặt mật mã | Đặt “12”; đặt 2468 / 2469; đặt 2468 hai lần | Hai lần đầu báo lỗi; lần ba lưu dạng băm |
-| MM-02 | US-PIN-01 | Cao | Hủy phiếu phải nhập mật mã; đúng thì 30 giây không hỏi lại | Đã đặt mật mã | Hủy phiếu bán → nhập đúng | Hỏi mật mã trước, đúng thì hủy được, hết 30 giây hỏi lại |
-| MM-03 | US-PIN-01 | Cao | Sai 5 lần thì khóa 5 phút, tải lại trang vẫn khóa | Đã đặt mật mã | Hủy phiếu → nhập sai 5 lần → tải lại → nhập đúng | Khóa 5 phút, không hủy được phiếu |
+| MM-02 | US-PIN-01 | Cao | Hủy phiếu phải nhập mật mã; đúng thì 5 phút không hỏi lại | Đã đặt mật mã | Hủy phiếu bán → nhập mật mã, lý do | Hỏi trước, đúng thì hủy được, server cho miễn hỏi 5 phút |
+| MM-03 | US-PIN-01 | Cao | Sai 5 lần thì khóa 5 phút, tải lại trang vẫn khóa | Đã đặt mật mã | Hủy phiếu → nhập sai 5 lần → xóa bộ nhớ trình duyệt, tải lại → nhập đúng | Khóa 5 phút, không hủy được phiếu |
 | BG-01 | 6.4 | Cao | Nhắn bàn giao, máy khác thấy ngay | Chủ và nhân viên cùng mở app | Nhân viên gửi “Giao hàng 3h” ở Bàn giao | Máy chủ shop hiện tin và huy hiệu chưa đọc |
 | BG-02 | 6.4 notifs | Vừa | Tạo phiếu sắp hàng thì máy khác có thông báo | Chủ và nhân viên cùng mở app | Nhân viên tạo phiếu sắp hàng | Máy chủ shop có thông báo phiếu sắp hàng mới |
 | PK-02 | G-08 (rà soát trước) | Cao | Hủy phiếu bán tạo từ phiếu sắp hàng thì phiếu sắp mở lại | Phiếu sắp hàng đã bán xong | Hủy phiếu bán | Phiếu sắp hàng trở về chưa bán, soạn lại được |
@@ -260,4 +260,27 @@ File `test/ui/l-taikhoan.mjs`, 22 ca.
 | CV-04 | Người giao | Cao | Người giao thấy khách, địa chỉ, hàng; bấm Đã giao, hoàn tác; không đụng kho và nợ | giao1 có đơn #1 (Chị Lan), #2 (khách lẻ) | Mở trang; bấm Đã giao đơn #1; Hoàn tác | 2-2-0 → 2-1-1 → 2-2-0; không thấy tiền; tồn và công nợ không đổi |
 | CV-05 | Giao đơn | Cao | Giao đơn bán cho người giao ngay trong đơn; đơn đã giao thì khóa chọn | Thủ kho mở đơn #1 | Chọn giao1; giao1 bấm Đã giao; mở lại đơn | Đơn ghi đã giao và giờ giao, không còn ô đổi người |
 | CV-06 | Bán hàng không giao việc | Vừa | Nhân viên Bán hàng không chọn được người giao nhưng xem được ai giao | Đơn #1 đã giao cho giao1 | Bán hàng mở đơn #1 và #2 | #1 ghi tên người giao, không có ô chọn; #2 không có khung |
-| CV-07 | Lịch sử | Vừa | Lịch sử thay đổi ghi giao việc, tiến độ, tài khoản bằng tiếng Việt | Đã tạo tài khoản, giao phiếu, người cắt bắt đầu, đặt lại mật khẩu | Admin mở Lịch sử thay đổi | Có tên phiếu, người làm, “đang cắt”, “Đặt lại mật khẩu”; không có mật khẩu |
+| CV-07 | Lịch sử | Vừa | Lịch sử chỉnh sửa ghi giao việc, tiến độ, tài khoản bằng tiếng Việt | Đã tạo tài khoản, giao phiếu, người cắt bắt đầu, đặt lại mật khẩu | Admin mở Lịch sử chỉnh sửa, bật Hiện cả tạo mới | Có tên phiếu, người làm, “đang cắt”, “Đặt lại mật khẩu”; không có mật khẩu |
+
+## Mật mã và lý do khi sửa, hủy, xóa; màn Lịch sử chỉnh sửa; xóa lịch sử (CR-005, CR-010)
+
+File `test/ui/m-matma.mjs`, 16 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| LD-01 | CR-005 | Cao | Hủy phiếu phải có mật mã và lý do trước khi có gì thay đổi | Đã đặt mật mã | Hủy đơn; xác nhận thiếu lý do; chọn Khác mà không gõ; sai mật mã; điền đủ | Thiếu thì báo trong hộp, phiếu còn nguyên; đủ thì hủy, lịch sử có lý do |
+| LD-02 | CR-005 | Cao | Trong 5 phút không hỏi lại mật mã, vẫn hỏi lý do | Vừa hủy một phiếu | Hủy tiếp phiếu thứ hai | Hộp chỉ còn phần lý do; chưa chọn thì không qua; chọn rồi thì hủy |
+| LD-03 | CR-005 | Cao | Bấm Hủy trong hộp thì không có gì thay đổi | Đã đặt mật mã | Hủy đơn → bấm Hủy trong hộp; thử lại bằng phím Esc | Phiếu, tồn, công nợ giữ nguyên, không có hộp nào khác |
+| LD-04 | CR-005 | Cao | Server khởi động lại giữa lúc đang sửa phiếu: hỏi lại rồi lưu đủ; bấm Hủy thì không lưu nửa chừng | Đang mở form sửa phiếu bán 2 cái | Khởi động lại server; sửa thành 5; Lưu → Hủy hộp; Lưu → xác nhận | Lần đầu phiếu và tồn giữ nguyên; lần sau phiếu 5 cái, tồn giảm 3 |
+| LD-05 | CR-005 | Cao | Mở sửa phiếu A rồi thoát, xóa phiếu B: hỏi lý do mới | Đã nhập lý do để sửa phiếu A | Thoát form, hủy phiếu B | Hộp hiện lại; lịch sử của B ghi lý do mới |
+| LD-06 | CR-005 | Cao | Chưa đặt mật mã: nhân viên thấy lời nhắc, Admin được mở hộp đặt | Chưa đặt mật mã | Nhân viên, rồi Admin bấm Sửa khách | Nhân viên: nhờ Admin đặt; Admin: hộp đặt mật mã, đặt xong làm tiếp |
+| LD-07 | CR-005 | Cao | Bán hàng, thu tiền, nhập hàng, báo cắt, giao may, về kho không hỏi mật mã | Đã đặt mật mã | Làm lần lượt từng việc | Không hiện hộp nào, số liệu đúng |
+| LD-08 | CR-005 | Vừa | Hộp mật mã vừa màn 360 px, nút đủ lớn | Điện thoại 360 px | Mở hộp | Không tràn ngang; nút và ô cao ít nhất 44 px |
+| SU-01 | CR-005 | Cao | Nút Lịch sử chỉnh sửa nằm ngay dưới Chi nhánh ở trang chủ, chỉ người được xem mới thấy | Admin, nhân viên bán hàng | Mở Kho; Admin tích quyền xem lịch sử ở màn Nhân viên; bỏ tích | Admin thấy nút sau nút Chi nhánh; nhân viên chỉ thấy khi có quyền, không phải tải lại; không có nút xóa |
+| SU-02 | CR-005 | Cao | Mỗi mục có giờ, người, nơi, việc, lý do, số cũ → mới; dòng cũ ghi Không có lý do | Đã hủy một phiếu có lý do | Mở Lịch sử chỉnh sửa; bật Hiện cả tạo mới | Mặc định chỉ thấy việc hủy kèm lý do; bật lên thì có cả dòng thêm mới |
+| SU-03 | CR-005 | Cao | Lọc theo ngày, người, nơi, loại việc, tìm theo lý do | Đã hủy một phiếu có lý do | Hủy phiếu kho; đổi tên chi nhánh; lần lượt chọn từng bộ lọc | Danh sách đúng theo từng bộ lọc |
+| SU-04 | CR-005 | Cao | Nhân viên chi nhánh có quyền chỉ thấy lịch sử chi nhánh mình, không thấy giá vốn | Hai chi nhánh, nhân viên thuộc Quận 1, có quyền xem lịch sử | Xóa phiếu ở cả hai chi nhánh và đổi giá vốn; nhân viên mở lịch sử | Chỉ có dòng của Quận 1; không có giá vốn |
+| SU-05 | CR-010 | Cao | Xóa từng mục lịch sử phải có mật mã và lý do | Đã hủy một phiếu có lý do | Bấm Xóa ở mục hủy đơn | Mục mất, có dấu vết ai xóa; phiếu và kho không đổi |
+| SU-06 | CR-010 | Cao | Xóa tất cả lịch sử: tải về trước, cần mật khẩu bảo mật | Đã hủy một phiếu có lý do | Đặt mật khẩu bảo mật; Xóa tất cả → tải về → sai mật khẩu → đúng | File tải có đủ dòng; sai thì không xóa; đúng thì chỉ còn dấu vết |
+| SU-07 | CR-005 | Vừa | Bố cục màn lịch sử ở 360 px | Đã hủy một phiếu có lý do | Mở lịch sử | Không tràn ngang |
+| SU-08 | CR-005 | Vừa | Bố cục màn lịch sử ở 1440 px | Đã hủy một phiếu có lý do | Mở lịch sử | Không tràn ngang |

@@ -108,6 +108,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | x_tem | In tem | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
+| | h_view | Xem lịch sử chỉnh sửa (`06` §6.9) | — | — | — | — | — |
 
 Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop = cột Quản lý cộng quản lý tài khoản. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
 
@@ -123,7 +124,8 @@ Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo 
 
 - Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình (BR-SYS-01).
 - Sửa phiếu: chỉ chủ hoặc chính người tạo (BR-PH-10). Xóa phiếu sản xuất/khoản trả: người tạo hoặc Toàn quyền.
-- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Bán hàng và Thủ kho, 31 quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit` (R1).
+- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Bán hàng và Thủ kho, quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit` và `h_view` (R1). Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
+- **Xóa lịch sử chỉnh sửa:** Admin và Chủ shop (`06` §6.9).
 
 ## 4. Đặc tả module
 

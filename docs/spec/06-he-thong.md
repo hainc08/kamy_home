@@ -27,7 +27,7 @@
 | BR-TK-06 | Khóa, xóa, đặt lại mật khẩu, đổi vai trò: đăng xuất ngay mọi máy của người đó. Yêu cầu đang gửi dở lúc đó cũng bị từ chối (401) |
 | BR-TK-07 | Đổi vai trò: nhận quyền mẫu của vai trò mới |
 | BR-TK-08 | Xóa: hỏi mật mã thao tác (nếu đã đặt), báo số việc chưa xong. Phiếu và lịch sử cũ giữ nguyên |
-| BR-TK-09 | Mọi thay đổi tài khoản ghi vào Lịch sử thay đổi (ai, tài khoản nào), không có mật khẩu |
+| BR-TK-09 | Mọi thay đổi tài khoản ghi vào Lịch sử chỉnh sửa (ai, tài khoản nào), không có mật khẩu |
 | BR-TK-10 | Khôi phục bản sao lưu cũ: người được tạo hoặc đổi vai trò sau bản đó vẫn còn tài khoản; lúc server khởi động, họ nhận lại quyền mẫu của vai trò (quyền chi tiết chỉnh tay phải tích lại) |
 
 **Màn Nhân viên** (chỉ Admin, Chủ shop thấy mục này; Member gọi thẳng API bị 403):
@@ -49,12 +49,20 @@ US-NV-01. Given Admin tạo kho_1 vai trò Thủ kho, When người đó đăng 
 | Băm | PBKDF2-SHA256 | PBKDF2-SHA256 |
 | Định dạng | 4–12 chữ số | ≥ 6 ký tự |
 | Ai đặt/đổi/quên | Chủ (quên không cần mã cũ) | Chủ |
-| Ai đọc | Mọi thành viên | Chỉ chủ |
-| Dùng khi | Chủ bật: mọi nút có nhãn Sửa, Xóa/Xoá, Khôi phục, Bỏ khỏi tồn, Bỏ vải vụn, Đổi cây, Bỏ liên kết, Hủy phiếu/đơn/nhập/xuất/bán/giao/trả/thanh toán/chuyển; các lệnh AI sửa/xóa tương ứng; khôi phục, xóa toàn bộ. Không gác chat, nút `data-nopin` | Xóa toàn bộ dữ liệu |
-| Sai | 5 lần → khóa 5 phút, đếm trên máy (`pinfail`, `pinlock`) | 5 lần → khóa 5 phút (`pwfail`, `pwlock`) |
-| Đúng | Miễn hỏi 30 giây | — |
+| Ai đọc mã băm | Không ai, server kiểm | Chỉ chủ |
+| Dùng khi | Luôn bắt buộc (trừ bản demo không đăng nhập): mọi nút có nhãn Sửa, Xóa/Xoá, Khôi phục, Bỏ khỏi tồn, Bỏ vải vụn, Đổi cây, Bỏ liên kết, Hủy phiếu/đơn/nhập/xuất/bán/giao/trả/thanh toán/chuyển; các lệnh AI sửa/xóa tương ứng; khôi phục, xóa toàn bộ. Không gác chat, nút `data-nopin` | Xóa toàn bộ dữ liệu; Xóa tất cả lịch sử (§6.9) |
+| Sai | 5 lần → khóa 5 phút, server đếm theo tài khoản | 5 lần → khóa 5 phút (`pwfail`, `pwlock`) |
+| Đúng | 5 phút sau không hỏi lại mật mã trên máy đó; lý do vẫn ghi mỗi lần | — |
 
-US-PIN-01. Given chủ đã bật PIN, When nhân viên bấm "Hủy phiếu" và nhập sai 5 lần, Then máy đó bị khóa nhập 5 phút; When nhập đúng, Then được thao tác và 30 giây sau mới hỏi lại.
+US-PIN-01. Given đã đặt mật mã, When nhân viên bấm "Hủy phiếu" và nhập sai 5 lần, Then tài khoản đó bị khóa nhập 5 phút; When nhập đúng và ghi lý do, Then được thao tác, trong 5 phút sau chỉ hỏi lý do.
+
+**Mật mã và lý do (CR-005).**
+
+- BR-PIN-01. Sửa, hủy, xóa, khôi phục dữ liệu đã lưu phải có mật mã và lý do (1–300 ký tự), nhập chung một hộp. Tạo mới, xem, in, nhắn tin không hỏi. Kiểm kê, sửa số tồn tính là sửa.
+- BR-PIN-02. Server kiểm: nhập đúng thì cấp "vé" gắn với phiên đăng nhập, dùng được 60 phút cho thao tác đang làm. Ghi mà thiếu vé thì bị từ chối (428), không có gì bị đổi. Server khởi động lại thì phải nhập lại.
+- BR-PIN-03. Phần app tự cập nhật khi bán, nhập, sản xuất (tồn, giá vốn, định mức…) không cần vé. Danh sách trường ở `AUTO` trong `local/guard.mjs`. Người rành kỹ thuật gọi thẳng server vẫn đổi được các trường này; lịch sử vẫn ghi lại.
+- BR-PIN-04. Một mật mã chung cho cả shop, Admin đặt. Chưa đặt thì không ai sửa, hủy, xóa được.
+- BR-PIN-05. Mật mã và mã băm không nằm trong lịch sử, sao lưu, hay dữ liệu gửi về trình duyệt.
 
 ## 6.4 Bàn giao (chat và thông báo)
 
@@ -108,7 +116,19 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - BR-AI-03. Bản web: gọi qua `/api/ai` ở server khi có `ANTHROPIC_API_KEY`; không có khóa → ẩn nút AI, app dùng tay đủ; lỗi/bận → đường dự phòng "chép lệnh sang ChatGPT, Gemini…".
 - Giọng nói: Web Speech API vi-VN ở nút 🎤.
 
-## 6.9 Khác
+## 6.9 Lịch sử chỉnh sửa (CR-005, CR-010)
+
+- **Mở:** nút "🕘 Lịch sử chỉnh sửa" ngay dưới Chi nhánh ở trang chủ; người của chi nhánh thấy ở cuối màn chi nhánh; thẻ trong màn Nhân viên.
+- **Ai xem:** Admin, Chủ shop, người có quyền `h_view`. Người của chi nhánh chỉ thấy dòng của chi nhánh mình. Dòng về vốn, vải, NVL, tiền công, sản xuất, công nợ chỉ hiện khi có quyền xem mục đó; giá vốn, tiền công bị bỏ khỏi dòng nếu thiếu `p_cost`, `m_pay`. Server lọc.
+- **Mỗi mục:** giờ, người, nơi, việc đã làm, lý do, số cũ → số mới. Các lần ghi của cùng một thao tác gom thành một mục. Không có lý do thì ghi "Không có lý do".
+- **Lọc:** ngày, người, nơi, loại (Chỉnh sửa; Hủy, xóa; Khôi phục), gõ chữ. Mặc định không hiện tạo mới và phần app tự cập nhật; tích "Hiện cả tạo mới" để xem.
+- BR-LS-01. Không ai sửa được lịch sử. Chỉ Admin, Chủ shop xóa được.
+- BR-LS-02. Xóa một mục: mật mã và lý do; xóa cả cụm của thao tác đó, gồm dòng đang ẩn.
+- BR-LS-03. Xóa tất cả: mật khẩu bảo mật, server kiểm, sai 5 lần khóa 5 phút. Không theo bộ lọc. Có nút tải lịch sử về máy (JSON) trước khi xóa.
+- BR-LS-04. Mỗi lần xóa ghi một dòng: ai, lúc nào, bao nhiêu dòng, lý do. Dòng này không xóa được.
+- Không đụng tới Nhật ký hủy xóa (§6.5) và không nằm trong sao lưu.
+
+## 6.10 Khác
 
 - Trang chủ: Khu vực sản xuất, chi phí · Nhập NVL · Bán thanh lý · Kết sổ cuối ngày · Chi nhánh · Nhập tồn đầu kỳ.
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.

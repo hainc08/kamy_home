@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3.3 và `06`, `07` mục 7.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm** (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Spec đã chốt: Rồi (20/12/2026, `docs/spec/06` mục 6.9; `00` mục 3.4; `07` mục 7.4)
+- Trạng thái dev: Đã merge vào dev — commit 0feef52, ngày 20/12/2026
 - Liên quan: CR-001 (màn Lịch sử thay đổi), CR-003 (ba cấp tài khoản), CR-005 (đổi tên thành "Lịch sử chỉnh sửa", chuyển ra dưới mục Chi nhánh)
 
 ## Yêu cầu (nguyên văn)
@@ -55,6 +55,16 @@ Lịch sử dùng để biết ai đã sửa gì. Cho xóa thì người có quy
 | --- | --- | --- |
 | 10.1 | Cả Admin và Chủ shop đều được quyền | Mở cho cả hai. **Khác đề xuất ban đầu** |
 | 10.2, 10.3 | Bỏ qua | Theo đề xuất: giữ dòng ghi lại việc xóa; xóa từng mục dùng mật mã và lý do của CR-005 |
+
+## Đã đổi
+
+- Nút Xóa ở từng mục, nút Xóa tất cả và Tải lịch sử về máy trong màn Lịch sử chỉnh sửa: `local/kamy-patch.js`.
+- `POST /api/audit/delete`, `POST /api/audit/wipe` trong `local/server.mjs`. Mỗi lần xóa để lại một dòng dấu vết không xóa được.
+- Không đổi cấu trúc bảng database.
+
+## Đã kiểm
+
+`test/ticket.test.mjs`; giao diện SU-05, SU-06; chạy riêng phần xóa trên MySQL 8.4 và MariaDB 10.11 (loại Hostinger dùng).
 
 ## Ngoài phạm vi
 
