@@ -1,0 +1,264 @@
+/*
+ * kamy-chuyen.js – chuyển hàng giữa kho tổng và chi nhánh, hai bên xác nhận (CR-004, docs/spec/04 mục 4.1). Chạy SAU script của app.
+ * Phiếu nằm ở nhóm transfers, chỉ ghi qua /api/transfer (luật: local/transfer.mjs). App gọi vào window.kpXf ở các chỗ chèn bằng
+ * HTML_FIXES chuyen_hang, dang_chuyen (local/server.mjs). Biến của app đọc qua window.KPAPP.
+ */
+(function () {
+  "use strict";
+  const A = () => window.KPAPP || {};
+  const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
+  const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const toast = (s, ms) => g(() => A().toast(s, ms));
+  const sum = (L) => (L || []).reduce((a, l) => a + (+l.qty || 0), 0), key = (l) => l.color + "__" + l.size, full = (l) => l.code + "|" + key(l);
+  const when = (t) => (t ? new Date(t).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "");
+  const brN = (id) => g(() => A().BRS[id].name, "") || "chi nhánh";
+  const OPEN = ["wait_br", "wait_main", "x_br", "x_main"];
+  let XF = {}, ready = false; // phiếu chuyển: mã -> dữ liệu
+
+  const css = document.createElement("style");
+  css.textContent = `
+.kpxbar{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 10px;padding:10px 14px;border:0;border-radius:14px;color:#fff;font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.kpxbar span{flex:1;min-width:0}.kpxbar.r{background:#c81e1e}.kpxbar.o{background:#b45309}
+.kpxst{display:inline-block;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#e5e7eb;color:#1f2937}
+.kpxst.r{background:#fde8e8;color:#9b1c1c}.kpxst.o{background:#fef3c7;color:#854d0e}.kpxst.g{background:#def7ec;color:#03543f}
+#kpxd .kpxdiff td{background:#fef3c7;color:#713f12}#kpxd td input{width:84px;min-height:44px;text-align:right;font:inherit;font-size:16px;border:1.5px solid var(--line,#e4dfdb);border-radius:10px;padding:4px 8px;background:var(--bg,#fff);color:var(--ink,#161616)}
+#kpxd .kpxb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#kpxd .kpxb .btn{min-height:46px}
+#kpxwhy{z-index:2147483000}#kpxwhy textarea{width:100%;box-sizing:border-box;min-height:80px;border:1.5px solid var(--line,#e4dfdb);border-radius:12px;padding:10px;font:inherit;font-size:16px;background:transparent;color:inherit}
+#kpxwhy .kpe{color:#b91c1c;font-size:14px;min-height:20px;margin:6px 0}#kpxwhy .row{display:flex;gap:8px}#kpxwhy .row .btn{flex:1;min-height:46px}`;
+  document.head.appendChild(css);
+
+  /* ---------- ai làm được gì (server kiểm lại) ---------- */
+  function me() {
+    const m = window.KPME || {}, boss = !!m.owner || m.role === "shop", R = (k) => !!g(() => A().R(k), false), branch = boss ? "" : g(() => A().myBr(), "") || "";
+    return { uid: m.uid || "", boss, branch, main: boss || (R("t_ok") && !branch), sell: R("s_out") || R("s_in") };
+  }
+  const isBr = (w, t) => w.boss || (w.sell && w.branch === t.br);
+  const mine = (w, t) => isBr(w, t) || w.main || (!w.branch && t.by === w.uid);
+  const needBr = (t) => t.st === "wait_br" || t.st === "x_main", needMain = (t) => t.st === "wait_main" || t.st === "x_br";
+  const all = () => Object.entries(XF).map(([id, t]) => ({ ...t, id })).sort((a, b) => lastAt(b) - lastAt(a));
+  const lastAt = (t) => t.hist?.at(-1)?.at || t.at || 0;
+  function label(t) {
+    if (t.st === "wait_br") return ["Chờ chi nhánh duyệt", "r"];
+    if (t.st === "wait_main") return [t.type === "back" ? "Chờ kho tổng nhận hàng" : "Chờ kho tổng xác nhận", "o"];
+    if (t.st === "x_br") return ["Chi nhánh xin hủy, chờ kho tổng trả lời", "o"];
+    if (t.st === "x_main") return ["Kho tổng xin hủy, chờ chi nhánh trả lời", "r"];
+    return t.st === "done" ? ["Hoàn tất", "g"] : ["Đã hủy", ""];
+  }
+  const title = (t) => (t.type === "in" ? `Kho tổng → ${brN(t.br)}` : `${brN(t.br)} → Kho tổng`);
+
+  /* ---------- gửi lên server ---------- */
+  async function post(b) {
+    try {
+      const r = await fetch("/api/transfer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+      return { status: r.status, ...(await r.json().catch(() => ({}))) };
+    } catch { return { status: 0 }; }
+  }
+  // Trả true nếu đã ghi. Lỗi thì báo bằng câu của server, không đổi gì trên màn.
+  async function send(b) {
+    const act = () => (window.kpAct ? window.kpAct() : {});
+    let r = await post({ ...b, act: act() });
+    if (r.status === 428 && window.kpPinGate) {
+      if (window.kpTicket) window.kpTicket.dead = true;
+      if (!(await window.kpPinGate("hủy phiếu chuyển hàng"))) return false;
+      r = await post({ ...b, act: act() });
+    }
+    if (r.status === 200) {
+      if (b.a === "cancel" && window.kpTicket) window.kpTicket.used = Date.now();
+      if (r.doc) XF[b.id] = r.doc;
+      draw();
+      return true;
+    }
+    toast(r.status === 0 ? "Chưa kết nối được server, thử lại sau." : r.status === 401 ? "Phiên đăng nhập đã hết, tải lại trang rồi đăng nhập lại." : r.error && !/^[a-z_-]+$/.test(r.error) ? r.error : "Chưa lưu được, thử lại sau.", 7000);
+    return false;
+  }
+  const newId = () => { const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; return [...crypto.getRandomValues(new Uint8Array(20))].map((x) => a[x % a.length]).join(""); };
+
+  function askWhy(head, ok) { // hộp ghi lý do (việc không cần mật mã)
+    return new Promise((done) => {
+      const ov = document.createElement("div"); ov.id = "kpxwhy"; ov.className = "kpov";
+      ov.innerHTML = `<div class="kpbox" role="dialog" aria-modal="true"><h2>${h(head)}</h2><label for="kpxw" style="display:block;font-weight:700;margin:10px 0 6px">Lý do</label><textarea id="kpxw" maxlength="300"></textarea><div class="kpe" role="alert"></div><div class="row"><button class="btn" data-ok data-nopin>${h(ok)}</button><button class="btn g" data-no data-nopin>Quay lại</button></div></div>`;
+      document.body.appendChild(ov);
+      const t = ov.querySelector("textarea"), fin = (v) => { ov.remove(); done(v); };
+      ov.querySelector("[data-no]").onclick = () => fin("");
+      ov.querySelector("[data-ok]").onclick = () => { const v = t.value.trim(); if (!v) { ov.querySelector(".kpe").textContent = "Chưa ghi lý do"; return t.focus(); } fin(v); };
+      ov.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); fin(""); } };
+      setTimeout(() => t.focus(), 50);
+    });
+  }
+  async function askCancel() { // trả { ok, reason }: bật mật mã thì lý do nằm trong vé
+    if (!window.kpPinGate) { const reason = await askWhy("Hủy phiếu chuyển hàng", "Gửi yêu cầu hủy"); return { ok: !!reason, reason }; }
+    const k = window.kpTicket;
+    return { ok: (k && !k.used && !k.dead && Date.now() - k.at < 60000) || (await window.kpPinGate("hủy phiếu chuyển hàng")) };
+  }
+
+  /* ---------- chi tiết một phiếu ---------- */
+  function docHTML(t, id) {
+    const w = me(), br = isBr(w, t), edit = t.st === "wait_br" && br, [lab, tone] = label(t), thay = w.boss ? " thay chi nhánh" : "";
+    const got = new Map((t.recv || []).map((l) => [full(l), l.qty])), show = edit || !!t.recv, P = g(() => A().P, {}) || {};
+    let last = "";
+    const rows = t.lines.map((l, i) => {
+      const q = t.recv ? got.get(full(l)) || 0 : l.qty, head = l.code !== last ? `<tr><td colspan="${show ? 3 : 2}"><b>${h(l.code)}</b> ${h(P[l.code]?.name || "")}</td></tr>` : "";
+      last = l.code;
+      return `${head}<tr class="${show && q !== l.qty ? "kpxdiff" : ""}" data-row="${i}"><td style="padding-left:12px">${h(l.color)} · ${l.size ? "size " + h(l.size) : "SL tổng"}</td><td class="r">${l.qty}</td>${show ? `<td class="r">${edit ? `<input type="number" min="0" step="1" inputmode="numeric" data-rq="${i}" value="${q}" aria-label="Số nhận ${h(l.code + " " + l.color + " " + l.size)}">` : `<b>${q}</b>`}</td>` : ""}</tr>`;
+    }).join("");
+    const B = [], btn = (a, l, c = "") => B.push(`<button class="btn ${c}" data-xa="${a}" data-nopin>${l}</button>`);
+    if (edit) btn("accept", "Xác nhận đã nhận" + thay);
+    if (t.st === "wait_main" && w.main) {
+      btn("confirm", t.type === "back" ? "Đã nhận hàng" : "Xác nhận hoàn tất");
+      if (t.type === "in") btn("recheck", "Trả lại để kiểm", "g"); else btn("refuse_back", "Không nhận hàng", "g");
+    }
+    if ((t.st === "x_main" && br) || (t.st === "x_br" && w.main)) { const s = t.st === "x_main" ? thay : ""; btn("agree", "Đồng ý hủy" + s); btn("refuse", "Không đồng ý hủy" + s, "g"); }
+    if (["wait_br", "wait_main", "done"].includes(t.st) && mine(w, t)) btn("cancel", "Hủy phiếu", "g r2");
+    const wait = t.st === "wait_br" && !br ? `Đang chờ ${h(brN(t.br))} kiểm hàng và xác nhận.` : (t.st === "wait_main" || t.st === "x_br") && !w.main ? "Đang chờ kho tổng trả lời." : t.st === "x_main" && !br ? `Đang chờ ${h(brN(t.br))} trả lời.` : "";
+    return `<div id="kpxd" data-id="${h(id)}" data-st="${t.st}"><button class="btn g s" data-xback data-nopin style="margin-bottom:8px">‹ Phiếu chuyển hàng</button>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">🚚 ${h(title(t))}</h2><div class="hint" style="margin:2px 0 0">${t.type === "back" ? (t.dest === "good" ? "Trả hàng tốt" : "Trả hàng lỗi, hỏng") + " · " : ""}${when(t.at)} · 👤 ${h(t.byName || "")}</div></div><span class="kpxst ${tone}">${lab}</span></div>
+${t.x && t.st !== "done" ? `<div class="note" style="margin-top:10px">${t.st === "cancel" ? "Đã hủy" : t.x.side === "br" ? "Chi nhánh xin hủy" : "Kho tổng xin hủy"}: <b>${h(t.x.reason)}</b> · 👤 ${h(t.x.byName)} · ${when(t.x.at)}</div>` : ""}
+${wait ? `<div class="note" style="margin-top:10px">${wait}</div>` : ""}${edit ? '<div class="hint" style="margin:10px 0 0">Đếm hàng rồi sửa cột Nhận nếu khác số gửi.</div>' : ""}
+<div class="wrapx" style="margin-top:10px"><table class="inv-tb"><thead><tr><th>Mã · màu · size</th><th class="r">Gửi</th>${show ? '<th class="r">Nhận</th>' : ""}</tr></thead><tbody>${rows}</tbody></table></div>
+<div class="tot" style="margin-top:8px"><span>Tổng</span><b data-xtot>${tot(t, t.recv)}</b>${t.fee ? `<span>Phí chuyển hàng (${t.feeM === "transfer" ? "chuyển khoản" : "tiền mặt"})</span><b class="money">${(+t.fee).toLocaleString("vi-VN")} đ</b>` : ""}</div>
+${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
+<div class="kpxb">${B.join("")}<button class="btn g" data-xclose data-nopin>Đóng</button></div>
+<h3 style="margin:16px 0 6px">Nhật ký phiếu</h3>${(t.hist || []).slice().reverse().map((x) => `<div class="sb" style="padding:6px 0;border-top:1px solid var(--line)">${when(x.at)} · 👤 ${h(x.byName || "")} · <b>${h(x.act)}</b>${x.thay ? " (làm thay chi nhánh)" : ""}${x.txt ? " · " + h(x.txt) : ""}</div>`).join("")}</div>`;
+  }
+  const tot = (t, recv) => `Gửi ${sum(t.lines)}${recv ? ` · Nhận ${sum(recv)}` : ""} cái`;
+  const readRecv = (t) => t.lines.map((l, i) => { const e = document.querySelector(`#kpxd [data-rq="${i}"]`), v = e.value.trim(); return { ...l, qty: /^\d+$/.test(v) ? +v : NaN }; });
+  let from = null; // danh sách đang mở trước khi vào phiếu
+  function open(id) {
+    const t = XF[id];
+    if (!t) return false;
+    A().sheet(docHTML(t, id));
+    const sh = document.getElementById("sh");
+    sh.oninput = (e) => {
+      if (!e.target.matches("[data-rq]")) return;
+      const R = readRecv(t), i = +e.target.dataset.rq;
+      e.target.closest("tr").classList.toggle("kpxdiff", R[i].qty !== t.lines[i].qty);
+      document.querySelector("#kpxd [data-xtot]").textContent = tot(t, R.map((l) => ({ qty: l.qty || 0 })));
+    };
+    sh.onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if ("xclose" in b.dataset) return A().close();
+      if ("xback" in b.dataset) return list(from || {});
+      if (b.dataset.xa) await act(id, t, b.dataset.xa, b);
+    };
+    return true;
+  }
+  async function act(id, t, a, b) {
+    const body = { a, id, st: t.st };
+    if (a === "accept") {
+      body.recv = readRecv(t);
+      if (body.recv.some((l) => !(l.qty >= 0))) return toast("Số nhận phải là số nguyên từ 0 trở lên", 4000);
+      if (!sum(body.recv)) return toast("Không nhận cái nào thì bấm Hủy phiếu", 4000);
+    }
+    const BB = [...document.querySelectorAll("#kpxd [data-xa]")]; BB.forEach((x) => (x.disabled = true));
+    try {
+      if (a === "cancel") { const r = await askCancel(); if (!r.ok) return; body.reason = r.reason; }
+      if (a === "recheck") { body.reason = await askWhy("Trả lại để chi nhánh kiểm", "Trả lại"); if (!body.reason) return; }
+      if (a === "refuse_back") { body.reason = await askWhy("Không nhận hàng trả về", "Không nhận hàng"); if (!body.reason) return; }
+      if (await send(body)) { toast(DONE[a] || "Đã lưu", 3500); open(id); }
+      else if (XF[id] && XF[id].st !== t.st) open(id);
+    } finally { BB.forEach((x) => (x.disabled = false)); }
+  }
+  const DONE = { accept: "Đã xác nhận, chờ kho tổng", confirm: "Đã hoàn tất phiếu", recheck: "Đã trả lại, chờ chi nhánh kiểm", cancel: "Đã gửi yêu cầu hủy, chờ bên kia đồng ý", agree: "Đã hủy phiếu", refuse: "Phiếu tiếp tục như trước", refuse_back: "Đã trả hàng về chi nhánh" };
+
+  /* ---------- danh sách phiếu ---------- */
+  // o: { br: chỉ một chi nhánh (làm phần của chi nhánh đó), tab: need|wait|end }
+  function split(o) {
+    const w = me(), br = w.branch || o.br || "", L = all().filter((t) => !br || t.br === br), need = (t) => (br ? needBr(t) && isBr(w, t) : needMain(t) && w.main);
+    return { br, need: L.filter((t) => need(t)), wait: L.filter((t) => OPEN.includes(t.st) && !need(t)), end: L.filter((t) => !OPEN.includes(t.st)).slice(0, 200) };
+  }
+  function list(o = {}) {
+    if (window.navMark) window.navMark(list, [o]);
+    from = o;
+    const D = split(o), tab = o.tab || (D.need.length || !D.wait.length ? "need" : "wait"), L = D[tab];
+    A().sheet(`<div id="kpxl" data-nodirty data-tab="${tab}"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🚚 Phiếu chuyển hàng${D.br ? " · " + h(brN(D.br)) : ""}</h2><button class="btn g" data-xclose data-nopin>Đóng</button></div>
+<div class="seg" style="margin:10px 0;flex-wrap:wrap">${[["need", "Cần xử lý"], ["wait", "Đang chờ bên kia"], ["end", "Đã xong, đã hủy"]].map(([k, l]) => `<button data-xtab="${k}" data-nopin class="${k === tab ? "on" : ""}">${l} (${D[k].length})</button>`).join("")}</div>
+${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.lines); return `<div class="pr" data-xid="${h(t.id)}" role="button" tabindex="0" style="width:100%;cursor:pointer;grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${h(title(t))} · ${sum(t.lines)} cái${r ? `, nhận ${sum(t.recv)}` : ""}</div><div class="sb">${when(t.at)} · 👤 ${h(t.byName || "")} · ${h([...new Set(t.lines.map((x) => x.code))].slice(0, 4).join(", "))}</div><span class="kpxst ${c}" style="margin-top:4px">${l}</span></div><span>›</span></div>`; }).join("") || `<div class="hint">${tab === "need" ? "Không có phiếu nào cần xử lý." : "Chưa có phiếu nào."}</div>`}</div>`);
+    const sh = document.getElementById("sh");
+    sh.onclick = (e) => {
+      const b = e.target.closest("button,[data-xid]"); if (!b) return;
+      if ("xclose" in b.dataset) return A().close();
+      if (b.dataset.xtab) return list({ ...o, tab: b.dataset.xtab });
+      if (b.dataset.xid) { from = { ...o, tab }; if (window.navMark) window.navMark(open, [b.dataset.xid]); open(b.dataset.xid); }
+    };
+  }
+
+  /* ---------- thanh báo và nút mở danh sách ---------- */
+  function bars() {
+    const w = me(), T = Object.values(XF), home = document.getElementById("hgo"), v = document.querySelector('#sh #brw[data-brv="view"]'), id = v && (w.branch || g(() => A().BRC, ""));
+    const n = (f) => T.filter(f).length, ok = n((t) => t.st === "wait_main"), x = n((t) => t.st === "x_br");
+    put(home?.closest(".row"), "kpxmain", w.main && !w.branch && ok + x ? [`Có ${ok + x} đơn từ chi nhánh chờ xác nhận (${ok} xác nhận, ${x} xin hủy)`, "o"] : null, () => list({}));
+    const sees = id && (w.boss || w.branch === id), a = sees ? n((t) => t.br === id && t.st === "wait_br") : 0, c = sees ? n((t) => t.br === id && t.st === "x_main") : 0;
+    const at = v?.querySelector(".kp");
+    put(at, "kpxbr", a ? [`Có ${a} đơn mới cần duyệt`, "r"] : null, () => list({ br: id }));
+    put(at, "kpxbx", c ? [`Có ${c} phiếu kho tổng xin hủy, chờ xác nhận`, "r"] : null, () => list({ br: id }));
+    const lk = (box, o) => { if (box && !box.querySelector("[data-xlist]")) { const b = document.createElement("button"); b.className = "btn g"; b.dataset.xlist = ""; b.dataset.nopin = ""; b.textContent = "🚚 Phiếu chuyển hàng"; b.onclick = (e) => { e.stopPropagation(); list(o()); }; box.appendChild(b); } };
+    lk(document.querySelector("#sh [data-brxf], #sh [data-brrcv]")?.parentElement, () => ({}));
+    lk(at, () => ({ br: w.branch || g(() => A().BRC, "") }));
+  }
+  function put(before, id, t, go) {
+    let b = document.getElementById(id);
+    if (!t || !before) return b?.remove();
+    if (!b || b.nextElementSibling !== before) { if (b?.parentElement !== before.parentElement) { b?.remove(); b = document.createElement("button"); b.id = id; b.dataset.nopin = ""; before.before(b); } }
+    b.className = "kpxbar nopdf " + t[1]; b.onclick = (e) => { e.stopPropagation(); go(); };
+    const s = `<span>${h(t[0])}</span>›`; if (b.innerHTML !== s) b.innerHTML = s;
+  }
+  // Có thay đổi: vẽ lại thanh báo, danh sách và phiếu đang mở (phiếu chỉ vẽ lại khi trạng thái đã khác, để không mất số đang gõ).
+  function draw() {
+    g(bars);
+    if (!document.getElementById("ov")?.classList.contains("on")) return;
+    const d = document.getElementById("kpxd"), l = document.getElementById("kpxl");
+    if (d && XF[d.dataset.id] && XF[d.dataset.id].st !== d.dataset.st) g(() => open(d.dataset.id));
+    else if (l) { const y = document.getElementById("sh").scrollTop; g(() => list({ ...(from || {}), tab: l.dataset.tab })); document.getElementById("sh").scrollTop = y; }
+  }
+
+  /* ---------- hàng đang trên đường (giống inTransit ở transfer.mjs) ---------- */
+  function qty(code) {
+    const o = {};
+    for (const t of Object.values(XF)) {
+      if (!OPEN.includes(t.st) || t.x?.prev === "done" || (t.type === "back" && t.dest !== "good")) continue;
+      for (const l of t.type === "in" ? t.hold || [] : t.lines) if (l.code === code && l.qty) o[key(l)] = (o[key(l)] || 0) + l.qty;
+    }
+    return o;
+  }
+  const total = (code) => Object.values(qty(code)).reduce((a, v) => a + v, 0);
+
+  window.kpXf = {
+    // Gọi từ brCommit: gửi phiếu mới. Trả mã phiếu, null nếu chưa lưu được (phiếu đang soạn giữ nguyên).
+    async create(BS, L) {
+      const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash" };
+      const k = JSON.stringify(b); // gửi lại đúng phiếu đó do mất mạng thì giữ mã cũ, server không trừ kho lần hai
+      if (BS.kpKey !== k) { BS.kpKey = k; BS.kpId = newId(); }
+      const id = BS.kpId;
+      if (!(await send({ ...b, id }))) return null;
+      toast(BS.type === "in" ? `Đã gửi ${sum(L)} cái, chờ ${brN(BS.br)} duyệt` : `Đã gửi ${sum(L)} cái về kho tổng, chờ kho tổng nhận`, 4000);
+      return id;
+    },
+    open,
+    list,
+    // Gọi từ brDel: phiếu chuyển không xóa thẳng mà xin bên kia đồng ý. Phiếu có từ trước cũng đi đường này.
+    async cancel(m) {
+      const r = await askCancel(); if (!r.ok) return;
+      if (await send({ a: "cancel", id: m.id, st: XF[m.id]?.st || "done", reason: r.reason })) { toast(DONE.cancel, 4000); open(m.id); }
+    },
+    noRestore() { toast("Phiếu chuyển hàng đã hủy không khôi phục được. Lập phiếu mới nếu cần chuyển lại.", 6000); },
+    // Mã đang có hàng trên đường. Truyền thêm mã mới, dòng màu, dòng size của form sửa thì chỉ chặn khi đổi đúng phần đang chuyển.
+    busy(code, next, cols, sizes) {
+      const K = new Set();
+      for (const t of Object.values(XF)) if (OPEN.includes(t.st)) for (const l of t.lines) if (l.code === code) K.add(key(l));
+      const kept = (L, v) => (L || []).some((x) => x.orig === v && x.name.trim() === v);
+      const hit = [...K].some((k) => { const i = k.lastIndexOf("__"), z = k.slice(i + 2); return !cols || next !== code || !kept(cols, k.slice(0, i)) || (z && !kept(sizes, z)); });
+      if (hit) toast("Mã này đang có hàng chuyển đi chi nhánh, xử lý xong phiếu rồi đổi.", 6000);
+      return hit;
+    },
+    qty, total,
+    note: (code) => { const n = total(code); return n ? ` · 🚚 Đang chuyển: ${n} cái` : ""; },
+  };
+
+  (function start() {
+    if (!g(() => A().db, null) || !window.KPME) return setTimeout(start, 200);
+    A().db.collection("transfers").onSnapshot((s) => { XF = Object.fromEntries(s.docs.map((d) => [d.id, d.data()])); ready = true; draw(); }, () => {});
+    const sh = document.getElementById("sh");
+    if (sh) new MutationObserver(() => g(bars)).observe(sh, { childList: true });
+    setInterval(() => ready && g(bars), 1500); // chi nhánh, quyền đổi sau khi mở trang
+  })();
+})();

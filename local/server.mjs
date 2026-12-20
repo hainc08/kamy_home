@@ -27,6 +27,7 @@ const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
+const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return def; } };
@@ -434,7 +435,7 @@ async function transferApi(req, b, whoNow) {
     const r = xfStep(db, { ...b, reason }, who);
     if (r.error) throw new Deny(r.status, r.error);
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
-    return { ok: true, st: r.doc.st };
+    return { ok: true, st: r.doc.st, doc: r.doc };
   });
 }
 // Ghi thẳng làm hỏng phiếu đang chuyển: trả câu báo lỗi, "" nếu được.
@@ -645,7 +646,7 @@ const HTML_FIXES = {
      "<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];" +
      "window.KPAPP={get isOwn(){return isOwn},get admin(){return admin},get P(){return P},get PA(){return PA},get MB(){return MB}," +
      "get OT(){return OT},get BRS(){return BRS},ask:(...a)=>ask(...a),get db(){return db},get me(){return me},get TYPES(){return TYPES},get editing(){return editing||PICK_EDIT},get REASON(){return REASON},get RGR(){return RGR}," +
-     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
+     "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst()};"],
   ],
   // Mật mã và lý do (CR-005): hộp hỏi ở kamy-patch.js thay hộp mật mã của app khi server bật chặn (window.kpPinGate, kpPinAsk).
   mat_ma_ly_do: [
@@ -655,7 +656,31 @@ const HTML_FIXES = {
     ["kể cả lệnh AI.`:'Chưa đặt mật mã. Hiện ai có quyền cũng sửa, xóa được mà không cần mật mã.'", "kể cả lệnh AI.`+(window.kpPinGate?' Lần nào cũng phải ghi lý do.':''):window.kpPinGate?'Chưa đặt mật mã. Phải đặt thì mọi người mới sửa, hủy, xóa, khôi phục được.':'Chưa đặt mật mã. Hiện ai có quyền cũng sửa, xóa được mà không cần mật mã.'"],
   ],
   bao_thieu_mat_ma: [
-    ["const c=String(e?.code||'');return c==='invalid_argument'", "const c=String(e?.code||'');return c==='ticket'?'Chưa lưu vì chưa nhập mật mã và lý do.':c==='invalid_argument'"],
+    ["const c=String(e?.code||'');return c==='invalid_argument'", "const c=String(e?.code||'');return c==='ticket'?'Chưa lưu vì chưa nhập mật mã và lý do.':e?.kpMsg?e.kpMsg:c==='invalid_argument'"],
+  ],
+  // Chuyển hàng hai bên xác nhận (CR-004): lập, xem, hủy phiếu nhận hàng và trả về kho đi qua kamy-chuyen.js; phí do server ghi lúc hoàn tất.
+  chuyen_hang: [
+    ["async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();", "async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();if((t==='in'||t==='back')&&!BS.edit)return kpXf.create(BS,L);"],
+    ["if(t==='in'&&fee>0){try{const now=Date.now();", "if(t==='in'&&fee>0&&!window.kpXf){try{const now=Date.now();"],
+    ["async function brDel(m){", "async function brDel(m){if(m.type==='in'||m.type==='back')return kpXf.cancel(m);"],
+    ["async function brRestore(m){", "async function brRestore(m){if(m.type==='in'||m.type==='back')return kpXf.noRestore(m);"],
+    ["function brDoc(id){navMark(brDoc,[id]);", "function brDoc(id){navMark(brDoc,[id]);if(window.kpXf&&kpXf.open(id))return;"],
+    ["if(code!==editing&&!await ask(`Đổi mã <b>", "if(kpXf.busy(editing,code,fCol,fSz))return;if(code!==editing&&!await ask(`Đổi mã <b>"],
+    ["async function delProduct(code){const p=P[code];if(!p)return;", "async function delProduct(code){const p=P[code];if(!p||kpXf.busy(code))return;"],
+    ["m.type!=='back'||m.dest!=='dmg'", "m.type!=='back'||m.dest!=='dmg'||m.xf"],
+    ["const BK_COLS=['matskip',", "const BK_COLS=['transfers','matskip',"],
+  ],
+  // Hàng đang chuyển: tính vào Vốn thực tế (đúng giá vốn từng đợt: lô kho tổng phủ thêm số đang đi đường) và hiện ở chi tiết mã.
+  dang_chuyen: [
+    ["const pools=RC.S[w]||{};let v=0;", "const pools=RC.S[w==='M+'?'M':w]||{};let v=0;"],
+    ["const qOf={};if(w==='M'){", "const qOf={};if(w==='M+')for(const c in P)for(const [k,q] of Object.entries(kpXf.qty(c))){const kk=c+'|'+k.split('__')[0];qOf[kk]=(qOf[kk]||0)+q}if(w==='M'||w==='M+'){"],
+    ["r.all=r.tq+r.kho+r.brT+r.wip+r.nvl+r.fab+r.kh;", "r.tr=0;try{const a=fifoVal('M+'),b=fifoVal('M');if(a!=null&&b!=null)r.tr=a-b;else for(const c in P)for(const [k,q] of Object.entries(kpXf.qty(c)))r.tr+=q*pcost(c,k.split('__')[0]);r.tr=Math.round(r.tr)}catch{}r.all=r.tq+r.kho+r.tr+r.brT+r.wip+r.nvl+r.fab+r.kh;"],
+    ["v.wip?[row('Hàng đang sản xuất (vải, NVL, công đã làm)',v.wip)]:[]", "v.tr?[row('🚚 Hàng đang chuyển giữa kho tổng và chi nhánh',v.tr)]:[],v.wip?[row('Hàng đang sản xuất (vải, NVL, công đã làm)',v.wip)]:[]"],
+    ["v.kho+v.brT+v.wip+v.nvl+v.fab)", "v.kho+v.tr+v.brT+v.wip+v.nvl+v.fab)"],
+    ["const all=total(p)+L.reduce(", "const all=total(p)+kpXf.total(code)+L.reduce("],
+    ["const all=total(p)+me0+L.reduce(", "const all=total(p)+kpXf.total(code)+me0+L.reduce("],
+    ["· kho chính ${total(p)}${L.map(", "· kho chính ${total(p)}${kpXf.note(code)}${L.map("],
+    ["· kho chính ${total(p)} · ${esc(brName(id))}", "· kho chính ${total(p)}${kpXf.note(code)} · ${esc(brName(id))}"],
   ],
   css_media_520: [
     ["#back span{font-size:14px}\n.kq{", "#back span{font-size:14px}}\n.kq{"],
@@ -723,7 +748,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -744,9 +769,9 @@ const server = http.createServer(async (req, res) => {
       const u = who(req);
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-tai-khoan.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : ACC_JS));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : ACC_JS));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;

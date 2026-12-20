@@ -45,7 +45,7 @@ test("từng bên chỉ làm được phần của mình", async () => {
   assert.equal(await stock(), t0 - 10);
   const ac = { a: "accept", id, st: "wait_br", recv: line(8) };
   assert.equal((await xf(b2.cookie, ac)).status, 403); assert.equal((await xf(kho.cookie, ac)).status, 403); assert.equal((await xf("", ac)).status, 401);
-  assert.deepEqual((await xf(b1.cookie, ac)).body, { ok: true, st: "wait_main" });
+  assert.equal((await xf(b1.cookie, ac)).body.st, "wait_main");
   const cf = { a: "confirm", id, st: "wait_main" };
   for (const w of [b1, nv]) assert.equal((await xf(w.cookie, cf)).status, 403);
   assert.equal((await xf(kho.cookie, cf)).status, 200);

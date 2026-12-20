@@ -224,14 +224,14 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   const COLL = {
     products: "Mã hàng", moves: "Phiếu kho", payments: "Thu chi", partners: "Khách / NCC", mats: "Nguyên vật liệu", matmv: "Phiếu NVL",
     bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", capital: "Vốn, chi phí", msup: "NCC nguyên vật liệu",
-    msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
+    msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", transfers: "Phiếu chuyển hàng", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
     ships: "Phiếu trở hàng", cutords: "Phiếu cắt hàng", staff: "Nhân viên", invites: "Lời mời nhân viên", settings: "Cài đặt", pin: "Mật mã sửa, xóa",
     proofs: "Chứng từ", matskip: "Bỏ qua NVL", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:",
   };
   const FIELD = {
     name: "Tên", code: "Mã", price: "Giá bán", cost: "Giá vốn", stock: "Tồn", minStock: "Tồn tối thiểu", colors: "Màu", sizes: "Size",
     phone: "SĐT", address: "Địa chỉ", note: "Ghi chú", amount: "Số tiền", lines: "Hàng trong phiếu", partner: "Khách / NCC", type: "Loại",
-    reason: "Lý do", status: "Trạng thái", qty: "Số lượng", unit: "Đơn vị", img: "Ảnh", imgs: "Ảnh", rights: "Quyền", levels: "Vai trò",
+    reason: "Lý do", recv: "Số nhận", hold: "Đang giữ ngoài kho", st: "Bước", x: "Yêu cầu hủy", status: "Trạng thái", qty: "Số lượng", unit: "Đơn vị", img: "Ảnh", imgs: "Ảnh", rights: "Quyền", levels: "Vai trò",
     dir: "Thu / chi", method: "Hình thức", at: "Ngày", total: "Tổng tiền", paid: "Đã trả", discount: "Giảm giá", ship: "Phí ship",
     debt: "Nợ", rows: "Các dòng", email: "Email", role: "Vai trò", supplier: "Nhà cung cấp", kind: "Loại", title: "Tiêu đề", val: "Giá trị",
     restock: "Cộng lại kho", move: "Phiếu", group: "Nhóm", cat: "Danh mục", desc: "Mô tả", hash: "Mật mã",

@@ -151,6 +151,7 @@
       if (prev === undefined) delete t[id]; else t[id] = prev;
       notify(c);
       const b = r ? await r.json().catch(() => ({})) : {};
+      if (r && r.status === 409) throw Object.assign(err("busy", b.error), { kpMsg: "Chưa lưu được: " + b.error + "." });
       throw err(b.error || "unavailable", r && r.status === 403 ? "Không có quyền ghi" : r && r.status === 428 ? "Chưa nhập mật mã và lý do nên chưa lưu" : "Không lưu được, kiểm tra server");
     }
   }
