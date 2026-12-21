@@ -24,7 +24,8 @@ export function cleanRights(role, rights) {
   r.a_staff = role === "shop";
   return r;
 }
-// Bản ghi staff/{uid} như app tự ghi (recSet): rights kèm levels, perms của đời cũ.
+// Bản ghi staff/{uid} như app tự ghi (recSet): rights kèm levels, perms của đời cũ. rv: quyền của Chủ shop đã đặt theo CR-023;
+// bản ghi Chủ shop chưa có rv là từ trước, có thể thiếu khóa, nên được coi là đủ quyền (server đặt lại lúc khởi động).
 export function staffDoc(r, now = Date.now()) {
   const lv = {
     products: r.p_add || r.p_edit || r.p_del ? "edit" : "view", stockin: r.s_in || r.s_ret ? "edit" : "none", stockout: r.s_out || r.s_rets ? "edit" : "none",
@@ -32,8 +33,10 @@ export function staffDoc(r, now = Date.now()) {
     reports: r.r_view ? "view" : "none", chat: r.c_send ? "edit" : r.c_view ? "view" : "none",
   };
   const perms = Object.fromEntries(["products", "stockin", "stockout", "partners"].map((k) => [k, lv[k] === "edit"]));
-  return { rights: r, levels: lv, perms, updatedAt: now };
+  return { rights: r, levels: lv, perms, updatedAt: now, ...(r.a_staff ? { rv: 1 } : {}) };
 }
+// Người sửa (has: quyền họ đang có) chỉ cấp được quyền của chính mình, trừ quyền người kia đã có sẵn. Trả quyền đầu tiên vượt quá, "" nếu không.
+export const overGrant = (rights, old, has) => RIGHT_KEYS.find((k) => k !== "p_view" && k !== "a_staff" && rights[k] && !old?.[k] && !has(k)) || "";
 
 export const normUser = (s) => String(s ?? "").trim().toLowerCase();
 const USER_RE = /^[a-z0-9][a-z0-9._]{1,31}$/;

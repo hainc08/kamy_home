@@ -1,0 +1,103 @@
+// Admin bật, tắt quyền của Chủ shop, mất thật ở server (CR-023)
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { startServer, seedUsers, newPw, tmpDir, login, call as call0, mkAcc, setPin, ticket } from "./helpers.mjs";
+import { RIGHT_KEYS } from "../local/accounts.mjs";
+
+const ENV = { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@t.vn,chu2@t.vn" }, PW = newPw(), PIN = "2468", dir = tmpDir();
+let s, own, own2, cs, cs2, nv, adminUid;
+const call = (ck, p, b) => call0(s.base, ck, p, b);
+const rec = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"), "utf8"));
+const all = (off = []) => Object.fromEntries(RIGHT_KEYS.map((k) => [k, !off.includes(k)]));
+const tat = async (...off) => { const r = await call(own, "/api/accounts/update", { uid: cs.uid, rights: all(off) }); assert.equal(r.status, 200, r.body.error); };
+const ghi = async (ck, c, id, data) => (await call(ck, "/api/set", { c, id, data })).status;
+const L = [{ code: "AO", color: "Đen", size: "S", qty: 1, unit: 10, cost: 5 }];
+
+before(async () => {
+  seedUsers(dir, [{ email: "chu@t.vn", pw: PW }, { email: "chu2@t.vn", pw: PW }]);
+  s = await startServer({ dir, env: ENV });
+  own = (await login(s.base, "chu", PW)).cookie; own2 = (await login(s.base, "chu2", PW)).cookie; await setPin(s.base, own, PIN);
+  adminUid = (await call(own2, "/api/me")).body.uid;
+  cs = await mkAcc(s.base, own, { user: "cs", role: "shop", email: "cs@t.vn" }); cs2 = await mkAcc(s.base, own, { user: "cs2", role: "shop", email: "cs2@t.vn" });
+  nv = await mkAcc(s.base, own, { user: "nv", role: "sales" });
+  for (const [c, id, d] of [["products", "AO", { code: "AO", name: "Áo", price: 10, cost: 5, colors: ["Đen"], sizes: ["S"], stock: { Đen__S: 50 } }], ["branches", "b1", { name: "Q1", staff: [] }], ["partners", "k1", { kind: "customer", name: "Lan" }]]) assert.equal(await ghi(own, c, id, d), 200);
+});
+after(() => s?.stop());
+
+test("Chủ shop mới có đủ quyền; Admin tắt quyền nào thì server chặn quyền đó, bật lại thì ghi được", async () => {
+  assert.deepEqual(rec("staff")[cs.uid].rights, all());
+  await tat("i_edit", "s_in");
+  assert.equal(await ghi(cs.cookie, "capital", "c1", { kind: "exp", amount: 1 }), 403);
+  assert.equal(await ghi(cs.cookie, "moves", "n1", { type: "in", partner: "", lines: L, at: 1 }), 403);
+  assert.equal(await ghi(cs.cookie, "settings", "openstock", { rows: [] }), 403);
+  assert.equal(fs.existsSync(path.join(dir, "db", "capital.json")) && !!rec("capital").c1, false);
+  assert.equal(await ghi(cs.cookie, "moves", "b1", { type: "out", reason: "store", partner: "k1", lines: L, at: 1 }), 200, "quyền còn bật vẫn làm được");
+  assert.equal(await ghi(cs2.cookie, "capital", "c2", { kind: "exp", amount: 1 }), 200, "Chủ shop khác không bị ảnh hưởng");
+  await tat();
+  assert.equal(await ghi(cs.cookie, "capital", "c1", { kind: "exp", amount: 1 }), 200);
+});
+test("phiên của Chủ shop không bị đăng xuất khi đổi quyền; quản lý tài khoản vẫn theo vai trò", async () => {
+  await tat(...RIGHT_KEYS);
+  assert.equal((await call(cs.cookie, "/api/me")).status, 200);
+  assert.equal((await call(cs.cookie, "/api/accounts")).status, 200);
+  assert.deepEqual([rec("staff")[cs.uid].rights.a_staff, rec("staff")[cs.uid].rights.p_view], [true, true]);
+  await tat();
+});
+test("Chủ shop không đổi được quyền của Admin, Chủ shop khác, chính mình; đổi được của nhân viên", async () => {
+  await tat("r_profit");
+  const cu = rec("staff");
+  for (const uid of [cs.uid, cs2.uid, adminUid]) assert.equal((await call(cs.cookie, "/api/accounts/update", { uid, rights: all() })).status, 403);
+  assert.equal(await ghi(cs.cookie, "staff", cs.uid, { rights: all() }), 403);
+  assert.deepEqual(rec("staff"), cu);
+  assert.equal((await call(cs.cookie, "/api/accounts/update", { uid: nv.uid, rights: { s_out: true, k_view: true } })).status, 200);
+  await tat();
+});
+test("Admin giữ nguyên đủ quyền: không ai đổi được", async () => {
+  assert.equal((await call(own, "/api/accounts/update", { uid: adminUid, rights: {} })).status, 403);
+  assert.equal(await ghi(own2, "capital", "ad", { kind: "exp", amount: 1 }), 200);
+});
+test("Chủ shop không cấp được cho nhân viên quyền mà mình đang bị tắt", async () => {
+  await tat("k_view", "r_profit");
+  const up = (rights) => call(cs.cookie, "/api/accounts/update", { uid: nv.uid, rights });
+  assert.equal((await up({ s_out: true, k_view: true })).status, 200, "nhân viên có sẵn thì giữ được");
+  assert.equal((await up({ s_out: true, r_profit: true })).status, 403);
+  assert.equal(!!rec("staff")[nv.uid].rights.r_profit, false);
+  const x = await mkAcc(s.base, cs.cookie, { user: "moi", role: "sales" }), r = rec("staff")[x.uid].rights;
+  assert.deepEqual([r.s_out, r.k_view], [true, false], "tạo mới: quyền mẫu trừ phần đang bị tắt");
+  await tat();
+});
+test("lịch sử, chuyển hàng, dừng kinh doanh theo quyền", async () => {
+  await tat("h_view", "p_del", "t_ok");
+  assert.equal((await call(cs.cookie, "/api/audit")).status, 403);
+  assert.equal((await call(cs.cookie, "/api/slips?tab=huy")).status, 403);
+  const t1 = await ticket(s.base, cs.cookie, PIN);
+  assert.equal((await call(cs.cookie, "/api/update", { c: "products", id: "AO", data: { stop: 1 }, act: { tk: t1 } })).status, 403);
+  const xf = (b) => call(cs.cookie, "/api/transfer", { origin: "t", ...b });
+  assert.equal((await xf({ a: "create", id: "x1", type: "in", br: "b1", lines: L })).status, 200, "còn quyền bán, nhập nên lập được phiếu");
+  assert.equal((await xf({ a: "accept", id: "x1", st: "wait_br", lines: L })).status, 403, "không xác nhận được");
+  await tat("s_in", "s_out");
+  assert.equal((await xf({ a: "create", id: "x2", type: "in", br: "b1", lines: L })).status, 403);
+  assert.equal((await call(cs.cookie, "/api/audit")).status, 200);
+  await tat();
+});
+test("tắt xem giá vốn: lịch sử không kèm giá vốn, vẫn thấy dòng tài khoản", async () => {
+  const tk = await ticket(s.base, own, PIN);
+  assert.equal((await call(own, "/api/set", { c: "products", id: "AO", data: { ...rec("products").AO, cost: 777, name: "Áo mới" }, act: { tk } })).status, 200);
+  await tat("p_cost");
+  const it = JSON.stringify((await call(cs.cookie, "/api/audit")).body);
+  assert.equal(it.includes("777"), false); assert.equal(it.includes("Áo mới"), true); assert.equal(it.includes('"c":"accounts"'), true);
+  await tat();
+  assert.equal(JSON.stringify((await call(cs.cookie, "/api/audit")).body).includes("777"), true);
+});
+test("Chủ shop có từ trước (bản ghi quyền cũ thiếu khóa): khởi động lại nhận đủ quyền; đã đặt quyền thì giữ nguyên", async () => {
+  await call(own, "/api/accounts/update", { uid: cs2.uid, rights: all(["r_profit"]) });
+  await s.stop();
+  const f = path.join(dir, "db", "staff.json"), d = JSON.parse(fs.readFileSync(f, "utf8"));
+  d[cs.uid] = { rights: { p_view: true, a_staff: true, s_out: true } };
+  fs.writeFileSync(f, JSON.stringify(d));
+  s = await startServer({ dir, env: ENV });
+  assert.deepEqual(rec("staff")[cs.uid].rights, all());
+  assert.equal(rec("staff")[cs2.uid].rights.r_profit, false);
+});

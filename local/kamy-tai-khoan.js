@@ -29,7 +29,7 @@
   }
 
   /* ---------- 1. Màn Nhân viên: danh sách → chi tiết ---------- */
-  const RANK = ["admin", "shop", "stock", "sales", "cut", "ship"], RIGHTS = ["sales", "stock"];
+  const RANK = ["admin", "shop", "stock", "sales", "cut", "ship"], RIGHTS = ["sales", "stock"], LISTED = ["shop", ...RIGHTS]; // LISTED: có danh sách quyền chi tiết
   const css = document.createElement("style");
   css.textContent = `#v-nhanvien.kpdetail>*:not(#nv){display:none!important}
 .kprow{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -143,10 +143,12 @@
       : line("Tài khoản", x.user) + line("Tên hiển thị", x.name) + (x.email ? line("Email", x.email) : ""));
     const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "cut", "ship"];
     if (x.role && !roles.includes(x.role)) roles.unshift(x.role);
-    const rights = RIGHTS.includes(x.role) ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view"); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights?.[k] ? " checked" : ""}>${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
+    // Chỉ xem thì khóa mọi ô; sửa được thì khóa ô của quyền mà chính người sửa không có (server cũng chặn).
+    const off = (k) => (!all || (!x.rights?.[k] && !A().R(k)) ? " disabled" : "");
+    const rights = LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view"); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
     out.quyen = "<h3>Vai trò và quyền</h3>" + (all
       ? `<label class="f">Vai trò<select class="in" name="role">${x.role ? "" : '<option value="">Chưa có vai trò</option>'}${roles.map((r) => `<option value="${r}"${r === x.role ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label><div class="hint" data-rh></div>${rights}${okBtn("Lưu quyền")}`
-      : `<p style="margin:6px 0 0"><b>${h(ROLE[x.role] || "")}</b>. ${h(x.role === "admin" ? "Có mọi quyền trong app." : HINT[x.role] || "")}</p>`);
+      : `<p style="margin:6px 0 0"><b>${h(ROLE[x.role] || "")}</b>. ${h(x.role === "admin" ? "Có mọi quyền trong app." : rights ? "Chỉ Admin bật, tắt được quyền của Chủ shop." : HINT[x.role] || "")}</p>${rights}`);
     if (all) {
       out.mk = "<h3>Mật khẩu</h3>" + fld("Mật khẩu mới (ít nhất 6 ký tự)", "pw", "", PW_O) + '<div class="hint">Mật khẩu cũ hết dùng, mọi máy đang đăng nhập bị đăng xuất. Ghi lại để đưa cho nhân viên: lưu xong không xem lại được.</div>' + okBtn("Đặt lại mật khẩu");
       out.khoa = `<h3>Khóa và xóa</h3><div class="hint">${x.locked ? "Đang khóa: người này không đăng nhập được." : "Khóa thì người này bị đăng xuất khỏi mọi máy, mở khóa lại lúc nào cũng được."}</div>${ERR}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-kpa="lock" data-nopin>${x.locked ? "Mở khóa" : "Khóa"}</button><button type="button" class="btn r" data-kpa="del">Xóa tài khoản</button></div>`;
@@ -167,14 +169,15 @@
       else if (f.kpHtml === B[k] || vals(f) !== f.kpBase) continue;
       f.innerHTML = f.kpHtml = B[k];
       f.kpBase = vals(f); f.kpRole = x.role;
-      if (k === "quyen" && x.can === "all") { f.oninput = () => rightsUi(f); rightsUi(f); }
+      if (k === "quyen") { countUi(f); if (x.can === "all") { f.oninput = () => rightsUi(f); rightsUi(f); } }
     }
   }
+  const countUi = (f) => { for (const g of f.querySelectorAll("[data-kpr]")) g.querySelector("[data-rn]").textContent = `${g.querySelectorAll("input:checked").length}/${g.querySelectorAll("input").length}`; };
   function rightsUi(f) {
     const x = LIST.find((y) => y.uid === open), r = f.role.value, d = f.querySelector("[data-rts]");
     f.querySelector("[data-rh]").textContent = (HINT[r] || "Chọn vai trò cho người này.") + (r !== x?.role && r ? " Đổi vai trò thì người này bị đăng xuất và nhận quyền mẫu của vai trò mới." : "");
     if (d) d.hidden = r !== x?.role;
-    for (const g of f.querySelectorAll("[data-kpr]")) g.querySelector("[data-rn]").textContent = `${g.querySelectorAll("input:checked").length}/${g.querySelectorAll("input").length}`;
+    countUi(f);
     f.querySelector("[data-ok]").textContent = d && !d.hidden ? "Lưu quyền" : "Lưu vai trò";
   }
 

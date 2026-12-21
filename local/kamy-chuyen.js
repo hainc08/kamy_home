@@ -31,10 +31,10 @@
   /* ---------- ai làm được gì (server kiểm lại) ---------- */
   function me() {
     const m = window.KPME || {}, boss = !!m.owner || m.role === "shop", R = (k) => !!g(() => A().R(k), false), branch = boss ? "" : g(() => A().myBr(), "") || "";
-    return { uid: m.uid || "", boss, branch, main: boss || (R("t_ok") && !branch), sell: R("s_out") || R("s_in") };
+    return { uid: m.uid || "", boss, branch, ok: R("t_ok"), main: R("t_ok") && !branch, sell: R("s_out") || R("s_in") };
   }
-  const isBr = (w, t) => w.boss || (w.sell && w.branch === t.br);
-  const mine = (w, t) => isBr(w, t) || w.main || (!w.branch && t.by === w.uid);
+  const isBr = (w, t) => (w.boss && w.ok) || (w.sell && w.branch === t.br); // Chủ shop thay chi nhánh thì cần quyền xác nhận (CR-023)
+  const mine = (w, t) => w.boss || isBr(w, t) || w.main || (!w.branch && t.by === w.uid);
   const needBr = (t) => t.st === "wait_br" || t.st === "x_main", needMain = (t) => t.st === "wait_main" || t.st === "x_br";
   const all = () => Object.entries(XF).map(([id, t]) => ({ ...t, id })).sort((a, b) => lastAt(b) - lastAt(a));
   const lastAt = (t) => t.hist?.at(-1)?.at || t.at || 0;
@@ -116,7 +116,7 @@
       if (t.type === "in") btn("recheck", "Trả lại để kiểm", "g"); else btn("refuse_back", "Không nhận hàng", "g");
     }
     if ((t.st === "x_main" && br) || (t.st === "x_br" && w.main)) { const s = t.st === "x_main" ? thay : ""; btn("agree", "Đồng ý hủy" + s); btn("refuse", "Không đồng ý hủy" + s, "g"); }
-    if (["wait_br", "wait_main", "done"].includes(t.st) && mine(w, t)) btn("cancel", "Hủy phiếu", "g r2");
+    if (["wait_br", "wait_main", "done"].includes(t.st) && mine(w, t) && (!w.boss || w.sell)) btn("cancel", "Hủy phiếu", "g r2");
     const wait = t.st === "wait_br" && !br ? `Đang chờ ${h(brN(t.br))} kiểm hàng và xác nhận.` : (t.st === "wait_main" || t.st === "x_br") && !w.main ? "Đang chờ kho tổng trả lời." : t.st === "x_main" && !br ? `Đang chờ ${h(brN(t.br))} trả lời.` : "";
     return `<div id="kpxd" data-id="${h(id)}" data-st="${t.st}"><button class="btn g s" data-xback data-nopin style="margin-bottom:8px">‹ Phiếu chuyển hàng</button>
 <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">🚚 ${h(title(t))}</h2><div class="hint" style="margin:2px 0 0">${t.type === "back" ? (t.dest === "good" ? "Trả hàng tốt" : "Trả hàng lỗi, hỏng") + " · " : ""}${when(t.at)} · 👤 ${h(t.byName || "")}</div></div><span class="kpxst ${tone}">${lab}</span></div>

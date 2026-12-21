@@ -15,9 +15,10 @@ import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore, okName, AUDIT, ACCOUNTS } from "./store.mjs";
 import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
-import { ROLES, MEMBER, WORKER, cleanRights, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
+import { ROLES, MEMBER, WORKER, RIGHT_KEYS, cleanRights, overGrant, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
+import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
@@ -206,9 +207,12 @@ process.on("SIGTERM", stop);
 const isWorker = (u) => !!u && !u.owner && WORKER.includes(u.role);
 const isMember = (u) => !!u && (u.owner || (!u.locked && (isWorker(u) || (["shop", ...MEMBER].includes(u.role) && !!db.staff?.[u.uid]))));
 // Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
-const hasRight = (u, k) => { const r = db.staff?.[u.uid]?.rights; return isObj(r) && Object.hasOwn(r, k) && !!r[k]; };
+// Admin luôn đủ quyền. Chủ shop theo quyền Admin đặt (CR-023); bản ghi từ trước chưa có rv thì đủ quyền.
+const hasRight = (u, k) => { if (u.owner) return true; const d = db.staff?.[u.uid], r = d?.rights; return (u.role === "shop" && !!d && !d.rv) || (isObj(r) && Object.hasOwn(r, k) && !!r[k]); };
 const canManageStaff = (u) => isMember(u) && (u.owner || u.role === "shop");
-const canHistory = (u) => canManageStaff(u) || (isMember(u) && !isWorker(u) && hasRight(u, "h_view"));
+const canHistory = (u) => isMember(u) && !isWorker(u) && hasRight(u, "h_view");
+// Người xem lịch sử: all thấy hết; boss (Chủ shop bị tắt bớt quyền) thấy mọi chi nhánh, tài khoản, nhưng bị che phần thiếu quyền.
+const viewerOf = (u) => { const boss = canManageStaff(u); return { all: boss && RIGHT_KEYS.every((k) => hasRight(u, k)), boss, right: (k) => hasRight(u, k), branch: boss ? "" : branchOf(u) }; };
 // Chi nhánh của nhân viên, như myBr trong app: có tên trong danh sách nhân viên của chi nhánh còn hoạt động.
 const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.status !== "deleted" && ((b.staff || []).includes(u.uid) || (u.email && (b.emails || []).includes(u.email))))?.[0] || "";
 const canAssign = (u) => isMember(u) && (u.owner || u.role === "shop" || u.role === "stock");
@@ -436,7 +440,7 @@ async function openstockApi(req, b, whoNow) {
   if (!["save", "del", "price"].includes(b.a)) throw new Deny(400, "invalid-argument");
   const codes = [...new Set(lockCodes(db, b).filter((c) => okName(c) && Object.hasOwn(db.products || {}, c)))].sort();
   return withLocks(codes, async () => {
-    const u = whoNow(), boss = canManageStaff(u), has = (k) => boss || hasRight(u, k); // sau khi chờ khóa
+    const u = whoNow(), boss = canManageStaff(u), has = (k) => hasRight(u, k); // sau khi chờ khóa
     const who = { uid: u.uid, name: displayName(u), edit: has("i_edit"), sell: has("s_in"), make: has("m_edit"), add: has("p_add"), branch: boss ? "" : branchOf(u) };
     const r = (b.a === "save" ? otSave : b.a === "del" ? otRemove : otReprice)(db, b, who);
     if (r.error) throw new Deny(r.status, r.error);
@@ -455,6 +459,8 @@ async function transferApi(req, b, whoNow) {
   return withLocks(codes, async () => {
     const u = whoNow(), boss = canManageStaff(u); // sau khi chờ khóa
     const who = { uid: u.uid, name: displayName(u), boss, tOk: hasRight(u, "t_ok"), sell: hasRight(u, "s_out") || hasRight(u, "s_in"), branch: boss ? "" : branchOf(u) };
+    // Chủ shop đứng được cả hai bên nhưng vẫn cần quyền: lập, xin hủy thì bán hoặc nhập; các bước trả lời thì xác nhận chuyển hàng.
+    if (boss && !(["create", "cancel"].includes(b.a) ? who.sell : who.tOk)) throw new Deny(403, "Bạn chưa được cấp quyền làm bước này");
     const act = b.a === "cancel" ? withTicket(req, b.act, true) : isObj(b.act) ? { ...b.act } : {};
     if (!act) throw new Deny(428, "ticket");
     const reason = b.a === "cancel" && GUARD ? act[WHY] : typeof b.reason === "string" ? b.reason.trim().slice(0, 300) : "";
@@ -494,7 +500,7 @@ if (!NO_AUTH) {
     const key = keyOfUid(uid);
     if (!key || userByKey(key).owner || WORKER.includes(a.role) || !a.role) continue;
     const r = db.staff?.[uid]?.rights;
-    if (db.staff?.[uid] && !!r?.a_staff === (a.role === "shop")) continue; // a_staff lệch vai trò: quyền của vai trò cũ
+    if (db.staff?.[uid] && !!r?.a_staff === (a.role === "shop") && (a.role !== "shop" || db.staff[uid].rv)) continue; // a_staff lệch vai trò: quyền của vai trò cũ; Chủ shop chưa có rv: từ trước CR-023
     await put("staff", uid, staffDoc(cleanRights(a.role)));
     if (!db.members?.[uid]) await put("members", uid, memberDoc(a));
     console.log(`Tài khoản ${a.user} thiếu hoặc sai dòng quyền, đã đặt lại quyền mẫu của vai trò`);
@@ -545,6 +551,8 @@ async function accountApi(op, b, u, req) {
     must(role === "shop" && !email && "Tài khoản Chủ shop cần có email");
     if (email) mustEmail(email);
     must(checkPw(b.password, user));
+    const rights = cleanRights(role);
+    for (const k of RIGHT_KEYS) if (k !== "p_view" && k !== "a_staff" && !hasRight(u, k)) rights[k] = false; // không cấp quyền mà người tạo đang bị tắt
     const uid = newId(28), key = "u:" + uid, salt = crypto.randomBytes(16).toString("hex"), name = cleanName(b.name, user);
     const a = { user, name, email, role, locked: false, at: Date.now(), by: u.uid };
     users[key] = { uid, name, salt, hash: hashPw(b.password, salt) };
@@ -552,7 +560,7 @@ async function accountApi(op, b, u, req) {
       await store.saveUser(key, users[key]);
       if (!WORKER.includes(role)) {
         await write("set", "members", uid, memberDoc(a));
-        await write("set", "staff", uid, staffDoc(cleanRights(role)));
+        await write("set", "staff", uid, staffDoc(rights));
       }
       await write("set", ACCOUNTS, uid, a);
     } catch (e) {
@@ -581,11 +589,16 @@ async function accountApi(op, b, u, req) {
     if (b.locked !== undefined) a.locked = !!b.locked;
     const worker = WORKER.includes(a.role), newRole = a.role !== cur.role;
     must(b.rights !== undefined && (!isObj(b.rights) || worker) && "Vai trò này không có quyền chi tiết");
+    const old = db.staff?.[uid], rights = !x.owner && !worker && (newRole || b.rights || !old) ? cleanRights(a.role, b.rights) : null;
+    if (rights) {
+      if (!b.rights) for (const k of RIGHT_KEYS) if (k !== "p_view" && k !== "a_staff" && !hasRight(u, k)) rights[k] = false;
+      must(overGrant(rights, newRole ? null : old?.rights, (k) => hasRight(u, k)) && "Chỉ cấp được quyền mà bạn đang có", 403);
+    }
     if (!x.owner && (newRole || (a.locked && !cur.locked))) await dropSessions(key);
     if (!x.owner) {
       if (!worker) {
         await write("set", "members", uid, memberDoc(a, db.members?.[uid]));
-        if (newRole || b.rights || !db.staff?.[uid]) await write("set", "staff", uid, staffDoc(cleanRights(a.role, b.rights)));
+        if (rights) await write("set", "staff", uid, staffDoc(rights));
       }
       await write("set", ACCOUNTS, uid, a);
       if (worker) for (const c of ["staff", "members"]) if (db[c]?.[uid]) await write("del", c, uid, null);
@@ -667,6 +680,7 @@ const HTML_FIXES = {
   // Script của app nằm trong một khối { }: biến let/const và hàm async không ra phạm vi toàn cục.
   // Mở một cửa đọc (getter, đọc lúc gọi) cho kamy-patch.js. Thiếu nhóm này thì patch tự tắt phần cần dữ liệu app.
   // Quyền xem lịch sử chỉnh sửa: ô tích trong màn Nhân viên, nhóm Quản trị.
+  bao_doi_quyen: [["toast('Chủ shop vừa thay đổi quyền của bạn. App", "toast('Quyền của bạn vừa được thay đổi. App"]], // Chủ shop cũng bị Admin đổi quyền (CR-023)
   quyen_lich_su: [["['Quản trị',[['a_staff','Quản lý nhân viên']]]", "['Quản trị',[['a_staff','Quản lý nhân viên'],['h_view','Xem lịch sử chỉnh sửa'],['t_ok','Xác nhận chuyển hàng, đơn giao']]]"]],
   kp_app: [
     ["<script>\n{\nconst $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];",
@@ -1038,6 +1052,8 @@ const server = http.createServer(async (req, res) => {
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
+      // Quyền chi tiết của Chủ shop (CR-023). Bán hàng, Thủ kho: phần lớn vẫn kiểm ở app.
+      if (u.role === "shop" && lacks((k) => hasRight(u, k), kind, c, id, prev ?? (ren?.from && db.products?.[ren.from]) ?? undefined, next, db)) return send(res, 403, { error: "permission-denied" });
       // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.
       if (kind !== "del" && !(u.owner && bulk === true) && !sameSlip(prev, next)) {
         const miss = slipMiss(c, next, db.products)[0];
@@ -1045,7 +1061,7 @@ const server = http.createServer(async (req, res) => {
       }
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
       if (c === "products" && kind === "del" && prev && !(u.owner && bulk === true)) return send(res, 409, { error: "Mã hàng không xóa được, chỉ dừng kinh doanh" });
-      if (c === "products" && kind !== "del" && !canManageStaff(u) && !hasRight(u, "p_del") && JSON.stringify((prev || db.products?.[ren?.from])?.stop) !== JSON.stringify(next.stop)) return send(res, 403, { error: "permission-denied" });
+      if (c === "products" && kind !== "del" && !hasRight(u, "p_del") && JSON.stringify((prev || db.products?.[ren?.from])?.stop) !== JSON.stringify(next.stop)) return send(res, 403, { error: "permission-denied" });
       // Sửa mã hàng có kèm đổi mã, tên màu, tên size: mọi phiếu đổi theo trong cùng một lần ghi.
       ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
       if (ren && [...Object.values(ren.colors), ...Object.values(ren.sizes)].some((x) => typeof x !== "string")) return send(res, 400, { error: "invalid-argument" });
@@ -1141,7 +1157,7 @@ const server = http.createServer(async (req, res) => {
     // ?from=&to= (ms), uid=, op=add|edit|del|res (theo opOf), br=<mã chi nhánh>|main, add=0 bỏ dòng tạo mới và app tự cập nhật, trừ dòng có lý do, limit=, before=<next của trang trước> để xem phần cũ hơn.
     if (req.method === "GET" && p === "/api/audit") {
       if (!canHistory(u)) return send(res, 403, { error: "permission-denied" });
-      const all = canManageStaff(u), viewer = { all, right: (k) => hasRight(u, k), branch: all ? "" : branchOf(u) };
+      const viewer = viewerOf(u);
       const qs = url.searchParams, ms = (k) => Math.max(0, Math.floor(+qs.get(k) || 0));
       const limit = Math.min(Math.max(ms("limit") || 2000, 1), 2000), uid = qs.get("uid") || "", op = qs.get("op") || "", br = qs.get("br") || "", noAdd = qs.get("add") === "0";
       const lo = ms("from").toString(36).padStart(8, "0");
@@ -1171,7 +1187,7 @@ const server = http.createServer(async (req, res) => {
     // Mục phiếu đã hủy, xóa, sửa (CR-015). ?tab=huy|xoa|sua, from=&to= (ms, lúc hủy/xóa/sửa), kind=<nhóm,nhóm>, br=<mã>|main, limit=, before=<next>
     if (req.method === "GET" && (p === "/api/slips" || p === "/api/slips/one")) {
       if (!canHistory(u)) return send(res, 403, { error: "permission-denied" });
-      const all = canManageStaff(u), viewer = { all, right: (k) => hasRight(u, k), branch: all ? "" : branchOf(u) }, qs = url.searchParams;
+      const viewer = viewerOf(u), all = viewer.boss, qs = url.searchParams;
       const shut = (r) => (all ? r : { ...r, back: "" }); // người khác chỉ xem
       const logView = (x, r) => { const d = viewDoc(r.c, logDoc(x), r.br, viewer); return d || (all ? {} : null); };
       if (p.endsWith("one")) {
@@ -1180,7 +1196,7 @@ const server = http.createServer(async (req, res) => {
         if (key.startsWith("l:") && get("logs")) {
           const x = get("logs"); r = fromLog(id, x, db); old = logView(x, r);
           if (all) log = { ...x, id }; // app khôi phục từ đúng dòng nhật ký này
-          if (old && x.kind === "move" && (all || hasRight(u, "k_view"))) old = { ...old, pays: x.data?.pays || [] };
+          if (old && x.kind === "move" && hasRight(u, "k_view")) old = { ...old, pays: x.data?.pays || [] };
         } else if (key.startsWith("t:") && get("transfers")) { r = fromTransfer(id, get("transfers")); old = r && viewDoc("transfers", get("transfers"), r.br, viewer); }
         else if (key.startsWith("a:")) {
           const [[aid, e0] = []] = await store.listAudit({ lo: id, hi: id + "~", limit: 1, full: true }), e = aid === id ? viewAudit(e0, viewer) : null;

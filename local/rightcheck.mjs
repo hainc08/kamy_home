@@ -1,0 +1,66 @@
+/*
+ * Mỗi lần ghi dữ liệu cần quyền chi tiết nào (CR-023, docs/spec/07 mục 7.4). Hàm thuần, server.mjs gọi vào, hiện áp cho Chủ shop.
+ * Bám theo chỗ app kiểm quyền ở từng nút. App ghi từng bản một: phần tự ghi kèm (bán thì trừ tồn, thu tiền trên phiếu) đi theo quyền
+ * của việc chính. App thêm nhóm dữ liệu hoặc trường tự cập nhật mới thì thêm vào đây kèm ca ở test/rightcheck.test.mjs.
+ */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const SELL = ["s_in", "s_ret", "s_out", "s_rets"];
+const MOVE = { in: ["s_in"], ret: ["s_ret"], out: ["s_out"], rets: ["s_rets"], adj: ["p_edit"] };
+const BRANCH = { out: ["s_out"], ret: ["s_out"], wsh: ["s_out"], xin: ["s_in"], badj: ["p_edit"] }; // phiếu của chi nhánh
+const STOCK = [...SELL, "p_add", "p_edit", "o_edit", "o_cancel", "m_edit", "m_done", "m_pay", "i_edit"]; // việc có làm đổi tồn, giá vốn
+const PROD_AUTO = new Set(["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel", "updatedAt"]);
+const ND = new Set(["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"]);
+const MAT_AUTO = new Set(["stock", "price", "lastPrice", "pricePrev", "imgs", "colors", "allQty", "updatedAt"]);
+
+// Trả danh sách nhóm quyền: mỗi nhóm cần có ít nhất một quyền trong nhóm. Rỗng: không cần quyền chi tiết.
+export function needRights(kind, c, id, prev, next, db = {}) {
+  const add = prev === undefined, del = kind === "del", d = next || prev || {}, a = prev || {};
+  const ch = new Set([...Object.keys(a), ...Object.keys(next || {})].filter((k) => !same(a[k], next?.[k]))), in_ = (S) => [...ch].every((k) => S.has(k));
+  const cut = del || (a.status === "deleted") !== (next?.status === "deleted"); // hủy, xóa, khôi phục
+  if (del && add) return []; // xóa cái không còn (đổi mã xong app xóa lại mã cũ)
+  switch (c) {
+    case "products": {
+      if (add) return [["p_add"]];
+      if (del) return [["p_del"]];
+      const stop = ch.delete("stop");
+      return [...(stop ? [["p_del"]] : []), ...(!in_(PROD_AUTO) ? [["p_edit"]] : stop && [...ch].every((k) => k === "updatedAt") ? [] : [STOCK])];
+    }
+    case "moves": {
+      if (add) return [d.type === "in" && d.reason === "prod" ? ["m_done"] : d.type === "in" && d.reason === "init" ? ["s_in", "p_add", "p_edit"] : MOVE[d.type] || ["p_edit"]];
+      if (!cut) return [["o_edit"]];
+      return [["o_cancel", ...(Object.values(db.mprod || {}).some((x) => x.moveId === id) ? ["m_edit"] : [])]]; // xóa phiếu hoàn thiện kéo theo phiếu nhập của nó
+    }
+    case "payments": {
+      const slip = !!d.move && Object.hasOwn(db.moves || {}, d.move);
+      if (add) return [["k_pay", ...(slip ? [...SELL, "o_edit"] : [])]];
+      return [del ? ["y_del", ...(slip ? ["o_edit", "o_cancel"] : [])] : ["k_pay"]];
+    }
+    case "partners":
+      if (del) return [["k_del"]];
+      if (add) return [["k_edit", ...SELL, "s_pick"]]; // thêm nhanh khách ngay lúc lập phiếu
+      if ([...ch].every((k) => ND.has(k))) return [["k_edit", "k_pay"]]; // nợ đầu kỳ
+      return [[...ch].every((k) => k === "branch" || k === "updatedAt") ? ["k_edit", ...SELL, "s_pick"] : ["k_edit"]];
+    case "picks": return [cut ? ["s_pick", "o_cancel"] : !add && next.status === "done" ? ["s_pick", ...SELL] : ["s_pick"]];
+    case "ships": return [add || cut ? ["s_pick"] : ["s_pick", "s_out"]];
+    case "cutords": return [["m_edit"]];
+    case "mprod": {
+      if (cut) return [["m_edit", ...(Object.values(db.bmoves || {}).some((x) => x.mdoc === id) ? ["s_out"] : [])]];
+      if (add) return [["m_edit", ...(d.br ? ["s_out"] : []), ...(d.moveId ? ["m_done"] : [])]]; // br: chi nhánh gửi lại xưởng
+      return [in_(new Set(["lines", "wage", "xwage", "wlog"])) ? ["m_pay", "m_edit"] : ["m_edit"]];
+    }
+    case "munits": return [["m_edit"]];
+    case "mpay": return [d.kind === "pen" ? ["m_pay", "m_edit"] : ["m_pay"]]; // pen: tiền đền ghi cùng phiếu may
+    case "capital": return [["i_edit", ...(d.bmove && Object.hasOwn(db.bmoves || {}, d.bmove) ? ["s_out"] : [])]]; // bmove: phí chuyển hàng chi nhánh
+    case "mats": return [!add && !del && in_(MAT_AUTO) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
+    case "matmv": return [d.type !== "buy" && (d.auto || d.prod || d.fle) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
+    case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "at", "by"])) ? ["i_edit", "m_edit"] : ["i_edit"]];
+    case "msup": case "msupay": return [["i_edit"]];
+    case "settings": return [["i_edit"]];
+    case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];
+    case "bpays": return [["s_out", "s_in", "k_pay"]];
+    case "chat": return [["c_send", ...(/^✂️/.test(d.text) ? ["m_edit"] : /^(📦|🚚)/u.test(d.text) ? ["s_pick"] : [])]]; // app tự báo khi có phiếu mới
+    default: return []; // dữ liệu cá nhân, nhật ký, chứng từ, chi nhánh (theo vai trò)
+  }
+}
+// has: (khóa quyền) => bool. true: thiếu quyền, không được ghi.
+export const lacks = (has, kind, c, id, prev, next, db) => needRights(kind, c, id, prev, next, db).some((g) => !g.some(has));

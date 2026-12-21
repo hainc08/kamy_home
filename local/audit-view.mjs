@@ -13,10 +13,10 @@ const BUY = new Set(["in", "rets", "xin"]); // phiếu nhập, trả NCC: đơn 
 const scrub = (v, bad) => (Array.isArray(v) ? v.map((x) => scrub(x, bad)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !bad.has(k)).map(([k, x]) => [k, scrub(x, bad)])) : v);
 const clean = (s, bad) => { if (typeof s !== "string") return s; try { return JSON.stringify(scrub(JSON.parse(s), bad)); } catch { return undefined; } };
 
-// viewer: { all } với Admin, Chủ shop; không thì { right: (khóa quyền) => bool, branch: chi nhánh của người xem hoặc "" }.
-export function viewAudit(e, { all, right, branch } = {}) {
+// viewer: { all } với Admin, Chủ shop đủ quyền; Chủ shop bị tắt bớt quyền: { boss, right }; không thì { right: (khóa quyền) => bool, branch: chi nhánh của người xem hoặc "" }.
+export function viewAudit(e, { all, boss, right, branch } = {}) {
   if (all) return e;
-  if (ADMIN.has(e.c) || (NEED[e.c] && !right(NEED[e.c]))) return null;
+  if ((ADMIN.has(e.c) && !boss) || (NEED[e.c] && !right(NEED[e.c]))) return null;
   if (branch && e.br !== branch) return null;
   const bad = new Set([...(right("p_cost") ? [] : [...COST, ...(BUY.has(e.ty) ? ["unit"] : [])]), ...(right("m_pay") ? [] : WAGE)]);
   if (!bad.size) return e;
@@ -28,7 +28,7 @@ export function viewAudit(e, { all, right, branch } = {}) {
 // Cùng luật đó cho cả một bản ghi (mục phiếu đã hủy, xóa, sửa). Trả bản đã che, null nếu không được xem. Tin nhắn, việc xóa toàn bộ: chỉ Admin, Chủ shop.
 export function viewDoc(c, d, br, viewer) {
   if (viewer.all) return d;
-  if (!c || c === "chat" || !d) return null;
+  if (!c || (c === "chat" && !(viewer.boss && viewer.right("c_view"))) || !d) return null;
   const e = viewAudit({ op: "del", c, br, ty: d.type, ch: [], old: JSON.stringify(d) }, viewer);
   return e && JSON.parse(e.old);
 }

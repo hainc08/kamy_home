@@ -13,7 +13,7 @@
   const day = (at) => { const d = new Date(at); return `${P2(d.getDate())}/${P2(d.getMonth() + 1)}/${d.getFullYear()}`; }, when = (at) => { const d = new Date(at); return `${P2(d.getHours())}:${P2(d.getMinutes())} ${day(at)}`; };
   const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
   const boss = () => !!(window.KPME?.owner || window.KPME?.role === "shop" || g(() => A().isOwn, false));
-  const canSee = () => boss() || !!g(() => A().R("h_view"), false);
+  const canSee = () => !!g(() => A().isOwn || A().R("h_view"), false);
   window.kpBoss = boss;
 
   const TAB = { huy: "Đã hủy", xoa: "Đã xóa", sua: "Đã sửa" };

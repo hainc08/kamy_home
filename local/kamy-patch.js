@@ -498,7 +498,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   document.addEventListener("input", (e) => { if (e.target?.id === "q" && !e.target.value.trim()) window.kpPinOn = 0; });
 
   // Nút mở lịch sử ngay dưới "Chi nhánh cửa hàng" ở trang chủ; người của chi nhánh chỉ có màn chi nhánh nên đặt ở cuối màn đó.
-  const canSee = () => canWipe() || !!g(() => A().R("h_view"), false);
+  const canSee = () => !!g(() => A().isOwn || A().R("h_view"), false);
   const mkBtn = (id, cls) => { const b = document.createElement("button"); b.id = id; b.className = cls; b.dataset.nopin = ""; b.innerHTML = "🕘 <span>Lịch sử chỉnh sửa</span>"; b.onclick = (e) => { e.stopPropagation(); openHistory(); }; return b; };
   function homeBtn() {
     const ok = canSee(), at = document.getElementById("gbr"); let b = document.getElementById("gkph");

@@ -2,7 +2,8 @@
 import { tc, eq, has, yes, base, move, stock as st } from "./tc.mjs";
 import { login, mkAcc } from "../helpers.mjs";
 import { PW } from "./lib.mjs";
-import { ON, SALES, atLogin, form, shop } from "./c-quyen.mjs";
+import { ON, SALES, atLogin, form, only, shop } from "./c-quyen.mjs";
+import { RIGHT_KEYS } from "../../local/accounts.mjs";
 
 const D = () => ({ ...base(), partners: { k1: { kind: "customer", name: "Chị Lan", phone: "0901 234 567", address: "12 Hàng Đào, Hà Nội", createdAt: 1 } },
   cutords: Object.fromEntries([["c1", 1], ["c2", 2], ["c3", 3]].map(([id, at]) => [id, { status: "open", at, note: id === "c1" ? "Cắt gấp trước thứ 6" : "", by: "x", byName: "Kho", lines: [{ code: "AO-01", color: "Đen", qty: 100 * at }, { code: "AO-01", color: "Trắng", qty: 50 }] }])),
@@ -47,6 +48,26 @@ tc("TK-06", "Chi tiết tài khoản", "Cao", "Bấm vào một người là th�
   const { own, uid } = await shop(s, SALES), p = await page({ cookie: own });
   const r = await p.run(async (u) => { await T.acc(u); const on = T.qa("[data-rt]").filter((i) => i.checked && !i.disabled).map((i) => i.dataset.rt).sort(), dem = () => T.n(T.q('[data-kpr] [data-rt="p_add"]').closest("[data-kpr]").querySelector("[data-rn]")); const a = dem(); T.set('[data-rt="p_add"]', true); const b = dem(); await T.blk("quyen"); await T.toast(/Đã lưu quyền/); await T.sl(400); return { on, a, b, con: !!T.q("[data-kpd]"), tich: T.q('[data-rt="p_add"]').checked, bep: innerHeight }; }, uid);
   eq(r.on, Object.keys(SALES).filter((k) => SALES[k] && k !== "p_view").sort(), "quyền đang gán"); eq([r.a, r.b, r.con, r.tich], ["0/4", "1/4", true, true], "đếm trước, sau, còn ở chi tiết, còn tích"); eq(s.all("staff")[uid].rights.p_add, true, "lưu");
+});
+tc("TK-14", "CR-023", "Cao", "Admin tắt quyền của Chủ shop: máy đang mở mất ngay, tải lại vẫn mất, bật lại thì có", { ...O, given: "Chủ shop đang mở app", steps: "Admin bấm vào Chủ shop; bỏ tích Xem lợi nhuận, Xem lịch sử; Lưu quyền; Chủ shop tải lại trang; Admin tích lại", expect: "Danh sách quyền đủ và đang tích hết; máy Chủ shop mất quyền ngay, tải lại vẫn mất, bật lại thì có; vẫn vào được Nhân viên" }, async ({ s, page }) => {
+  const { own, nv, uid } = await shop(s, only("a_staff")); await s.post("/api/accounts/update", { uid, rights: Object.fromEntries(RIGHT_KEYS.map((k) => [k, true])) }, own);
+  const q = await page({ cookie: nv }), p = await page({ cookie: own }), co = () => q.run(() => [__ev("R('r_profit')"), __ev("R('h_view')"), !!document.getElementById("gkph"), __ev("admin"), __ev("R('s_out')")]);
+  const cho = (v) => q.run((v) => T.until(() => __ev("R('r_profit')") === v, 4000, "quyền đổi ngay"), v);
+  await q.run(() => T.until(() => document.getElementById("gkph"), 4000, "nút Lịch sử")); eq(await co(), [true, true, true, true, true], "lúc đầu");
+  eq(await p.run(async (u) => { await T.acc(u); const L = T.qa("[data-rt]"); return [L.length, L.filter((i) => i.checked && !i.disabled).length, !!T.q('[data-rt="a_staff"]')]; }, uid), [32, 32, false], "danh sách quyền");
+  const luu = (v) => p.run(async (v) => { T.set('[data-rt="r_profit"]', v); T.set('[data-rt="h_view"]', v); await T.blk("quyen"); await T.toast(/Đã lưu quyền/); await T.sl(300); return [T.q('[data-rt="r_profit"]').checked, T.n(T.q('[data-rt="r_profit"]').closest("[data-kpr]").querySelector("[data-rn]"))]; }, v);
+  eq(await luu(false), [false, "1/2"], "sau khi tắt"); await cho(false); await q.run(() => T.until(() => !document.getElementById("gkph"), 4000, "mất nút Lịch sử")); eq(await co(), [false, false, false, true, true], "mất ngay");
+  await q.open(); await q.run(() => T.sl(600)); eq(await co(), [false, false, false, true, true], "tải lại vẫn mất");
+  eq(await luu(true), [true, "2/2"], "bật lại"); await cho(true); eq((await co()).slice(0, 2), [true, true], "có lại");
+});
+tc("TK-15", "CR-023", "Cao", "Chủ shop xem quyền của mình và Chủ shop khác nhưng không sửa được; không cấp được quyền mình không có", { ...O, given: "Chủ shop bị tắt Xem lợi nhuận", steps: "Mở tài khoản của mình; mở nhân viên Bán hàng; mở Admin", expect: "Của mình: ô bị khóa, có dòng lý do, không có nút lưu; của nhân viên: sửa được, trừ ô Xem lợi nhuận" }, async ({ s, page }) => {
+  const { own, nv, uid } = await shop(s, only("a_staff")); await s.post("/api/accounts/update", { uid, rights: Object.fromEntries(RIGHT_KEYS.map((k) => [k, k !== "r_profit"])) }, own); const b = await mkAcc(s.base, own, { user: "ban", role: "sales" });
+  const p = await page({ cookie: nv }), xem = () => p.run(() => { const L = T.qa("[data-rt]"); return [L.length, L.filter((i) => !i.disabled).length, !!T.q('[data-blk="quyen"] [data-ok]'), /Chỉ Admin/.test(T.text('[data-blk="quyen"]')), T.q('[data-rt="r_profit"]')?.checked]; });
+  await p.run((u) => T.acc(u), uid); eq(await xem(), [32, 0, false, true, false], "của mình");
+  await p.run(async (u) => { await T.sel('[data-kpa="list"]'); await T.sl(200); await T.acc(u); }, b.uid); eq(await xem(), [32, 31, true, false, false], "của nhân viên");
+});
+tc("TK-16", "CR-023", "Vừa", "Chi tiết Chủ shop ở 360 px không tràn ngang", { ...O, given: "Admin mở Chủ shop trên điện thoại", steps: "Đo bề ngang", expect: "Không tràn, ô bấm cao từ 44 px" }, async ({ s, page }) => {
+  const { own, uid } = await shop(s, only("a_staff")), p = await page({ cookie: own }); eq(await p.run(async (u) => { await T.acc(u); return [document.documentElement.scrollWidth <= innerWidth, T.qa("[data-rt]").length === 32 && T.qa("[data-rt]").every((i) => i.closest("label").getBoundingClientRect().height >= 44)]; }, uid), [true, true], "bố cục");
 });
 tc("TK-07", "Chi tiết tài khoản", "Cao", "Đang sửa dở mà quay lại thì hỏi; nút Back của điện thoại về danh sách", { ...O, given: "Đang ở chi tiết một người", steps: "Sửa tên; bấm ‹ Danh sách → Hủy; bấm Back → đồng ý; mở lại, bấm Back khi chưa sửa; mở lại, sửa dở, bấm sang Kho", expect: "Hủy thì còn nguyên chữ; đồng ý thì về danh sách, vẫn ở màn Nhân viên; chưa sửa thì không hỏi" }, async ({ s, page }) => {
   const { own, uid } = await shop(s, SALES), p = await page({ cookie: own });

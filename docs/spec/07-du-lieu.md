@@ -124,6 +124,23 @@ erDiagram
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |
 | audit (lịch sử chỉnh sửa) | `GET /api/audit`: Admin, Chủ shop, người có `h_view` (server lọc dòng, bỏ giá vốn, tiền công) | chỉ server ghi; xóa qua `/api/audit/delete`, `/api/audit/wipe`: Admin, Chủ shop |
 
+**Quyền ghi của Chủ shop (CR-023, `local/rightcheck.mjs`):** thiếu quyền thì 403.
+
+| Dữ liệu | Quyền |
+| --- | --- |
+| Mã hàng | Thêm `p_add`; sửa `p_edit`; dừng kinh doanh `p_del` |
+| Phiếu kho | Nhập `s_in`, khách trả `s_ret`, bán `s_out`, trả NCC `s_rets`, kiểm kê `p_edit`, hoàn thiện về kho `m_done`; sửa `o_edit`; hủy `o_cancel` |
+| Phiếu sắp hàng, phiếu trở hàng | `s_pick` |
+| Khách, NCC | Sửa `k_edit`; xóa `k_del`; thêm: `k_edit` hoặc quyền nhập, bán, sắp hàng (thêm nhanh lúc lập phiếu) |
+| Thu chi công nợ | Ghi, sửa `k_pay`; xóa `y_del` |
+| Phiếu cắt, may, giặt, xưởng | `m_edit`; tiền công `m_pay` |
+| Vốn, chi phí, vải, NVL, giá thành, tồn đầu kỳ | `i_edit` |
+| Phiếu chi nhánh | Bán, khách trả, gửi lại xưởng `s_out`; nhập NCC `s_in`; kiểm kê `p_edit` |
+| Chuyển hàng | Lập, xin hủy: `s_out` hoặc `s_in`; các bước trả lời: `t_ok` |
+| Bàn giao | `c_send` |
+
+Phần app tự ghi kèm (bán trừ tồn, thu tiền trên phiếu bán, may trừ vải) đi theo quyền của việc chính. Quyền **xem** chỉ chặn ở màn hình app và ở lịch sử; dữ liệu gốc vẫn tải về máy (`CR-009`).
+
 **Phiên bản trang:** trang gửi kèm số phiên bản (`VER` trong `kamy-shim.js`); trang mở từ trước một bản không tương thích bị từ chối (409) ngay lần ghi đầu và phải tải lại.
 
 **Vé thao tác:** sửa, hủy, xóa, khôi phục phải kèm vé lấy từ `POST /api/pin/ticket` (mật mã + lý do), thiếu thì 428 (`06` §6.3). Áp dụng cho mọi người, kể cả Admin, và cả khi xóa tài khoản. Bản chạy không đăng nhập (`KAMY_AUTH=none`) không chặn, trừ khi đặt `KAMY_GUARD=on` (dùng để kiểm thử).

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 311 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 314 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -90,7 +90,7 @@ File `test/ui/c-quyen.mjs`, 20 ca.
 | NV-07 | G-13, 6.2 | Cao | Xóa tài khoản qua giao diện: bị đẩy ra ngay và không vào lại được | Nhân viên đang mở app | Admin mở Nhân viên → bấm vào người đó → Xóa tài khoản → đồng ý | Máy nhân viên về màn đăng nhập; đăng nhập lại bị từ chối |
 | NV-08 | Cập nhật quyền tức thì | Cao | Đổi quyền thì máy nhân viên đổi ngay, không cần tải lại | Nhân viên Bán hàng đang mở app | Admin bấm vào người đó → tích Nhập hàng → Lưu quyền | Trong 3 giây máy nhân viên hiện nút Nhập hàng |
 | NV-09 | CR-001, G-01 | Cao | Nhân viên không có quyền thì không nhập được tồn đầu kỳ | Thủ kho không có quyền Ghi vốn | Tìm nút Nhập tồn đầu kỳ; gọi thẳng server | Không có nút, server từ chối; tồn không đổi |
-| NV-10 | G-05 | Cao | Chủ shop tạo được nhân viên, không tạo được Chủ shop, không sửa được Admin | Tài khoản vai trò Chủ shop | Mở Nhân viên → tạo tài khoản; mở chi tiết Admin và chính mình | Tạo được; danh sách vai trò không có Chủ shop; chi tiết Admin và của chính mình chỉ xem, không có ô nhập hay nút lưu |
+| NV-10 | G-05 | Cao | Chủ shop tạo được nhân viên, không tạo được Chủ shop, không sửa được Admin | Tài khoản vai trò Chủ shop | Mở Nhân viên → tạo tài khoản; mở chi tiết Admin và chính mình | Tạo được; danh sách vai trò không có Chủ shop; chi tiết Admin và của chính mình chỉ xem, ô quyền bị khóa, không có nút lưu |
 | NV-11 | 6.2 | Vừa | Màn Nhân viên không còn hướng dẫn mời qua Gmail, claude.ai | Admin | Mở Nhân viên | Không nhắc Gmail, claude.ai, Share |
 | NV-12 | G-16 | Vừa | Nhân viên có quyền sản xuất thêm được công đoạn | Nhân viên có Xem và Ghi sản xuất | Lưu cài đặt công đoạn | Server cho lưu (đặc tả 03 mục 3.1: quyền m_edit + m_view) |
 | NV-13 | Ma trận quyền: hủy phiếu | Cao | Không có quyền Hủy phiếu thì không thấy nút hủy | Nhân viên Bán hàng, có 1 phiếu bán | Mở đơn | Không có nút Hủy phiếu |
@@ -238,7 +238,7 @@ File `test/ui/k-bocuc.mjs`, 3 ca.
 
 ## Tài khoản, giao việc, trang việc của người cắt và người giao (docs/spec/03 mục 3.8, docs/spec/06 mục 6.2)
 
-File `test/ui/l-taikhoan.mjs`, 22 ca.
+File `test/ui/l-taikhoan.mjs`, 25 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -248,6 +248,9 @@ File `test/ui/l-taikhoan.mjs`, 22 ca.
 | TK-04 | Chủ shop: PIN, sao lưu | Cao | Chủ shop không đổi được mật mã, không thấy sao lưu | Tài khoản Chủ shop | Mở Nhân viên, Cài đặt; gọi thẳng API đặt mật mã, đọc sao lưu | Không có phần sao lưu; server từ chối |
 | TK-05 | Danh sách tài khoản | Cao | Vào Nhân viên thấy danh sách gọn theo vai trò, chỉ Admin và Chủ shop thấy | Đủ các vai trò, một người bị khóa | Admin mở Nhân viên; Thủ kho tìm mục Nhân viên | Nhóm theo vai trò, mỗi dòng một người, không có nút sửa, khóa, xóa; người khóa có nhãn; Thủ kho không thấy mục và API trả 403 |
 | TK-06 | Chi tiết tài khoản | Cao | Bấm vào một người là thấy ngay quyền đang gán, đổi và lưu tại chỗ | Nhân viên Bán hàng | Bấm vào dòng; bỏ tích, tích thêm; Lưu quyền; tải lại màn | Ô tích đúng quyền đang có, số đếm từng nhóm đổi theo, lưu xong vẫn ở chi tiết |
+| TK-14 | CR-023 | Cao | Admin tắt quyền của Chủ shop: máy đang mở mất ngay, tải lại vẫn mất, bật lại thì có | Chủ shop đang mở app | Admin bấm vào Chủ shop; bỏ tích Xem lợi nhuận, Xem lịch sử; Lưu quyền; Chủ shop tải lại trang; Admin tích lại | Danh sách quyền đủ và đang tích hết; máy Chủ shop mất quyền ngay, tải lại vẫn mất, bật lại thì có; vẫn vào được Nhân viên |
+| TK-15 | CR-023 | Cao | Chủ shop xem quyền của mình và Chủ shop khác nhưng không sửa được; không cấp được quyền mình không có | Chủ shop bị tắt Xem lợi nhuận | Mở tài khoản của mình; mở nhân viên Bán hàng; mở Admin | Của mình: ô bị khóa, có dòng lý do, không có nút lưu; của nhân viên: sửa được, trừ ô Xem lợi nhuận |
+| TK-16 | CR-023 | Vừa | Chi tiết Chủ shop ở 360 px không tràn ngang | Admin mở Chủ shop trên điện thoại | Đo bề ngang | Không tràn, ô bấm cao từ 44 px |
 | TK-07 | Chi tiết tài khoản | Cao | Đang sửa dở mà quay lại thì hỏi; nút Back của điện thoại về danh sách | Đang ở chi tiết một người | Sửa tên; bấm ‹ Danh sách → Hủy; bấm Back → đồng ý; mở lại, bấm Back khi chưa sửa; mở lại, sửa dở, bấm sang Kho | Hủy thì còn nguyên chữ; đồng ý thì về danh sách, vẫn ở màn Nhân viên; chưa sửa thì không hỏi |
 | TK-08 | Chi tiết tài khoản | Cao | Máy khác đổi dữ liệu: phần đang nhập dở giữ nguyên, phần khác cập nhật | Admin đang gõ tên ở chi tiết | Chủ shop đổi quyền của người đó ở máy khác; người đó bị xóa | Tên đang gõ còn nguyên, ô quyền đổi theo; bị xóa thì về danh sách và báo |
 | TK-09 | Chi tiết tài khoản | Cao | Lưu thông tin, đổi vai trò, gán chi nhánh ngay trong chi tiết | Admin, có chi nhánh Q1 | Đặt trùng tài khoản; sửa đúng và gán Q1; đổi vai trò sang Nhân viên cắt | Trùng thì báo tại khối, giữ chữ; lưu được; đổi vai trò thì quyền chi tiết thay bằng câu mô tả |

@@ -53,7 +53,7 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 
 **Có làm (đợt 1 — phần mới thay claude.ai):** đăng nhập email/mật khẩu · server Node.js + MySQL · đồng bộ thời gian thực · lưu ảnh · AI qua server · công cụ nạp dữ liệu cũ · deploy Hostinger.
 
-**Không làm đợt này:** viết lại giao diện · chuyển nghiệp vụ lên server · kiểm 31 quyền ở server · hóa đơn điện tử, thuế · bảng lương/BHXH · app di động gốc · đa doanh nghiệp · tải hàng loạt ảnh cũ từ claude.ai · sửa các điểm [LỆCH] khi khách chưa chốt.
+**Không làm đợt này:** viết lại giao diện · chuyển nghiệp vụ lên server · kiểm từng quyền chi tiết của Bán hàng, Thủ kho ở server (Chủ shop đã kiểm từ CR-023) · hóa đơn điện tử, thuế · bảng lương/BHXH · app di động gốc · đa doanh nghiệp · tải hàng loạt ảnh cũ từ claude.ai · sửa các điểm [LỆCH] khi khách chưa chốt.
 
 ## 3. Vai trò và phân quyền
 
@@ -111,7 +111,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
 | | h_view | Xem lịch sử chỉnh sửa, phiếu đã hủy, xóa, sửa (`06` §6.9, §6.10) | — | — | — | — | — |
 
-Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop = cột Quản lý cộng quản lý tài khoản. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
+Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop có đủ mọi quyền; Admin tắt được từng quyền của Chủ shop, tắt là mất ở cả app và server (CR-023). Admin luôn đủ quyền, không ai tắt được. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
 
 **Quyền suy ra dùng trong các module:** `perm.partners` = k_edit ∨ k_del ∨ k_pay (cho phép thấy/sửa giá và tiền); `pv.partners` = k_view; `canType(t)`: in→s_in, ret→s_ret, out→s_out, rets→s_rets, pick→s_pick, prod→m_view, inv→i_view, khác→p_edit.
 
@@ -119,13 +119,13 @@ Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai
 
 (Trong các file đặc tả khác, "chủ", "chủ shop làm được" ở các việc dưới đây nghĩa là Admin.)
 
-Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu tài khoản Chủ shop.
+Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu, bật tắt từng quyền của tài khoản Chủ shop.
 
 ### 3.4 Phạm vi dữ liệu
 
 - Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình (BR-SYS-01).
 - Sửa phiếu: chỉ chủ hoặc chính người tạo (BR-PH-10). Xóa phiếu sản xuất/khoản trả: người tạo hoặc Toàn quyền.
-- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Bán hàng và Thủ kho, quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit`, `h_view` và chuyển hàng: `t_ok`, đúng chi nhánh, `s_out`/`s_in` (`04` §4.1a) (R1). Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
+- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Chủ shop, server kiểm từng quyền ghi (`07` §7.4). Với Bán hàng và Thủ kho, quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit`, `h_view` và chuyển hàng: `t_ok`, đúng chi nhánh, `s_out`/`s_in` (`04` §4.1a) (R1). Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
 - **Xóa lịch sử chỉnh sửa:** Admin và Chủ shop (`06` §6.9).
 
 ## 4. Đặc tả module

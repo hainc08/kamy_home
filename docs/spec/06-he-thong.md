@@ -22,8 +22,11 @@
 | BR-TK-01 | Form tạo: tài khoản, tên hiển thị, vai trò, email, mật khẩu ban đầu. Tài khoản 2–32 ký tự: chữ thường không dấu, số, `_`, `.`; không trùng |
 | BR-TK-02 | Email bắt buộc với Chủ shop, không bắt buộc với Member; đúng dạng, không trùng, không được là email của Admin. Chỉ để liên hệ (sau này gửi báo cáo), không cấp quyền gì |
 | BR-TK-03 | Mật khẩu 6–200 ký tự, khác tên tài khoản. Không ai xem lại được |
-| BR-TK-04 | Chỉ Admin tạo, sửa, khóa, xóa, đặt lại mật khẩu của Chủ shop. Không ai cấp được vai trò Admin qua app |
-| BR-TK-05 | Admin, Chủ shop làm mọi việc với tài khoản Member, gồm đặt lại mật khẩu bằng cách nhập mật khẩu mới. Chủ shop mở Admin, Chủ shop khác hoặc chính mình thì chỉ xem. Admin mở tài khoản Admin: chỉ sửa tài khoản và tên hiển thị |
+| BR-TK-04 | Chỉ Admin tạo, sửa, khóa, xóa, đặt lại mật khẩu của Chủ shop, và bật, tắt từng quyền của Chủ shop (CR-023). Có hiệu lực ngay trên máy đang mở, không đăng xuất. Không ai cấp được vai trò Admin qua app |
+| BR-TK-05 | Admin, Chủ shop làm mọi việc với tài khoản Member, gồm đặt lại mật khẩu bằng cách nhập mật khẩu mới. Chủ shop mở Admin, Chủ shop khác hoặc chính mình thì chỉ xem (thấy danh sách quyền của Chủ shop, ô bị khóa). Admin mở tài khoản Admin: chỉ sửa tài khoản và tên hiển thị; Admin luôn đủ quyền |
+| BR-TK-11 | Người sửa chỉ cấp được quyền mà chính mình đang có; quyền nhân viên đã có sẵn thì giữ được. Tạo tài khoản, đổi vai trò: quyền mẫu trừ các quyền người làm đang bị tắt |
+| BR-TK-12 | Các việc theo vai trò, không tắt được bằng ô quyền: Chủ shop quản lý tài khoản, gán nhân viên vào chi nhánh, thêm và sửa chi nhánh, giao việc, khôi phục phiếu, xóa lịch sử. Xác nhận thay chi nhánh cần thêm `t_ok`; vào Lịch sử chỉnh sửa và Phiếu đã hủy, xóa, sửa cần `h_view` |
+| BR-TK-13 | Chủ shop có từ trước CR-023 (bản ghi quyền chưa có dấu `rv`): được coi là đủ quyền, server đặt lại đủ lúc khởi động |
 | BR-TK-06 | Khóa, xóa, đặt lại mật khẩu, đổi vai trò: đăng xuất ngay mọi máy của người đó. Yêu cầu đang gửi dở lúc đó cũng bị từ chối (401) |
 | BR-TK-07 | Đổi vai trò: nhận quyền mẫu của vai trò mới |
 | BR-TK-08 | Xóa: hỏi mật mã thao tác (nếu đã đặt), báo số việc chưa xong. Phiếu và lịch sử cũ giữ nguyên |
@@ -33,7 +36,7 @@
 **Màn Nhân viên** (chỉ Admin, Chủ shop thấy mục này; Member gọi thẳng API bị 403):
 
 - **Danh sách:** nút "+ Tạo tài khoản"; mỗi người một dòng (tên hiển thị, tài khoản, vai trò, nhãn "Đã khóa"), nhóm theo Admin, Chủ shop, Thủ kho, Bán hàng, Nhân viên cắt, Nhân viên giao, nhóm trống thì ẩn. Không có nút sửa, khóa, xóa trên dòng. Bấm vào dòng thì mở chi tiết.
-- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; Chủ shop, Nhân viên cắt, Nhân viên giao chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
+- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; có ở Chủ shop, Thủ kho, Bán hàng; Admin, Nhân viên cắt, Nhân viên giao chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
 - Lưu xong ở lại chi tiết. Lỗi hiện trong khối, giữ chữ đã gõ. Dữ liệu từ máy khác tới chỉ vẽ lại khối không sửa dở. Đang sửa dở mà quay lại hoặc sang mục khác: hỏi "Bỏ thay đổi chưa lưu?". Nút Back của điện thoại về danh sách.
 - Bản demo không đăng nhập giữ màn cũ.
 
@@ -121,7 +124,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 ## 6.9 Lịch sử chỉnh sửa (CR-005, CR-010)
 
 - **Mở:** nút "🕘 Lịch sử chỉnh sửa" ngay dưới Chi nhánh ở trang chủ; người của chi nhánh thấy ở cuối màn chi nhánh; thẻ trong màn Nhân viên.
-- **Ai xem:** Admin, Chủ shop, người có quyền `h_view`. Người của chi nhánh chỉ thấy dòng của chi nhánh mình. Dòng về vốn, vải, NVL, tiền công, sản xuất, công nợ chỉ hiện khi có quyền xem mục đó; giá vốn, tiền công bị bỏ khỏi dòng nếu thiếu `p_cost`, `m_pay`. Server lọc.
+- **Ai xem:** Admin, người có quyền `h_view` (Chủ shop mặc định có). Chủ shop bị tắt bớt quyền vẫn thấy mọi chi nhánh, nhưng phần thiếu quyền bị che như dưới đây. Người của chi nhánh chỉ thấy dòng của chi nhánh mình. Dòng về vốn, vải, NVL, tiền công, sản xuất, công nợ chỉ hiện khi có quyền xem mục đó; giá vốn, tiền công bị bỏ khỏi dòng nếu thiếu `p_cost`, `m_pay`. Server lọc.
 - **Mỗi mục:** giờ, người, nơi, việc đã làm, lý do, số cũ → số mới. Các lần ghi của cùng một thao tác gom thành một mục. Không có lý do thì ghi "Không có lý do".
 - **Lọc:** ngày, người, nơi, loại (Chỉnh sửa; Hủy, xóa; Khôi phục), gõ chữ. Mặc định không hiện tạo mới và phần app tự cập nhật, trừ dòng có lý do; tích "Hiện cả tạo mới" để xem.
 - BR-LS-01. Không ai sửa được lịch sử. Chỉ Admin, Chủ shop xóa được.
