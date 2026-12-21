@@ -34,6 +34,24 @@
   // Còn dòng đầu kỳ chờ giá của mã này không: lần mua đầu tiên quyết định giá, không bình quân với số 0 đ.
   const wait = (kind, id) => rows().some((r) => r.np && !r.adj && (kind === "mat" ? (r.k === "m" || r.k === "f") && r.mat === id : (r.k === "p" || r.k === "b") && (r.code === id || (r.lines || []).some((l) => l.code === id))));
 
+  // Giá lần mua đầu tiên của một NVL trong danh sách phiếu, nếu tồn đầu kỳ của nó đang theo giá đó (hoặc đang chờ giá); null nếu không.
+  function first(id, docs) {
+    if (!rows().some((r) => (r.k === "m" || r.k === "f") && !r.adj && r.mat === id && (r.np || (r.ap && r.ap !== 1)))) return null;
+    const L = docs.filter((d) => d.type === "buy" && (d.lines || []).some((l) => l.mat === id && +l.price > 0 && +l.qty > 0)).sort((a, b) => (a.at || 0) - (b.at || 0))[0]?.lines.filter((l) => l.mat === id && +l.price > 0) || [];
+    return L.length ? sum(L, (l) => l.qty * l.price) / sum(L, (l) => +l.qty) : 0;
+  }
+  // Sửa, hủy phiếu nhập đã cho giá vốn lần đầu: số hàng đầu kỳ còn trong kho cũng mang giá đó, nên phần chênh phải tính cả vào nó.
+  function fix(CA, old, lines) {
+    if (old.type !== "in") return;
+    const avg = (L, code) => { const X = (L || []).filter((l) => l.code === code && +l.unit > 0 && +l.qty > 0), q = sum(X, (l) => +l.qty); return { q, p: q ? sum(X, (l) => l.qty * l.unit) / q : 0 }; };
+    for (const code of Object.keys(CA)) {
+      const open = sum(rows().filter((r) => r.k === "p" && r.code === code), (r) => sum((r.lines || []).filter((l) => l.ap === old.id), (l) => +l.qty || 0)), was = avg(old.lines, code); if (!(open > 0) || !was.q) continue;
+      const L = [...A().MV.filter((m) => m.id !== old.id && m.type === "in" && m.reason !== "init" && m.reason !== "prod"), { ...old, lines }].filter((m) => avg(m.lines, code).q).sort((a, b) => (a.at || 0) - (b.at || 0));
+      const S = sum(Object.values(A().P[code]?.stock || {}), (v) => +v || 0), left = Math.min(open, Math.max(0, S - was.q));
+      CA[code].damt += left * ((L.length ? avg(L[0].lines, code).p : 0) - was.p);
+    }
+  }
+
   /* ---------- gửi lên server ---------- */
   async function post(b) {
     try {
@@ -62,7 +80,7 @@
     if (!items.length || sig !== last) { last = items.length ? sig : ""; return; }
     busy = true;
     const r = await post({ a: "price", items, act: {} });
-    busy = false; last = ""; until = Date.now() + (r.status === 200 ? 1500 : 60000);
+    busy = false; last = ""; until = Date.now() + (r.status === 200 && !r.done ? 1500 : 60000);
     if (r.status === 200) setTimeout(() => { if ($("#otw") && !$("#otw").contains(document.activeElement)) g(() => A().otDraw()); }, 600);
   }, 2000);
 
@@ -263,5 +281,5 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   const st = document.createElement("style");
   st.textContent = ".kpoc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kpoc .chip{min-height:40px;max-width:100%;overflow-wrap:anywhere}.kpo0{color:#b45309}.kpog{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kpog label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}.kpog small{display:block;color:#64748b;font-weight:400;font-size:12px}.kpog input{width:100%;min-width:0;text-align:center;min-height:40px;padding:2px}.kpof .f{margin-top:8px}.kpof #kpofe[hidden]{display:none}";
   document.head.appendChild(st);
-  window.kpOt = { per, wait, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO };
+  window.kpOt = { per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO };
 })();

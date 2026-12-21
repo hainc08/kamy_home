@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { save, remove, reprice, otBlock, holdAt } from "../local/openstock.mjs";
+import { save, remove, reprice, rescale, follow, otBlock, holdAt } from "../local/openstock.mjs";
 import { renameSlips, leftOver } from "../local/rename.mjs";
 
 const W = { uid: "u", name: "U", edit: true, sell: true, make: true, add: true }, KEY = "abcdefgh12";
@@ -54,4 +54,32 @@ test("ghi thẳng bị chặn; đổi mã, đổi màu theo cả phiếu và dò
   assert.deepEqual(leftOver(db, "A"), ["kho tổng 2", "May 7"]);
   for (const x of renameSlips(db, "A2", { from: "A", colors: { "Đen": "Đen tuyền" }, sizes: {} })) db[x.c][x.id] = x.data;
   const r = db.settings.openstock.rows[0]; assert.deepEqual([r.code, r.lines[0].code, r.lines[0].color, r.val, db.mprod[r.mp].lines[0].ov], ["A2", "A2", "Đen tuyền", 14, 14]); assert.equal(holdAt(db, "m1", "A2", "Đen tuyền"), 7);
+});
+test("đổi quy đổi NVL: số lượng dòng đầu kỳ đổi theo, giá trị giữ nguyên", () => {
+  const db = DB(); run(db, save(db, S([{ k: "m", mat: "N0", qty: 10 }, { k: "m", mat: "N", qty: 4 }]), W));
+  const to = (id, o) => { const prev = db.mats[id], next = { ...prev, ...o }, ops = rescale(db, id, prev, next, W); db.mats[id] = next; for (const x of ops) db[x.c][x.id] = x.data; return ops.length; };
+  assert.equal(to("N0", { unit: "m", buyUnit: "cuộn", per: 5000, price: 6 }), 1); assert.equal(to("N", { unit: "g", buyUnit: "kg", per: 10, price: 50 }), 1); assert.equal(to("N", { price: 60 }), 0);
+  const rows = run(db, reprice(db, { items: db.settings.openstock.rows.map((r) => ({ id: r.id })) }, W)); assert.deepEqual(rows.map((r) => [r.qty, r.price, r.val]), [[50000, 6, 300000], [40, 50, 2000]]);
+});
+test("bớt tồn khi chưa có giá: có giá thì phần bớt cũng tính", () => {
+  const db = DB(); run(db, save(db, S([{ k: "m", mat: "N0", qty: 10 }]), W)); run(db, save(db, S([{ k: "m", mat: "N0", qty: -3 }], { key: "abcdefgh13" }), W));
+  db.mats.N0.price = 30000; const rows = run(db, reprice(db, { items: [{ id: db.settings.openstock.rows[0].id }] }, W)); assert.deepEqual(rows.map((r) => r.val), [300000, -90000]);
+});
+test("sửa, hủy đúng phiếu mua đã cho giá lần đầu: giá trị đầu kỳ đổi theo; phiếu mua khác thì không", () => {
+  const db = { ...DB(), matmv: {}, bom: { A: { mats: [{ mat: "N0", qty: 2 }] } } }, all = () => ({ items: db.settings.openstock.rows.map((r) => ({ id: r.id, per: 7000 })) });
+  let rows = run(db, save(db, S([{ k: "m", mat: "N0", qty: 10 }, { k: "p", code: "Z", lines: [L("Đen", 10)] }, { k: "sx", unit: "m1", code: "A", lines: [L("Đen", 5)], np: 1 }]), W));
+  const put = (c, id, data) => { const prev = db[c][id]; if (data) db[c][id] = data; else delete db[c][id]; for (const x of follow(db, c, id, prev, W)) db[x.c][x.id] = x.data; rows = db.settings.openstock.rows; };
+  const buy = (price, at = 9) => ({ type: "buy", at, lines: [{ mat: "N0", qty: 10, price }] }), inn = (unit, at = 9) => ({ type: "in", at, lines: [{ code: "Z", color: "Đen", size: "S", qty: 10, unit }] });
+  put("matmv", "b1", buy(300000)); put("matmv", "b2", buy(900000, 10)); put("moves", "i1", inn(500000)); put("moves", "i2", inn(800000, 10));
+  db.mats.N0.price = 600000; db.products.Z.cost = 650000; rows = run(db, reprice(db, all(), W)); assert.deepEqual(rows.map((r) => r.val), [3000000, 5000000, 35000]); // giá của lần mua đầu, không phải bình quân
+  put("matmv", "b2", buy(1, 10)); put("moves", "i2", null); assert.deepEqual(rows.map((r) => r.val), [3000000, 5000000, 35000]);
+  put("matmv", "b1", buy(30000)); put("moves", "i1", inn(50000)); assert.deepEqual(rows.map((r) => [r.val, r.np || 0]), [[300000, 0], [500000, 0], [0, 1]]); // hàng ở xưởng tính lại theo giá NVL đã sửa
+  assert.deepEqual([db.moves[rows[1].mv].lines[0].cost, db.mprod[rows[2].mp].lines[0].ov], [50000, 0]); rows = run(db, reprice(db, all(), W)); assert.equal(rows[2].val, 35000);
+  put("matmv", "b2", null); put("matmv", "b1", null); put("moves", "i1", null); assert.deepEqual(rows.map((r) => [r.val, r.np || 0]), [[0, 1], [0, 1], [0, 1]]);
+});
+test("quyền xóa, áp giá theo từng loại; người của chi nhánh chỉ đụng chi nhánh mình", () => {
+  const db = DB(); db.branches.b2 = { name: "Q2" }; const R = [{ k: "p", code: "A", lines: [L("Đen", 1)] }, { k: "b", br: "b1", lines: [{ code: "A", ...L("Đen", 1) }] }, { k: "b", br: "b2", lines: [{ code: "A", ...L("Đen", 1) }] }, { k: "m", mat: "N", qty: 1 }, { k: "sx", unit: "m1", code: "A", lines: [L("Đen", 1)], np: 1 }];
+  const at = (o) => R.map((r) => save(DB2(), S([r]), { ...W, ...o }).status || 200), DB2 = () => { const x = DB(); x.branches.b2 = { name: "Q2" }; return x; }, rows = run(db, save(db, S(R), W)), del = (o) => rows.map((r) => remove(db, { id: r.id }, { ...W, ...o }).status || 200);
+  for (const f of [at, del]) { assert.deepEqual(f({ branch: "b1" }), [403, 200, 403, 403, 403]); assert.deepEqual(f({ make: false }), [200, 200, 200, 200, 403]); assert.deepEqual(f({ sell: false }), [403, 403, 403, 200, 200]); }
+  assert.ok(reprice(db, { items: [{ id: rows[4].id, per: 1 }] }, { ...W, make: false }).done); assert.ok(reprice(db, { items: [{ id: rows[4].id, per: 1 }] }, { ...W, branch: "b1" }).done);
 });

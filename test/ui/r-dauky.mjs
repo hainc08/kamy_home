@@ -118,3 +118,25 @@ tc("DK-18", "CR-006 B", "Cao", "Bớt mét vải đầu kỳ, NVL âm vẫn làm
   await save(s, 18, [{ k: "f", mat: "V1", cols: [{ color: "Đen", m: 100, n: 2 }] }]); await open(p, "f"); await p.run(async () => { await T.until(() => __ev("+MATS.V1.stock===100")); T.set('#otw [data-otf="V1"][data-f="m"]', "-10"); await T.sel('#otw [data-ott="m"]'); T.set('#otw [data-otm="NVL01"]', "-5"); }); await luu(p);
   const M = s.all("mats"), r = s.all("settings").openstock.rows; eq([M.V1.stock, M.NVL01.stock], [90, 95], "tồn"); eq(r.filter((x) => x.adj).map((x) => [x.k, x.val]).sort(), [["f", -400000], ["m", -2500]], "điều chỉnh"); eq(await p.run(async () => { await T.sl(200); return __ev("fabRolls('V1').map(x=>x.left).sort()"); }), [40, 50], "cây vải");
 });
+const N1 = (o = {}) => ({ N1: { code: "N1", name: "Chỉ", unit: "cuộn", buyUnit: "cuộn", per: 1, price: 0, stock: 0, at: 1, ...o } });
+tc("DK-19", "CR-006 B", "Cao", "Gõ nhầm giá phiếu mua NVL đầu tiên: sửa hoặc xóa phiếu thì giá, Vốn ban đầu đúng lại", { lost: true, given: "10 cuộn đầu kỳ chưa có giá", steps: "Mua 10 cuộn 300.000, sửa phiếu thành 30.000, xóa phiếu", expect: "Sửa: giá 30.000, Vốn ban đầu +300.000; xóa: giá 0, về chờ giá", seed: DB({ mats: { V1, ...N1() } }) }, async ({ s, p }) => {
+  await save(s, 19, [{ k: "m", mat: "N1", qty: 10 }]); await seen(p, "OT.rows.length===1&&+MATS.N1.stock===10&&INV_FULL"); const m = () => { const r = s.all("settings").openstock.rows[0]; return [s.all("mats").N1.price, s.all("mats").N1.stock, r.val, r.np || 0]; };
+  await p.run(async () => { __ev("ask=async()=>true"); await __ev("(async()=>{const doc={type:'buy',lines:[{mat:'N1',qty:10,price:300000}],method:'debt',at:Date.now(),by:me};await db.doc('matmv/bb1').set(doc);MMV=[{...doc,id:'bb1'}];await matStock({N1:10},{N1:3000000})})()"); });
+  await seen(p, "+OT.rows[0].val===3000000"); await p.run(() => T.sl(300)); eq(m(), [300000, 20, 3000000, 0], "giá gõ nhầm");
+  await p.run(async () => { await __ev("(async()=>{const x=MMV.find(y=>y.id==='bb1');await matSaveEdit(x,[{mat:'N1',qty:10,price:30000}],{N1:10},{N1:300000},{type:'buy',method:'debt',at:x.at},{})})()"); await T.sl(3000); }); eq(m(), [30000, 20, 300000, 0], "sau khi sửa phiếu");
+  const v = await nums(p); eq(v.nvl, 600000, "giá trị NVL");
+  await p.run(async () => { await __ev("(async()=>{const x=MMV.find(y=>y.id==='bb1'),snap=JSON.parse(JSON.stringify(MATS)),before=MMV.slice();await matRev(x);await db.doc('matmv/bb1').delete();MMV=[];await matReprice(['N1'],before,MMV,snap)})()"); await T.sl(3000); }); eq(m(), [0, 10, 0, 1], "sau khi xóa phiếu");
+});
+tc("DK-20", "CR-006 B", "Cao", "Gõ nhầm giá phiếu nhập hàng đầu tiên: sửa hoặc hủy phiếu thì giá vốn, Vốn ban đầu đúng lại", { lost: true, given: "B07 có 10 cái đầu kỳ chưa có giá vốn", steps: "Nhập 10 cái 500.000, bán 5, sửa phiếu thành 50.000, hủy phiếu", expect: "Sửa: giá vốn 50.000, Vốn ban đầu +500.000; hủy: giá vốn 0, về chờ giá", seed: DB({ products: { B07: prod("B07", { cost: 0 }) }, bom: {} }) }, async ({ s, p }) => {
+  await save(s, 20, [{ k: "p", code: "B07", lines: [{ color: "Đen", size: "S", qty: 10 }] }]); await seen(p, "OT.rows.length===1&&P.B07.stock['Đen__S']===10");
+  const st = () => { const r = s.all("settings").openstock.rows[0], b = s.all("products").B07; return [b.cost, b.stock["Đen__S"], r.val, r.np || 0, s.all("moves")[r.mv].lines[0].cost]; };
+  await p.run(() => __ev("ask=async()=>true;apply({type:'in',partner:'',note:'',paid:0},[{code:'B07',color:'Đen',size:'S',qty:10,unit:500000}])")); await seen(p, "+OT.rows[0].val===5000000"); eq(st(), [500000, 20, 5000000, 0, 500000], "giá gõ nhầm");
+  await p.run(() => __ev("stockApply({B07:{'Đen__S':-5}})")); await seen(p, "P.B07.stock['Đen__S']===15");
+  await p.run(async () => { await __ev("applyEdit({edit:MV.find(m=>m.id===LAST_MV),type:'in',partner:'',note:'',paid:0},[{code:'B07',color:'Đen',size:'S',qty:10,unit:50000}])"); await T.sl(3000); }); eq(st(), [50000, 15, 500000, 0, 50000], "sau khi sửa phiếu");
+  await p.run(async () => { __ev("window.__b=document.createElement('button');__b.dataset.undo=LAST_MV"); await __ev("histClick(__b)"); await T.sl(3000); }); eq(st(), [0, 5, 0, 1, 0], "sau khi hủy phiếu");
+});
+tc("DK-21", "CR-006 B", "Cao", "Đổi quy đổi NVL khi tồn đầu kỳ chưa có giá", { given: "10 cuộn đầu kỳ chưa có giá", steps: "Sửa NVL: 1 cuộn = 5000 m, giá một cuộn 30.000", expect: "Vốn ban đầu +300.000, bằng giá trị tồn", seed: DB({ mats: { V1, ...N1() } }) }, async ({ s, p }) => {
+  await save(s, 21, [{ k: "m", mat: "N1", qty: 10 }]); await seen(p, "OT.rows.length===1&&+MATS.N1.stock===10"); const a = await nums(p);
+  await p.run(async () => { __ev("ask=async()=>true;matForm('N1')"); await T.sl(200); T.set("#imu", "cuộn"); T.set("#imbu", "m"); T.set("#imper", "5000"); T.set("#imp", "30000"); await T.sel("#sh [data-imok]"); }); await seen(p, "+OT.rows[0].val===300000");
+  const b = await nums(p); eq([b.vo - a.vo, b.nvl - a.nvl, s.all("mats").N1.stock], [300000, 300000, 50000], "vốn, tồn");
+});

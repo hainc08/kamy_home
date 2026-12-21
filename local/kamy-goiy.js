@@ -8,10 +8,10 @@
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const A = () => window.KPAPP, q = document.getElementById("q"), bar = q?.closest(".bar"); if (!bar) return;
   const MAX = 8, memo = new WeakMap(); // mã hàng → [mã, tên] đã bỏ dấu, tính một lần
-  const keyOf = (p) => { let k = memo.get(p); if (!k) memo.set(p, (k = [A().norm(p.code), A().norm(p.name || "")])); return k; };
+  const keyOf = (p) => { let k = memo.get(p); if (!k) memo.set(p, (k = [A().norm(p.code), A().norm(p.name || ""), A().norm([p.code, p.name, ...(p.colors || []), ...(p.sizes || [])].join(" "))])); return k; };
   function find(t) { // mã bắt đầu bằng chữ gõ, rồi mã có chứa, rồi theo tên; mã dừng kinh doanh xếp cuối mỗi nhóm
     const W = t.split(/\s+/), L = [];
-    for (const p of Object.values(A().P)) { const [c, n] = keyOf(p), r = c.startsWith(t) ? 0 : c.includes(t) ? 1 : W.every((w) => n.includes(w)) ? 2 : -1; if (r >= 0) L.push([r * 2 + (p.stop ? 1 : 0), p]); }
+    for (const p of Object.values(A().P)) { const [c, n, all] = keyOf(p), r = c.startsWith(t) ? 0 : c.includes(t) ? 1 : W.every((w) => n.includes(w)) ? 2 : W.every((w) => all.includes(w)) ? 3 : -1; if (r >= 0) L.push([r * 2 + (p.stop ? 1 : 0), p]); }
     return L.sort((a, b) => a[0] - b[0] || String(a[1].code).localeCompare(String(b[1].code), "vi", { numeric: true })).map((x) => x[1]);
   }
   const box = document.createElement("div");

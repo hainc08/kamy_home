@@ -17,6 +17,9 @@ const sum = (L, f) => L.reduce((a, x) => a + f(x), 0);
 class Bad extends Error { constructor(error, status = 400) { super(error); this.status = status; } }
 const bad = (m, s) => { throw new Bad(m, s); };
 
+const NO = "Bạn chưa được cấp quyền nhập tồn đầu kỳ";
+// Quyền trên một dòng: hàng cần quyền nhập hàng, hàng ở xưởng cần quyền sản xuất; người của một chi nhánh chỉ đụng được chi nhánh đó.
+const mayRow = (who, r) => (!who.branch || (r?.k === "b" && r.br === who.branch)) && (r?.k === "p" || r?.k === "b" ? !!who.sell : r?.k === "sx" ? !!who.make : true);
 export const isOt = (d) => d?.op === "ot";
 export const otRows = (db) => arr(own(db.settings, "openstock")?.rows);
 // Giá vốn một cái theo màu, như pcost trong app.
@@ -64,7 +67,7 @@ export function save(db, b, who, now = Date.now()) {
   try { return doSave(db, b, who, now); } catch (e) { if (e instanceof Bad) return { error: e.message, status: e.status }; throw e; }
 }
 function doSave(db, b, who, now) {
-  const no = () => bad("Bạn chưa được cấp quyền nhập tồn đầu kỳ", 403);
+  const no = () => bad(NO, 403);
   if (!who.edit) no();
   const key = str(b.key, 40); if (!/^[A-Za-z0-9]{8,40}$/.test(key)) bad("invalid-argument");
   const old = otRows(db), pre = "ot" + key + "_";
@@ -94,8 +97,8 @@ function doSave(db, b, who, now) {
   };
   const add = (n, k, o, val, np) => rows.push({ id: pre + n, k, ...o, at, val: Math.round(val), ...(np ? { np: 1 } : {}), ...by, ed: now });
   L.forEach((r, n) => {
+    if (!mayRow(who, r)) no();
     if (r?.k === "p") {
-      if (!who.sell) no();
       const code = String(r.code), lines = goods(r, code, r.lines).map((l) => { const c = pcost(V.products[code], l.color); return { ...l, unit: c, cost: c }; }), stock = { ...V.products[code].stock };
       for (const l of lines) { const k = l.color + "__" + l.size; stock[k] = (+stock[k] || 0) + l.qty; }
       put("products", code, { ...V.products[code], stock, updatedAt: now });
@@ -103,9 +106,7 @@ function doSave(db, b, who, now) {
       return add(n, "p", { code, lines, mv }, sum(lines, (l) => l.qty * l.cost), lines.some((l) => !(l.cost > 0)));
     }
     if (r?.k === "b") {
-      if (!who.sell) no();
       const br = own(db.branches, r.br); if (!br || br.status === "deleted") bad("Chi nhánh không còn");
-      if (who.branch && who.branch !== r.br) no();
       const lines = arr(r.lines).flatMap((l) => goods(r, String(l?.code), [l])).map((l) => ({ ...l, cost: pcost(V.products[l.code], l.color), unit: 0 })); if (!lines.length) bad("Chưa điền số lượng nào");
       const bm = slip("bmoves", n, { br: r.br, type: "xin", partner: "", lines, restock: null, dest: "", unit: "", note: "Tồn đầu kỳ", ...by, at, hist: [{ at: now, ...by, act: "Tạo phiếu", txt: "Tồn đầu kỳ" }] });
       return add(n, "b", { br: r.br, lines, bm }, sum(lines, (l) => l.qty * l.cost), lines.some((l) => !(l.cost > 0)));
@@ -127,7 +128,6 @@ function doSave(db, b, who, now) {
       return add(n, r.k, { mat: r.mat, ...o, price: pr, ...(neg ? { adj: true } : {}) }, q * pr, !neg && !(pr > 0));
     }
     if (r?.k === "sx") {
-      if (!who.make) no();
       const u = own(V.munits, r.unit); if (!u || u.status === "deleted") bad("Xưởng không còn");
       const per = num(r.per ?? 0); if (!Number.isInteger(per) || per < 0 || per > 1e10) bad("Giá trị một cái không đúng");
       const v = r.np ? 0 : per, code = String(r.code), G = goods(r, code, r.lines, false); if (new Set(G.map((l) => l.color)).size < G.length) bad(`${code}: màu bị lặp`);
@@ -147,8 +147,9 @@ function lockPrice(rows, m, id) {
 
 /* ---------- xóa một dòng ---------- */
 export function remove(db, b, who, now = Date.now()) {
-  if (!who.edit) return { error: "Bạn chưa được cấp quyền nhập tồn đầu kỳ", status: 403 };
+  if (!who.edit) return { error: NO, status: 403 };
   const rows = otRows(db), r = rows.find((x) => x?.id === b.id); if (!r) return { ops: [], done: true };
+  if (!mayRow(who, r)) return { error: NO, status: 403 };
   const ops = [];
   if (r.k === "p") {
     const p = own(db.products, r.code);
@@ -168,29 +169,78 @@ export function remove(db, b, who, now = Date.now()) {
 }
 
 /* ---------- có giá lần đầu ---------- */
+// Lần mua đầu tiên của một NVL, vải (matmv) hoặc một mã hàng (moves): { id, price }. Dòng đầu kỳ chờ giá lấy giá này, không lấy giá bình quân.
+export function firstBuy(db, kind, key) {
+  let best = null;
+  for (const [id, d] of Object.entries((kind === "mat" ? db.matmv : db.moves) || {})) {
+    if (d?.status === "deleted" || (kind === "mat" ? d?.type !== "buy" : d?.type !== "in" || d.reason === "init" || d.reason === "prod")) continue;
+    const L = arr(d.lines).filter((l) => (kind === "mat" ? l.mat === key && +l.price > 0 : l.code === key && +l.unit > 0) && +l.qty > 0); if (!L.length) continue;
+    if (!best || (d.at || 0) < best.at) best = { id, at: d.at || 0, price: sum(L, (l) => l.qty * (kind === "mat" ? l.price : l.unit)) / sum(L, (l) => +l.qty) };
+  }
+  if (best) best.price = kind === "mat" && cv(own(db.mats, key)) !== 1 ? Math.round(best.price * 100) / 100 : Math.round(best.price);
+  return best;
+}
+// Số đơn vị dùng trong một đơn vị mua, như cvOf trong app.
+const cv = (m) => { const n = (x) => String(x || "").trim().toLowerCase(); return +m?.per > 0 && m.buyUnit && n(m.buyUnit) !== n(m.unit) ? +m.per : 1; };
+const qtyOf = (r) => (r.k === "m" ? +r.qty || 0 : sum(arr(r.cols), (c) => +c.m || 0));
+const isMat = (r) => r?.k === "m" || r?.k === "f";
+const matRow = (r, price, ap) => { const { np: _, ap: _a, ...y } = r; return { ...y, price, val: Math.round(price * qtyOf(r)), ...(price > 0 ? { ap } : { np: 1 }) }; };
+// Phần bớt nhập lúc chưa có giá thì tính theo cùng giá với phần đã nhập.
+const fixAdj = (rows, mats) => rows.map((r) => { if (!isMat(r) || !r.adj || !mats.has(r.mat)) return r; const p = lockPrice(rows, {}, r.mat); return { ...r, price: p, val: Math.round(p * qtyOf(r)) }; });
+// Đặt lại giá vốn các dòng của một dòng đầu kỳ (và phiếu gốc, để giá vốn hàng đã bán, đã chuyển đi cũng đúng). to(l) trả { cost, ap } hoặc null nếu giữ.
+function costRow(db, r, to, put) {
+  const lines = arr(r.lines).map((l) => { const x = to(l); if (!x) return l; const { ap: _, ...y } = l; return { ...y, cost: x.cost, ...(r.k === "p" ? { unit: x.cost } : {}), ...(x.cost > 0 && x.ap ? { ap: x.ap } : {}) }; });
+  if (!lines.some((l, i) => l.cost !== r.lines[i].cost)) return null;
+  const c = { p: "moves", b: "bmoves", sx: "mprod" }[r.k], id = r.mv || r.bm || r.mp, d = own(db[c], id), of = (l) => (to(l) ? lines.find((y) => y.code === l.code && y.color === l.color) : null);
+  if (d) put(c, id, { ...d, lines: arr(d.lines).map((l) => { const x = of(l); return !x ? l : r.k === "sx" ? { ...l, ov: (+l.qty || 0) * x.cost } : { ...l, cost: x.cost, ...(r.k === "p" ? { unit: x.cost } : {}) }; }) });
+  const { np: _, ...y } = r; return { ...y, lines, val: Math.round(sum(lines, (l) => (+l.qty || 0) * l.cost)), ...(lines.some((l) => !(l.cost > 0)) ? { np: 1 } : {}) };
+}
 // items: [{ id, per? }]; per chỉ dùng cho hàng ở xưởng, giá của các loại khác server tự lấy.
-// force: người dùng bấm "Cập nhật theo giá hiện nay" cho dòng 0 đ lưu từ trước. Dòng đã có giá trị thì không bao giờ đổi.
+// force: người dùng bấm "Cập nhật theo giá hiện nay" cho dòng 0 đ lưu từ trước. Dòng đã có giá trị thì không bao giờ đổi ở đây.
+// ap ghi phiếu mua đã cho giá (hoặc 1): sửa, hủy đúng phiếu đó thì giá trị đổi theo (follow).
 export function reprice(db, b, who, now = Date.now()) {
-  if (!who.edit) return { error: "Bạn chưa được cấp quyền nhập tồn đầu kỳ", status: 403 };
+  if (!who.edit) return { error: NO, status: 403 };
   const ops = new Map(), put = (c, id, data) => ops.set(c + "/" + id, { kind: "set", c, id, data, auto: true });
-  const rows = otRows(db), want = new Map(arr(b.items).map((x) => [x?.id, x]));
+  const rows = otRows(db), want = new Map(arr(b.items).map((x) => [x?.id, x])), mats = new Set();
   let n = 0;
   const out = rows.map((r) => {
-    const w = want.get(r?.id); if (!w || r.adj || !(r.np || (b.force === true && !(+r.val > 0)))) return r;
-    let x, np;
-    if (r.k === "m" || r.k === "f") { const p = +own(db.mats, r.mat)?.price || 0; if (!(p > 0)) return r; x = { ...r, price: p, val: Math.round(p * (r.k === "m" ? +r.qty || 0 : sum(arr(r.cols), (c) => +c.m || 0))) }; }
-    else {
-      const per = r.k === "sx" ? num(w.per) : 0; if (r.k === "sx" && !(Number.isInteger(per) && per > 0 && per <= 1e10)) return r;
-      const lines = arr(r.lines).map((l) => (+l.cost > 0 ? l : { ...l, cost: r.k === "sx" ? per : pcost(own(db.products, l.code), l.color) })); if (!lines.some((l, i) => l.cost !== r.lines[i].cost)) return r;
-      np = lines.some((l) => !(l.cost > 0));
-      x = { ...r, lines: r.k === "p" ? lines.map((l) => ({ ...l, unit: l.cost })) : lines, val: Math.round(sum(lines, (l) => (+l.qty || 0) * l.cost)) };
-      const c = { p: "moves", b: "bmoves", sx: "mprod" }[r.k], id = r.mv || r.bm || r.mp, d = own(db[c], id), of = (l) => lines.find((y) => y.code === l.code && y.color === l.color)?.cost || 0;
-      // Phiếu gốc nhận cùng giá để giá vốn hàng đã bán, đã chuyển đi cũng đúng.
-      if (d) put(c, id, { ...d, lines: arr(d.lines).map((l) => (r.k === "sx" ? (+l.ov > 0 ? l : { ...l, ov: (+l.qty || 0) * of(l) }) : +l.cost > 0 ? l : { ...l, cost: of(l), ...(r.k === "p" ? { unit: of(l) } : {}) })) });
-    }
-    n++; const { np: _, ...y } = x; return np ? { ...y, np: 1 } : y;
+    const w = want.get(r?.id); if (!w || r.adj || !mayRow(who, r) || !(r.np || (b.force === true && !(+r.val > 0)))) return r;
+    if (isMat(r)) { const m = own(db.mats, r.mat), p = +m?.price || 0; if (!(p > 0)) return r; const f = r.np ? firstBuy(db, "mat", r.mat) : null; n++; mats.add(r.mat); return matRow(r, f ? f.price : p, f ? f.id : 1); }
+    const per = r.k === "sx" ? num(w.per) : 0; if (r.k === "sx" && !(Number.isInteger(per) && per > 0 && per <= 1e10)) return r;
+    const x = costRow(db, r, (l) => {
+      if (r.k === "sx") { const y = arr(r.lines).find((z) => z.color === l.color); return +y?.cost > 0 ? null : { cost: per, ap: 1 }; }
+      if (+l.cost > 0) return null;
+      const p = own(db.products, l.code); if (!(+p?.cost > 0)) return { cost: pcost(p, l.color), ap: 1 };
+      const f = r.np && !p.costLock ? firstBuy(db, "p", l.code) : null; return { cost: pcost(f ? { ...p, cost: f.price } : p, l.color), ap: f ? f.id : 1 };
+    }, put);
+    if (!x) return r; n++; return x;
   });
-  return n ? { ops: [...ops.values(), { ...setRows(db, out, who, now), auto: true }], n } : { ops: [], done: true };
+  return n ? { ops: [...ops.values(), { ...setRows(db, fixAdj(out, mats), who, now), auto: true }], n } : { ops: [], done: true };
+}
+// Phiếu mua id (matmv, moves) vừa được sửa hoặc hủy; db đã là dữ liệu sau khi ghi. Nếu chính phiếu đó cho giá lần đầu thì giá trị đầu kỳ đổi theo:
+// lấy lần mua đầu tiên còn lại, không còn thì về 0 đ chờ giá. Hàng tính theo định mức có NVL đó thì chờ máy đang mở tính lại.
+export function follow(db, c, id, prev, who, now = Date.now()) {
+  const rows = otRows(db); if (!rows.length || !prev || (c !== "matmv" && c !== "moves")) return [];
+  const ops = new Map(), put = (k, x, data) => ops.set(k + "/" + x, { kind: "set", c: k, id: x, data, auto: true }), mats = new Set(); let out = rows;
+  if (c === "matmv") {
+    const old = { ...db, matmv: { ...db.matmv, [id]: prev } }, was = {};
+    for (const mat of new Set(arr(prev.lines).map((l) => l.mat))) { const a = firstBuy(old, "mat", mat), z = firstBuy(db, "mat", mat); if (a?.id === id && (z?.price || 0) !== a.price) was[mat] = z || { price: 0 }; }
+    if (!Object.keys(was).length) return [];
+    const uses = (code) => arr(own(db.bom, code)?.mats).some((x) => Object.hasOwn(was, x?.mat));
+    out = rows.map((r) => {
+      if (isMat(r)) { if (r.adj || r.ap !== id || !Object.hasOwn(was, r.mat)) return r; mats.add(r.mat); return matRow(r, was[r.mat].price, was[r.mat].id); }
+      return costRow(db, r, (l) => { const y = arr(r.lines).find((z) => z.code === l.code && z.color === l.color); return y?.ap === 1 && (r.k === "sx" || own(db.products, l.code)?.costLock) && uses(l.code) ? { cost: 0 } : null; }, put) || r;
+    });
+  } else out = rows.map((r) => (r.k !== "p" && r.k !== "b" ? r : costRow(db, r, (l) => {
+    const y = arr(r.lines).find((z) => z.code === l.code && z.color === l.color); if (y?.ap !== id) return null;
+    const f = firstBuy(db, "p", l.code); return { cost: pcost({ ...own(db.products, l.code), cost: f?.price || 0 }, l.color), ap: f?.id };
+  }, put) || r));
+  return out.some((r, i) => r !== rows[i]) ? [...ops.values(), { ...setRows(db, fixAdj(out, mats), who, now), auto: true }] : [];
+}
+// Đổi quy đổi đơn vị của NVL (1 cuộn = 5000 m): app đã đổi tồn, định mức, phiếu cũ; dòng đầu kỳ cũng phải đổi, giá trị giữ nguyên.
+export function rescale(db, id, prev, next, who, now = Date.now()) {
+  const f = prev && next ? cv(next) / cv(prev) : 1, rows = otRows(db); if (Math.abs(f - 1) < 1e-9 || !rows.some((r) => r?.k === "m" && r.mat === id)) return [];
+  return [{ ...setRows(db, rows.map((r) => (r?.k === "m" && r.mat === id ? { ...r, qty: Math.round((+r.qty || 0) * f * 1e6) / 1e6, price: Math.round(((+r.price || 0) / f) * 1e6) / 1e6 } : r)), who, now), auto: true }];
 }
 // Các mã hàng bị đổi tồn: server khóa trước khi tính.
 export const lockCodes = (db, b) => (b.a === "del" ? otRows(db).filter((r) => r?.id === b.id && r.k === "p").map((r) => r.code) : b.a === "save" ? arr(b.rows).filter((r) => r?.k === "p").map((r) => r.code) : []);

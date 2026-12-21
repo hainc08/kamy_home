@@ -23,7 +23,7 @@ import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip } from "./slipcheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
-import { save as otSave, remove as otRemove, reprice as otReprice, otBlock, lockCodes } from "./openstock.mjs";
+import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -815,6 +815,10 @@ const HTML_FIXES = {
     ["if(!d||d.op==='done')continue;for(const l of d.lines||[]){if(l.to!==u", "if(!d||d.op==='done'||d.op==='ot')continue;for(const l of d.lines||[]){if(l.to!==u"],
     ["up.price=s0>0?rp((s0*p0+amt)/(s0+dq)):rp(amt/dq);", "up.price=s0>0&&!(!(p0>0)&&window.kpOt&&kpOt.wait('mat',id))?rp((s0*p0+amt)/(s0+dq)):rp(amt/dq);"],
     ["if(!(S>0)&&ca.dq>0)nc=ca.damt/ca.dq", "if((!(S>0)||(!(c0>0)&&window.kpOt&&kpOt.wait('p',code)))&&ca.dq>0)nc=ca.damt/ca.dq"],
+    // Sửa, hủy phiếu mua đã cho giá lần đầu: phần tồn đầu kỳ tính lại theo giá đúng, không giữ giá gõ nhầm.
+    ["let p=mavgRun(id,Math.max(0,O),pO,after);", "{const z=window.kpOt&&kpOt.first(id,after);if(z!=null)pO=z}let p=mavgRun(id,Math.max(0,O),pO,after);"],
+    ["(typeof pcost==='function'?pcost(l.code,l.color):+P[l.code]?.cost||0)};\n try{const r=await stockApply(D,CA,", "(typeof pcost==='function'?pcost(l.code,l.color):+P[l.code]?.cost||0)};window.kpOt&&kpOt.fix(CA,old,C.type==='in'?lines:[]);\n try{const r=await stockApply(D,CA,"],
+    ["addDL(D,l,-d*(+l.qty||0));addCA(CA,m.type,l,-1)}\n", "addDL(D,l,-d*(+l.qty||0));addCA(CA,m.type,l,-1)}window.kpOt&&kpOt.fix(CA,m,[]);\n"],
     ["const r={adj:0,cash:0,bank:0,p:0,b:0,m:0,f:0,", "const r={adj:0,cash:0,bank:0,p:0,b:0,m:0,f:0,sx:0,"],
     ["for(const k of ['adj','cash','bank','p','b','m','f','kh','ncc'", "for(const k of ['adj','cash','bank','p','b','m','f','sx','kh','ncc'"],
     ["r.goods=r.p+r.b+r.m+r.f;", "r.goods=r.p+r.b+r.m+r.f+r.sx;"],
@@ -1060,6 +1064,9 @@ const server = http.createServer(async (req, res) => {
       if (opening) return send(res, 409, { error: opening });
       const same = dup();
       if (same) return send(res, 409, { error: same });
+      // Tồn đầu kỳ đi theo: sửa, hủy phiếu mua đã cho giá lần đầu; đổi quy đổi đơn vị NVL (CR-006).
+      const by = { uid: u.uid, name: displayName(u) }, after = () => { const t = { ...db[c], [id]: next }; if (!next) delete t[id]; return { ...db, [c]: t }; };
+      const opened = () => (u.owner && bulk === true ? [] : c === "mats" ? rescale(db, id, prev, next, by) : (c === "matmv" || c === "moves") && kind !== "update" && prev ? follow(after(), c, id, prev, by) : []);
       const moved = ren ? plan() : { ops: [] };
       if (moved.error) return send(res, moved.status, { error: moved.error });
       const block = (moved.ops.length ? "" : transferBlock(c, id, prev, next)) || (c === "products" && next && prev && !(u.owner && bulk === true) ? dropBlock(db, id, prev, next, ren) : "");
@@ -1076,6 +1083,7 @@ const server = http.createServer(async (req, res) => {
       if (need && prev === undefined && isRestore(c, id, data, db)) act[RES] = true;
       const r = moved.ops.length
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
+        : opened().length ? await xfSerial(() => writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...opened()], u, act))
         : await writeDoc(kind, c, id, data, origin, u, act);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }

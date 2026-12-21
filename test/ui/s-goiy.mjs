@@ -11,6 +11,7 @@ tc("GY-01", "CR-006 C", "Cao", "Gõ mã ở trang chủ: gợi ý ngay dưới �
 });
 tc("GY-02", "CR-006 C", "Vừa", "Tìm theo tên không dấu; không khớp thì báo", { given: "Có hai mã Áo thun", steps: "Gõ ao thun; gõ zzz", expect: "Hai mã; câu Không có mã nào khớp", seed: DB }, async ({ p }) => {
   eq((await type(p, "ao thun")).L, ["7601", "C9"], "theo tên"); has((await type(p, "zzz")).t, "Không có mã nào khớp", "không khớp");
+  eq((await type(p, "den")).L.length > 0, true, "theo màu, như danh sách bên dưới");
 });
 tc("GY-03", "CR-006 C", "Cao", "Câu lệnh không hiện bảng; xóa trắng, Esc, bấm ra ngoài thì đóng", { given: "Trang chủ", steps: "Gõ lệnh bán; gõ mã rồi đóng bằng ba cách", expect: "Không hiện khi là lệnh; đóng đủ ba cách", seed: DB }, async ({ p }) => {
   eq([(await type(p, "bán A01 đỏ M 2")).on, (await type(p, "76")).on, (await type(p, "")).on], [false, true, false], "lệnh, mã, xóa trắng"); await type(p, "76");
