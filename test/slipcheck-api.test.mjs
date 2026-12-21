@@ -38,5 +38,5 @@ test("khôi phục phiếu cũ, nạp sao lưu, đổi tên màu: không bị ch
   assert.equal(raw("moves").sl.lines[0].color, "Đen tuyền");
 });
 test("trang mở từ bản trước bị chặn ngay lần ghi đầu", async () => {
-  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 4 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 5 })).status, 200);
+  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 5 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 6 })).status, 200);
 });

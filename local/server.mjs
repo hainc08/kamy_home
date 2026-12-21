@@ -22,13 +22,14 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip } from "./slipcheck.mjs";
+import { dupBlock } from "./dupcheck.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 5; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 6; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -720,8 +721,11 @@ const HTML_FIXES = {
     ["zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);", "if(C.type==='in'&&!C.edit&&kpXf.noStop(lines.map(l=>l.code)))return false;zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);"],
     ["function coSave(){", "function coSave(){if(!PRD.cord.id&&kpXf.noStop(PRD.codes))return;"],
     ["const {L,err,warn,ext}=mCollect();const EXA=", "const {L,err,warn,ext}=mCollect();if(t==='cat'&&op==='in'&&!PRD.cdone&&kpXf.noStop(L.map(l=>l.code)))return;const EXA="],
-    ["async function wipe(prog){let n=0;", "async function wipe(prog){window.kpBulk=true;let n=0;"],
-    ["FO={rows:[]}}catch{}return n}", "FO={rows:[]}}catch{}window.kpBulk=false;return n}"],
+    ["async function wipe(prog){let n=0;", "async function wipe(prog){window.kpBulk=true;try{let n=0;"],
+    ["FO={rows:[]}}catch{}return n}", "FO={rows:[]}}catch{}return n}finally{window.kpBulk=false}}"],
+    // Khôi phục: ghi lại đúng như bản sao lưu, kể cả phiếu cũ thiếu giá, người trùng tên từ trước.
+    ["let n=0;\n  for(const [c,x] of all){await db.doc(c+'/'+x.id).set(x.data);", "let n=0;window.kpBulk=true;\n  for(const [c,x] of all){await db.doc(c+'/'+x.id).set(x.data);"],
+    ["'Khôi phục chưa xong: '+(err?.message||writeErr(err)),6000)}bkBusy=false};", "'Khôi phục chưa xong: '+(err?.message||writeErr(err)),6000)}finally{window.kpBulk=false}bkBusy=false};"],
   ],
   // Hàng đang chuyển: tính vào Vốn thực tế (đúng giá vốn từng đợt: lô kho tổng phủ thêm số đang đi đường) và hiện ở chi tiết mã.
   dang_chuyen: [
@@ -950,12 +954,18 @@ const server = http.createServer(async (req, res) => {
       ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
       if (ren && [...Object.values(ren.colors), ...Object.values(ren.sizes)].some((x) => typeof x !== "string")) return send(res, 400, { error: "invalid-argument" });
       if (ren && ren.from !== id && (prev || !Object.hasOwn(db.products || {}, ren.from))) return send(res, 400, { error: "invalid-argument" });
+      // Mã trùng, tên trùng: tạo mới, đổi tên, khôi phục đều không được (CR-006, CR-014). Không có await giữa đây và lúc ghi, nên hai máy bấm cùng lúc vẫn chỉ một máy được.
+      const dup = () => (u.owner && bulk === true ? "" : dupBlock(db, kind, c, id, prev, next, ren?.from));
       const plan = () => { // đổi mã: mọi nơi phải hết hàng, mã cũ bỏ trong cùng lần ghi
         const moved = ren.from !== id, left = moved ? leftOver(db, ren.from) : [];
+        const same = moved && dup();
+        if (same) return { status: 409, error: same };
         if (left.length) return { status: 409, error: `${ren.from} còn hàng (${left.join(", ")}), về 0 hết mới đổi được mã` };
         const t = xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) });
         return t.error ? t : { ops: [...t.ops, ...renameSlips(db, id, ren), ...(moved ? [{ kind: "del", c: "products", id: ren.from }] : [])] };
       };
+      const same = dup();
+      if (same) return send(res, 409, { error: same });
       const moved = ren ? plan() : { ops: [] };
       if (moved.error) return send(res, moved.status, { error: moved.error });
       const block = (moved.ops.length ? "" : transferBlock(c, id, prev, next)) || (c === "products" && next && prev && !(u.owner && bulk === true) ? dropBlock(db, id, prev, next, ren) : "");
