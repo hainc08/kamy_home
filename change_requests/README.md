@@ -21,8 +21,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | **Chưa làm**, đợt 3: phần C cùng CR-006, phần A và B trước CR-008, khách đã chốt 20/12/2026 (chưa merge vào dev) |
 | [CR-015](2026-12-20-muc-phieu-huy-xoa-sua-trong-cai-dat.md) | 20/12/2026 | Mục "Phiếu đã hủy, xóa, sửa" trong Cài đặt: gom một chỗ, tra theo ngày, khôi phục hoặc mở sửa lại | Không có | Cách làm, 20/12/2026 | Đã merge vào dev — commit 6b15e3e, ngày 20/12/2026 (chờ test) |
 | [CR-016](2026-12-20-khong-doi-xoa-ma-dung-kinh-doanh.md) | 20/12/2026 | Còn hàng thì không đổi mã; không xóa mã, chỉ dừng kinh doanh; không xóa màu, size còn hàng | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 5815db0, 20/12/2026 (chờ test) |
-| [CR-017](2026-12-21-ban-nhap-nhanh-chan-phieu-thieu.md) | 21/12/2026 | Màn bán, nhập thấy hết màu và size trên điện thoại; phiếu thiếu giá, màu, số lượng không xác nhận được, có danh sách phiếu còn thiếu | Không có | Chưa | **Chưa làm**, đề xuất đầu đợt 3 (chưa merge vào dev) |
-| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Chưa | **Chưa làm**, đề xuất đợt 4, sau CR-011 (chưa merge vào dev) |
+| [CR-017](2026-12-21-ban-nhap-nhanh-chan-phieu-thieu.md) | 21/12/2026 | Màn bán, nhập thấy hết màu và size trên điện thoại; phiếu thiếu giá, màu, số lượng không xác nhận được, có danh sách phiếu còn thiếu | Không có | Chưa | **Chưa làm**, đầu đợt 3, đã duyệt nội dung 21/12/2026 (chưa merge vào dev) |
+| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-011, đã duyệt nội dung 21/12/2026 (chưa merge vào dev) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
