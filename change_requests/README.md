@@ -26,7 +26,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-019](2026-12-21-vi-tri-de-hang.md) | 21/12/2026 | Ô ghi vị trí để hàng trên ảnh mã hàng, mỗi nơi một vị trí, sửa không cần mật mã | Không có | Chưa | **Chưa làm**, đợt 3 (chưa merge vào dev) |
 | [CR-020](2026-12-21-an-cong-doan-khong-dung.md) | 21/12/2026 | Mỗi mã hàng chỉ hiện công đoạn của mã đó, công đoạn khác ẩn sau một nút | Không có | Chưa | **Chưa làm**, đợt 4, cùng CR-011 (chưa merge vào dev) |
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Không có | Chưa | **Chưa làm**, đợt 3, cùng CR-014 phần A, B (chưa merge vào dev) |
-| [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-021, chờ khách chốt câu 22.1 (chưa merge vào dev) |
+| [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-021, khách đã chốt 21/12/2026 (chưa merge vào dev) |
 | [CR-023](2026-12-21-bat-tat-quyen-tung-tai-khoan.md) | 21/12/2026 | Admin bật, tắt từng quyền của Chủ shop, mất thật ở app và server; Admin luôn đủ quyền | Không có | Rồi | Đã merge vào dev — commit 97ca6c3, ngày 21/12/2026 (chờ test) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
