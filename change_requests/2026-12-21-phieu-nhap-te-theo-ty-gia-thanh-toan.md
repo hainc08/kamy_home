@@ -1,0 +1,76 @@
+# CR-022: Phiếu nhập bằng tệ, giá vốn theo tỷ giá thực trả
+
+- Ngày yêu cầu: 21/12/2026 (ý thứ ba của yêu cầu khách đánh số "19")
+- Người yêu cầu: khách hàng (chủ dự án chuyển lại)
+- Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.6, `01` mục 1.4, `05` mục 5.4 sau khi duyệt)
+- Trạng thái dev: **Chưa làm**, đợt 4, sau CR-021 (chưa merge vào dev). **Chờ khách chốt câu 22.1**
+- Liên quan: CR-021 (bắt buộc nhà cung cấp, trả trước), CR-008 (giá bán theo khách), CR-006 (giá lần mua đầu của tồn đầu kỳ)
+
+## Yêu cầu (nguyên văn)
+
+> cước phiếu nhập tệ đổi theo tỷ giá mỗi lần thanh toán tiền cho nhà cung cấp, nhưng vẫn theo trên phiếu để biết giá trị gốc của mặt hàng mình mua, và biết thực tế sản phẩm của mình khi nhập về là bao nhiêu tiền để biết được giá vốn để bán hàng tránh bán thấp hơn giá vốn
+
+(Nguyên văn đầy đủ ở CR-021.)
+
+## Cách hiểu
+
+- Phiếu nhập bằng tệ giữ nguyên số tệ và tỷ giá lúc nhập, để biết giá gốc.
+- Mỗi lần trả tiền có tỷ giá riêng của ngày trả.
+- Giá vốn cuối cùng là số đồng **thực sự đã trả** cộng cước, chia cho số lượng.
+
+## Hiện tại
+
+- Chỉ phiếu **nhập vải** có giá tệ, tỷ giá và cước theo kg. Phiếu lưu lại các số này.
+- Phiếu mua NVL và nhập hàng hóa chỉ có tiền đồng.
+- Trả nhà cung cấp chỉ nhập số đồng, không có tỷ giá. Nợ tính bằng đồng theo tỷ giá lúc nhập, nên tỷ giá đổi thì nợ và giá vốn đều lệch so với thực trả.
+
+## Sau khi đổi
+
+1. Phiếu nhập vải, NVL, hàng hóa chọn được **đồng** hoặc **tệ**. Chọn tệ thì điền giá tệ và tỷ giá, app hiện luôn số đồng.
+2. Cước ghi riêng, chọn được đồng hoặc tệ. Cước ghi bằng tệ cũng đổi theo tỷ giá lúc trả.
+3. Nợ của phiếu tệ theo dõi bằng **tệ**, kèm số đồng tạm tính theo tỷ giá trên phiếu.
+4. Khi trả tiền: nhập số tệ và tỷ giá hôm đó, app tính ra số đồng trừ Tồn quỹ. Trả nhiều lần, mỗi lần một tỷ giá. Tiền trừ vào phiếu cũ nhất trước, như hiện nay.
+5. Phiếu hiện hai dòng: **Giá gốc** (tệ, tỷ giá trên phiếu, không bao giờ đổi) và **Thực tế** (phần đã trả theo tỷ giá đã trả, phần chưa trả tạm tính theo tỷ giá trên phiếu).
+6. Trả trước bằng tệ thì giữ tỷ giá lúc trả và dùng cho phiếu mua sau.
+7. Khi bán: giá bán thấp hơn giá vốn thực tế thì dòng đó hiện cảnh báo đỏ. Chỉ cảnh báo, không chặn, và chỉ hiện với người được xem giá vốn.
+
+### Ví dụ
+
+Mua 100 m vải, 1.000 tệ, tỷ giá trên phiếu 3.500, cước 500.000 đ.
+
+| Lúc | Tiền vải | Cước | Giá vốn 1 m |
+| --- | --- | --- | --- |
+| Nhập về, chưa trả | 1.000 × 3.500 = 3.500.000 | 500.000 | 40.000 |
+| Trả 400 tệ, tỷ giá 3.600 | 1.440.000 + 600 × 3.500 = 3.540.000 | 500.000 | 40.400 |
+| Trả nốt 600 tệ, tỷ giá 3.550 | 1.440.000 + 2.130.000 = 3.570.000 | 500.000 | **40.700** |
+
+Giá gốc trên phiếu vẫn ghi 1.000 tệ, tỷ giá 3.500.
+
+## Ảnh hưởng số liệu
+
+**CR này đổi giá vốn** của lô nhập bằng tệ khi trả tiền ở tỷ giá khác. Tồn quỹ trừ đúng số đồng thực trả. Phiếu bằng đồng và phiếu tệ cũ đã trả đủ không đổi.
+
+## Câu cần khách chốt
+
+| Câu | Nội dung | Đề xuất |
+| --- | --- | --- |
+| 22.1 | Trả tiền ở tỷ giá khác khi một phần hàng của lô **đã bán**. Phần chênh của số đã bán tính vào đâu? (A) Tính lại giá vốn cả lô, lãi của những ngày đã bán cũng đổi theo. (B) Hàng còn lại đổi giá vốn; phần của hàng đã bán ghi thành dòng "Chênh lệch tỷ giá" trong lãi lỗ của ngày trả tiền | **B**, để báo cáo lãi các tháng trước không tự đổi sau khi đã xem |
+
+## Điều kiện nghiệm thu
+
+1. Làm đúng ví dụ trên cho vải, NVL và hàng hóa: ra đúng số ở từng bước.
+2. Trả đủ số tệ: phiếu hết nợ, dù tổng đồng khác lúc nhập.
+3. Tồn quỹ giảm đúng 3.570.000 cộng cước đã trả.
+4. Xóa một lần trả: giá vốn, nợ và Tồn quỹ về như trước lần trả đó.
+5. Vốn thực tế trừ Vốn ban đầu chỉ đổi đúng bằng phần chênh tỷ giá đã rơi vào hàng bán, không có khoản nào mất hoặc bị tính hai lần.
+6. Phiếu bằng đồng: mọi số trước và sau cập nhật bằng nhau.
+7. Bán thấp hơn giá vốn thực tế: có cảnh báo; người không được xem giá vốn không thấy số giá vốn.
+
+## Đã tự chốt, không hỏi khách
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Áp dụng cho | Vải, NVL, hàng hóa | Khách nêu cả ba loại ở cùng yêu cầu |
+| Bán thấp hơn giá vốn | Cảnh báo, không chặn | Có lúc shop cố ý xả hàng |
+| Loại tiền khác | Chỉ tệ | Khách chỉ nhắc tệ |
+| Tỷ giá | Người dùng tự nhập, app điền sẵn tỷ giá lần gần nhất | Tỷ giá đổi tiền thực tế khác tỷ giá ngân hàng |
