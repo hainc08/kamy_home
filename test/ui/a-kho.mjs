@@ -23,8 +23,9 @@ tc("KHO-01", "US-SP-01, BR-SP-01", "Cao", "Tạo mã có màu, size và tồn ba
   yes(s.all("products")["AO-01"], "không có mã AO-01"); eq(nz(st(s)), { "Đen__S": 5 }, "tồn");
   const m = s.list("moves"); eq([m.length, m[0]?.type, m[0]?.reason, m[0]?.lines[0].qty, m[0]?.lines[0].unit], [1, "in", "init", 5, 100000], "phiếu ban đầu");
 });
-tc("KHO-02", "US-SP-01", "Cao", "Không cho tạo trùng mã", { given: "Đã có AO-01", steps: "Tạo mã mới cũng tên AO-01 → Lưu", expect: "Báo “Mã AO-01 đã có rồi”, mã cũ không đổi", seed: base() }, async ({ s, p }) => {
-  has((await newCode(p, { code: "AO-01", colors: ["Đỏ"] })).t, /Mã AO-01 đã có rồi/, "thông báo"); eq(s.all("products")["AO-01"].name, "Hàng AO-01", "tên cũ");
+tc("KHO-02", "US-SP-01, CR-006 A", "Cao", "Không cho tạo trùng mã", { given: "Đã có AO-01", steps: "Tạo mã mới cũng tên AO-01, bấm Lưu", expect: "Báo ngay dưới ô mã, nút Lưu khóa, mã cũ không đổi", seed: base() }, async ({ s, p }) => {
+  const r = await p.run(async () => { await T.click("+ Tạo mã"); T.set("#fcode", "AO-01"); T.set("#fname", "Áo thử"); await T.sl(150); document.querySelector("#fsave").click(); await T.sl(300); return { t: T.text("#v-them .kpdup"), off: document.querySelector("#fsave").disabled }; });
+  has(r.t, "Mã AO-01 đã có", "câu báo"); eq([r.off, s.all("products")["AO-01"].name, s.list("products").length], [true, "Hàng AO-01", 1], "nút khóa, mã cũ");
 });
 tc("KHO-03", "BR-SP-01", "Vừa", "Chặn mã có ký tự lạ và mã không có màu", { given: "Form tạo mã", steps: "Lưu mã “ÁO/1”; lưu mã A02 không có màu", expect: "Báo lỗi mã; báo “Cần ít nhất 1 màu”; không lưu gì" }, async ({ s, p, page }) => {
   has((await newCode(p, { code: "ÁO/1", colors: ["Đen"] })).t, /Mã chỉ gồm chữ không dấu/, "báo mã sai");
