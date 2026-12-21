@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 314 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 324 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -121,7 +121,7 @@ File `test/ui/d-sanxuat.mjs`, 16 ca.
 
 ## Vải, nguyên phụ liệu, định mức, NCC vải/NVL (docs/spec/03 mục 3.6)
 
-File `test/ui/e-nvl.mjs`, 12 ca.
+File `test/ui/e-nvl.mjs`, 13 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -137,10 +137,11 @@ File `test/ui/e-nvl.mjs`, 12 ca.
 | VAI-01 | BR-VAI-01 | Cao | Nhập vải theo cây (yard, tệ, cước) | Có NCC Vải | Nhập vải V01 màu Đen, 2 cây 100 y và 50 y; giá 10 tệ/y, tỷ giá 3.500, cước 100 kg × 5.000 | Tồn 137,16 m; tiền 5.250.000 + 500.000; giá/m = 41.922 |
 | VAI-02 | BR-VAI-03 | Vừa | Kiểm kê vải: thiếu thì trừ tồn và ghi lý do | Vải nhập qua giao diện 2 cây 60 m và 40 m | Kiểm kê vải → cây 60 còn 55 → lý do Hao hụt → Lưu | Tồn 95 m, có phiếu hao hụt 5 m |
 | NVL-10 | BR-NVL-04 Bán lại | Vừa | Không cho tạo trùng mã NVL | Đã có mã CHI | Tạo mã CHI lần nữa | Báo mã đã có |
+| NVL-11 | Yêu cầu 20, NFR-04 | Cao | Khôi phục phiếu mua NVL: nợ và tồn quỹ không bị tính hai lần | Mua 10 cuộn 300.000 chưa trả, đã xóa phiếu | Khôi phục ở mục Phiếu đã hủy, xóa | Nợ NCC 300.000, một phiếu, tồn về 20 |
 
 ## Chi nhánh cửa hàng (docs/spec/04 mục 4.1)
 
-File `test/ui/f-chinhanh.mjs`, 16 ca.
+File `test/ui/f-chinhanh.mjs`, 17 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -160,6 +161,7 @@ File `test/ui/f-chinhanh.mjs`, 16 ca.
 | CNH-14 | G-11 (rà soát trước) | Cao | Xóa phiếu gửi lại xưởng khi xưởng đã chuyển hàng đi | Q1 gửi 5 cái cho Hoàn Thiện A, hoàn thiện đã nhập về kho tổng 5 | Xóa phiếu gửi lại xưởng của chi nhánh | Không cho xóa, vì hàng đã về kho tổng (nếu không hàng bị nhân đôi) |
 | CNH-15 | US-CNH-02, BR-CNH-06 | Cao | Nhân viên chi nhánh chỉ thấy chi nhánh của mình | Nhân viên gán vào Q1; có Q1 và Q2 | Nhân viên mở Chi nhánh | Chỉ thấy Q1; không có nút nhận hàng từ kho tổng và gửi lại xưởng |
 | CNH-16 | 4.1 xóa mềm | Vừa | Xóa và khôi phục chi nhánh | Q1 còn 10 cái | Sửa chi nhánh → Xóa chi nhánh; khôi phục | Hộp hỏi nêu còn 10 cái; xóa xong không thấy; khôi phục thấy lại, tồn vẫn 10 |
+| CNH-17 | Yêu cầu 20 | Cao | Phiếu gửi lại xưởng: không xóa lẻ ở màn Sản xuất | Q1 có 10, gửi 5 cái cho Hoàn Thiện A | Mở phiếu sản xuất đi kèm → Xóa; rồi xóa ở phiếu chi nhánh | Màn Sản xuất chỉ chỗ xóa, không mất hàng; xóa ở chi nhánh thì hàng về đủ 10 |
 
 ## Chi phí, vốn, lương, đầu kỳ, báo cáo, kết sổ, giá vốn FIFO (docs/spec/04 mục 4.2–4.4, docs/spec/05)
 
@@ -213,7 +215,7 @@ File `test/ui/h-hethong.mjs`, 16 ca.
 
 ## Nhiều máy, mất mạng, tốc độ (docs/spec/00 NFR, docs/spec/07)
 
-File `test/ui/i-nhieumay.mjs`, 8 ca.
+File `test/ui/i-nhieumay.mjs`, 12 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -225,6 +227,10 @@ File `test/ui/i-nhieumay.mjs`, 8 ca.
 | MM-11 | NFR mất mạng | Cao | Lưu phiếu khi mất mạng: không báo lưu thành công giả, không mất phiếu đang điền | Phiếu bán 3 cái đã điền, mạng rớt | Bấm Lưu; mạng có lại; lưu lại | Báo lưu không được; sau khi có mạng lưu được đúng 1 phiếu, tồn trừ 1 lần |
 | DT-04 | NFR-06 nối lại | Cao | Có mạng lại thì tự cập nhật dữ liệu mới | Máy B mất mạng; trong lúc đó máy A bán 4 cái | Máy B có mạng lại | Máy B tự cập nhật tồn trong 15 giây |
 | TD-02 | NFR-01, 02 tốc độ | Cao | 500 mã, 10.000 phiếu: mở app và báo cáo đủ nhanh | 500 mã, 300 khách, 10.000 phiếu (khoảng 1 năm) | Mở app; tìm mã; mở Báo cáo Tất cả | Mở app < 5 giây; tìm < 1 giây; báo cáo < 3 giây |
+| DT-06 | Yêu cầu 20, NFR-07 | Cao | Hai máy bán cùng một mã cách nhau vài giây: cả hai thấy đúng tồn | Tồn 10, hai máy đang mở | Máy A bán 2, máy B bán 3 ngay sau đó; không bấm gì thêm | Cả hai máy hiện còn 5 |
+| DT-07 | Yêu cầu 20, NFR-07 | Cao | Hai máy sửa hai ô khác nhau của một khách | Máy A, B cùng mở form sửa Khách Một | A đổi số điện thoại và lưu; B đổi tên và lưu sau | Giữ cả hai thay đổi |
+| DT-08 | Yêu cầu 20, NFR-07 | Cao | Mạng chậm, máy khác ghi chen vào: màn hình vẫn đúng bản trên máy chủ | Máy A gửi chậm 1 giây | A đổi tên AO-01; trong lúc đang gửi, B đổi giá | Cả hai máy thấy tên mới và giá mới |
+| DT-09 | Yêu cầu 20, NFR-07 | Cao | Lần ghi bị từ chối lúc máy khác vừa ghi: không quay về số cũ | Máy A gửi chậm 1 giây và server từ chối | A đổi tên AO-01; trong lúc đó B đổi giá | Máy A về tên cũ nhưng thấy giá mới của B |
 
 ## Quét mọi màn ở 3 cỡ: không tràn ngang, không lỗi console
 
@@ -446,3 +452,14 @@ File `test/ui/s-goiy.mjs`, 4 ca.
 | GY-02 | CR-006 C | Vừa | Tìm theo tên không dấu; không khớp thì báo | Có hai mã Áo thun | Gõ ao thun; gõ zzz | Hai mã; câu Không có mã nào khớp |
 | GY-03 | CR-006 C | Cao | Câu lệnh không hiện bảng; xóa trắng, Esc, bấm ra ngoài thì đóng | Trang chủ | Gõ lệnh bán; gõ mã rồi đóng bằng ba cách | Không hiện khi là lệnh; đóng đủ ba cách |
 | GY-04 | CR-006 C | Vừa | Màn 360 px đang mở bàn phím; 2.000 mã vẫn nhanh | 2.000 mã | Thu màn còn 360 × 420, gõ 1 | Bảng nằm trong màn, không che ô gõ; mỗi phím dưới 50 ms |
+
+## Vòng đời doanh nghiệp (CR-024): đi qua giao diện thật, sau mỗi bước soi quỹ, kho, chi nhánh, đang sản xuất, NVL, vải, nợ các bên, doanh thu, giá vốn, lãi.
+
+File `test/ui/t-tongthe.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TT-01 | Yêu cầu 20, CR-024 | Cao | Vòng đời xưởng: vốn, mua vải và NVL, cắt, thêu, may, giặt, hoàn thiện, trả nợ | Shop mới, chưa có gì ngoài danh mục và định mức | Tồn quỹ đầu kỳ 150 triệu, góp 20 triệu; mua chỉ, vải ghi nợ; cắt 50; thêu, may (hỏng 2, đền), giặt, hoàn thiện nhập kho 48; trả công, trả NCC | Sau từng bước quỹ, tồn, nợ đổi đúng số; cuối: quỹ 162,5 triệu, 48 cái giá 90.000, nợ NCC 1.000.000, nợ xưởng 310.000 |
+| TT-02 | Yêu cầu 20, CR-024 | Cao | Vòng đời bán hàng: nhập, trả NCC, bán, khách trả, tặng, chi nhánh, chi phí | Kho có 40 cái, Q1 có 10 cái, giá vốn 90.000 | Mua hàng trả một phần, trả lại NCC, bán trả đủ, bán nợ, khách trả tốt và hỏng, tặng, thu nợ, chuyển Q1 có phí, Q1 bán lẻ, bán nợ, khách trả, xuất hỏng, trả kho, chi phí | Sau từng bước mọi số đổi đúng; Vốn thực tế luôn khớp lãi ròng từng đồng |
+| TT-03 | Yêu cầu 20, CR-024 | Cao | Kho tổng, xưởng, tiền: tạo rồi hủy thì mọi số về như cũ, khôi phục thì về như lúc tạo | Có sẵn hàng, vải, NVL, nợ NCC | Lần lượt bán, nhập, khách trả, trả NCC, xuất khác, báo cắt, hoàn thiện, chi phí, mua NVL: tạo, hủy hoặc xóa, khôi phục | Quỹ, tồn, nợ, vốn, doanh thu, giá vốn, lãi trở lại đúng từng đồng; kết sổ khớp tồn quỹ |
+| TT-04 | Yêu cầu 20, CR-024 | Cao | Chi nhánh: tạo rồi hủy thì mọi số về như cũ, khôi phục thì về như lúc tạo | Có sẵn hàng, vải, NVL, nợ NCC | Lần lượt bán lẻ, bán nợ, khách trả, nhập khác, xuất khác, gửi lại xưởng: tạo, hủy hoặc xóa, khôi phục | Quỹ, tồn, nợ, vốn, doanh thu, giá vốn, lãi trở lại đúng từng đồng; kết sổ khớp tồn quỹ |

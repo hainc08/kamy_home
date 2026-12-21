@@ -28,10 +28,11 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Không có | Chưa | **Chưa làm**, đợt 3, cùng CR-014 phần A, B (chưa merge vào dev) |
 | [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-021, khách đã chốt 21/12/2026 (chưa merge vào dev) |
 | [CR-023](2026-12-21-bat-tat-quyen-tung-tai-khoan.md) | 21/12/2026 | Admin bật, tắt từng quyền của Chủ shop, mất thật ở app và server; Admin luôn đủ quyền | Không có | Rồi | Đã merge vào dev — commit 97ca6c3, ngày 21/12/2026 (chờ test) |
+| [CR-024](2026-12-21-kiem-thu-tong-the.md) | 21/12/2026 | Kiểm thử tổng thể vòng đời doanh nghiệp; tự sửa lỗi nghiêm trọng, liệt kê việc cần chọn | Không có | Rồi (phần lỗi nghiêm trọng) | Đã merge vào dev, ngày 21/12/2026 (chưa đẩy lên trang dev) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
-Đã code 11/22 CR: CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 023, và phần C của CR-014. Chưa code 11 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 12/23 CR: CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 023, 024 (phần lỗi nghiêm trọng), và phần C của CR-014. Chưa code 11 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |

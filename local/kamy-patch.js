@@ -524,6 +524,24 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     const lg = document.getElementById("lgw");
     if (lg) sec.insertBefore(c, lg); else sec.appendChild(c);
   }
+  // Hai máy cùng mở form sửa (CR-024): so với lúc mở form, ô nào không đổi thì lấy số đang có (máy khác có thể vừa sửa).
+  const J = (v) => JSON.stringify(v ?? null), blank = (v) => (v === undefined || v === null || v === 0 ? "" : v);
+  const imgs = (p) => (p.images?.length ? p.images : p.imageId ? [p.imageId] : []);
+  const rates = (r) => { const { at, ...x } = r || {}; return x; };
+  let was = null;
+  window.kpKeep = {
+    open: (p) => { was = JSON.parse(JSON.stringify(p)); },
+    prod: (cur, data, stock) => {
+      const out = { ...data, stock }; if (!was || was.code !== cur.code) return out;
+      for (const k of ["name", "price", "cost", "minStock"]) if (J(blank(data[k])) === J(blank(was[k]))) out[k] = cur[k] ?? data[k];
+      if (J(data.images) === J(imgs(was))) { out.images = imgs(cur); out.imageId = out.images[0] || null; }
+      if (data.mrates && J(rates(data.mrates)) === J(rates(was.mrates))) out.mrates = cur.mrates;
+      // Màu, size máy khác vừa thêm: giữ lại cùng số tồn. Màu, size không đổi ở form này mới giữ, đổi thì theo form.
+      if (J([data.colors, data.sizes]) === J([was.colors, was.sizes]) && J([cur.colors, cur.sizes]) !== J([was.colors, was.sizes])) { out.colors = cur.colors; out.sizes = cur.sizes; out.stock = cur.stock || {}; }
+      return out;
+    },
+    diff: (old, d) => Object.fromEntries(Object.entries(d).filter(([k, v]) => k === "name" || J(blank(v)) !== J(blank(old[k])))),
+  };
   // renderStaff của app là hàm async trong khối { } nên không bọc được: kiểm định kỳ khi màn Nhân viên đang mở.
   setInterval(() => { try { homeBtn(); if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1000);
 })();

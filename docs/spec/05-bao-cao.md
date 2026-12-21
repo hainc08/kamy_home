@@ -61,7 +61,7 @@ Tính lại toàn bộ mỗi lần xem. Người làm phải giữ nguyên logic
 
 | Báo cáo | Người xem | Nội dung | Xuất |
 | --- | --- | --- | --- |
-| Kết sổ cuối ngày (📒, cả ở trang chủ) | r_view | Tiền: thu/chi TM, CK, chênh lệch TM, tổng thu − tổng chi (góp vốn tính vào thu), chi tiết khoản chi. Hàng: số phiếu bán, số cái (trừ trả), DT, khách còn nợ từ phiếu bán trong ngày, bảng ≤ 30 mã. Chi nhánh hiện riêng. Lãi: gộp, HH, chi phí, ròng. Không có ô tiền mặt đếm thực tế, không lưu bản chốt (Q6) | PDF |
+| Kết sổ cuối ngày (📒, cả ở trang chủ) | r_view | Tiền: thu/chi TM, CK, chênh lệch TM, tổng thu − tổng chi (góp vốn tính vào thu), chi tiết khoản chi; tiền đền của xưởng không phải tiền chi (CR-024). Hàng: số phiếu bán, số cái (trừ trả), DT, khách còn nợ từ phiếu bán trong ngày, bảng ≤ 30 mã. Chi nhánh hiện riêng. Lãi: gộp, HH, chi phí, ròng. Không có ô tiền mặt đếm thực tế, không lưu bản chốt (Q6) | PDF |
 | Mã bán chạy sắp hết | r_view | Điều kiện: bán ≥ 10 cái/30 ngày và floor(tồn ÷ (bán30/30)) ≤ 15 ngày. Số nên cắt/nhập theo màu = ceil5(bán30 − tồn − đang sản xuất). Nút ✂️ Báo cắt (m_edit) / Nhập hàng. Huy hiệu ở Kho | PDF |
 | Báo cáo cắt vải (✂️) | r_view (quyền thêm: chưa xác minh) | Mỗi lần báo cắt có số dư vải, theo vải × màu: lấy ra (Σ m đầu cây), cắt hết, thừa = lấy ra − cắt hết, đổi/bán, hao hụt, cộng tồn m lẻ = thừa − đổi/bán − hao hụt, thiếu, cây mất số, lý do. Lọc: Tất cả / Có thừa, thiếu / Cộng tồn / Đổi, bán / Hao hụt / Cây mất số; tìm không dấu | PDF, Excel (2 sheet: "Báo cáo cắt vải" 18 cột, "Ghi vải khác") |
 | Giá thành | i_view | Giá thành = Σ định mức NVL × giá + Σ tiền công từng công đoạn (nhập tay hoặc bình quân đợt cắt mới nhất) + chi phí khác. Mã 🔒 dùng giá thành làm giá vốn. Giá thành theo đợt cắt; so sánh theo tháng ▲▼ | PDF |

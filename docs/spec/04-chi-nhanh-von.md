@@ -27,7 +27,7 @@ Lỗi chặn: "Không lưu được: vượt tồn {kho tổng | chi nhánh} (�
 - BR-CNH-02. Thanh toán (`bpays {br, partner, amount, method, dir, bmove, note, status}`): bán cho khách lẻ mặc định trả đủ; khách có tên mặc định trả 0. dir = in khi bán, out khi khách trả.
 - BR-CNH-03. Công nợ khách chi nhánh: `brBal = ndBr-nợ đầu kỳ + Σ tiền bán − Σ tiền khách trả − thu + chi`.
 - BR-CNH-04. Phí chuyển hàng (chỉ loại in, TM/CK) → `capital {kind:'exp', cat:'Chuyển hàng chi nhánh', paid:true, bmove}`; ghi lúc hoàn tất, mã `<mã phiếu>-phi`; hủy phiếu thì xóa khoản chi. Chuyển hàng không tính doanh thu.
-- BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`. Không áp dụng cho in, back: hai loại này hủy theo §4.1a, đã hủy thì không khôi phục, lập phiếu mới.
+- BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`. Không áp dụng cho in, back: hai loại này hủy theo §4.1a, đã hủy thì không khôi phục, lập phiếu mới. Phiếu `wsh` mà xưởng đã chuyển hàng đi thì không xóa được; phiếu sản xuất đi kèm chỉ xóa qua phiếu chi nhánh (CR-024).
 - BR-CNH-06. Nhân viên chi nhánh bị khóa trong chi nhánh của mình, chỉ chọn khách chi nhánh đó; không làm in/wsh: "Chuyển hàng từ kho tổng và gửi lại xưởng do kho tổng làm".
 
 US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, B xác nhận đủ và kho tổng xác nhận cuối, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.

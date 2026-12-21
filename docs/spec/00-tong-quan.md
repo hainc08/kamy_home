@@ -180,7 +180,7 @@ Xem `07-du-lieu.md`.
 | NFR-04 Nhật ký | Mọi xóa (trừ xóa mềm) ghi bản sao vào `logs` (ai, khi nào, dữ liệu); sửa phiếu ghi `editedAt/editedBy`, nhiều loại có `hist` | Xóa một phiếu → có 1 dòng log khôi phục được |
 | NFR-05 Sao lưu trong app | Bản tự động mỗi ngày khi chủ mở app; bản tay; bản trước xóa toàn bộ / trước khôi phục | — |
 | NFR-06 Sao lưu server | `mysqldump` hằng ngày, giữ 14 bản; thư mục ảnh sao lưu hằng tuần. RPO ≤ 24 giờ, RTO ≤ 4 giờ | Khôi phục thử thành công trên máy local |
-| NFR-07 Đồng thời | Ghi tồn kho có khóa ngắn theo mã (TTL 3 giây, thử 10 lần); update/merge làm ở server; ghi DB tuần tự | 2 máy cùng bán 1 mã 10 lần → tồn đúng |
+| NFR-07 Đồng thời | Ghi tồn kho có khóa ngắn theo mã (TTL 3 giây, thử 10 lần); update/merge làm ở server; ghi DB tuần tự; máy vừa ghi vẫn hiện ngay số máy khác gửi tới; hai máy cùng sửa một mã hoặc một khách thì ô người lưu sau không đổi giữ số mới của máy kia (CR-024) | 2 máy cùng bán 1 mã 10 lần → tồn đúng |
 | NFR-08 Thời gian thực | Thay đổi đẩy qua SSE; mất kết nối tự nối lại trong 3 giây; hết phiên thì tải lại về form đăng nhập | M4 |
 | NFR-09 Hiệu năng | Mở app (dữ liệu 50.000 bản ghi) ≤ 5 giây trên 4G; lưu một phiếu ≤ 1 giây; mở Báo cáo 30 ngày ≤ 3 giây trên điện thoại tầm trung | Đo bằng Chrome DevTools, throttling "Fast 4G" |
 | NFR-10 Thiết bị | Màn hình 360–1920 px; Chrome Android ≥ 120, Safari iOS ≥ 16, Chrome/Edge máy tính. ≥ 900 px menu lên trên | Checklist mục 8 spec IT |

@@ -913,6 +913,33 @@ const HTML_FIXES = {
     ["nhập vải'):'⚠ AI của app đang bận hoặc đã hết lượt'", "nhập vải'):(sample&&sample.off?'Nhờ app AI khác đọc giúp':'⚠ AI của app đang bận hoặc đã hết lượt')"],
     ["const q=$('#q');q.value=p.t;q.dispatchEvent(new Event('input',{bubbles:true}));", "const q=$('#q');q.value=p.t;q.dispatchEvent(new Event('input',{bubbles:true}));window.kpPinOn=1;"],
   ],
+  // Yêu cầu 20 (CR-024). App giữ số vừa ghi thêm 5 giây đè lên số máy khác gửi tới rồi không vẽ lại: bỏ ngay khi server đã nhận.
+  hai_may_cung_luc: [
+    ["pr.then(()=>{Pn.until=Date.now()+5000},", "pr.then(()=>{if(window.kpResnap){LVP[c]=(LVP[c]||[]).filter(p=>p!==Pn);kpResnap(c)}else Pn.until=Date.now()+5000},"],
+    ["lvRestore(c,id,old);liveRefresh(c);if(fast)", "lvRestore(c,id,old);window.kpResnap&&kpResnap(c);liveRefresh(c);if(fast)"],
+  ],
+  // Hai máy cùng mở một form sửa: ô nào người lưu sau không đổi thì giữ số mới của máy kia (kpKeep ở kamy-patch.js).
+  hai_may_sua_ma: [
+    ["function editProduct(code){const p=P[code];if(!p)return;", "function editProduct(code){const p=P[code];if(!p)return;window.kpKeep&&kpKeep.open(p);"],
+    ["set({...P[editing],...data,stock:st});", "set({...P[editing],...(window.kpKeep?kpKeep.prod(P[editing],data,st):{...data,stock:st})});"],
+  ],
+  hai_may_sua_khach: [
+    ["function editPartner(id,pre){const p=", "function editPartner(id,pre){const kp0=id&&!pre?PA[id]:null;const p="],
+    ["await db.doc('partners/'+id).update(d);openPartner(id)}else{const ref=db.collection('partners')", "await db.doc('partners/'+id).update(kp0&&window.kpKeep?kpKeep.diff(kp0,d):d);openPartner(id)}else{const ref=db.collection('partners')"],
+  ],
+  // Khôi phục phiếu NVL: liveDb đã thêm phiếu vào danh sách, app thêm lần nữa nên nợ NCC, tồn quỹ trên máy đó bị tính hai lần.
+  khoi_phuc_nvl: [
+    ["set(noId(d));MMV=[{...d},...MMV]}", "set(noId(d));MMV=[{...d},...MMV.filter(y=>y.id!==d.id)]}"],
+  ],
+  // Phiếu chi nhánh gửi lại xưởng: xưởng đã chuyển hàng đi thì không xóa được, như phiếu giao xưởng; xóa ở màn chi nhánh, không xóa lẻ phiếu sản xuất đi kèm.
+  gui_xuong_da_chuyen: [
+    [" if(!await ask(`Xóa phiếu <b>${esc(BRTY[m.type])}</b>", " if(m.type==='wsh'&&m.mdoc){const H2=mHoldOf(MP.filter(x=>x.id!==m.mdoc)),ng=[...new Set((m.lines||[]).filter(l=>(H2[m.unit]?.[l.code]?.[l.color]||0)<0).map(l=>l.code+' '+l.color))];if(ng.length)return toast('Không xóa được: '+(MU[m.unit]?.name||'xưởng')+' đã chuyển hàng của phiếu này đi ('+ng.slice(0,3).join(', ')+'). Hãy xóa phiếu sau của xưởng trước.',7000)}\n if(!await ask(`Xóa phiếu <b>${esc(BRTY[m.type])}</b>"],
+    ["if('mpdel' in b.dataset){", "if('mpdel' in b.dataset){const kb=typeof BM!=='undefined'&&BM.find(x=>x.mdoc===d.id&&x.status!=='deleted');if(kb)return toast('Phiếu này do '+brName(kb.br)+' gửi lại xưởng. Vào Chi nhánh, mở phiếu '+ono(kb.id)+' rồi xóa ở đó để hàng về lại chi nhánh.',7000);"],
+  ],
+  // Tiền đền trừ vào tiền công, không ra khỏi két: Kết sổ không ghi là tiền chi, khớp Tồn quỹ.
+  ket_so_tien_den: [
+    ["for(const y of MPY)if(inR(y.at))addOut('Trả tiền công',", "for(const y of MPY)if(inR(y.at)&&y.kind!=='pen')addOut('Trả tiền công',"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");

@@ -34,6 +34,7 @@
   let loadedResolve;
   const loadedP = new Promise((r) => (loadedResolve = r));
   const listeners = new Set(); // { c, id?, order?, cb }
+  const sending = {}, dirty = new Set(); // "bảng/id" -> số lần ghi đang gửi; bản ghi bị máy khác ghi chen vào lúc đó
   const pending = new Set();
   let flushQ = false;
   function notify(c) {
@@ -46,6 +47,7 @@
       for (const l of [...listeners]) if (cs.has("*") || cs.has(l.c)) fire(l);
     }, 0);
   }
+  window.kpResnap = notify; // liveDb của app gọi khi server đã nhận một lần ghi (HTML_FIXES.hai_may_cung_luc)
   const docSnap = (c, id) => {
     const d = cache[c] && cache[c][id];
     return { id, exists: d !== undefined, ref: docRef(c, id), data: () => clone(d), metadata: { fromCache: false, hasPendingWrites: false } };
@@ -86,7 +88,9 @@
     });
     es.addEventListener("op", (e) => {
       const op = JSON.parse(e.data);
-      if (op.origin === ORIGIN) return;
+      const k = op.c + "/" + op.id;
+      // Bản của chính máy này đã có sẵn trong bộ nhớ, trừ khi máy khác vừa ghi chen vào lúc đang gửi: lấy lại bản server trả ở lần ghi cuối.
+      if (op.origin === ORIGIN) { if (!dirty.has(k) || sending[k] > 1) return; dirty.delete(k); } else if (sending[k]) dirty.add(k);
       const t = (cache[op.c] ||= {});
       if (op.type === "set") t[op.id] = op.data; else delete t[op.id];
       notify(op.c);
@@ -149,15 +153,17 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ c, id, data: kind === "del" ? undefined : data, merge: kind === "merge" || undefined, origin: ORIGIN, v: VER, ren, bulk: window.kpBulk || undefined, act: a }),
       });
-    inflight++;
+    const sk = c + "/" + id;
+    inflight++; sending[sk] = (sending[sk] || 0) + 1;
     try {
       r = await post();
       if (r.status === 428 && (await askAgain(a.tk, { c, id, kind, f: Object.keys(data || {}).filter((k) => JSON.stringify(data[k]) !== JSON.stringify(prev?.[k])), btn: a.btn }))) { delete a.tk; Object.assign(a, tk()); r = await post(); }
       if (r.ok && window.kpTicket && window.kpTicket.id === a.tk && (await r.clone().json()).why) window.kpTicket.used = Date.now();
     } catch { r = null; }
-    inflight--;
+    inflight--; if (!--sending[sk]) delete sending[sk];
     if (!r || !r.ok) {
-      if (prev === undefined) delete t[id]; else t[id] = prev;
+      if (dirty.has(sk)) dirty.delete(sk); // máy khác vừa ghi: bộ nhớ đang giữ đúng bản của server
+      else if (prev === undefined) delete t[id]; else t[id] = prev;
       notify(c);
       const b = r ? await r.json().catch(() => ({})) : {};
       if (r && (r.status === 409 || r.status === 422)) throw Object.assign(err("busy", b.error), { kpMsg: "Chưa lưu được: " + b.error + "." });
