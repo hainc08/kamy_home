@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 21/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (21/12/2026, `docs/spec/00` mục 3; `06` BR-TK-04, 05, 11, 12, 13; `07` mục 7.4)
-- Trạng thái dev: Đã merge vào dev — commit @@, ngày 21/12/2026 (chưa đẩy lên trang dev, chờ duyệt)
+- Trạng thái dev: Đã merge vào dev — commit 97ca6c3, ngày 21/12/2026 (chưa đẩy lên trang dev, chờ duyệt)
 - Liên quan: CR-003 (tài khoản), CR-004 (`t_ok`), CR-005 (`h_view`), CR-016 (dừng kinh doanh)
 
 ## Yêu cầu (nguyên văn)
