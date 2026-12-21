@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.1, `03` mục 3.2, `04` mục 4.4, `05` mục 5.5 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 3 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Trạng thái dev: **Chưa làm**, đợt 3 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách". Kế hoạch (chờ duyệt): `docs/superpowers/plans/2026-12-21-dau-ky-chan-trung.md`
 - Liên quan: CR-001 (ai được nhập tồn đầu kỳ)
 
 ## Yêu cầu (nguyên văn)
