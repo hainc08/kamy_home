@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 21/12/2026 (phần đầu của yêu cầu khách đánh số "16"; số này không phải CR-016 của dự án)
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` khi làm)
-- Trạng thái dev: **Chưa làm**, đầu đợt 3, chủ dự án đã duyệt nội dung 21/12/2026 (chưa merge vào dev). Kế hoạch: `docs/superpowers/plans/2026-12-21-ban-nhap-nhanh.md`
+- Spec đã chốt: Rồi (`docs/spec/01-kho-phieu.md`, BR-PH-17, BR-PH-18)
+- Trạng thái dev: Đã merge vào dev — commit 10c77f3, ngày 21/12/2026 (chờ test). Kế hoạch: `docs/superpowers/plans/2026-12-21-ban-nhap-nhanh.md`
 - Liên quan: CR-018 (phần còn lại của cùng yêu cầu), CR-008 (giá tự điền theo khách), CR-004 (phiếu chuyển chi nhánh), CR-012 (đơn giao hàng), CR-009 (màn bán của chi nhánh)
 
 ## Yêu cầu (nguyên văn)
