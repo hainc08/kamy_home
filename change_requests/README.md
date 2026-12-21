@@ -21,17 +21,19 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | **Chưa làm**, đợt 3: phần C cùng CR-006, phần A và B trước CR-008, khách đã chốt 20/12/2026 (chưa merge vào dev) |
 | [CR-015](2026-12-20-muc-phieu-huy-xoa-sua-trong-cai-dat.md) | 20/12/2026 | Mục "Phiếu đã hủy, xóa, sửa" trong Cài đặt: gom một chỗ, tra theo ngày, khôi phục hoặc mở sửa lại | Không có | Cách làm, 20/12/2026 | Đã merge vào dev — commit 6b15e3e, ngày 20/12/2026 (chờ test) |
 | [CR-016](2026-12-20-khong-doi-xoa-ma-dung-kinh-doanh.md) | 20/12/2026 | Còn hàng thì không đổi mã; không xóa mã, chỉ dừng kinh doanh; không xóa màu, size còn hàng | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 5815db0, 20/12/2026 (chờ test) |
+| [CR-017](2026-12-21-ban-nhap-nhanh-chan-phieu-thieu.md) | 21/12/2026 | Màn bán, nhập thấy hết màu và size trên điện thoại; phiếu thiếu giá, màu, số lượng không xác nhận được, có danh sách phiếu còn thiếu | Không có | Chưa | **Chưa làm**, đề xuất đầu đợt 3 (chưa merge vào dev) |
+| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Chưa | **Chưa làm**, đề xuất đợt 4, sau CR-011 (chưa merge vào dev) |
 
-## Còn phải làm (cập nhật 20/12/2026)
+## Còn phải làm (cập nhật 21/12/2026)
 
-Đã code 8/15 CR: CR-001, 002, 003, 004, 005, 010, 015, 016. Chưa code 7 CR, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013.
+Đã code 8/17 CR: CR-001, 002, 003, 004, 005, 010, 015, 016. Chưa code 9 CR, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
 | 1 | CR-005, CR-010 | Đã lên trang dev, chờ test |
 | 2 | CR-004, CR-015, CR-016 | Đã code, chờ test |
-| 3 | CR-006 và CR-014 phần C; rồi CR-014 phần A, B; rồi CR-008 | Chưa làm, làm tiếp theo |
-| 4 | CR-011, CR-012, CR-007 | Chưa làm |
+| 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B; rồi CR-008 | Chưa làm, làm tiếp theo |
+| 4 | CR-011, CR-018, CR-012, CR-007 | Chưa làm |
 | 5 | CR-009 | Chưa làm |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
