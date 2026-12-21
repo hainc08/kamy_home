@@ -92,7 +92,7 @@ test("nhân viên, Chủ shop không ghi thẳng phiếu chuyển; phiếu bán 
   await set("bmoves", "cu1", { br: "b1", type: "in", lines: line(5), note: "", at: 1 }, own); const old = (await all("bmoves")).cu1, tk = await ticket(s.base, nv.cookie, PIN);
   for (const d of [{ status: "deleted" }, { lines: line(9) }, { type: "out" }, { br: "b2" }]) assert.equal((await set("bmoves", "cu1", { ...old, ...d }, nv.cookie, { id: "z", tk })).status, 403, JSON.stringify(d));
   assert.equal((await call(s.base, nv.cookie, "/api/delete", { c: "bmoves", id: "cu1", act: { id: "z", tk } })).status, 403);
-  assert.equal((await set("bmoves", "ban", { br: "b1", type: "out", lines: line(1), at: 2 }, b1.cookie)).status, 200);
+  assert.equal((await set("bmoves", "ban", { br: "b1", type: "out", lines: line(1).map((l) => ({ ...l, unit: 1000 })), at: 2 }, b1.cookie)).status, 200);
   assert.equal((await set("bmoves", "ban", { br: "b1", type: "in", lines: line(1), at: 2 }, b1.cookie, { id: "z2", tk: await ticket(s.base, b1.cookie, PIN) })).status, 403, "đổi phiếu bán thành phiếu chuyển");
 });
 test("mã, màu, chi nhánh còn phiếu chuyển thì không xóa được", async () => {

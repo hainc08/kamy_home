@@ -1,0 +1,40 @@
+// Server từ chối phiếu thiếu thông tin (CR-017)
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { startServer, tmpDir, call } from "./helpers.mjs";
+
+const dir = tmpDir(), L = (o = {}) => ({ code: "A", color: "Đen", size: "S", qty: 1, unit: 1000, cost: 1, ...o });
+const old = { type: "out", reason: "store", partner: "", note: "", lines: [L({ unit: 0 })], at: 5 }; // phiếu cũ, lưu từ trước khi có luật
+let s;
+const w = (p, b) => call(s.base, "", "/api/" + p, b), set = (id, data, o) => w("set", { c: "moves", id, data, ...o });
+const raw = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"), "utf8"));
+before(async () => {
+  fs.mkdirSync(path.join(dir, "db"), { recursive: true });
+  const put = (c, d) => fs.writeFileSync(path.join(dir, "db", c + ".json"), JSON.stringify(d));
+  put("products", { A: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } }); put("moves", { cu: old });
+  put("logs", { l1: { kind: "move", at: 9, data: { move: { ...old, id: "huy" }, pays: [] } } });
+  s = await startServer({ dir, env: { KAMY_AUTH: "none" } });
+});
+after(() => s?.stop());
+
+test("tạo phiếu thiếu giá: 422, không có phiếu, không có dòng lịch sử", async () => {
+  const r = await set("m1", { ...old, at: 6 }); assert.equal(r.status, 422); assert.match(r.body.error, /A Đen S: chưa có giá/);
+  assert.equal((await w("set", { c: "bmoves", id: "b1", data: { br: "x", type: "out", lines: [L({ unit: 0 })] } })).status, 422);
+  assert.equal(raw("moves").m1, undefined); assert.ok(!fs.existsSync(path.join(dir, "db", "audit.json")) || !Object.values(raw("audit")).some((x) => x.id === "m1"));
+  assert.equal((await set("m1", { ...old, lines: [L()] })).status, 200);
+});
+test("phiếu cũ giá 0: đổi ghi chú được, đổi dòng hàng thì phải có giá", async () => {
+  const up = (data) => w("update", { c: "moves", id: "cu", data });
+  assert.equal((await up({ note: "x" })).status, 200); assert.equal((await up({ lines: [L({ unit: 0, qty: 2 })] })).status, 422);
+  assert.equal((await up({ reason: "other", note: "" })).status, 422); assert.equal((await up({ lines: [L({ qty: 2 })] })).status, 200);
+});
+test("khôi phục phiếu cũ, nạp sao lưu, đổi tên màu: không bị chặn", async () => {
+  assert.equal((await set("huy", old)).status, 200); assert.equal((await set("sl", old, { bulk: true })).status, 200);
+  assert.equal((await w("set", { c: "products", id: "A", data: { code: "A", colors: ["Đen tuyền"], sizes: ["S"], stock: {} }, ren: { from: "A", colors: { "Đen": "Đen tuyền" }, sizes: {} } })).status, 200);
+  assert.equal(raw("moves").sl.lines[0].color, "Đen tuyền");
+});
+test("trang mở từ bản trước bị chặn ngay lần ghi đầu", async () => {
+  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 4 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 5 })).status, 200);
+});

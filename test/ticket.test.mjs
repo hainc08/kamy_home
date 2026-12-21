@@ -27,7 +27,7 @@ test("chưa đặt mật mã: bán hàng được, sửa và xin vé thì không
   assert.equal((await price(own, 101)).status, 428);
   const r = await call(own, "/api/pin/ticket", { pin: PIN, reason: "x" });
   assert.deepEqual([r.status, r.body.error], [409, "pin-unset"]);
-  await add("moves", "m1", { type: "out", lines: [{ code: "A1", qty: 1 }] });
+  await add("moves", "m1", { type: "out", lines: [{ code: "A1", qty: 1, unit: 1000 }] });
   assert.equal((await call(A.sales.cookie, "/api/update", { c: "products", id: "A1", data: { stock: { a: 4 } } })).status, 200);
 });
 

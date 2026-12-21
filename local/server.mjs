@@ -21,16 +21,18 @@ import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from 
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
+import { slipMiss, missText } from "./slipcheck.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 4; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 5; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -655,7 +657,14 @@ const HTML_FIXES = {
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst(),brStock:b=>brStock(b),get MH(){return MH},get MU(){return MU},fifoVal:w=>fifoVal(w),pcost:(c,o)=>pcost(c,o)," +
      // CR-015 (kamy-phieu.js): hàm khôi phục và form sửa của app
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
-     "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+     "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+  ],
+  // Phiếu thiếu giá, thông tin thì khóa nút lưu và chỉ chỗ thiếu (CR-017, kamy-ban.js). Đổi lý do xuất thì vẽ lại vì "Xuất khác" được để giá 0.
+  phieu_thieu: [
+    ["const errs=validate(C.type,R,C.edit,C.restock);", "let errs=validate(C.type,R,C.edit,C.restock);if(window.kpErrs)errs=kpErrs(C,R,errs);"],
+    ["const errs=validate(C.type,lines,C.edit,C.restock);", "let errs=validate(C.type,lines,C.edit,C.restock);if(window.kpErrs)errs=kpErrs(C,lines,errs);"],
+    ["if(el.id==='ct-r'){C.reason=el.value;return}", "if(el.id==='ct-r'){C.reason=el.value;draw();return}"],
+    ["if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');", "if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');if(window.kpBsStop&&kpBsStop(t,L))return;"],
   ],
   // Chủ shop khôi phục được như Admin (CR-015); Nhật ký hủy, xóa chuyển vào Cài đặt (kamy-phieu.js).
   chu_shop_khoi_phuc: [
@@ -798,7 +807,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -822,6 +831,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : ACC_JS));
+    }
+    if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;
@@ -923,6 +936,11 @@ const server = http.createServer(async (req, res) => {
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
+      // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.
+      if (kind !== "del" && !(u.owner && bulk === true) && (prev === undefined || ["type", "reason", "lines"].some((k) => JSON.stringify(prev?.[k]) !== JSON.stringify(next[k])))) {
+        const miss = slipMiss(c, next, db.products)[0];
+        if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
+      }
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
       if (c === "products" && kind === "del" && prev && !(u.owner && bulk === true)) return send(res, 409, { error: "Mã hàng không xóa được, chỉ dừng kinh doanh" });
       if (c === "products" && kind !== "del" && !canManageStaff(u) && !hasRight(u, "p_del") && JSON.stringify((prev || db.products?.[ren?.from])?.stop) !== JSON.stringify(next.stop)) return send(res, 403, { error: "permission-denied" });

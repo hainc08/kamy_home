@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 241 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 263 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -345,3 +345,32 @@ File `test/ui/o-phieu.mjs`, 15 ca.
 | PH2-13 | CR-015 | Cao | Mã, màu không còn thì bỏ dòng đó và báo tên | Đơn cũ có dòng màu Đỏ, nay mã không còn màu Đỏ | Sửa lại theo bản cũ | Form còn dòng Đen, thông báo nêu Đỏ |
 | PH2-14 | CR-015 | Cao | Phiếu chuyển đã hủy: lập lại thành phiếu mới | Phiếu chuyển 6 cái cho Q1 đã hủy, phí 30.000 | Đã hủy → Lập lại phiếu → Lưu | Có phiếu mới chờ duyệt 6 cái, kho trừ 6, phí giữ nguyên; phiếu cũ vẫn đã hủy |
 | PH2-15 | CR-015 | Cao | Màu của phiếu không còn thì không khôi phục nửa chừng | Phiếu nhập 5 Tím đã hủy, mã không còn màu Tím | Khôi phục | Báo tên dòng; tồn, công nợ, phiếu không đổi |
+
+## Màn bán, nhập trên điện thoại; chặn và liệt kê phiếu thiếu thông tin (CR-017)
+
+File `test/ui/p-ban.mjs`, 22 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| BAN-01 | CR-017 A | Cao | Mã 6 màu × 6 size nằm gọn một màn hình | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô thấy cùng lúc, không vuốt ngang |
+| BAN-02360in | CR-017 A | Cao | Mã 10 size, màn 360, nhập: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
+| BAN-02360out | CR-017 A | Cao | Mã 10 size, màn 360, bán: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
+| BAN-02390in | CR-017 A | Cao | Mã 10 size, màn 390, nhập: đủ size, xuống dòng | Điện thoại rộng 390 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
+| BAN-03 | CR-017 A | Cao | Điện thoại và máy tính lưu ra phiếu giống nhau | Cùng số liệu | Bán ở 390 rồi ở 1440 | Dòng hàng giống từng dòng |
+| BAN-04 | CR-017 A | TB | Nút ◀ ▶ và tổng của màu, của mã | Mã 3 màu × 6 size | Bấm ▶ ở Đen, gõ 5 ở Trắng M | Đen 6 cái, cả mã 11 cái, nút không đè ô |
+| BAN-05 | CR-017 A | Cao | Màu để ở SL tổng, màu đã chia size, vượt tồn | Đen SL tổng 5; Trắng S 12 | Nhập, rồi bán Trắng S 15 | Khóa ô đúng, viền đỏ, ghi vượt 3 |
+| BAN-06 | CR-017 A | Cao | Phiếu chi nhánh không vuốt ngang | Mã 3 màu × 10 size | Chi nhánh bán; chuyển hàng cho chi nhánh | Đủ size, không vuốt ngang |
+| BAN-07 | CR-017 A | TB | Xoay ngang điện thoại giữa chừng | Đã điền 3 ô | Xoay ngang rồi xoay dọc | Số còn nguyên |
+| BAN-08 | CR-017 A | TB | Máy tính giữ như cũ | Màn 1440 | Mở bán hàng | Bảng một dòng mỗi màu, còn nút −, + |
+| BAN-10out | CR-017 B | Cao | Phiếu bán chưa có giá thì khóa | Mã chưa có giá | Lập phiếu 2 cái | Nút khóa, ghi rõ dòng thiếu, điền giá thì lưu được |
+| BAN-10in | CR-017 B | Cao | Phiếu nhập chưa có giá thì khóa | Mã chưa có giá | Lập phiếu 2 cái | Nút khóa, ghi rõ dòng thiếu, điền giá thì lưu được |
+| BAN-10ret | CR-017 B | Cao | Phiếu khách trả chưa có giá thì khóa | Mã chưa có giá | Lập phiếu 2 cái | Nút khóa, ghi rõ dòng thiếu, điền giá thì lưu được |
+| BAN-10rets | CR-017 B | Cao | Phiếu trả NCC chưa có giá thì khóa | Mã chưa có giá | Lập phiếu 2 cái | Nút khóa, ghi rõ dòng thiếu, điền giá thì lưu được |
+| BAN-11 | CR-017 B | Cao | Một dòng thiếu giá: bấm vào thì tới đúng ô | Phiếu 3 dòng, dòng giữa chưa có giá | Bấm dòng báo thiếu | Con trỏ ở ô giá của dòng đó |
+| BAN-12 | CR-017 B | Cao | Điền một giá cho cả mã | 3 dòng, 1 dòng đã gõ giá 99.000 | Gõ 150.000 ở ô giá cho cả mã | 2 dòng thiếu thành 150.000, dòng đã gõ giữ nguyên |
+| BAN-13 | CR-017 B | Cao | Xuất khác giá 0 phải ghi lý do | Mã chưa có giá | Xuất khác, bỏ trống ghi chú; rồi ghi Tặng khách | Lần đầu không qua, có ghi chú thì lưu |
+| BAN-14 | CR-017 B | TB | Đổi lý do xuất thì khóa, mở đúng | Mã chưa có giá, đang Bán tại cửa hàng | Đổi sang Xuất khác rồi đổi lại | Mở nút rồi khóa lại |
+| BAN-15 | CR-017 B | Cao | Chi nhánh bán chưa có giá | Mã chưa có giá, Q1 còn 7 | Chi nhánh bán 2 | Không mở bảng xác nhận, tới ô giá; điền giá thì lưu |
+| BAN-20 | CR-017 B7 | Cao | Danh sách phiếu còn thiếu, điền giá thì hết | 2 phiếu cũ giá 0, 1 xuất khác, 1 đủ, 1 đã xóa | Cài đặt → Phiếu còn thiếu thông tin → mở phiếu bán → Sửa, điền 50.000 | Đúng 2 dòng; sửa xong còn 1, khách nợ thêm 100.000 |
+| BAN-21 | CR-017 B7 | TB | Danh sách dài và lọc ngày trên điện thoại nhỏ | 300 phiếu thiếu giá | Mở danh sách ở 360, bấm Xem thêm, chọn ngày | Từng trang 50, không tràn ngang |
+| BAN-22 | CR-017 B | Cao | Khôi phục phiếu giá 0 đã hủy | Nhật ký có phiếu bán giá 0 | Khôi phục ở Phiếu đã hủy, xóa, sửa | Khôi phục được, trừ kho, hiện trong danh sách thiếu |

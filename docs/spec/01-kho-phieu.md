@@ -72,7 +72,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 **Luồng**
 
-1. Màn Phiếu: chọn loại, chọn mã, điền ma trận SL. Chưa có ô nào → "Chưa điền số lượng nào".
+1. Màn Phiếu: chọn loại, chọn mã, điền ma trận SL. Trên điện thoại (≤ 640) mỗi màu là một cụm, các ô size xuống dòng cho đủ, không vuốt ngang, có tổng của màu và của mã (CR-017); áp dụng cả phiếu chi nhánh. Chưa có ô nào → "Chưa điền số lượng nào".
 2. Sheet "Kiểm tra trước khi lưu": khách/NCC, dòng hàng, đơn giá, thành tiền, trả ngay, hình thức, ghi chú.
 3. "Tiếp: xem biên lai" → biên lai (nợ trước, nợ sau) → "Xác nhận" → lưu.
 4. Bán (không phải xuất khác) → mở màn in tem. Phiếu đến từ phiếu sắp hàng → đánh dấu pick xong.
@@ -89,11 +89,11 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 | restock | Cộng hàng trả lại vào kho | bool | chỉ ret | Mặc định bật |
 | lines[] | Dòng hàng | {code, color, size, qty, unit, cost, z0?} | ≥ 1 | size rỗng = "SL tổng (không size)" |
 | lines.qty | Số lượng | số > 0 | ✔ | "Số lượng phải lớn hơn 0" |
-| lines.unit | Giá nhập / Giá bán / Giá trả / Giá trả NCC / 1 cái | int | — | Sửa Thành tiền thì unit = round(thành tiền / qty) |
+| lines.unit | Giá nhập / Giá bán / Giá trả / Giá trả NCC / 1 cái | int > 0, trừ "Xuất khác" | ✔ (BR-PH-17) | Sửa Thành tiền thì unit = round(thành tiền / qty) |
 | lines.cost | — | int | hệ thống | in: = unit; khác: `pcost(code,color)` = max(0, round(cost + chênh theo màu)) |
 | (paid) | Khách trả ngay / Trả ngay cho NCC / Hoàn tiền cho khách / NCC hoàn tiền | int ≥ 0 | — | Mặc định 0; > 0 sinh `payments` |
 | (method) | Hình thức | cash/transfer | — | Mặc định theo Cài đặt |
-| note | Ghi chú | string | — | |
+| note | Ghi chú | string | "Xuất khác" ✔ | BR-PH-17 |
 | by, byName, at, editedAt, editedBy | | | hệ thống | |
 
 **Đơn giá mặc định:** trả hàng (ret/rets) có chọn người → đơn giá của dòng cùng mã-màu-size trong phiếu bán/nhập gần nhất của chính người đó (không có thì cùng mã). Không có lịch sử: in/rets dùng giá vốn, out/ret dùng giá bán.
@@ -115,6 +115,10 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 - BR-PH-10. Ghi tồn có khóa theo mã (TTL 3 giây, thử 10 lần, cách 350–650 ms). Khóa màu/size không còn trong mã bị bỏ qua.
 - BR-PH-11. Thanh toán đi kèm: `payments {partner, amount=paid, method, dir: out/rets → 'in', in/ret → 'out', move: id}`.
 - BR-PH-12. Bán dưới giá thành: ô giá viền đỏ "Dưới giá thành X"; khi lưu hỏi "Giá bán thấp hơn giá thành" → "Vẫn bán". Bán thanh lý được phép.
+- BR-PH-17. **Phiếu đủ thông tin mới lưu được** (CR-017). Áp cho `moves` bán, nhập, khách trả, trả NCC và `bmoves` bán, khách trả: mỗi dòng có mã, màu, size (hoặc SL tổng), số lượng > 0 và giá > 0. Mã không chia màu, size thì được để trống phần đó. Màn kiểm tra khóa nút, ghi từng dòng thiếu, bấm vào thì tới ô đó, có ô "Giá cho cả mã" chỉ điền các dòng chưa có giá. Server từ chối (422) bằng cùng một luật `local/slipcheck.mjs`.
+  - Giá 0 được: `reason` init, prod; kiểm kê; phiếu chuyển nội bộ chi nhánh; thanh lý, cho hàng hỏng; "Xuất khác" (bắt buộc ghi chú).
+  - Phiếu cũ còn thiếu: sửa phần khác được, đổi dòng hàng thì phải điền đủ; vẫn khôi phục được sau khi hủy.
+- BR-PH-18. **Phiếu còn thiếu thông tin** (Cài đặt, và thanh báo ở trang chủ): Admin, Chủ shop xem các phiếu đã lưu còn thiếu giá, màu, số lượng, lọc theo ngày phiếu, mở để sửa. App không tự điền giá.
 
 **User story**
 
