@@ -33,7 +33,7 @@ const CLIENT_VER = 6; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -658,7 +658,30 @@ const HTML_FIXES = {
      "R:k=>R(k),K:(c,z)=>K(c,z),myNm:()=>myNm(),toast:(...a)=>toast(...a),get BRC(){return BRC},sheet:h=>sheet(h),close:()=>close(),myBr:()=>myBr(),otSave:r=>otSave(r),otPc:(c,o)=>otPc(c,o),otFirst:()=>otFirst(),brStock:b=>brStock(b),get MH(){return MH},get MU(){return MU},fifoVal:w=>fifoVal(w),pcost:(c,o)=>pcost(c,o)," +
      // CR-015 (kamy-phieu.js): hàm khôi phục và form sửa của app
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
-     "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+     "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),paInG:(k,b)=>paInG(k,b),openPartner:i=>openPartner(i),openProduct:c=>openProduct(c),supForm:i=>supForm(i),mUnitForm:(i,s)=>mUnitForm(i,s),balance:i=>balance(i),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+  ],
+  // Mã trùng, tên trùng (CR-006 A, CR-014 C, kamy-trung.js): ô tên mang theo loại và nơi, "Dùng người này" trả luôn người đang có.
+  // Thêm khách từ chi nhánh thì truyền chi nhánh ngay lúc tạo, không tạo thành khách xưởng rồi mới chuyển.
+  chan_trung: [
+    ['<input id="np-n" class="in"><label', '<input id="np-n" class="in" data-dk="${kind}" data-db="${esc(br||\'\')}"><label'],
+    ['<input id="np-n" class="in" value=', '<input id="np-n" class="in" data-dk="${kind}" data-db="${esc(opt.br||\'\')}" value='],
+    ["$('#sh2').onclick=async e=>{if(e.target.closest('[data-n]')){$('#ov2').classList.remove('on');res(null)}if(", "$('#sh2').onclick=async e=>{const us=e.target.closest('[data-kpuse]');if(us){$('#ov2').classList.remove('on');return res(us.dataset.kpuse)}if(e.target.closest('[data-n]')){$('#ov2').classList.remove('on');res(null)}if("],
+    ["$('#sh2').onclick=async e=>{if(e.target.closest('[data-n]')){$('#ov2').classList.remove('on');return res(null)}", "$('#sh2').onclick=async e=>{const us=e.target.closest('[data-kpuse]');if(us){$('#ov2').classList.remove('on');return res(us.dataset.kpuse)}if(e.target.closest('[data-n]')){$('#ov2').classList.remove('on');return res(null)}"],
+    ["newPartnerQuick('customer');if(pid)", "newPartnerQuick('customer',id);if(pid)"],
+    ["const id=await newPartnerQuick('customer');if(id)", "const id=await newPartnerQuick('customer',br);if(id)"],
+    ['<input id="ep-n" class="in"', '<input id="ep-n" class="in" data-dx="${esc(id||\'\')}" data-db="${esc(p.branch||\'\')}"'],
+    ['id="isn" value', 'id="isn" data-dx="${esc(id||\'\')}" value'],
+    ['<input id="mu-n" class="in"', '<input id="mu-n" class="in" data-dx="${esc(id||\'\')}" data-ds="${esc(st)}"'],
+    ["P[x.code]?'Mã này đã có trong kho, sẽ bỏ qua'", "(window.kpTrung?kpTrung.codeDup(x.code):P[x.code])?(window.kpTrung?kpTrung.codeDup(x.code):'Mã này đã có trong kho')"],
+    ["data-bok${good?'':' disabled'}", "data-bok${good===L.length?'':' disabled'}"],
+    ["const dup=x=>{const id=findPartner(x.name,x.kind);return id&&norm(PA[id].name)===norm(x.name)};", "const dup=x=>window.kpTrung?kpTrung.pDup(x,L):(id=>id&&norm(PA[id].name)===norm(x.name))(findPartner(x.name,x.kind));"],
+    ["${dup(x)?'<div class=\"hint\" style=\"color:var(--bad);margin:4px 0 0\">Tên này đã có trong danh bạ, sẽ bỏ qua.</div>':''}", "<div class=\"hint\" data-kpd${dup(x)?'':' hidden'} style=\"color:var(--bad);margin:4px 0 0\">Tên này đã có, thêm ký tự để phân biệt.</div>"],
+    ['data-bok>Xác nhận thêm tất cả', "data-bok${L.some(dup)?' disabled':''}>Xác nhận thêm tất cả"],
+    ["if(c&&k)L[+c.dataset.bi][k]=e.target.value};", "if(c&&k){L[+c.dataset.bi][k]=e.target.value;window.kpTrung&&kpTrung.pMark(L)}};"],
+    // Nhập nợ đầu kỳ hàng loạt: tên của người ở nơi khác thì báo, tên có nhiều người thì hỏi chọn ai.
+    ["const f=ndFind(r.t,r.name);if(!f){s.classList", "const f=ndFind(r.t,r.name);const tk=!f&&window.kpTrung&&kpTrung.ndTaken(r);if(tk){s.classList.add('w');s.textContent='⚠ '+tk;return}if(!f){s.classList"],
+    ["s.textContent='✓ Đã có trong danh bạ'+", "s.textContent=(window.kpTrung&&kpTrung.ndMany(r)||'✓ Đã có trong danh bạ')+"],
+    ["const F=L.map(r=>({r,f:ndFind(r.t,r.name)}));", "const F=window.kpTrung?await kpTrung.ndResolve(L,ndFind):L.map(r=>({r,f:ndFind(r.t,r.name)}));if(!F)return;"],
   ],
   // Phiếu thiếu giá, thông tin thì khóa nút lưu và chỉ chỗ thiếu (CR-017, kamy-ban.js). Đổi lý do xuất thì vẽ lại vì "Xuất khác" được để giá 0.
   phieu_thieu: [
@@ -813,7 +836,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -841,6 +864,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText, sameSlip };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
+    }
+    if (req.method === "GET" && p === "/kamy-trung.js") { // luật trùng mã, trùng tên dùng chung một bản với server
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(DUP_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpDup = { codeKey, nameKey, codeTaken, namesLike, nameTaken, suggestNames };\n})();\n` + fs.readFileSync(TRUNG_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;
