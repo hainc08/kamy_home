@@ -16,5 +16,11 @@ export function slipMiss(c, d, products = {}) {
   if (free && !String(d.note || "").trim()) out.push({ i: -1, code: "", color: "", size: "", miss: "note" });
   return out;
 }
+// Sửa phiếu mà loại và dòng hàng không đổi: không xét, để phiếu cũ còn thiếu giá vẫn sửa được ghi chú, khách, tiền trả.
+// Chỉ so phần người dùng nhập: app tính lại giá vốn (cost) mỗi lần lưu.
+export const sameSlip = (a, b) => {
+  const f = (d) => JSON.stringify([d?.type || "", d?.reason || "", (Array.isArray(d?.lines) ? d.lines : []).map((l) => [l?.code || "", l?.color || "", l?.size || "", +l?.qty || 0, +l?.unit || 0].join("|")).sort()]);
+  return !!a && !!b && f(a) === f(b);
+};
 export const MISS = { code: "chưa chọn mã", color: "chưa chọn màu", size: "chưa chọn size", qty: "chưa có số lượng", price: "chưa có giá" };
 export const missText = (x) => (x.miss === "note" ? "Ghi lý do xuất ở ô Ghi chú" : `${[x.code, x.color, x.size].filter(Boolean).join(" ") || "Phiếu"}: ${MISS[x.miss]}`);

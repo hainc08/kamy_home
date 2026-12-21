@@ -7,7 +7,7 @@
   "use strict";
   const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const A = () => window.KPAPP, toast = (s, ms = 5000) => g(() => A().toast(s, ms)), { slipMiss, missText } = window.kpCheck;
+  const A = () => window.KPAPP, toast = (s, ms = 5000) => g(() => A().toast(s, ms)), { slipMiss, missText, sameSlip } = window.kpCheck;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const boss = () => !!g(() => window.kpBoss(), false), numOf = (v) => +String(v).replace(/\D/g, "") || 0;
   const vnd = (n) => (+n || 0).toLocaleString("vi-VN"), P2 = (n) => String(n).padStart(2, "0"), day = (at) => { const d = new Date(at); return `${P2(d.getDate())}/${P2(d.getMonth() + 1)}/${d.getFullYear()}`; };
@@ -60,11 +60,12 @@ ${M} input.kbf{background:var(--acs);font-weight:700}
   let CUR = null;
   // Server gọi qua HTML_FIXES.phieu_thieu: thêm lỗi thiếu vào danh sách lỗi từng dòng của app (chuỗi rỗng là đúng, "⚠" là cảnh báo).
   window.kpErrs = (C, R, errs) => {
-    const out = errs.slice(), miss = g(() => slipMiss("moves", { type: C.type, reason: C.type === "out" ? C.reason : "", note: C.note, lines: R }, A().P), []);
+    const d = { type: C.type, reason: C.type === "out" ? C.reason : C.edit?.reason || "", note: C.note, lines: R }; // phiếu nhập ban đầu đang sửa vẫn là nhập ban đầu
+    const out = errs.slice(), miss = sameSlip(C.edit, d) ? [] : g(() => slipMiss("moves", d, A().P), []);
     const isE = (e) => e && e[0] !== "⚠";
     for (const x of miss) if (x.i >= 0 && !isE(out[x.i])) out[x.i] = missText(x).replace(/^.*: c/, "C");
     // Ghi chú chỉ hỏi khi bấm sang bước sau, không khóa nút lúc đang soạn.
-    const note = miss.some((x) => x.miss === "note"), go = C.step === "rc" || !$("#ct-n");
+    const note = miss.some((x) => x.miss === "note"), go = C.step === "rc";
     if (note && go && R.length && !out.some(isE)) { out[0] = missText({ miss: "note" }); toast(out[0]); setTimeout(() => $("#ct-n")?.focus(), 0); C.kpNote = 1; } else if (go) C.kpNote = 0;
     CUR = { C, R, miss: miss.filter((x) => x.i >= 0), names: out };
     return out;
@@ -74,7 +75,7 @@ ${M} input.kbf{background:var(--acs);font-weight:700}
     const L = CUR.miss.filter((x) => CUR.R[x.i]); let b = $("#kpbmiss");
     if (!L.length) return b?.remove();
     const codes = [...new Set(L.filter((x) => x.miss === "price").map((x) => x.code))], show = L.slice(0, 8);
-    const html = `<b>Phiếu chưa đủ thông tin, chưa lưu được</b>${show.map((x) => `<button type="button" data-kbgo="${x.i}" data-kbf="${x.miss === "price" ? "unit" : x.miss}">${h(missText(x))}</button>`).join("")}${L.length > 8 ? `<div>… và ${L.length - 8} dòng nữa</div>` : ""}${codes.map((c) => `<div class="kbp"><label for="kbp-${h(c)}">Giá cho cả mã ${h(c)}</label><input class="in" id="kbp-${h(c)}" inputmode="numeric" data-kbpr="${h(c)}"><button type="button" class="btn s" data-kbset="${h(c)}">Điền</button></div>`).join("")}`;
+    const html = `<b>Phiếu chưa đủ thông tin, chưa lưu được</b>${show.map((x) => `<button type="button" data-kbgo="${x.i}" data-kbf="${x.miss === "price" ? "unit" : x.miss}">${h(missText(x))}</button>`).join("")}${L.length > 8 ? `<div>… và ${L.length - 8} dòng nữa</div>` : ""}${codes.length && CUR.C.type === "in" && !g(() => A().R("p_cost"), true) ? "<div>Tài khoản này không xem được giá vốn. Nhờ người có quyền điền giá nhập.</div>" : ""}${codes.map((c) => `<div class="kbp"><label for="kbp-${h(c)}">Giá cho cả mã ${h(c)}</label><input class="in" id="kbp-${h(c)}" inputmode="numeric" data-kbpr="${h(c)}"><button type="button" class="btn s" data-kbset="${h(c)}">Điền</button></div>`).join("")}`;
     if (b && b.previousElementSibling && b.dataset.h === html) return;
     if (!b) { b = document.createElement("div"); b.id = "kpbmiss"; b.className = "nopdf"; at.before(b); }
     b.dataset.h = html; b.innerHTML = html;
@@ -95,12 +96,13 @@ ${M} input.kbf{background:var(--acs);font-weight:700}
   document.addEventListener("input", (e) => {
     if (e.target.matches?.("[data-kbpr]")) { const v = numOf(e.target.value); e.target.value = v ? vnd(v) : ""; }
     // Đang chờ ghi lý do xuất: gõ xong là mở nút ngay, không vẽ lại màn để khỏi mất con trỏ.
-    if (e.target.id === "ct-n" && CUR?.C.kpNote && e.target.value.trim()) { CUR.C.note = e.target.value; CUR.C.kpNote = 0; const ok = $("#sh [data-ok]"); if (ok) ok.disabled = false; }
+    if (e.target.id === "ct-n" && CUR?.C.kpNote && e.target.value.trim()) { CUR.C.note = e.target.value; CUR.C.kpNote = 0; const ok = $("#sh [data-ok]"); if (ok) ok.disabled = !!(CUR.C.pname && !CUR.C.partner); }
     if (e.target.closest?.("#plines,#bsl")) setTimeout(tables, 0);
   }, true);
   // Phiếu bán, khách trả ở chi nhánh: gọi ở đầu bước xác nhận.
   window.kpBsStop = (type, lines) => {
-    const x = g(() => slipMiss("bmoves", { type, lines }, A().P), [])[0]; if (!x) return false;
+    const id = g(() => A().BS.edit), old = id && g(() => A().BM.find((m) => m.id === id));
+    const x = sameSlip(old, { type, reason: old?.reason, lines }) ? null : g(() => slipMiss("bmoves", { type, lines }, A().P), [])[0]; if (!x) return false;
     toast(x.miss === "price" ? `${x.code}: chưa có giá` : missText(x));
     const e = $(`#bsl [data-bsp="${CSS.escape(x.code)}"]`); if (e) { e.scrollIntoView({ block: "center" }); e.focus(); }
     return true;

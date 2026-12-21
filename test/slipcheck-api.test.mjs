@@ -27,7 +27,9 @@ test("tạo phiếu thiếu giá: 422, không có phiếu, không có dòng lị
 });
 test("phiếu cũ giá 0: đổi ghi chú được, đổi dòng hàng thì phải có giá", async () => {
   const up = (data) => w("update", { c: "moves", id: "cu", data });
-  assert.equal((await up({ note: "x" })).status, 200); assert.equal((await up({ lines: [L({ unit: 0, qty: 2 })] })).status, 422);
+  assert.equal((await up({ note: "x" })).status, 200);
+  // App ghi lại cả phiếu, giá vốn từng dòng tính lại: dòng hàng không đổi thì vẫn được (kho đã chạy trước khi ghi phiếu).
+  assert.equal((await set("cu", { ...old, note: "y", partner: "k", lines: [L({ unit: 0, cost: 77 })] })).status, 200); assert.equal((await up({ lines: [L({ unit: 0, qty: 2 })] })).status, 422);
   assert.equal((await up({ reason: "other", note: "" })).status, 422); assert.equal((await up({ lines: [L({ qty: 2 })] })).status, 200);
 });
 test("khôi phục phiếu cũ, nạp sao lưu, đổi tên màu: không bị chặn", async () => {

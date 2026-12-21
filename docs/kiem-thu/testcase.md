@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 263 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 269 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -348,7 +348,7 @@ File `test/ui/o-phieu.mjs`, 15 ca.
 
 ## Màn bán, nhập trên điện thoại; chặn và liệt kê phiếu thiếu thông tin (CR-017)
 
-File `test/ui/p-ban.mjs`, 22 ca.
+File `test/ui/p-ban.mjs`, 28 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -374,3 +374,9 @@ File `test/ui/p-ban.mjs`, 22 ca.
 | BAN-20 | CR-017 B7 | Cao | Danh sách phiếu còn thiếu, điền giá thì hết | 2 phiếu cũ giá 0, 1 xuất khác, 1 đủ, 1 đã xóa | Cài đặt → Phiếu còn thiếu thông tin → mở phiếu bán → Sửa, điền 50.000 | Đúng 2 dòng; sửa xong còn 1, khách nợ thêm 100.000 |
 | BAN-21 | CR-017 B7 | TB | Danh sách dài và lọc ngày trên điện thoại nhỏ | 300 phiếu thiếu giá | Mở danh sách ở 360, bấm Xem thêm, chọn ngày | Từng trang 50, không tràn ngang |
 | BAN-22 | CR-017 B | Cao | Khôi phục phiếu giá 0 đã hủy | Nhật ký có phiếu bán giá 0 | Khôi phục ở Phiếu đã hủy, xóa, sửa | Khôi phục được, trừ kho, hiện trong danh sách thiếu |
+| BAN-23 | CR-017 B | Cao | Sửa ghi chú phiếu cũ giá 0 | Phiếu bán cũ giá 0 | Sửa phiếu, đổi ghi chú, lưu; sửa lại, đổi số lượng | Đổi ghi chú lưu được; đổi số lượng thì phải điền giá; kho không lệch |
+| BAN-24 | CR-017 B5 | Cao | Sửa phiếu nhập ban đầu giá 0 | Phiếu nhập ban đầu 10 cái, giá 0 | Sửa thành 12 cái | Lưu được, kho tăng 2, vẫn là phiếu nhập ban đầu |
+| BAN-25 | CR-017 B | Cao | Trang tải thiếu phần kiểm tra thì không cho lưu | kamy-ban.js không tải được | Bán 2 cái mã chưa có giá; chi nhánh bán | Báo tải lại trang; kho, phiếu giữ nguyên |
+| BAN-26 | CR-017 B4 | Vừa | Server từ chối thì hiện đúng lý do |  | Ghi thẳng phiếu bán giá 0 qua db của app | Câu báo nêu dòng thiếu, không nói mạng chập chờn |
+| BAN-27 | CR-017 B | Vừa | Xuất khác: lúc soạn chưa khóa; khách chưa có trong danh bạ thì vẫn khóa |  | Mở phiếu xuất khác; mở phiếu có tên khách lạ rồi gõ ghi chú | Lúc đầu nút mở; tên lạ thì nút vẫn khóa |
+| BAN-28 | CR-017 B | Cao | Sửa ghi chú phiếu bán cũ giá 0 của chi nhánh | Q1 có phiếu bán cũ 2 cái giá 0, hai size lưu ngược thứ tự | Sửa phiếu, đổi ghi chú, lưu; sửa lại, đổi số lượng | Ghi chú lưu được; đổi số lượng thì phải có giá |

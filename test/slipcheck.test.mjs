@@ -1,7 +1,7 @@
 // Phiếu đủ thông tin mới được ghi (CR-017)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { slipMiss, missText } from "../local/slipcheck.mjs";
+import { slipMiss, missText, sameSlip } from "../local/slipcheck.mjs";
 
 const P = { A: { colors: ["Đen"], sizes: ["S"] }, B: { colors: [], sizes: [] } };
 const l = (o = {}) => ({ code: "A", color: "Đen", size: "S", qty: 1, unit: 1000, ...o });
@@ -32,4 +32,9 @@ test("thiếu mã, màu, size, số lượng; mã không chia màu, size thì đ
 test("câu báo nêu đúng dòng", () => {
   assert.equal(missText(slipMiss("moves", { type: "out", lines: [l(), l({ unit: 0 })] }, P)[0]), "A Đen S: chưa có giá");
   assert.equal(missText({ miss: "note" }), "Ghi lý do xuất ở ô Ghi chú");
+});
+test("so phiếu cũ, mới: chỉ phần người dùng nhập", () => {
+  const a = { type: "out", reason: "store", lines: [l({ unit: 0, cost: 5 })] };
+  assert.ok(sameSlip(a, { ...a, note: "x", lines: [l({ unit: "0", cost: 9, z0: 1 })] }));
+  for (const b of [undefined, { ...a, type: "in" }, { ...a, reason: "other" }, { ...a, lines: [l({ unit: 0, qty: 2 })] }, { ...a, lines: [] }]) assert.ok(!sameSlip(a, b)); assert.ok(!sameSlip(undefined, a));
 });

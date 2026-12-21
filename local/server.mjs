@@ -21,7 +21,7 @@ import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from 
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
-import { slipMiss, missText } from "./slipcheck.mjs";
+import { slipMiss, missText, sameSlip } from "./slipcheck.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
@@ -662,9 +662,11 @@ const HTML_FIXES = {
   // Phiếu thiếu giá, thông tin thì khóa nút lưu và chỉ chỗ thiếu (CR-017, kamy-ban.js). Đổi lý do xuất thì vẽ lại vì "Xuất khác" được để giá 0.
   phieu_thieu: [
     ["const errs=validate(C.type,R,C.edit,C.restock);", "let errs=validate(C.type,R,C.edit,C.restock);if(window.kpErrs)errs=kpErrs(C,R,errs);"],
-    ["const errs=validate(C.type,lines,C.edit,C.restock);", "let errs=validate(C.type,lines,C.edit,C.restock);if(window.kpErrs)errs=kpErrs(C,lines,errs);"],
+    ["const errs=validate(C.type,lines,C.edit,C.restock);", "if(!window.kpErrs)return toast('Trang chưa tải đủ. Tải lại trang rồi lưu lại, kho và công nợ chưa thay đổi.',8000),false;const errs=kpErrs(C,lines,validate(C.type,lines,C.edit,C.restock));"],
     ["if(el.id==='ct-r'){C.reason=el.value;return}", "if(el.id==='ct-r'){C.reason=el.value;draw();return}"],
-    ["if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');", "if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');if(window.kpBsStop&&kpBsStop(t,L))return;"],
+    ["if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');", "if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');if(!window.kpBsStop)return toast('Trang chưa tải đủ. Tải lại trang rồi lưu lại, kho và công nợ chưa thay đổi.',8000);if(kpBsStop(t,L))return;"],
+    // Sửa phiếu nhập ban đầu: app bỏ mất loại "nhập ban đầu", phiếu giá 0 thành phiếu nhập thiếu giá.
+    ["await db.doc('moves/'+old.id).set({type:C.type,reason:C.type==='out'?C.reason:'',", "await db.doc('moves/'+old.id).set({type:C.type,reason:C.type==='out'?C.reason:C.type==='in'&&old.reason==='init'?'init':'',"],
   ],
   // Chủ shop khôi phục được như Admin (CR-015); Nhật ký hủy, xóa chuyển vào Cài đặt (kamy-phieu.js).
   chu_shop_khoi_phuc: [
@@ -834,7 +836,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
+      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText, sameSlip };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;
@@ -937,7 +939,7 @@ const server = http.createServer(async (req, res) => {
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
       // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.
-      if (kind !== "del" && !(u.owner && bulk === true) && (prev === undefined || ["type", "reason", "lines"].some((k) => JSON.stringify(prev?.[k]) !== JSON.stringify(next[k])))) {
+      if (kind !== "del" && !(u.owner && bulk === true) && !sameSlip(prev, next)) {
         const miss = slipMiss(c, next, db.products)[0];
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
       }

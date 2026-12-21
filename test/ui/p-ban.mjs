@@ -29,6 +29,7 @@ tc("BAN-03", "CR-017 A", "Cao", "Điện thoại và máy tính lưu ra phiếu 
   const [a, b] = s.list("moves").map((m) => m.lines); eq([a.length, a], [3, b], "dòng hàng"); eq([st(s)["Đen__S"], st(s)["Đỏ đô__XL"]], [8, 4], "tồn");
 });
 tc("BAN-04", "CR-017 A", "TB", "Nút ◀ ▶ và tổng của màu, của mã", { ...N, given: "Mã 3 màu × 6 size", steps: "Bấm ▶ ở Đen, gõ 5 ở Trắng M", expect: "Đen 6 cái, cả mã 11 cái, nút không đè ô", seed: big(CO.slice(0, 3), S6) }, async ({ p }) => {
+  await p.vp(vp(390)); // dòng tổng chỉ có trên điện thoại
   await fill(p, "out"); await p.run(async () => { T.qa('#plines tbody [data-mxa="1"]')[0].click(); T.set(T.cell("#plines", "Trắng", "M"), 5); await T.sl(150); });
   eq(await p.run(() => [T.qa("#plines [data-kbtc]").map(T.n), T.n(T.q("#plines [data-kbtm]"))]), [["6 cái", "5 cái"], "11 cái"], "tổng");
   eq(await p.run(() => T.qa("#plines table.mx input").filter((i) => { i.scrollIntoView({ block: "center" }); const r = i.getBoundingClientRect(); return document.elementFromPoint(r.x + 3, r.y + r.height / 2) !== i; }).length), 0, "ô bị che");
@@ -96,4 +97,30 @@ tc("BAN-21", "CR-017 B7", "TB", "Danh sách dài và lọc ngày trên điện t
 });
 tc("BAN-22", "CR-017 B", "Cao", "Khôi phục phiếu giá 0 đã hủy", { ...N, given: "Nhật ký có phiếu bán giá 0", steps: "Khôi phục ở Phiếu đã hủy, xóa, sửa", expect: "Khôi phục được, trừ kho, hiện trong danh sách thiếu", files: () => { const o = seedOld(); return { ...o, moves: {}, logs: { l1: { at: Date.now(), kind: "move", title: "Bán thử", detail: "", by: "demo-owner", byName: "Demo", data: { move: { id: "m9", ...old() }, pays: [] } } } }; } }, async ({ s, p }) => {
   await p.run(() => T.restore()); eq([s.list("moves").length, st(s)[D]], [1, 8], "khôi phục"); eq(await p.run(async () => { kpBan.open(); await T.sl(300); return T.qa("#kpbl [data-kbo]").length; }), 1, "danh sách");
+});
+tc("BAN-23", "CR-017 B", "Cao", "Sửa ghi chú phiếu cũ giá 0", { ...N, given: "Phiếu bán cũ giá 0", steps: "Sửa phiếu, đổi ghi chú, lưu; sửa lại, đổi số lượng", expect: "Đổi ghi chú lưu được; đổi số lượng thì phải điền giá; kho không lệch", files: seedOld }, async ({ s, p }) => {
+  const edit = () => p.run(async () => { await T.until(() => __ev("MV.some(m=>m.id==='a')"), 5000, "phiếu"); __ev("close();editOrder('a')"); await T.until(() => T.q("#ct-n"), 4000, "form sửa"); });
+  await edit(); eq(await err(p), { off: false, t: "" }, "chưa đổi hàng"); await p.run(async () => { T.set("#ct-n", "ghi chú mới"); return T.slipSave(); }); eq([s.all("moves").a.note, st(s)[D]], ["ghi chú mới", 10], "lưu");
+  await edit(); await p.run(() => T.set('#ct-lines input[data-f="qty"]', 3)); const e = await err(p); yes(e.off, "nút chưa khóa"); has(e.t, /chưa có giá/, "báo");
+});
+tc("BAN-24", "CR-017 B5", "Cao", "Sửa phiếu nhập ban đầu giá 0", { ...N, given: "Phiếu nhập ban đầu 10 cái, giá 0", steps: "Sửa thành 12 cái", expect: "Lưu được, kho tăng 2, vẫn là phiếu nhập ban đầu", files: () => { const o = seedOld(); o.moves = { a: { ...old({ partner: "" }), type: "in", reason: "init" } }; return o; } }, async ({ s, p }) => {
+  await p.run(async () => { await T.until(() => __ev("MV.length===1"), 5000, "phiếu"); __ev("editOrder('a')"); await T.until(() => T.q("#ct-n"), 4000, "form sửa"); T.set('#ct-lines input[data-f="qty"]', 4); await T.sl(100); return T.slipSave(); });
+  eq([s.all("moves").a.reason, s.all("moves").a.lines[0].qty, st(s)[D]], ["init", 4, 12], "sau sửa");
+});
+tc("BAN-25", "CR-017 B", "Cao", "Trang tải thiếu phần kiểm tra thì không cho lưu", { ...N, given: "kamy-ban.js không tải được", steps: "Bán 2 cái mã chưa có giá; chi nhánh bán", expect: "Báo tải lại trang; kho, phiếu giữ nguyên", seed: { ...free, ...br, ...bin({ [D]: 7 }) } }, async ({ s, p }) => {
+  await p.run(async () => { delete window.kpErrs; delete window.kpBsStop; await T.slipFill({ type: "out", cells: { "Đen|S": 2 } }); await T.sel("#sh [data-ok]"); await T.sel("#sh [data-done]"); await T.asks(2, 400); await T.toast(/tải lại trang/i); __ev("sheetDirty=false;close()"); });
+  has((await p.run(() => T.br({ type: "out", cells: { "Đen|S": 1 }, price: 5 }))).toasts.join(), /tải lại trang/i, "chi nhánh"); eq([st(s)[D], s.list("moves").length, s.list("bmoves").length], [10, 0, 1], "không đổi gì");
+});
+tc("BAN-26", "CR-017 B4", "Vừa", "Server từ chối thì hiện đúng lý do", { ...N, given: "", steps: "Ghi thẳng phiếu bán giá 0 qua db của app", expect: "Câu báo nêu dòng thiếu, không nói mạng chập chờn", seed: free, okErr: /./ }, async ({ p }) => {
+  has(await p.run(async () => { try { await __ev("db.collection('moves').doc('x1')").set({ type: "out", reason: "store", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1, unit: 0 }], at: 1 }); return "lưu được"; } catch (e) { return String(e.kpMsg); } }), /AO-01 Đen S: chưa có giá/, "câu báo");
+});
+tc("BAN-27", "CR-017 B", "Vừa", "Xuất khác: lúc soạn chưa khóa; khách chưa có trong danh bạ thì vẫn khóa", { ...N, given: "", steps: "Mở phiếu xuất khác; mở phiếu có tên khách lạ rồi gõ ghi chú", expect: "Lúc đầu nút mở; tên lạ thì nút vẫn khóa", seed: free }, async ({ p }) => {
+  await p.run(() => T.slipFill({ type: "out", reason: "other", cells: { "Đen|S": 2 } })); eq(await err(p), { off: false, t: "" }, "lúc soạn");
+  yes(await p.run(async () => { __ev("sheetDirty=false;close()"); await T.sl(200); __ev("openConfirm({type:'out',reason:'other',partnerName:'Người Lạ Hoắc',items:[{code:'AO-01',color:'Đen',size:'S',qty:1,price:0}]})"); await T.sl(200); T.set("#ct-n", "Tặng"); await T.sl(100); return document.querySelector("#sh [data-ok]").disabled; }), "nút phải khóa");
+});
+tc("BAN-28", "CR-017 B", "Cao", "Sửa ghi chú phiếu bán cũ giá 0 của chi nhánh", { ...N, given: "Q1 có phiếu bán cũ 2 cái giá 0, hai size lưu ngược thứ tự", steps: "Sửa phiếu, đổi ghi chú, lưu; sửa lại, đổi số lượng", expect: "Ghi chú lưu được; đổi số lượng thì phải có giá", files: () => { const o = seedOld(), l = { code: "AO-01", color: "Đen", qty: 1, unit: 0, cost: 1 }; o.bmoves = { ...bin({ [D]: 7, "Đen__M": 7 }).bmoves, o1: { br: "b1", type: "out", partner: "", note: "", hist: [], by: "demo-owner", byName: "Demo", lines: [{ ...l, size: "M" }, { ...l, size: "S" }], at: Date.now() - 9e7 } }; return o; } }, async ({ s, p }) => {
+  const edit = () => p.run(async () => { __ev("close();brLoad()"); await T.until(() => __ev("BM.some(m=>m.id==='o1')&&!!BRS.b1"), 6000, "phiếu"); __ev("brDoc('o1')"); await T.sl(200); await T.click(/^(✏️ ?)?Sửa/); await T.until(() => T.q("#bs-n"), 5000, "form sửa"); });
+  const save = () => p.run(async () => { const k = T.toasts.length; await T.sel("#sh [data-bsok]"); await T.asks(2, 500); await T.sl(500); return T.toasts.slice(k).map((x) => x.s).join(); });
+  await edit(); await p.run(() => T.set("#bs-n", "ghi chú mới")); await save(); eq(s.all("bmoves").o1.note, "ghi chú mới", "lưu ghi chú");
+  await edit(); await p.run(() => T.set([...document.querySelectorAll("#sh [data-bq]")].find((x) => x.dataset.k === "Đen__S"), 3)); has(await save(), /chưa có giá/, "báo thiếu"); eq(s.all("bmoves").o1.lines.reduce((a, l) => a + l.qty, 0), 2, "chưa lưu");
 });
