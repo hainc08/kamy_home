@@ -27,16 +27,18 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-020](2026-12-21-an-cong-doan-khong-dung.md) | 21/12/2026 | Mỗi mã hàng chỉ hiện công đoạn của mã đó, công đoạn khác ẩn sau một nút | Không có | Chưa | **Chưa làm**, đợt 4, cùng CR-011 (chưa merge vào dev) |
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Không có | Chưa | **Chưa làm**, đợt 3, cùng CR-014 phần A, B (chưa merge vào dev) |
 | [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-021, chờ khách chốt câu 22.1 (chưa merge vào dev) |
+| [CR-023](2026-12-21-bat-tat-quyen-tung-tai-khoan.md) | 21/12/2026 | Bật, tắt từng quyền ở chi tiết mọi tài khoản và form tạo; Admin, Chủ shop bị tắt quyền thì mất thật ở app và server | Không có | Chưa | **Chưa làm**, chờ duyệt kế hoạch (chưa merge vào dev) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
-Đã code 10/21 CR: CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, và phần C của CR-014. Chưa code 11 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 10/22 CR: CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, và phần C của CR-014. Chưa code 12 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
 | 1 | CR-005, CR-010 | Đã lên trang dev, chờ test |
 | 2 | CR-004, CR-015, CR-016 | Đã code, chờ test |
 | 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019; rồi CR-008 | CR-017, CR-006, CR-014 phần C đã code, chờ test; còn lại chưa làm |
+| Làm trước đợt 3 còn lại | CR-023 | Chờ duyệt kế hoạch |
 | 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | Chưa làm |
 | 5 | CR-009 | Chưa làm |
 
