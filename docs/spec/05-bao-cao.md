@@ -42,7 +42,7 @@ Bảng "Hàng bán nhiều, bán ít" (Nhiều → ít / Ít → nhiều). "Lị
 ## 5.4 Giá vốn FIFO (`rcBuild`)
 
 1. Phân bổ vải/NVL thực dùng (`matmv use` theo mã) vào từng phiếu cắt theo số lượng.
-2. Theo hàng qua từng xưởng theo thời gian; lô mang giá = giá kế thừa + tiền công phân bổ theo qty × wage + vật tư.
+2. Theo hàng qua từng xưởng theo thời gian; lô mang giá = giá kế thừa + tiền công phân bổ theo qty × wage + vật tư. Phiếu đầu kỳ ở xưởng (op `ot`, CR-006) mở lô với giá = `ov` / số lượng.
 3. Hoàn thiện về kho → lô vào pool kho tổng.
 4. Phiếu in: lô mới theo đơn giá. out, rets: lấy lô cũ nhất. ret: giá = giá bán gần nhất.
 5. adj: chỉ phần chênh ròng theo màu vào/ra pool; đổi size cho nhau không đổi giá.
@@ -53,7 +53,7 @@ Tính lại toàn bộ mỗi lần xem. Người làm phải giữ nguyên logic
 ## 5.5 Tồn quỹ, Vốn ban đầu, Vốn thực tế
 
 - **Tồn quỹ** (cộng dồn từ đầu đến hết kỳ, tách tiền mặt = `method cash`, ngân hàng = khác, bỏ `status deleted`) = tồn quỹ đầu kỳ + Tổng thu − Tổng chi. Bấm ra chi tiết theo nguồn: Khách trả tiền, Trả NCC, Thu/Chi chi nhánh, Trả tiền công xưởng, Trả nợ NCC vải NVL, Mua vải NVL, Góp vốn, Chi phí hoạt động, Chi đầu tư. Tiền mặt âm → gợi ý ghi nhầm hình thức. Ô "giữ lại làm tiếp, không tính vào chi phí" = tồn NVL/vải × giá + vải thừa đổi/bán trong kỳ.
-- **Vốn ban đầu** = tồn quỹ đầu kỳ (TM + TK) + Σ `val` tồn đầu kỳ còn hiệu lực + nợ đầu kỳ khách − nợ đầu kỳ NCC (hàng + vải/NVL) − nợ đầu kỳ xưởng + Σ capital kind=cap. Nút "+ Bổ sung vốn" → `capital {kind:'cap', cat:'Bổ sung vốn', vb:true}`, cộng Tồn quỹ.
+- **Vốn ban đầu** = tồn quỹ đầu kỳ (TM + TK) + Σ `val` tồn đầu kỳ còn hiệu lực (gồm hàng đang ở xưởng, CR-006) + nợ đầu kỳ khách − nợ đầu kỳ NCC (hàng + vải/NVL) − nợ đầu kỳ xưởng + Σ capital kind=cap. Nút "+ Bổ sung vốn" → `capital {kind:'cap', cat:'Bổ sung vốn', vb:true}`, cộng Tồn quỹ.
 - **Vốn thực tế** = Tồn quỹ + giá trị kho tổng + hàng đang chuyển + Σ giá trị chi nhánh (FIFO, lô mới nhất trước) + hàng đang sản xuất + NVL + vải + khách nợ. Nợ phải trả = NCC hàng + NCC vải/NVL + xưởng. Sau khi trả nợ = Vốn thực tế − Nợ phải trả. Chênh lệch = Sau khi trả nợ − Vốn ban đầu.
 - **Hàng đang chuyển** (CR-004) = giá trị FIFO của (kho tổng + đang chuyển) − giá trị FIFO kho tổng, nên Vốn thực tế không đổi trong lúc phiếu chuyển chờ xác nhận. Không có phiếu đang chuyển thì bằng 0. Tổng tài sản (Tổng quan đầu tư) cộng cùng số này; màn Tiền vốn trong kho và chi nhánh cộng số đang chuyển × giá vốn mã.
 

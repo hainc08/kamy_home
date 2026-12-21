@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.1, `03` mục 3.2, `04` mục 4.4, `05` mục 5.5 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 3 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách". Kế hoạch (chờ duyệt): `docs/superpowers/plans/2026-12-21-dau-ky-chan-trung.md`
+- Spec đã chốt: Rồi, 21/12/2026: `docs/spec/01` mục 1.1, 1.2; `03` mục 3.3; `04` mục 4.4; `05` mục 5.4, 5.5
+- Trạng thái dev: **Đã merge vào dev — commit 5c47cb9, ngày 21/12/2026** (chờ test). Kế hoạch: `docs/superpowers/plans/2026-12-21-dau-ky-chan-trung.md`
 - Liên quan: CR-001 (ai được nhập tồn đầu kỳ)
 
 ## Yêu cầu (nguyên văn)
@@ -97,6 +97,16 @@
 | 6.2 | App tự tính giá xấp xỉ theo từng đợt, lấy trung bình. Mã chưa có giá thì chưa tính, khi có thì tự cập nhật | Tính trung bình. Tự cập nhật **một lần** khi có giá đầu tiên rồi chốt, áp dụng cho mọi loại tồn đầu kỳ |
 | 6.3 | Không phản hồi | Theo đề xuất: chỉ bắt buộc ô tối thiểu |
 | 6.4 | Ở màn hình chính, gõ ký tự, số trùng với sản phẩm thì hiện mã liên quan | Đúng như Phần C |
+
+## Đã làm (21/12/2026)
+
+- Phần A: `local/dupcheck.mjs` (luật dùng chung), `local/kamy-trung.js` (báo khi gõ), server trả 409.
+- Phần B: `local/openstock.mjs`, `POST /api/openstock`, `local/kamy-dauky.js`. Ca kiểm `DK-01` đến `DK-21`.
+- Phần C: `local/kamy-goiy.js`. Ca kiểm `GY-01` đến `GY-04`.
+- Khác với bản mô tả: hàng ở xưởng điền theo màu ở mọi công đoạn, vì app chỉ theo dõi hàng ở xưởng theo màu. Thứ chưa có giá thì lần mua đầu tiên quyết định giá, không bình quân với số 0 đ (nếu bình quân, giá bị kéo thấp một nửa và Vốn ban đầu lệch với Vốn thực tế).
+- Gõ nhầm giá ở phiếu mua đầu tiên: sửa hoặc hủy đúng phiếu đó thì giá trị đầu kỳ và giá vốn đổi theo (không có trong bản mô tả, thêm sau khi soát).
+- Việc nhỏ còn lại: giá lần đầu chỉ được áp khi có người đủ quyền đang mở app; ở tab Đang sản xuất gõ số âm bị hiểu là số dương; bảng gợi ý chỉ hiện "còn N" cho người có quyền xem tồn.
+- Sửa kèm một lỗi có từ CR-017: khôi phục bản sao lưu có phiếu cũ giá 0 bị dừng giữa chừng.
 
 ## Ngoài phạm vi
 

@@ -32,6 +32,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 | in | Giao hàng cho xưởng ("Báo cắt hàng" / "Giao in, thêu" / "Giao hàng cho nhà may" / "Nhập hàng vào giặt" / "Nhập thêm vào hoàn thiện") | '' hoặc CUT | id xưởng (nhiều nơi) | m_edit |
 | move | Xưởng trả / chuyển tiếp | id xưởng | id xưởng, LOSS, EXTRA | m_edit |
 | done | Hoàn thiện xuất về kho (bảng màu × size) | id xưởng ht | KHO | m_edit + m_done |
+| ot | Hàng đang ở xưởng lúc bắt đầu dùng app (CR-006 B, mục 4.4). Dòng mang `ov` = giá trị cả dòng; không tiền công, không trừ vải, không tính vào hàng giao trong kỳ | '' | id xưởng | i_edit + m_edit, chỉ qua `/api/openstock` |
 | dmg | Bán thanh lý / từ thiện hàng hỏng | — | — | s_out hoặc m_edit |
 
 **Trường:** op, stage, from, lines[{code, color, size?, qty, to, rate?, rc?, wage?}], note, wage, extra[], wlog (≤ 30), xwage, moveId, br, cfab, fbal, csz; dmg thêm kind sell/gift, total, partner. Giá gia công/cái (`rate`) chỉ hiện khi có m_pay và công đoạn ≠ cat; "+ Thêm giá theo màu" (`rc:1`).

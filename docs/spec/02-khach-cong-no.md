@@ -22,7 +22,7 @@
 | Trường | Nhãn | Kiểu | Bắt buộc | Kiểm tra |
 | --- | --- | --- | --- | --- |
 | kind | Loại | customer / supplier | ✔ | Ẩn khi sửa |
-| name | Tên | string ≤ 80 | ✔ | "Cần nhập tên". Không kiểm trùng ở form đơn lẻ |
+| name | Tên | string ≤ 80 | ✔ | "Cần nhập tên". Không trùng tên trong cùng loại (BR-KH-04) |
 | phone | Số điện thoại | string ≤ 30 | — | |
 | address | Địa chỉ | string ≤ 200 | — | |
 | bank | Số tài khoản, ngân hàng | string ≤ 120 | — | |
@@ -31,6 +31,7 @@
 | nd, ndBr, ndAt, ndNote, ndH | Nợ đầu kỳ | xem 2.2 | — | |
 | createdAt | | epoch ms | hệ thống | |
 
+- BR-KH-04. Không trùng tên (CR-014 C), so không phân biệt hoa thường, dấu, khoảng trắng: khách so với mọi khách của xưởng và chi nhánh; NCC hàng, NCC vải, NCC NPL so chung với nhau; nơi gia công so trong cùng công đoạn. Trùng thì báo "Tên này đã có, thêm ký tự để phân biệt.", khóa nút, gợi ý tên thêm số điện thoại hoặc nơi; người đang có ở đúng nơi đang làm thì có nút "Dùng người này". Người ở nơi khác chỉ báo câu chung, không lộ là ai. Server trả 409. Người đã trùng tên từ trước vẫn giữ, sửa phần khác vẫn lưu được; Admin, Chủ shop thấy nút "Tên đang trùng (n)" ở Danh bạ để đổi dần.
 - BR-KH-03. Xóa (`k_del`, PIN): cảnh báo nếu còn nợ; xóa thật, ghi log kind `partner`, khôi phục được.
 
 **Màn chi tiết khách/NCC:** ô số liệu (khách: đã mua, trả lại, đã trả TM, đã CK, đã hoàn tiền; NCC: đã nhập, trả NCC, đã trả TM, đã CK, NCC hoàn tiền); lịch sử tab "Tất cả" / "Mua bán…" / "Chuyển tiền, tiền mặt"; lọc ngày; PDF.

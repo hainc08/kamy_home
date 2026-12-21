@@ -26,11 +26,12 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 **Quy tắc**
 
+- BR-SP-00. Mã không trùng (CR-006 A): so không phân biệt hoa thường, khoảng trắng, cho mã hàng và mã NVL, vải (NVL và vải dùng chung một dãy mã). Đang gõ thì báo ngay dưới ô "Mã X đã có (tên)…", khóa nút Lưu, có nút xem mã đó; server trả 409 khi hai máy cùng tạo (`local/dupcheck.mjs`). Tạo hàng loạt: dòng trùng báo đỏ, sửa hết mới lưu được, không âm thầm bỏ qua.
 - BR-SP-01. Tạo mới có bảng nhập tồn màu × size; ô > 0 sinh phiếu `moves {type:'in', reason:'init', unit=cost}`.
 - BR-SP-02. Sửa mã: tồn chuyển theo tên gốc của màu/size. Màu, size còn hàng ở kho tổng, chi nhánh, đang chuyển hoặc ở xưởng thì không xóa được, kể cả số âm; server trả 409 và nêu còn ở đâu (CR-016).
 - BR-SP-03. Đổi mã chỉ khi kho tổng, mọi chi nhánh, hàng đang chuyển, hàng ở xưởng, đã cắt chưa giao đều 0 (CR-016; `leftOver` ở `local/rename.mjs`). Khi đó hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5). Bản web (20/12/2026) sửa lỗi của prototype: đổi mã, tên màu, tên size thì phiếu kho, phiếu chi nhánh, phiếu chuyển, phiếu sản xuất, đền xưởng, sắp hàng, trở hàng, phiếu cắt, việc cắt được giao, NVL đã dùng, định mức, tồn đầu kỳ và phiếu trong nhật ký xóa cũng đổi theo, cùng một lần ghi với mã hàng (`local/rename.mjs`); không đổi được sang mã đang có.
 - BR-SP-04. Không xóa mã (CR-016). Nút "Dừng kinh doanh" (`p_del`, mật mã, lý do) ghi `products.stop = {at, by, byName}`; "Kinh doanh lại" bỏ đi. Mã đã dừng: có nhãn, xếp cuối, không nhập thêm, không lập phiếu cắt mới; vẫn bán, trả, chuyển, kiểm kê hàng còn lại. Server từ chối xóa `products`, trừ khi Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu. Prototype: xóa được, ghi `logs` kind `product`; dòng nhật ký cũ vẫn khôi phục được.
-- BR-SP-05. Tạo hàng loạt (AI điền bảng): mỗi dòng mã, tên, giá bán, giá vốn, màu, size (phân cách `,;/`), giá may/giặt/hoàn thiện, ảnh. Lỗi theo dòng: "Mã này đã có trong kho, sẽ bỏ qua", "Mã bị trùng trong danh sách", "Màu bị trùng". Mã có tồn sinh `moves in/init` ghi chú "Tạo hàng loạt".
+- BR-SP-05. Tạo hàng loạt (AI điền bảng): mỗi dòng mã, tên, giá bán, giá vốn, màu, size (phân cách `,;/`), giá may/giặt/hoàn thiện, ảnh. Lỗi theo dòng: "Mã X đã có (tên)…", "Mã bị trùng trong danh sách", "Màu bị trùng". Mã có tồn sinh `moves in/init` ghi chú "Tạo hàng loạt".
 
 **Thông báo lỗi (nguyên văn):** "Bạn không có quyền sửa mã hàng" · "Mã chỉ gồm chữ không dấu, số, dấu - hoặc _" · "Mã X đã có rồi" · "Bạn chưa được cấp quyền sửa mã" / "…thêm mã" · "Cần ít nhất 1 màu" · "Màu “X” bị trùng. Mỗi mã chỉ được có mỗi màu 1 lần." · "Cần ít nhất 1 size".
 
@@ -38,7 +39,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 - US-SP-01. Là thủ kho, tôi muốn tạo mã có màu, size, ảnh và tồn ban đầu để bắt đầu bán.
   - Given có `p_add`, When nhập mã "ao 01", màu Đen/Trắng, size S/M, tồn Đen-S = 5 và lưu, Then mã lưu là "AO-01", `stock["Đen__S"]=5`, có 1 phiếu `in/init` 5 cái.
-  - Given mã "AO-01" đã có, When tạo mã "AO-01", Then báo "Mã AO-01 đã có rồi" và không lưu.
+  - Given mã "AO-01" đã có, When tạo mã "AO-01", Then báo ngay "Mã AO-01 đã có (tên). Đổi mã khác để lưu." và nút Lưu khóa.
 - US-SP-02. Là thủ kho, tôi muốn đổi mã để sửa nhầm mà vẫn giữ lịch sử.
   - Given mã A có 3 phiếu, When đổi thành B và xác nhận, Then 3 phiếu hiện mã B và không còn mã A.
 
@@ -51,6 +52,8 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | Kho (tab mặc định) | Ô số liệu: số mã; tổng SP = Σ max(0, tồn) kèm số đang âm; NVL sắp hết; đang sản xuất; "Shop đang nợ (NCC, tiền công)". Thanh lệnh/tìm (AI, giọng nói). Bộ lọc nhanh. Lưới thẻ mã | Bấm thẻ → Chi tiết mã |
 | Chi tiết mã | Ảnh, giá, bảng tồn màu × size, tồn từng chi nhánh | Bắt đầu sản xuất (m_edit) · Nhập mã này · Bán / xuất · Sửa mã, màu, size, ảnh · Sửa số tồn · Dừng kinh doanh |
 | Chi tiết hàng tồn | Mỗi dòng mã × màu, cột là size | Lọc chữ, màu, size, khoảng tồn, còn/hết; sắp tăng/giảm; theo mã; PDF |
+
+**Gợi ý mã (CR-006 C):** gõ từ 1 ký tự thì hiện bảng ngay dưới ô tìm, tối đa 8 mã (ảnh, mã, tên, số còn nếu có `i_view`): mã bắt đầu bằng chữ gõ, rồi mã có chứa, rồi theo tên, không phân biệt dấu. Nhiều hơn 8 thì có "Xem tất cả N mã"; không khớp thì "Không có mã nào khớp". Đang gõ lệnh, xóa trắng, Esc hoặc bấm ra ngoài thì đóng.
 
 **Bộ lọc nhanh:** Hết hàng (tổng = 0) · Sắp hết (0 < tổng ≤ lowT) · < 50 · < 100. `lowT(p) = minStock > 0 ? minStock : 10`.
 

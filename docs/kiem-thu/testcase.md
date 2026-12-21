@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 269 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 311 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -14,7 +14,7 @@ File `test/ui/a-kho.mjs`, 33 ca.
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | KHO-01 | US-SP-01, BR-SP-01 | Cao | Tạo mã có màu, size và tồn ban đầu | Chưa có mã hàng | Kho → + Tạo mã → mã “ao 01”, màu Đen, Trắng, size S, M, giá vốn 100.000, tồn Đen S = 5 → Lưu | Mã lưu là AO-01, tồn Đen S = 5, có 1 phiếu nhập ban đầu 5 cái |
-| KHO-02 | US-SP-01 | Cao | Không cho tạo trùng mã | Đã có AO-01 | Tạo mã mới cũng tên AO-01 → Lưu | Báo “Mã AO-01 đã có rồi”, mã cũ không đổi |
+| KHO-02 | US-SP-01, CR-006 A | Cao | Không cho tạo trùng mã | Đã có AO-01 | Tạo mã mới cũng tên AO-01, bấm Lưu | Báo ngay dưới ô mã, nút Lưu khóa, mã cũ không đổi |
 | KHO-03 | BR-SP-01 | Vừa | Chặn mã có ký tự lạ và mã không có màu | Form tạo mã | Lưu mã “ÁO/1”; lưu mã A02 không có màu | Báo lỗi mã; báo “Cần ít nhất 1 màu”; không lưu gì |
 | KHO-04 | US-SP-02, BR-SP-03, CR-016 | Cao | Mã hết hàng thì đổi được mã, phiếu cũ đổi theo | AO-01 tồn 0 mọi nơi, có 3 phiếu | Sửa AO-01 → đổi thành AO-99 → Lưu → đồng ý | Còn AO-99, không còn AO-01, 3 phiếu hiện AO-99 |
 | KHO-05 | BR-SP-02, CR-016 | Vừa | Bấm Xóa màu, Xóa size đang còn hàng thì bị chặn; màu hết hàng xóa được | Đen size S 10, M 20; Trắng 0 | Sửa AO-01 → bấm xóa màu Đen, xóa size M; xóa màu Trắng → Lưu | Đen và M bị chặn, báo còn ở đâu, không hỏi; Trắng xóa được, tồn giữ nguyên |
@@ -380,3 +380,66 @@ File `test/ui/p-ban.mjs`, 28 ca.
 | BAN-26 | CR-017 B4 | Vừa | Server từ chối thì hiện đúng lý do |  | Ghi thẳng phiếu bán giá 0 qua db của app | Câu báo nêu dòng thiếu, không nói mạng chập chờn |
 | BAN-27 | CR-017 B | Vừa | Xuất khác: lúc soạn chưa khóa; khách chưa có trong danh bạ thì vẫn khóa |  | Mở phiếu xuất khác; mở phiếu có tên khách lạ rồi gõ ghi chú | Lúc đầu nút mở; tên lạ thì nút vẫn khóa |
 | BAN-28 | CR-017 B | Cao | Sửa ghi chú phiếu bán cũ giá 0 của chi nhánh | Q1 có phiếu bán cũ 2 cái giá 0, hai size lưu ngược thứ tự | Sửa phiếu, đổi ghi chú, lưu; sửa lại, đổi số lượng | Ghi chú lưu được; đổi số lượng thì phải có giá |
+
+## Chặn mã trùng, tên trùng (CR-006 A, CR-014 C)
+
+File `test/ui/q-trung.mjs`, 19 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TR-01 | CR-006 A | Cao | Tạo mã trùng: báo ngay, khóa nút, đổi mã thì lưu được | Đã có AO-01 | Tạo mã hàng, gõ ao-01, xem mã, đổi thành A02, lưu | Báo mã đã có kèm tên; các ô khác còn nguyên; A02 được tạo, AO-01 không đổi |
+| TR-02 | CR-006 A | Cao | Mã NVL trùng (cả với mã vải) | Có NVL01, vải V1 | Tạo NVL, gõ nvl01, v1 | Báo và khóa |
+| TR-04 | CR-006 A | Cao | Tạo hàng loạt có dòng trùng | Có AO-01 | Bảng 3 dòng: AO-01, B1, B1; sửa cho khác | Dòng trùng báo đỏ, nút khóa; sửa xong thì tạo được 3 mã |
+| TR-05danhba | CR-014 C | Cao | Tên trùng ở form danhba | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05phieuban | CR-014 C | Cao | Tên trùng ở form phieuban | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05nhanh | CR-014 C | Cao | Tên trùng ở form nhanh | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05ncchang | CR-014 C | Cao | Tên trùng ở form ncchang | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05nccnpl | CR-014 C | Cao | Tên trùng ở form nccnpl | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05nccvai | CR-014 C | Cao | Tên trùng ở form nccvai | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05muanpl | CR-014 C | Cao | Tên trùng ở form muanpl | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05muavai | CR-014 C | Cao | Tên trùng ở form muavai | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05xuong | CR-014 C | Cao | Tên trùng ở form xuong | Đã có người cùng tên | Mở form, gõ tên trùng, rồi thêm số vào tên | Báo và khóa nút; tên khác thì mở |
+| TR-05goiy | CR-014 C | Cao | Gợi ý thêm số điện thoại, nơi; Dùng người này | Khách xưởng Chị Hoa | Thêm khách trùng tên có SĐT ở Q1; bấm gợi ý; làm lại ở kho chính rồi bấm Dùng người này | Điền tên mới; dùng lại người cũ, không tạo thêm |
+| TR-05nhieu | CR-014 C | Cao | Thêm nhiều người một lúc | Có Chị Hoa | Bảng 2 dòng: Chị Hoa, Anh Nam; sửa tên dòng 1 | Khóa tới khi hết trùng; không âm thầm bỏ qua |
+| TR-03 | CR-006 A | Vừa | Mua vải bằng mã đang có vẫn là mua thêm; chọn lại NCC đang có | Vải V1, NCC Vải Tân | Nhập vải, thêm NCC gõ Vải Tân → Dùng người này; gõ mã V1 | Chọn đúng NCC cũ; mã V1 không bị báo trùng |
+| TR-06 | CR-014 C | Cao | Trùng tên khách chi nhánh khác: không lộ thông tin | Bác Quý là khách Q2 | Ở Q1 thêm khách Bác Quý | Chỉ có câu chung |
+| TR-07 | CR-014 C | Cao | Nợ đầu kỳ hàng loạt: tên có hai người thì hỏi chọn ai | Hai Chị Hoa có từ trước, Bác Quý ở Q2 | Nhập nợ Chị Hoa 500.000, chọn người thứ hai | Nợ vào đúng người thứ hai; tên của người ở nơi khác thì dừng lại báo |
+| TR-08 | CR-014 C | Vừa | Danh bạ liệt kê tên đang trùng | Hai Chị Hoa từ trước | Mở Danh bạ, bấm Tên đang trùng; sửa số điện thoại một người; sửa tên | Thấy cả hai; sửa số vẫn lưu được; đổi tên xong thì hết nhóm |
+| TR-09 | CR-006 A, CR-017 | Cao | Khôi phục bản sao lưu có phiếu cũ giá 0 và người trùng tên | Dữ liệu từ trước khi có luật | Sao lưu, xóa toàn bộ, khôi phục | Về đủ, không dở dang |
+
+## Tồn đầu kỳ đủ khu vực: hàng đang sản xuất, tạo mã ngay trong màn nhập (CR-006 B)
+
+File `test/ui/r-dauky.mjs`, 19 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DK-01 | CR-006 B | Cao | 100 cái đang ở xưởng may: giá trị đúng bằng vải và công đã làm | 1,5 m vải 40.000, công cắt 5.000 | Nhập 100 cái ở Xưởng May | 65.000 một cái; Vốn ban đầu, Vốn thực tế cùng +6.500.000; vải, quỹ, nợ xưởng không đổi |
+| DK-02 | CR-006 B | Cao | Hàng đầu kỳ ở xưởng làm xong, bán ra: giá vốn đủ vải và công | 100 cái đầu kỳ ở Xưởng May | Trả 95 sang hoàn thiện, xuất kho 95, bán 10 | Xưởng còn 5; giá vốn 88.000 một cái |
+| DK-03 | CR-006 B | Cao | Chưa có giá: 0 đ, có giá lần đầu thì tự cập nhật, sau đó đứng yên | B07 chưa có giá, 10 cái ở kho chính | Lưu; điền giá vốn 50.000; đổi thành 70.000 | +0, rồi +500.000, rồi không đổi |
+| DK-04 | CR-006 B | Cao | Hàng ở xưởng đã chuyển, đã bán rồi mới có định mức | 100 cái ở may, chưa định mức; đã xuất 95, bán 10 | Lưu định mức thiếu giá NVL, rồi đủ giá | Thiếu giá thì vẫn 0 đ; đủ giá thì chênh lệch vốn giảm đúng bằng giá vốn 10 cái đã bán |
+| DK-05 | CR-006 B | Cao | NVL đầu kỳ 0 đ, lần mua đầu tiên quyết định giá | Chỉ 10 cuộn, chưa có giá | Mua 10 cuộn giá 30.000, rồi mua 20 cuộn giá 60.000 | Giá 30.000, Vốn ban đầu +300.000; lần sau bình quân 45.000, Vốn ban đầu đứng yên |
+| DK-05hang | CR-006 B | Cao | Hàng thành phẩm đầu kỳ chưa có giá vốn, nhập mua lần đầu | 10 cái đầu kỳ 0 đ | Nhập mua 10 cái giá 50.000 | Giá vốn 50.000, không bị chia đôi |
+| DK-06 | CR-006 B | Cao | Không có hàng đầu kỳ ở xưởng: mọi số giữ nguyên | Dữ liệu sản xuất, bán hàng thường | So số của app sau khi vá với cách tính gốc | Giống hệt |
+| DK-10 | CR-006 B | Cao | Tab Đang sản xuất: chọn công đoạn, xưởng, điền theo màu, lưu, xóa | Đã tắt công đoạn In thêu, có công đoạn tự tạo | Mở tab, chọn Nhà may, Xưởng May 2, AO-01 Đen 100; lưu; xóa dòng | Chỉ hiện công đoạn đang bật; Sẽ nhập 6.500.000 đ; xưởng giữ 100; xóa xong về 0 |
+| DK-11 | CR-006 B | Cao | Tạo mã hàng, vải, NVL, xưởng ngay trong màn; lưu một lần | Đang điền dở AO-01 ở kho chính | Tạo B05, điền; qua tab vải, NVL, sản xuất tạo thêm; lưu | Ô số lượng mở sẵn trên đầu; số đang điền còn nguyên; lưu một lần đủ tất cả |
+| DK-12 | CR-006 B | Cao | Tạo mã rồi đóng, không lưu: không có gì được tạo | Màn đang mở | Tạo B06, đóng, mở lại | Kho không có B06; mở lại màn sạch |
+| DK-13 | CR-006 B | Cao | Gõ mã đã có: báo trùng, dùng mã đang có | Có AO-01, NVL01, Xưởng May | Tạo mã, gõ ao-01, bấm Dùng mã đang có; NVL gõ v1 (mã vải); xưởng gõ tên cũ | Báo và khóa nút; mở đúng mã; mã vải không cho dùng ở tab NVL |
+| DK-14 | CR-006 B | Cao | Chưa có giá: báo rõ, vẫn lưu được; dòng 0 đ cũ cập nhật tay | B07 giá vốn 0; dòng NVL01 0 đ lưu từ trước | Mở B07; bấm Cập nhật theo giá hiện nay | Có câu báo; dòng cũ thành 5.000 đ một lần, hết nút |
+| DK-15 | CR-006 B | Cao | Không có quyền thì không thấy nút, tab | Nhân viên có i_edit, s_in, không p_add, không m_edit | Mở màn | Không có nút tạo mã hàng, không có tab Đang sản xuất; vẫn tạo được NVL |
+| DK-16 | CR-006 B | Cao | Mất mạng lúc lưu, bấm lại: tồn cộng một lần | AO-01 còn 5 | Lưu 10 cái, server ghi xong nhưng trả lời bị rớt; bấm Lưu lại | Tồn 15, một dòng, một phiếu |
+| DK-17 | CR-006 B | Vừa | Màn 360 px không tràn ngang ở cả năm mục | Tên xưởng, tên màu dài | Mở từng tab ở 360 px, mở form tạo | Không tràn ngang |
+| DK-18 | CR-006 B | Cao | Bớt mét vải đầu kỳ, NVL âm vẫn làm được như trước | Vải V1 đen 100 m đầu kỳ, NVL01 còn 100 | Nhập −10 m, −5 cái | Vải còn 90, NVL 95, đúng cây bị trừ |
+| DK-19 | CR-006 B | Cao | Gõ nhầm giá phiếu mua NVL đầu tiên: sửa hoặc xóa phiếu thì giá, Vốn ban đầu đúng lại | 10 cuộn đầu kỳ chưa có giá | Mua 10 cuộn 300.000, sửa phiếu thành 30.000, xóa phiếu | Sửa: giá 30.000, Vốn ban đầu +300.000; xóa: giá 0, về chờ giá |
+| DK-20 | CR-006 B | Cao | Gõ nhầm giá phiếu nhập hàng đầu tiên: sửa hoặc hủy phiếu thì giá vốn, Vốn ban đầu đúng lại | B07 có 10 cái đầu kỳ chưa có giá vốn | Nhập 10 cái 500.000, bán 5, sửa phiếu thành 50.000, hủy phiếu | Sửa: giá vốn 50.000, Vốn ban đầu +500.000; hủy: giá vốn 0, về chờ giá |
+| DK-21 | CR-006 B | Cao | Đổi quy đổi NVL khi tồn đầu kỳ chưa có giá | 10 cuộn đầu kỳ chưa có giá | Sửa NVL: 1 cuộn = 5000 m, giá một cuộn 30.000 | Vốn ban đầu +300.000, bằng giá trị tồn |
+
+## Gợi ý mã ngay dưới ô tìm ở trang chủ (CR-006 C)
+
+File `test/ui/s-goiy.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GY-01 | CR-006 C | Cao | Gõ mã ở trang chủ: gợi ý ngay dưới ô, bấm mở đúng mã | 14 mã, 12 mã có số 76 | Gõ 76, bấm mã đầu | 8 mã, bắt đầu bằng 76 trước; có số còn; có nút xem tất cả; mở đúng chi tiết |
+| GY-02 | CR-006 C | Vừa | Tìm theo tên không dấu; không khớp thì báo | Có hai mã Áo thun | Gõ ao thun; gõ zzz | Hai mã; câu Không có mã nào khớp |
+| GY-03 | CR-006 C | Cao | Câu lệnh không hiện bảng; xóa trắng, Esc, bấm ra ngoài thì đóng | Trang chủ | Gõ lệnh bán; gõ mã rồi đóng bằng ba cách | Không hiện khi là lệnh; đóng đủ ba cách |
+| GY-04 | CR-006 C | Vừa | Màn 360 px đang mở bàn phím; 2.000 mã vẫn nhanh | 2.000 mã | Thu màn còn 360 × 420, gõ 1 | Bảng nằm trong màn, không che ô gõ; mỗi phím dưới 50 ms |

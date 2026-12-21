@@ -99,9 +99,16 @@ Không có BHXH, thuế TNCN, chấm công (G5).
 | b | Hàng chi nhánh | br, lines, bm | Tạo `bmoves type 'xin'` | s_in |
 | m | NVL | mat, qty, price, adj? | Cộng tồn NVL | i_edit |
 | f | Vải | mat, cols[{color, m, n cây, fr}], price, adj? | Dựng phiếu mua ảo `ot_` để có tồn theo cây | i_edit |
+| sx | Hàng đang ở xưởng (CR-006 B) | unit, code, lines[{code, color, qty, cost}], mp | Tạo `mprod` op `ot`: xưởng giữ đủ số, giá trị đi theo hàng vào giá vốn | i_edit + m_edit |
 
+- BR-DK-00. Lưu và xóa đi qua `POST /api/openstock` (`local/openstock.mjs`): mọi bản ghi cùng một lần hoặc không gì cả; bấm lại sau khi mất mạng không cộng hai lần. Mã hàng, NVL, vải, nơi gia công tạo ngay trong màn chỉ được lưu cùng lúc với số lượng.
 - BR-DK-01. Mọi dòng có `val` = giá trị chốt lúc lưu (giá vốn theo màu hoặc giá NVL) và by, byName, ed.
 - BR-DK-02. NVL/vải nhập số âm = "Điều chỉnh giảm", định giá theo giá đầu kỳ cũ nhất; không trừ quá số đang có; không trừ được vải đầu kỳ đã cắt.
 - BR-DK-03. Xóa một dòng → hoàn lại tồn. Xóa mã/NVL/vải → dòng của mã đó không tính vào Vốn ban đầu. Xóa toàn bộ dữ liệu → xóa cả tồn đầu kỳ và tồn quỹ đầu kỳ.
 - BR-DK-04. Không phải doanh thu/chi phí.
+- BR-DK-05. Giá trị một cái đang ở xưởng = vải, NVL và công các công đoạn trước (`penPer`, đúng cách Vốn thực tế đang tính hàng đang sản xuất), nên Vốn ban đầu và Vốn thực tế cùng tăng. Chỉ tính khi định mức có đủ giá mọi NVL, hoặc mã đã có vải cắt thật; chưa đủ thì 0 đ.
+- BR-DK-06. Chưa có giá vẫn lưu được, giá trị 0 đ và đánh dấu `np`. Khi có giá lần đầu, app tự tính lại **một lần** (dòng đầu kỳ và phiếu gốc, nên giá vốn hàng đã bán cũng đúng), sau đó đổi giá không đổi nữa. Dòng 0 đ lưu trước CR-006 có nút "Cập nhật theo giá hiện nay". Lần mua đầu tiên của thứ đang chờ giá lấy thẳng giá mua, không bình quân với số 0 đ. Dòng nhớ phiếu mua đó (`ap`): sửa hoặc hủy đúng phiếu này thì giá trị đầu kỳ và giá vốn tính lại theo giá đúng; hủy mà không còn lần mua nào thì về 0 đ, chờ giá. Phiếu mua khác không ảnh hưởng.
+- BR-DK-08. Phần bớt nhập lúc chưa có giá cũng được tính khi có giá. Đổi quy đổi đơn vị NVL thì số lượng dòng đầu kỳ đổi theo, giá trị giữ nguyên.
+- BR-DK-09. Quyền lưu, xóa, áp giá kiểm ở server theo từng loại dòng như bảng trên. Người thuộc một chi nhánh chỉ đụng được dòng của chi nhánh đó.
+- BR-DK-07. Hàng đầu kỳ ở xưởng đã chuyển đi thì không xóa được dòng: "Hàng đã chuyển đi N cái, không xóa được".
 - Lệnh AI `open_stock` chỉ điền sẵn, người dùng tự bấm lưu.
