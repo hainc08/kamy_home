@@ -312,6 +312,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     async stop(code) {
       const p = g(() => A().P[code]); if (!p) return;
       if (!A().R("p_del")) return toast("Bạn chưa được cấp quyền dừng kinh doanh mã");
+      if (!p.stop && window.kpXoa && kpXoa.canDelProduct(code)) return kpXoa.product(code); // tạo nhầm, chưa phát sinh: xóa hẳn (CR-029)
       const on = !p.stop, L = leftOver(code);
       if (!(await A().ask(on ? `Dừng kinh doanh mã <b>${h(code)}</b>? Không nhập thêm, không lập phiếu cắt mới được nữa. ${L.length ? `Hàng đang còn (${h(L.join(", "))}) vẫn bán, trả, chuyển bình thường. ` : ""}Phiếu cũ giữ nguyên, mở lại được bất cứ lúc nào.`
         : `Kinh doanh lại mã <b>${h(code)}</b>?`, on ? "Dừng kinh doanh" : "Kinh doanh lại"))) return;

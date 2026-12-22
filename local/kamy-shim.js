@@ -47,6 +47,7 @@
       for (const l of [...listeners]) if (cs.has("*") || cs.has(l.c)) fire(l);
     }, 0);
   }
+  window.kpRaw = (c) => cache[c] || {}; // đọc dữ liệu thô (kamy-xoa.js soi phiếu trước khi xóa)
   window.kpResnap = notify; // liveDb của app gọi khi server đã nhận một lần ghi (HTML_FIXES.hai_may_cung_luc)
   const docSnap = (c, id) => {
     const d = cache[c] && cache[c][id];

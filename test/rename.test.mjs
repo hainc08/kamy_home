@@ -77,13 +77,15 @@ test("server: đổi cùng một lần ghi, cần mật mã, chỉ từ mã đan
   assert.equal(all("bmoves").m.lines[0].color, "Xám");
   const q = (await call(s.base, own, "/api/audit?limit=20")).body.items.find((x) => x.c === "products" && x.op === "edit"); assert.equal(q.auto, undefined);
 });
-test("mã hàng không xóa được kể cả Admin; dừng kinh doanh cần quyền, mật mã và lý do", async () => {
+test("mã hàng còn hàng không xóa được kể cả Admin, mã tạo nhầm chưa phát sinh thì xóa được (CR-029); dừng kinh doanh cần quyền, mật mã và lý do", async () => {
   const dir = tmpDir(), pw = newPw(), PIN = "2468"; seedUsers(dir, [{ email: "chu@shop.vn", pw }]);
   const s = await startServer({ dir, env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@shop.vn" } }); stops.push(s.stop);
   const own = (await login(s.base, "chu", pw)).cookie; await setPin(s.base, own, PIN);
   const mk = async (user, rights) => { const a = await mkAcc(s.base, own, { user, role: "sales", rights }); return { ...a, tk: await ticket(s.base, a.cookie, PIN) }; };
   const a = await mk("coquyen", { p_edit: true, p_del: true }), b = await mk("khongquyen", { p_edit: true }), tk = await ticket(s.base, own, PIN);
-  await call(s.base, own, "/api/set", { c: "products", id: "A", data: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } });
+  await call(s.base, own, "/api/set", { c: "products", id: "A", data: { code: "A", colors: ["Đen"], sizes: ["S"], stock: { "Đen__S": 1 } } });
+  await call(s.base, own, "/api/set", { c: "products", id: "NHAM", data: { code: "NHAM", colors: ["Đen"], sizes: ["S"], stock: {} } });
+  assert.deepEqual([(await call(s.base, b.cookie, "/api/delete", { c: "products", id: "NHAM", act: { tk: b.tk } })).status, (await call(s.base, a.cookie, "/api/delete", { c: "products", id: "NHAM", act: { tk: a.tk } })).status], [403, 200], "mã tạo nhầm: cần quyền xóa mã");
   for (const [ck, t, o] of [[own, tk, {}], [a.cookie, a.tk, {}], [a.cookie, a.tk, { bulk: true }]]) assert.equal((await call(s.base, ck, "/api/delete", { c: "products", id: "A", act: { tk: t }, ...o })).status, 409);
   const stop = (u, t) => call(s.base, u.cookie, "/api/update", { c: "products", id: "A", data: { stop: { at: 1 } }, act: { tk: t } });
   assert.deepEqual([(await stop(b, b.tk)).status, (await stop(a)).status, (await stop(a, a.tk)).status], [403, 428, 200]);

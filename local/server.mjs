@@ -23,6 +23,7 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip } from "./slipcheck.mjs";
+import { usedBy, useText } from "./usecheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
 import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
@@ -35,7 +36,7 @@ const CLIENT_VER = 6; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), USE_JS = path.join(HERE, "usecheck.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -1023,13 +1024,23 @@ const HTML_FIXES = {
     [".ivtag.exp{background:#fee2e2;color:#991b1b}", ".ivtag.exp{background:#fee2e2;color:#991b1b}.ivtag.draw{background:#fce7f3;color:#9d174d}"],
     ["const L=[inv&&row('Đã chi đầu tư", "const dr=(()=>{try{return capSum(CAPS.filter(x=>x.status!=='deleted'),'draw')}catch{return 0}})(),L=[dr&&row('Đã rút tiền ra khỏi gian hàng: làm tiền giảm, không tính vào lãi lỗ',dr),inv&&row('Đã chi đầu tư"],
   ],
+  // CR-029: còn tồn, còn phiếu đang hiệu lực thì không xóa, báo lý do (kamy-xoa.js, luật ở usecheck.mjs, server kiểm lại); mã vải có nút Xóa; mã hàng tạo nhầm xóa hẳn được
+  xoa_chua_phat_sinh: [
+    ["if('md' in d){if(!await ask(`Xóa mã NVL", "if('md' in d){if(window.kpXoa&&kpXoa.no('mats',id))return;if(!await ask(`Xóa mã NVL"],
+    ["if('sdel' in d){if(!await ask(", "if('sdel' in d){if(window.kpXoa&&kpXoa.no('msup',id))return;if(!await ask("],
+    ["if(e.target.closest('[data-del]')){if(MP.some(d=>d.from===id", "if(e.target.closest('[data-del]')){if(window.kpXoa&&kpXoa.no('munits',id))return;if(MP.some(d=>d.from===id"],
+    ["else if('dl' in b.dataset){if(!R('k_del'))return toast('Bạn chưa được cấp quyền xóa');", "else if('dl' in b.dataset){if(!R('k_del'))return toast('Bạn chưa được cấp quyền xóa');if(window.kpXoa&&kpXoa.no('partners',id))return;"],
+    ["<button class=\"btn g\" data-fvmat>Xem ở nguyên vật liệu</button>", "<button class=\"btn g\" data-fvmat>Xem ở nguyên vật liệu</button>${ed?'<button class=\"btn r\" data-fvdel>Xóa mã vải</button>':''}"],
+    ["if('fvmat' in d)return matView(id);", "if('fvmat' in d)return matView(id);if('fvdel' in d){if(window.kpXoa&&kpXoa.no('mats',id))return;matView(id);return setTimeout(()=>{const x=$('#sh [data-md]');if(x)x.click()},0)}"],
+    ["$('#fdel').onclick=()=>R('p_del')?delProduct(editing):toast('Bạn chưa được cấp quyền xóa mã');", "$('#fdel').onclick=()=>R('p_del')?delProduct(editing):toast('Bạn chưa được cấp quyền xóa mã');window.kpLogDel=logDel;"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1061,6 +1072,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-trung.js") { // luật trùng mã, trùng tên dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(DUP_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpDup = { codeKey, nameKey, codeTaken, namesLike, nameTaken, suggestNames };\n})();\n` + fs.readFileSync(TRUNG_JS, "utf8"));
+    }
+    if (req.method === "GET" && p === "/kamy-xoa.js") { // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(USE_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + fs.readFileSync(XOA_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;
@@ -1172,7 +1187,8 @@ const server = http.createServer(async (req, res) => {
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
       }
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
-      if (c === "products" && kind === "del" && prev && !(u.owner && bulk === true)) return send(res, 409, { error: "Mã hàng không xóa được, chỉ dừng kinh doanh" });
+      // Xóa được khi chưa phát sinh: còn tồn, còn phiếu đang hiệu lực thì không (CR-029). Mã hàng đã có thì chỉ dừng kinh doanh (CR-016).
+      if (kind === "del" && prev && !(u.owner && bulk === true)) { const L = usedBy(db, c, id); if (L.length) return send(res, 409, { error: c === "products" ? `Mã hàng đã có hàng hoặc có phiếu (${L.join("; ")}), không xóa được, chỉ dừng kinh doanh` : useText(L) }); }
       if (c === "products" && kind !== "del" && !hasRight(u, "p_del") && JSON.stringify((prev || db.products?.[ren?.from])?.stop) !== JSON.stringify(next.stop)) return send(res, 403, { error: "permission-denied" });
       // Sửa mã hàng có kèm đổi mã, tên màu, tên size: mọi phiếu đổi theo trong cùng một lần ghi.
       ren = c === "products" && kind === "set" && isObj(ren) && okName(ren.from) ? { from: ren.from, colors: isObj(ren.colors) ? ren.colors : {}, sizes: isObj(ren.sizes) ? ren.sizes : {} } : null;
