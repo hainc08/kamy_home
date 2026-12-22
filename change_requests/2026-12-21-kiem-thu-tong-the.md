@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 21/12/2026 (khách ghi là mục 20)
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Trạng thái dev: Đã merge vào dev — commit 8bbef44, ngày 21/12/2026 (chưa đẩy lên trang dev, chờ duyệt)
+- Trạng thái dev: Đã merge vào dev — commit 8bbef44, ngày 21/12/2026 ; đã lên trang dev 22/12/2026, chờ chủ dự án test
 
 ## Yêu cầu (nguyên văn)
 
