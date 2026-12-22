@@ -1005,6 +1005,24 @@ const HTML_FIXES = {
   an_gia_von: [
     ["${pv.partners&&p.cost?' · giá vốn '+money(p.cost):''}", "${pv.partners&&R('p_cost')&&p.cost?' · giá vốn '+money(p.cost):''}"],
   ],
+  // CR-025: Rút tiền là loại khoản thứ tư của Vốn và chi phí. Trừ tồn quỹ, vào tiền ra của Kết sổ, không phải chi phí nên không trừ lãi; Vốn thực tế giảm và ghi rõ Đã rút. Chỉ Admin, Chủ shop (server chặn)
+  rut_tien_quy: [
+    ["exp:'Chi phí hoạt động'};", "exp:'Chi phí hoạt động',draw:'Rút tiền'};"],
+    ["Được trừ vào lợi nhuận của kỳ đó.'}", "Được trừ vào lợi nhuận của kỳ đó.',draw:'Tiền chủ lấy ra khỏi gian hàng để dùng riêng (lấy lãi, tiêu cá nhân, cho mượn…). Làm tiền và Vốn thực tế giảm. Không phải chi phí, không trừ vào lãi.'}"],
+    ["'Bao bì','Khác']}", "'Bao bì','Khác'],draw:['Chi tiêu cá nhân, gia đình','Chủ lấy lãi','Việc chung ngoài shop','Trả nợ riêng','Đầu tư riêng','Cho mượn','Khác']}"],
+    ["const capPaid=x=>x.kind==='cap'||x.paid!==false", "const capPaid=x=>x.kind==='cap'||x.kind==='draw'||x.paid!==false"],
+    ["Object.entries(CAPK).map(([k,n])=>", "Object.entries(CAPK).filter(([k])=>k!=='draw'||admin||K==='draw').map(([k,n])=>"],
+    ["<div id=\"icpw\"${K==='cap'?' hidden':''}>", "<div id=\"icpw\"${K==='cap'||K==='draw'?' hidden':''}>"],
+    ["$('#icpw').hidden=K==='cap';", "$('#icpw').hidden=K==='cap'||K==='draw';"],
+    ["...(K!=='cap'?{paid:PD_,", "...(K==='draw'?{paid:true}:K!=='cap'?{paid:PD_,"],
+    ["${x.kind!=='cap'?`<span>Trạng thái</span>", "${x.kind!=='cap'&&x.kind!=='draw'?`<span>Trạng thái</span>"],
+    ["add(y.kind==='exp'?'Chi phí hoạt động':'Chi đầu tư',y,", "add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,"],
+    ["${['cap','inv','exp'].map(k=>", "${['cap','inv','exp',...(capSum(L,'draw')?['draw']:[])].map(k=>"],
+    ["+ Chi phí hoạt động</button><button class=\"btn g s\" data-icnew=\"cap\">+ Góp vốn</button>", "+ Chi phí hoạt động</button><button class=\"btn g s\" data-icnew=\"cap\">+ Góp vốn</button>${admin?'<button class=\"btn g s\" data-icnew=\"draw\">💸 Rút tiền</button>':''}"],
+    ["<div class=\"row\" style=\"margin-top:12px\"><button class=\"btn g\" data-x>Đóng</button></div>`);$('#sh').onclick=e=>{if(e.target.closest('[data-x]'))close()}}", "<div class=\"row\" style=\"margin-top:12px\">${admin&&R('i_edit')?'<button class=\"btn\" data-tqrut>💸 Rút tiền</button>':''}<button class=\"btn g\" data-x>Đóng</button></div>`);$('#sh').onclick=e=>{if(e.target.closest('[data-x]'))close()}}document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sh [data-tqrut]'))capForm('draw')});"],
+    [".ivtag.exp{background:#fee2e2;color:#991b1b}", ".ivtag.exp{background:#fee2e2;color:#991b1b}.ivtag.draw{background:#fce7f3;color:#9d174d}"],
+    ["const L=[inv&&row('Đã chi đầu tư", "const dr=(()=>{try{return capSum(CAPS.filter(x=>x.status!=='deleted'),'draw')}catch{return 0}})(),L=[dr&&row('Đã rút tiền ra khỏi gian hàng: làm tiền giảm, không tính vào lãi lỗ',dr),inv&&row('Đã chi đầu tư"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
@@ -1146,6 +1164,8 @@ const server = http.createServer(async (req, res) => {
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
       // Quyền chi tiết của Chủ shop (CR-023). Bán hàng, Thủ kho: phần lớn vẫn kiểm ở app.
       if (!u.owner && lacks((k) => hasRight(u, k), kind, c, id, prev ?? (ren?.from && db.products?.[ren.from]) ?? undefined, next, db)) return send(res, 403, { error: "permission-denied" });
+      // Rút tiền ra khỏi gian hàng chỉ Admin, Chủ shop (CR-025)
+      if (c === "capital" && [prev, next].some((x) => x?.kind === "draw") && !u.owner && u.role !== "shop") return send(res, 403, { error: "permission-denied" });
       // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.
       if (kind !== "del" && !(u.owner && bulk === true) && !sameSlip(prev, next)) {
         const miss = slipMiss(c, next, db.products)[0];

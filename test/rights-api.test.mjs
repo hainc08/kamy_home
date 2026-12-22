@@ -118,3 +118,11 @@ test("CR-024 mục 7: nhân viên chỉ xem không nhận thu chi, vốn, giá v
   assert.deepEqual([!!b.payments.tt1, !!b.capital.v1, b.products.AO.cost], [true, true, rec("products").AO.cost]);
   assert.equal(c.products.AO.cost, rec("products").AO.cost, "bán hàng cần giá vốn để tính giá vốn dòng phiếu");
 });
+
+test("CR-025: chỉ Admin, Chủ shop ghi được khoản rút tiền; nhân viên có quyền ghi vốn vẫn ghi được chi phí thường", async () => {
+  const ke = await mkAcc(s.base, own, { user: "ketoan", role: "sales", rights: { i_view: true, i_edit: true } });
+  const k = (kind) => ({ kind, cat: "Khác", amount: 1000, method: "cash", paid: true, at: 1 });
+  assert.deepEqual([await ghi(ke.cookie, "capital", "r1", k("draw")), await ghi(ke.cookie, "capital", "r2", k("exp"))], [403, 200]);
+  await tat(); assert.equal(await ghi(cs.cookie, "capital", "r3", k("draw")), 200, "Chủ shop");
+  assert.equal(await ghi(own, "capital", "r4", k("draw")), 200, "Admin");
+});
