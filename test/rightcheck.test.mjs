@@ -23,6 +23,7 @@ const CHAN = [
   ["hoàn thiện về kho", ["set", "moves", "x", undefined, { type: "in", reason: "prod" }], ["m_done"]],
   ["sửa phiếu", ["set", "moves", "m1", { type: "out", note: "" }, { type: "out", note: "a" }], ["o_edit"]],
   ["hủy phiếu", ["del", "moves", "m1", { type: "out" }, undefined], ["o_cancel"]],
+  ["chốt sổ ngày (CR-034)", ["set", "ksclose", "2026-12-22", undefined, { day: "2026-12-22", book: 1, counted: 1 }], ["k_pay"]],
   ["phiếu sắp hàng", ["set", "picks", "x", undefined, { status: "open" }], ["s_pick"]],
   ["phiếu trở hàng", ["set", "ships", "x", undefined, { status: "open" }], ["s_pick"]],
   ["thu tiền riêng", ["set", "payments", "x", undefined, { amount: 1, move: "" }], ["k_pay"]],

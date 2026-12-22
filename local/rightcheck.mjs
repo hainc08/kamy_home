@@ -60,6 +60,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "settings": return [[id === "stages" ? "m_edit" : "i_edit"]];
     case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];
     case "bpays": return [["s_out", "s_in", "k_pay"]];
+    case "ksclose": return [["k_pay"]]; // bản chốt sổ ngày, đếm tiền mặt (CR-034)
     case "chat": return [["c_send", ...(/^✂️/.test(d.text) ? ["m_edit"] : /^(📦|🚚)/u.test(d.text) ? ["s_pick"] : [])]]; // app tự báo khi có phiếu mới
     default: return []; // dữ liệu cá nhân, nhật ký, chứng từ, chi nhánh (theo vai trò)
   }
