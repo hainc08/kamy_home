@@ -95,7 +95,7 @@ Chủ dự án chuyển lại; số mục theo bản báo cáo gửi khách (8 m
 
 Còn giới hạn: Bán hàng, Thủ kho có lập phiếu vẫn nhận giá vốn mã trong dữ liệu (app cần để tính giá vốn dòng phiếu và giá vốn bình quân khi nhập); chỉ ẩn trên màn hình. Khôi phục một đơn đã hủy không tự đánh dấu lại phiếu sắp hàng là xong. Ô "Tổng tài sản" ở Tổng quan đầu tư chưa cộng hàng hỏng chờ thanh lý.
 
-## Khách trả lời thêm 22/12/2026: hàng hỏng ở xưởng (chưa làm)
+## Khách trả lời thêm 22/12/2026: hàng hỏng ở xưởng (đã làm, xem Đã đổi bên dưới)
 
 Khách chọn **cách B**: hàng hỏng ở xưởng cũng chờ bán thanh lý mới tính lãi lỗ, giống chi nhánh.
 
@@ -105,3 +105,8 @@ Cần sửa phần đã làm ở mục 2, 3 (đang trừ lỗ lúc báo hỏng):
 - Bán thanh lý, từ thiện: lúc đó mới tính lãi lỗ = tiền bán − giá vốn lớp hàng hỏng lấy ra.
 - Ảnh hưởng số liệu: lãi các kỳ có hàng hỏng chờ thanh lý tăng đúng giá trị hàng hỏng đó, đến lúc thanh lý mới giảm lại. Phiếu cũ tính lại theo cách mới.
 - Trạng thái dev: Chưa merge vào dev
+
+### Đã đổi (hàng hỏng ở xưởng, 22/12/2026)
+
+- Nhóm `hong_xuong_cho_tl`: LOSS ở hoàn thiện vào kho hàng hỏng với giá vốn lô trừ tiền xưởng đền (chia theo giá trị các dòng hỏng, không âm); `f14ProdLoss` bỏ qua phiếu hoàn thiện nên lúc báo hỏng lãi không đổi; lãi lỗ tính khi bán thanh lý. Phiếu cũ tự tính lại. Công đoạn khác giữ cách cũ.
+- Test: TT-07 (sửa kỳ vọng), TT-09, TT-10 ở `test/ui/t-tongthe.mjs`.

@@ -88,7 +88,7 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 | --- | --- | --- | --- | --- |
 | type | Loại | enum in/out/ret/rets/adj | ✔ | |
 | reason | Lý do | enum store/online/other (+ init/prod do hệ thống) | chỉ out | |
-| partner | Khách hàng / Nhà cung cấp | id partners | — | Trống = "Khách lẻ (không ghi tên)". Gõ tên chưa có → gợi ý "Tạo mới “tên”", nút OK tắt tới khi tạo |
+| partner | Khách hàng / Nhà cung cấp | id partners | — | Trống = "Khách lẻ (không ghi tên)". Phiếu bán mới cho khách lẻ (trừ Xuất khác), ở kho tổng và chi nhánh, chỉ lưu khi tiền khách trả bằng tổng tiền hàng; báo "Khách lẻ phải trả đủ X đ"; phiếu ghi `paidNow`, server trả 422 nếu thiếu, dư (CR-033, `slipcheck.mjs`). Sửa phiếu cũ không xét. Gõ tên chưa có → gợi ý "Tạo mới “tên”", nút OK tắt tới khi tạo |
 | restock | Cộng hàng trả lại vào kho | bool | chỉ ret | Mặc định bật |
 | lines[] | Dòng hàng | {code, color, size, qty, unit, cost, z0?} | ≥ 1 | size rỗng = "SL tổng (không size)" |
 | lines.qty | Số lượng | số > 0 | ✔ | "Số lượng phải lớn hơn 0" |

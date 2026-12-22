@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 339 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 354 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -172,11 +172,11 @@ File `test/ui/g-tien.mjs`, 20 ca.
 | CP-01 | US-LG-01, BR-LG-02, 03 | Cao | Chi lương trừ ngày nghỉ | Lương tháng 7.800.000, 26 công | Ghi khoản chi → Lương nhân viên → tên, lương 7.800.000, nghỉ 2 ngày → Lưu | Một khoản Lương nhân viên 7.200.000 |
 | CP-02 | BR-LG-03 | Cao | Ghi nhiều hạng mục một lần, chưa trả thì không trừ quỹ | Quỹ 0 | Điền 2 hạng mục 1.000.000 và 500.000, để “Chưa thanh toán” → Lưu; mở 1 khoản → Thanh toán | 2 khoản; quỹ 0; sau khi trả khoản 1.000.000 quỹ −1.000.000 |
 | CP-03 | 4.3 lỗi nhập | Vừa | Chặn chi phí trống và lương thiếu tên | — | Lưu khi chưa điền; rồi điền lương không tên | Hai thông báo đúng, không lưu gì |
-| CP-04 | 4.2 | Cao | Chi đầu tư, góp vốn vào đúng quỹ | Quỹ 0 | Góp vốn 10.000.000 chuyển khoản; chi đầu tư 3.000.000 tiền mặt đã trả | Ngân hàng 10.000.000, tiền mặt −3.000.000; vốn ban đầu 10.000.000 |
+| CP-04 | 4.2 | Cao | Chi đầu tư, góp vốn vào đúng quỹ | Quỹ 0 | Góp vốn 10.000.000 chuyển khoản; chi đầu tư 3.000.000 tiền mặt đã trả | Tiền mặt không đủ nên 3.000.000 tự trừ vào tài khoản (CR-036): ngân hàng 7.000.000, tiền mặt 0; vốn ban đầu 10.000.000 |
 | CP-05 | 4.2 sửa, xóa | Vừa | Sửa rồi xóa khoản chi | Khoản chi 500.000 đã trả | Sửa thành 700.000; xóa | Quỹ −700.000 rồi về 0; nhật ký có dòng xóa |
 | QU-01 | 4.4, 5.5 | Cao | Nhập tồn quỹ đầu kỳ | Chưa có | Nhập tiền mặt 5.000.000, tài khoản 20.000.000 | Tồn quỹ 25.000.000, vốn ban đầu 25.000.000, doanh thu 0 |
 | QU-02 | 5.5 Bổ sung vốn | Vừa | Bổ sung vốn rồi xóa | Quỹ 0 | Vốn ban đầu → + Bổ sung vốn 2.000.000 tiền mặt; xóa khoản đó | Quỹ và vốn +2.000.000; xóa thì về 0 |
-| QU-03 | 5.5 Tồn quỹ | Cao | Tồn quỹ cộng đủ mọi nguồn tiền, đúng tiền mặt và ngân hàng | Khách trả 2.000.000 TM; trả NCC 300.000 CK; trả công xưởng 400.000 TM; đền 100.000; chi phí 150.000 TM; góp vốn 1.000.000 CK; mua NVL trả 200.000 TM | Mở Tồn quỹ | Tiền mặt 1.250.000; ngân hàng 700.000; tiền đền không tính |
+| QU-03 | 5.5 Tồn quỹ | Cao | Tồn quỹ cộng đủ mọi nguồn tiền, đúng tiền mặt và ngân hàng | Khách trả 2.000.000 TM; trả NCC 300.000 CK; trả công xưởng 400.000 TM; đền 100.000; chi phí 150.000 TM; góp vốn 1.000.000 CK; mua NVL trả 200.000 TM | Mở Tồn quỹ | Tổng 1.950.000, tiền đền không tính; trả NCC 300.000 CK lúc tài khoản chưa có tiền nên tự trừ vào tiền mặt (CR-036): tiền mặt 950.000, ngân hàng 1.000.000 |
 | OT-01 | 4.4, BR-DK-01, 04 | Cao | Nhập tồn đầu kỳ hàng thành phẩm | AO-01 Đen S 10, giá vốn 100.000 | Nhập tồn đầu kỳ → AO-01 Đen S 5 → Lưu | Tồn 15; vốn ban đầu 500.000; quỹ, doanh thu không đổi |
 | OT-02 | BR-DK-03 | Cao | Xóa dòng tồn đầu kỳ thì hoàn lại tồn | Đã nhập tồn đầu kỳ 5 cái | Nhập 5 cái rồi bấm Xóa dòng vừa nhập | Tồn về 10, vốn ban đầu 0, không còn phiếu đầu kỳ |
 | OT-03 | BR-DK-02 | Vừa | NVL đầu kỳ số âm = điều chỉnh giảm, không trừ quá số có | Chỉ tồn 10 | Tồn đầu kỳ NVL: +5 rồi −3 rồi −100 | Tồn 15 → 12; lần ba bị từ chối |
@@ -457,7 +457,7 @@ File `test/ui/s-goiy.mjs`, 4 ca.
 
 ## Vòng đời doanh nghiệp (CR-024): đi qua giao diện thật, sau mỗi bước soi quỹ, kho, chi nhánh, đang sản xuất, NVL, vải, nợ các bên, doanh thu, giá vốn, lãi.
 
-File `test/ui/t-tongthe.mjs`, 8 ca.
+File `test/ui/t-tongthe.mjs`, 10 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -467,7 +467,9 @@ File `test/ui/t-tongthe.mjs`, 8 ca.
 | TT-04 | Yêu cầu 20, CR-024 | Cao | Chi nhánh: tạo rồi hủy thì mọi số về như cũ, khôi phục thì về như lúc tạo | Có sẵn hàng, vải, NVL, nợ NCC | Lần lượt bán lẻ, bán nợ, khách trả, nhập khác, xuất khác, gửi lại xưởng: tạo, hủy hoặc xóa, khôi phục | Quỹ, tồn, nợ, vốn, doanh thu, giá vốn, lãi trở lại đúng từng đồng; kết sổ khớp tồn quỹ |
 | TT-05 | CR-024 mục 1 | Cao | Hàng chi nhánh gửi lại xưởng về kho mang theo giá vốn, cộng tiền công | Q1 có 10 cái giá vốn 90.000, xưởng hoàn thiện chưa giữ hàng nào | Q1 gửi 4 cái cho Hoàn Thiện A; xưởng hoàn thiện xong nhập kho 4 cái | Giá vốn mỗi cái nhập kho = 90.000 + tiền công hoàn thiện; Vốn thực tế cuối bằng lúc đầu, lãi không đổi |
 | TT-06 | CR-024 mục 2, 3 | Cao | Chi nhánh trả hàng hỏng: giữ giá vốn chờ thanh lý; bán thanh lý tiền vào quỹ, lãi lỗ = tiền bán − giá vốn | Q1 có 10 cái giá vốn 90.000 | Q1 trả 2 cái hỏng về mục hàng hỏng; bán thanh lý 2 cái × 30.000 tiền mặt | Lúc trả: lãi, Vốn thực tế không đổi, hàng hỏng chờ thanh lý +2 giá trị 180.000. Lúc bán: tiền mặt và Kết sổ +60.000, lãi −120.000, lệch 0 |
-| TT-07 | CR-024 mục 2 | Cao | Hàng hỏng ở hoàn thiện (đã tính lỗ lúc báo hỏng) bán thanh lý: tiền vào quỹ, lãi cộng đúng tiền bán | Hoàn thiện đã báo hỏng 1 cái, đang chờ thanh lý | Bán thanh lý 1 cái × 20.000 | Tiền mặt và Kết sổ +20.000, lãi +20.000, lệch 0 |
+| TT-07 | CR-024 mục 2, câu 1 22/12 | Cao | Hàng hỏng ở hoàn thiện bán thanh lý: tiền vào quỹ, lãi = tiền bán − giá vốn hàng hỏng | Hoàn thiện đã báo hỏng 1 cái giá vốn 96.000, đang chờ thanh lý | Bán thanh lý 1 cái × 20.000 | Tiền mặt và Kết sổ +20.000, lãi −76.000, hàng hỏng chờ thanh lý −96.000, lệch 0 |
+| TT-09 | CR-024 câu 1 22/12 | Cao | Báo hỏng ở hoàn thiện: chưa tính lỗ, hàng hỏng giữ giá vốn chờ thanh lý | Hoàn Thiện A giữ 20 cái, mỗi cái giá vốn 96.000 | Hoàn thiện báo hỏng 1 cái (không trừ đền) | Lãi không đổi; hàng hỏng chờ thanh lý +1, giá trị +96.000; lệch 0 |
+| TT-10 | CR-024 câu 1 22/12 | Cao | Hàng hỏng ở hoàn thiện có xưởng đền: giá vốn chờ thanh lý trừ tiền đền, không âm | Báo hỏng 1 cái giá vốn 96.000; lần một xưởng đền 40.000, lần hai đền 150.000 | Mở Vốn thực tế | Hàng hỏng chờ thanh lý: 56.000 khi đền 40.000; 0 khi đền 150.000; hao hụt sản xuất 0 cả hai lần |
 | TT-08 | CR-024 mục 4 | Vừa | Vốn thực tế giải thích các khoản làm lệch so với lãi: đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh, hàng hỏng chờ thanh lý | Đã chi đầu tư 1.000.000, chi phí 500.000 chưa trả, Q1 nhập khác 2 cái giá 90.000, Q1 trả 1 cái hỏng | Mở Vốn thực tế | Có dòng Hàng hỏng chờ thanh lý 90.000 trong phần hàng; phần giải thích có đầu tư 1.000.000, chi phí chưa trả 500.000, nhập khác 180.000 |
 
 ## Rút tiền ra khỏi gian hàng (CR-025): trừ tồn quỹ, vào tiền ra của Kết sổ, không đổi lãi, Vốn thực tế giảm và ghi rõ đã rút
@@ -492,3 +494,37 @@ File `test/ui/v-xoa.mjs`, 5 ca.
 | XO-03 | CR-029 | Vừa | Màn chi tiết vải có nút Xóa mã vải, chưa phát sinh thì xóa được | Mã vải V9 chưa nhập lần nào | Mở vải V9 → Xóa mã vải → xác nhận | Mã V9 không còn |
 | XO-04 | CR-029 | Cao | Server từ chối xóa thẳng thứ đang dùng (409) | NVL CHI còn tồn, khách k1 có phiếu bán | Gọi thẳng server xóa CHI, xóa k1 | Cả hai 409 kèm lý do, dữ liệu còn nguyên |
 | XO-05 | CR-029 mục 4 | Cao | Mã hàng tạo nhầm, chưa có hàng, chưa có phiếu thì xóa hẳn được; mã đã có phiếu vẫn chỉ dừng kinh doanh | Mã NHAM vừa tạo, chưa có gì; mã AO-01 còn hàng | Mở NHAM → Xóa mã → xác nhận; gọi thẳng server xóa AO-01 | NHAM không còn; AO-01 bị từ chối 409 |
+
+## Tự bù tiền mặt và tài khoản (CR-036): khoản chi vượt bên đã chọn thì phần thiếu tự trừ sang bên kia, tổng tồn quỹ không đổi
+
+File `test/ui/w-quy.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| QB-01 | CR-036 | Cao | Trả NCC 150tr tiền mặt khi tiền mặt chỉ có 100tr: phần thiếu tự trừ vào tài khoản | Tồn quỹ đầu kỳ tiền mặt 100.000.000, tài khoản 100.000.000; đã trả NCC Một 150.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 0, tài khoản 50.000.000, tổng 50.000.000; đã tự trừ 50.000.000 từ tài khoản |
+| QB-02 | CR-036 | Cao | Thu tiền mặt sau khi đã tự trừ: vào tiền mặt, không trả lại tài khoản | Như QB-01, sau đó Khách Một trả 80.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 80.000.000, tài khoản 50.000.000 |
+| QB-03 | CR-036 | Vừa | Cả hai bên đều hết tiền: phần còn thiếu để âm ở bên đã chọn, không bù vượt số đang có | Tiền mặt 10.000.000, tài khoản 5.000.000; trả NCC 30.000.000 tiền mặt; rồi trả 1.000.000 chuyển khoản | Mở Tồn quỹ | Tiền mặt −15.000.000, tài khoản −1.000.000; đã tự trừ 5.000.000 từ tài khoản |
+| QB-04 | CR-036 | Cao | Chi tiết Tồn quỹ và Kết sổ có dòng tự trừ; lưu khoản chi vượt quỹ thì báo đã trừ sang bên kia | Như QB-01 | Mở chi tiết Tồn quỹ, Kết sổ ngày đó; ghi chi phí 30.000.000 tiền mặt | Chi tiết có dòng Tự trừ từ tài khoản bù tiền mặt 50.000.000, cộng đủ bằng tồn quỹ; Kết sổ có khoản cùng tên; lưu chi phí báo đã trừ 30.000.000 từ tài khoản |
+
+## Kết sổ đếm tiền mặt (CR-034): nhập tiền mặt đếm được, app hiện thừa thiếu so với sổ, chốt sổ ngày lưu bản đối chiếu; không sửa Tồn quỹ
+
+File `test/ui/x-ketso.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| KD-01 | CR-034 | Cao | Kết sổ hôm nay: nhập tiền mặt đếm được thì hiện thừa thiếu; Chốt sổ ngày lưu bản chốt | Tiền mặt trên sổ hôm nay 1.200.000 | Kết sổ → Tiền mặt đếm được 1.150.000 → Chốt sổ ngày | Hiện tiền trên sổ 1.200.000, Thiếu 50.000; lưu bản chốt ngày hôm nay: sổ 1.200.000, đếm 1.150.000, chênh −50.000; Tồn quỹ giữ nguyên |
+| KD-02 | CR-034 | Vừa | Kết sổ nhiều ngày không có ô đếm tiền | Có tiền mặt | Kết sổ → chọn Tháng này | Không có ô Tiền mặt đếm được, có nút xem các ngày đã chốt |
+| KD-03 | CR-034 | Cao | Sửa bản chốt cần mật mã và lý do | Hôm nay đã chốt: đếm 1.150.000; đã đặt mật mã | Kết sổ → sửa tiền đếm thành 1.200.000 → Lưu bản chốt; gọi thẳng server không có vé | Hỏi mật mã và lý do; điền đúng thì lưu đếm 1.200.000, chênh 0; server không có vé trả 428 |
+| KD-04 | CR-034 | Vừa | Danh sách các ngày đã chốt kèm thừa thiếu | Đã chốt 2 ngày: một ngày thiếu 20.000, một ngày thừa 10.000 | Kết sổ → Các ngày đã chốt | Hai dòng, mới nhất trước, ghi Thiếu 20.000 và Thừa 10.000 |
+
+## Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách chỉ xác nhận được khi tiền khách trả bằng tiền hàng; muốn bán nợ thì chọn khách có tên
+
+File `test/ui/y-khachle.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| KL-01 | CR-033 | Cao | Khách lẻ không điền tiền trả: không lưu được, báo phải trả đủ | Kho có Đen S | Phiếu bán, không chọn khách, 2 cái × 200.000, không điền tiền khách trả | Nút Tiếp bị khóa, báo Khách lẻ phải trả đủ 400.000 đ; không có phiếu |
+| KL-02 | CR-033 | Cao | Khách lẻ trả thiếu: không lưu được | Kho có Đen S | Phiếu bán khách lẻ 2 × 200.000, khách trả 300.000 | Nút Tiếp bị khóa, báo phải trả đủ 400.000 đ |
+| KL-03 | CR-033 | Cao | Khách lẻ trả đủ: lưu được, tiền vào quỹ, không có nợ | Kho có Đen S | Phiếu bán khách lẻ 2 × 200.000, khách trả 400.000 → Lưu | Có phiếu bán, có khoản thu 400.000, phiếu ghi đã trả 400.000 |
+| KL-04 | CR-033 | Vừa | Khách có tên không trả: vẫn lưu, ghi nợ | Có Khách Một | Phiếu bán chọn Khách Một 2 × 200.000, không trả → Lưu | Lưu được, Khách Một nợ 400.000 |
+| KL-05 | CR-033 | Vừa | Phiếu khách lẻ cũ còn thiếu tiền vẫn sửa được ghi chú; chi nhánh bán khách lẻ trả thiếu bị chặn | Phiếu bán khách lẻ cũ 1 × 200.000 chưa trả; Q1 có hàng | Sửa ghi chú phiếu cũ → Lưu; Q1 bán khách lẻ 1 × 150.000 trả 100.000 | Phiếu cũ lưu ghi chú mới; phiếu chi nhánh không lưu, báo phải trả đủ 150.000 đ |

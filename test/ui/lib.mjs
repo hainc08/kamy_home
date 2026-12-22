@@ -94,7 +94,8 @@ export async function env({ auth = "none", extra = {}, files, noPin } = {}) {
     stop: () => cur.stop(),
     all: (c) => { try { return JSON.parse(fs.readFileSync(path.join(srv.dir, "db", c + ".json"), "utf8")); } catch { return {}; } },
     list: (c) => Object.entries(s.all(c)).map(([id, d]) => ({ id, ...d })),
-    seed: async (cols) => { for (const [c, m] of Object.entries(cols)) for (const [id, data] of Object.entries(m)) { const r = await s.post("/api/set", { c, id, data }); if (r.status !== 200) throw new Error(`seed ${c}/${id}: ${r.status}`); } },
+    // Dữ liệu mẫu là dữ liệu có từ trước: nạp như Admin nạp sao lưu (bulk), luật chỉ áp cho lần lập phiếu mới (CR-033)
+    seed: async (cols) => { for (const [c, m] of Object.entries(cols)) for (const [id, data] of Object.entries(m)) { const r = await s.post("/api/set", { c, id, data, bulk: true }); if (r.status !== 200) throw new Error(`seed ${c}/${id}: ${r.status}`); } },
   };
   if (extra.KAMY_GUARD === "on" && auth === "none" && !noPin) await setPin(srv.base, "", PIN);
   return s;

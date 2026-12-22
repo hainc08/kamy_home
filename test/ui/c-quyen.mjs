@@ -13,7 +13,7 @@ const post = (s, p, b, c) => s.post(p, b, c);
 export async function shop(s, rights, data = base()) {
   const o = await login(s.base, "chu", PW); if (o.status !== 200) throw new Error("chủ không đăng nhập được: " + o.status);
   await setPin(s.base, o.cookie, PIN);
-  for (const [c, m] of Object.entries(data)) for (const [id, d] of Object.entries(m)) { const r = await post(s, "/api/set", { c, id, data: d }, o.cookie); if (r.status !== 200) throw new Error(`nạp ${c}/${id}: ${r.status}`); }
+  for (const [c, m] of Object.entries(data)) for (const [id, d] of Object.entries(m)) { const r = await post(s, "/api/set", { c, id, data: d, bulk: true }, o.cookie); if (r.status !== 200) throw new Error(`nạp ${c}/${id}: ${r.status}`); }
   if (!rights) return { own: o.cookie };
   const n = await mkAcc(s.base, o.cookie, rights.a_staff ? { user: "nv", name: "Nhân viên", role: "shop", email: "nv@shop.vn" } : { user: "nv", name: "Nhân viên", role: "sales", rights });
   return { own: o.cookie, nv: n.cookie, uid: n.uid, pw: n.pw };

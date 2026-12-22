@@ -22,5 +22,15 @@ export const sameSlip = (a, b) => {
   const f = (d) => JSON.stringify([d?.type || "", d?.reason || "", (Array.isArray(d?.lines) ? d.lines : []).map((l) => [l?.code || "", l?.color || "", l?.size || "", +l?.qty || 0, +l?.unit || 0].join("|")).sort()]);
   return !!a && !!b && f(a) === f(b);
 };
+// Khách lẻ phải trả đủ (CR-033): phiếu bán mới không chọn khách (kho tổng trừ xuất khác, chi nhánh) phải ghi paidNow
+// bằng tiền hàng. Trả về số phải trả khi thiếu hoặc dư, null khi đạt. Phiếu đã có (sửa) không xét: khách không đòi sửa phiếu cũ.
+export const walkIn = (c, d) => ((c === "moves" && d?.type === "out" && d.reason !== "other") || (c === "bmoves" && d?.type === "out")) && !d.partner;
+export function walkInShort(c, prev, d) {
+  if (prev !== undefined && prev !== null) return null;
+  if (!walkIn(c, d) || d.status === "deleted") return null;
+  const need = Math.round((Array.isArray(d.lines) ? d.lines : []).reduce((a, l) => a + (+l?.qty || 0) * (+l?.unit || 0), 0));
+  return need > 0 && Math.round(+d.paidNow || 0) !== need ? need : null;
+}
+export const walkInText = (need) => `Khách lẻ phải trả đủ ${Math.round(need).toLocaleString("vi-VN")} đ. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.`;
 export const MISS = { code: "chưa chọn mã", color: "chưa chọn màu", size: "chưa chọn size", qty: "chưa có số lượng", price: "chưa có giá" };
 export const missText = (x) => (x.miss === "note" ? "Ghi lý do xuất ở ô Ghi chú" : `${[x.code, x.color, x.size].filter(Boolean).join(" ") || "Phiếu"}: ${MISS[x.miss]}`);

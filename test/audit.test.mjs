@@ -18,7 +18,7 @@ const list = async (q = "") => (await fetch(s.base + "/api/audit?" + q)).json();
 
 test("đổi giá một dòng trong phiếu dài: lịch sử giữ đúng dòng đó, giá cũ → giá mới", async () => {
   const lines = Array.from({ length: 12 }, (_, i) => ({ code: "A01", color: "Đen", size: "S" + i, qty: 2, unit: 120000, cost: 70000 }));
-  await post("/api/set", { c: "moves", id: "gia1", data: { type: "out", lines } });
+  await post("/api/set", { c: "moves", id: "gia1", data: { type: "out", lines, paidNow: 12 * 2 * 120000 } });
   await post("/api/update", { c: "moves", id: "gia1", data: { lines: lines.map((l, i) => (i === 11 ? { ...l, unit: 1000 } : l)) } });
   const e = (await list()).items.find((x) => x.c === "moves" && x.op === "edit");
   assert.equal(e.ch.length, 1, "chỉ ghi dòng đã đổi");

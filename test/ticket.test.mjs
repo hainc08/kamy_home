@@ -27,7 +27,7 @@ test("chưa đặt mật mã: bán hàng được, sửa và xin vé thì không
   assert.equal((await price(own, 101)).status, 428);
   const r = await call(own, "/api/pin/ticket", { pin: PIN, reason: "x" });
   assert.deepEqual([r.status, r.body.error], [409, "pin-unset"]);
-  await add("moves", "m1", { type: "out", lines: [{ code: "A1", qty: 1, unit: 1000 }] });
+  await add("moves", "m1", { type: "out", paidNow: 1000, lines: [{ code: "A1", qty: 1, unit: 1000 }] });
   assert.equal((await call(A.sales.cookie, "/api/update", { c: "products", id: "A1", data: { stock: { a: 4 } } })).status, 200);
 });
 
@@ -128,7 +128,7 @@ test("lịch sử: chỉ Admin, Chủ shop và người có quyền Xem lịch s
   assert.equal((await hist(boss.cookie)).status, 200);
   const xem = await mkAcc(s.base, own, { user: "xem", role: "sales", rights: { h_view: true, p_view: true } });
   await add("branches", "b1", { name: "Q1", staff: [] }); await add("branches", "b2", { name: "Q2", staff: [] });
-  for (const b of ["b1", "b2"]) await add("bmoves", "x" + b, { br: b, type: "out", note: "n", lines: [{ code: "A1", qty: 1, unit: 7, cost: 6543 }] });
+  for (const b of ["b1", "b2"]) await add("bmoves", "x" + b, { br: b, type: "out", note: "n", paidNow: 7, lines: [{ code: "A1", qty: 1, unit: 7, cost: 6543 }] });
   const act = { id: "xb", btn: "Xóa phiếu", tk: await ticket(s.base, own, PIN, "Trùng phiếu") };
   for (const b of ["b1", "b2"]) assert.equal((await call(own, "/api/update", { c: "bmoves", id: "x" + b, data: { status: "deleted" }, act })).status, 200);
   for (let i = 0; i < 30; i++) await call(own, "/api/set", { c: "capital", id: "c" + i, data: { amount: 98765 } });

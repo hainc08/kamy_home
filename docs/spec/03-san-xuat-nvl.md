@@ -64,7 +64,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 **Hàng hỏng, thanh lý, từ thiện**
 
-- BR-SX-11. Hàng hỏng chờ xử lý = Σ LOSS từ xưởng ht + Σ chi nhánh trả về `dest:'dmg'` − Σ phiếu dmg. LOSS ở công đoạn khác chỉ là hao hụt.
+- BR-SX-11. Hàng hỏng chờ xử lý = Σ LOSS từ xưởng ht + Σ chi nhánh trả về `dest:'dmg'` − Σ phiếu dmg. LOSS ở công đoạn khác chỉ là hao hụt. LOSS ở ht không tính hao hụt lúc báo hỏng (khách trả lời 22/12/2026, CR-024): vào kho hàng hỏng với giá vốn lô trừ tiền đền, lỗ lãi tính lúc thanh lý; LOSS công đoạn khác giữ cách cũ (giá trị trừ tiền đền tính hao hụt ngay).
 - BR-SX-12. Màn thanh lý: "Người mua / nơi nhận (không bắt buộc)", Ghi chú, nút "Bán hàng hỏng" / "Từ thiện 0 đồng". Lỗi "{mã màu}: số lượng nhiều hơn số hàng hỏng còn", "Điền số lượng cần bán/từ thiện". `total` vào doanh thu, **không vào tồn quỹ** (Q3).
 - "Bán thanh lý hàng trong kho chính phẩm": mở phiếu bán ghi chú "Bán thanh lý", cho giá dưới giá vốn.
 

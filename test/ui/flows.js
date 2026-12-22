@@ -36,13 +36,15 @@ Object.assign(window.T, {
     for (const [k, v] of Object.entries(cells)) { const a = k.split("|"), [cd, c, z] = a.length === 3 ? a : ["", ...a]; T.set(T.cell("#plines", c, z, cd), v); }
     await T.sel("#psave");
   },
-  slipMoney: async ({ unit, paid, method, note }) => {
+  slipMoney: async ({ unit, paid, method, note, nopay }) => {
     await T.until(() => T.q("#sh [data-ok]"), 4000, "màn kiểm tra trước khi lưu").catch((e) => { throw new Error(e.message + " | " + T.toasts.slice(-3).map((x) => x.s).join(" / ")); });
     const U = () => document.querySelectorAll('#ct-lines input[data-f="unit"]');
     if (unit != null) for (let i = 0; i < U().length; i++) { T.set(U()[i], Array.isArray(unit) ? unit[i] : unit); await T.sl(30); }
     if (note != null) T.set("#ct-n", note);
     if (method) await T.sel(`#sh [data-m="${method}"]`);
     if (paid != null) { T.set("#ct-paid", paid); await T.sl(40); }
+    // Khách lẻ phải trả đủ (CR-033): ca không ghi tiền trả thì coi như khách trả đủ; nopay để thử trường hợp bị chặn
+    else if (!nopay && T.q("#sh [data-kle]")) { const t = T.q("#sh .tot b.money"); T.set("#ct-paid", +String(t ? t.textContent : "").replace(/\D/g, "")); await T.sl(40); }
   },
   slipSave: async () => {
     await T.sel("#sh [data-ok]"); const pre = await T.asks(2, 200); const rc = await T.until(() => T.q("#sh [data-done]") && T.n(document.querySelector("#sh")), 3000, "biên lai");

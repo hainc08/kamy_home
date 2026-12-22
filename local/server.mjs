@@ -22,7 +22,7 @@ import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
-import { slipMiss, missText, sameSlip } from "./slipcheck.mjs";
+import { slipMiss, missText, sameSlip, walkInShort, walkInText } from "./slipcheck.mjs";
 import { usedBy, useText } from "./usecheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
 import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
@@ -32,7 +32,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 6; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 7; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -1069,6 +1069,16 @@ const HTML_FIXES = {
     ["<div id=\"ksb\">${ksHTML()}</div>`);", "<div id=\"ksb\">${ksHTML()}</div><div id=\"kpks\"></div>`);try{window.kpKS&&kpKS.mount(rng('ks'),RG.ks)}catch{}"],
     ["const BK_COLS=['transfers','matskip',", "const BK_COLS=['transfers','ksclose','matskip',"],
   ],
+  // CR-033: phiếu bán mới cho khách lẻ (không chọn khách, không phải xuất khác) phải trả đủ tiền hàng mới lưu được, ở kho tổng và chi nhánh; phiếu ghi paidNow để server kiểm lại (slipcheck.mjs). Sửa phiếu cũ không xét
+  khach_le_tra_du: [
+    ["const perr=C.pname&&!C.partner;const bad=errs.some(isE)||!R.length||perr;", "const perr=C.pname&&!C.partner;const kle=C.type==='out'&&C.reason!=='other'&&!C.partner&&!C.pname&&!C.edit&&R.length>0&&tot>0&&Math.round(+C.paid||0)!==Math.round(tot);const bad=errs.some(isE)||!R.length||perr||kle;"],
+    ["${!C.partner&&debt&&tot?`", "${kle?`<span class=\"em\" data-kle style=\"grid-column:1/-1;color:#c62828;font-size:13px;font-weight:600\">Khách lẻ phải trả đủ ${money(tot)}. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.</span>`:''}${!kle&&!C.partner&&debt&&tot?`"],
+    ["${bad&&R.length?'<div class=\"note\">Có chỗ sai", "${bad&&R.length&&!kle?'<div class=\"note\">Có chỗ sai"],
+    ["zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);", "zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);if(C.type==='out'&&C.reason!=='other'&&!C.partner){const tt=Math.round(lines.reduce((a,l)=>a+(+l.qty||0)*(+l.unit||0),0));if(tt>0&&Math.round(+C.paid||0)!==tt)return toast('Khách lẻ phải trả đủ '+money(tt)+'. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.',5000),false}"],
+    ["costAt[l.code])})),by:me||'',byName:myNm(),at:Date.now()});", "costAt[l.code])})),by:me||'',byName:myNm(),at:Date.now(),...(C.type==='out'&&C.reason!=='other'&&!C.partner?{paidNow:Math.round(+C.paid||0)}:{})});"],
+    ["async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();", "async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();if(!BS.edit&&t==='out'&&!BS.partner){const tt=Math.round(L.reduce((a,l)=>a+(+l.qty||0)*(+l.unit||0),0));if(tt>0&&Math.round(+paid||0)!==tt)return toast('Khách lẻ phải trả đủ '+money(tt)+'. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.',5000),null}"],
+    ["hist:bH(null,'Tạo phiếu','')};", "hist:bH(null,'Tạo phiếu',''),...(t==='out'&&!BS.partner?{paidNow:Math.round(+paid||0)}:{})};"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
@@ -1102,7 +1112,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText, sameSlip };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
+      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText, sameSlip, walkInShort, walkInText };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/kamy-trung.js") { // luật trùng mã, trùng tên dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1220,6 +1230,11 @@ const server = http.createServer(async (req, res) => {
       if (kind !== "del" && !(u.owner && bulk === true) && !sameSlip(prev, next)) {
         const miss = slipMiss(c, next, db.products)[0];
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
+      }
+      // Khách lẻ phải trả đủ (CR-033): chỉ phiếu bán mới, không chọn khách
+      if (kind !== "del" && !(u.owner && bulk === true)) {
+        const need = walkInShort(c, prev, next);
+        if (need != null && !isRestore(c, id, next, db)) return send(res, 422, { error: walkInText(need) });
       }
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
       // Xóa được khi chưa phát sinh: còn tồn, còn phiếu đang hiệu lực thì không (CR-029). Mã hàng đã có thì chỉ dừng kinh doanh (CR-016).
