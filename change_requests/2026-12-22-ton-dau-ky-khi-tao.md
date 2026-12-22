@@ -21,7 +21,7 @@ Form tạo mã vải, tạo mã NVL, thêm xưởng, đơn vị gia công đều
 
 ## Sau khi đổi
 
-1. Form tạo mã vải (nút của CR-026) có thêm phần "Tồn đầu kỳ (không bắt buộc)": số cây, số mét theo từng màu, đơn giá.
+1. Form tạo mã vải (CR-026, giống form Nhập vải): khi có điền số lượng thì chọn "Hàng mua" (phiếu nhập, ghi nợ NCC) hay "Tồn đầu kỳ" (không ghi nợ). Mặc định "Tồn đầu kỳ" khi chưa chọn NCC.
 2. Form tạo mã NVL có thêm "Tồn đầu kỳ": số lượng, đơn giá.
 3. Form thêm xưởng, đơn vị gia công có thêm "Hàng đang ở xưởng lúc bắt đầu": mã, màu × size, số lượng, giá trị (giống phần khu vực sản xuất ở màn Nhập tồn đầu kỳ).
 4. Để trống thì như hiện nay, tồn 0. Có điền thì lưu qua đúng đường của màn Nhập tồn đầu kỳ (`/api/openstock`), nên số ra y hệt nhập ở màn đó, và hiện cả ở màn đó để sửa sau.

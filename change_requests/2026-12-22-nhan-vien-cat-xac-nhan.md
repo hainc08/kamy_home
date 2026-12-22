@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026 (khách đánh số "23", yêu cầu này tách thành CR-028, CR-029, CR-030)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Chưa
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: **Gộp vào CR-011** (22/12/2026). CR-011 đã có cùng yêu cầu từ 20/12; làm theo CR-011, file này chỉ để tra cứu
 - Liên quan: CR-003 (trang việc của Nhân viên cắt), CR-005 (mật mã khi sửa sau khi xác nhận), CR-023 (quyền)
 
 ## Yêu cầu (nguyên văn, cả mục 23)

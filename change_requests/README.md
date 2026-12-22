@@ -32,13 +32,14 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-025](2026-12-22-rut-tien.md) | 22/12/2026 | Rút tiền ra khỏi gian hàng: ghi ở Tồn quỹ, có lịch sử, không trừ vào lãi | Không có | Chưa | **Chưa làm**, làm cùng phần còn lại của CR-024 (chưa merge vào dev) |
 | [CR-026](2026-12-22-tao-ma-vai.md) | 22/12/2026 | Nút tạo mã vải ở màn Vải, không cần nhập lô vải | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
 | [CR-027](2026-12-22-nhan-vien-giao-sap-hang.md) | 22/12/2026 | Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá; người có quyền điền giá, chuyển thành phiếu bán | Không có | Chưa | **Chưa làm**, cùng CR-019 (chưa merge vào dev) |
-| [CR-028](2026-12-22-nhan-vien-cat-xac-nhan.md) | 22/12/2026 | Nhân viên cắt mở phiếu bằng màn cắt hàng như trang chính, sửa mọi thứ, tự xác nhận cắt xong | Không đổi công thức, người cắt nhập số vải dùng | Chưa | **Chưa làm** (chưa merge vào dev) |
+| [CR-028](2026-12-22-nhan-vien-cat-xac-nhan.md) | 22/12/2026 | Trùng CR-011: nhân viên cắt mở màn cắt hàng như trang chính, tự xác nhận | — | — | **Gộp vào CR-011** |
 | [CR-029](2026-12-22-xoa-khi-chua-phat-sinh.md) | 22/12/2026 | Xóa được mọi thứ đã tạo khi tồn, nợ bằng 0 và không còn phiếu hiệu lực; chặn xóa mã NVL còn tồn | Sửa lỗ hổng xóa NVL còn tồn | Chưa | **Chưa làm** (chưa merge vào dev) |
 | [CR-030](2026-12-22-ton-dau-ky-khi-tao.md) | 22/12/2026 | Ô tồn đầu kỳ khi tạo mã vải, NVL, xưởng | Không có | Chưa | **Chưa làm**, cùng CR-026 (chưa merge vào dev) |
+| [CR-031](2026-12-22-ra-soat-vai-tro-quyen.md) | 22/12/2026 | Thêm vai trò Cửa hàng chi nhánh, Quản lý sản xuất, Kế toán; tách quyền vải NVL, giao việc, kiểm kê, giá bán, rút tiền, xóa danh mục | Không có | Chưa | **Chưa làm**, cùng CR-009 và CR-024 mục 7 (chưa merge vào dev) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
-Đã code 12/29 CR: CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 023, 024 (phần lỗi nghiêm trọng), và phần C của CR-014. Chưa code 11 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 12/29 CR (không tính CR-028 đã gộp): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 023, 024 (phần lỗi nghiêm trọng), và phần C của CR-014. Chưa code 11 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |

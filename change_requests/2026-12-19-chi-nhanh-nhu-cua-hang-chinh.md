@@ -129,6 +129,19 @@ Nhân viên chi nhánh hiện bị giới hạn **chỉ trên màn hình**. Serv
 | 9.5 | Giữ nguyên nguyên tắc cũ | Điền số ngày nghỉ như hiện nay, không làm bảng chấm từng ngày |
 | 9.6 | Được phép đổi. Chỉ áp dụng cho khách của chi nhánh, xưởng không liên quan. Giá theo tệp khách lẻ và khách buôn | Mỗi chi nhánh có giá lẻ, giá buôn riêng. Quy tắc đầy đủ ở **CR-008 Phần D** |
 
+## Khách bổ sung (22/12/2026, mục 25)
+
+> 25. Ở phần phân quyền bổ sung vai trò cửa hàng chi nhánh, để tạo 1 vị trí cho chi nhánh bán hàng với giao diện riêng của chi nhánh đầy đủ chức năng như 1 shop riêng, chỉ là xem đc số lượng của của hàng chính , và cửa hàng chỉnh kiểm soát được mọi thứ của chi nhánh
+
+Thêm vào CR này:
+
+1. Màn Nhân viên có thêm vai trò **"Cửa hàng chi nhánh"**, bắt buộc chọn một chi nhánh khi tạo. Ai đăng nhập bằng tài khoản này vào thẳng giao diện của chi nhánh đó (mục B ở trên), không thấy cửa hàng chính, chi nhánh khác.
+2. Tài khoản này có đủ việc của một shop: bán, khách trả, sắp hàng, đơn hàng, khách và công nợ, thu tiền, thanh toán, nhập hàng nếu được tích (9.3), nhận và trả hàng với kho tổng (CR-004).
+3. Tồn cửa hàng chính: chỉ xem số lượng, không thấy giá vốn, không bán được (mục B.3, B.4).
+4. Cửa hàng chính (Admin, Chủ shop) thấy và sửa được mọi thứ của chi nhánh, nhận thanh báo khi chi nhánh làm phiếu cần xác nhận.
+5. Bán hàng, Thủ kho gán vào chi nhánh vẫn giữ như cũ. Vai trò mới là bộ quyền mẫu đầy đủ của một shop, Admin, Chủ shop vẫn bỏ tích từng quyền được.
+6. **Chưa rõ, hỏi khách:** "đầy đủ chức năng như 1 shop riêng" có gồm báo cáo, chi phí, lương, lãi của chính chi nhánh không? Ngày 20/12 khách chốt ở chi nhánh không ai xem các mục này (câu 9.1). Chưa trả lời thì giữ 9.1.
+
 ## Ngoài phạm vi
 
 BHXH, thuế, bảng chấm công từng ngày, quỹ riêng của chi nhánh, hoa hồng bán hàng, tính tăng ca; hai chi nhánh chuyển hàng thẳng cho nhau; chi nhánh tự tạo mã hàng.

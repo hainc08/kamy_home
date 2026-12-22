@@ -21,6 +21,17 @@
 | Thủ kho | Phải nhập lại và bấm "Báo đã cắt" thì mới trừ vải | Không phải xác nhận. Chỉ chuyển giao hàng đi công đoạn sau |
 | Trừ vải, NVL | Lúc Thủ kho bấm | Lúc người cắt hoàn thành |
 
+## Khách nhắc lại (22/12/2026, mục 23, trước ghi ở CR-028)
+
+> ở giao diện của nhân viên cắt hàng, khi người làm phiếu cắt hàng xong , bên giao diện nhận được phiếu khi click vào phải là chính giao diện cắt hàng như cắt hàng của giao diện chính, người cắt được phép chỉnh sửa mọi thứ trước khi xác nhận, xác nhận xong chính thức cắt xong, mã hàng chờ chuyển giao bình thường
+
+Thêm vào CR này:
+
+- Người cắt mở phiếu thì thấy **đúng màn cắt hàng của trang chính**, đã điền sẵn những gì người lập phiếu ghi.
+- Trước khi xác nhận, người cắt sửa được mọi ô, kể cả thêm hoặc bớt mã, màu, size, cây vải.
+- Xác nhận xong là cắt xong chính thức, hàng vào phiếu cắt nháp chờ giao như bình thường. Chủ shop nhận thông báo; sau đó chỉ chủ shop sửa được, kèm mật mã và lý do.
+- Người cắt dùng chính hàm cắt hàng của app, không viết lại phép tính, để tồn vải, giá vốn ra y hệt khi chủ shop bấm. Người cắt không thấy giá vải, giá vốn.
+
 ## Quy tắc
 
 ### A. Lưu phiếu cắt và chọn người cắt
