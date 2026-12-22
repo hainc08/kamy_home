@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 21/12/2026 (hai ý đầu của yêu cầu khách đánh số "19")
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi (`docs/spec/01` mục 1.4, `03` mục 3.6, `05` mục 5.5)
-- Trạng thái dev: Chưa merge vào dev (đã code, đợt 3 lượt 1)
+- Trạng thái dev: Đã merge vào dev — commit e4981fd, ngày 22/12/2026
 - Liên quan: CR-017 (chặn phiếu thiếu thông tin: phần A mở rộng thêm), CR-014 (tệp nhà cung cấp theo nơi), CR-009 (chi nhánh nhập hàng), CR-022 (phiếu nhập bằng tệ, phần còn lại của cùng yêu cầu)
 
 ## Yêu cầu (nguyên văn)
