@@ -42,7 +42,7 @@ tc("CN-09", "BR-TT-02, NFR-04", "Cao", "Xóa khoản thu rồi khôi phục", { 
 });
 tc("CN-10", "BR-KH-03, CR-029", "Vừa", "Xóa khách còn nợ, còn phiếu: báo lý do, không xóa", { given: "Khách Một nợ 1.500.000, có phiếu bán và lần trả tiền", steps: "Chi tiết khách → Sửa thông tin → Xóa", expect: "Báo Chưa xóa được kèm số phiếu đang dùng tới; khách vẫn còn" , seed: full() }, async ({ s, p }) => {
   await p.run(async () => { await T.has("PY.length===1"); __ev("openPartner('k1')"); await T.sel("#sh [data-ed]"); await T.sel("#sh [data-dl]"); await T.sl(400); });
-  await p.run(() => T.toast(/Chưa xóa được: Có 2 phiếu kho/)); yes(!!s.all("partners").k1, "khách bị xóa");
+  await p.run(() => T.toast(/Chưa xóa được: Còn nợ đầu kỳ 1\.000\.000 đ; Có 2 phiếu kho/)); yes(!!s.all("partners").k1, "khách bị xóa");
 });
 tc("CN-11", "2.1, BR-KH-01", "Vừa", "Thêm khách mới, bắt buộc có tên", { given: "Màn Khách", steps: "+ Thêm mới → Khách xưởng → bỏ trống tên → Lưu; điền “Chị Lan” → Lưu", expect: "Báo “Cần nhập tên”; sau đó có khách Chị Lan", seed: base() }, async ({ s, p }) => {
   await p.run(async () => { show("khach"); await T.sel("#kadd"); await T.click(/Khách xưởng|^Khách/); await T.sl(150); await T.click(/^Lưu/); await T.toast(/Cần nhập tên/); T.set(T.q("#sh input"), "Chị Lan"); await T.click(/^Lưu/); await T.sl(400); }); eq(s.list("partners").filter((x) => x.name === "Chị Lan").map((x) => x.kind), ["customer"], "khách mới");

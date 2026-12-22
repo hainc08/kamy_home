@@ -17,7 +17,7 @@ const SCAN = {
   partners: [["partner"], ["moves", "payments", "bmoves", "bpays", "picks", "ships", "transfers"]],
   branches: [["br", "branch"], ["bmoves", "bpays", "transfers", "partners"]],
 };
-const live = (d) => !!d && typeof d === "object" && d.status !== "deleted";
+const live = (d) => !!d && typeof d === "object" && d.status !== "deleted" && d.st !== "cancel"; // st: phiếu chuyển hàng đã hủy (transfer.mjs)
 function refers(v, keys, id, depth = 0) {
   if (!v || typeof v !== "object" || depth > 4) return false;
   if (Array.isArray(v)) return v.some((x) => refers(x, keys, id, depth + 1));
@@ -33,6 +33,8 @@ export function usedBy(db, coll, id) {
   const [keys, colls] = rule, d = db?.[coll]?.[id], out = [];
   const q = coll === "products" || coll === "mats" ? qty(d?.stock) : 0;
   if (q) out.push(`Còn tồn ${fmt(q)}${coll === "mats" && d?.unit ? " " + d.unit : ""}`);
+  const nd = coll === "partners" || coll === "msup" || coll === "munits" ? Math.round(+d?.nd || 0) : 0; // nợ đầu kỳ ghi trên chính bản ghi (ndOf trong app)
+  if (nd) out.push(`Còn nợ đầu kỳ ${fmt(Math.abs(nd))} đ`);
   for (const c of colls) {
     let n = 0;
     for (const x of Object.values(db?.[c] || {})) if (live(x) && refers(x, keys, id)) n++;

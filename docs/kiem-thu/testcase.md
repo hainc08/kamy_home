@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 338 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 339 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -192,7 +192,7 @@ File `test/ui/g-tien.mjs`, 20 ca.
 
 ## Mật mã, bàn giao, sao lưu, xuất file, cài đặt, lịch sử (docs/spec/06)
 
-File `test/ui/h-hethong.mjs`, 17 ca.
+File `test/ui/h-hethong.mjs`, 18 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -213,6 +213,7 @@ File `test/ui/h-hethong.mjs`, 17 ca.
 | LS-02 | CR-001 | Cao | Nhân viên thường không xem được lịch sử thay đổi | Nhân viên bán hàng | Gọi /api/audit bằng tài khoản nhân viên | Bị từ chối (403) |
 | AI-01 | CR-002 | Vừa | AI tắt: gõ lệnh, ghim lệnh, đính kèm vẫn có, không treo | Chưa bật AI | Ô tìm ở Kho: xem nút đính kèm; gõ “AO-01” rồi Enter | Có nút đính kèm, tìm ra AO-01, không lỗi |
 | CS-03 | CR-024 mục 6 | Vừa | Cài đặt › Cần kiểm tra: liệt kê khách dư tiền, ảnh chứng từ của khoản đã xóa, phiếu sắp hàng và phiếu cắt kẹt; sửa được ngay | Khách Một trả 300.000 không có đơn; 1 ảnh chứng từ của khoản thu đã xóa; 1 phiếu sắp hàng ghi bán xong nhưng phiếu bán đã hủy; 1 phiếu cắt ghi đã cắt nhưng phiếu báo cắt đã xóa | Mở Cài đặt; bấm Mở lại phiếu, Đưa về Chờ cắt | Có 4 dòng; sau khi bấm, phiếu sắp hàng mở lại, phiếu cắt về Chờ cắt, còn 2 dòng |
+| CS-04 | CR-024 mục 5, 6 | Cao | Khôi phục đơn bán đã hủy: Cần kiểm tra báo phiếu sắp hàng còn mở để không bán hai lần, bấm là đánh dấu đã bán | Đơn m1 bị hủy làm phiếu sắp hàng q mở lại, sau đó đơn m1 được khôi phục | Mở Cài đặt; bấm Đánh dấu đã bán | Có dòng phiếu sắp hàng còn mở; sau khi bấm phiếu q xong, gắn lại đơn m1 |
 
 ## Nhiều máy, mất mạng, tốc độ (docs/spec/00 NFR, docs/spec/07)
 

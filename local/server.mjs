@@ -209,7 +209,15 @@ const isWorker = (u) => !!u && !u.owner && WORKER.includes(u.role);
 const isMember = (u) => !!u && (u.owner || (!u.locked && (isWorker(u) || (["shop", ...MEMBER].includes(u.role) && !!db.staff?.[u.uid]))));
 // Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
 // Admin luôn đủ quyền. Chủ shop theo quyền Admin đặt (CR-023); bản ghi từ trước chưa có rv thì đủ quyền.
-const hasRight = (u, k) => { if (u.owner) return true; const d = db.staff?.[u.uid], r = d?.rights; return (u.role === "shop" && !!d && !d.rv) || (isObj(r) && Object.hasOwn(r, k) && !!r[k]); };
+// Bản ghi đời cũ thiếu khóa thì bù như rightsOf của app: s_pick theo s_out, m_view/m_edit/m_done theo s_in, m_pay theo k_pay.
+const LEGACY = { s_pick: ["s_pick", "s_out"], m_view: ["m_view", "s_in"], m_edit: ["m_view", "s_in"], m_done: ["m_view", "s_in"], m_pay: ["m_pay", "k_pay"] };
+const hasRight = (u, k) => {
+  if (u.owner) return true; const d = db.staff?.[u.uid], r = d?.rights;
+  if (u.role === "shop" && !!d && !d.rv) return true;
+  if (!isObj(r)) return false;
+  if (Object.hasOwn(r, k)) return !!r[k];
+  const L = LEGACY[k]; return !!L && !Object.hasOwn(r, L[0]) && !!r[L[1]];
+};
 const canManageStaff = (u) => isMember(u) && (u.owner || u.role === "shop");
 const canHistory = (u) => isMember(u) && !isWorker(u) && hasRight(u, "h_view");
 // Người xem lịch sử: all thấy hết; boss (Chủ shop bị tắt bớt quyền) thấy mọi chi nhánh, tài khoản, nhưng bị che phần thiếu quyền.
@@ -1033,6 +1041,11 @@ const HTML_FIXES = {
     ["<button class=\"btn g\" data-fvmat>Xem ở nguyên vật liệu</button>", "<button class=\"btn g\" data-fvmat>Xem ở nguyên vật liệu</button>${ed?'<button class=\"btn r\" data-fvdel>Xóa mã vải</button>':''}"],
     ["if('fvmat' in d)return matView(id);", "if('fvmat' in d)return matView(id);if('fvdel' in d){if(window.kpXoa&&kpXoa.no('mats',id))return;matView(id);return setTimeout(()=>{const x=$('#sh [data-md]');if(x)x.click()},0)}"],
     ["$('#fdel').onclick=()=>R('p_del')?delProduct(editing):toast('Bạn chưa được cấp quyền xóa mã');", "$('#fdel').onclick=()=>R('p_del')?delProduct(editing):toast('Bạn chưa được cấp quyền xóa mã');window.kpLogDel=logDel;"],
+  ],
+  // Soát cuối CR-024: chi tiết Tồn quỹ có dòng bán thanh lý (khớp tổng); hủy đơn mở lại phiếu sắp hàng thì nhớ đơn cũ (was) để Cần kiểm tra báo khi đơn được khôi phục
+  soat_cr024: [
+    ["add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,-(+y.amount||0))}}catch{}", "add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,-(+y.amount||0))}}catch{}try{for(const d of MP)if(ok(d)&&d.op==='dmg'&&d.kind!=='gift'&&+d.total>0)add('Bán thanh lý hàng hỏng',d,+d.total)}catch{}"],
+    ["update({status:'open',moveId:'',move:'',doneAt:0,hist:slH(k,'Phiếu bán đã hủy, mở lại')})", "update({status:'open',moveId:'',move:'',was:m.id,doneAt:0,hist:slH(k,'Phiếu bán đã hủy, mở lại')})"],
   ],
 };
 function appHtml() {

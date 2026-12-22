@@ -126,3 +126,9 @@ test("CR-025: chỉ Admin, Chủ shop ghi được khoản rút tiền; nhân vi
   await tat(); assert.equal(await ghi(cs.cookie, "capital", "r3", k("draw")), 200, "Chủ shop");
   assert.equal(await ghi(own, "capital", "r4", k("draw")), 200, "Admin");
 });
+
+test("CR-024 mục 7 (soát): bản ghi quyền đời cũ thiếu khóa thì bù như app (s_pick theo s_out, m_* theo s_in, m_pay theo k_pay)", async () => {
+  const cu = await mkAcc(s.base, own, { user: "doicu", role: "stock", rights: {} });
+  assert.equal(await ghi(own, "staff", cu.uid, { ...rec("staff")[cu.uid], rights: { p_view: true, s_in: true, s_out: true } }), 200);
+  assert.deepEqual([await ghi(cu.cookie, "munits", "xcu", { stage: "may", name: "Xưởng đời cũ" }), await ghi(cu.cookie, "picks", "kcu", { status: "open", lines: [], at: 1 }), await ghi(cu.cookie, "mpay", "pcu", { unit: "xcu", amount: 1, method: "cash", at: 1 })], [200, 200, 403]);
+});

@@ -26,3 +26,12 @@ test("CR-029: mã hàng có phiếu giữ như CR-016; tạo nhầm chưa có ph
   assert.deepEqual(usedBy(db(), "products", "MOI"), ["Còn tồn 2"]);
 });
 test("CR-029: nhóm không có luật thì không chặn", () => assert.deepEqual(usedBy(db(), "capital", "x"), []));
+test("CR-029 (soát): còn nợ đầu kỳ thì không xóa khách, NCC, xưởng", () => {
+  const d = db(); d.partners.k3 = { kind: "customer", name: "Hà", nd: 500000 }; d.msup.s3 = { name: "NCC cũ", nd: -20000 }; d.munits.m3 = { stage: "may", name: "Xưởng cũ", nd: 70000 };
+  for (const [c, id] of [["partners", "k3"], ["msup", "s3"], ["munits", "m3"]]) assert.match(usedBy(d, c, id).join(), /nợ đầu kỳ/, c);
+});
+test("CR-029 (soát): phiếu chuyển hàng đã hủy không tính là đang dùng", () => {
+  const d = db(); d.products.CH = { code: "CH", stock: {} }; d.transfers = { t1: { st: "cancel", br: "b1", lines: [{ code: "CH", qty: 1 }] } };
+  assert.deepEqual(usedBy(d, "products", "CH"), []);
+  d.transfers.t1.st = "wait_br"; assert.match(usedBy(d, "products", "CH").join(), /phiếu chuyển hàng/);
+});
