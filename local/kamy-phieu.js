@@ -229,7 +229,10 @@ ${has ? table(r.c, old, r.tab === "sua" && !r.gone ? now || {} : null) : ""}${lo
     if (!g(() => X.BRS[t.br]) || X.BRS[t.br].status === "deleted") return toast("Chi nhánh của phiếu này đã bị xóa, không lập lại được.");
     await X.brNew(t.type, t.br, { lines, note: t.note || "", dest: t.dest || "dmg" });
     if (document.getElementById("kps1")) return;
-    if (t.fee) g(() => { X.BS.fee = t.fee; X.BS.feeM = t.feeM; X.brDraw(); });
+    if (t.fee) g(() => { // CR-014 B: điền lại cả đơn vị vận chuyển, số đã trả; phiếu cũ chưa có feePd thì coi như trả đủ
+      const c = t.car && window.kpRaw?.("carriers")?.[t.car];
+      X.BS.fee = t.fee; X.BS.feeM = t.feeM; X.BS.car = c && c.status !== "deleted" ? t.car : ""; X.BS.feePd = t.feePd === undefined ? +t.fee : +t.feePd || 0; X.brDraw();
+    });
     toast(`Đã điền lại phiếu cũ. Xem lại rồi bấm lưu để gửi phiếu mới.${bad.length ? ` Đã bỏ ${bad.join(", ")} vì không còn trong danh mục.` : ""}`, 7000);
   }
 

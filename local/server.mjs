@@ -20,6 +20,7 @@ import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.m
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
+import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuyen.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
@@ -32,11 +33,11 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 8; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 9; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -236,6 +237,7 @@ function canRead(u, c, id) {
 function canWrite(u, c, id) {
   if (!isMember(u) || isWorker(u) || SERVER_ONLY.has(c)) return false;
   if (u.owner) return true;
+  if (c === "carpay") return false; // lần trả đơn vị vận chuyển: qua /api/vanchuyen (CR-014 B)
   if (c === "transfers") return false; // phiếu chuyển hàng: qua /api/transfer. Admin ghi thẳng được để khôi phục bản sao lưu
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
@@ -366,7 +368,7 @@ function hideOf(u) {
   if (!u || u.owner || canManageStaff(u)) return null;
   const h = (k) => hasRight(u, k), w = WRITES.some(h);
   if (w) return null;
-  return { capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), msupay: !h("i_view"), ksclose: !h("k_view"), cost: !h("p_cost") };
+  return { capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), msupay: !h("i_view"), carpay: !h("i_view"), ksclose: !h("k_view"), cost: !h("p_cost") };
 }
 function viewOf(H, c, d) {
   if (!H) return d;
@@ -496,6 +498,50 @@ async function transferApi(req, b, whoNow) {
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
     return { ok: true, st: r.doc.st, doc: r.doc };
   });
+}
+/* ---------- phí vận chuyển, công nợ đơn vị vận chuyển (CR-014 phần B, vanchuyen.mjs) ---------- */
+// fee: phiếu bán vừa làm từ phiếu sắp hàng có phí trở hàng thì ghi phí; unfee: phiếu bán đã hủy thì xóa phí;
+// pay: trả nợ một đơn vị (chuyến cũ trước); unpay: hủy một lần trả (cần mật mã và lý do).
+async function carrierApi(req, b, whoNow) {
+  const u = whoNow(), has = (k) => hasRight(u, k), who = { uid: u.uid, name: displayName(u) }, now = Date.now();
+  const sell = ["s_in", "s_ret", "s_out", "s_rets", "s_pick"].some(has);
+  let ops = [], act = isObj(b.act) ? { ...b.act } : {};
+  if (b.a === "fee") {
+    if (!sell) throw new Deny(403, "Bạn chưa được cấp quyền bán hàng");
+    const k = typeof b.pick === "string" ? db.picks?.[b.pick] : null, m = typeof b.move === "string" ? db.moves?.[b.move] : null;
+    if (!k || !m || m.status === "deleted" || (k.moveId || k.move) !== b.move) throw new Deny(404, "Không tìm thấy phiếu bán làm từ phiếu sắp hàng này");
+    const fee = Math.round(+k.fee || 0), trip = "mv-" + b.move;
+    if (!fee || k.br || tripIds(db, trip).length) return { ok: true, done: true };
+    const paid = k.feePd === undefined ? fee : Math.round(+k.feePd || 0);
+    must(feeBad(db, { fee, paid, car: k.car || "" }));
+    ops = feeOps(trip, trip.slice(0, 190), { fee, paid, method: k.feeM, car: k.car || "", at: m.at || now, cat: "Vận chuyển trở hàng", note: "Phí vận chuyển trở hàng cho " + (db.partners?.[m.partner]?.name || "khách"), ref: { move: b.move, pick: b.pick }, who });
+  } else if (b.a === "unfee") {
+    if (!sell && !has("o_cancel")) throw new Deny(403, "Bạn chưa được cấp quyền hủy phiếu");
+    const m = typeof b.move === "string" ? db.moves?.[b.move] : null;
+    if (m && m.status !== "deleted") throw new Deny(409, "Phiếu bán này vẫn còn");
+    ops = tripDelIds(db, "mv-" + b.move).map((id) => ({ kind: "del", c: "capital", id }));
+  } else if (b.a === "pay" || b.a === "unpay") {
+    if (!has("i_edit")) throw new Deny(403, "Bạn chưa được cấp quyền ghi chi phí, trả tiền");
+    if (!canManageStaff(u) && branchOf(u)) throw new Deny(403, "Nhân viên chi nhánh không trả nợ vận chuyển, báo cửa hàng chính trả");
+    if (!okName(b.id) || b.id.length > 60) throw new Deny(400, "invalid-argument");
+    if (b.a === "pay") {
+      const old = db.carpay?.[b.id];
+      if (old) { if (old.by === u.uid) return { ok: true, done: true }; throw new Deny(409, "Lần trả này đã có, tải lại trang"); } // gửi lại do mất mạng
+      const r = payOps(db, { car: b.car, amount: b.amount, method: b.method, note: b.note, now, who, id: b.id });
+      if (r.error) throw new Deny(r.status, r.error);
+      ops = r.ops;
+    } else {
+      act = withTicket(req, b.act, true, "carpay");
+      if (!act) throw new Deny(428, "ticket");
+      const r = unpayOps(db, b.id, who, now);
+      if (r.error) throw new Deny(r.status, r.error);
+      ops = r.ops;
+    }
+  } else throw new Deny(400, "invalid-argument");
+  if (!ops.length) return { ok: true, done: true };
+  const w = await writeMany(ops, u, act);
+  if (w.error) throw new Deny(w.status, w.error);
+  return { ok: true };
 }
 // Ghi thẳng làm hỏng phiếu đang chuyển: trả câu báo lỗi, "" nếu được.
 function transferBlock(c, id, prev, next) {
@@ -1103,13 +1149,38 @@ const HTML_FIXES = {
     ["row('Tiền công xưởng gia công',v.xuong)],v.owe)}", "row('Tiền công xưởng gia công',v.xuong),row('Khách trả trước, trả dư',v.khDu)],v.owe)}"],
     ["<span><b>Tổng đang nợ</b></span><b class=\"money ibig pos\">${money(T)}</b></div>", "<span><b>Tổng đang nợ</b></span><b class=\"money ibig pos\">${money(T)}</b></div>${(()=>{const L=HS.filter(o=>o.o<0).map(o=>[PA[o.id].name,-o.o]).concat(sups.filter(o=>o.owe<0).map(o=>[o.s.name,-o.owe]),U.flatMap(([,X])=>X.filter(o=>o.o<0).map(o=>[o.x.name,-o.o])));const S=L.reduce((a,x)=>a+x[1],0);return S>0?`<div class=\"tot\" style=\"margin:0 0 8px\"><span><b>Đang trả trước</b></span><b class=\"money ibig\">${money(S)}</b></div><div class=\"hint\" style=\"margin:0 0 6px\">Shop đã trả trước, trả dư cho: ${L.map(x=>esc(x[0])+' '+money(x[1])).join(', ')}. Tiền này được tính vào Vốn thực tế; lần mua sau tự trừ vào.</div>`:''})()}"],
   ],
+  van_chuyen: [
+    // KPAPP mở thêm SHIP (phiếu trở hàng đang soạn), PK (phiếu sắp hàng) cho kamy-vanchuyen.js
+    ["get BS(){return BS},", "get BS(){return BS},get SHIP(){return SHIP},get PK(){return PK},"],
+    ["const BK_COLS=['transfers','ksclose','matskip',", "const BK_COLS=['transfers','ksclose','carriers','carpay','matskip',"], // sao lưu toàn bộ có đơn vị vận chuyển, các lần trả
+    // phiếu trở hàng: phí lưu cả khi trở cho khách, kèm đơn vị vận chuyển, số đã trả
+    ["br:SHIP.tb||'',fee:SHIP.tb?(+SHIP.fee||0):0,editedAt", "br:SHIP.tb||'',fee:SHIP.tb||SHIP.tp?(+SHIP.fee||0):0,...(window.kpVc?kpVc.fields(SHIP.tb||SHIP.tp?SHIP:{}):{}),editedAt"],
+    ["br:SHIP.tb||'',fee:SHIP.tb?(+SHIP.fee||0):0}:x)", "br:SHIP.tb||'',fee:SHIP.tb||SHIP.tp?(+SHIP.fee||0):0,...(window.kpVc?kpVc.fields(SHIP.tb||SHIP.tp?SHIP:{}):{})}:x)"],
+    ["br:SHIP.tb||'',fee:SHIP.tb?(+SHIP.fee||0):0,status:'open'", "br:SHIP.tb||'',fee:SHIP.tb||SHIP.tp?(+SHIP.fee||0):0,...(window.kpVc?kpVc.fields(SHIP.tb||SHIP.tp?SHIP:{}):{}),status:'open'"],
+    ["try{if(SHIP&&k)SHIP.fee=+k.fee||0}catch{}", "try{if(SHIP&&k){SHIP.fee=+k.fee||0;SHIP.car=k.car||'';SHIP.feePd=k.feePd===undefined?+k.fee||0:+k.feePd||0;SHIP.feeM=k.feeM||'cash'}}catch{}"],
+    // phiếu sắp hàng từ phiếu trở hàng mang theo phí (phiếu cũ chưa có feePd: coi như đã trả, như trước)
+    ["fee:k.br?(+k.fee||0):0,reason:'store'", "fee:+k.fee||0,car:k.car||'',feePd:k.feePd===undefined?(+k.fee||0):+k.feePd||0,feeM:k.feeM||'cash',reason:'store'"],
+    ["BS.pick=k.id;if(+k.fee>0&&!+BS.fee){BS.fee=+k.fee;", "BS.pick=k.id;if(+k.fee>0&&!+BS.fee){BS.fee=+k.fee;BS.car=k.car||'';BS.feePd=k.feePd===undefined?+k.fee:+k.feePd||0;"],
+    // phiếu bán làm từ phiếu sắp hàng có phí: ghi phí; hủy phiếu bán: xóa phí, báo trước phần đã trả cộng lại Tồn quỹ
+    ["doneAt:Date.now(),doneBy:me||'',doneByName:myNm()})}catch(err){toast('Đã bán xong, nhưng chưa đánh dấu được phiếu sắp hàng", "doneAt:Date.now(),doneBy:me||'',doneByName:myNm()});window.kpVc&&kpVc.fee(id,mv)}catch(err){toast('Đã bán xong, nhưng chưa đánh dấu được phiếu sắp hàng"],
+    ["await db.doc('moves/'+m.id).delete();try{const q=await db.collection('picks').get();", "await db.doc('moves/'+m.id).delete();try{window.kpVc&&await kpVc.unfee(m.id)}catch{}try{const q=await db.collection('picks').get();"],
+    ["' Phiếu sắp hàng tạo ra đơn này sẽ <b>mở lại</b> để soạn, bán lại.':''}", "' Phiếu sắp hàng tạo ra đơn này sẽ <b>mở lại</b> để soạn, bán lại.':''}${window.kpVc?kpVc.backMsg('mv-'+m.id):''}"],
+    // Vốn thực tế: phí vận chuyển còn nợ vào "Shop còn nợ" (chủ dự án đồng ý 20/12/2026); không tính hai lần ở dòng "Chi phí chưa trả"
+    ["r.owe=r.nccH+r.nccM+r.xuong+r.khDu;r.net=r.all-r.owe;", "r.vc=0;try{for(const x of CAPS)if(x.kind==='exp'&&x.car&&x.status!=='deleted'&&!capPaid(x))r.vc+=+x.amount||0}catch{}r.vc=Math.round(r.vc);r.owe=r.nccH+r.nccM+r.xuong+r.khDu+r.vc;r.net=r.all-r.owe;"],
+    ["row('Khách trả trước, trả dư',v.khDu)],v.owe)}", "row('Khách trả trước, trả dư',v.khDu),row('Đơn vị vận chuyển',v.vc)],v.owe)}"],
+    ["un=CAPS.filter(x=>x.kind==='exp'&&!capPaid(x))", "un=CAPS.filter(x=>x.kind==='exp'&&!capPaid(x)&&!x.car)"],
+    // phiếu in: tên đơn vị vận chuyển, đã trả hay còn nợ
+    ["(${m.feeM==='transfer'?'chuyển khoản':'tiền mặt'}), đã ghi vào mục chi phí.", "(${m.feeM==='transfer'?'chuyển khoản':'tiền mặt'})${window.kpVc?kpVc.feeTxt(m):''}, đã ghi vào mục chi phí."],
+    ["{const _h=shHTML;shHTML=function(k){if(!k?.br)return _h.apply(this,arguments);", "{const _h=shHTML;shHTML=function(k){if(!k?.br){let h=_h.apply(this,arguments);try{if(+k?.fee>0){const i=h.indexOf('</table>');if(i>0)h=h.slice(0,i+8)+'<div class=\"inv-n\">Phí vận chuyển shop trả: <b>'+money(k.fee)+'</b>'+(window.kpVc?kpVc.feeTxt(k):'')+'</div>'+h.slice(i+8)}}catch{}return h}"],
+    ["' Phí vận chuyển: <b>'+money(k.fee)+'</b>':''}</div>`+h.slice(i+8)}catch{}return h}}\n{const _ph=pickHTML", "' Phí vận chuyển: <b>'+money(k.fee)+'</b>'+(window.kpVc?kpVc.feeTxt(k):''):''}</div>`+h.slice(i+8)}catch{}return h}}\n{const _ph=pickHTML"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1141,6 +1212,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-trung.js") { // luật trùng mã, trùng tên dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(DUP_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpDup = { codeKey, nameKey, codeTaken, namesLike, nameTaken, suggestNames };\n})();\n` + fs.readFileSync(TRUNG_JS, "utf8"));
+    }
+    if (req.method === "GET" && p === "/kamy-vanchuyen.js") { // công nợ vận chuyển tính như server (CR-014 B)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(VCR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(VC_JS, "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-xoa.js") { // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1263,6 +1338,10 @@ const server = http.createServer(async (req, res) => {
       }
       // Nhập hàng, mua vải, NVL phải có nhà cung cấp (CR-021)
       if (kind !== "del" && !(u.owner && bulk === true) && supBlock(c, prev, next) && !isRestore(c, id, next, db)) return send(res, 422, { error: supText() });
+      if (kind !== "del" && (c === "ships" || c === "picks") && +next?.fee > 0 && ["fee", "feePd", "car"].some((k) => next[k] !== prev?.[k])) { // CR-014 B: phí còn nợ phải có đơn vị vận chuyển
+        const m = feeBad(db, { fee: +next.fee, paid: next.feePd === undefined ? +next.fee : +next.feePd, car: next.car || "" });
+        if (m) return send(res, 422, { error: m });
+      }
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
       // Xóa được khi chưa phát sinh: còn tồn, còn phiếu đang hiệu lực thì không (CR-029). Mã hàng đã có thì chỉ dừng kinh doanh (CR-016).
       if (kind === "del" && prev && !(u.owner && bulk === true)) { const L = usedBy(db, c, id); if (L.length) return send(res, 409, { error: c === "products" ? `Mã hàng đã có hàng hoặc có phiếu (${L.join("; ")}), không xóa được, chỉ dừng kinh doanh` : useText(L) }); }
@@ -1318,6 +1397,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/transfer") {
       const b = await jsonBody(req, 5e6);
       return send(res, 200, await xfSerial(() => transferApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (req.method === "POST" && p === "/api/vanchuyen") {
+      const b = await jsonBody(req, 1e5);
+      return send(res, 200, await xfSerial(() => carrierApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/openstock") {
       const b = await jsonBody(req, 5e6);

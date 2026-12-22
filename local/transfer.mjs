@@ -1,10 +1,13 @@
 /*
  * Chuyển hàng giữa kho tổng và chi nhánh, hai bên xác nhận (CR-004, docs/spec/04 mục 4.1). Hàm thuần trên dữ liệu bộ nhớ;
  * server.mjs kiểm đăng nhập, chạy lần lượt và ghi các bản trong ops cùng một lúc.
- * transfers/{id}: { br, type: in|back, dest, st, lines (gửi), recv (nhận), hold (đang giữ ngoài kho tổng), note, fee, feeM, by, byName, at, x, hist }
+ * transfers/{id}: { br, type: in|back, dest, st, lines (gửi), recv (nhận), hold (đang giữ ngoài kho tổng), note, fee, feeM, feePd, car, by, byName, at, x, hist }
+ * fee: phí vận chuyển; feePd: phần đã trả lúc ghi; car: đơn vị vận chuyển (CR-014 B, vanchuyen.mjs). Phí ghi lúc hoàn tất.
  * st: wait_br → wait_main → done; x_br, x_main (một bên xin hủy, chờ bên kia) → cancel. Phiếu back bắt đầu ở wait_main.
  * Xong thì bmoves dùng cùng mã. Phiếu back ghi bmoves ngay (chi nhánh trừ liền), có xf: 1 tới khi kho tổng xác nhận.
  */
+import { feeBad, feeOps, tripDelIds } from "./vanchuyen.mjs";
+
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 const bad = (status, error) => ({ status, error });
 const key = (l) => l.color + "__" + l.size, full = (l) => l.code + "|" + key(l);
@@ -110,9 +113,13 @@ export function step(db, b, who, now = Date.now()) {
     if (!lines?.length) return bad(400, "Chưa có dòng hàng hợp lệ");
     for (const l of lines) { const p = own(db.products, l.code); if (!p || !(p.colors || []).includes(l.color) || (l.size !== "" && !(p.sizes || []).includes(l.size))) return bad(400, `Không còn ${l.code} ${l.color} ${l.size}, tải lại trang`); }
     if (!(fee >= 0 && fee <= 1e12)) return bad(400, "Phí chuyển hàng không hợp lệ");
+    // CR-014 B: feePd là số đã trả lúc ghi phiếu; trang mở từ trước không gửi thì coi như trả đủ (như trước đây). Còn nợ phải có đơn vị vận chuyển.
+    const car = fee && typeof b.car === "string" ? b.car : "", feePd = fee ? (b.feePd === undefined ? fee : Math.round(+b.feePd || 0)) : 0;
+    const fb = fee ? feeBad(db, { fee, paid: feePd, car }) : "";
+    if (fb) return bad(400, fb);
     const t = {
       br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines, recv: null, hold: b.type === "in" ? lines : [],
-      note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
+      note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", ...(fee ? { feePd, ...(car ? { car } : {}) } : {}), by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
     };
     if (b.type === "in") { const r = stock(db, lines.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
     const S = branchStock(db, b.br), short = lines.filter((l) => (S.get(full(l)) || 0) < l.qty);
@@ -157,12 +164,10 @@ export function step(db, b, who, now = Date.now()) {
     const lines = t.recv.filter((l) => l.qty), got = new Map(lines.map((l) => [full(l), l.qty]));
     const r = stock(db, t.hold.map((l) => [l, l.qty - (got.get(full(l)) || 0)]), now);
     if (r.error) return r;
-    const cap = t.fee > 0 ? id.slice(0, 190) + "-phi" : "";
-    const bm = { br: t.br, type: "in", partner: "", lines, restock: null, dest: "", unit: "", note: t.note, by: t.by, byName: t.byName, at: t.at, hist, ...(cap ? { fee: t.fee, feeM: t.feeM, feeCap: cap } : {}) };
-    const who_ = { by: who.uid, byName: who.name };
-    return done({ st: "done", hold: [], hist }, [...r.ops, set("bmoves", id, bm), ...(cap ? [set("capital", cap, {
-      kind: "exp", cat: "Chuyển hàng chi nhánh", amount: t.fee, method: t.feeM, note: ("Phiếu chuyển hàng sang " + (own(db.branches, t.br)?.name || "chi nhánh")).slice(0, 300), at: t.at, paid: true, paidAt: t.at, paidBy: who_.by, paidByName: who_.byName, bmove: id, ...who_,
-    })] : [])]);
+    const cap = t.fee > 0 ? id.slice(0, 190) + "-phi" : "", car = t.car || "", feePd = t.feePd ?? t.fee;
+    const bm = { br: t.br, type: "in", partner: "", lines, restock: null, dest: "", unit: "", note: t.note, by: t.by, byName: t.byName, at: t.at, hist, ...(cap ? { fee: t.fee, feeM: t.feeM, feeCap: cap, feePd, ...(car ? { car } : {}) } : {}) };
+    const fo = cap ? feeOps(id, id.slice(0, 190), { fee: t.fee, paid: feePd, method: t.feeM, car, at: t.at, cat: "Chuyển hàng chi nhánh", note: "Phiếu chuyển hàng sang " + (own(db.branches, t.br)?.name || "chi nhánh"), ref: { bmove: id }, who }) : [];
+    return done({ st: "done", hold: [], hist }, [...r.ops, set("bmoves", id, bm), ...fo]);
   }
   if (b.a === "recheck") {
     if (!mainSide) return no;
@@ -193,6 +198,7 @@ export function step(db, b, who, now = Date.now()) {
   if (r.error) return r;
   const ops = [...r.ops];
   if (m) { const { xf, ...rest } = m; ops.push(set("bmoves", id, { ...rest, status: "deleted", delAt: now, delBy: who.uid, hist })); }
-  if (m?.feeCap && own(db.capital, m.feeCap)) ops.push({ kind: "del", c: "capital", id: m.feeCap });
+  const fc = m?.feeCap && own(db.capital, m.feeCap) ? db.capital[m.feeCap] : null, fcKeep = fc && fc.carpay && db.carpay?.[fc.carpay] && db.carpay[fc.carpay].status !== "deleted";
+  for (const c of new Set([...tripDelIds(db, id), ...(fc && !fcKeep ? [m.feeCap] : [])])) ops.push({ kind: "del", c: "capital", id: c }); // phí của chuyến; phần đã trả qua màn Công nợ vận chuyển thì giữ
   return done({ st: "cancel", hold: [], hist }, ops);
 }

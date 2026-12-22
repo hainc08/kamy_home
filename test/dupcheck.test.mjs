@@ -30,3 +30,11 @@ test("lần ghi nào bị chặn", () => {
   assert.equal(dupBlock(db, "update", "partners", "h2", H, { ...H, phone: "1" }), ""); assert.equal(dupBlock(db, "update", "partners", "h2", H, { ...H, name: "CHỊ HOA" }), ""); assert.match(dupBlock(db, "update", "partners", "s1", db.partners.s1, { kind: "supplier", name: "vải tân" }), /đã có, thêm ký tự/);
   assert.match(dupBlock(db, "set", "partners", "n", undefined, { kind: "customer", name: "chi hoa" }), /đã có/); assert.equal(dupBlock(db, "del", "partners", "h1", db.partners.h1), "");
 });
+test("đơn vị vận chuyển (CR-014 B): trùng tên với đơn vị khác thì chặn, trùng tên khách thì được", () => {
+  const d = { ...db, carriers: { v1: { name: "Xe Tùng" }, v0: { name: "Xe Cũ", status: "deleted" } } };
+  assert.match(dupBlock(d, "set", "carriers", "v2", undefined, { name: "xe  tung" }), /đã có/);
+  assert.equal(dupBlock(d, "set", "carriers", "v2", undefined, { name: "Chị Hoa" }), "");
+  assert.equal(dupBlock(d, "set", "carriers", "v2", undefined, { name: "Xe Cũ" }), "");
+  assert.equal(dupBlock(d, "update", "carriers", "v1", d.carriers.v1, { name: "Xe Tùng", phone: "09" }), "");
+  assert.equal(nameTaken(d, "partners", { kind: "customer", name: "Xe Tùng" }), null);
+});

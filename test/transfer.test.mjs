@@ -111,3 +111,23 @@ test("ngày của phiếu và của khoản phí là ngày lập phiếu, không
   const r = step(db, { id: "t1", a: "confirm", st: "wait_main" }, KHO, t0 + 86400000 * 3), v = (c) => r.ops.find((o) => o.c === c).data;
   assert.deepEqual([v("bmoves").at, v("capital").at, v("bmoves").hist.at(-1).at], [t0, t0, t0 + 86400000 * 3]);
 });
+// CR-014 phần B: phí chưa trả là nợ của đơn vị vận chuyển, trả đủ thì trừ Tồn quỹ ngay.
+const quy = (db) => Object.values(db.capital || {}).filter((x) => x.paid !== false).reduce((a, x) => a + x.amount, 0);
+const chi = (db) => Object.values(db.capital || {}).reduce((a, x) => a + x.amount, 0);
+const CAR = { xt: { name: "Xe Tùng" } };
+test("phí 200.000 Xe Tùng chưa trả: chi phí +200.000, Tồn quỹ không đổi; hủy thì hết nợ, phần đã trả cho xe ở ngày khác vẫn giữ", () => {
+  const db = mk({ carriers: CAR }); ok(gui(db, 10, { fee: 200000, feePd: 0, car: "xt" })); do_(db, "accept", B1, { recv: L(10) }); ok(do_(db, "confirm", KHO));
+  assert.deepEqual([chi(db), quy(db), db.bmoves.t1.car, Object.values(db.capital)[0].car, Object.values(db.capital)[0].trip], [200000, 0, "xt", "xt", "t1"]);
+  db.capital["t1-phi-x"] = { ...db.capital["t1-phi"], amount: 150000, paid: true, paidAt: 2000, carpay: "p1" }; db.capital["t1-phi"].amount = 50000; // đã trả 150.000 (tách khoản)
+  db.carpay = { p1: { car: "xt", amount: 150000, at: 2000, parts: [{ id: "t1-phi-x", amt: 150000 }] } };
+  ok(do_(db, "cancel", KHO, { reason: "Nhầm" })); ok(do_(db, "agree", B1)); assert.deepEqual([chi(db), quy(db)], [150000, 150000]); // tiền đã ra khỏi quỹ, Tồn quỹ ngày cũ không đổi
+});
+test("phí 200.000 trả đủ lúc ghi: Tồn quỹ −200.000, không cần đơn vị vận chuyển; trả một phần thì còn nợ", () => {
+  let db = mk({ carriers: CAR }); ok(gui(db, 10, { fee: 200000, feePd: 200000 })); do_(db, "accept", B1, { recv: L(10) }); ok(do_(db, "confirm", KHO)); assert.deepEqual([chi(db), quy(db)], [200000, 200000]);
+  db = mk({ carriers: CAR }); ok(gui(db, 10, { fee: 200000, feePd: 50000, car: "xt" })); do_(db, "accept", B1, { recv: L(10) }); ok(do_(db, "confirm", KHO)); assert.deepEqual([chi(db), quy(db)], [200000, 50000]);
+});
+test("còn nợ mà chưa chọn đơn vị vận chuyển: không lập được phiếu; trang cũ không gửi feePd thì coi như đã trả", () => {
+  const db = mk({ carriers: CAR }); bad(db, () => gui(db, 10, { fee: 200000, feePd: 0 }), 400, /chọn đơn vị vận chuyển/);
+  bad(db, () => gui(db, 10, { fee: 200000, feePd: 0, car: "khong" }), 400, /không còn/);
+  ok(gui(db, 10, { fee: 200000 })); do_(db, "accept", B1, { recv: L(10) }); ok(do_(db, "confirm", KHO)); assert.deepEqual([chi(db), quy(db)], [200000, 200000]);
+});

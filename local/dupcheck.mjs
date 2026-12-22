@@ -1,7 +1,7 @@
 /*
  * Không cho trùng mã, trùng tên (CR-006 phần A, CR-014 phần C). Server dùng trực tiếp; server cũng chèn nguyên file này vào
  * đầu kamy-trung.js cho màn hình, nên ở đây chỉ dùng JavaScript thuần, không import.
- * db: { products, mats, partners, msup, munits }, mỗi nhóm là { id: bản ghi }.
+ * db: { products, mats, partners, msup, munits, carriers }, mỗi nhóm là { id: bản ghi }.
  */
 export const codeKey = (s) => String(s ?? "").trim().toLowerCase();
 // Bỏ dấu, hoa thường, khoảng trắng thừa: "Chị Hoa", "chị hoà", "CHI  HOA" là một. App cũng tìm người theo tên như vậy.
@@ -12,8 +12,8 @@ export function codeTaken(db, c, code, except) {
   for (const [id, d] of Object.entries(db[c] || {})) if (id !== except && codeKey(d?.code || id) === k) return { id, name: d?.name || "" };
   return null;
 }
-// Bốn loại: khách; nhà cung cấp (hàng ở partners, vải và NPL ở msup); đơn vị gia công trong cùng công đoạn.
-const kindOf = (c, d) => (c === "msup" ? "ncc" : c === "munits" ? "u:" + (d?.stage || "") : c === "partners" ? (d?.kind === "supplier" ? "ncc" : "khach") : "");
+// Bốn loại: khách; nhà cung cấp (hàng ở partners, vải và NPL ở msup); đơn vị vận chuyển (carriers); đơn vị gia công trong cùng công đoạn.
+const kindOf = (c, d) => (c === "carriers" ? "vc" : c === "msup" ? "ncc" : c === "munits" ? "u:" + (d?.stage || "") : c === "partners" ? (d?.kind === "supplier" ? "ncc" : "khach") : "");
 export function namesLike(db, c, doc, except) {
   const k = nameKey(doc?.name), kind = kindOf(c, doc), out = []; if (!k || !kind) return out;
   for (const t of kind === "ncc" ? ["partners", "msup"] : [c])
@@ -37,7 +37,7 @@ export function dupBlock(db, kind, c, id, prev, next, renFrom) {
     if (prev && codeKey(prev.code || id) === codeKey(next.code || id)) return "";
     const x = codeTaken(db, c, next.code || id, id); return x && x.id !== renFrom ? say({ ...x, id: db[c][x.id].code || x.id }) : "";
   }
-  if (c === "partners" || c === "msup" || c === "munits") {
+  if (c === "partners" || c === "msup" || c === "munits" || c === "carriers") {
     if (prev && prev.status !== "deleted" && kindOf(c, prev) === kindOf(c, next) && nameKey(prev.name) === nameKey(next.name)) return "";
     if (next.status === "deleted") return "";
     return nameTaken(db, c, next, id) ? `Tên "${String(next.name).trim()}" đã có, thêm ký tự để phân biệt` : "";

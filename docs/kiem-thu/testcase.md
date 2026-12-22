@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 372 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 378 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -553,3 +553,16 @@ File `test/ui/y-khachle.mjs`, 6 ca.
 | KL-04 | CR-033 | Vừa | Khách có tên không trả: vẫn lưu, ghi nợ | Có Khách Một | Phiếu bán chọn Khách Một 2 × 200.000, không trả → Lưu | Lưu được, Khách Một nợ 400.000 |
 | KL-05 | CR-033 | Vừa | Phiếu khách lẻ cũ còn thiếu tiền vẫn sửa được ghi chú; chi nhánh bán khách lẻ trả thiếu bị chặn | Phiếu bán khách lẻ cũ 1 × 200.000 chưa trả; Q1 có hàng | Sửa ghi chú phiếu cũ → Lưu; Q1 bán khách lẻ 1 × 150.000 trả 100.000 | Phiếu cũ lưu ghi chú mới; phiếu chi nhánh không lưu, báo phải trả đủ 150.000 đ |
 | KL-06 | CR-033 | Cao | Sửa phiếu khách lẻ đã trả đủ, đổi tiền trả về 0: không lưu được | Phiếu bán khách lẻ 2 × 200.000 đã trả 400.000 | Sửa phiếu, tiền khách trả 0; rồi điền lại 400.000 và sửa ghi chú → Lưu | Tiền trả 0 thì nút Lưu khóa, báo phải trả đủ 400.000 đ; trả đủ thì lưu được, tiền thu vẫn 400.000 |
+
+## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
+
+File `test/ui/z-vanchuyen.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| VC-01 | CR-014 B điều 8, 10 | Cao | Phí 200.000 chưa trả: chưa chọn đơn vị thì không lưu; chọn Xe Tùng thì chi phí tăng, Tồn quỹ không đổi, nợ Xe Tùng | Kho tổng 20 cái, có Xe Tùng, Xe Hải | Chuyển 10 cái sang Q1, phí 200.000, không điền Đã trả; lần đầu không chọn đơn vị, lần hai chọn Xe Tùng; hoàn tất | Lần đầu báo chọn đơn vị vận chuyển, không có phiếu; lần hai: chi phí +200.000, Tồn quỹ không đổi, Shop còn nợ đơn vị vận chuyển 200.000 |
+| VC-02 | CR-014 B điều 9 | Cao | Phí 200.000 bấm Trả đủ lúc ghi: Tồn quỹ trừ ngay, không có nợ | Kho tổng 20 cái | Chuyển 10 cái sang Q1, phí 200.000, bấm Trả đủ, không chọn đơn vị; hoàn tất | Chi phí +200.000, Tồn quỹ −200.000, không nợ ai |
+| VC-03 | CR-014 B điều 8, 11, 12 | Cao | Trả Xe Tùng 150.000 ở màn Đơn vị vận chuyển; nợ Xe Hải không đổi; hủy phiếu thì hết nợ, phần đã trả vẫn là chi phí | Nợ Xe Tùng 200.000 (chuyển Q1), nợ Xe Hải 80.000 | Mở Khách / nhà cung cấp › 🚚 Đơn vị vận chuyển › Xe Tùng › Thanh toán 150.000; rồi hủy phiếu chuyển hàng của Xe Tùng | Sau khi trả: Tồn quỹ −150.000, Xe Tùng còn 50.000, Xe Hải 80.000, chi phí không đổi. Sau khi hủy: hết nợ Xe Tùng; 150.000 đã trả vẫn là chi phí nên Tồn quỹ không đổi; chi phí −50.000 (phần chưa trả) |
+| VC-04 | CR-014 B mục Công nợ điều 4, 8 | Cao | Không trả quá số nợ; hủy một lần trả cần mật mã và lý do | Nợ Xe Tùng 200.000 | Thanh toán 300.000; rồi trả 120.000; rồi bấm Hủy lần trả đó | 300.000 bị từ chối, nợ vẫn 200.000; trả 120.000 còn 80.000; hủy xong nợ lại 200.000, Tồn quỹ như ban đầu |
+| VC-05 | CR-014 B điều 2, 4; C | Vừa | Phiếu trở hàng cho khách có ô phí shop trả và đơn vị vận chuyển; tên đơn vị vận chuyển trùng thì không lưu | Có Xe Tùng, khách Khách Một | Thêm đơn vị “xe  tùng”; thêm “Xe Tùng 2”. Lập phiếu trở hàng cho Khách Một, phí 30.000, chọn Xe Tùng, lưu | “xe  tùng” báo trùng, nút Lưu khóa; “Xe Tùng 2” lưu được. Phiếu trở hàng lưu phí 30.000, Xe Tùng, chưa trả |
+| VC-06 | CR-014 B điều 7 | Cao | Phiếu sắp hàng có phí trở hàng thành phiếu bán: phí vào chi phí, còn nợ Xe Tùng | Phiếu sắp hàng 2 cái cho Khách Một, phí 30.000 Xe Tùng chưa trả | Mở phiếu sắp hàng → chuyển thành phiếu bán → lưu | Có khoản chi 30.000 Vận chuyển trở hàng, chưa trả; nợ Xe Tùng 30.000; công nợ khách chỉ có tiền hàng |

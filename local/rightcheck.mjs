@@ -42,6 +42,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
       if (add) return [["k_edit", ...SELL, "s_pick"]]; // thêm nhanh khách ngay lúc lập phiếu
       if ([...ch].every((k) => ND.has(k))) return [["k_edit", "k_pay"]]; // nợ đầu kỳ
       return [[...ch].every((k) => k === "branch" || k === "updatedAt") ? ["k_edit", ...SELL, "s_pick"] : ["k_edit"]];
+    case "carriers": return [del ? ["k_del"] : add ? ["k_edit", ...SELL, "s_pick"] : ["k_edit"]]; // đơn vị vận chuyển (CR-014 B): thêm nhanh ngay lúc lập phiếu
     case "picks": return [cut ? ["s_pick", "o_cancel"] : !add && next.status === "done" ? ["s_pick", ...SELL] : ["s_pick"]];
     case "ships": return [add || cut ? ["s_pick"] : ["s_pick", "s_out"]];
     case "cutords": return [["m_edit"]];

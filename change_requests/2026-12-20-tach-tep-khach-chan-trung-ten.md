@@ -130,6 +130,24 @@ Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay 
 - Phí chuyển hàng sang chi nhánh vẫn tính vào chi phí của cửa hàng chính trong đợt này; đến CR-009 (báo cáo, chi phí riêng từng chi nhánh) mới tính cho nơi nhận. Lãi từng chi nhánh giữ như hiện nay, tổng lãi cả shop không đổi.
 - NCC chưa chia theo nơi trong đợt này (chi nhánh chưa nhập hàng NCC được); chia khi làm CR-009. Khách hàng và đơn vị vận chuyển chia theo nơi ngay.
 
+## Đã làm phần B, 22/12/2026
+
+- Danh bạ đơn vị vận chuyển: nút "🚚 Đơn vị vận chuyển" ở màn Khách / nhà cung cấp. Có tên, số điện thoại, địa chỉ, ghi chú; tên không trùng (luật phần C); xóa được khi chưa có chuyến, lần trả nào. Ở chi nhánh chỉ thấy đơn vị của nơi mình; cửa hàng chính thấy hết, có nhãn nơi.
+- Phiếu chuyển hàng sang chi nhánh và phiếu trở hàng cho khách: ô chọn đơn vị vận chuyển (có "+ Thêm mới"), ô Đã trả, nút Trả đủ, dòng báo còn nợ bao nhiêu. Còn nợ mà chưa chọn đơn vị thì không lưu được, cả khi gửi thẳng lên server. Tên đơn vị và còn nợ in trên phiếu.
+- Phí ghi lúc phiếu hoàn tất: phiếu chuyển hàng lúc kho tổng xác nhận; phiếu trở cho khách lúc phiếu sắp hàng thành phiếu bán. Chi phí tính đủ ngay; Tồn quỹ chỉ trừ phần đã trả.
+- Màn chi tiết đơn vị: tổng phí, đã trả, còn nợ, từng chuyến, các lần trả. "Thanh toán": trừ chuyến cũ nhất trước, trả một phần được, không trả quá số nợ. Cần quyền ghi chi phí; nhân viên chi nhánh chỉ xem. Hủy một lần trả cần mật mã và lý do.
+- Hủy phiếu có phí: xóa phần phí chưa trả và phần trả ngay lúc ghi phiếu (phần này cộng lại vào Tồn quỹ). Phần đã trả cho đơn vị ở màn Công nợ vận chuyển vẫn giữ là chi phí, để Tồn quỹ những ngày đã qua (có thể đã kết sổ) không tự đổi; muốn bỏ thì hủy lần trả đó trước. Hộp xác nhận báo trước từng phần.
+- Vốn thực tế: dòng "Đơn vị vận chuyển" ở mục Shop còn nợ (chủ dự án đồng ý 20/12/2026); phí này không còn nằm ở dòng "Chi phí chưa trả" của phần đối chiếu.
+- Code: luật `local/vanchuyen.mjs`, API `POST /api/vanchuyen`, màn hình `local/kamy-vanchuyen.js`, nhóm `van_chuyen` trong HTML_FIXES, sửa `local/transfer.mjs`, `local/kamy-chuyen.js`, `rightcheck.mjs` (nhóm `carriers`), `dupcheck.mjs`, `usecheck.mjs`. Sao lưu toàn bộ có `carriers`, `carpay`.
+
+### Tự chốt khi làm phần B (không ảnh hưởng tổng tiền)
+
+- Phiếu trở hàng chưa chọn người nhận (chia cho nhiều khách) không có ô phí: không biết phí thuộc khách nào.
+- Phiếu đang mở từ trước khi cập nhật (chưa có ô Đã trả) giữ như cũ: phí coi như đã trả lúc hoàn tất.
+- Sửa một lần trả = hủy lần đó rồi trả lại.
+- Khôi phục một phiếu bán đã hủy (Phiếu đã hủy, xóa, sửa) không tự ghi lại phí vận chuyển của nó: khi hủy phiếu bán, app mở lại phiếu sắp hàng, phí đi theo lần bán sau từ phiếu sắp hàng đó; tự ghi lại lúc khôi phục thì bán lại sẽ tính phí hai lần. Ghi lại bằng tay ở mục chi phí nếu cần.
+- Trang mở từ trước khi cập nhật phải tải lại mới ghi được (tăng phiên bản trang lên 9), để không bán, hủy phiếu có phí bằng code cũ.
+
 ## Ngoài phạm vi
 
 Gộp hai người trùng thành một; tự đổi tên dữ liệu cũ; chặn trùng số điện thoại; kết nối phần mềm của đơn vị vận chuyển.

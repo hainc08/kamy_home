@@ -35,3 +35,8 @@ test("CR-029 (soát): phiếu chuyển hàng đã hủy không tính là đang d
   assert.deepEqual(usedBy(d, "products", "CH"), []);
   d.transfers.t1.st = "wait_br"; assert.match(usedBy(d, "products", "CH").join(), /phiếu chuyển hàng/);
 });
+test("đơn vị vận chuyển còn khoản phí, phiếu trỏ tới thì không xóa (CR-014 B)", () => {
+  const db = { carriers: { v1: { name: "Xe Tùng" }, v2: { name: "Xe Hải" } }, capital: { c1: { kind: "exp", car: "v1", amount: 5 } }, ships: { s1: { car: "v1" } } };
+  assert.match(usedBy(db, "carriers", "v1").join(";"), /khoản phí vận chuyển.*phiếu giao/);
+  assert.deepEqual(usedBy(db, "carriers", "v2"), []);
+});

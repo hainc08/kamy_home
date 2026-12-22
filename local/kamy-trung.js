@@ -8,7 +8,7 @@
   const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const A = () => window.KPAPP, D = window.kpDup, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const db = () => ({ products: g(() => A().P, {}), mats: g(() => A().MATS, {}), partners: g(() => A().PA, {}), msup: g(() => A().MSUP, {}), munits: g(() => A().MU, {}) });
+  const db = () => ({ products: g(() => A().P, {}), mats: g(() => A().MATS, {}), partners: g(() => A().PA, {}), msup: g(() => A().MSUP, {}), munits: g(() => A().MU, {}), carriers: g(() => (window.kpRaw && window.kpRaw("carriers")) || {}, {}) });
   const MSG = "Tên này đã có, thêm ký tự để phân biệt.", brN = (b) => (b ? g(() => A().BRS[b].name, "") : "");
   const codeMsg = (code, x) => `Mã ${code} đã có${x.name ? ` (${x.name})` : ""}. Đổi mã khác để lưu.`;
 
@@ -24,6 +24,7 @@
     { id: "isn", btn: "#sh [data-isok]", tel: "#isp", of: (i) => ({ c: "msup", except: i.dataset.dx, doc: {} }) },
     ...[["mmsn", "mmsok", "#mmsp"], ["fsn", "fsok", "#fsp"], ["fbsnn", "fbsok", "#fbsnp"]].map(([id, b, tel]) => ({ id, btn: `#sh [data-${b}]`, tel, use: "again", of: () => ({ c: "msup", doc: {} }) })),
     { id: "mu-n", btn: "#sh2 [data-y]", tel: "#mu-p", of: (i) => ({ c: "munits", except: i.dataset.dx, doc: { stage: i.dataset.ds } }) },
+    { id: "vc-n", btn: "[data-kpvcsave]", tel: "#vc-p", of: (i) => ({ c: "carriers", except: i.dataset.dx, doc: {} }) }, // đơn vị vận chuyển (kamy-vanchuyen.js)
   ];
   function look(F, i) { // null: không trùng
     const v = i.value;

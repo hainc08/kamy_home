@@ -80,7 +80,7 @@ Object.assign(window.T, {
 // Điền độ dài từng cây vải của màu đầu tiên (form Nhập vải)
 T.roll = async (L) => { for (let j = 0; j < L.length; j++) { if (!T.q(`#sh [data-frl="0|${j}"]`)) await T.sel("#sh [data-fbrl='0']"); T.set(T.q(`#sh [data-frl="0|${j}"]`), L[j]); await T.sl(60); } };
 // Phiếu chi nhánh: type in|out|ret|back|wsh|xin|xout; cells {"Đen|S":3}; dừng lại trước khi lưu nếu dry
-T.br = async ({ type, br = "b1", code = "AO-01", cells, price, partner, paid, fee, dest, unit, restock, note, dry, xong }) => {
+T.br = async ({ type, br = "b1", code = "AO-01", cells, price, partner, paid, fee, car, feePd, dest, unit, restock, note, dry, xong }) => {
   __ev("close()"); document.querySelector("#ov2").classList.remove("on"); await T.until(() => __ev(`!!BRS['${br}']`), 6000, "chi nhánh " + br); __ev(`brView('${br}')`); await T.sl(150);
   const nb = T.q(`#sh [data-bnew="${type}"]`); if (!nb) throw new Error("không có nút phiếu " + type + " | có: " + T.qa("#sh [data-bnew]").map((x) => x.dataset.bnew).join(",")); nb.click(); await T.sl(250);
   T.set("#bsq", code); await T.sl(150); await T.sel(`#sh [data-bsadd="${code}"]`); await T.sl(120);
@@ -89,13 +89,17 @@ T.br = async ({ type, br = "b1", code = "AO-01", cells, price, partner, paid, fe
   if (partner) { await T.sel("#bs-p"); await T.sel(`#sh2 [data-pick="${partner}"]`); await T.sl(150); }
   if (unit) T.set("#bs-u", unit); if (dest) await T.sel(`#sh [data-bsd="${dest}"]`); if (restock === false) T.set("#bs-rs", false);
   if (paid != null) T.set("#bs-pd", paid); if (fee != null) T.set("#bs-fee", fee); if (note) T.set("#bs-n", note);
+  // CR-014 B: phí mặc định chưa trả. Không ghi feePd thì bấm Trả đủ (như trước đây); car: chọn đơn vị vận chuyển
+  if (fee) { await T.until(() => T.q("#kpvc"), 3000, "ô đơn vị vận chuyển"); if (car) await T.vcPick(car); if (feePd == null) await T.sel("#sh [data-kpvcfull]"); else if (feePd) T.set("#kpvc-pd", feePd); await T.sl(60); }
   const k = T.toasts.length, t0 = T.text("#sh"); if (dry) return { txt: t0 };
   await T.sel("#sh [data-bsok]"); const asks = await T.asks(3, 500); await T.sl(600);
   if (xong) await T.xfAll();
   return { asks, txt: t0, toasts: T.toasts.slice(k).map((x) => x.s) };
 };
+// Chọn đơn vị vận chuyển ở ô trên phiếu (CR-014 B, kamy-vanchuyen.js)
+T.vcPick = async (id) => { await T.sel("#sh [data-kpvcpick]"); await T.until(() => T.q(`#kpvcov [data-kpvcto="${id}"]`), 3000, "đơn vị " + id); T.q(`#kpvcov [data-kpvcto="${id}"]`).click(); await T.sl(80); };
 // Chuyển hàng hai bên (CR-004): bấm một nút trong phiếu đang mở; đi hết hai bên bằng quyền Chủ shop
-T.xf = async (a) => { const st = (await T.until(() => T.q("#kpxd"), 4000, "phiếu chuyển")).dataset.st; await T.sel(`#kpxd [data-xa="${a}"]`); await T.until(() => T.q("#kpxd")?.dataset.st !== st, 5000, "bước " + a).catch((e) => { throw new Error(e.message + " | " + T.toasts.slice(-2).map((x) => x.s).join(" / ")); }); await T.sl(120); };
+T.xf = async (a) => { const st = (await T.until(() => T.q("#kpxd"), 4000, "phiếu chuyển")).dataset.st; await T.sel(`#kpxd [data-xa="${a}"]`); await T.until(() => { const y = document.querySelector("#ov2.on #sh2 [data-y]"); if (y) y.click(); return T.q("#kpxd")?.dataset.st !== st; }, 5000, "bước " + a).catch((e) => { throw new Error(e.message + " | " + T.toasts.slice(-2).map((x) => x.s).join(" / ")); }); await T.sl(120); };
 T.xfAll = async () => { for (const a of ["accept", "confirm"]) if (T.q(`#kpxd [data-xa="${a}"]`)) await T.xf(a); };
 T.xfOpen = async (id) => { await T.until(() => kpXf.open(id), 5000, "phiếu " + id); await T.sl(120); };
 // Xóa / khôi phục phiếu chi nhánh

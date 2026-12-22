@@ -123,7 +123,7 @@
 ${t.x && t.st !== "done" ? `<div class="note" style="margin-top:10px">${t.st === "cancel" ? "Đã hủy" : t.x.side === "br" ? "Chi nhánh xin hủy" : "Kho tổng xin hủy"}: <b>${h(t.x.reason)}</b> · 👤 ${h(t.x.byName)} · ${when(t.x.at)}</div>` : ""}
 ${wait ? `<div class="note" style="margin-top:10px">${wait}</div>` : ""}${edit ? '<div class="hint" style="margin:10px 0 0">Đếm hàng rồi sửa cột Nhận nếu khác số gửi.</div>' : ""}
 <div class="wrapx" style="margin-top:10px"><table class="inv-tb"><thead><tr><th>Mã · màu · size</th><th class="r">Gửi</th>${show ? '<th class="r">Nhận</th>' : ""}</tr></thead><tbody>${rows}</tbody></table></div>
-<div class="tot" style="margin-top:8px"><span>Tổng</span><b data-xtot>${tot(t, t.recv)}</b>${t.fee ? `<span>Phí chuyển hàng (${t.feeM === "transfer" ? "chuyển khoản" : "tiền mặt"})</span><b class="money">${(+t.fee).toLocaleString("vi-VN")} đ</b>` : ""}</div>
+<div class="tot" style="margin-top:8px"><span>Tổng</span><b data-xtot>${tot(t, t.recv)}</b>${t.fee ? `<span>Phí chuyển hàng (${t.feeM === "transfer" ? "chuyển khoản" : "tiền mặt"})${window.kpVc ? window.kpVc.feeTxt(t) : ""}</span><b class="money">${(+t.fee).toLocaleString("vi-VN")} đ</b>` : ""}</div>
 ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
 <div class="kpxb">${B.join("")}<button class="btn g" data-xclose data-nopin>Đóng</button></div>
 <h3 style="margin:16px 0 6px">Nhật ký phiếu</h3>${(t.hist || []).slice().reverse().map((x) => `<div class="sb" style="padding:6px 0;border-top:1px solid var(--line)">${when(x.at)} · 👤 ${h(x.byName || "")} · <b>${h(x.act)}</b>${x.thay ? " (làm thay chi nhánh)" : ""}${x.txt ? " · " + h(x.txt) : ""}</div>`).join("")}</div>`;
@@ -161,6 +161,8 @@ ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
     try {
       const fin = a === "cancel" ? t.st === "done" : a === "agree" && t.x?.prev === "done";
       if (fin && !(await okNeg({ ...t, lines: t.recv || t.lines }, a === "agree" ? "Đồng ý hủy" : "Vẫn xin hủy"))) return;
+      const vm = fin && window.kpVc ? window.kpVc.backMsg(id) : ""; // CR-014 B: phí đã trả cộng lại vào Tồn quỹ khi hủy
+      if (vm && !(await A().ask(vm.replace(/^(<br>)+/, ""), a === "agree" ? "Đồng ý hủy" : "Vẫn xin hủy", "Phí vận chuyển của phiếu"))) return;
       if (a === "cancel") { const r = await askCancel(); if (!r.ok) return; body.reason = r.reason; }
       if (a === "recheck") { body.reason = await askWhy("Trả lại để chi nhánh kiểm", "Trả lại"); if (!body.reason) return; }
       if (a === "refuse_back") { body.reason = await askWhy("Không nhận hàng trả về", "Không nhận hàng"); if (!body.reason) return; }
@@ -258,7 +260,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
   window.kpXf = {
     // Gọi từ brCommit: gửi phiếu mới. Trả mã phiếu, null nếu chưa lưu được (phiếu đang soạn giữ nguyên).
     async create(BS, L) {
-      const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash" };
+      const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash", ...(BS.type === "in" && +BS.fee > 0 ? { car: BS.car || "", feePd: +BS.feePd || 0 } : {}) }; // CR-014 B: đơn vị vận chuyển, số đã trả
       const k = JSON.stringify(b); // gửi lại đúng phiếu đó do mất mạng thì giữ mã cũ, server không trừ kho lần hai
       if (BS.kpKey !== k) { BS.kpKey = k; BS.kpId = newId(); }
       const id = BS.kpId;
