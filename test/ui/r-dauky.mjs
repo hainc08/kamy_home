@@ -60,7 +60,7 @@ tc("DK-05hang", "CR-006 B", "Cao", "Hàng thành phẩm đầu kỳ chưa có gi
 });
 tc("DK-06", "CR-006 B", "Cao", "Không có hàng đầu kỳ ở xưởng: mọi số giữ nguyên", { given: "Dữ liệu sản xuất, bán hàng thường", steps: "So số của app sau khi vá với cách tính gốc", expect: "Giống hệt", seed: DB({ products: { "AO-01": prod("AO-01", { stock: { "Đen__S": 85 }, cost: 88000 }) }, mprod: { c: { op: "in", stage: "cat", from: "", lines: [ln(100, { to: "m1" })], wage: 0, at: AT }, ...FLOW }, moves: MVS(10) }) }, async ({ p }) => {
   await seen(p, "MP.length===3&&MV.length===2&&!!BOM['AO-01']"); const a = [await cogs(p), await nums(p)];
-  yes(await p.run(() => { const src = __ev("rcBuild.toString()"), old = src.replace("+(d.op==='ot'?+l.ov||0:0)", ""); if (old === src) return false; __ev(`rcBuild=eval(${JSON.stringify("(" + old + ")")})`); return true; }), "không thấy chỗ vá");
+  yes(await p.run(() => { const src = __ev("rcBuild1.toString()"), old = src.replace("+(d.op==='ot'?+l.ov||0:0)", ""); if (old === src) return false; __ev(`rcBuild1=eval(${JSON.stringify("(" + old + ")")})`); return true; }), "không thấy chỗ vá");
   eq([await cogs(p), await nums(p)], a, "so với công thức gốc"); eq(a[0], 23000, "giá vốn theo tiền công thật (không có vải dùng)");
 });
 

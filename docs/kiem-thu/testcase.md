@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 324 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 338 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -62,7 +62,7 @@ File `test/ui/b-khach.mjs`, 15 ca.
 | CN-07 | BR-CN-02 | Cao | Trả sau không gắn phiếu thì trừ vào phiếu cũ trước | 2 phiếu bán 400.000 và 600.000 chưa trả; thu 500.000 không gắn phiếu | Xem còn nợ từng phiếu | Phiếu cũ hết nợ, phiếu mới còn 500.000 |
 | CN-08 | BR-TT-01 | Vừa | Sửa khoản thu | Khoản thu 2.000.000 | Thu chi → khoản thu → Sửa → 1.800.000 → Lưu → đồng ý | Khoản thu 1.800.000, công nợ 1.700.000 |
 | CN-09 | BR-TT-02, NFR-04 | Cao | Xóa khoản thu rồi khôi phục | Khoản thu 2.000.000 | Thu chi → mở khoản thu → Xóa → đồng ý; khôi phục ở nhật ký | Xóa: nợ 3.500.000; khôi phục: nợ 1.500.000 |
-| CN-10 | BR-KH-03 | Vừa | Xóa khách còn nợ: cảnh báo, khôi phục được | Khách Một nợ 1.500.000 | Chi tiết khách → Sửa thông tin → Xóa → đồng ý; khôi phục | Câu hỏi có nhắc còn nợ; khôi phục lại đủ |
+| CN-10 | BR-KH-03, CR-029 | Vừa | Xóa khách còn nợ, còn phiếu: báo lý do, không xóa | Khách Một nợ 1.500.000, có phiếu bán và lần trả tiền | Chi tiết khách → Sửa thông tin → Xóa | Báo Chưa xóa được kèm số phiếu đang dùng tới; khách vẫn còn |
 | CN-11 | 2.1, BR-KH-01 | Vừa | Thêm khách mới, bắt buộc có tên | Màn Khách | + Thêm mới → Khách xưởng → bỏ trống tên → Lưu; điền “Chị Lan” → Lưu | Báo “Cần nhập tên”; sau đó có khách Chị Lan |
 | CN-12 | G-12, 1.5 | Cao | Hủy đơn mà khách đã trả tiền riêng | Bán chịu 600.000, khách trả sau 600.000 không gắn phiếu | Hủy đơn bán | Công nợ thành -600.000 (shop giữ tiền của khách) và người hủy được báo trước điều này |
 | CT-01 | G-14, BR-CT-02 | Vừa | Sửa phiếu bán không làm mất ảnh chứng từ chuyển khoản | Bán 3 cái, chuyển khoản 600.000, khoản thu có 1 ảnh chứng từ | Sửa phiếu còn 2 cái, trả 400.000 | Ảnh chứng từ vẫn gắn với khoản thu của phiếu |
@@ -192,7 +192,7 @@ File `test/ui/g-tien.mjs`, 20 ca.
 
 ## Mật mã, bàn giao, sao lưu, xuất file, cài đặt, lịch sử (docs/spec/06)
 
-File `test/ui/h-hethong.mjs`, 16 ca.
+File `test/ui/h-hethong.mjs`, 17 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -212,6 +212,7 @@ File `test/ui/h-hethong.mjs`, 16 ca.
 | LS-01 | CR-001 Lịch sử thay đổi | Cao | Lịch sử thay đổi ghi ai, lúc nào, cũ → mới | Có dữ liệu | Sửa tên khách; mở Nhân viên → Lịch sử thay đổi | Có dòng Sửa, hiện tên cũ và tên mới |
 | LS-02 | CR-001 | Cao | Nhân viên thường không xem được lịch sử thay đổi | Nhân viên bán hàng | Gọi /api/audit bằng tài khoản nhân viên | Bị từ chối (403) |
 | AI-01 | CR-002 | Vừa | AI tắt: gõ lệnh, ghim lệnh, đính kèm vẫn có, không treo | Chưa bật AI | Ô tìm ở Kho: xem nút đính kèm; gõ “AO-01” rồi Enter | Có nút đính kèm, tìm ra AO-01, không lỗi |
+| CS-03 | CR-024 mục 6 | Vừa | Cài đặt › Cần kiểm tra: liệt kê khách dư tiền, ảnh chứng từ của khoản đã xóa, phiếu sắp hàng và phiếu cắt kẹt; sửa được ngay | Khách Một trả 300.000 không có đơn; 1 ảnh chứng từ của khoản thu đã xóa; 1 phiếu sắp hàng ghi bán xong nhưng phiếu bán đã hủy; 1 phiếu cắt ghi đã cắt nhưng phiếu báo cắt đã xóa | Mở Cài đặt; bấm Mở lại phiếu, Đưa về Chờ cắt | Có 4 dòng; sau khi bấm, phiếu sắp hàng mở lại, phiếu cắt về Chờ cắt, còn 2 dòng |
 
 ## Nhiều máy, mất mạng, tốc độ (docs/spec/00 NFR, docs/spec/07)
 
@@ -455,7 +456,7 @@ File `test/ui/s-goiy.mjs`, 4 ca.
 
 ## Vòng đời doanh nghiệp (CR-024): đi qua giao diện thật, sau mỗi bước soi quỹ, kho, chi nhánh, đang sản xuất, NVL, vải, nợ các bên, doanh thu, giá vốn, lãi.
 
-File `test/ui/t-tongthe.mjs`, 4 ca.
+File `test/ui/t-tongthe.mjs`, 8 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -463,3 +464,30 @@ File `test/ui/t-tongthe.mjs`, 4 ca.
 | TT-02 | Yêu cầu 20, CR-024 | Cao | Vòng đời bán hàng: nhập, trả NCC, bán, khách trả, tặng, chi nhánh, chi phí | Kho có 40 cái, Q1 có 10 cái, giá vốn 90.000 | Mua hàng trả một phần, trả lại NCC, bán trả đủ, bán nợ, khách trả tốt và hỏng, tặng, thu nợ, chuyển Q1 có phí, Q1 bán lẻ, bán nợ, khách trả, xuất hỏng, trả kho, chi phí | Sau từng bước mọi số đổi đúng; Vốn thực tế luôn khớp lãi ròng từng đồng |
 | TT-03 | Yêu cầu 20, CR-024 | Cao | Kho tổng, xưởng, tiền: tạo rồi hủy thì mọi số về như cũ, khôi phục thì về như lúc tạo | Có sẵn hàng, vải, NVL, nợ NCC | Lần lượt bán, nhập, khách trả, trả NCC, xuất khác, báo cắt, hoàn thiện, chi phí, mua NVL: tạo, hủy hoặc xóa, khôi phục | Quỹ, tồn, nợ, vốn, doanh thu, giá vốn, lãi trở lại đúng từng đồng; kết sổ khớp tồn quỹ |
 | TT-04 | Yêu cầu 20, CR-024 | Cao | Chi nhánh: tạo rồi hủy thì mọi số về như cũ, khôi phục thì về như lúc tạo | Có sẵn hàng, vải, NVL, nợ NCC | Lần lượt bán lẻ, bán nợ, khách trả, nhập khác, xuất khác, gửi lại xưởng: tạo, hủy hoặc xóa, khôi phục | Quỹ, tồn, nợ, vốn, doanh thu, giá vốn, lãi trở lại đúng từng đồng; kết sổ khớp tồn quỹ |
+| TT-05 | CR-024 mục 1 | Cao | Hàng chi nhánh gửi lại xưởng về kho mang theo giá vốn, cộng tiền công | Q1 có 10 cái giá vốn 90.000, xưởng hoàn thiện chưa giữ hàng nào | Q1 gửi 4 cái cho Hoàn Thiện A; xưởng hoàn thiện xong nhập kho 4 cái | Giá vốn mỗi cái nhập kho = 90.000 + tiền công hoàn thiện; Vốn thực tế cuối bằng lúc đầu, lãi không đổi |
+| TT-06 | CR-024 mục 2, 3 | Cao | Chi nhánh trả hàng hỏng: giữ giá vốn chờ thanh lý; bán thanh lý tiền vào quỹ, lãi lỗ = tiền bán − giá vốn | Q1 có 10 cái giá vốn 90.000 | Q1 trả 2 cái hỏng về mục hàng hỏng; bán thanh lý 2 cái × 30.000 tiền mặt | Lúc trả: lãi, Vốn thực tế không đổi, hàng hỏng chờ thanh lý +2 giá trị 180.000. Lúc bán: tiền mặt và Kết sổ +60.000, lãi −120.000, lệch 0 |
+| TT-07 | CR-024 mục 2 | Cao | Hàng hỏng ở hoàn thiện (đã tính lỗ lúc báo hỏng) bán thanh lý: tiền vào quỹ, lãi cộng đúng tiền bán | Hoàn thiện đã báo hỏng 1 cái, đang chờ thanh lý | Bán thanh lý 1 cái × 20.000 | Tiền mặt và Kết sổ +20.000, lãi +20.000, lệch 0 |
+| TT-08 | CR-024 mục 4 | Vừa | Vốn thực tế giải thích các khoản làm lệch so với lãi: đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh, hàng hỏng chờ thanh lý | Đã chi đầu tư 1.000.000, chi phí 500.000 chưa trả, Q1 nhập khác 2 cái giá 90.000, Q1 trả 1 cái hỏng | Mở Vốn thực tế | Có dòng Hàng hỏng chờ thanh lý 90.000 trong phần hàng; phần giải thích có đầu tư 1.000.000, chi phí chưa trả 500.000, nhập khác 180.000 |
+
+## Rút tiền ra khỏi gian hàng (CR-025): trừ tồn quỹ, vào tiền ra của Kết sổ, không đổi lãi, Vốn thực tế giảm và ghi rõ đã rút
+
+File `test/ui/u-ruttien.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| RT-01 | CR-025 | Cao | Chủ rút 5.000.000 tiền mặt lý do Chủ lấy lãi: tồn quỹ và Vốn thực tế giảm, Kết sổ có tiền ra, lãi giữ nguyên | Cửa hàng có hàng, chưa rút lần nào | Báo cáo → Tồn quỹ → Rút tiền → 5.000.000, Tiền mặt, Chủ lấy lãi → Lưu; mở Vốn thực tế | Tiền mặt −5.000.000, Kết sổ tiền ra +5.000.000, lãi không đổi, Vốn thực tế −5.000.000 và có dòng Đã rút 5.000.000 |
+| RT-02 | CR-025 | Vừa | Lịch sử rút tìm được theo lý do, có tổng theo từng lý do | Đã rút 1.000.000 và 2.000.000 lý do Chủ lấy lãi, 500.000 lý do Cho mượn | Phiếu → Vốn và chi phí; gõ tìm Chủ lấy lãi | Bảng tổng có Rút tiền · Chủ lấy lãi 3.000.000 và Cho mượn 500.000; tìm theo lý do chỉ còn hai khoản Chủ lấy lãi |
+| RT-03 | CR-025 | Cao | Sửa khoản rút phải có mật mã và lý do | Đã rút 1.000.000, đã đặt mật mã | Mở khoản rút → sửa thành 1.200.000 → Lưu; gọi thẳng server không có vé | Hỏi mật mã và lý do trước khi lưu; điền đúng thì lưu 1.200.000; server không có vé trả 428 |
+| RT-04 | CR-025 | Cao | Nhân viên không rút được tiền, kể cả người có quyền ghi vốn, chi phí | Nhân viên Bán hàng có thêm quyền ghi vốn, chi phí | Mở Tồn quỹ và form ghi khoản; gọi thẳng server ghi khoản rút | Không có nút Rút tiền; server trả 403; khoản chi phí thường vẫn ghi được |
+
+## Xóa được khi chưa phát sinh (CR-029): còn tồn, còn phiếu đang hiệu lực thì báo lý do, không xóa
+
+File `test/ui/v-xoa.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| XO-01 | CR-029 | Cao | Xóa mã NVL còn tồn bị chặn và báo lý do | NVL CHI còn 12 cuộn | Mở NVL CHI → Xóa | Báo Còn tồn 12 cuộn, mã vẫn còn |
+| XO-02 | CR-029 | Cao | NVL tồn 0, chưa có phiếu thì xóa được | NVL KHUY tồn 0, chưa có phiếu | Mở NVL KHUY → Xóa → xác nhận | Mã KHUY không còn |
+| XO-03 | CR-029 | Vừa | Màn chi tiết vải có nút Xóa mã vải, chưa phát sinh thì xóa được | Mã vải V9 chưa nhập lần nào | Mở vải V9 → Xóa mã vải → xác nhận | Mã V9 không còn |
+| XO-04 | CR-029 | Cao | Server từ chối xóa thẳng thứ đang dùng (409) | NVL CHI còn tồn, khách k1 có phiếu bán | Gọi thẳng server xóa CHI, xóa k1 | Cả hai 409 kèm lý do, dữ liệu còn nguyên |
+| XO-05 | CR-029 mục 4 | Cao | Mã hàng tạo nhầm, chưa có hàng, chưa có phiếu thì xóa hẳn được; mã đã có phiếu vẫn chỉ dừng kinh doanh | Mã NHAM vừa tạo, chưa có gì; mã AO-01 còn hàng | Mở NHAM → Xóa mã → xác nhận; gọi thẳng server xóa AO-01 | NHAM không còn; AO-01 bị từ chối 409 |

@@ -70,6 +70,7 @@ US-CH-01. Given kho tổng 20, When gửi 10 sang B, Then kho tổng 10, đang c
 | cap | Góp vốn | Vốn ban đầu, Góp thêm vốn, Bổ sung vốn | Cộng (luôn coi như đã trả) |
 | inv | Chi đầu tư | Máy móc, thiết bị; Sửa sang cửa hàng; Kệ, tủ, trang trí; Khác | Trừ khi đã trả |
 | exp | Chi phí hoạt động | Mặt bằng; Lương nhân viên; Điện, nước, mạng; Vận chuyển; Quảng cáo; Bao bì; Khác | Trừ khi đã trả |
+| draw | Rút tiền (CR-025) | Chi tiêu cá nhân, gia đình; Chủ lấy lãi; Việc chung ngoài shop; Trả nợ riêng; Đầu tư riêng; Cho mượn; Khác | Trừ ngay (luôn coi như đã trả). Không phải chi phí, không trừ lãi. Chỉ Admin, Chủ shop ghi (server 403); mở từ nút Rút tiền ở Tồn quỹ hoặc Vốn và chi phí; sửa, xóa cần mật mã và lý do |
 
 Trường: kind, cat, amount ("Nhập số tiền"), method, paid (mặc định "Chưa thanh toán"), pays, note, at; lương thêm emp, salBase, offDays, workDays; bổ sung vốn thêm vb:true; phí chi nhánh thêm bmove.
 

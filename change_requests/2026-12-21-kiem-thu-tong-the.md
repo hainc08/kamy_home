@@ -69,7 +69,7 @@ Chủ dự án chuyển lại; số mục theo bản báo cáo gửi khách (8 m
 > 7. Cái này ở mục uỷ quyền se tích vào để bật tắt quyền này, kiểm trả lỗi không lưu được công đoạn mới thì xử lý hợp lý
 > 8. Thêm 1 mục (rút tiền) ở mục báo cáo … (tách thành CR-025)
 
-## Sẽ làm (đọc từ câu trả lời, chờ duyệt kế hoạch)
+## Phần còn lại (mục 1–7): đã làm 22/12/2026, kế hoạch `docs/superpowers/plans/2026-12-22-cr024-cr025-cr029.md`
 
 | Mục | Làm gì | Đổi số liệu |
 |---|---|---|
@@ -80,3 +80,17 @@ Chủ dự án chuyển lại; số mục theo bản báo cáo gửi khách (8 m
 | 5 | Xóa, hủy phiếu sau thì hỏi rõ phiếu trước sẽ ra sao; đồng ý thì phiếu trước về đúng trạng thái: phiếu cắt về Chờ cắt, phiếu sắp hàng mở lại, phiếu trở hàng trả lại số đã chia. | Không đổi tiền |
 | 6 | Sửa bốn chỗ: báo mất mạng, báo trước khi hủy đơn khách đã trả tiền riêng, ảnh chuyển khoản đi theo khi sửa phiếu, mở Cài đặt từ đâu cũng thấy sao lưu. Thêm mục "Cần kiểm tra" trong Cài đặt: khách đang dư tiền vì đơn đã hủy, khoản thu có ảnh mà không còn phiếu, phiếu cắt, sắp hàng, trở hàng kẹt trạng thái, lần sao lưu gần nhất, tình trạng kết nối. | Không đổi tiền |
 | 7 | Quyền tích ở màn Nhân viên áp cho cả Bán hàng, Thủ kho, chặn ở server như Chủ shop (CR-023): không có "Xem giá vốn" thì không thấy giá vốn và server không gửi giá vốn xuống. Sửa lỗi người có quyền sản xuất không lưu được công đoạn. | Không đổi tiền |
+
+## Đã đổi (phần còn lại, 22/12/2026)
+
+| Mục | Đã làm | Kiểm bằng |
+|---|---|---|
+| 1 | Nhóm `wsh_gia_von`: phiếu gửi xưởng ghi giá vốn FIFO theo mã, màu; phiếu sản xuất nối với nó lấy làm giá nền; `rcBuild` tính lại tới khi ổn định (tối đa 4 vòng), áp cả phiếu cũ | TT-05 |
+| 2 | Nhóm `hang_hong_thanh_ly`: kho hàng hỏng (D) theo lớp FIFO; thanh lý lấy ra từ D, doanh thu cộng tiền bán, giá vốn cộng giá vốn lớp lấy ra; Tồn quỹ, Kết sổ cộng tiền (tiền mặt vì màn thanh lý chưa có ô chọn cách trả) | TT-06 (cả tab Báo cáo), TT-07 |
+| 3 | Chi nhánh trả hàng hỏng vào D với giá vốn, không cộng kho tổng; Vốn thực tế có dòng "Hàng hỏng chờ thanh lý". Hàng hỏng ở hoàn thiện vẫn tính lỗ lúc báo hỏng (khách chưa trả lời câu 1), vào D với giá 0 | TT-06, TT-08 |
+| 4 | Nhóm `von_giai_thich`: mục "Vì sao So với vốn ban đầu khác lãi" | TT-08 |
+| 5 | Nhóm `huy_phieu_sau`: xóa phiếu sản xuất có dòng cắt → phiếu cắt về Chờ cắt; hủy phiếu bán → phiếu sắp hàng mở lại; xóa phiếu sắp hàng đã chia → trở hàng trả lại số đã chia. Hỏi rõ trước | CT-, PK-, TH- |
+| 6 | Thanh đỏ báo mất mạng (shim); nhóm `canh_bao_sot` (báo khách sẽ dư tiền khi hủy, ảnh chuyển khoản đi theo khi sửa phiếu, sao lưu hiện từ mọi đường vào Cài đặt); nhóm `can_kiem_tra` + `kpCanKT` (mục Cần kiểm tra ở Cài đặt, có nút sửa) | CN-12, CT-01, SL-03, CS-03 |
+| 7 | `rightcheck` áp cho mọi nhân viên; giá vốn mã chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu; lưu công đoạn cần `m_edit`; nhân viên không lập phiếu không nhận thu chi, vốn, giá vốn; chi tiết mã chỉ hiện giá vốn khi có "Xem giá vốn" (nhóm `an_gia_von`) | `test/rightcheck.test.mjs`, `test/rights-api.test.mjs`, NV-02, 05, 06, 12 |
+
+Còn giới hạn: Bán hàng, Thủ kho có lập phiếu vẫn nhận giá vốn mã trong dữ liệu (app cần để tính giá vốn dòng phiếu và giá vốn bình quân khi nhập); chỉ ẩn trên màn hình. Khôi phục một đơn đã hủy không tự đánh dấu lại phiếu sắp hàng là xong. Ô "Tổng tài sản" ở Tổng quan đầu tư chưa cộng hàng hỏng chờ thanh lý.

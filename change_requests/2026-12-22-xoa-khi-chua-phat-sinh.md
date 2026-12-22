@@ -44,3 +44,13 @@ Sửa một lỗ hổng: hiện xóa mã NVL còn tồn làm giá trị kho, V�
 | --- | --- | --- |
 | "Về 0" nghĩa là gì | Tồn 0, nợ 0 và mọi phiếu liên quan đã hủy hoặc xóa | Còn phiếu hiệu lực mà xóa mã thì báo cáo cũ mất tên, lệch số |
 | Mã hàng có lịch sử | Vẫn chỉ dừng kinh doanh | Giữ luật khách đã chốt ở CR-016 |
+
+## Đã đổi (22/12/2026)
+
+- Luật chung `usedBy(db, nhóm, mã)` ở `local/usecheck.mjs`: còn tồn (mã hàng, NVL, vải) hoặc còn phiếu chưa hủy, chưa xóa dùng tới thì trả lý do. Dùng chung cho server (xóa thẳng trả 409) và màn hình (`local/kamy-xoa.js`, nhóm `xoa_chua_phat_sinh`).
+- Nút Xóa ở NVL, NCC vải NVL, xưởng, khách và NCC hàng: chưa đủ điều kiện thì báo lý do rồi dừng, ví dụ "Chưa xóa được: Còn tồn 12 cuộn".
+- Màn chi tiết vải có nút "Xóa mã vải".
+- Mã hàng chưa có hàng, chưa có phiếu: nút Dừng kinh doanh hỏi "Xóa hẳn mã này?"; đã có thì vẫn chỉ dừng kinh doanh (CR-016).
+- Xóa cần mật mã và lý do, ghi Lịch sử chỉnh sửa; xóa mã hàng ghi vào nhật ký xóa như trước.
+- Khôi phục: khách và mã hàng đã xóa khôi phục được ở màn "Phiếu đã hủy, xóa" như trước. Chưa làm: khôi phục mã NVL, vải, NCC vải NVL, xưởng (app gốc chưa có; các mã này chỉ xóa được khi trống nên không mất số liệu).
+- Kiểm bằng: `test/usecheck.test.mjs`, XO-01..05.

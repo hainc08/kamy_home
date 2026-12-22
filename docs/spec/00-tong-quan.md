@@ -125,7 +125,7 @@ Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo 
 
 - Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình (BR-SYS-01).
 - Sửa phiếu: chỉ chủ hoặc chính người tạo (BR-PH-10). Xóa phiếu sản xuất/khoản trả: người tạo hoặc Toàn quyền.
-- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Chủ shop, server kiểm từng quyền ghi (`07` §7.4). Với Bán hàng và Thủ kho, quyền chi tiết vẫn chỉ kiểm ở trình duyệt, trừ `i_edit`, `h_view` và chuyển hàng: `t_ok`, đúng chi nhánh, `s_out`/`s_in` (`04` §4.1a) (R1). Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
+- **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `settings` (trừ tồn đầu kỳ), `pin`, `backups`, `secure` chỉ Admin ghi. Bảng đầy đủ ở `07` §7.4. Với Chủ shop, server kiểm từng quyền ghi (`07` §7.4). Từ CR-024 mục 7, server kiểm từng quyền ghi cho cả Bán hàng, Thủ kho như Chủ shop (`local/rightcheck.mjs`); giá vốn mã chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu; lưu công đoạn cần `m_edit`. Nhân viên không lập phiếu nào thì server không gửi thu chi (thiếu `k_view`), vốn (thiếu `i_view`), giá vốn (thiếu `p_cost`); người lập phiếu vẫn nhận giá vốn vì app tính giá vốn dòng phiếu trên máy. Rút tiền chỉ Admin, Chủ shop. Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
 - **Xóa lịch sử chỉnh sửa:** Admin và Chủ shop (`06` §6.9).
 
 ## 4. Đặc tả module

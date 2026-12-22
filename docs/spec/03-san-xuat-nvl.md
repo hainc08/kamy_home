@@ -140,6 +140,13 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn giá 30.000, Then giá = 25.000. US-NVL-02. Given mã A định mức 0,5 cuộn chỉ/sp, When báo cắt 100 sp mã A, Then tồn chỉ giảm 50 và có `matmv use auto`.
 
+### 3.7a Xóa khi chưa phát sinh (CR-029)
+
+- Mã NVL, mã vải, NCC vải NVL, xưởng, khách, NCC hàng, mã hàng: xóa được khi tồn bằng 0 và không còn phiếu nào chưa hủy, chưa xóa dùng tới (luật `local/usecheck.mjs`). Chưa đủ thì nút Xóa báo lý do ("Còn tồn 12 cuộn", "Có 3 phiếu NVL, vải đang dùng tới"), server cũng trả 409.
+- Màn chi tiết vải có nút "Xóa mã vải". Mã hàng chưa có hàng, chưa có phiếu (tạo nhầm) thì nút Dừng kinh doanh hỏi xóa hẳn; đã có thì giữ CR-016.
+- Xóa cần mật mã và lý do, ghi Lịch sử chỉnh sửa.
+- Phiếu sau bị xóa, hủy (CR-024 mục 5): xóa phiếu sản xuất có dòng cắt thì phiếu cắt về Chờ cắt; hủy phiếu bán thì phiếu sắp hàng mở lại; xóa phiếu sắp hàng đã chia vào trở hàng thì trở hàng trả lại số đã chia. App hỏi rõ trước khi làm.
+
 ## 3.8 Giao việc cắt, giao hàng và trang việc (CR-003)
 
 **Giao việc.** Trong phiếu cắt đang chờ cắt có khung "Người cắt"; trong đơn bán (tại shop, online) có khung "Người giao hàng". Danh sách phiếu ghi tên người làm và tiến độ.

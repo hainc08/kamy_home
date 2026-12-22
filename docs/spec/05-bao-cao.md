@@ -57,6 +57,11 @@ Tính lại toàn bộ mỗi lần xem. Người làm phải giữ nguyên logic
 - **Vốn thực tế** = Tồn quỹ + giá trị kho tổng + hàng đang chuyển + Σ giá trị chi nhánh (FIFO, lô mới nhất trước) + hàng đang sản xuất + NVL + vải + khách nợ. Nợ phải trả = NCC hàng + NCC vải/NVL + xưởng. Sau khi trả nợ = Vốn thực tế − Nợ phải trả. Chênh lệch = Sau khi trả nợ − Vốn ban đầu.
 - **Hàng đang chuyển** (CR-004) = giá trị FIFO của (kho tổng + đang chuyển) − giá trị FIFO kho tổng, nên Vốn thực tế không đổi trong lúc phiếu chuyển chờ xác nhận. Không có phiếu đang chuyển thì bằng 0. Tổng tài sản (Tổng quan đầu tư) cộng cùng số này; màn Tiền vốn trong kho và chi nhánh cộng số đang chuyển × giá vốn mã.
 
+- **Rút tiền** (CR-025): `capital {kind:'draw'}` trừ Tồn quỹ (dòng "Rút tiền" ở chi tiết Tồn quỹ), vào tiền ra của Kết sổ, không phải chi phí nên không trừ lãi. Vốn thực tế giảm đúng số đã rút.
+- **Hàng hỏng chờ thanh lý** (CR-024 mục 2, 3): chi nhánh trả hàng hỏng vào kho hàng hỏng giữ giá vốn (FIFO), nằm trong Vốn thực tế ở dòng "Hàng hỏng chờ thanh lý". Hàng hỏng ở hoàn thiện đã tính lỗ lúc báo hỏng, vào kho này với giá 0. Bán thanh lý: tiền vào Tồn quỹ và Kết sổ (tiền mặt), doanh thu cộng tiền bán, giá vốn cộng giá vốn lớp hàng hỏng lấy ra (FIFO); như nhau ở Tổng quan và tab Báo cáo.
+- **Vì sao So với vốn ban đầu khác lãi** (CR-024 mục 4): màn Vốn thực tế liệt kê các khoản làm Vốn thực tế đổi mà lãi không đổi: đã rút tiền, đã chi đầu tư, chi phí chưa trả, hàng Nhập khác ở chi nhánh. Chỉ để đối chiếu.
+- **Hàng chi nhánh gửi lại xưởng** (CR-024 mục 1): phiếu `wsh` mang giá vốn đang có của hàng (FIFO chi nhánh); hàng về kho đúng giá đó cộng tiền công sửa nếu có. Tính lại cho cả phiếu cũ.
+
 ## 5.6 Báo cáo phụ
 
 | Báo cáo | Người xem | Nội dung | Xuất |
