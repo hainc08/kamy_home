@@ -1047,6 +1047,13 @@ const HTML_FIXES = {
     ["add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,-(+y.amount||0))}}catch{}", "add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,-(+y.amount||0))}}catch{}try{for(const d of MP)if(ok(d)&&d.op==='dmg'&&d.kind!=='gift'&&+d.total>0)add('Bán thanh lý hàng hỏng',d,+d.total)}catch{}"],
     ["update({status:'open',moveId:'',move:'',doneAt:0,hist:slH(k,'Phiếu bán đã hủy, mở lại')})", "update({status:'open',moveId:'',move:'',was:m.id,doneAt:0,hist:slH(k,'Phiếu bán đã hủy, mở lại')})"],
   ],
+  // Câu 1 khách trả lời 22/12 (CR-024): hàng hỏng ở hoàn thiện chưa tính lỗ lúc báo hỏng; vào kho hàng hỏng mang giá vốn lô trừ tiền xưởng đền (chia theo giá trị các dòng hỏng, không âm); lãi lỗ tính khi thanh lý. Công đoạn khác vẫn là hao hụt (BR-SX-11)
+  hong_xuong_cho_tl: [
+    ["const mo=mat[d.id]||{};const kho={};", "const mo=mat[d.id]||{};const kho={};const HL=[];"],
+    ["if(MU[d.from]?.stage==='ht')DV.push({at:+d.at||0,k,q,c:0});return}", "if(MU[d.from]?.stage==='ht')HL.push({k,q,b:base});return}"],
+    ["else P_(l.to,k).push({q,c})});", "else P_(l.to,k).push({q,c})});if(HL.length){let pn=0;try{pn=MPY.filter(y=>y&&y.kind==='pen'&&y.prod===d.id).reduce((a,y)=>a+(+y.amount||0),0)}catch{}const B=HL.reduce((a,h)=>a+(+h.b||0),0);for(const h of HL)DV.push({at:+d.at||0,k:h.k,q:h.q,c:Math.max(0,(+h.b||0)-(B>0?pn*(+h.b||0)/B:0))/h.q})}"],
+    ["const st=MU[d.from]?.stage||'cat';let v=0;", "const st=MU[d.from]?.stage||'cat';if(st==='ht')continue;let v=0;"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");

@@ -96,7 +96,10 @@ for (const [id, F, ten, viec] of [["TT-03", BACK, "Kho tổng, xưởng, tiền"
     eq(bad, [], "số lệch"); const r = await p.ev("(()=>{const f=new Date().setHours(0,0,0,0),k=ksData(f,Date.now()+1e6),q=tqData(Date.now()+1e6),o=tqData(f-1),S=x=>x.cash+x.transfer;return [S(k.cin)-S(k.cout)+(k.br?k.br.cin-k.br.cout:0),q.all-o.all]})()"); eq(r[0], r[1], "kết sổ hôm nay so với tồn quỹ");
   });
 // CR-024 mục 1–3 (khách chốt 22/12/2026): giá vốn đi theo hàng chi nhánh gửi lại xưởng; hàng hỏng chi nhánh giữ giá vốn chờ thanh lý; tiền thanh lý vào quỹ
-const DB3 = () => { const d = DB2(); d.mprod = { l: { op: "out", stage: "ht", from: "h1", lines: [{ code: "AO-01", color: "Đen", qty: 1, to: "LOSS" }], at: AT + 2e6, by: "demo-owner" } }; return d; };
+// DB4: 20 cái đang ở Hoàn Thiện A, giá vốn lô 96.000 một cái, bằng giá ước theo định mức ở hoàn thiện (để Vốn thực tế soi được lệch 0)
+const DB4 = () => { const d = DB2(); d.mprod.g.wage = 1920000; return d; };
+const LOSS1 = { op: "out", stage: "ht", from: "h1", lines: [{ code: "AO-01", color: "Đen", qty: 1, to: "LOSS" }], at: AT + 2e6, by: "demo-owner" };
+const DB3 = (pen) => { const d = DB4(); d.mprod.l = LOSS1; if (pen) d.mpay = { y: { unit: "h1", amount: pen, method: "pen", kind: "pen", prod: "l", lines: [], at: AT + 2e6, by: "demo-owner" } }; return d; };
 const xs = (p) => p.ev("(()=>{RCOST=null;const v=vtData(),f=new Date().setHours(0,0,0,0),k=ksData(f,Date.now()+1e6);return {dmg:Math.round(v.dmg||0),cho:Object.values(dmgPool()).reduce((a,q)=>a+Math.max(0,q),0),ksIn:k.cin.cash+k.cin.transfer}})()");
 const dt = (p) => p.ev("tqDetail(Date.now()+1e6).reduce((a,r)=>a+r.cash,0)");
 const tl = (p, k, q, price) => p.run(async (k, q, price) => { __ev("close()"); __ev("tlView()"); await T.sl(300); const i = T.q(`#sh [data-tlq="${k}"]`); if (!i) throw new Error(T.text("#sh").slice(0, 400)); T.set(i, q); T.set(T.q(`#sh [data-tlp="${k}"]`), price); await T.sl(100); await T.sel("#sh [data-tlsell]"); await T.asks(2); await T.sl(500); }, k, q, price);
@@ -114,11 +117,23 @@ tc("TT-06", "CR-024 mục 2, 3", "Cao", "Chi nhánh trả hàng hỏng: giữ gi
   const tab = await p.run(async () => { show("baocao"); await T.sl(250); T.qa("#v-baocao [data-rg=rp]").find((x) => x.dataset.d === "1").click(); await T.sl(400); const d = [...document.querySelectorAll("#rkp div")].find((x) => !x.querySelector("div") && /(lợi nhuận|Lãi kho tổng) sau hao hụt/i.test(x.textContent)); if (!d) return T.n(document.querySelector("#rkp")); const t = d ? d.querySelector("b").textContent : ""; return (/[-−]/.test(t) ? -1 : 1) * +t.replace(/\D/g, ""); });
   eq(tab, -120000, "tab Báo cáo hôm nay: lợi nhuận sau hao hụt");
 });
-tc("TT-07", "CR-024 mục 2", "Cao", "Hàng hỏng ở hoàn thiện (đã tính lỗ lúc báo hỏng) bán thanh lý: tiền vào quỹ, lãi cộng đúng tiền bán", { given: "Hoàn thiện đã báo hỏng 1 cái, đang chờ thanh lý", steps: "Bán thanh lý 1 cái × 20.000", expect: "Tiền mặt và Kết sổ +20.000, lãi +20.000, lệch 0", seed: DB3(), ms: 60000 }, async ({ s, p }) => {
-  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length===1"), 8000, "dữ liệu"));
+tc("TT-07", "CR-024 mục 2, câu 1 22/12", "Cao", "Hàng hỏng ở hoàn thiện bán thanh lý: tiền vào quỹ, lãi = tiền bán − giá vốn hàng hỏng", { given: "Hoàn thiện đã báo hỏng 1 cái giá vốn 96.000, đang chờ thanh lý", steps: "Bán thanh lý 1 cái × 20.000", expect: "Tiền mặt và Kết sổ +20.000, lãi −76.000, hàng hỏng chờ thanh lý −96.000, lệch 0", seed: DB3(), ms: 60000 }, async ({ s, p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length===2"), 8000, "dữ liệu"));
   const a = await snap(p), ax = await xs(p), d0 = await dt(p); await tl(p, "AO-01|Đen", 1, 20000); const b = await snap(p), bx = await xs(p);
-  eq([b.cash - a.cash, bx.ksIn - ax.ksIn, b.lai - a.lai, b.lech - a.lech, bx.cho - ax.cho], [20000, 20000, 20000, 0, -1], "quỹ, kết sổ, lãi, lệch, số chờ");
+  eq([b.cash - a.cash, bx.ksIn - ax.ksIn, b.lai - a.lai, b.lech - a.lech, bx.cho - ax.cho, bx.dmg - ax.dmg], [20000, 20000, -76000, 0, -1, -96000], "quỹ, kết sổ, lãi, lệch, số chờ, giá trị hàng hỏng");
   eq(await dt(p) - d0, 20000, "dòng chi tiết Tồn quỹ cộng thêm tiền thanh lý");
+});
+tc("TT-09", "CR-024 câu 1 22/12", "Cao", "Báo hỏng ở hoàn thiện: chưa tính lỗ, hàng hỏng giữ giá vốn chờ thanh lý", { given: "Hoàn Thiện A giữ 20 cái, mỗi cái giá vốn 96.000", steps: "Hoàn thiện báo hỏng 1 cái (không trừ đền)", expect: "Lãi không đổi; hàng hỏng chờ thanh lý +1, giá trị +96.000; lệch 0", seed: DB4(), ms: 60000 }, async ({ p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length===1"), 8000, "dữ liệu"));
+  const a = await snap(p), ax = await xs(p); await pr(p, { tab: "ht", op: "out", src: "h1", sizes: { "Đen|LOSS": 1 }, pen: false }); const b = await snap(p), bx = await xs(p);
+  eq([b.lai - a.lai, b.loss - a.loss, b.lech - a.lech, bx.cho - ax.cho, bx.dmg - ax.dmg], [0, 0, 0, 1, 96000], "lãi, hao hụt, lệch, số chờ, giá trị hàng hỏng");
+});
+tc("TT-10", "CR-024 câu 1 22/12", "Cao", "Hàng hỏng ở hoàn thiện có xưởng đền: giá vốn chờ thanh lý trừ tiền đền, không âm", { given: "Báo hỏng 1 cái giá vốn 96.000; lần một xưởng đền 40.000, lần hai đền 150.000", steps: "Mở Vốn thực tế", expect: "Hàng hỏng chờ thanh lý: 56.000 khi đền 40.000; 0 khi đền 150.000; hao hụt sản xuất 0 cả hai lần", seed: DB3(40000), ms: 60000 }, async ({ p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length===2&&MPY.length===1"), 8000, "dữ liệu"));
+  const pl = () => p.ev("Math.round(f14ProdLoss(0,Date.now()+1e6).prod)");
+  eq([await p.ev("penPer('AO-01','ht')"), (await xs(p)).dmg, await pl()], [96000, 56000, 0], "giá ước; đền 40.000: giá trị hàng hỏng, hao hụt sản xuất");
+  await p.ev("(MPY[0].amount=150000,RCOST=null,1)"); // chỉ đổi trong bộ nhớ trình duyệt để tính lại
+  eq([(await xs(p)).dmg, await pl()], [0, 0], "đền 150.000: giá trị hàng hỏng, hao hụt sản xuất");
 });
 tc("TT-08", "CR-024 mục 4", "Vừa", "Vốn thực tế giải thích các khoản làm lệch so với lãi: đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh, hàng hỏng chờ thanh lý", { given: "Đã chi đầu tư 1.000.000, chi phí 500.000 chưa trả, Q1 nhập khác 2 cái giá 90.000, Q1 trả 1 cái hỏng", steps: "Mở Vốn thực tế", expect: "Có dòng Hàng hỏng chờ thanh lý 90.000 trong phần hàng; phần giải thích có đầu tư 1.000.000, chi phí chưa trả 500.000, nhập khác 180.000", seed: (() => { const d = DB2(); d.capital = { v: { kind: "inv", amount: 1000000, cat: "Máy may", method: "cash", at: AT, by: "demo-owner" }, e: { kind: "exp", amount: 500000, cat: "Điện", paid: false, method: "cash", at: AT, by: "demo-owner" } }; d.bmoves.y = { br: "b1", type: "xin", partner: "", lines: [L("AO-01", "S", 2, 0, 90000)], note: "Tìm thấy", by: "demo-owner", at: AT + 2e6 }; d.bmoves.z = { br: "b1", type: "back", dest: "dmg", partner: "", lines: [L("AO-01", "S", 1, 0, 90000)], by: "demo-owner", at: AT + 3e6 }; return d; })(), ms: 60000 }, async ({ p }) => {
   await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!BRS.b1&&BM.length===3&&CAPS.length===2"), 8000, "dữ liệu"));
