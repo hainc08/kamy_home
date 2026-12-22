@@ -565,6 +565,24 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       el.onclick = async (e) => { const b = e.target.closest("[data-kpchk]"); if (!b) return; const r = R[+b.dataset.kpchk]; if (r.b !== "Mở khách" && window.kpPinGate && !(await window.kpPinGate(r.b.toLowerCase()))) return; try { await r.f(); if (r.b !== "Mở khách") { window.KPAPP.toast("Đã sửa"); el.dataset.done = ""; this.fill(el); } } catch (err) { window.KPAPP.toast("Chưa sửa được: " + (err?.message || err)); } };
     },
   };
+  // CR-036: sau mỗi lần ghi của máy này, khoản chi nào vừa làm tiền mặt (hoặc tài khoản) thiếu và đã tự trừ sang bên kia thì báo một lần.
+  // Chỉ báo khoản có ngày trong 10 phút gần đây (khoản ghi lùi ngày không báo), mỗi khoản một lần.
+  const xfSeen = new Set();
+  const xfCheck = () => {
+    try {
+      if (typeof window.kpTq !== "function") return;
+      const now = Date.now();
+      for (const e of window.kpTq(now + 864e5).xfL || []) {
+        const k = e.at + "|" + e.to + "|" + Math.round(e.m);
+        if (xfSeen.has(k)) continue; xfSeen.add(k);
+        if (e.at < now - 600e3 || e.at > now + 6e4) continue;
+        A().toast(e.to === "cash" ? `Tiền mặt không đủ, đã trừ ${vnd(e.m)} đ từ tài khoản.` : `Tài khoản không đủ, đã trừ ${vnd(e.m)} đ từ tiền mặt.`, 5000);
+      }
+    } catch {}
+  };
+  { const _rs = window.kpResnap; if (typeof _rs === "function") window.kpResnap = function () { const r = _rs.apply(this, arguments); setTimeout(xfCheck, 200); return r; }; }
+  // Khoản đã có từ trước khi mở app không báo lại: ghi nhận một lần khi dữ liệu đã tải.
+  { let n = 0; const t = setInterval(() => { n++; try { if (window.kpTq && A().P && Object.keys(A().P).length) { for (const e of window.kpTq(Date.now() + 864e5).xfL || []) xfSeen.add(e.at + "|" + e.to + "|" + Math.round(e.m)); clearInterval(t); } } catch {} if (n > 60) clearInterval(t); }, 500); }
   // renderStaff của app là hàm async trong khối { } nên không bọc được: kiểm định kỳ khi màn Nhân viên đang mở.
   setInterval(() => { try { homeBtn(); if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1000);
 })();

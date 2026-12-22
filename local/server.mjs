@@ -1054,6 +1054,15 @@ const HTML_FIXES = {
     ["else P_(l.to,k).push({q,c})});", "else P_(l.to,k).push({q,c})});if(HL.length){let pn=0;try{pn=MPY.filter(y=>y&&y.kind==='pen'&&y.prod===d.id).reduce((a,y)=>a+(+y.amount||0),0)}catch{}const B=HL.reduce((a,h)=>a+(+h.b||0),0);for(const h of HL)DV.push({at:+d.at||0,k:h.k,q:h.q,c:Math.max(0,(+h.b||0)-(B>0?pn*(+h.b||0)/B:0))/h.q})}"],
     ["const st=MU[d.from]?.stage||'cat';let v=0;", "const st=MU[d.from]?.stage||'cat';if(st==='ht')continue;let v=0;"],
   ],
+  // CR-036: tồn quỹ đi theo thời gian (cộng cả tồn quỹ đầu kỳ); khoản chi làm tiền mặt hoặc tài khoản xuống dưới 0 thì phần thiếu tự trừ sang bên kia, tối đa số bên kia đang có. Tổng không đổi. r.xf tổng đã bù, r.xfL từng lần; dòng tự trừ ở chi tiết Tồn quỹ và Kết sổ; window.kpTq cho kamy-patch.js báo sau khi lưu
+  tu_bu_quy: [
+    ["const add=(x,v)=>{r[M(x)]+=+v||0};", "const EV=[];const add=(x,v)=>{v=+v||0;r[M(x)]+=v;if(v)EV.push({at:+(x&&(x.paidAt||x.at))||0,s:M(x),v})};"],
+    ["r.cash=Math.round(r.cash);r.bank=Math.round(r.bank);r.all=r.cash+r.bank;return r}", "try{let o={cash:0,bank:0};try{const z=foSum(t);o={cash:+z.cash||0,bank:+z.bank||0}}catch{}const xf={toCash:0,toBank:0},L=[];let c=o.cash,b=o.bank;EV.sort((x,y)=>x.at-y.at||y.v-x.v);for(const e of EV){if(e.s==='cash'){c+=e.v;if(e.v<0&&c<0&&b>0){const m=Math.min(-c,b);c+=m;b-=m;xf.toCash+=m;L.push({at:e.at,to:'cash',m})}}else{b+=e.v;if(e.v<0&&b<0&&c>0){const m=Math.min(-b,c);b+=m;c-=m;xf.toBank+=m;L.push({at:e.at,to:'bank',m})}}}r.cash=c-o.cash;r.bank=b-o.bank;xf.toCash=Math.round(xf.toCash);xf.toBank=Math.round(xf.toBank);r.xf=xf;r.xfL=L}catch{}r.cash=Math.round(r.cash);r.bank=Math.round(r.bank);r.all=r.cash+r.bank;return r}"],
+    ["return Object.entries(R).map(([l,v])=>({l,cash:Math.round(v.cash),bank:Math.round(v.bank)}))}", "try{const X=tqData(t).xf||{};if(X.toCash)R['Tự trừ từ tài khoản bù tiền mặt']={cash:X.toCash,bank:-X.toCash};if(X.toBank)R['Tự trừ từ tiền mặt bù tài khoản']={cash:-X.toBank,bank:X.toBank}}catch{}return Object.entries(R).map(([l,v])=>({l,cash:Math.round(v.cash),bank:Math.round(v.bank)}))}"],
+    ["o.outs.sort((a,b)=>(a.at||0)-(b.at||0));return o}", "try{for(const e of tqData(t).xfL||[]){if(!inR(e.at))continue;if(e.to==='cash'){o.cin.cash+=e.m;addOut('Tự trừ từ tài khoản bù tiền mặt','',e.m,'transfer',e.at)}else{o.cin.transfer+=e.m;addOut('Tự trừ từ tiền mặt bù tài khoản','',e.m,'cash',e.at)}}}catch{}o.outs.sort((a,b)=>(a.at||0)-(b.at||0));return o}"],
+    ["r.open=Math.round(o.cash+o.bank)}catch{}return r}}", "r.open=Math.round(o.cash+o.bank)}catch{}return r}}window.kpTq=t=>tqData(t);"],
+    ["Tiền mặt và tài khoản tách theo cách trả ghi trên từng phiếu.", "Tiền mặt và tài khoản tách theo cách trả ghi trên từng phiếu; khoản chi vượt số đang có ở bên nào thì phần thiếu tự trừ sang bên kia."],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
