@@ -542,6 +542,28 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     },
     diff: (old, d) => Object.fromEntries(Object.entries(d).filter(([k, v]) => k === "name" || J(blank(v)) !== J(blank(old[k])))),
   };
+  // Cài đặt › Cần kiểm tra (CR-024 mục 6): các chỗ số liệu lệch hoặc phiếu kẹt, bấm vào để mở hoặc sửa. Chỉ Admin, Chủ shop.
+  window.kpCanKT = {
+    async rows() {
+      const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const A = window.KPAPP, db = A.db, R = [], all = async (c) => (await db.collection(c).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+      const day = (t) => (t ? new Date(t).toLocaleDateString("vi-VN") : "");
+      for (const [id, p] of Object.entries(A.PA || {})) { if (p?.kind !== "customer") continue; const b = A.balance(id); if (b < -0.5) R.push({ t: `Khách <b>${esc(p.name || "")}</b> đang dư <b>${A.money(-b)}</b> (đã trả nhiều hơn tiền hàng, thường do đơn đã hủy). Trả lại khách hoặc trừ vào đơn sau.`, b: "Mở khách", f: () => A.openPartner(id) }); }
+      const PY = new Set((A.PY || []).map((y) => y.id)), BPY = new Set((A.BPY || []).map((y) => y.id)), MV = new Set((A.MV || []).map((m) => m.id)), BM = new Set((A.BM || []).filter((m) => m.status !== "deleted").map((m) => m.id));
+      for (const x of await all("proofs")) if ((x.col === "payments" && !PY.has(x.id)) || (x.col === "bpays" && !BPY.has(x.id))) R.push({ t: `Ảnh chứng từ chuyển khoản ngày ${day(x.at)} thuộc một khoản thu đã xóa (phiếu đã hủy). Kiểm tra lại tiền đã nhận có còn đúng không.` });
+      for (const k of await all("picks")) { const mv = k.moveId || k.move; if (k.status === "done" && ((mv && !MV.has(mv)) || (k.bmove && !BM.has(k.bmove)))) R.push({ t: `Phiếu sắp hàng <b>${esc(A.ono(k.id))}</b> ghi đã bán xong, nhưng phiếu bán đã hủy.`, b: "Mở lại phiếu", f: () => db.doc("picks/" + k.id).update({ status: "open", moveId: "", move: "", bmove: "", doneAt: 0, hist: A.slH(k, "Mở lại từ Cần kiểm tra") }) }); }
+      const MP = new Set((await all("mprod")).map((d) => d.id));
+      for (const c of await all("cutords")) if (c.status === "done" && c.mdoc && !MP.has(c.mdoc)) R.push({ t: `Phiếu cắt <b>${esc(A.ono(c.id))}</b> ghi đã cắt, nhưng phiếu báo cắt đã xóa.`, b: "Đưa về Chờ cắt", f: () => db.doc("cutords/" + c.id).update({ status: "open", cut: [], mdoc: "", doneAt: 0, hist: A.slH(c, "Về Chờ cắt từ Cần kiểm tra") }) });
+      return R;
+    },
+    async fill(el) {
+      el.dataset.done = "1"; el.innerHTML = '<div class="sec"><h3>🔎 Cần kiểm tra</h3><div class="hint">Đang kiểm tra…</div></div>';
+      let R = [];
+      try { R = await this.rows(); } catch (e) { console.warn(e); }
+      el.innerHTML = `<div class="sec"><h3>🔎 Cần kiểm tra${R.length ? ` (${R.length})` : ""}</h3>${R.length ? R.map((r, i) => `<div class="note" style="margin:0 0 6px">${r.t}${r.b ? ` <button class="btn g s" data-kpchk="${i}">${r.b}</button>` : ""}</div>`).join("") : '<div class="hint">Không có gì cần kiểm tra.</div>'}</div>`;
+      el.onclick = async (e) => { const b = e.target.closest("[data-kpchk]"); if (!b) return; const r = R[+b.dataset.kpchk]; if (r.b !== "Mở khách" && window.kpPinGate && !(await window.kpPinGate(r.b.toLowerCase()))) return; try { await r.f(); if (r.b !== "Mở khách") { window.KPAPP.toast("Đã sửa"); el.dataset.done = ""; this.fill(el); } } catch (err) { window.KPAPP.toast("Chưa sửa được: " + (err?.message || err)); } };
+    },
+  };
   // renderStaff của app là hàm async trong khối { } nên không bọc được: kiểm định kỳ khi màn Nhân viên đang mở.
   setInterval(() => { try { homeBtn(); if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1000);
 })();

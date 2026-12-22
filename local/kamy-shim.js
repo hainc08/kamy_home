@@ -74,8 +74,21 @@
     return () => listeners.delete(l);
   }
 
+  // Mất mạng (CR-024 mục 6): hiện thanh báo ngay, có mạng lại thì tắt.
+  const netBar = (off) => {
+    let b = document.getElementById("kpnet");
+    if (!off) { if (b) b.remove(); return; }
+    if (b || !document.body) return;
+    b = document.createElement("div"); b.id = "kpnet"; b.setAttribute("role", "alert");
+    b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:99999;background:#b42318;color:#fff;padding:8px 12px;font:600 14px/1.4 system-ui,sans-serif;text-align:center";
+    b.textContent = "Mất kết nối mạng. Số liệu trên màn hình có thể chưa mới, những gì vừa ghi có thể chưa lưu. App tự kết nối lại khi có mạng.";
+    document.body.appendChild(b);
+  };
+  addEventListener("offline", () => netBar(true));
+  addEventListener("online", () => { if (navigator.onLine) netBar(false); });
   function connect() {
     const es = new EventSource("/api/events");
+    es.onopen = () => { if (navigator.onLine !== false) netBar(false); };
     es.addEventListener("snapshot", (e) => {
       cache = JSON.parse(e.data);
       if (!loaded) { loaded = true; loadedResolve(); }
@@ -96,6 +109,7 @@
       notify(op.c);
     });
     es.onerror = async () => {
+      netBar(true);
       if (es.readyState !== EventSource.CLOSED) return; // trình duyệt tự kết nối lại
       const r = await fetch("/api/me").catch(() => null);
       if (r && r.status === 401) location.reload();
