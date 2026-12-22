@@ -40,6 +40,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-033](2026-12-22-khach-le-tra-du.md) | 22/12/2026 | Khách lẻ phải trả đủ tiền mới xác nhận đơn, không có công nợ khách lẻ | Hết khoản trả thiếu bị mất | Rồi | **Chưa làm** (chưa merge vào dev) |
 | [CR-034](2026-12-22-ket-so-dem-tien.md) | 22/12/2026 | Kết sổ có ô tiền mặt đếm thực tế, báo thừa thiếu, lưu bản chốt từng ngày | Không có | Rồi | **Chưa làm** (chưa merge vào dev) |
 | [CR-035](2026-12-22-bat-ai.md) | 22/12/2026 | Bật AI trên bản web | Không có | Chưa | **Chờ báo giá** (chưa merge vào dev) |
+| [CR-036](2026-12-22-tu-bu-quy.md) | 22/12/2026 | Trả vượt tiền mặt hoặc tài khoản thì tự trừ sang bên kia trong Tồn quỹ; bỏ các khoản chuyển tiền, vay, cọc, tạm ứng | Đổi phần chia tiền mặt, tài khoản; tổng không đổi | Rồi | **Chưa làm** (chưa merge vào dev) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
