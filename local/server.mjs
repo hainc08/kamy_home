@@ -940,6 +940,25 @@ const HTML_FIXES = {
   ket_so_tien_den: [
     ["for(const y of MPY)if(inR(y.at))addOut('Trả tiền công',", "for(const y of MPY)if(inR(y.at)&&y.kind!=='pen')addOut('Trả tiền công',"],
   ],
+  // CR-024 mục 1: hàng chi nhánh gửi lại xưởng mang theo giá vốn FIFO đã trừ khỏi chi nhánh; rcBuild lặp đến khi giá gửi xưởng ổn định (tối đa 4 lượt)
+  wsh_gia_von: [
+    ["function rcBuild(){if(RCOST)return RCOST;const R={line:{},imp:{},loss:{}};RCOST=R;setTimeout(()=>{RCOST=null},0);", "function rcBuild(){if(RCOST)return RCOST;let W={},R;for(let n=0;n<4;n++){R=rcBuild1(W);const W2=R.wshC||{};if(JSON.stringify(W2)===JSON.stringify(W))break;W=W2}RCOST=R;setTimeout(()=>{RCOST=null},0);return R}\nfunction rcBuild1(WSH){const R={line:{},imp:{},loss:{},dmg:{},wshC:{}};RCOST=R;"],
+    ["if(d.from){const t=take(P_(d.from,k),q);base=t.v+(t.miss>0&&t.v>0?t.miss*(t.v/(q-t.miss)):0)}", "if(d.from){const t=take(P_(d.from,k),q);base=t.v+(t.miss>0&&t.v>0?t.miss*(t.v/(q-t.miss)):0)}else if(WSH[d.id]&&WSH[d.id][k]!=null)base=q*WSH[d.id][k];"],
+    ["else if(m.type==='out'||m.type==='xout'||m.type==='wsh')use(w,l,pre+i);", "else if(m.type==='out'||m.type==='xout')use(w,l,pre+i);else if(m.type==='wsh'){const c=use(w,l,pre+i);if(m.mdoc&&c!=null){const A=R._wa=R._wa||{},z=A[m.mdoc+'|'+k]=A[m.mdoc+'|'+k]||{q:0,v:0};z.q+=q;z.v+=q*c;(R.wshC[m.mdoc]=R.wshC[m.mdoc]||{})[k]=Math.round(z.v/z.q*1000)/1000}}"],
+  ],
+  // CR-024 mục 2, 3: hàng hỏng chi nhánh trả về giữ giá vốn ở lớp hàng hỏng (hỏng ở hoàn thiện giá 0 vì đã tính lỗ lúc báo hỏng); bán thanh lý lấy giá vốn từ đó, tiền vào Tồn quỹ, Kết sổ, tab Báo cáo
+  hang_hong_thanh_ly: [
+    ["const pools={},P_=(u,k)=>{", "const DV=[];const pools={},P_=(u,k)=>{"],
+    ["for(const d of [...MP].filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0))){const ls=d.lines||[];if(!ls.length)continue;", "for(const d of [...MP].filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0))){const ls=d.lines||[];if(!ls.length)continue;if(d.op==='dmg'){DV.push({at:+d.at||0,d});continue}"],
+    ["if(l.to==='LOSS'){R.loss[d.id+'#'+i]=base;return}", "if(l.to==='LOSS'){R.loss[d.id+'#'+i]=base;if(MU[d.from]?.stage==='ht')DV.push({at:+d.at||0,k,q,c:0});return}"],
+    ["else if(m.type==='back'){const c=use(w,l,pre+i);SP('M',k).push({q,c})}", "else if(m.type==='back'){const c=use(w,l,pre+i);if(m.dest==='good')SP('M',k).push({q,c});else if(c!=null)DV.push({at:+m.at||0,k,q,c})}"],
+    ["R.S=S;R.last=last;", "DV.sort((a,b)=>a.at-b.at||(a.d?1:0)-(b.d?1:0));const DP={};for(const e of DV){if(e.d){let v=0;for(const l of e.d.lines||[]){const kk=K(l.code,l.color);v+=take(DP[kk]=DP[kk]||[],+l.qty||0).v}R.dmg[e.d.id]=v}else(DP[e.k]=DP[e.k]||[]).push({q:e.q,c:e.c})}R.D=DP;R.S=S;R.last=last;"],
+    ["try{for(const d of MP)if(d.op==='dmg'&&(d.at||0)>=f&&(d.at||0)<=t)rev+=+d.total||0}catch{}", "try{const RD=rcBuild().dmg||{};for(const d of MP)if(d.op==='dmg'&&(d.at||0)>=f&&(d.at||0)<=t){rev+=+d.total||0;cogs+=+RD[d.id]||0}}catch{}"],
+    ["r.tr=kpXf.value();r.all=r.tq+r.kho+r.tr+r.brT+r.wip+r.nvl+r.fab+r.kh;", "r.tr=kpXf.value();try{const D=rcBuild().D||{};r.dmg=Math.round(Object.values(D).reduce((a,L)=>a+L.reduce((b,x)=>b+x.q*x.c,0),0))}catch{r.dmg=0}r.all=r.tq+r.kho+r.tr+r.brT+r.wip+r.nvl+r.fab+r.kh+r.dmg;"],
+    ["try{for(const x of MMV)if(ok(x)&&x.type==='buy')add(x,-bPaid(x))}catch{}", "try{for(const x of MMV)if(ok(x)&&x.type==='buy')add(x,-bPaid(x))}catch{}try{for(const d of MP)if(ok(d)&&d.op==='dmg'&&d.kind!=='gift')add(d,+d.total||0)}catch{}"],
+    ["if(typeof MSPAY!=='undefined')for(const p of MSPAY)if(inR(p.at))addOut('Trả NCC NVL',", "if(typeof MP!=='undefined')for(const d of MP)if(d.op==='dmg'&&d.kind!=='gift'&&d.status!=='deleted'&&inR(d.at)&&+d.total>0){o.cin[d.method==='transfer'?'transfer':'cash']+=+d.total;o.tl=(o.tl||0)+(+d.total)}if(typeof MSPAY!=='undefined')for(const p of MSPAY)if(inR(p.at))addOut('Trả NCC NVL',"],
+    [" let cin={cash:0,transfer:0},cout=0;for(const y of PY){if((y.at||0)<from", " try{const RD=rcBuild().dmg||{};for(const d of MP)if(d.op==='dmg'&&(d.at||0)>=from&&(d.at||0)<=to){rev+=+d.total||0;cogs+=+RD[d.id]||0}}catch{}\n let cin={cash:0,transfer:0},cout=0;for(const y of PY){if((y.at||0)<from"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
