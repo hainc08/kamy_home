@@ -55,3 +55,28 @@ Quyền nhân viên:
 Phát sinh chưa có chỗ ghi (app không có mục riêng):
 
 15. Chuyển tiền giữa tiền mặt và tài khoản; chủ rút vốn, chia lãi; vay và trả nợ vay; tạm ứng lương; khách đặt cọc; giảm giá cả đơn.
+
+## Khách trả lời (22/12/2026)
+
+Chủ dự án chuyển lại; số mục theo bản báo cáo gửi khách (8 mục).
+
+> 1 hàng gửi sang chi nhánh mặc định là giá 0 đồng đây là hàng chung chuyển nội bộ, cho nên hàng khi gửi lại xưởng vẫn là 0 đồng, giá vốn của cửa hàng chính và chi nhánh giống nhau theo nhau rồi sẽ không ảnh hưởng nếu chưa điều chỉnh thì điều chỉnh lại
+> 2. Tiền bán thanh lý hỏng vẫn vào tồn quỹ và báo cáo âm trừ vào lãi suất cũng như lợi nhuận tổng, ví dụ lợi nhuận tổng 100tr bán thanh lý thấp hơn giá vốn 20 tr lơi nhuận tổng còn 80tr
+> 3. Chi nhanh trả hàng hỏng về kho tăng số lượng kho lên, nếu là hàng hỏng thì và khi vực hàng hỏng chờ bán thanh lý, lúc nào bán đi mới tính đến như ý 2
+> 4. Ok
+> 5. Huỷ xoá phiếu sau đều phải báo cáo lại để xác nhận rồi, bên quyết định là xác nhận cuối cùng của đơn hàng lúc này giá trị mọi thứ sẽ ở đúng vị trí của phiếu
+> 6. Ok tất cả các tính huống trên cho tôi 1 gợi ý cảnh báo ở mục cài đặt để kiểm tra
+> 7. Cái này ở mục uỷ quyền se tích vào để bật tắt quyền này, kiểm trả lỗi không lưu được công đoạn mới thì xử lý hợp lý
+> 8. Thêm 1 mục (rút tiền) ở mục báo cáo … (tách thành CR-025)
+
+## Sẽ làm (đọc từ câu trả lời, chờ duyệt kế hoạch)
+
+| Mục | Làm gì | Đổi số liệu |
+|---|---|---|
+| 1 | Chuyển hàng nội bộ vẫn 0 đ. Hàng chi nhánh gửi lại xưởng mang theo giá vốn đang có, về kho đúng giá đó, cộng tiền công sửa nếu có ghi. Tính lại cho cả phiếu cũ. | Giá vốn hàng gửi xưởng: từ 0 đ thành giá vốn thật; lãi các đơn đã bán hàng đó giảm đúng số này |
+| 2 | Tiền bán thanh lý vào Tồn quỹ và Kết sổ. Lãi lỗ thanh lý = tiền bán − giá vốn hàng hỏng, hiện ở cả Tổng quan và tab Báo cáo. | Tồn quỹ tăng thêm tiền thanh lý; tab Báo cáo khớp Tổng quan |
+| 3 | Chi nhánh trả hàng tốt: cộng kho tổng (như nay). Trả hàng hỏng: vào mục hàng hỏng chờ thanh lý, giữ giá vốn trong Vốn thực tế, bán đi mới tính lãi lỗ như mục 2. | Hết lệch: vốn giảm mà lãi không giảm |
+| 4 | Màn Vốn thực tế hiện rõ: đã chi đầu tư, chi phí chưa trả, hàng "Nhập khác" ở chi nhánh. | Không đổi số, chỉ hiện giải thích |
+| 5 | Xóa, hủy phiếu sau thì hỏi rõ phiếu trước sẽ ra sao; đồng ý thì phiếu trước về đúng trạng thái: phiếu cắt về Chờ cắt, phiếu sắp hàng mở lại, phiếu trở hàng trả lại số đã chia. | Không đổi tiền |
+| 6 | Sửa bốn chỗ: báo mất mạng, báo trước khi hủy đơn khách đã trả tiền riêng, ảnh chuyển khoản đi theo khi sửa phiếu, mở Cài đặt từ đâu cũng thấy sao lưu. Thêm mục "Cần kiểm tra" trong Cài đặt: khách đang dư tiền vì đơn đã hủy, khoản thu có ảnh mà không còn phiếu, phiếu cắt, sắp hàng, trở hàng kẹt trạng thái, lần sao lưu gần nhất, tình trạng kết nối. | Không đổi tiền |
+| 7 | Quyền tích ở màn Nhân viên áp cho cả Bán hàng, Thủ kho, chặn ở server như Chủ shop (CR-023): không có "Xem giá vốn" thì không thấy giá vốn và server không gửi giá vốn xuống. Sửa lỗi người có quyền sản xuất không lưu được công đoạn. | Không đổi tiền |
