@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 358 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 363 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -457,7 +457,7 @@ File `test/ui/s-goiy.mjs`, 4 ca.
 
 ## Vòng đời doanh nghiệp (CR-024): đi qua giao diện thật, sau mỗi bước soi quỹ, kho, chi nhánh, đang sản xuất, NVL, vải, nợ các bên, doanh thu, giá vốn, lãi.
 
-File `test/ui/t-tongthe.mjs`, 10 ca.
+File `test/ui/t-tongthe.mjs`, 11 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -471,6 +471,7 @@ File `test/ui/t-tongthe.mjs`, 10 ca.
 | TT-09 | CR-024 câu 1 22/12 | Cao | Báo hỏng ở hoàn thiện: chưa tính lỗ, hàng hỏng giữ giá vốn chờ thanh lý | Hoàn Thiện A giữ 20 cái, mỗi cái giá vốn 96.000 | Hoàn thiện báo hỏng 1 cái (không trừ đền) | Lãi không đổi; hàng hỏng chờ thanh lý +1, giá trị +96.000; lệch 0 |
 | TT-10 | CR-024 câu 1 22/12 | Cao | Hàng hỏng ở hoàn thiện có xưởng đền: giá vốn chờ thanh lý trừ tiền đền, không âm | Báo hỏng 1 cái giá vốn 96.000; lần một xưởng đền 40.000, lần hai đền 150.000 | Mở Vốn thực tế | Hàng hỏng chờ thanh lý: 56.000 khi đền 40.000; 0 khi đền 150.000; hao hụt sản xuất 0 cả hai lần |
 | TT-08 | CR-024 mục 4 | Vừa | Vốn thực tế giải thích các khoản làm lệch so với lãi: đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh, hàng hỏng chờ thanh lý | Đã chi đầu tư 1.000.000, chi phí 500.000 chưa trả, Q1 nhập khác 2 cái giá 90.000, Q1 trả 1 cái hỏng | Mở Vốn thực tế | Có dòng Hàng hỏng chờ thanh lý 90.000 trong phần hàng; phần giải thích có đầu tư 1.000.000, chi phí chưa trả 500.000, nhập khác 180.000 |
+| TT-11 | CR-024 câu 1 22/12 | Vừa | Giá vốn FIFO tính lỗi: hàng hỏng ở hoàn thiện quay về tính hao hụt như cũ | Báo hỏng 1 cái ở hoàn thiện, giá ước 96.000 | Giả lập rcBuild báo lỗi, tính hao hụt sản xuất | Hao hụt sản xuất 96.000 (không mất khỏi cả hai nơi) |
 
 ## Rút tiền ra khỏi gian hàng (CR-025): trừ tồn quỹ, vào tiền ra của Kết sổ, không đổi lãi, Vốn thực tế giảm và ghi rõ đã rút
 
@@ -497,21 +498,24 @@ File `test/ui/v-xoa.mjs`, 5 ca.
 
 ## Tự bù tiền mặt và tài khoản (CR-036): khoản chi vượt bên đã chọn thì phần thiếu tự trừ sang bên kia, tổng tồn quỹ không đổi
 
-File `test/ui/w-quy.mjs`, 7 ca.
+File `test/ui/w-quy.mjs`, 10 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | QB-01 | CR-036 | Cao | Trả NCC 150tr tiền mặt khi tiền mặt chỉ có 100tr: phần thiếu tự trừ vào tài khoản | Tồn quỹ đầu kỳ tiền mặt 100.000.000, tài khoản 100.000.000; đã trả NCC Một 150.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 0, tài khoản 50.000.000, tổng 50.000.000; đã tự trừ 50.000.000 từ tài khoản |
 | QB-02 | CR-036 | Cao | Thu tiền mặt sau khi đã tự trừ: vào tiền mặt, không trả lại tài khoản | Như QB-01, sau đó Khách Một trả 80.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 80.000.000, tài khoản 50.000.000 |
 | QB-03 | CR-036 | Vừa | Cả hai bên đều hết tiền: phần còn thiếu để âm ở bên đã chọn, không bù vượt số đang có | Tiền mặt 10.000.000, tài khoản 5.000.000; trả NCC 30.000.000 tiền mặt; rồi trả 1.000.000 chuyển khoản | Mở Tồn quỹ | Tiền mặt −15.000.000, tài khoản −1.000.000; đã tự trừ 5.000.000 từ tài khoản |
-| QB-04 | CR-036 | Cao | Chi tiết Tồn quỹ và Kết sổ có dòng tự trừ; lưu khoản chi vượt quỹ thì báo đã trừ sang bên kia | Như QB-01 | Mở chi tiết Tồn quỹ, Kết sổ ngày đó; ghi chi phí 30.000.000 tiền mặt | Chi tiết có dòng Tự trừ từ tài khoản bù tiền mặt 50.000.000, cộng đủ bằng tồn quỹ; Kết sổ có khoản cùng tên; lưu chi phí báo đã trừ 30.000.000 từ tài khoản |
+| QB-04 | CR-036 | Cao | Chi tiết Tồn quỹ và Kết sổ có dòng tự trừ; lưu khoản chi vượt quỹ thì báo đã trừ sang bên kia | Như QB-01 | Mở chi tiết Tồn quỹ, Kết sổ ngày đó; ghi chi phí 30.000.000 tiền mặt | Chi tiết có dòng Tự trừ từ tài khoản bù tiền mặt 50.000.000, cộng đủ bằng tồn quỹ; Kết sổ ghi riêng phần tự trừ 50.000.000, không cộng vào thu, chi; lưu chi phí báo đã trừ 30.000.000 từ tài khoản |
 | QB-05 | CR-036 | Cao | Mua NVL ghi nợ rồi trả sau bằng tiền mặt đã thu: không tự trừ tài khoản | Tiền mặt 0, tài khoản 100.000.000; mua NVL 50.000.000 ghi nợ; sau đó thu khách 50.000.000 tiền mặt; rồi trả phiếu mua 50.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 0, tài khoản 100.000.000, không tự trừ |
-| QB-06 | CR-036 | Vừa | Tồn quỹ đầu kỳ ghi ngày sau khoản chi: xem hôm đó và hôm nay cùng một cách | Chi 50.000.000 tiền mặt lúc chưa có gì; sau đó mới ghi tồn quỹ đầu kỳ tài khoản 100.000.000 | Xem Tồn quỹ ngay sau khoản chi và hôm nay | Không tự trừ ở cả hai lần xem: tiền mặt −50.000.000; hôm nay tài khoản 100.000.000 |
+| QB-06 | CR-036 | Vừa | Tồn quỹ đầu kỳ ghi ngày sau khoản chi: xem hôm đó chưa bù, hôm nay đã bù | Chi 50.000.000 tiền mặt lúc chưa có gì; sau đó mới ghi tồn quỹ đầu kỳ tài khoản 100.000.000 | Xem Tồn quỹ ngay sau khoản chi và hôm nay | Lúc chi: tiền mặt −50.000.000, chưa tự trừ; hôm nay: tài khoản có tiền từ đầu kỳ nên bù ngay, tiền mặt 0, tài khoản 50.000.000 |
 | QB-07 | CR-036 | Vừa | Chi phí ghi chưa trả rồi trả sau: xem trước ngày trả không có dòng tự trừ | Tiền mặt 0, tài khoản 100.000.000; chi phí 60.000.000 tiền mặt ghi chưa trả, trả sau 5 phút | Xem Tồn quỹ trước lúc trả và hôm nay | Trước lúc trả: chưa tự trừ; hôm nay: tự trừ 60.000.000, tiền mặt 0, tài khoản 40.000.000 |
+| QB-08 | CR-036 | Vừa | Tiền mặt đang âm vì hai bên đều hết, sau đó tài khoản có tiền: bù ngay phần âm | Tiền mặt 10.000.000, tài khoản 5.000.000; trả NCC 30.000.000 tiền mặt; sau đó khách chuyển khoản 100.000.000 | Mở Tồn quỹ | Tiền mặt 0, tài khoản 85.000.000; đã tự trừ 20.000.000 từ tài khoản |
+| QB-09 | CR-036 | Vừa | Máy khác vừa ghi khoản làm tự trừ: máy này lưu khoản khác chỉ báo phần của mình | Như QB-01; máy khác vừa ghi chi phí 10.000.000 tiền mặt | Máy này ghi chi phí 5.000.000 tiền mặt | Chỉ báo đã trừ 5.000.000 đ từ tài khoản, không báo 10.000.000 của máy khác |
+| QB-10 | CR-036 | Vừa | Ghi lùi ngày một khoản chi làm phần tự trừ về sau tăng thêm: vẫn báo | Như QB-01 (đã tự trừ 50.000.000) | Ghi chi phí 5.000.000 tiền mặt, ngày hôm qua | Báo đã trừ 5.000.000 đ từ tài khoản (phần tự trừ tăng thêm do khoản này) |
 
 ## Kết sổ đếm tiền mặt (CR-034): nhập tiền mặt đếm được, app hiện thừa thiếu so với sổ, chốt sổ ngày lưu bản đối chiếu; không sửa Tồn quỹ
 
-File `test/ui/x-ketso.mjs`, 4 ca.
+File `test/ui/x-ketso.mjs`, 5 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -519,6 +523,7 @@ File `test/ui/x-ketso.mjs`, 4 ca.
 | KD-02 | CR-034 | Vừa | Kết sổ nhiều ngày không có ô đếm tiền | Có tiền mặt | Kết sổ → chọn Tháng này | Không có ô Tiền mặt đếm được, có nút xem các ngày đã chốt |
 | KD-03 | CR-034 | Cao | Sửa bản chốt cần mật mã và lý do | Hôm nay đã chốt: đếm 1.150.000; đã đặt mật mã | Kết sổ → sửa tiền đếm thành 1.200.000 → Lưu bản chốt; gọi thẳng server không có vé | Hỏi mật mã và lý do; điền đúng thì lưu đếm 1.200.000, chênh 0; server không có vé trả 428 |
 | KD-04 | CR-034 | Vừa | Danh sách các ngày đã chốt kèm thừa thiếu | Đã chốt 2 ngày: một ngày thiếu 20.000, một ngày thừa 10.000 | Kết sổ → Các ngày đã chốt | Hai dòng, mới nhất trước, ghi Thiếu 20.000 và Thừa 10.000 |
+| KD-05 | CR-034 | Vừa | Bản PDF Kết sổ có phần tiền mặt đếm được | Tiền mặt trên sổ 1.200.000 | Kết sổ hôm nay → nhập 1.150.000 → lấy nội dung PDF | Nội dung PDF có tiền trên sổ 1.200.000, đếm được 1.150.000, Thiếu 50.000 |
 
 ## Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách chỉ xác nhận được khi tiền khách trả bằng tiền hàng; muốn bán nợ thì chọn khách có tên
 

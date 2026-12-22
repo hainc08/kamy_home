@@ -140,3 +140,8 @@ tc("TT-08", "CR-024 mục 4", "Vừa", "Vốn thực tế giải thích các kho
   const t = await p.run(async () => { __ev("vtView()"); await T.sl(400); return T.n(document.querySelector("#sh")); });
   for (const [w, re] of [["hàng hỏng", /Hàng hỏng chờ thanh lý[^0-9]*90\.000/], ["đầu tư", /Đã chi đầu tư[^0-9]*1\.000\.000/], ["chưa trả", /Chi phí chưa trả[^0-9]*500\.000/], ["nhập khác", /Nhập khác[^0-9]*180\.000/]]) yes(re.test(t), "thiếu dòng " + w + ": " + t.slice(0, 900));
 });
+tc("TT-11", "CR-024 câu 1 22/12", "Vừa", "Giá vốn FIFO tính lỗi: hàng hỏng ở hoàn thiện quay về tính hao hụt như cũ", { given: "Báo hỏng 1 cái ở hoàn thiện, giá ước 96.000", steps: "Giả lập rcBuild báo lỗi, tính hao hụt sản xuất", expect: "Hao hụt sản xuất 96.000 (không mất khỏi cả hai nơi)", seed: DB3(40000) }, async ({ p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length===2&&MPY.length===1"), 8000, "dữ liệu"));
+  eq(await p.ev("(RCOST={err:'giả lập',line:{},imp:{},loss:{},D:{},dmg:{}},Math.round(f14ProdLoss(0,Date.now()+1e6).prod))"), 56000, "hao hụt sản xuất khi rcBuild lỗi (đã trừ tiền đền 40.000)");
+  await p.ev("(RCOST=null,1)");
+});

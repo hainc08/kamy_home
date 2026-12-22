@@ -30,3 +30,9 @@ tc("KD-04", "CR-034", "Vừa", "Danh sách các ngày đã chốt kèm thừa th
   const t = await p.run(async () => { await T.sel("#kpks [data-kpkslist]"); await T.sl(300); return T.n(T.q("#kpksl")); });
   yes(/02\/01\/2026.*Thiếu 20\.000.*01\/01\/2026.*Thừa 10\.000/.test(t), "danh sách: " + t);
 });
+tc("KD-05", "CR-034", "Vừa", "Bản PDF Kết sổ có phần tiền mặt đếm được", { given: "Tiền mặt trên sổ 1.200.000", steps: "Kết sổ hôm nay → nhập 1.150.000 → lấy nội dung PDF", expect: "Nội dung PDF có tiền trên sổ 1.200.000, đếm được 1.150.000, Thiếu 50.000", seed: SEED() }, async ({ p }) => {
+  await ready(p); await ks(p, 1);
+  const t = await p.run(async () => { T.set("#kpksc", 1150000); await T.sl(150); const d = document.createElement("div"); d.innerHTML = __ev("window.kpKS&&kpKS.pdf?kpKS.pdf():''"); return T.n(d); });
+  has(t, /1\.200\.000/, "tiền trên sổ"); has(t, /1\.150\.000/, "tiền đếm"); has(t, /Thiếu 50\.000/, "chênh");
+  has(await p.ev("String(ksView)"), /kpKS\.pdf/, "nút PDF lấy cả phần đếm tiền");
+});

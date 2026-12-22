@@ -41,7 +41,7 @@
         <input id="kpksn" placeholder="Ghi chú (không bắt buộc)" value="${esc(c?.note || "")}" style="width:100%;margin:0 0 6px">
         <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-kpksok>${c ? "Lưu bản chốt" : "Chốt sổ ngày"}</button>${c ? '<button class="btn g" data-kpksdel>Xóa bản chốt</button>' : ""}<button class="btn g" data-kpkslist>Các ngày đã chốt (${n})</button></div>`;
       w.dataset.book = book; w.dataset.day = k; w.dataset.end = f + 864e5 - 1;
-    } else h += `<div class="hint" style="margin:0 0 6px">Chọn Hôm nay hoặc một ngày để nhập tiền mặt đếm được.</div><button class="btn g" data-kpkslist>Các ngày đã chốt (${n})</button>`;
+    } else { delete w.dataset.day; delete w.dataset.book; delete w.dataset.end; h += `<div class="hint" style="margin:0 0 6px">Chọn Hôm nay hoặc một ngày để nhập tiền mặt đếm được.</div><button class="btn g" data-kpkslist>Các ngày đã chốt (${n})</button>`; }
     w.innerHTML = h + '<div id="kpksl" style="margin-top:6px;display:none"></div>';
     const inp = document.getElementById("kpksc");
     const upd = () => { const d = document.getElementById("kpksd"); if (!d || !inp) return; const v = num(inp.value); d.innerHTML = v == null ? "" : `<b class="money ${mau(v - +w.dataset.book)}">${chenh(v - +w.dataset.book)}</b>`; };
@@ -68,5 +68,17 @@
       }
     };
   }
-  window.kpKS = { mount, list };
+  // Phần đếm tiền cho bản PDF Kết sổ (chỉ khi xem một ngày): tiền trên sổ, tiền đếm (ô đang nhập, không có thì bản đã chốt), chênh lệch
+  function pdf() {
+    try {
+      const w = document.getElementById("kpks"); if (!w || !w.dataset.day) return "";
+      const day = w.dataset.day, book = Math.round(window.kpTq(+w.dataset.end).cash || 0), c = all().find((d) => d.id === day);
+      const v = num(document.getElementById("kpksc")?.value), cnt = v != null ? v : c ? +c.counted || 0 : null;
+      const note = (document.getElementById("kpksn")?.value ?? c?.note ?? "").trim();
+      return `<h3 style="margin:12px 0 6px">💵 Đếm tiền mặt</h3><div>Tiền mặt trên sổ cuối ngày ${vnDay(day)}: <b>${vnd(book)} đ</b></div>` +
+        (cnt == null ? "<div>Chưa nhập tiền mặt đếm được.</div>" : `<div>Tiền mặt đếm được: <b>${vnd(cnt)} đ</b></div><div><b>${chenh(cnt - book)}</b></div>`) +
+        (note ? `<div>Ghi chú: ${esc(note)}</div>` : "");
+    } catch { return ""; }
+  }
+  window.kpKS = { mount, list, pdf };
 })();

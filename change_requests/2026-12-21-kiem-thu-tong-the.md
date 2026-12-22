@@ -110,3 +110,4 @@ Cần sửa phần đã làm ở mục 2, 3 (đang trừ lỗ lúc báo hỏng):
 
 - Nhóm `hong_xuong_cho_tl`: LOSS ở hoàn thiện vào kho hàng hỏng với giá vốn lô trừ tiền xưởng đền (chia theo giá trị các dòng hỏng, không âm); `f14ProdLoss` bỏ qua phiếu hoàn thiện nên lúc báo hỏng lãi không đổi; lãi lỗ tính khi bán thanh lý. Phiếu cũ tự tính lại. Công đoạn khác giữ cách cũ.
 - Test: TT-07 (sửa kỳ vọng), TT-09, TT-10 ở `test/ui/t-tongthe.mjs`.
+- Giá vốn FIFO (`rcBuild`) tính lỗi thì hàng hỏng ở hoàn thiện quay về tính hao hụt sản xuất như cũ, không mất khỏi cả hai nơi (TT-11).

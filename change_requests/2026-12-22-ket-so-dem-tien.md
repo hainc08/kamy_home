@@ -29,3 +29,4 @@ Không đổi công thức, chỉ thêm bản ghi đối chiếu.
 - `local/kamy-ketso.js` (mới), nhóm `ket_so_dem`: xem một ngày (Hôm nay, Hôm qua, hoặc chọn một ngày) có ô "Tiền mặt đếm được", tiền mặt trên sổ cuối ngày (đã gồm tự bù CR-036), Thừa/Thiếu; "Chốt sổ ngày" lưu `ksclose/<YYYY-MM-DD>`; nút "Các ngày đã chốt". Chọn nhiều ngày thì chỉ có danh sách.
 - Mỗi ngày một bản chốt; chốt lại hoặc xóa cần mật mã và lý do. Ghi cần quyền `k_pay` (`rightcheck.mjs`); nhân viên không có `k_view` không nhận dữ liệu này. Sao lưu toàn bộ có `ksclose`.
 - Test: `test/ui/x-ketso.mjs` KD-01..04, `test/rightcheck.test.mjs`, `test/rights-api.test.mjs`.
+- Sửa lỗi nhỏ (22/12): bản PDF Kết sổ có phần đếm tiền mặt (tiền trên sổ, tiền đếm, chênh lệch, ghi chú) khi xem một ngày; số trên sổ tính lại lúc bấm chốt; lịch sử chỉnh sửa của bản chốt chỉ người có quyền xem tiền thấy. Test KD-05.
