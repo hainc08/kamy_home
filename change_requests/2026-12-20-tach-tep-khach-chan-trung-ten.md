@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/02` mục 2.1, `04` mục 4.1, `03` mục 3.5 sau khi duyệt)
-- Trạng thái dev: **Phần C đã merge vào dev — commit 5c47cb9, ngày 21/12/2026** (chờ test); **phần A và B chưa làm**, làm trước CR-008 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách". Kế hoạch phần C: `docs/superpowers/plans/2026-12-21-dau-ky-chan-trung.md`
+- Trạng thái dev: **Phần C đã merge vào dev — commit 5c47cb9, ngày 21/12/2026** (chờ test); **Phần B đã merge vào dev — commit 9f77cb4, ngày 22/12/2026**; **phần A chưa làm**, làm trước CR-008 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách". Kế hoạch phần C: `docs/superpowers/plans/2026-12-21-dau-ky-chan-trung.md`
 - Liên quan: CR-006 (chặn mã hàng trùng), CR-008 (giá theo tệp khách), CR-009 (chi nhánh có tệp khách riêng, server chỉ gửi dữ liệu của chi nhánh đó, nhập hàng NCC), CR-012 (phiếu trở hàng)
 
 ## Yêu cầu (nguyên văn)
