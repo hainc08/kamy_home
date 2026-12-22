@@ -28,7 +28,7 @@
 | Chủ shop | Quản lý cửa hàng chính và mọi chi nhánh | Có sẵn |
 | Bán hàng | Nhân viên bán ở cửa hàng chính hoặc một chi nhánh | Có sẵn |
 | Thủ kho | Nhập, xuất, kiểm kê, chuyển hàng, giao việc | Có sẵn |
-| Cửa hàng chi nhánh | Tài khoản của một chi nhánh, chạy như một shop riêng (CR-009) | **Mới** |
+| Cửa hàng chi nhánh | Tài khoản của một chi nhánh, chạy như một shop riêng (CR-009); xem được báo cáo, chi phí, lãi của chính chi nhánh mình, chủ bỏ tích được (khách chốt 22/12/2026) | **Mới** |
 | Quản lý sản xuất | Vải, NVL, phiếu cắt, xưởng, công đoạn; không thấy bán hàng, lãi | **Mới** |
 | Kế toán | Thu chi, công nợ, tồn quỹ, kết sổ, báo cáo; không sửa kho, phiếu | **Mới** |
 | Nhân viên cắt | Chỉ phiếu cắt của mình (CR-011) | Có sẵn |

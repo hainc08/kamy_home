@@ -140,7 +140,7 @@ Thêm vào CR này:
 3. Tồn cửa hàng chính: chỉ xem số lượng, không thấy giá vốn, không bán được (mục B.3, B.4).
 4. Cửa hàng chính (Admin, Chủ shop) thấy và sửa được mọi thứ của chi nhánh, nhận thanh báo khi chi nhánh làm phiếu cần xác nhận.
 5. Bán hàng, Thủ kho gán vào chi nhánh vẫn giữ như cũ. Vai trò mới là bộ quyền mẫu đầy đủ của một shop, Admin, Chủ shop vẫn bỏ tích từng quyền được.
-6. **Chưa rõ, hỏi khách:** "đầy đủ chức năng như 1 shop riêng" có gồm báo cáo, chi phí, lương, lãi của chính chi nhánh không? Ngày 20/12 khách chốt ở chi nhánh không ai xem các mục này (câu 9.1). Chưa trả lời thì giữ 9.1.
+6. **Khách đã chốt 22/12/2026 (cách B, thay câu 9.1):** tài khoản Cửa hàng chi nhánh xem được báo cáo, chi phí, lãi của chính chi nhánh mình, không thấy cửa hàng chính và chi nhánh khác. Chủ bỏ tích được từng tài khoản. Server vẫn không gửi dữ liệu của nơi khác xuống máy chi nhánh.
 
 ## Ngoài phạm vi
 

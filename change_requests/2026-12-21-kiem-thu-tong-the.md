@@ -94,3 +94,14 @@ Chủ dự án chuyển lại; số mục theo bản báo cáo gửi khách (8 m
 | 7 | `rightcheck` áp cho mọi nhân viên; giá vốn mã chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu; lưu công đoạn cần `m_edit`; nhân viên không lập phiếu không nhận thu chi, vốn, giá vốn; chi tiết mã chỉ hiện giá vốn khi có "Xem giá vốn" (nhóm `an_gia_von`) | `test/rightcheck.test.mjs`, `test/rights-api.test.mjs`, NV-02, 05, 06, 12 |
 
 Còn giới hạn: Bán hàng, Thủ kho có lập phiếu vẫn nhận giá vốn mã trong dữ liệu (app cần để tính giá vốn dòng phiếu và giá vốn bình quân khi nhập); chỉ ẩn trên màn hình. Khôi phục một đơn đã hủy không tự đánh dấu lại phiếu sắp hàng là xong. Ô "Tổng tài sản" ở Tổng quan đầu tư chưa cộng hàng hỏng chờ thanh lý.
+
+## Khách trả lời thêm 22/12/2026: hàng hỏng ở xưởng (chưa làm)
+
+Khách chọn **cách B**: hàng hỏng ở xưởng cũng chờ bán thanh lý mới tính lãi lỗ, giống chi nhánh.
+
+Cần sửa phần đã làm ở mục 2, 3 (đang trừ lỗ lúc báo hỏng):
+- Hàng hỏng ở xưởng (LOSS ở hoàn thiện và các công đoạn được tính là hàng hỏng chờ xử lý) không trừ vào lãi lúc báo hỏng nữa, vào kho hàng hỏng với giá vốn của hàng lúc đó; Vốn thực tế giữ giá trị này ở dòng "Hàng hỏng chờ thanh lý".
+- Tiền xưởng đền vẫn ghi như nay.
+- Bán thanh lý, từ thiện: lúc đó mới tính lãi lỗ = tiền bán − giá vốn lớp hàng hỏng lấy ra.
+- Ảnh hưởng số liệu: lãi các kỳ có hàng hỏng chờ thanh lý tăng đúng giá trị hàng hỏng đó, đến lúc thanh lý mới giảm lại. Phiếu cũ tính lại theo cách mới.
+- Trạng thái dev: Chưa merge vào dev
