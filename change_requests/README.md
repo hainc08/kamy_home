@@ -28,7 +28,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Không có | Chưa | **Chưa làm**, đợt 3, cùng CR-014 phần A, B (chưa merge vào dev) |
 | [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-021, khách đã chốt 21/12/2026 (chưa merge vào dev) |
 | [CR-023](2026-12-21-bat-tat-quyen-tung-tai-khoan.md) | 21/12/2026 | Admin bật, tắt từng quyền của Chủ shop, mất thật ở app và server; Admin luôn đủ quyền | Không có | Rồi | Đã merge vào dev — commit 97ca6c3, ngày 21/12/2026 (chờ test) |
-| [CR-024](2026-12-21-kiem-thu-tong-the.md) | 21/12/2026 | Kiểm thử tổng thể vòng đời doanh nghiệp; tự sửa lỗi nghiêm trọng, liệt kê việc cần chọn | Không có | Rồi (phần lỗi nghiêm trọng) | Đã merge vào dev — commit 8bbef44, ngày 21/12/2026 (phần lỗi nghiêm trọng, đã lên trang dev 22/12/2026); phần còn lại mục 1–7: Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
+| [CR-024](2026-12-21-kiem-thu-tong-the.md) | 21/12/2026 | Kiểm thử tổng thể vòng đời doanh nghiệp; tự sửa lỗi nghiêm trọng, liệt kê việc cần chọn | Không có | Rồi (phần lỗi nghiêm trọng) | Đã merge vào dev — commit 8bbef44, ngày 21/12/2026 (phần lỗi nghiêm trọng, đã lên trang dev 22/12/2026); phần còn lại mục 1–7: Đã merge vào dev — commit 0555973, ngày 22/12/2026; hàng hỏng ở xưởng chờ thanh lý (câu 1): Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-025](2026-12-22-rut-tien.md) | 22/12/2026 | Rút tiền ra khỏi gian hàng: ghi ở Tồn quỹ, có lịch sử, không trừ vào lãi | Không có | Chưa | Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
 | [CR-026](2026-12-22-tao-ma-vai.md) | 22/12/2026 | Nút tạo mã vải ở màn Vải, không cần nhập lô vải | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
 | [CR-027](2026-12-22-nhan-vien-giao-sap-hang.md) | 22/12/2026 | Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá; người có quyền điền giá, chuyển thành phiếu bán | Không có | Chưa | **Chưa làm**, cùng CR-019 (chưa merge vào dev) |
@@ -37,14 +37,14 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-030](2026-12-22-ton-dau-ky-khi-tao.md) | 22/12/2026 | Ô tồn đầu kỳ khi tạo mã vải, NVL, xưởng | Không có | Chưa | **Chưa làm**, cùng CR-026 (chưa merge vào dev) |
 | [CR-031](2026-12-22-ra-soat-vai-tro-quyen.md) | 22/12/2026 | Thêm vai trò Cửa hàng chi nhánh, Quản lý sản xuất, Kế toán; tách quyền vải NVL, giao việc, kiểm kê, giá bán, rút tiền, xóa danh mục | Không có | Chưa | **Chưa làm**, cùng CR-009 và CR-024 mục 7 (chưa merge vào dev) |
 | [CR-032](2026-12-22-nhom-nvl-hay-dung.md) | 22/12/2026 | Định mức NVL khi tạo mã: NVL hay dùng lên đầu, NVL đã tích dồn lên trên, nhóm phụ kiện (quần bò, áo…) tích sẵn một lần | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
-| [CR-033](2026-12-22-khach-le-tra-du.md) | 22/12/2026 | Khách lẻ phải trả đủ tiền mới xác nhận đơn, không có công nợ khách lẻ | Hết khoản trả thiếu bị mất | Rồi | **Chưa làm** (chưa merge vào dev) |
-| [CR-034](2026-12-22-ket-so-dem-tien.md) | 22/12/2026 | Kết sổ có ô tiền mặt đếm thực tế, báo thừa thiếu, lưu bản chốt từng ngày | Không có | Rồi | **Chưa làm** (chưa merge vào dev) |
-| [CR-035](2026-12-22-bat-ai.md) | 22/12/2026 | Bật AI trên bản web | Không có | Chưa | **Chờ báo giá** (chưa merge vào dev) |
-| [CR-036](2026-12-22-tu-bu-quy.md) | 22/12/2026 | Trả vượt tiền mặt hoặc tài khoản thì tự trừ sang bên kia trong Tồn quỹ; bỏ các khoản chuyển tiền, vay, cọc, tạm ứng | Đổi phần chia tiền mặt, tài khoản; tổng không đổi | Rồi | **Chưa làm** (chưa merge vào dev) |
+| [CR-033](2026-12-22-khach-le-tra-du.md) | 22/12/2026 | Khách lẻ phải trả đủ tiền mới xác nhận đơn, không có công nợ khách lẻ | Hết khoản trả thiếu bị mất | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
+| [CR-034](2026-12-22-ket-so-dem-tien.md) | 22/12/2026 | Kết sổ có ô tiền mặt đếm thực tế, báo thừa thiếu, lưu bản chốt từng ngày | Không có | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
+| [CR-035](2026-12-22-bat-ai.md) | 22/12/2026 | Bật AI trên bản web | Không có | Chưa | **Báo giá đã có**, chờ khách chọn gói (chưa merge vào dev) |
+| [CR-036](2026-12-22-tu-bu-quy.md) | 22/12/2026 | Trả vượt tiền mặt hoặc tài khoản thì tự trừ sang bên kia trong Tồn quỹ; bỏ các khoản chuyển tiền, vay, cọc, tạm ứng | Đổi phần chia tiền mặt, tài khoản; tổng không đổi | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
-Đã code 12/29 CR (không tính CR-028 đã gộp): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 023, 024 (phần lỗi nghiêm trọng), và phần C của CR-014. Chưa code 11 CR (tính cả phần A, B của CR-014), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 17/34 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 023, 024, 025, 029, 033, 034, 036, và phần C của CR-014. Chưa code 17 CR (tính cả phần A, B của CR-014; CR-035 chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |

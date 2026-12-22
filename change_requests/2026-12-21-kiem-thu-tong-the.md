@@ -104,7 +104,7 @@ Cần sửa phần đã làm ở mục 2, 3 (đang trừ lỗ lúc báo hỏng):
 - Tiền xưởng đền vẫn ghi như nay.
 - Bán thanh lý, từ thiện: lúc đó mới tính lãi lỗ = tiền bán − giá vốn lớp hàng hỏng lấy ra.
 - Ảnh hưởng số liệu: lãi các kỳ có hàng hỏng chờ thanh lý tăng đúng giá trị hàng hỏng đó, đến lúc thanh lý mới giảm lại. Phiếu cũ tính lại theo cách mới.
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 257da87, ngày 22/12/2026
 
 ### Đã đổi (hàng hỏng ở xưởng, 22/12/2026)
 

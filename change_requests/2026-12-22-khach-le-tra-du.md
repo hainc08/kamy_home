@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026 (câu 4 trong bảng câu hỏi 22/12)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01`, `02`)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 257da87, ngày 22/12/2026
 - Liên quan: CR-017 (phiếu đủ thông tin, `local/slipcheck.mjs`)
 
 ## Yêu cầu (nguyên văn)

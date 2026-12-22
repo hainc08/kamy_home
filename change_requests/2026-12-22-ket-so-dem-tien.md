@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026 (câu 5 trong bảng câu hỏi 22/12)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/05`)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 257da87, ngày 22/12/2026
 
 ## Yêu cầu
 
