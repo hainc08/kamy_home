@@ -13,7 +13,7 @@ const raw = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"),
 before(async () => {
   fs.mkdirSync(path.join(dir, "db"), { recursive: true });
   const put = (c, d) => fs.writeFileSync(path.join(dir, "db", c + ".json"), JSON.stringify(d));
-  put("products", { A: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } }); put("moves", { cu: old, cu2: { ...old, lines: [L()] } }); put("payments", { p1: { partner: "", amount: 500, method: "cash", dir: "in", move: "cu2", at: 5 } });
+  put("products", { A: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } }); put("moves", { cu: old, cu2: { ...old, lines: [L()] }, nin: { type: "in", reason: "", partner: "", note: "", lines: [L()], at: 5 } }); put("matmv", { mb: { type: "buy", lines: [{ mat: "X", qty: 1, price: 1000 }], paid: 1000, at: 5 } }); put("payments", { p1: { partner: "", amount: 500, method: "cash", dir: "in", move: "cu2", at: 5 } });
   put("logs", { l1: { kind: "move", at: 9, data: { move: { ...old, id: "huy" }, pays: [] } } });
   s = await startServer({ dir, env: { KAMY_AUTH: "none" } });
 });
@@ -68,4 +68,19 @@ test("CR-033 (soát): sửa phiếu thành khách lẻ thiếu tiền thì chặ
   assert.equal((await w("set", { c: "bmoves", id: "b3", data: B })).status, 200);
   assert.equal((await w("update", { c: "bmoves", id: "b3", data: { lines: [L({ qty: 2, unit: 50000 })], paidNow: 50000 } })).status, 422, "chi nhánh thêm hàng, không trả thêm");
   assert.equal((await w("update", { c: "bmoves", id: "b3", data: { note: "x" } })).status, 200, "chi nhánh chỉ sửa ghi chú");
+});
+test("CR-021: nhập hàng, mua vải, NVL phải có nhà cung cấp; tồn đầu kỳ, từ hoàn thiện, phiếu cũ thì không", async () => {
+  const I = { type: "in", reason: "", partner: "", note: "", lines: [L()], at: 7 }, B = { type: "buy", lines: [{ mat: "X", qty: 2, price: 1000 }], paid: 0, at: 7 };
+  const r = await set("i1", I); assert.equal(r.status, 422, "nhập hàng không NCC"); assert.match(r.body.error, /Chưa chọn nhà cung cấp/);
+  assert.equal((await set("i1", { ...I, partner: "ncc" })).status, 200, "có NCC");
+  assert.equal((await set("i2", { ...I, reason: "init" })).status, 200, "tồn đầu kỳ");
+  assert.equal((await set("i3", { ...I, reason: "prod" })).status, 200, "từ hoàn thiện về kho");
+  assert.equal((await set("i1", { ...I })).status, 422, "bỏ NCC của phiếu đang có");
+  assert.equal((await set("nin", { type: "in", reason: "", partner: "", note: "ghi chú mới", lines: [L({ qty: 2 })], at: 5 })).status, 200, "phiếu cũ thiếu NCC sửa phần khác");
+  const m = (id, data) => w("set", { c: "matmv", id, data });
+  assert.equal((await m("b1", B)).status, 422, "mua NVL không NCC");
+  assert.equal((await m("b1", { ...B, fab: { total: 2000 } })).status, 422, "nhập vải không NCC");
+  assert.equal((await m("b1", { ...B, supId: "s1", supplier: "Chợ" })).status, 200, "có NCC");
+  assert.equal((await m("u1", { type: "use", lines: [{ mat: "X", qty: 1, price: 1000 }], at: 7 })).status, 200, "xuất dùng");
+  assert.equal((await w("update", { c: "matmv", id: "mb", data: { note: "sửa" } })).status, 200, "phiếu mua cũ thiếu NCC sửa phần khác");
 });

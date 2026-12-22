@@ -30,7 +30,7 @@ before(async () => {
 after(() => s?.stop());
 
 test("sửa phiếu dài: giữ đủ bản trước khi sửa, không trả ra ở Lịch sử chỉnh sửa", async () => {
-  const lines = Array.from({ length: 40 }, (_, i) => L(i)); await ok(own, "set", { c: "moves", id: "dai", data: { type: "in", at: T0 - 9e8, lines } });
+  const lines = Array.from({ length: 40 }, (_, i) => L(i)); await ok(own, "set", { c: "moves", id: "dai", data: { type: "in", partner: "ncc", at: T0 - 9e8, lines } });
   await ok(own, "update", { c: "moves", id: "dai", data: { lines: lines.slice(0, 30) } });
   const e = Object.values(raw("audit")).find((x) => x.c === "moves" && x.op === "edit"); assert.equal(JSON.parse(e.was).lines.length, 40);
   const h = (await call(s.base, own.cookie, "/api/audit?limit=50")).body.items; assert.ok(h.some((x) => x.c === "moves" && x.op === "edit")); assert.ok(h.every((x) => !("was" in x)));
@@ -43,7 +43,7 @@ test("app tự cập nhật, mã hàng: không lưu bản cũ, không vào thẻ
   assert.ok(Object.values(raw("audit")).filter((x) => ["products", "picks"].includes(x.c)).every((x) => !x.was)); assert.ok((await list(own, "tab=sua")).every((x) => x.c === "moves"));
 });
 test("lý do hủy do server ghi vào nhật ký, máy khách không tự đặt được", async () => {
-  await ok(own, "set", { c: "moves", id: "huy", data: { type: "in", at: T0 - 8e8, lines: [L()] } });
+  await ok(own, "set", { c: "moves", id: "huy", data: { type: "in", partner: "ncc", at: T0 - 8e8, lines: [L()] } });
   const act = { id: "huy1", tk: own.tk }; assert.equal((await call(s.base, own.cookie, "/api/delete", { c: "moves", id: "huy", act })).status, 200);
   assert.equal((await call(s.base, own.cookie, "/api/set", { c: "logs", id: "lh", data: { kind: "move", title: "Nhập hàng", by: "x", byName: "N", at: Date.now(), why: "giả", data: { move: { id: "huy", type: "in", at: T0 - 8e8, lines: [L()] }, pays: [{ id: "tra", amount: 777 }] } }, act })).status, 200);
   const r = (await list(own, "tab=huy")).find((x) => x.id === "huy"); assert.ok(r.why && r.why !== "giả"); assert.deepEqual(r.sum, { qty: 1, amount: 5001 });
@@ -72,7 +72,7 @@ test("lọc theo ngày, loại, nơi; xem tiếp trang sau", async () => {
     assert.deepEqual(got, full, tab); }
 });
 test("khôi phục: chỉ Admin, Chủ shop; người khác bị chặn kể cả có vé", async () => {
-  const doc = { type: "in", at: T0 - 8e8, lines: [L()] };
+  const doc = { type: "in", partner: "ncc", at: T0 - 8e8, lines: [L()] };
   for (const a of [all, sales, q1]) { assert.equal((await w(a, "set", { c: "moves", id: "huy", data: doc })).status, 403); assert.equal((await w(a, "update", { c: "bmoves", id: "pb1", data: { status: "" } })).status, 403); assert.equal((await w(a, "set", { c: "bmoves", id: "pb1", data: { type: "out", br: "b1", lines: [] } })).status, 403); }
   assert.equal((await w(shop, "set", { c: "moves", id: "huy", data: doc }, "")).status, 428); await ok(shop, "set", { c: "moves", id: "huy", data: doc }); await ok(shop, "update", { c: "logs", id: "lh", data: { restoredAt: 123 } });
   assert.equal(Object.values(raw("audit")).find((x) => x.c === "moves" && x.id === "huy" && x.uid === shop.uid).res, 1);

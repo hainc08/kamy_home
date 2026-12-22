@@ -30,7 +30,7 @@ test("đổi giá một dòng trong phiếu dài: lịch sử giữ đúng dòng
 
 test("bỏ một dòng giữa phiếu: chỉ ghi dòng bị bỏ, dòng sau không bị tính là đổi", async () => {
   const L = ["S", "M", "L"].map((size) => ({ code: "B01", color: "Đỏ", size, qty: 1, unit: 5 }));
-  await post("/api/set", { c: "moves", id: "bo1", data: { type: "in", lines: L } });
+  await post("/api/set", { c: "moves", id: "bo1", data: { type: "in", partner: "ncc", lines: L } });
   await post("/api/update", { c: "moves", id: "bo1", data: { lines: [L[0], L[2]] } });
   const e = (await list()).items.find((x) => x.op === "edit" && JSON.stringify(x.ch).includes("B01"));
   assert.deepEqual(e.ch.map((c) => [c[0], c[2] ?? null]), [["lines.B01 Đỏ M", null]]);

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 363 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 372 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -233,6 +233,22 @@ File `test/ui/i-nhieumay.mjs`, 12 ca.
 | DT-07 | Yêu cầu 20, NFR-07 | Cao | Hai máy sửa hai ô khác nhau của một khách | Máy A, B cùng mở form sửa Khách Một | A đổi số điện thoại và lưu; B đổi tên và lưu sau | Giữ cả hai thay đổi |
 | DT-08 | Yêu cầu 20, NFR-07 | Cao | Mạng chậm, máy khác ghi chen vào: màn hình vẫn đúng bản trên máy chủ | Máy A gửi chậm 1 giây | A đổi tên AO-01; trong lúc đang gửi, B đổi giá | Cả hai máy thấy tên mới và giá mới |
 | DT-09 | Yêu cầu 20, NFR-07 | Cao | Lần ghi bị từ chối lúc máy khác vừa ghi: không quay về số cũ | Máy A gửi chậm 1 giây và server từ chối | A đổi tên AO-01; trong lúc đó B đổi giá | Máy A về tên cũ nhưng thấy giá mới của B |
+
+## Nhập hàng phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào vốn (CR-021)
+
+File `test/ui/j-ncc.mjs`, 9 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NC-01 | CR-021 A | Cao | Nhập hàng chưa chọn nhà cung cấp: không lưu được; chọn rồi thì lưu | Có NCC Một | Phiếu nhập 2 cái × 100.000, không chọn NCC; rồi chọn NCC Một | Không chọn: nút Tiếp khóa, báo Chưa chọn nhà cung cấp; chọn NCC Một: lưu được, nợ NCC 200.000 |
+| NC-02 | CR-021 A | Cao | Mua NVL chưa chọn nhà cung cấp: không lưu được | Có NCC Chỉ | Mua 5 cuộn chỉ × 30.000, không chọn NCC; rồi chọn NCC Chỉ | Không chọn: báo Chưa chọn nhà cung cấp, không có phiếu; chọn: lưu được |
+| NC-03 | CR-021 A | Cao | Nhập vải chưa chọn nhà cung cấp: không lưu được, không còn coi là đã trả đủ | Có NCC Vải | Nhập vải 2 cây, không chọn NCC; rồi chọn NCC Vải | Không chọn: báo Chưa chọn nhà cung cấp, không có phiếu, Tồn quỹ không đổi; chọn: lưu được |
+| NC-04 | CR-021 A | Vừa | Phiếu cũ không ghi nhà cung cấp hiện trong Phiếu còn thiếu thông tin | Phiếu nhập hàng cũ và phiếu mua NVL cũ không có NCC | Mở Phiếu còn thiếu thông tin | Có 2 phiếu, ghi chưa chọn nhà cung cấp |
+| NC-05 | CR-021 B | Cao | Trả NCC hàng nhiều hơn số nợ: vốn sau khi trả hết nợ không đổi | Nợ NCC Một 6.000.000 | Trả NCC Một 10.000.000 | Tồn quỹ −10.000.000, nợ NCC 0, đã trả trước 4.000.000, Sau khi trả hết nợ không đổi |
+| NC-06 | CR-021 B | Cao | Trả trước NCC NVL khi chưa mua gì, rồi mua chịu đúng số đó: hết nợ | NCC Chỉ chưa có phiếu nào | Trả trước 5.000.000; rồi có phiếu mua chịu 5.000.000 | Sau khi trả: trả trước 5.000.000, vốn không đổi; sau khi mua: trả trước 0, nợ 0 |
+| NC-07 | CR-021 B | Cao | Khách đang hết nợ trả dư: shop còn nợ khách, vốn không đổi | Khách Một hết nợ | Khách Một trả 1.000.000 | Tồn quỹ +1.000.000, Khách trả trước, trả dư 1.000.000, Sau khi trả hết nợ không đổi |
+| NC-08 | CR-021 B | Cao | Nợ người này, trả dư người kia: không bù trừ; màn Vốn thực tế hiện hai dòng mới | Nợ NCC Một 6.000.000; xưởng May đang 0 | Trả NCC Hai 2.000.000, trả trước xưởng May 500.000; mở Vốn thực tế | Nợ NCC 6.000.000, trả trước 2.500.000; màn có dòng Đã trả trước cho nhà cung cấp, xưởng và Khách trả trước, trả dư |
+| NC-09 | CR-021 B | Vừa | Màn Shop đang nợ NCC, tiền công có tổng Đang trả trước | Nợ NCC Một 6.000.000; trả dư NCC Hai 2.000.000, xưởng May 500.000 | Mở Shop đang nợ NCC, tiền công | Tổng đang nợ 6.000.000; Đang trả trước 2.500.000, ghi NCC Hai, Xưởng May |
 
 ## Quét mọi màn ở 3 cỡ: không tràn ngang, không lỗi console
 

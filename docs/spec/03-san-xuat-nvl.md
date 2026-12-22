@@ -119,14 +119,14 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 | colors, imgs, note, lastPrice, pricePrev | | |
 
 - BR-NVL-01. Đổi `per`: quy đổi lại tồn, định mức các mã dùng NVL đó, và phiếu cũ với hệ số per_mới / per_cũ.
-- BR-NVL-02. **Mua** (`matmv type:'buy'`): dòng NVL, SL (đv mua), giá (đv mua) → lưu qty = SL × per, price = giá ÷ per. NCC hoặc nơi mua lẻ; "Đã trả ngay (mặc định chưa thanh toán)", nút Chưa trả / Trả đủ. Lỗi "Chưa có dòng nào đủ NVL và số lượng"; hỏi "Thiếu đơn giá".
+- BR-NVL-02. **Mua** (`matmv type:'buy'`): dòng NVL, SL (đv mua), giá (đv mua) → lưu qty = SL × per, price = giá ÷ per. Phải chọn NCC (CR-021): chưa chọn thì báo "Chưa chọn nhà cung cấp. Mua lẻ thì tạo một nhà cung cấp, ví dụ "Mua lẻ chợ".", server trả 422; ô "Hoặc ghi nơi mua lẻ" chỉ còn hiện khi sửa phiếu cũ chưa có NCC; "Đã trả ngay (mặc định chưa thanh toán)", nút Chưa trả / Trả đủ. Lỗi "Chưa có dòng nào đủ NVL và số lượng"; hỏi "Thiếu đơn giá".
 - BR-NVL-03. Giá bình quân: `price = (tồn0 × giá0 + tiền mua) / (tồn0 + SL mua)`; tồn0 ≤ 0 → tiền mua / SL. Lưu `lastPrice`, `pricePrev`.
 - BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (vào lãi lỗ, không vào tồn quỹ — Q3).
 - BR-NVL-05. **Tự trừ theo định mức** khi giao cat/theu/may hoặc báo cắt: cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
 
 **Vải**
 
-- BR-VAI-01. Nhập vải theo cây (m hoặc yard; "Quy đổi: 1 y = 0,9144 m chính phẩm"), từng màu × độ dài từng cây. Tiền = Σ SL × giá tệ × tỷ giá + cước (kg × giá/kg, sửa tay được); giá/m = tổng ÷ số m. Không chọn NCC = đã trả đủ.
+- BR-VAI-01. Nhập vải theo cây (m hoặc yard; "Quy đổi: 1 y = 0,9144 m chính phẩm"), từng màu × độ dài từng cây. Tiền = Σ SL × giá tệ × tỷ giá + cước (kg × giá/kg, sửa tay được); giá/m = tổng ÷ số m. Phải chọn NCC (CR-021), như BR-NVL-02; phiếu cũ không có NCC vẫn tính là đã trả đủ.
 - BR-VAI-02. Từng cây: còn lại = m nhập − Σ đã dùng (`froll`).
 - BR-VAI-03. Kiểm kê vải: lý do Hao hụt / Đo sai lúc nhập / Mất / Vải vụn / Khác; báo đỏ khi lệch > 2% (cài được); ghi `matmv use` với SL = Σ (sổ − thực tế). Lỗi "Không có chênh lệch nào để lưu", "Số đo không được âm".
 - BR-VAI-04. Trả NCC / bán vải theo cây: "Chưa chọn cây nào", "Chọn nhà cung cấp", "Nhập tên người mua".
@@ -136,7 +136,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 **NCC vải/NVL (`msup`) và công nợ**
 
 - BR-NCCV-01. `owe = Σ tiền mua + nợ đầu kỳ − (đã trả trên phiếu + Σ msupay + giá trị trả hàng)`.
-- BR-NCCV-02. Tiền trả NCC phân bổ FIFO vào phiếu mua cũ nhất. Trả (`msupay`): "Chọn nhà cung cấp", "Nhập số tiền trả"; trả vượt nợ hỏi xác nhận, phần dư là trả trước. Thanh toán một phiếu mua: "Số trả lớn hơn số còn chưa thanh toán".
+- BR-NCCV-02. Tiền trả NCC phân bổ FIFO vào phiếu mua cũ nhất. Trả (`msupay`): "Chọn nhà cung cấp", "Nhập số tiền trả"; trả vượt nợ hỏi xác nhận, phần dư là trả trước (trả khi chưa có phiếu nào cũng được, lần mua sau tự trừ). Màn "Shop đang nợ NCC, tiền công" có dòng tổng "Đang trả trước" kèm tên từng nơi (CR-021). Thanh toán một phiếu mua: "Số trả lớn hơn số còn chưa thanh toán".
 
 US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn giá 30.000, Then giá = 25.000. US-NVL-02. Given mã A định mức 0,5 cuộn chỉ/sp, When báo cắt 100 sp mã A, Then tồn chỉ giảm 50 và có `matmv use auto`.
 

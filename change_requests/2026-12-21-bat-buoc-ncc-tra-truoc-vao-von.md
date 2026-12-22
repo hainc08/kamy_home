@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 21/12/2026 (hai ý đầu của yêu cầu khách đánh số "19")
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.4, `03` mục 3.6, `05` mục 5.5 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 3, cùng CR-014 phần A, B (chưa merge vào dev)
+- Spec đã chốt: Rồi (`docs/spec/01` mục 1.4, `03` mục 3.6, `05` mục 5.5)
+- Trạng thái dev: Chưa merge vào dev (đã code, đợt 3 lượt 1)
 - Liên quan: CR-017 (chặn phiếu thiếu thông tin: phần A mở rộng thêm), CR-014 (tệp nhà cung cấp theo nơi), CR-009 (chi nhánh nhập hàng), CR-022 (phiếu nhập bằng tệ, phần còn lại của cùng yêu cầu)
 
 ## Yêu cầu (nguyên văn)
@@ -58,9 +58,19 @@ Vốn tụt ảo 4 triệu. Chiều ngược lại, khách trả dư thì vốn 
 6. Nhập tồn đầu kỳ và nhập kho từ hoàn thiện không bị đòi nhà cung cấp.
 7. Khôi phục bản sao lưu có phiếu cũ thiếu nhà cung cấp vẫn chạy hết.
 
+## Đã làm
+
+- `local/slipcheck.mjs`: `needSup`, `noSup`, `supBlock`, `supText`. Server trả 422 khi phiếu nhập hàng (`moves` loại `in`, trừ `init`, `prod`) hoặc phiếu mua vải, NVL (`matmv` loại `buy`) mới mà chưa có nhà cung cấp, hoặc khi sửa phiếu đang có NCC mà bỏ NCC đi. Phiếu cũ đã thiếu từ trước sửa phần khác vẫn được; khôi phục và nạp hàng loạt của Admin không bị chặn.
+- Nhóm `bat_buoc_ncc` (HTML_FIXES): màn Kiểm tra phiếu nhập hàng khóa nút Tiếp, ghi "Chưa chọn nhà cung cấp"; nhập vải và mua NVL báo lỗi khi bấm Lưu; ô "Hoặc ghi nơi mua lẻ" chỉ hiện khi sửa phiếu cũ chưa có NCC. Nút "+ NCC mới" có sẵn cạnh ô chọn.
+- Phiếu còn thiếu thông tin (`local/kamy-ban.js`) liệt kê thêm phiếu nhập hàng, mua NVL, nhập vải cũ chưa có NCC; bấm vào phiếu mua NVL, vải thì mở thẳng màn sửa.
+- Nhóm `tra_truoc_vao_von`: Vốn thực tế thêm mục "Đã trả trước" (dòng "Đã trả trước cho nhà cung cấp, xưởng"), phần Shop còn nợ thêm dòng "Khách trả trước, trả dư". Màn "Shop đang nợ NCC, tiền công" có dòng tổng "Đang trả trước" kèm tên từng nơi.
+- Test: `test/slipcheck-api.test.mjs` (ca CR-021), `test/ui/j-ncc.mjs` NC-01 đến NC-09. Sửa dữ liệu mẫu của các ca cũ có phiếu nhập không NCC (audit, slips-api, BAN-10in, VAI-02, DK-19, DK-20).
+
 ## Đã tự chốt, không hỏi khách
 
 | Điểm | Đã chọn | Vì sao |
 | --- | --- | --- |
 | Khách trả dư | Tính luôn, vào phần shop còn nợ | Cùng một lỗi, chỉ sửa một chiều thì vốn vẫn sai |
 | Phiếu cũ không có nhà cung cấp | Liệt kê, không tự điền | App không biết đã mua của ai |
+| Sửa phiếu cũ không có NCC | Cho lưu nếu vẫn không chọn NCC; đã có NCC thì không bỏ đi được | Không bắt người dùng đoán NCC của phiếu cũ |
+| Khách trả dư ở nhiều nơi | Mỗi nơi (kho chính, từng chi nhánh) tính riêng | Đúng cách app đang chia công nợ khách theo nơi |

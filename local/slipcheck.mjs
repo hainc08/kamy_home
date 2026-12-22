@@ -37,5 +37,11 @@ export function walkInShort(c, prev, d, prevPaid) {
   return need > 0 && Math.round(+d.paidNow || 0) !== need ? need : null;
 }
 export const walkInText = (need) => `Khách lẻ phải trả đủ ${Math.round(need).toLocaleString("vi-VN")} đ. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.`;
-export const MISS = { code: "chưa chọn mã", color: "chưa chọn màu", size: "chưa chọn size", qty: "chưa có số lượng", price: "chưa có giá" };
-export const missText = (x) => (x.miss === "note" ? "Ghi lý do xuất ở ô Ghi chú" : `${[x.code, x.color, x.size].filter(Boolean).join(" ") || "Phiếu"}: ${MISS[x.miss]}`);
+// Nhập hàng hóa, mua vải, NVL phải có nhà cung cấp (CR-021). Tồn đầu kỳ (init), từ hoàn thiện về kho (prod) không mua của ai.
+export const needSup = (c, d) => (c === "moves" && d?.type === "in" && !["init", "prod"].includes(d.reason)) || (c === "matmv" && d?.type === "buy");
+export const noSup = (c, d) => !!d && needSup(c, d) && d.status !== "deleted" && !(c === "matmv" ? d.supId : d.partner);
+// Phiếu mới, hoặc bỏ NCC của phiếu đang có thì chặn; phiếu cũ đã thiếu từ trước vẫn sửa phần khác được
+export const supBlock = (c, prev, d) => noSup(c, d) && !noSup(c, prev);
+export const supText = () => 'Chưa chọn nhà cung cấp. Mua lẻ thì tạo một nhà cung cấp, ví dụ "Mua lẻ chợ".';
+export const MISS = { code: "chưa chọn mã", color: "chưa chọn màu", size: "chưa chọn size", qty: "chưa có số lượng", price: "chưa có giá", sup: "chưa chọn nhà cung cấp" };
+export const missText = (x) => (x.miss === "note" ? "Ghi lý do xuất ở ô Ghi chú" : x.miss === "sup" ? "Chưa chọn nhà cung cấp" : `${[x.code, x.color, x.size].filter(Boolean).join(" ") || "Phiếu"}: ${MISS[x.miss]}`);

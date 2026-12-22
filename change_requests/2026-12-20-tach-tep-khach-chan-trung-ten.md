@@ -125,6 +125,11 @@ Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay 
 - "Xem được mọi thông tin của chi nhánh" không mở báo cáo, chi phí, lương của chi nhánh cho nhân viên cửa hàng chính: giữ điều khách đã chốt ở CR-009.
 - Công nợ khách dùng chung tính riêng từng nơi: giữ như hiện nay.
 
+## Chủ dự án chốt, 22/12/2026
+
+- Phí chuyển hàng sang chi nhánh vẫn tính vào chi phí của cửa hàng chính trong đợt này; đến CR-009 (báo cáo, chi phí riêng từng chi nhánh) mới tính cho nơi nhận. Lãi từng chi nhánh giữ như hiện nay, tổng lãi cả shop không đổi.
+- NCC chưa chia theo nơi trong đợt này (chi nhánh chưa nhập hàng NCC được); chia khi làm CR-009. Khách hàng và đơn vị vận chuyển chia theo nơi ngay.
+
 ## Ngoài phạm vi
 
 Gộp hai người trùng thành một; tự đổi tên dữ liệu cũ; chặn trùng số điện thoại; kết nối phần mềm của đơn vị vận chuyển.

@@ -7,7 +7,7 @@
   "use strict";
   const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const A = () => window.KPAPP, toast = (s, ms = 5000) => g(() => A().toast(s, ms)), { slipMiss, missText, sameSlip } = window.kpCheck;
+  const A = () => window.KPAPP, toast = (s, ms = 5000) => g(() => A().toast(s, ms)), { slipMiss, missText, sameSlip, noSup } = window.kpCheck;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const boss = () => !!g(() => window.kpBoss(), false), numOf = (v) => +String(v).replace(/\D/g, "") || 0;
   const vnd = (n) => (+n || 0).toLocaleString("vi-VN"), P2 = (n) => String(n).padStart(2, "0"), day = (at) => { const d = new Date(at); return `${P2(d.getDate())}/${P2(d.getMonth() + 1)}/${d.getFullYear()}`; };
@@ -115,14 +115,16 @@ ${M} input.kbf{background:var(--acs);font-weight:700}
     const X = A(), out = [], P = g(() => X.P, {});
     for (const [c, L] of [["moves", g(() => X.MV, [])], ["bmoves", g(() => X.BM, [])]]) for (const d of L || []) {
       if (d.status === "deleted") continue;
-      const miss = slipMiss(c, d, P).filter((x) => x.miss !== "note"); if (miss.length) out.push({ c, d, miss });
+      const miss = slipMiss(c, d, P).filter((x) => x.miss !== "note"); if (c === "moves" && noSup(c, d)) miss.unshift({ i: -1, miss: "sup" }); if (miss.length) out.push({ c, d, miss });
     }
+    // Mua vải, NVL chưa chọn nhà cung cấp (CR-021)
+    for (const d of g(() => X.MMV, []) || []) if (noSup("matmv", d)) out.push({ c: "matmv", d, miss: [{ i: -1, miss: "sup" }] });
     return out.sort((a, b) => (b.d.at || 0) - (a.d.at || 0));
   }
   function rows() {
     const w = $("#kpbl [data-kbl]"); if (!w) return; const X = A(), a = S.from && dayMs(S.from), b = S.to && dayMs(S.to, 1);
     const L = lacking().filter(({ d }) => (!a || d.at >= a) && (!b || d.at < b));
-    const name = ({ c, d }) => g(() => (c === "moves" ? X.TYPES : X.BRTY)[d.type], "") || "Phiếu", who = (d) => (d.partner ? g(() => X.PA[d.partner].name, "") || "(đã xóa)" : "Không ghi tên");
+    const name = ({ c, d }) => c === "matmv" ? (d.fab ? "Nhập vải" : "Mua NVL") : g(() => (c === "moves" ? X.TYPES : X.BRTY)[d.type], "") || "Phiếu", who = (d) => (d.partner ? g(() => X.PA[d.partner].name, "") || "(đã xóa)" : d.supplier ? d.supplier : "Không ghi tên");
     text($("#kpbl [data-kbc]"), `${L.length} phiếu`);
     w.innerHTML = (L.slice(0, S.n).map((r) => `<div class="pr" role="button" tabindex="0" data-kbo="${h(r.c + ":" + r.d.id)}"><div><div class="nm">${h(name(r))} ${h(g(() => X.ono(r.d.id), ""))} · ${h(who(r.d))}</div><div class="sb">Ngày phiếu ${day(r.d.at || 0)}${r.d.br ? " · 📍 " + h(g(() => X.BRS[r.d.br].name, "")) : ""} · 👤 ${h(r.d.byName || "")}</div><div class="sb" style="color:var(--bad,#b91c1c)">${h(r.miss.slice(0, 3).map(missText).join("; "))}${r.miss.length > 3 ? ` và ${r.miss.length - 3} dòng nữa` : ""}</div></div></div>`).join("") || '<p class="hint">Không có phiếu nào thiếu thông tin.</p>') + (L.length > S.n ? '<button class="btn g" data-kbmore data-nopin style="width:100%;margin-top:10px">Xem thêm</button>' : "");
   }
@@ -131,20 +133,20 @@ ${M} input.kbf{background:var(--acs);font-weight:700}
     if (window.navMark) window.navMark(open, [true]);
     if (!keep) Object.assign(S, { from: "", to: "", n: 50 });
     A().sheet(`<div id="kpbl" data-nodirty><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Phiếu còn thiếu thông tin</h2><button class="btn g" data-kbx data-nopin>Đóng</button></div>
-<div class="hint">Phiếu đã lưu mà chưa có giá, màu hoặc số lượng nên tiền và công nợ chưa tính đủ. Bấm vào phiếu rồi bấm Sửa để điền.</div><div class="kbd"><input type="date" class="in" data-kbfrom aria-label="Từ ngày" value="${h(S.from)}"><input type="date" class="in" data-kbto aria-label="Đến ngày" value="${h(S.to)}"></div><div class="hint" data-kbc style="margin:6px 0"></div><div data-kbl></div></div>`);
+<div class="hint">Phiếu đã lưu mà chưa có giá, màu, số lượng hoặc nhà cung cấp nên tiền và công nợ chưa tính đủ. Bấm vào phiếu rồi bấm Sửa để điền.</div><div class="kbd"><input type="date" class="in" data-kbfrom aria-label="Từ ngày" value="${h(S.from)}"><input type="date" class="in" data-kbto aria-label="Đến ngày" value="${h(S.to)}"></div><div class="hint" data-kbc style="margin:6px 0"></div><div data-kbl></div></div>`);
     const sh = $("#sh");
     sh.onclick = (e) => {
       const b = e.target.closest("button,[data-kbo]"); if (!b) return; const d = b.dataset;
       if ("kbx" in d) return A().close();
       if ("kbmore" in d) { S.n += 50; return rows(); }
-      if (d.kbo) { const [c, id] = d.kbo.split(/:(.*)/s); return c === "moves" ? A().viewOrder(id) : A().brDoc(id); }
+      if (d.kbo) { const [c, id] = d.kbo.split(/:(.*)/s); if (c === "matmv") { const x = g(() => A().MMV.find((m) => m.id === id)); return x && A().matEdit(x); } return c === "moves" ? A().viewOrder(id) : A().brDoc(id); }
     };
     $("#kpbl").onchange = (e) => { const d = e.target.dataset; if ("kbfrom" in d) S.from = e.target.value; else if ("kbto" in d) S.to = e.target.value; else return; S.n = 50; rows(); };
     rows();
   }
   let memo = [], N = 0;
   function places() {
-    const X = A(), see = boss(), key = [X.MV, X.BM, X.MV?.length, X.BM?.length, X.P];
+    const X = A(), see = boss(), key = [X.MV, X.BM, X.MV?.length, X.BM?.length, X.P, X.MMV, X.MMV?.length];
     if (see && key.some((v, i) => v !== memo[i])) { memo = key; N = lacking().length; }
     const at = $("#hgo")?.closest(".row"); let b = $("#kpbbar");
     if (!see || !N || !at) b?.remove();

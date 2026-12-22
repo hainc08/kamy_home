@@ -22,7 +22,7 @@ import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
-import { slipMiss, missText, sameSlip, walkInShort, walkInText } from "./slipcheck.mjs";
+import { slipMiss, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
 import { usedBy, useText } from "./usecheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
 import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
@@ -1085,6 +1085,24 @@ const HTML_FIXES = {
     ["by:old.by||'',byName:old.byName||'',at:old.at,editedAt:Date.now(),editedBy:me||'',editedByName:myNm()});", "by:old.by||'',byName:old.byName||'',at:old.at,editedAt:Date.now(),editedBy:me||'',editedByName:myNm(),...(C.type==='out'&&C.reason!=='other'&&!C.partner?{paidNow:Math.round(+C.paid||0)}:{})});"],
     ["editedByName:myNm(),hist:bH(old,'Sửa phiếu',", "editedByName:myNm(),...(t==='out'&&!BS.partner?{paidNow:Math.round(+paid||0)}:{}),hist:bH(old,'Sửa phiếu',"],
   ],
+  // CR-021: nhập hàng, mua NVL, nhập vải phải chọn nhà cung cấp (server chặn ở slipcheck.mjs). Phiếu cũ đã thiếu NCC vẫn sửa phần khác được
+  bat_buoc_ncc: [
+    ["const SID=$('#fbsup').value,T0=Math.round(c.tot),PD=SID?pd(T0):T0;", "const SID=$('#fbsup').value,T0=Math.round(c.tot),PD=SID?pd(T0):T0;if(!SID&&!(EX&&!EX.supId))return ivT('Chưa chọn nhà cung cấp. Mua lẻ thì tạo một nhà cung cấp, ví dụ \"Mua lẻ chợ\".',6000);"],
+    ["'Không ghi nhà cung cấp: tính là <b>đã trả đủ</b>. Chọn nhà cung cấp để ghi nợ.'", "(EX&&!EX.supId?'Không ghi nhà cung cấp: tính là <b>đã trả đủ</b>. Chọn nhà cung cấp để ghi nợ.':'<span style=\"color:#c62828;font-weight:600\">Chưa chọn nhà cung cấp. Mua lẻ thì bấm + NCC mới, ví dụ Mua lẻ chợ.</span>')"],
+    ["const SID=type==='buy'?$('#mmsup').value:'',T0=", "const SID=type==='buy'?$('#mmsup').value:'';if(type==='buy'&&!SID&&!(EX&&!EX.supId))return ivT('Chưa chọn nhà cung cấp. Mua lẻ thì tạo một nhà cung cấp, ví dụ \"Mua lẻ chợ\".',6000);const T0="],
+    ["$('#mms').hidden=!!sid;", "$('#mms').hidden=!!sid||!(EX&&!EX.supId);"],
+    ["const bad=errs.some(isE)||!R.length||perr||kle;", "const nsup=C.type==='in'&&!['init','prod'].includes(C.reason)&&!C.partner&&!C.pname&&!(C.edit&&!C.edit.partner);const bad=errs.some(isE)||!R.length||perr||kle||nsup;"],
+    ["${kle?`<span class=\"em\" data-kle", "${nsup?`<span class=\"em\" data-nsup style=\"grid-column:1/-1;color:#c62828;font-size:13px;font-weight:600\">Chưa chọn nhà cung cấp. Bấm ô Nhà cung cấp để chọn; mua lẻ thì tạo một nhà cung cấp, ví dụ Mua lẻ chợ.</span>`:''}${kle?`<span class=\"em\" data-kle"],
+    ["${bad&&R.length&&!kle?", "${bad&&R.length&&!kle&&!nsup?"],
+    ["get MSUP(){return MSUP},", "get MSUP(){return MSUP},get MMV(){return MMV},matEdit:x=>matEdit(x),"],
+  ],
+  // CR-021 phần B: tiền đã trả trước, trả dư cho NCC hàng, NCC NVL vải, xưởng cộng vào vốn; khách trả trước, trả dư là khoản shop còn nợ. Mỗi người tính riêng, không bù trừ
+  tra_truoc_vao_von: [
+    ["r.owe=r.nccH+r.nccM+r.xuong;r.net=r.all-r.owe;", "r.pre=0;try{for(const id of Object.keys(PA))if(PA[id].kind==='supplier')r.pre+=Math.max(0,balance(id))}catch{}try{for(const id of Object.keys(MSUP))r.pre+=Math.max(0,-supStat(id).owe)}catch{}try{for(const u of Object.keys(MU))r.pre+=Math.max(0,-mOwe(u))}catch{}r.khDu=0;try{for(const x of rcvRows())for(const [,v] of x.parts)r.khDu+=Math.max(0,-v)}catch{}r.pre=Math.round(r.pre);r.khDu=Math.round(r.khDu);r.all+=r.pre;r.owe=r.nccH+r.nccM+r.xuong+r.khDu;r.net=r.all-r.owe;"],
+    ["${sec('📒 Khách đang nợ shop',[row('Khách kho chính và chi nhánh',v.kh)],v.kh)}", "${sec('📒 Khách đang nợ shop',[row('Khách kho chính và chi nhánh',v.kh)],v.kh)}${v.pre?sec('💵 Đã trả trước',[row('Đã trả trước cho nhà cung cấp, xưởng',v.pre)],v.pre):''}"],
+    ["row('Tiền công xưởng gia công',v.xuong)],v.owe)}", "row('Tiền công xưởng gia công',v.xuong),row('Khách trả trước, trả dư',v.khDu)],v.owe)}"],
+    ["<span><b>Tổng đang nợ</b></span><b class=\"money ibig pos\">${money(T)}</b></div>", "<span><b>Tổng đang nợ</b></span><b class=\"money ibig pos\">${money(T)}</b></div>${(()=>{const L=HS.filter(o=>o.o<0).map(o=>[PA[o.id].name,-o.o]).concat(sups.filter(o=>o.owe<0).map(o=>[o.s.name,-o.owe]),U.flatMap(([,X])=>X.filter(o=>o.o<0).map(o=>[o.x.name,-o.o])));const S=L.reduce((a,x)=>a+x[1],0);return S>0?`<div class=\"tot\" style=\"margin:0 0 8px\"><span><b>Đang trả trước</b></span><b class=\"money ibig\">${money(S)}</b></div><div class=\"hint\" style=\"margin:0 0 6px\">Shop đã trả trước, trả dư cho: ${L.map(x=>esc(x[0])+' '+money(x[1])).join(', ')}. Tiền này được tính vào Vốn thực tế; lần mua sau tự trừ vào.</div>`:''})()}"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
@@ -1118,7 +1136,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText, sameSlip, walkInShort, walkInText };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
+      return res.end(`(function () {\n${fs.readFileSync(CHECK_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpCheck = { slipMiss, missText, sameSlip, walkInShort, walkInText, needSup, noSup, supBlock, supText };\n})();\n` + fs.readFileSync(BAN_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/kamy-trung.js") { // luật trùng mã, trùng tên dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1243,6 +1261,8 @@ const server = http.createServer(async (req, res) => {
         const need = walkInShort(c, prev, next, pp);
         if (need != null && !isRestore(c, id, next, db)) return send(res, 422, { error: walkInText(need) });
       }
+      // Nhập hàng, mua vải, NVL phải có nhà cung cấp (CR-021)
+      if (kind !== "del" && !(u.owner && bulk === true) && supBlock(c, prev, next) && !isRestore(c, id, next, db)) return send(res, 422, { error: supText() });
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
       // Xóa được khi chưa phát sinh: còn tồn, còn phiếu đang hiệu lực thì không (CR-029). Mã hàng đã có thì chỉ dừng kinh doanh (CR-016).
       if (kind === "del" && prev && !(u.owner && bulk === true)) { const L = usedBy(db, c, id); if (L.length) return send(res, 409, { error: c === "products" ? `Mã hàng đã có hàng hoặc có phiếu (${L.join("; ")}), không xóa được, chỉ dừng kinh doanh` : useText(L) }); }
