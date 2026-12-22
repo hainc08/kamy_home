@@ -9,6 +9,8 @@ const MOVE = { in: ["s_in"], ret: ["s_ret"], out: ["s_out"], rets: ["s_rets"], a
 const BRANCH = { out: ["s_out"], ret: ["s_out"], wsh: ["s_out"], xin: ["s_in"], badj: ["p_edit"] }; // phiếu của chi nhánh
 const STOCK = [...SELL, "p_add", "p_edit", "o_edit", "o_cancel", "m_edit", "m_done", "m_pay", "i_edit"]; // việc có làm đổi tồn, giá vốn
 const PROD_AUTO = new Set(["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel", "updatedAt"]);
+const COST = new Set(["cost", "costPrev", "costLock", "cfab", "cdel"]); // giá vốn: chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu (CR-024 mục 7)
+const COSTW = ["s_in", "p_edit", "p_add", "m_done", "m_edit", "i_edit", "o_cancel"];
 const ND = new Set(["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"]);
 const MAT_AUTO = new Set(["stock", "price", "lastPrice", "pricePrev", "imgs", "colors", "allQty", "updatedAt"]);
 
@@ -23,7 +25,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
       if (add) return [["p_add"]];
       if (del) return [["p_del"]];
       const stop = ch.delete("stop");
-      return [...(stop ? [["p_del"]] : []), ...(!in_(PROD_AUTO) ? [["p_edit"]] : stop && [...ch].every((k) => k === "updatedAt") ? [] : [STOCK])];
+      return [...(stop ? [["p_del"]] : []), ...(!in_(PROD_AUTO) ? [["p_edit"]] : stop && [...ch].every((k) => k === "updatedAt") ? [] : [STOCK]), ...([...ch].some((k) => COST.has(k)) ? [COSTW] : [])];
     }
     case "moves": {
       if (add) return [d.type === "in" && d.reason === "prod" ? ["m_done"] : d.type === "in" && d.reason === "init" ? ["s_in", "p_add", "p_edit"] : MOVE[d.type] || ["p_edit"]];
@@ -55,7 +57,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "matmv": return [d.type !== "buy" && (d.auto || d.prod || d.fle) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
     case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "at", "by"])) ? ["i_edit", "m_edit"] : ["i_edit"]];
     case "msup": case "msupay": return [["i_edit"]];
-    case "settings": return [["i_edit"]];
+    case "settings": return [[id === "stages" ? "m_edit" : "i_edit"]];
     case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];
     case "bpays": return [["s_out", "s_in", "k_pay"]];
     case "chat": return [["c_send", ...(/^✂️/.test(d.text) ? ["m_edit"] : /^(📦|🚚)/u.test(d.text) ? ["s_pick"] : [])]]; // app tự báo khi có phiếu mới

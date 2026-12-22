@@ -84,8 +84,8 @@
     b.textContent = "Mất kết nối mạng. Số liệu trên màn hình có thể chưa mới, những gì vừa ghi có thể chưa lưu. App tự kết nối lại khi có mạng.";
     document.body.appendChild(b);
   };
-  addEventListener("offline", () => netBar(true));
-  addEventListener("online", () => { if (navigator.onLine) netBar(false); });
+  if (typeof addEventListener === "function") addEventListener("offline", () => netBar(true));
+  if (typeof addEventListener === "function") addEventListener("online", () => { if (navigator.onLine) netBar(false); });
   function connect() {
     const es = new EventSource("/api/events");
     es.onopen = () => { if (navigator.onLine !== false) netBar(false); };

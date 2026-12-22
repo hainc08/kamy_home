@@ -74,3 +74,14 @@ test("vừa sửa vừa dừng kinh doanh thì cần cả hai quyền", () => {
   const a = ["set", "products", "AO", P, { ...P, name: "b", stop: 1 }];
   assert.deepEqual([ok(["p_del"], ...a), ok(["p_edit"], ...a), ok([], ...a)], [false, false, true]);
 });
+test("CR-024 mục 7: chỉ người nhập hàng, sửa mã, sản xuất, giá thành hoặc hủy phiếu mới đổi được giá vốn mã; bán chỉ trừ tồn", () => {
+  const sua = (c, a, b) => ["update", c, "AO", a, b];
+  assert.equal(only(["s_out", "o_edit"], ...sua("products", P, { ...P, cost: 1 })), false, "Bán hàng đổi giá vốn");
+  assert.equal(only(["s_out", "o_edit"], ...sua("products", P, { ...P, stock: { a: 0 } })), true, "Bán hàng trừ tồn");
+  for (const k of ["s_in", "p_edit", "m_done", "m_edit", "i_edit", "o_cancel"]) assert.equal(only([k], ...sua("products", P, { ...P, cost: 6, costPrev: {} })), true, k + " đổi giá vốn");
+});
+test("CR-024 mục 7: lưu công đoạn cần quyền ghi sản xuất, cài đặt khác vẫn cần quyền ghi vốn", () => {
+  assert.equal(only(["m_edit"], "set", "settings", "stages", undefined, { list: [] }), true, "m_edit lưu công đoạn");
+  assert.equal(only(["i_edit"], "set", "settings", "stages", undefined, { list: [] }), false, "i_edit không lưu công đoạn");
+  assert.equal(only(["m_edit"], "set", "settings", "openstock", undefined, { rows: [] }), false, "m_edit không ghi tồn đầu kỳ");
+});

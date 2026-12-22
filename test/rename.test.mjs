@@ -54,7 +54,7 @@ test("server: đổi cùng một lần ghi, cần mật mã, chỉ từ mã đan
   const dir = tmpDir(), pw = newPw(), PIN = "2468"; seedUsers(dir, [{ email: "chu@shop.vn", pw }]);
   const s = await startServer({ dir, env: { KAMY_SIGNUP: "invite", OWNER_EMAILS: "chu@shop.vn" } }); stops.push(s.stop);
   const own = (await login(s.base, "chu", pw)).cookie; await setPin(s.base, own, PIN);
-  const nv = await mkAcc(s.base, own, { user: "nhanvien", role: "sales", rights: { p_edit: true, s_out: true } });
+  const nv = await mkAcc(s.base, own, { user: "nhanvien", role: "sales", rights: { p_add: true, p_edit: true, s_out: true } });
   const all = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"), "utf8"));
   const p = { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} }, set = (c, id, data) => call(s.base, own, "/api/set", { c, id, data });
   for (const id of ["A", "Z"]) await set("products", id, { ...p, code: id });

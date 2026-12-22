@@ -231,7 +231,7 @@ function canWrite(u, c, id) {
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
   // Tồn đầu kỳ: Admin hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác: chỉ Admin.
-  if (c === "settings") return id === "openstock" && hasRight(u, "i_edit");
+  if (c === "settings") return (id === "openstock" && hasRight(u, "i_edit")) || (id === "stages" && hasRight(u, "m_edit"));
   if (c === "members") return id === u.uid;
   return true;
 }
@@ -349,11 +349,28 @@ async function audit(u, act, kind, c, id, prev, next) {
   const aid = auditId(at);
   try { await store.addAudit(aid, e); } catch (err) { console.error("Lỗi ghi lịch sử:", err.message); }
 }
+// Không gửi lương, thu chi, giá vốn cho nhân viên không có quyền xem (CR-024 mục 7). Chỉ khi người đó không lập phiếu nào:
+// app tính giá vốn dòng phiếu, giá vốn trung bình khi nhập ngay trên máy người lập, bỏ đi thì số sai.
+const WRITES = ["s_in", "s_ret", "s_out", "s_rets", "s_pick", "p_add", "p_edit", "p_del", "m_edit", "m_done", "m_pay", "i_edit", "o_edit", "o_cancel", "k_pay", "k_edit", "k_del", "y_del"];
+const COST_F = ["cost", "costPrev", "costLock", "cfab", "cdel"];
+function hideOf(u) {
+  if (!u || u.owner || canManageStaff(u)) return null;
+  const h = (k) => hasRight(u, k), w = WRITES.some(h);
+  if (w) return null;
+  return { capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), msupay: !h("i_view"), cost: !h("p_cost") };
+}
+function viewOf(H, c, d) {
+  if (!H) return d;
+  if (H[c] === true) return undefined;
+  if (c === "products" && H.cost && isObj(d)) { const x = { ...d }; for (const k of COST_F) delete x[k]; return x; }
+  return d;
+}
 function snapshotFor(u) {
-  const out = {};
+  const out = {}, H = hideOf(u);
   for (const [c, docs] of Object.entries(db)) {
     const o = {};
-    for (const [id, d] of Object.entries(docs)) if (canRead(u, c, id)) o[id] = pub(c, d);
+    if (H && H[c] === true) { out[c] = o; continue; }
+    for (const [id, d] of Object.entries(docs)) if (canRead(u, c, id)) o[id] = viewOf(H, c, pub(c, d));
     out[c] = o;
   }
   return out;
@@ -375,7 +392,7 @@ function broadcast(op) {
     if (!u) continue;
     if (isWorker(u)) { if (touchesWorker(u, op)) sse(cl.res, "viec", {}); }
     else if (permsChanged) sse(cl.res, "snapshot", snapshotFor(u)); // quyền có thể đổi: gửi lại toàn bộ
-    else if (canRead(u, op.c, op.id)) sse(cl.res, "op", op);
+    else if (canRead(u, op.c, op.id)) { const H = hideOf(u); if (!H) sse(cl.res, "op", op); else if (H[op.c] !== true) sse(cl.res, "op", op.type === "set" ? { ...op, data: viewOf(H, op.c, op.data) } : op); }
   }
 }
 setInterval(() => { for (const cl of clients) cl.res.write(": ping\n\n"); }, 25000);
@@ -984,6 +1001,10 @@ const HTML_FIXES = {
   can_kiem_tra: [
     ["$('#sh').innerHTML=`<div id=\"setw\"><h2 style=\"margin:0 0 10px\">Cài đặt</h2>", "$('#sh').innerHTML=`<div id=\"setw\"><h2 style=\"margin:0 0 10px\">Cài đặt</h2>${own||admin?(setTimeout(()=>{const e=document.getElementById('kpchk');if(e&&!e.dataset.done&&window.kpCanKT)kpCanKT.fill(e)},0),'<div id=\"kpchk\"></div>'):''}"],
   ],
+  // CR-024 mục 7: chi tiết mã hàng chỉ hiện giá vốn cho người có quyền Xem giá vốn
+  an_gia_von: [
+    ["${pv.partners&&p.cost?' · giá vốn '+money(p.cost):''}", "${pv.partners&&R('p_cost')&&p.cost?' · giá vốn '+money(p.cost):''}"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
@@ -1124,7 +1145,7 @@ const server = http.createServer(async (req, res) => {
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
       // Quyền chi tiết của Chủ shop (CR-023). Bán hàng, Thủ kho: phần lớn vẫn kiểm ở app.
-      if (u.role === "shop" && lacks((k) => hasRight(u, k), kind, c, id, prev ?? (ren?.from && db.products?.[ren.from]) ?? undefined, next, db)) return send(res, 403, { error: "permission-denied" });
+      if (!u.owner && lacks((k) => hasRight(u, k), kind, c, id, prev ?? (ren?.from && db.products?.[ren.from]) ?? undefined, next, db)) return send(res, 403, { error: "permission-denied" });
       // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.
       if (kind !== "del" && !(u.owner && bulk === true) && !sameSlip(prev, next)) {
         const miss = slipMiss(c, next, db.products)[0];

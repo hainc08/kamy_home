@@ -131,9 +131,10 @@ test("không tự thêm, bớt mình khỏi chi nhánh để đứng cả hai b�
   assert.equal((await up(boss, "b1", { staff: [...b.staff, "u9"] })).status, 200); assert.equal((await up(boss, "b1", { staff: b.staff })).status, 200);
 });
 test("mã đang chuyển: đổi tên màu, size được, phiếu đổi theo; đổi mã, xóa màu đang chuyển thì không", async () => {
-  const { s, own, nv, boss, xf, kho, b2, set, all } = S, p = { code: "DM-01", colors: ["Đen", "Đỏ"], sizes: ["S"], stock: { [D]: 9 } }, ln = (c, z, q, k = "DM-01") => [{ code: k, color: c, size: z, qty: q, cost: 1 }], id = "doi1";
+  const { s, own, boss, xf, kho, b2, set, all } = S, p = { code: "DM-01", colors: ["Đen", "Đỏ"], sizes: ["S"], stock: { [D]: 9 } }, ln = (c, z, q, k = "DM-01") => [{ code: k, color: c, size: z, qty: q, cost: 1 }], id = "doi1";
   await set("products", "DM-01", p); assert.equal((await xf(boss.cookie, { a: "create", id, type: "in", br: "b2", lines: ln("Đen", "S", 4) })).status, 200);
   const np = { ...p, colors: ["Đen nhám", "Đỏ"], sizes: ["M"], stock: { "Đen nhám__M": 5 } }, ren = { from: "DM-01", colors: { "Đen": "Đen nhám" }, sizes: { S: "M" } };
+  const nv = await mkAcc(s.base, own, { user: "suamahang", role: "sales", rights: { s_out: true, p_edit: true } }); // sửa mã cần quyền Sửa mã hàng (CR-024 mục 7)
   const save = async (id, data, ren, tk) => call(s.base, nv.cookie, "/api/set", { c: "products", id, data, ren, act: { id: "dm", tk } }), tk = await ticket(s.base, nv.cookie, PIN);
   assert.equal((await save("DM-01", np, ren)).status, 428, "thiếu mật mã"); assert.equal((await all("transfers"))[id].lines[0].code, "DM-01");
   assert.equal((await save("DM-01", { ...p, colors: ["Đỏ"] }, { from: "DM-01", colors: {}, sizes: {} }, tk)).status, 409, "bỏ hẳn màu");

@@ -102,3 +102,19 @@ test("Chủ shop có từ trước (bản ghi quyền cũ thiếu khóa): khởi
   assert.deepEqual(rec("staff")[cs.uid].rights, all());
   assert.equal(rec("staff")[cs2.uid].rights.r_profit, false);
 });
+
+test("CR-024 mục 7: nhân viên chỉ xem không nhận thu chi, vốn, giá vốn khi không có quyền xem; người lập phiếu vẫn nhận giá vốn", async () => {
+  const snap = async (ck) => {
+    const ac = new AbortController(), r = await fetch(s.base + "/api/events", { signal: ac.signal, headers: { cookie: ck } }), rd = r.body.getReader();
+    for (let buf = ""; ;) { buf += new TextDecoder().decode((await rd.read()).value); const m = buf.match(/event: snapshot\ndata: (.*)\n\n/); if (m) { ac.abort(); return JSON.parse(m[1]); } }
+  };
+  assert.equal(await ghi(own, "payments", "tt1", { partner: "k1", amount: 7, method: "cash", at: 1 }), 200);
+  assert.equal(await ghi(own, "capital", "v1", { kind: "inv", amount: 9, at: 1 }), 200);
+  const xem = await mkAcc(s.base, own, { user: "chixem", role: "sales", rights: {} });
+  const du = await mkAcc(s.base, own, { user: "xemdu", role: "sales", rights: { k_view: true, i_view: true, p_cost: true } });
+  const ban = await mkAcc(s.base, own, { user: "banhang", role: "sales", rights: { s_out: true } });
+  const a = await snap(xem.cookie), b = await snap(du.cookie), c = await snap(ban.cookie);
+  assert.deepEqual([Object.keys(a.payments || {}), Object.keys(a.capital || {}), a.products.AO.cost, typeof a.products.AO.stock?.Đen__S], [[], [], undefined, "number"]);
+  assert.deepEqual([!!b.payments.tt1, !!b.capital.v1, b.products.AO.cost], [true, true, rec("products").AO.cost]);
+  assert.equal(c.products.AO.cost, rec("products").AO.cost, "bán hàng cần giá vốn để tính giá vốn dòng phiếu");
+});
