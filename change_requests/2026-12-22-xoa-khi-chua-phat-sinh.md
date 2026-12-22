@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026 (khách đánh số "23", yêu cầu này tách thành CR-028, CR-029, CR-030)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Chưa
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 0555973, ngày 22/12/2026
 - Liên quan: CR-016 (mã hàng có lịch sử chỉ dừng kinh doanh), CR-015 (phiếu đã xóa), CR-005 (mật mã)
 
 ## Yêu cầu (nguyên văn, cả mục 23)
