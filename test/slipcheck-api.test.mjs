@@ -13,7 +13,7 @@ const raw = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"),
 before(async () => {
   fs.mkdirSync(path.join(dir, "db"), { recursive: true });
   const put = (c, d) => fs.writeFileSync(path.join(dir, "db", c + ".json"), JSON.stringify(d));
-  put("products", { A: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } }); put("moves", { cu: old });
+  put("products", { A: { code: "A", colors: ["Đen"], sizes: ["S"], stock: {} } }); put("moves", { cu: old, cu2: { ...old, lines: [L()] } }); put("payments", { p1: { partner: "", amount: 500, method: "cash", dir: "in", move: "cu2", at: 5 } });
   put("logs", { l1: { kind: "move", at: 9, data: { move: { ...old, id: "huy" }, pays: [] } } });
   s = await startServer({ dir, env: { KAMY_AUTH: "none" } });
 });
@@ -38,7 +38,7 @@ test("khôi phục phiếu cũ, nạp sao lưu, đổi tên màu: không bị ch
   assert.equal(raw("moves").sl.lines[0].color, "Đen tuyền");
 });
 test("trang mở từ bản trước bị chặn ngay lần ghi đầu", async () => {
-  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 6 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 7 })).status, 200);
+  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 7 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 8 })).status, 200);
 });
 test("CR-033: phiếu bán khách lẻ mới phải trả đủ; có khách, xuất khác, sửa phiếu cũ không xét", async () => {
   const S = { type: "out", reason: "store", partner: "", note: "", lines: [L({ qty: 2, unit: 200000 })], at: 7 };
@@ -49,8 +49,23 @@ test("CR-033: phiếu bán khách lẻ mới phải trả đủ; có khách, xu�
   assert.equal((await set("k1", { ...S, paidNow: 400000 })).status, 200, "trả đủ");
   assert.equal((await set("k2", { ...S, partner: "kh" })).status, 200, "khách có tên bán nợ được");
   assert.equal((await set("k3", { ...S, reason: "other", note: "Tặng", lines: [L({ unit: 0 })] })).status, 200, "xuất khác");
-  assert.equal((await w("update", { c: "moves", id: "k1", data: { note: "sửa", paidNow: 0 } })).status, 200, "sửa phiếu đã có");
+  assert.equal((await w("update", { c: "moves", id: "k1", data: { note: "sửa" } })).status, 200, "chỉ sửa ghi chú");
   const B = { br: "x", type: "out", partner: "", note: "", lines: [L({ unit: 50000 })], at: 8 };
   assert.equal((await w("set", { c: "bmoves", id: "b2", data: B })).status, 422, "chi nhánh");
   assert.equal((await w("set", { c: "bmoves", id: "b2", data: { ...B, paidNow: 50000 } })).status, 200);
+});
+test("CR-033 (soát): sửa phiếu thành khách lẻ thiếu tiền thì chặn; chỉ sửa ghi chú phiếu cũ thì không", async () => {
+  const S = { type: "out", reason: "store", partner: "", note: "", lines: [L({ qty: 2, unit: 200000 })], at: 7, paidNow: 400000 };
+  assert.equal((await set("e1", S)).status, 200);
+  assert.equal((await set("e1", { ...S, paidNow: 0 })).status, 422, "sửa tiền trả về 0");
+  assert.equal((await set("e1", { ...S, lines: [L({ qty: 3, unit: 200000 })] })).status, 422, "thêm hàng, không trả thêm");
+  assert.equal((await set("e1", { ...S, lines: [L({ qty: 3, unit: 200000 })], paidNow: 600000 })).status, 200, "thêm hàng, trả đủ");
+  assert.equal((await set("e2", { ...S, partner: "kh", paidNow: 0 })).status, 200);
+  assert.equal((await set("e2", { ...S, partner: "", paidNow: 0 })).status, 422, "bỏ khách có tên");
+  assert.equal((await set("cu2", { ...old, lines: [L()], note: "ghi chú", paidNow: 500 })).status, 200, "phiếu cũ thiếu từ trước, chỉ sửa ghi chú");
+  assert.equal((await set("cu2", { ...old, lines: [L()], paidNow: 200 })).status, 422, "phiếu cũ đổi tiền trả mà vẫn thiếu");
+  const B = { br: "x", type: "out", partner: "", note: "", lines: [L({ unit: 50000 })], at: 8, paidNow: 50000 };
+  assert.equal((await w("set", { c: "bmoves", id: "b3", data: B })).status, 200);
+  assert.equal((await w("update", { c: "bmoves", id: "b3", data: { lines: [L({ qty: 2, unit: 50000 })], paidNow: 50000 } })).status, 422, "chi nhánh thêm hàng, không trả thêm");
+  assert.equal((await w("update", { c: "bmoves", id: "b3", data: { note: "x" } })).status, 200, "chi nhánh chỉ sửa ghi chú");
 });

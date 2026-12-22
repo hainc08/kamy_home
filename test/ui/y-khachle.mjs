@@ -28,3 +28,10 @@ tc("KL-05", "CR-033", "Vừa", "Phiếu khách lẻ cũ còn thiếu tiền vẫ
   yes(s.list("bmoves").filter((m) => m.type === "out").length === 0, "phiếu chi nhánh không được lưu");
   has([...(r.toasts || []), r.txt || ""].join(" | ") + " | " + (await p.ev("T.toasts.map(x=>x.s).join(' / ')")), /Khách lẻ phải trả đủ 150\.000/, "chữ báo");
 });
+tc("KL-06", "CR-033", "Cao", "Sửa phiếu khách lẻ đã trả đủ, đổi tiền trả về 0: không lưu được", { given: "Phiếu bán khách lẻ 2 × 200.000 đã trả 400.000", steps: "Sửa phiếu, tiền khách trả 0; rồi điền lại 400.000 và sửa ghi chú → Lưu", expect: "Tiền trả 0 thì nút Lưu khóa, báo phải trả đủ 400.000 đ; trả đủ thì lưu được, tiền thu vẫn 400.000", seed: SEED({ moves: { c: { ...move("out", [["Đen", "S", 2, 200000]], { at: Date.now() - 864e5 }), paidNow: 400000 } }, payments: { y: { partner: "", amount: 400000, method: "cash", dir: "in", move: "c", note: "", at: Date.now() - 864e5 } } }) }, async ({ s, p }) => {
+  await p.run(() => T.until(() => __ev("MV.length===1&&PY.length===1"), 8000, "dữ liệu"));
+  const r = await p.run(async () => { await T.home(); __ev(`viewOrder('c')`); await T.click(/^Sửa/); await T.until(() => T.q("#ct-paid"), 4000, "ô tiền trả"); T.set("#ct-paid", 0); await T.sl(200); const b = T.q("#sh [data-ok]"); return { off: !!b?.disabled, txt: T.n(document.querySelector("#sh")) }; });
+  eq(r.off, true, "nút Lưu khóa"); has(r.txt, /Khách lẻ phải trả đủ 400\.000/, "chữ báo");
+  await p.run(async () => { T.set("#ct-paid", 400000); T.set("#ct-n", "Đổi ghi chú"); await T.sl(150); await T.slipSave(); });
+  eq([s.all("moves").c.note, s.all("moves").c.paidNow, s.list("payments").reduce((a, y) => a + y.amount, 0)], ["Đổi ghi chú", 400000, 400000], "ghi chú, tiền trả, khoản thu");
+});

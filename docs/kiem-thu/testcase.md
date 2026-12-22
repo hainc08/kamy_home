@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 354 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 358 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -497,7 +497,7 @@ File `test/ui/v-xoa.mjs`, 5 ca.
 
 ## Tự bù tiền mặt và tài khoản (CR-036): khoản chi vượt bên đã chọn thì phần thiếu tự trừ sang bên kia, tổng tồn quỹ không đổi
 
-File `test/ui/w-quy.mjs`, 4 ca.
+File `test/ui/w-quy.mjs`, 7 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -505,6 +505,9 @@ File `test/ui/w-quy.mjs`, 4 ca.
 | QB-02 | CR-036 | Cao | Thu tiền mặt sau khi đã tự trừ: vào tiền mặt, không trả lại tài khoản | Như QB-01, sau đó Khách Một trả 80.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 80.000.000, tài khoản 50.000.000 |
 | QB-03 | CR-036 | Vừa | Cả hai bên đều hết tiền: phần còn thiếu để âm ở bên đã chọn, không bù vượt số đang có | Tiền mặt 10.000.000, tài khoản 5.000.000; trả NCC 30.000.000 tiền mặt; rồi trả 1.000.000 chuyển khoản | Mở Tồn quỹ | Tiền mặt −15.000.000, tài khoản −1.000.000; đã tự trừ 5.000.000 từ tài khoản |
 | QB-04 | CR-036 | Cao | Chi tiết Tồn quỹ và Kết sổ có dòng tự trừ; lưu khoản chi vượt quỹ thì báo đã trừ sang bên kia | Như QB-01 | Mở chi tiết Tồn quỹ, Kết sổ ngày đó; ghi chi phí 30.000.000 tiền mặt | Chi tiết có dòng Tự trừ từ tài khoản bù tiền mặt 50.000.000, cộng đủ bằng tồn quỹ; Kết sổ có khoản cùng tên; lưu chi phí báo đã trừ 30.000.000 từ tài khoản |
+| QB-05 | CR-036 | Cao | Mua NVL ghi nợ rồi trả sau bằng tiền mặt đã thu: không tự trừ tài khoản | Tiền mặt 0, tài khoản 100.000.000; mua NVL 50.000.000 ghi nợ; sau đó thu khách 50.000.000 tiền mặt; rồi trả phiếu mua 50.000.000 tiền mặt | Mở Tồn quỹ | Tiền mặt 0, tài khoản 100.000.000, không tự trừ |
+| QB-06 | CR-036 | Vừa | Tồn quỹ đầu kỳ ghi ngày sau khoản chi: xem hôm đó và hôm nay cùng một cách | Chi 50.000.000 tiền mặt lúc chưa có gì; sau đó mới ghi tồn quỹ đầu kỳ tài khoản 100.000.000 | Xem Tồn quỹ ngay sau khoản chi và hôm nay | Không tự trừ ở cả hai lần xem: tiền mặt −50.000.000; hôm nay tài khoản 100.000.000 |
+| QB-07 | CR-036 | Vừa | Chi phí ghi chưa trả rồi trả sau: xem trước ngày trả không có dòng tự trừ | Tiền mặt 0, tài khoản 100.000.000; chi phí 60.000.000 tiền mặt ghi chưa trả, trả sau 5 phút | Xem Tồn quỹ trước lúc trả và hôm nay | Trước lúc trả: chưa tự trừ; hôm nay: tự trừ 60.000.000, tiền mặt 0, tài khoản 40.000.000 |
 
 ## Kết sổ đếm tiền mặt (CR-034): nhập tiền mặt đếm được, app hiện thừa thiếu so với sổ, chốt sổ ngày lưu bản đối chiếu; không sửa Tồn quỹ
 
@@ -519,7 +522,7 @@ File `test/ui/x-ketso.mjs`, 4 ca.
 
 ## Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách chỉ xác nhận được khi tiền khách trả bằng tiền hàng; muốn bán nợ thì chọn khách có tên
 
-File `test/ui/y-khachle.mjs`, 5 ca.
+File `test/ui/y-khachle.mjs`, 6 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -528,3 +531,4 @@ File `test/ui/y-khachle.mjs`, 5 ca.
 | KL-03 | CR-033 | Cao | Khách lẻ trả đủ: lưu được, tiền vào quỹ, không có nợ | Kho có Đen S | Phiếu bán khách lẻ 2 × 200.000, khách trả 400.000 → Lưu | Có phiếu bán, có khoản thu 400.000, phiếu ghi đã trả 400.000 |
 | KL-04 | CR-033 | Vừa | Khách có tên không trả: vẫn lưu, ghi nợ | Có Khách Một | Phiếu bán chọn Khách Một 2 × 200.000, không trả → Lưu | Lưu được, Khách Một nợ 400.000 |
 | KL-05 | CR-033 | Vừa | Phiếu khách lẻ cũ còn thiếu tiền vẫn sửa được ghi chú; chi nhánh bán khách lẻ trả thiếu bị chặn | Phiếu bán khách lẻ cũ 1 × 200.000 chưa trả; Q1 có hàng | Sửa ghi chú phiếu cũ → Lưu; Q1 bán khách lẻ 1 × 150.000 trả 100.000 | Phiếu cũ lưu ghi chú mới; phiếu chi nhánh không lưu, báo phải trả đủ 150.000 đ |
+| KL-06 | CR-033 | Cao | Sửa phiếu khách lẻ đã trả đủ, đổi tiền trả về 0: không lưu được | Phiếu bán khách lẻ 2 × 200.000 đã trả 400.000 | Sửa phiếu, tiền khách trả 0; rồi điền lại 400.000 và sửa ghi chú → Lưu | Tiền trả 0 thì nút Lưu khóa, báo phải trả đủ 400.000 đ; trả đủ thì lưu được, tiền thu vẫn 400.000 |

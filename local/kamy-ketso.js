@@ -40,7 +40,7 @@
         <div id="kpksd" class="hint" style="margin:0 0 6px"></div>
         <input id="kpksn" placeholder="Ghi chú (không bắt buộc)" value="${esc(c?.note || "")}" style="width:100%;margin:0 0 6px">
         <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-kpksok>${c ? "Lưu bản chốt" : "Chốt sổ ngày"}</button>${c ? '<button class="btn g" data-kpksdel>Xóa bản chốt</button>' : ""}<button class="btn g" data-kpkslist>Các ngày đã chốt (${n})</button></div>`;
-      w.dataset.book = book; w.dataset.day = k;
+      w.dataset.book = book; w.dataset.day = k; w.dataset.end = f + 864e5 - 1;
     } else h += `<div class="hint" style="margin:0 0 6px">Chọn Hôm nay hoặc một ngày để nhập tiền mặt đếm được.</div><button class="btn g" data-kpkslist>Các ngày đã chốt (${n})</button>`;
     w.innerHTML = h + '<div id="kpksl" style="margin-top:6px;display:none"></div>';
     const inp = document.getElementById("kpksc");
@@ -50,7 +50,8 @@
       if (e.target.closest("[data-kpkslist]")) { const l = document.getElementById("kpksl"); const on = l.style.display === "none"; l.style.display = on ? "" : "none"; if (on) l.innerHTML = list(); return; }
       if (e.target.closest("[data-kpksok]")) {
         const v = num(inp?.value); if (v == null) return A().toast("Nhập số tiền mặt đếm được trước khi chốt.", 3000);
-        const book = +w.dataset.book, day = w.dataset.day, note = (document.getElementById("kpksn")?.value || "").trim();
+        const book = Math.round(window.kpTq(+w.dataset.end).cash || 0), day = w.dataset.day, // tính lại lúc bấm: máy khác có thể vừa ghi thêm
+        note = (document.getElementById("kpksn")?.value || "").trim();
         if (all().some((d) => d.id === day) && window.kpPinGate && !(await window.kpPinGate("sửa bản chốt sổ ngày " + vnDay(day)))) return;
         try {
           await A().db.doc("ksclose/" + day).set({ day, book, counted: v, diff: v - book, note, at: Date.now(), by: A().me || "", byName: (A().myNm && A().myNm()) || "" });

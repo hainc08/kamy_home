@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   // Tăng cùng CLIENT_VER ở server.mjs khi trang mở từ trước không được ghi tiếp: server từ chối lần ghi đầu, trang tự tải lại khi không có form mở.
-  const VER = 7;
+  const VER = 8;
   const ORIGIN = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));

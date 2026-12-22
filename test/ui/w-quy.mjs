@@ -27,3 +27,18 @@ tc("QB-04", "CR-036", "Cao", "Chi tiết Tồn quỹ và Kết sổ có dòng t�
   const t = await p.run(async () => { const k = T.toasts.length; __ev("capForm('exp')"); await T.sl(250); T.set(T.q("#ica") || T.qa("#exmw [data-exa]")[0], 30000000); if (T.q("#icm [data-m=cash]")) await T.sel("#icm [data-m=cash]"); if (T.q("#icp [data-pd='1']")) await T.sel("#icp [data-pd='1']"); await T.sel("#sh [data-icok]"); await T.asks(2); await T.sl(1200); return T.toasts.slice(k).map((x) => x.s).join(" / "); });
   yes(/Tiền mặt không đủ, đã trừ 30\.000\.000 đ từ tài khoản/.test(t), "thông báo: " + t);
 });
+// Soát cuối: mốc thời gian của từng khoản phải giống nhau dù xem tồn quỹ ở ngày nào
+const qt = (p, t) => p.ev(`(()=>{const r=tqData(${t});return {cash:r.cash,bank:r.bank,toCash:(r.xf||{}).toCash||0,toBank:(r.xf||{}).toBank||0}})()`);
+const NVL = { mats: { CHI: { code: "CHI", name: "Chỉ", unit: "cuộn", per: 1, price: 50e6, stock: 1, createdAt: 1 } } };
+tc("QB-05", "CR-036", "Cao", "Mua NVL ghi nợ rồi trả sau bằng tiền mặt đã thu: không tự trừ tài khoản", { given: "Tiền mặt 0, tài khoản 100.000.000; mua NVL 50.000.000 ghi nợ; sau đó thu khách 50.000.000 tiền mặt; rồi trả phiếu mua 50.000.000 tiền mặt", steps: "Mở Tồn quỹ", expect: "Tiền mặt 0, tài khoản 100.000.000, không tự trừ", seed: SEED({ settings: open(0, 100e6), ...NVL, payments: { b: py("in", "k1", 50e6, "cash", AT + 1000) }, matmv: { x: { type: "buy", lines: [{ mat: "CHI", qty: 1, price: 50e6 }], paid: 50e6, method: "cash", pays: [{ amount: 50e6, method: "cash", at: AT + 2000 }], at: AT } } }) }, async ({ p }) => {
+  await ready(p, 1); await p.run(() => T.until(() => __ev("MMV.length===1"), 8000, "phiếu mua"));
+  eq(await qt(p, Date.now() + TR), { cash: 0, bank: 100e6, toCash: 0, toBank: 0 }, "tồn quỹ");
+});
+tc("QB-06", "CR-036", "Vừa", "Tồn quỹ đầu kỳ ghi ngày sau khoản chi: xem hôm đó và hôm nay cùng một cách", { given: "Chi 50.000.000 tiền mặt lúc chưa có gì; sau đó mới ghi tồn quỹ đầu kỳ tài khoản 100.000.000", steps: "Xem Tồn quỹ ngay sau khoản chi và hôm nay", expect: "Không tự trừ ở cả hai lần xem: tiền mặt −50.000.000; hôm nay tài khoản 100.000.000", seed: SEED({ settings: { fundopen: { rows: [{ id: "o1", at: AT + 5000, cash: 0, bank: 100e6, note: "" }], at: AT + 5000, by: "demo-owner" } }, payments: { a: py("out", "n1", 50e6, "cash", AT) } }) }, async ({ p }) => {
+  await ready(p, 1);
+  eq([await qt(p, AT + 1000), await qt(p, Date.now() + TR)], [{ cash: -50e6, bank: 0, toCash: 0, toBank: 0 }, { cash: -50e6, bank: 100e6, toCash: 0, toBank: 0 }], "lúc chi, hôm nay");
+});
+tc("QB-07", "CR-036", "Vừa", "Chi phí ghi chưa trả rồi trả sau: xem trước ngày trả không có dòng tự trừ", { given: "Tiền mặt 0, tài khoản 100.000.000; chi phí 60.000.000 tiền mặt ghi chưa trả, trả sau 5 phút", steps: "Xem Tồn quỹ trước lúc trả và hôm nay", expect: "Trước lúc trả: chưa tự trừ; hôm nay: tự trừ 60.000.000, tiền mặt 0, tài khoản 40.000.000", seed: SEED({ settings: { fundopen: { rows: [{ id: "o1", at: AT - 400e3, cash: 0, bank: 100e6, note: "" }], at: AT - 400e3, by: "demo-owner" } }, payments: {}, capital: { c: { kind: "exp", cat: "Thuê nhà", amount: 60e6, method: "cash", note: "", paid: true, paidAt: AT, at: AT - 300e3, by: "demo-owner" } } }) }, async ({ p }) => {
+  await p.run(() => T.until(() => __ev("CAPS.length===1&&(FO.rows||[]).length===1"), 8000, "dữ liệu"));
+  eq([(await qt(p, AT - 100e3)).toCash, await qt(p, Date.now() + TR)], [0, { cash: 0, bank: 40e6, toCash: 60e6, toBank: 0 }], "trước lúc trả, hôm nay");
+});

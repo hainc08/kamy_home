@@ -12,7 +12,7 @@ test("Admin, Chủ shop thấy nguyên dòng", () => {
   assert.equal(viewAudit(x, { all: true }), x);
 });
 test("nhóm dữ liệu không có quyền xem thì không thấy dòng", () => {
-  for (const [c, r] of [["capital", "i_view"], ["mats", "i_view"], ["settings", "i_view"], ["mpay", "m_pay"], ["mprod", "m_view"], ["payments", "k_view"], ["bpays", "k_view"], ["partners", "k_view"]]) {
+  for (const [c, r] of [["capital", "i_view"], ["mats", "i_view"], ["settings", "i_view"], ["mpay", "m_pay"], ["mprod", "m_view"], ["payments", "k_view"], ["bpays", "k_view"], ["partners", "k_view"], ["ksclose", "k_view"]]) {
     assert.equal(viewAudit(e(c), who()), null, c);
     assert.ok(viewAudit(e(c), who([r, "m_pay", "p_cost"])), c + " có " + r);
   }

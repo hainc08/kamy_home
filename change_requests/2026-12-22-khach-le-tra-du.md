@@ -30,4 +30,5 @@ Hết khoản mất tiền không ai nợ. Không đổi công thức.
 - Luật dùng chung `walkInShort`, `walkInText` ở `local/slipcheck.mjs`: phiếu bán mới không chọn khách (kho tổng trừ Xuất khác, chi nhánh) phải có `paidNow` bằng tổng tiền hàng; server trả 422 "Khách lẻ phải trả đủ X đ…". Phiếu đã có (sửa), khôi phục, nạp sao lưu không xét.
 - Nhóm `khach_le_tra_du`: màn kiểm tra phiếu khóa nút Tiếp và báo đỏ dưới ô tiền trả; phiếu chi nhánh báo khi bấm lưu; phiếu ghi thêm `paidNow`. Tăng `VER`/`CLIENT_VER` lên 7 để trang mở từ trước tải lại.
 - App không có ô giảm giá cả đơn (khách bỏ ở câu 3), nên số phải trả là tổng tiền hàng; muốn bớt thì sửa giá từng dòng.
-- Testcase giao diện: dữ liệu mẫu nạp kèm `bulk` (coi như dữ liệu cũ). Test: `test/ui/y-khachle.mjs` KL-01..05, `test/slipcheck-api.test.mjs`.
+- Testcase giao diện: dữ liệu mẫu nạp kèm `bulk` (coi như dữ liệu cũ). Test: `test/ui/y-khachle.mjs` KL-01..06, `test/slipcheck-api.test.mjs`.
+- Soát cuối (22/12): sửa phiếu cũng xét khi phiếu sau sửa là khách lẻ và có đổi tổng tiền, đổi tiền trả hoặc bỏ khách có tên; chỉ sửa ghi chú thì không (phiếu cũ còn thiếu từ trước vẫn sửa được). Sửa phiếu gửi kèm `paidNow`; tăng `VER`/`CLIENT_VER` lên 8.

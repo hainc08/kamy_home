@@ -32,7 +32,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 7; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 8; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -1054,10 +1054,11 @@ const HTML_FIXES = {
     ["else P_(l.to,k).push({q,c})});", "else P_(l.to,k).push({q,c})});if(HL.length){let pn=0;try{pn=MPY.filter(y=>y&&y.kind==='pen'&&y.prod===d.id).reduce((a,y)=>a+(+y.amount||0),0)}catch{}const B=HL.reduce((a,h)=>a+(+h.b||0),0);for(const h of HL)DV.push({at:+d.at||0,k:h.k,q:h.q,c:Math.max(0,(+h.b||0)-(B>0?pn*(+h.b||0)/B:0))/h.q})}"],
     ["const st=MU[d.from]?.stage||'cat';let v=0;", "const st=MU[d.from]?.stage||'cat';if(st==='ht')continue;let v=0;"],
   ],
-  // CR-036: tồn quỹ đi theo thời gian (cộng cả tồn quỹ đầu kỳ); khoản chi làm tiền mặt hoặc tài khoản xuống dưới 0 thì phần thiếu tự trừ sang bên kia, tối đa số bên kia đang có. Tổng không đổi. r.xf tổng đã bù, r.xfL từng lần; dòng tự trừ ở chi tiết Tồn quỹ và Kết sổ; window.kpTq cho kamy-patch.js báo sau khi lưu
+  // CR-036: tồn quỹ đi theo thời gian (từng dòng tồn quỹ đầu kỳ ở đúng ngày ghi; phiếu mua NVL trả sau tính ở ngày trả, giữ cách trả của phiếu; khoản trả sau mốc đang xem chỉ cộng, không gây tự trừ); khoản chi làm tiền mặt hoặc tài khoản xuống dưới 0 thì phần thiếu tự trừ sang bên kia, tối đa số bên kia đang có. Tổng không đổi. r.xf tổng đã bù, r.xfL từng lần; dòng tự trừ ở chi tiết Tồn quỹ và Kết sổ; window.kpTq cho kamy-patch.js báo sau khi lưu
   tu_bu_quy: [
     ["const add=(x,v)=>{r[M(x)]+=+v||0};", "const EV=[];const add=(x,v)=>{v=+v||0;r[M(x)]+=v;if(v)EV.push({at:+(x&&(x.paidAt||x.at))||0,s:M(x),v})};"],
-    ["r.cash=Math.round(r.cash);r.bank=Math.round(r.bank);r.all=r.cash+r.bank;return r}", "try{let o={cash:0,bank:0};try{const z=foSum(t);o={cash:+z.cash||0,bank:+z.bank||0}}catch{}const xf={toCash:0,toBank:0},L=[];let c=o.cash,b=o.bank;EV.sort((x,y)=>x.at-y.at||y.v-x.v);for(const e of EV){if(e.s==='cash'){c+=e.v;if(e.v<0&&c<0&&b>0){const m=Math.min(-c,b);c+=m;b-=m;xf.toCash+=m;L.push({at:e.at,to:'cash',m})}}else{b+=e.v;if(e.v<0&&b<0&&c>0){const m=Math.min(-b,c);b+=m;c-=m;xf.toBank+=m;L.push({at:e.at,to:'bank',m})}}}r.cash=c-o.cash;r.bank=b-o.bank;xf.toCash=Math.round(xf.toCash);xf.toBank=Math.round(xf.toBank);r.xf=xf;r.xfL=L}catch{}r.cash=Math.round(r.cash);r.bank=Math.round(r.bank);r.all=r.cash+r.bank;return r}"],
+    ["try{for(const x of MMV)if(ok(x)&&x.type==='buy')add(x,-bPaid(x))}catch{}", "try{for(const x of MMV)if(ok(x)&&x.type==='buy'){let rest=bPaid(x);const ps=x.pays||[];const first=Math.max(0,rest-ps.reduce((a,p)=>a+(+p.amount||0),0));add({method:x.method,at:x.at},-first);rest-=first;for(const p of ps){const m=Math.min(rest,+p.amount||0);if(m>0){add({method:x.method,at:+p.at||x.at},-m);rest-=m}}}}catch{}"],
+    ["r.cash=Math.round(r.cash);r.bank=Math.round(r.bank);r.all=r.cash+r.bank;return r}", "try{let o={cash:0,bank:0};try{const z=foSum(t);o={cash:+z.cash||0,bank:+z.bank||0};for(const w of FO.rows||[])if((+w.at||0)<=t){if(+w.cash)EV.push({at:+w.at||0,s:'cash',v:+w.cash});if(+w.bank)EV.push({at:+w.at||0,s:'bank',v:+w.bank})}}catch{}const xf={toCash:0,toBank:0},L=[];let c=0,b=0;EV.sort((x,y)=>x.at-y.at||y.v-x.v);for(const e of EV){if(e.at>t){if(e.s==='cash')c+=e.v;else b+=e.v;continue}if(e.s==='cash'){c+=e.v;if(e.v<0&&c<0&&b>0){const m=Math.min(-c,b);c+=m;b-=m;xf.toCash+=m;L.push({at:e.at,to:'cash',m})}}else{b+=e.v;if(e.v<0&&b<0&&c>0){const m=Math.min(-b,c);b+=m;c-=m;xf.toBank+=m;L.push({at:e.at,to:'bank',m})}}}r.cash=c-o.cash;r.bank=b-o.bank;xf.toCash=Math.round(xf.toCash);xf.toBank=Math.round(xf.toBank);r.xf=xf;r.xfL=L}catch{}r.cash=Math.round(r.cash);r.bank=Math.round(r.bank);r.all=r.cash+r.bank;return r}"],
     ["return Object.entries(R).map(([l,v])=>({l,cash:Math.round(v.cash),bank:Math.round(v.bank)}))}", "try{const X=tqData(t).xf||{};if(X.toCash)R['Tự trừ từ tài khoản bù tiền mặt']={cash:X.toCash,bank:-X.toCash};if(X.toBank)R['Tự trừ từ tiền mặt bù tài khoản']={cash:-X.toBank,bank:X.toBank}}catch{}return Object.entries(R).map(([l,v])=>({l,cash:Math.round(v.cash),bank:Math.round(v.bank)}))}"],
     ["o.outs.sort((a,b)=>(a.at||0)-(b.at||0));return o}", "try{for(const e of tqData(t).xfL||[]){if(!inR(e.at))continue;if(e.to==='cash'){o.cin.cash+=e.m;addOut('Tự trừ từ tài khoản bù tiền mặt','',e.m,'transfer',e.at)}else{o.cin.transfer+=e.m;addOut('Tự trừ từ tiền mặt bù tài khoản','',e.m,'cash',e.at)}}}catch{}o.outs.sort((a,b)=>(a.at||0)-(b.at||0));return o}"],
     ["r.open=Math.round(o.cash+o.bank)}catch{}return r}}", "r.open=Math.round(o.cash+o.bank)}catch{}return r}}window.kpTq=t=>tqData(t);"],
@@ -1071,13 +1072,15 @@ const HTML_FIXES = {
   ],
   // CR-033: phiếu bán mới cho khách lẻ (không chọn khách, không phải xuất khác) phải trả đủ tiền hàng mới lưu được, ở kho tổng và chi nhánh; phiếu ghi paidNow để server kiểm lại (slipcheck.mjs). Sửa phiếu cũ không xét
   khach_le_tra_du: [
-    ["const perr=C.pname&&!C.partner;const bad=errs.some(isE)||!R.length||perr;", "const perr=C.pname&&!C.partner;const kle=C.type==='out'&&C.reason!=='other'&&!C.partner&&!C.pname&&!C.edit&&R.length>0&&tot>0&&Math.round(+C.paid||0)!==Math.round(tot);const bad=errs.some(isE)||!R.length||perr||kle;"],
+    ["const perr=C.pname&&!C.partner;const bad=errs.some(isE)||!R.length||perr;", "const perr=C.pname&&!C.partner;const kle=C.type==='out'&&C.reason!=='other'&&!C.partner&&!C.pname&&R.length>0&&tot>0&&Math.round(+C.paid||0)!==Math.round(tot)&&(!C.edit||!!window.kpCheck&&kpCheck.walkInShort('moves',C.edit,{type:'out',reason:C.reason,partner:'',lines:[{qty:1,unit:tot}],paidNow:+C.paid||0},PY.filter(y=>y.move===C.edit.id).reduce((a,y)=>a+(+y.amount||0),0))!=null);const bad=errs.some(isE)||!R.length||perr||kle;"],
     ["${!C.partner&&debt&&tot?`", "${kle?`<span class=\"em\" data-kle style=\"grid-column:1/-1;color:#c62828;font-size:13px;font-weight:600\">Khách lẻ phải trả đủ ${money(tot)}. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.</span>`:''}${!kle&&!C.partner&&debt&&tot?`"],
     ["${bad&&R.length?'<div class=\"note\">Có chỗ sai", "${bad&&R.length&&!kle?'<div class=\"note\">Có chỗ sai"],
-    ["zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);", "zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);if(C.type==='out'&&C.reason!=='other'&&!C.partner){const tt=Math.round(lines.reduce((a,l)=>a+(+l.qty||0)*(+l.unit||0),0));if(tt>0&&Math.round(+C.paid||0)!==tt)return toast('Khách lẻ phải trả đủ '+money(tt)+'. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.',5000),false}"],
+    ["zPlan(lines,C.type,C.edit);if(C.edit)return applyEdit(C,lines);", "zPlan(lines,C.type,C.edit);if(C.type==='out'&&C.reason!=='other'&&!C.partner){const tt=Math.round(lines.reduce((a,l)=>a+(+l.qty||0)*(+l.unit||0),0));if(tt>0&&Math.round(+C.paid||0)!==tt&&(!C.edit||!!window.kpCheck&&kpCheck.walkInShort('moves',C.edit,{type:'out',reason:C.reason,partner:'',lines,paidNow:+C.paid||0},PY.filter(y=>y.move===C.edit.id).reduce((a,y)=>a+(+y.amount||0),0))!=null))return toast('Khách lẻ phải trả đủ '+money(tt)+'. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.',5000),false}if(C.edit)return applyEdit(C,lines);"],
     ["costAt[l.code])})),by:me||'',byName:myNm(),at:Date.now()});", "costAt[l.code])})),by:me||'',byName:myNm(),at:Date.now(),...(C.type==='out'&&C.reason!=='other'&&!C.partner?{paidNow:Math.round(+C.paid||0)}:{})});"],
-    ["async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();", "async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();if(!BS.edit&&t==='out'&&!BS.partner){const tt=Math.round(L.reduce((a,l)=>a+(+l.qty||0)*(+l.unit||0),0));if(tt>0&&Math.round(+paid||0)!==tt)return toast('Khách lẻ phải trả đủ '+money(tt)+'. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.',5000),null}"],
+    ["async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();", "async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();if(t==='out'&&!BS.partner){const tt=Math.round(L.reduce((a,l)=>a+(+l.qty||0)*(+l.unit||0),0));if(tt>0&&Math.round(+paid||0)!==tt&&(!BS.edit||!!window.kpCheck&&(()=>{const o=BM.find(m=>m.id===BS.edit);return !!o&&kpCheck.walkInShort('bmoves',o,{type:'out',partner:'',lines:L,paidNow:+paid||0},BPY.filter(z=>z.bmove===o.id&&z.status!=='deleted').reduce((a,z)=>a+(+z.amount||0),0))!=null})()))return toast('Khách lẻ phải trả đủ '+money(tt)+'. Điền đủ tiền khách trả, hoặc chọn khách có tên nếu bán nợ.',5000),null}"],
     ["hist:bH(null,'Tạo phiếu','')};", "hist:bH(null,'Tạo phiếu',''),...(t==='out'&&!BS.partner?{paidNow:Math.round(+paid||0)}:{})};"],
+    ["by:old.by||'',byName:old.byName||'',at:old.at,editedAt:Date.now(),editedBy:me||'',editedByName:myNm()});", "by:old.by||'',byName:old.byName||'',at:old.at,editedAt:Date.now(),editedBy:me||'',editedByName:myNm(),...(C.type==='out'&&C.reason!=='other'&&!C.partner?{paidNow:Math.round(+C.paid||0)}:{})});"],
+    ["editedByName:myNm(),hist:bH(old,'Sửa phiếu',", "editedByName:myNm(),...(t==='out'&&!BS.partner?{paidNow:Math.round(+paid||0)}:{}),hist:bH(old,'Sửa phiếu',"],
   ],
 };
 function appHtml() {
@@ -1231,9 +1234,10 @@ const server = http.createServer(async (req, res) => {
         const miss = slipMiss(c, next, db.products)[0];
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
       }
-      // Khách lẻ phải trả đủ (CR-033): chỉ phiếu bán mới, không chọn khách
+      // Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách; sửa phiếu chỉ xét khi đổi tiền hàng, tiền trả, bỏ khách
       if (kind !== "del" && !(u.owner && bulk === true)) {
-        const need = walkInShort(c, prev, next);
+        const pp = prev && (c === "moves" || c === "bmoves") ? Object.values(db[c === "moves" ? "payments" : "bpays"] || {}).filter((y) => y && y.status !== "deleted" && y[c === "moves" ? "move" : "bmove"] === id).reduce((a, y) => a + (+y.amount || 0), 0) : 0;
+        const need = walkInShort(c, prev, next, pp);
         if (need != null && !isRestore(c, id, next, db)) return send(res, 422, { error: walkInText(need) });
       }
       // Mã hàng không xóa, chỉ dừng kinh doanh (CR-016). bulk: Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu.
