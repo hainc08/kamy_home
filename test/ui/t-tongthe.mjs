@@ -1,6 +1,6 @@
 // Vòng đời doanh nghiệp (CR-024): đi qua giao diện thật, sau mỗi bước soi quỹ, kho, chi nhánh, đang sản xuất, NVL, vải, nợ các bên, doanh thu, giá vốn, lãi.
 // Đẳng thức để soi: Vốn thực tế trừ vốn ban đầu phải bằng lãi ròng (lech = 0). Bước ghi null là bước ước giá hàng đang làm, chỉ soi ở số chốt cuối.
-import { tc, eq, base, prod, units } from "./tc.mjs";
+import { tc, eq, yes, base, prod, units } from "./tc.mjs";
 const DB = () => ({ ...units, products: { "AO-01": prod("AO-01", { cost: 0 }), B02: prod("B02", { cost: 0, price: 180000 }) },
   partners: { ...base().partners, k3: { kind: "customer", name: "Khách Quận Một", phone: "0903", branch: "b1", createdAt: 4 } },
   branches: { b1: { name: "Cửa hàng Q1", createdAt: 1 } }, matskip: {},
@@ -117,4 +117,9 @@ tc("TT-07", "CR-024 mục 2", "Cao", "Hàng hỏng ở hoàn thiện (đã tính
   await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length===1"), 8000, "dữ liệu"));
   const a = await snap(p), ax = await xs(p); await tl(p, "AO-01|Đen", 1, 20000); const b = await snap(p), bx = await xs(p);
   eq([b.cash - a.cash, bx.ksIn - ax.ksIn, b.lai - a.lai, b.lech - a.lech, bx.cho - ax.cho], [20000, 20000, 20000, 0, -1], "quỹ, kết sổ, lãi, lệch, số chờ");
+});
+tc("TT-08", "CR-024 mục 4", "Vừa", "Vốn thực tế giải thích các khoản làm lệch so với lãi: đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh, hàng hỏng chờ thanh lý", { given: "Đã chi đầu tư 1.000.000, chi phí 500.000 chưa trả, Q1 nhập khác 2 cái giá 90.000, Q1 trả 1 cái hỏng", steps: "Mở Vốn thực tế", expect: "Có dòng Hàng hỏng chờ thanh lý 90.000 trong phần hàng; phần giải thích có đầu tư 1.000.000, chi phí chưa trả 500.000, nhập khác 180.000", seed: (() => { const d = DB2(); d.capital = { v: { kind: "inv", amount: 1000000, cat: "Máy may", method: "cash", at: AT, by: "demo-owner" }, e: { kind: "exp", amount: 500000, cat: "Điện", paid: false, method: "cash", at: AT, by: "demo-owner" } }; d.bmoves.y = { br: "b1", type: "xin", partner: "", lines: [L("AO-01", "S", 2, 0, 90000)], note: "Tìm thấy", by: "demo-owner", at: AT + 2e6 }; d.bmoves.z = { br: "b1", type: "back", dest: "dmg", partner: "", lines: [L("AO-01", "S", 1, 0, 90000)], by: "demo-owner", at: AT + 3e6 }; return d; })(), ms: 60000 }, async ({ p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!BRS.b1&&BM.length===3&&CAPS.length===2"), 8000, "dữ liệu"));
+  const t = await p.run(async () => { __ev("vtView()"); await T.sl(400); return T.n(document.querySelector("#sh")); });
+  for (const [w, re] of [["hàng hỏng", /Hàng hỏng chờ thanh lý[^0-9]*90\.000/], ["đầu tư", /Đã chi đầu tư[^0-9]*1\.000\.000/], ["chưa trả", /Chi phí chưa trả[^0-9]*500\.000/], ["nhập khác", /Nhập khác[^0-9]*180\.000/]]) yes(re.test(t), "thiếu dòng " + w + ": " + t.slice(0, 900));
 });

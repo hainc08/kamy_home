@@ -959,6 +959,12 @@ const HTML_FIXES = {
     ["if(typeof MSPAY!=='undefined')for(const p of MSPAY)if(inR(p.at))addOut('Trả NCC NVL',", "if(typeof MP!=='undefined')for(const d of MP)if(d.op==='dmg'&&d.kind!=='gift'&&d.status!=='deleted'&&inR(d.at)&&+d.total>0){o.cin[d.method==='transfer'?'transfer':'cash']+=+d.total;o.tl=(o.tl||0)+(+d.total)}if(typeof MSPAY!=='undefined')for(const p of MSPAY)if(inR(p.at))addOut('Trả NCC NVL',"],
     [" let cin={cash:0,transfer:0},cout=0;for(const y of PY){if((y.at||0)<from", " try{const RD=rcBuild().dmg||{};for(const d of MP)if(d.op==='dmg'&&(d.at||0)>=from&&(d.at||0)<=to){rev+=+d.total||0;cogs+=+RD[d.id]||0}}catch{}\n let cin={cash:0,transfer:0},cout=0;for(const y of PY){if((y.at||0)<from"],
   ],
+  // CR-024 mục 4: màn Vốn thực tế có dòng hàng hỏng chờ thanh lý và phần giải thích vì sao So với vốn ban đầu khác lãi (đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh). Không đổi số
+  von_giai_thich: [
+    ["v.wip?[row('Hàng đang sản xuất (vải, NVL, công đã làm)',v.wip)]:[]", "v.wip?[row('Hàng đang sản xuất (vải, NVL, công đã làm)',v.wip)]:[],v.dmg?[row('Hàng hỏng chờ thanh lý (giữ giá vốn, bán đi mới tính lãi lỗ)',v.dmg)]:[]"],
+    ["v.kho+v.tr+v.brT+v.wip+v.nvl+v.fab)", "v.kho+v.tr+v.brT+v.wip+v.nvl+v.fab+(v.dmg||0))"],
+    [" <div class=\"card\" style=\"margin:12px 0 0;padding:10px\"><div>Sau khi trả hết nợ:", " ${(()=>{let inv=0,un=0,xin=0;try{inv=capSum(CAPS,'inv')}catch{}try{un=CAPS.filter(x=>x.kind==='exp'&&!capPaid(x)).reduce((a,x)=>a+(+x.amount||0),0)}catch{}try{for(const m of BM)if(m.type==='xin'&&m.status!=='deleted')for(const l of m.lines||[])xin+=(+l.qty||0)*lcost(l,m)}catch{}xin=Math.round(xin);const L=[inv&&row('Đã chi đầu tư: làm tiền giảm, không tính vào lãi lỗ',inv),un&&row('Chi phí chưa trả: đã trừ vào lãi, tiền chưa ra khỏi quỹ',un),xin&&row('Hàng Nhập khác ở chi nhánh: làm hàng tăng, không tính vào lãi lỗ',xin)].filter(Boolean);return L.length?`<h3 style=\"margin:14px 0 6px\">ℹ️ Vì sao So với vốn ban đầu khác lãi</h3><div class=\"hint\" style=\"margin:0 0 6px\">Các khoản dưới đây làm Vốn thực tế đổi mà không đổi lãi (hoặc ngược lại). Chỉ để đối chiếu, đã có trong các số ở trên.</div><div class=\"wrapx\"><table class=\"inv-tb\"><tbody>${L.join('')}</tbody></table></div>`:''})()}\n <div class=\"card\" style=\"margin:12px 0 0;padding:10px\"><div>Sau khi trả hết nợ:"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
