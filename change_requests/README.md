@@ -41,6 +41,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-034](2026-12-22-ket-so-dem-tien.md) | 22/12/2026 | Kết sổ có ô tiền mặt đếm thực tế, báo thừa thiếu, lưu bản chốt từng ngày | Không có | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-035](2026-12-22-bat-ai.md) | 22/12/2026 | Bật AI trên bản web | Không có | Chưa | **Báo giá đã có**, chờ khách chọn gói (chưa merge vào dev) |
 | [CR-036](2026-12-22-tu-bu-quy.md) | 22/12/2026 | Trả vượt tiền mặt hoặc tài khoản thì tự trừ sang bên kia trong Tồn quỹ; bỏ các khoản chuyển tiền, vay, cọc, tạm ứng | Đổi phần chia tiền mặt, tài khoản; tổng không đổi | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
+| [CR-037](2026-12-23-hai-giao-dien-ban-vai.md) | 23/12/2026 | Cài đặt có dòng Giao diện: Sản xuất quần áo / bán hàng và Bán vải (đưa cả Kamy vải vào), hai bên tách biệt hoàn toàn, một lần đăng nhập | Không có | Chưa | **Chưa làm**, chờ khách trả lời 4 câu hỏi (chưa merge vào dev) |
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
