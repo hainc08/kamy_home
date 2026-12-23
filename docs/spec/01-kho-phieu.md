@@ -50,10 +50,16 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | Màn | Thành phần | Hành động |
 | --- | --- | --- |
 | Kho (tab mặc định) | Ô số liệu: số mã; tổng SP = Σ max(0, tồn) kèm số đang âm; NVL sắp hết; đang sản xuất; "Shop đang nợ (NCC, tiền công)". Thanh lệnh/tìm (AI, giọng nói). Bộ lọc nhanh. Lưới thẻ mã | Bấm thẻ → Chi tiết mã |
-| Chi tiết mã | Ảnh, giá, bảng tồn màu × size, tồn từng chi nhánh | Bắt đầu sản xuất (m_edit) · Nhập mã này · Bán / xuất · Sửa mã, màu, size, ảnh · Sửa số tồn · Dừng kinh doanh |
+| Chi tiết mã | Ảnh, ô "📍 Vị trí" ngay dưới ảnh (CR-019), giá, bảng tồn màu × size, tồn từng chi nhánh | Bắt đầu sản xuất (m_edit) · Nhập mã này · Bán / xuất · Sửa mã, màu, size, ảnh · Sửa số tồn · Dừng kinh doanh |
 | Chi tiết hàng tồn | Mỗi dòng mã × màu, cột là size | Lọc chữ, màu, size, khoảng tồn, còn/hết; sắp tăng/giảm; theo mã; PDF |
 
 **Gợi ý mã (CR-006 C):** gõ từ 1 ký tự thì hiện bảng ngay dưới ô tìm, tối đa 8 mã (ảnh, mã, tên, số còn nếu có `i_view`): mã bắt đầu bằng chữ gõ, rồi mã có chứa, rồi theo tên, không phân biệt dấu. Nhiều hơn 8 thì có "Xem tất cả N mã"; không khớp thì "Không có mã nào khớp". Đang gõ lệnh, xóa trắng, Esc hoặc bấm ra ngoài thì đóng.
+
+**Vị trí để hàng (CR-019):** ô chữ tự do ngay dưới ảnh (mã chưa có ảnh: dưới dòng giá), chưa ghi thì hiện chữ mờ "Ghi vị trí". Mỗi nơi một ô, lưu ở trường `loc_<nơi>` của mã hàng (`loc_main` cửa hàng chính, `loc_<id chi nhánh>`).
+- BR-SP-10. Bấm vào là gõ, bấm ra ngoài là lưu; tối đa 200 ký tự, được xuống dòng. Không hỏi mật mã, lý do, xác nhận; không cần quyền sửa mã. Lịch sử chỉnh sửa vẫn ghi ngầm.
+- BR-SP-11. Nhân viên chi nhánh thấy và sửa ô của chi nhánh mình; mọi người còn lại thấy ô cửa hàng chính. Server từ chối (403) nhân viên sửa ô của nơi khác; Admin, Chủ shop sửa được mọi ô (`local/vitri.mjs`).
+- BR-SP-12. Máy khác sửa thì ô tự cập nhật; máy đang gõ dở hoặc vừa lưu lỗi (mất mạng) giữ chữ của mình, báo "Chưa lưu được vị trí", bấm ra ngoài lần nữa là lưu lại. Đổi mã hàng thì vị trí đi theo mã mới.
+- US-SP-10. Given cửa hàng chính ghi "Kệ 3" cho mã A, When nhân viên Q1 mở mã A, Then ô trống; ghi "Tủ kính" thì cửa hàng chính vẫn thấy "Kệ 3".
 
 **Bộ lọc nhanh:** Hết hàng (tổng = 0) · Sắp hết (0 < tổng ≤ lowT) · < 50 · < 100. `lowT(p) = minStock > 0 ? minStock : 10`.
 

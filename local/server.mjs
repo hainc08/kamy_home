@@ -22,6 +22,7 @@ import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
+import { locBad } from "./vitri.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
@@ -38,7 +39,7 @@ const CLIENT_VER = 9; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -1210,7 +1211,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1231,9 +1232,9 @@ const server = http.createServer(async (req, res) => {
       const u = who(req);
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-tai-khoan.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : ACC_JS));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : ACC_JS));
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1378,6 +1379,11 @@ const server = http.createServer(async (req, res) => {
         if (sb) return send(res, sb, { error: sb === 403 ? "Chỉ Admin, Chủ shop đổi được nơi dùng chung" : "invalid-argument" });
         const pb = isRestore(c, id, next, db) ? "" : placeBlock(db, c, prev, next);
         if (pb) return send(res, 409, { error: pb });
+      }
+      // Vị trí để hàng (CR-019): nhân viên chỉ sửa vị trí nơi mình
+      if (c === "products" && kind !== "del") {
+        const lb = locBad(prev, next, { place: branchOf(u) || "main", boss: canManageStaff(u) });
+        if (lb) return send(res, lb, { error: lb === 403 ? "Chỉ sửa được vị trí để hàng của nơi mình" : "Vị trí để hàng tối đa 200 ký tự" });
       }
       if (kind !== "del" && (c === "ships" || c === "picks") && +next?.fee > 0 && ["fee", "feePd", "car"].some((k) => next[k] !== prev?.[k])) { // CR-014 B: phí còn nợ phải có đơn vị vận chuyển
         const m = feeBad(db, { fee: +next.fee, paid: next.feePd === undefined ? +next.fee : +next.feePd, car: next.car || "" });

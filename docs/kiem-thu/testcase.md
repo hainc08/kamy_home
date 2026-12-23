@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 384 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 390 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -579,3 +579,16 @@ File `test/ui/z-vanchuyen.mjs`, 6 ca.
 | VC-04 | CR-014 B mục Công nợ điều 4, 8 | Cao | Không trả quá số nợ; hủy một lần trả cần mật mã và lý do | Nợ Xe Tùng 200.000 | Thanh toán 300.000; rồi trả 120.000; rồi bấm Hủy lần trả đó | 300.000 bị từ chối, nợ vẫn 200.000; trả 120.000 còn 80.000; hủy xong nợ lại 200.000, Tồn quỹ như ban đầu |
 | VC-05 | CR-014 B điều 2, 4; C | Vừa | Phiếu trở hàng cho khách có ô phí shop trả và đơn vị vận chuyển; tên đơn vị vận chuyển trùng thì không lưu | Có Xe Tùng, khách Khách Một | Thêm đơn vị “xe  tùng”; thêm “Xe Tùng 2”. Lập phiếu trở hàng cho Khách Một, phí 30.000, chọn Xe Tùng, lưu | “xe  tùng” báo trùng, nút Lưu khóa; “Xe Tùng 2” lưu được. Phiếu trở hàng lưu phí 30.000, Xe Tùng, chưa trả |
 | VC-06 | CR-014 B điều 7 | Cao | Phiếu sắp hàng có phí trở hàng thành phiếu bán: phí vào chi phí, còn nợ Xe Tùng | Phiếu sắp hàng 2 cái cho Khách Một, phí 30.000 Xe Tùng chưa trả | Mở phiếu sắp hàng → chuyển thành phiếu bán → lưu | Có khoản chi 30.000 Vận chuyển trở hàng, chưa trả; nợ Xe Tùng 30.000; công nợ khách chỉ có tiền hàng |
+
+## Ô vị trí để hàng trên mã hàng, mỗi nơi một ô, sửa không cần mật mã (CR-019)
+
+File `test/ui/z-vitri.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| VT-01 | CR-019 điều 1, 2; nghiệm thu 1 | Cao | Cửa hàng chính ghi vị trí cho mã, bấm ra ngoài là lưu, không hỏi mật mã; tải lại vẫn còn | AO-01 chưa có vị trí | Mở AO-01, bấm ô “Ghi vị trí”, gõ “Kệ 3”, bấm ra ngoài; tải lại trang, mở lại AO-01 | Không hỏi mật mã, lý do; ô ghi “Kệ 3” |
+| VT-02 | CR-019 điều 3, 4; nghiệm thu 2 | Cao | Chi nhánh có ô vị trí riêng: Q1 ghi “Tủ kính”, cửa hàng chính vẫn là “Kệ 3” | AO-01 ở cửa hàng chính để “Kệ 3”; nhân viên thuộc Q1 | Nhân viên Q1 mở AO-01, gõ “Tủ kính”, bấm ra ngoài | Ô của Q1 lúc đầu trống; lưu vào vị trí Q1; vị trí cửa hàng chính không đổi |
+| VT-03 | CR-019 điều 5 | Cao | Hai máy: máy kia tự cập nhật; máy đang gõ dở không bị đè chữ | Máy A, B cùng mở AO-01 | A ghi “Kệ 5”; B bắt đầu gõ “đang gõ”; A ghi “Kệ 6” | B thấy “Kệ 5” không cần tải lại; lúc B đang gõ, chữ của B giữ nguyên |
+| VT-04 | CR-019 nghiệm thu 5 | Cao | Mất mạng lúc lưu: báo chưa lưu, chữ vừa gõ còn nguyên | Đang mở AO-01 | Ngắt mạng, gõ “Kệ 7”, bấm ra ngoài | Báo chưa lưu được vị trí; ô vẫn ghi “Kệ 7” |
+| VT-05 | CR-019 nghiệm thu 4 | Vừa | Màn rộng 360: ô vị trí nằm dưới ảnh, không che ảnh, không tràn ngang | AO-01 có ảnh, vị trí dài 200 chữ | Mở AO-01 trên màn rộng 360 | Ô vị trí nằm dưới ảnh; trang không cuộn ngang |
+| VT-06 | CR-019 điều 2 (soát lại) | Vừa | Đang gõ dở thì đóng thẻ: vẫn lưu; chữ có dấu cách cuối vẫn nhận cập nhật từ máy khác | Máy A, B cùng mở AO-01 | A gõ “Kệ 8 ” (dấu cách cuối), bấm ra ngoài; B ghi “Kệ 9”; A gõ “Kệ 10” rồi đóng thẻ ngay | A thấy “Kệ 9”; sau khi đóng thẻ, server có “Kệ 10” |

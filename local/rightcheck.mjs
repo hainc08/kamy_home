@@ -3,6 +3,7 @@
  * Bám theo chỗ app kiểm quyền ở từng nút. App ghi từng bản một: phần tự ghi kèm (bán thì trừ tồn, thu tiền trên phiếu) đi theo quyền
  * của việc chính. App thêm nhóm dữ liệu hoặc trường tự cập nhật mới thì thêm vào đây kèm ca ở test/rightcheck.test.mjs.
  */
+import { isLoc } from "./vitri.mjs";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const SELL = ["s_in", "s_ret", "s_out", "s_rets"];
 const MOVE = { in: ["s_in"], ret: ["s_ret"], out: ["s_out"], rets: ["s_rets"], adj: ["p_edit"] };
@@ -24,7 +25,9 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "products": {
       if (add) return [["p_add"]];
       if (del) return [["p_del"]];
-      const stop = ch.delete("stop");
+      const stop = ch.delete("stop"), loc = [...ch].filter(isLoc); // vị trí để hàng (CR-019): ai mở được mã ở nơi đó thì ghi được
+      loc.forEach((k) => ch.delete(k));
+      if (loc.length && !stop && [...ch].every((k) => k === "updatedAt")) return [];
       return [...(stop ? [["p_del"]] : []), ...(!in_(PROD_AUTO) ? [["p_edit"]] : stop && [...ch].every((k) => k === "updatedAt") ? [] : [STOCK]), ...([...ch].some((k) => COST.has(k)) ? [COSTW] : [])];
     }
     case "moves": {

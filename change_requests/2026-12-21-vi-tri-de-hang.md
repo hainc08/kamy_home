@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 21/12/2026 (yêu cầu khách đánh số "17"; không phải CR-017 của dự án)
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.2, `04` mục 4.1 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 3, sau CR-014 phần A, B (chưa merge vào dev)
+- Spec đã chốt: Có, `docs/spec/01` mục 1.2 (BR-SP-10…12, US-SP-10), `04` mục 4.1 (BR-CNH-07)
+- Trạng thái dev: Chưa merge vào dev
 - Liên quan: CR-005 (mật mã khi sửa: mục này được miễn), CR-007 (màn chi tiết mã), CR-009 (giao diện chi nhánh)
 
 ## Yêu cầu (nguyên văn)
@@ -41,6 +41,22 @@ Không có. Chỉ là chữ ghi chú, không đổi tồn, giá hay công nợ.
 | --- | --- | --- |
 | Có ghi vào Lịch sử chỉnh sửa không | Có ghi ngầm, không hỏi gì | Tra được ai đổi, người dùng không thêm thao tác |
 | Vị trí theo màu, size | Không, một ô chữ cho cả mã | Khách muốn ô chữ tự do, cần thì gõ "Đen kệ 1, Trắng kệ 2" |
+
+## Đã làm
+
+- `local/vitri.mjs`: trường `loc_<nơi>` trên mã hàng (`loc_main` cửa hàng chính), `locBad`: giá trị phải là chữ tối đa 200 ký tự (400), nhân viên chỉ sửa ô nơi mình (403), Admin, Chủ shop sửa mọi ô.
+- `local/server.mjs`: kiểm `locBad` mỗi lần ghi mã hàng; nơi của nhân viên lấy theo danh sách nhân viên chi nhánh (như `myBr` của app); phục vụ, chèn `/kamy-vitri.js`.
+- `local/guard.mjs` (bảng `AUTO`), `local/rightcheck.mjs`: sửa riêng ô vị trí không cần mật mã, lý do, không cần quyền sửa mã. Sửa vị trí kèm tên, giá thì vẫn như cũ.
+- `local/kamy-vitri.js`: ô "📍 Vị trí" trên thẻ mã hàng, bấm ra ngoài là lưu, máy khác sửa thì tự cập nhật sau chưa tới 1 giây, đang gõ dở hoặc lưu lỗi thì giữ chữ (cả khi thẻ vẽ lại).
+- Test: `test/vitri.test.mjs` (luật, quyền, mật mã, qua server), `test/ui/z-vitri.mjs` (VT-01…05 theo 5 điều kiện nghiệm thu), `test/server.test.mjs` (thẻ script).
+
+Tự chốt thêm khi làm:
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Ô nằm ở đâu | Ngay dưới ảnh, sát góc trái, không đè lên ảnh | Điều kiện nghiệm thu 4 (không che mặt sản phẩm); đè lên ảnh thì che mất hàng khi ảnh nhỏ |
+| Admin, Chủ shop mở mã | Thấy ô cửa hàng chính; server vẫn cho sửa ô chi nhánh nếu cần | App chưa có màn mã hàng riêng cho từng chi nhánh (CR-009 sẽ làm) |
+| Xóa hết chữ | Lưu là ô trống, hiện lại "Ghi vị trí" | Khách nói sửa tùy ý |
 
 ## Ngoài phạm vi
 

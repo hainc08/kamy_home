@@ -32,6 +32,7 @@ Lỗi chặn: "Không lưu được: vượt tồn {kho tổng | chi nhánh} (�
 
 US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, B xác nhận đủ và kho tổng xác nhận cuối, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.
 US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Then chỉ thấy B, không thấy nút nhận hàng từ kho tổng.
+- BR-CNH-07. Vị trí để hàng (CR-019): mỗi chi nhánh có ô vị trí riêng trên thẻ mã hàng, nhân viên chi nhánh chỉ thấy và sửa ô của chi nhánh mình (spec 01 mục 1.2, BR-SP-10…12).
 
 ### 4.1a Chuyển hàng hai bên xác nhận (CR-004)
 
