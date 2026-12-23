@@ -167,10 +167,12 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 
 | Từ | Đến | Ai | Điều kiện |
 | --- | --- | --- | --- |
-| (mới) | open | s_pick | Kho thiếu chỉ cảnh báo "kho hiện không đủ… Vẫn lưu được". Gửi tin vào Bàn giao |
+| (mới) | open | s_pick; Nhân viên giao có quyền "Lập phiếu sắp hàng" (trang việc, không giá, CR-027) | Kho thiếu chỉ cảnh báo "kho hiện không đủ… Vẫn lưu được". Gửi tin vào Bàn giao |
 | open | open (sửa) | người tạo, chủ hoặc s_out | Giữ đơn giá cũ |
 | open | done | s_out | Lưu phiếu bán từ pick; mã đã xóa bị bỏ qua và báo |
-| open/done | (xóa) | người tạo hoặc o_cancel | Ghi log kind `pick` |
+| open/done | (xóa) | người tạo hoặc o_cancel; Nhân viên giao chỉ hủy phiếu của mình khi còn open | Ghi log kind `pick` |
+
+Phiếu còn open: trang chủ của Admin, Chủ shop và người có `s_out` (không thuộc chi nhánh) hiện thanh "Có N phiếu sắp hàng chờ duyệt", bấm vào mở danh sách Chờ chuyển (CR-027). Phiếu Nhân viên giao lập không có giá: người chuyển thành phiếu bán chọn khách, điền giá, sửa lần cuối rồi lưu; lúc đó mới trừ kho, ghi công nợ theo giá vừa điền.
 
 US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then tồn giảm 5, pick `done` có `moveId`.
 

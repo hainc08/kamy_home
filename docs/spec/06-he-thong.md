@@ -36,7 +36,7 @@
 **Màn Nhân viên** (chỉ Admin, Chủ shop thấy mục này; Member gọi thẳng API bị 403):
 
 - **Danh sách:** nút "+ Tạo tài khoản"; mỗi người một dòng (tên hiển thị, tài khoản, vai trò, nhãn "Đã khóa"), nhóm theo Admin, Chủ shop, Thủ kho, Bán hàng, Nhân viên cắt, Nhân viên giao, nhóm trống thì ẩn. Không có nút sửa, khóa, xóa trên dòng. Bấm vào dòng thì mở chi tiết.
-- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; có ở Chủ shop, Thủ kho, Bán hàng; Admin, Nhân viên cắt, Nhân viên giao chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
+- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; có ở Chủ shop, Thủ kho, Bán hàng; Nhân viên giao có một ô "Lập phiếu sắp hàng", CR-027; Admin, Nhân viên cắt chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
 - Lưu xong ở lại chi tiết. Lỗi hiện trong khối, giữ chữ đã gõ. Dữ liệu từ máy khác tới chỉ vẽ lại khối không sửa dở. Đang sửa dở mà quay lại hoặc sang mục khác: hỏi "Bỏ thay đổi chưa lưu?". Nút Back của điện thoại về danh sách.
 - Bản demo không đăng nhập giữ màn cũ.
 

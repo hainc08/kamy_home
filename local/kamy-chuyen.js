@@ -199,6 +199,9 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     const w = me(), T = Object.values(XF), home = document.getElementById("hgo"), v = document.querySelector('#sh #brw[data-brv="view"]'), id = v && (w.branch || g(() => A().BRC, ""));
     const n = (f) => T.filter(f).length, ok = n((t) => t.st === "wait_main"), x = n((t) => t.st === "x_br");
     put(home?.closest(".row"), "kpxmain", w.main && !w.branch && ok + x ? [`Có ${ok + x} đơn từ chi nhánh chờ xác nhận (${ok} xác nhận, ${x} xin hủy)`, "o"] : null, () => list({}));
+    // CR-027: phiếu sắp hàng (của Nhân viên giao hay của ai lập) chờ chuyển thành phiếu bán
+    const pk = (w.boss || w.sell) && !w.branch && g(() => A().R("s_out"), false) ? (g(() => A().PK, []) || []).filter((k) => k.status !== "done").length : 0;
+    put(home?.closest(".row"), "kpxpick", pk ? [`Có ${pk} phiếu sắp hàng chờ duyệt`, "o"] : null, () => A().openPicks && A().openPicks());
     const sees = id && (w.boss || w.branch === id), a = sees ? n((t) => t.br === id && t.st === "wait_br") : 0, c = sees ? n((t) => t.br === id && t.st === "x_main") : 0;
     const at = v?.querySelector(".kp");
     put(at, "kpxbr", a ? [`Có ${a} đơn mới cần duyệt`, "r"] : null, () => list({ br: id }));

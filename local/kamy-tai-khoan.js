@@ -13,7 +13,7 @@
   const HINT = {
     shop: "Xem và làm mọi việc của shop, tạo tài khoản nhân viên. Không đổi mật mã, không sao lưu, khôi phục.",
     sales: "Bán hàng, trả hàng, sắp hàng, xem đơn và khách.", stock: "Nhập, xuất kho, sửa mã hàng, sản xuất, giao việc cắt và giao hàng.",
-    cut: "Chỉ thấy phiếu cắt được giao cho mình.", ship: "Chỉ thấy đơn được giao cho mình đi giao.",
+    cut: "Chỉ thấy phiếu cắt được giao cho mình.", ship: "Chỉ thấy đơn được giao cho mình đi giao; tìm mã xem số còn, vị trí để hàng; lập phiếu sắp hàng không giá nếu được bật quyền.",
   };
   const isOwn = () => !!A().isOwn;
 
@@ -145,7 +145,8 @@
     if (x.role && !roles.includes(x.role)) roles.unshift(x.role);
     // Chỉ xem thì khóa mọi ô; sửa được thì khóa ô của quyền mà chính người sửa không có (server cũng chặn).
     const off = (k) => (!all || (!x.rights?.[k] && !A().R(k)) ? " disabled" : "");
-    const rights = LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view"); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
+    const rights = x.role === "ship" && x.rights ? `<div data-rts><div data-kpr><div><span>Phiếu</span><span data-rn></span></div><div class="kprt"><label><input type="checkbox" data-rt="s_pick"${x.rights.s_pick ? " checked" : ""}${off("s_pick")}>Lập phiếu sắp hàng</label></div></div></div>` // CR-027
+      : LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view"); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
     out.quyen = "<h3>Vai trò và quyền</h3>" + (all
       ? `<label class="f">Vai trò<select class="in" name="role">${x.role ? "" : '<option value="">Chưa có vai trò</option>'}${roles.map((r) => `<option value="${r}"${r === x.role ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label><div class="hint" data-rh></div>${rights}${okBtn("Lưu quyền")}`
       : `<p style="margin:6px 0 0"><b>${h(ROLE[x.role] || "")}</b>. ${h(x.role === "admin" ? "Có mọi quyền trong app." : rights ? "Chỉ Admin bật, tắt được quyền của Chủ shop." : HINT[x.role] || "")}</p>${rights}`);

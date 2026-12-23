@@ -33,6 +33,17 @@ button.p{background:#d81b60;border-color:#d81b60;color:#fff}button:disabled{opac
 .e{color:#b00020;font-weight:600;margin:10px 0 0}.e:empty{display:none}
 .empty{text-align:center;color:#5f5f5f;padding:30px 10px}
 #off{background:#b00020;color:#fff;text-align:center;padding:6px 12px;font-size:14px}[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}.tabs button{flex:1;min-height:44px;padding:0 10px;white-space:nowrap;font-size:15px}.tabs button.on{background:#161616;border-color:#161616;color:#fff}
+.q{width:100%;min-height:48px;font:inherit;padding:0 12px;border:1px solid #cfc8c2;border-radius:12px;background:#fff}
+.pd{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font-weight:400;padding:10px;min-height:0}.pd img,.pd .ph{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:#eee;display:flex;align-items:center;justify-content:center;color:#777;font-size:13px}
+.pd.big img{width:100%;height:auto;max-height:340px;object-fit:contain}
+.mx{border-collapse:collapse;margin:4px 0 8px;font-size:14px}.mx th,.mx td{border:1px solid #e4dfdb;padding:4px 8px;text-align:right}.mx th:first-child,.mx td:first-child{text-align:left}.mx td.z{color:#aaa}
+.wrap{overflow-x:auto}.loc{background:#eef6ff;border-radius:10px;padding:6px 10px;margin:6px 0;white-space:pre-wrap}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:#d81b60;border-color:#d81b60;color:#fff}
+.gr input{width:64px;min-height:42px;font:inherit;text-align:right;padding:0 6px;border:1px solid #cfc8c2;border-radius:8px}.gr td{vertical-align:top}.gr small{display:block;color:#5f5f5f;font-size:12px}.gr .ov input{border-color:#b45309;background:#fff8e1}
+label.f{display:block;font-weight:700;margin:12px 0 4px}select.q,textarea.q{padding:8px 12px}textarea.q{min-height:70px}
+.tag.open{background:#fff0d6;color:#8a4b00}.tag.cancel{background:#fde2e2;color:#9b1c1c}
+.ping{background:#dff3e7;color:#14613a;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:8px;align-items:center}.ping span{flex:1}.ping button{min-height:36px;padding:0 10px}
 </style>
 </head>
 <body>
@@ -46,6 +57,11 @@ const n = (v) => (+v || 0).toLocaleString("vi-VN");
 const gio = (t) => new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 const homNay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
 let D = null, day = "", rep = null, msg = "", busy = false, seq = 0; // rep: { id, v } số đang nhập khi báo cắt xong
+// Nhân viên giao (CR-027): tab đang mở, bản rút gọn mã hàng, ô tìm, mã đang xem, phiếu đang soạn, các câu báo phiếu đổi trạng thái
+let tab = "giao", K = null, kSeq = 0, kTimer = 0, q = "", open1 = "", F = null, ping = [], late = false;
+// Đang ở trong một ô nhập của trang: danh sách tự cập nhật thì chờ rời ô mới vẽ lại (không mất chữ đang gõ, khách vừa chọn)
+const holding = () => { const a = document.activeElement; return !!(a && a.dataset?.k !== undefined && a.closest("#m")); };
+const drawBg = () => { if (D?.role === "ship" && holding()) late = true; else draw(); }; // vẽ khi rời ô (focusout)
 
 async function load() {
   const k = ++seq;
@@ -55,9 +71,14 @@ async function load() {
   if (!r.ok) { $("#off").hidden = false; return; }
   const b = await r.json();
   if (k !== seq) return;
+  if (D?.picks && b.picks) { // phiếu của mình vừa được duyệt hoặc bị hủy ở máy khác
+    const was = new Map(D.picks.map((x) => [x.id, x.st]));
+    for (const x of b.picks) if (was.get(x.id) === "open" && x.st !== "open") { if (x.st === "cancel" && x.byName === b.name) continue; ping.push(x.st === "done" ? `Phiếu sắp hàng ${x.no} đã thành phiếu bán.` : `Phiếu sắp hàng ${x.no} đã bị hủy${x.byName ? " bởi " + x.byName : ""}.`); }
+  }
+  if (F?.id && !b.picks?.some((x) => x.id === F.id && x.st === "open")) { F = null; msg = "Phiếu đang sửa vừa được chuyển thành phiếu bán hoặc bị hủy ở máy khác."; }
   D = b; $("#off").hidden = true;
   if (rep && !D.items.some((x) => x.id === rep.id)) { rep = null; msg = "Phiếu đang nhập không còn trong danh sách của bạn."; }
-  draw();
+  drawBg();
 }
 async function act(id, a, cut) {
   if (busy) return;
@@ -97,23 +118,189 @@ function shipCard(x) {
   ${x.st === "done" ? `<div class="sub">Giao lúc ${gio(x.doneAt)}</div>` : ""}
   <div class="act">${x.st === "done" ? btn("undo", x.id, "Hoàn tác") : btn("done", x.id, "Đã giao", 1)}</div></div>`;
 }
+/* ---------- Nhân viên giao: tìm mã, xem tồn, phiếu sắp hàng không giá (CR-027) ---------- */
+const bo = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+const tong = (o) => Object.values(o || {}).reduce((a, v) => a + (+v || 0), 0);
+const noi = (k) => (k === "main" ? "Cửa hàng chính" : K?.branches.find((b) => b.id === k)?.name || "");
+const anh = (x, big) => (x.img ? `<img src="/_blob/${encodeURIComponent(x.img)}" alt="Ảnh ${h(x.code)}" loading="lazy"${big ? ' style="width:100%;height:auto;max-height:340px;object-fit:contain;border-radius:10px;background:#eee"' : ""}>` : big ? "" : `<span class="ph">${h(x.code.slice(0, 3))}</span>`);
+async function loadKho() {
+  const k = ++kSeq;
+  let r;
+  try { r = await fetch("/api/viec/kho", { cache: "no-store" }); } catch { $("#off").hidden = false; return; }
+  if (r.status === 401 || r.status === 403) return location.reload();
+  if (!r.ok) { if (!K) setTimeout(() => { if (!K && (tab !== "giao" || F)) loadKho(); }, 3000); return; } // lỗi lần đầu: thử lại, không kẹt ở "Đang tải"
+  if (k !== kSeq) return;
+  K = await r.json();
+  drawBg();
+}
+const khoSoon = () => { if (K && !kTimer) kTimer = setTimeout(() => { kTimer = 0; loadKho(); }, 1500); }; // số tồn đổi: tải lại, gộp các lần gần nhau
+function tim(s, max) {
+  const t = bo(s).split(/\s+/).filter(Boolean);
+  if (!t.length || !K) return [];
+  return K.items.filter((x) => { const v = bo([x.code, x.name, ...x.colors].join(" ")); return t.every((w) => v.includes(w)); }).slice(0, max);
+}
+// Bảng màu × size của một nơi; ô "" là hàng chưa chia size.
+function bang(x, o) {
+  const keys = Object.keys(o).filter((k) => +o[k]), C = [...new Set([...x.colors, ...keys.map((k) => k.split("__")[0])])].filter((c) => keys.some((k) => k.split("__")[0] === c));
+  const Z = [...new Set([...x.sizes, ...keys.map((k) => k.split("__")[1])])].filter((z) => keys.some((k) => k.split("__")[1] === z));
+  const zt = (z) => (z ? h(z) : x.sizes.length ? "Chưa chia size" : "SL");
+  return `<div class="wrap"><table class="mx"><thead><tr><th>Màu</th>${Z.map((z) => `<th>${zt(z)}</th>`).join("")}</tr></thead><tbody>${C.map((c) => `<tr><td>${h(c || "—")}</td>${Z.map((z) => { const v = +o[c + "__" + z] || 0; return `<td class="${v ? "" : "z"}">${v ? n(v) : "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function chiTiet(x) {
+  const P = [["main", "🏪 Cửa hàng chính", x.main], ...K.branches.map((b) => [b.id, "🏬 " + b.name, x.br[b.id] || {}]), ["go", "🚚 Đang chuyển", x.go]];
+  const L = Object.entries(x.loc).filter(([k]) => noi(k));
+  return `<div class="card" data-detail="${h(x.code)}">${anh(x, 1)}<div class="hd" style="margin-top:6px"><span>${h(x.code)}</span>${x.stop ? '<span class="tag">Dừng kinh doanh</span>' : ""}</div>${x.name && x.name !== x.code ? `<div class="sub">${h(x.name)}</div>` : ""}
+  ${L.length ? L.map(([k, v]) => `<div class="loc">📍 <b>${h(noi(k))}:</b> ${h(v)}</div>`).join("") : '<div class="sub" style="margin:6px 0">Chưa ghi vị trí để hàng.</div>'}
+  ${P.filter(([k, , o]) => k === "main" || tong(o)).map(([, t, o]) => `<div style="font-weight:700;margin-top:8px">${t}: ${n(tong(o))} cái</div>${tong(o) ? bang(x, o) : ""}`).join("")}
+  <p class="sub" style="margin:6px 0 0">Chỉ xem. Số còn ở cửa hàng chính đã trừ hàng đã bán, chưa trừ phiếu sắp hàng đang chờ.</p></div>`;
+}
+const dongMa = (x) => `<button class="card pd" data-pd="${h(x.code)}" aria-expanded="${open1 === x.code}">${anh(x)}<span style="flex:1"><b>${h(x.code)}</b>${x.name && x.name !== x.code ? ` <span class="sub">${h(x.name)}</span>` : ""}<br><span class="sub">Cửa hàng chính ${n(tong(x.main))}${K.branches.map((b) => (tong(x.br[b.id]) ? ` · ${h(b.name)} ${n(tong(x.br[b.id]))}` : "")).join("")}${tong(x.go) ? ` · đang chuyển ${n(tong(x.go))}` : ""}</span>${x.loc.main ? `<br><span class="sub">📍 ${h(x.loc.main.split("\n")[0])}</span>` : ""}</span><span aria-hidden="true">${open1 === x.code ? "▾" : "›"}</span></button>${open1 === x.code ? chiTiet(x) : ""}`;
+function khoTab() {
+  if (!K) return '<p class="empty">Đang tải danh sách mã hàng…</p>';
+  return `<input class="q" type="search" data-k="q" value="${h(q)}" placeholder="Tìm mã, tên hoặc màu" aria-label="Tìm mã hàng" autocomplete="off"><div id="kr">${khoRes()}</div>`;
+}
+const khoRes = () => (!K ? "" : q.trim() ? tim(q, 40).map(dongMa).join("") || '<p class="empty">Không thấy mã nào.</p>' : '<p class="empty">Gõ mã, tên hoặc màu để xem số còn và vị trí để hàng.</p>');
+// Phiếu sắp hàng
+const conLai = (x, c, z) => { const s = x.main || {}; return (+s[c + "__" + z] || 0) + (z ? Math.max(0, +s[c + "__"] || 0) : 0); }; // như app: hàng chưa chia size cũng tính
+const maOf = (code) => K?.items.find((x) => x.code === code);
+const soDong = (F) => Object.entries(F.L).flatMap(([code, o]) => Object.entries(o).map(([k, v]) => { const i = k.indexOf("__"); return { code, color: k.slice(0, i), size: k.slice(i + 2), s: String(v).replace(/[.\s]/g, "") }; })).filter((l) => l.s !== "" && !/^0+$/.test(l.s));
+function moPhieu(x) {
+  F = { id: x?.id || "", v: x?.v, no: x?.no || "", reason: x?.reason || "store", partner: x?.partner || "", note: x?.note || "", L: {}, pq: "" };
+  for (const l of x?.lines || []) { const o = (F.L[l.code] ||= {}), k = l.color + "__" + l.size; o[k] = String((+o[k] || 0) + l.qty); }
+  msg = ""; tab = "pk";
+  if (!K) loadKho();
+  draw();
+}
+function oMa(code) {
+  const x = maOf(code), o = F.L[code];
+  if (!K) return `<div class="card"><b>${h(code)}</b> <span class="sub">Đang tải số còn…</span></div>`;
+  if (!x) return `<div class="card"><div class="hd"><span>${h(code)}</span><button data-a="rm" data-code="${h(code)}">Bỏ</button></div><p class="e">Mã này không còn trong kho, bỏ đi rồi chọn lại.</p></div>`;
+  const Z = x.sizes.length ? x.sizes : [""], C = x.colors.length ? x.colors : [""];
+  return `<div class="card"><div class="hd"><span>${h(x.code)}${x.name && x.name !== x.code ? ` <span class="sub">${h(x.name)}</span>` : ""}</span><button data-a="rm" data-code="${h(code)}" aria-label="Bỏ mã ${h(code)}">Bỏ</button></div>${x.loc.main ? `<div class="loc">📍 ${h(x.loc.main)}</div>` : ""}
+  <div class="wrap"><table class="mx gr"><thead><tr><th>Màu</th>${Z.map((z) => `<th>${z ? h(z) : "SL"}</th>`).join("")}</tr></thead><tbody>${C.map((c) => `<tr><td>${h(c || "—")}</td>${Z.map((z) => { const k = c + "__" + z, v = o[k] ?? "", co = conLai(x, c, z); return `<td class="${+v > co ? "ov" : ""}"><input inputmode="numeric" data-k="${h(JSON.stringify(["n", code, k]))}" value="${h(v)}" aria-label="Số ${h(code)} ${h(c)} ${h(z)}"><small>còn ${n(co)}</small></td>`; }).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+function phieuForm() {
+  const C = D.customers || [];
+  return `<div class="card"><div class="hd"><span>${F.id ? "Sửa phiếu sắp hàng " + h(F.no) : "Phiếu sắp hàng mới"}</span></div><p class="sub" style="margin:4px 0 0">Không điền giá. Người duyệt điền giá khi chuyển thành phiếu bán; lúc đó kho mới bị trừ.</p>
+  <label class="f">Kênh bán</label><div class="seg">${[["store", "🏪 Cửa hàng"], ["online", "📱 Online"]].map(([k, l]) => `<button data-a="kenh" data-v="${k}" class="${F.reason === k ? "on" : ""}" aria-pressed="${F.reason === k}">${l}</button>`).join("")}</div>
+  <label class="f" for="pkc">Khách (không bắt buộc)</label><select class="q" id="pkc" data-k="pc"><option value="">Khách lẻ, chưa biết</option>${C.map((c) => `<option value="${h(c.id)}"${c.id === F.partner ? " selected" : ""}>${h(c.name)}${c.phone ? " · " + h(c.phone) : ""}</option>`).join("")}${F.partner && !C.some((c) => c.id === F.partner) ? `<option value="${h(F.partner)}" selected>(khách không còn chọn được)</option>` : ""}</select>
+  <label class="f">Hàng</label>${Object.keys(F.L).map(oMa).join("") || '<p class="sub">Chưa có mã nào. Tìm mã ở ô dưới để thêm.</p>'}
+  <input class="q" type="search" data-k="pq" value="${h(F.pq)}" placeholder="Tìm mã để thêm vào phiếu" aria-label="Tìm mã để thêm" autocomplete="off">
+<div id="pr">${phRes()}</div>
+  <label class="f" for="pkn">Ghi chú cho người duyệt</label><textarea class="q" id="pkn" data-k="note" maxlength="300" placeholder="VD: khách lấy chiều nay, gói kỹ">${h(F.note)}</textarea>
+<div id="psum">${phSum()}</div>
+  ${msg ? `<p class="e" role="alert">${h(msg)}</p>` : ""}
+  <div class="act">${btn("save", "", F.id ? "Lưu thay đổi" : "Lưu phiếu sắp hàng", 1)}${btn("fx", "", "Thôi")}</div></div>`;
+}
+function phRes() {
+  if (!K) return '<p class="sub">Đang tải danh sách mã hàng…</p>';
+  const L = F.pq.trim() ? tim(F.pq, 8).filter((x) => !x.stop) : [];
+  return L.map((x) => `<button class="card pd" data-a="add" data-code="${h(x.code)}">${anh(x)}<span style="flex:1"><b>${h(x.code)}</b> <span class="sub">${h(x.name)}</span><br><span class="sub">Cửa hàng chính còn ${n(tong(x.main))}${F.L[x.code] ? " · đã có trong phiếu" : ""}</span></span><span>＋</span></button>`).join("") || (F.pq.trim() ? '<p class="sub">Không thấy mã nào.</p>' : "");
+}
+function phSum() {
+  const dong = soDong(F), qua = dong.filter((l) => { const x = maOf(l.code); return x && +l.s > conLai(x, l.color, l.size); });
+  return (dong.length ? `<p class="sub">${n(dong.reduce((a, l) => a + (+l.s || 0), 0))} sản phẩm, ${new Set(dong.map((l) => l.code)).size} mã.</p>` : "")
+    + (qua.length ? `<div class="note">Cửa hàng chính không đủ cho ${qua.map((l) => h(`${l.code} ${l.color} ${l.size}`.trim())).join(", ")}. Vẫn lưu được, người duyệt kiểm lại khi chuyển thành phiếu bán.</div>` : "");
+}
+const ST_PK = { open: "Chờ duyệt", done: "Đã thành phiếu bán", cancel: "Đã hủy" };
+function pkCard(x) {
+  const sum = x.lines.reduce((a, l) => a + l.qty, 0);
+  return `<div class="card" data-pk="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no || "")}</span><span class="tag ${x.st}">${ST_PK[x.st]}</span></div>
+  <div class="sub">${gio(x.at)} · ${x.reason === "online" ? "Online" : "Cửa hàng"} · ${h(x.partnerName || "Khách lẻ")} · ${n(sum)} cái</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
+  ${x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br><span class="sub">${h([l.color, l.size].filter(Boolean).join(" · "))}</span></span><b>×${n(l.qty)}</b></div>`).join("")}
+  ${x.st === "done" ? `<div class="sub">Chuyển thành phiếu bán lúc ${gio(x.doneAt)}${x.doneByName ? " bởi " + h(x.doneByName) : ""}</div>` : x.st === "cancel" ? `<div class="sub">Hủy lúc ${gio(x.cancelAt)}${x.byName ? " bởi " + h(x.byName) : ""}</div>` : ""}
+  ${x.st === "open" && D.pick ? `<div class="act">${btn("pked", x.id, "Sửa")}${btn("pkdel", x.id, "Hủy phiếu")}</div>` : ""}</div>`;
+}
+function pkTab() {
+  if (F) return phieuForm();
+  const L = D.picks || [];
+  return (D.pick ? `<div class="act" style="margin:0 0 6px">${btn("pknew", "", "＋ Phiếu sắp hàng", 1)}</div>` : '<p class="note">Bạn chưa được cấp quyền lập phiếu sắp hàng. Hỏi chủ shop nếu cần.</p>')
+    + (msg && !rep ? `<p class="e" role="alert">${h(msg)}</p>` : "") + (L.map(pkCard).join("") || '<p class="empty">Chưa có phiếu sắp hàng nào.</p>');
+}
+async function luuPhieu() {
+  const dong = soDong(F);
+  if (dong.some((l) => !/^\d{1,6}$/.test(l.s))) { msg = "Số lượng chỉ nhập số nguyên, ví dụ 3"; return draw(); }
+  if (!dong.length) { msg = "Nhập số lượng cho ít nhất một màu, size"; return draw(); }
+  const body = { a: F.id ? "edit" : "new", id: F.id || undefined, v: F.id ? F.v : undefined, reason: F.reason, partner: F.partner, note: F.note, lines: dong.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: +l.s })) };
+  if (await gui(body, F.id ? "Lưu thay đổi phiếu sắp hàng" : "Lưu phiếu sắp hàng")) { ping.push(F.id ? "Đã lưu thay đổi phiếu sắp hàng." : "Đã lưu phiếu sắp hàng. Chờ người duyệt chuyển thành phiếu bán."); F = null; msg = ""; await load(); }
+  draw();
+}
+async function gui(body, nut) {
+  if (busy) return false;
+  busy = true; msg = ""; draw();
+  let ok = false;
+  try {
+    const r = await fetch("/api/viec/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, act: { id: Math.random().toString(36).slice(2, 14), btn: nut, ctx: "Trang việc" } }) });
+    if (r.status === 401) { location.reload(); return false; }
+    ok = r.ok; if (!ok) msg = (await r.json().catch(() => ({}))).error || "Chưa lưu được, thử lại sau";
+  } catch { msg = "Chưa lưu được. Kiểm tra mạng rồi bấm lại."; }
+  busy = false;
+  return ok;
+}
 function draw() {
   if (!D) return;
-  const cut = D.role === "cut", c = D.counts, f = document.activeElement?.dataset?.i; // giữ con trỏ khi danh sách tự cập nhật
+  const cut = D.role === "cut", c = D.counts, f = document.activeElement?.dataset?.i, fk = document.activeElement?.dataset?.k; // giữ con trỏ khi danh sách tự cập nhật
   $("#t").innerHTML = `${cut ? "Việc cắt" : "Đơn cần giao"}<small>${h(D.name)}</small>`;
-  const top = msg && !rep ? `<p class="e" role="alert">${h(msg)}</p>` : "";
+  const top = msg && !rep && tab === "giao" ? `<p class="e" role="alert">${h(msg)}</p>` : "";
+  const pkOn = !cut && (D.pick || D.picks?.length), nOpen = (D.picks || []).filter((x) => x.st === "open").length;
+  if (!pkOn && tab === "pk") tab = "giao";
+  const tabs = cut ? "" : ping.map((t) => `<div class="ping" role="status"><span>${h(t)}</span></div>`).join("") + (ping.length ? `<div class="act" style="margin:-4px 0 10px">${btn("ping", "", "Đã xem")}</div>` : "")
+    + `<div class="tabs" role="tablist">${[["giao", "🚚 Đơn giao"], ["kho", "🔍 Tìm mã"], ...(pkOn ? [["pk", `📋 Sắp hàng${nOpen ? ` (${nOpen})` : ""}`]] : [])].map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${tab === k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
   $("#m").innerHTML = cut
     ? stat([["Tổng cần làm", c.total], ["Đang làm", c.doing, "ok"], ["Chưa làm", c.todo, "wait"]]) + top + (D.items.map(cutCard).join("") || '<p class="empty">Không có phiếu nào cần cắt.</p>')
       + (D.reported.length ? `<h2>Đã báo xong, chờ xác nhận (${n(D.reported.length)})</h2>` + D.reported.map(cutCard).join("") : "")
-    : `<div class="day"><label for="d">Ngày giao</label><input type="date" id="d" value="${h(D.day)}" max="${homNay()}">${D.day !== homNay() ? `<button data-a="today">Hôm nay</button>` : ""}</div>`
-      + stat([["Tổng số đơn", c.total], ["Chưa giao", c.todo, "wait"], ["Đã giao", c.done, "ok"]]) + top + (D.items.map(shipCard).join("") || '<p class="empty">Không có đơn nào.</p>');
+    : tabs + (tab === "kho" ? khoTab() : tab === "pk" ? pkTab() : `<div class="day"><label for="d">Ngày giao</label><input type="date" id="d" value="${h(D.day)}" max="${homNay()}">${D.day !== homNay() ? `<button data-a="today">Hôm nay</button>` : ""}</div>`
+      + stat([["Tổng số đơn", c.total], ["Chưa giao", c.todo, "wait"], ["Đã giao", c.done, "ok"]]) + top + (D.items.map(shipCard).join("") || '<p class="empty">Không có đơn nào.</p>'));
   if (f !== undefined) { const i = document.querySelector(`[data-i="${CSS.escape(f)}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  if (fk !== undefined) { const i = document.querySelector(`[data-k="${CSS.escape(fk)}"]`); if (i) { i.focus(); if (i.setSelectionRange && i.type !== "select-one") try { i.setSelectionRange(i.value.length, i.value.length); } catch {} } }
 }
-document.addEventListener("input", (e) => { if (rep && e.target.dataset.i !== undefined) rep.v[e.target.dataset.i] = e.target.value; });
-document.addEventListener("change", (e) => { if (e.target.id === "d") { day = e.target.value === homNay() ? "" : e.target.value; load(); } });
+document.addEventListener("input", (e) => {
+  if (rep && e.target.dataset.i !== undefined) rep.v[e.target.dataset.i] = e.target.value;
+  const k = e.target.dataset.k, v = e.target.value;
+  // Chỉ vẽ lại phần kết quả, không đụng ô đang gõ (gõ dấu tiếng Việt không bị cắt ngang)
+  if (k === "q") { q = v; open1 = ""; if (!e.isComposing) $("#kr").innerHTML = khoRes(); }
+  else if (F && k === "pq") { F.pq = v; if (!e.isComposing) $("#pr").innerHTML = phRes(); }
+  else if (F && k === "note") F.note = v;
+  else if (F && k?.startsWith('["n"')) {
+    const [, code, key] = JSON.parse(k), x = maOf(code), i = key.indexOf("__");
+    (F.L[code] ||= {})[key] = v;
+    if (x) e.target.closest("td")?.classList.toggle("ov", +v.replace(/[.\s]/g, "") > conLai(x, key.slice(0, i), key.slice(i + 2)));
+    $("#psum").innerHTML = phSum();
+  }
+});
+document.addEventListener("compositionend", (e) => e.target.dispatchEvent(new Event("input", { bubbles: true })));
+document.addEventListener("focusout", () => setTimeout(() => { if (late && !holding()) { late = false; draw(); } }, 0));
+document.addEventListener("change", (e) => {
+  if (e.target.id === "d") { day = e.target.value === homNay() ? "" : e.target.value; load(); }
+  if (F && e.target.dataset.k === "pc") F.partner = e.target.value;
+});
+const SHIP_A = new Set(["kenh", "add", "rm", "save", "fx", "pknew", "pked", "pkdel", "ping"]);
+async function shipClick(a, b) {
+  const { v, code, id } = b.dataset;
+  if (a === "ping") { ping = []; return draw(); }
+  if (a === "pknew") return moPhieu(null);
+  if (a === "pked") { const x = D.picks.find((y) => y.id === id && y.st === "open"); if (x) return moPhieu(x); msg = "Phiếu này không còn chờ duyệt, xem lại danh sách."; return load(); }
+  if (a === "pkdel") {
+    const x = D.picks.find((y) => y.id === id);
+    if (!x || !confirm(`Hủy phiếu sắp hàng ${x.no}? Chủ shop vẫn xem lại được ở nhật ký hủy, xóa.`)) return;
+    if (await gui({ a: "cancel", id, v: x.v }, "Hủy phiếu sắp hàng")) { ping.push(`Đã hủy phiếu sắp hàng ${x.no}.`); await load(); }
+    return draw();
+  }
+  if (!F) return;
+  if (a === "kenh") F.reason = v;
+  if (a === "add") { F.L[code] ||= {}; F.pq = ""; }
+  if (a === "rm") delete F.L[code];
+  if (a === "fx") { F = null; msg = ""; }
+  if (a === "save") return luuPhieu();
+  draw();
+}
 document.addEventListener("click", (e) => {
+  const t = e.target.closest("button[data-tab]"), pd = e.target.closest("button[data-pd]");
+  if (t) { tab = t.dataset.tab; msg = ""; if (tab !== "giao" && !K) loadKho(); return draw(); }
+  if (pd) { open1 = open1 === pd.dataset.pd ? "" : pd.dataset.pd; draw(); return document.querySelector(`[data-pd="${CSS.escape(pd.dataset.pd)}"]`)?.focus(); }
   const b = e.target.closest("button[data-a]");
-  if (!b) return;
+  if (!b || b.disabled) return;
+  if (SHIP_A.has(b.dataset.a)) return shipClick(b.dataset.a, b);
   const { a, id } = b.dataset, x = D.items.find((y) => y.id === id);
   if (a === "today") { day = ""; return load(); }
   if (a === "cancel") { rep = null; msg = ""; return draw(); }
@@ -128,9 +315,10 @@ document.addEventListener("click", (e) => {
 function connect() {
   const es = new EventSource("/api/viec/events");
   es.addEventListener("viec", load);
+  es.addEventListener("kho", khoSoon);
   es.onerror = () => { $("#off").hidden = false; if (es.readyState === EventSource.CLOSED) { load(); setTimeout(connect, 3000); } };
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); khoSoon(); } });
 connect();
 </script>
 </body>

@@ -168,6 +168,18 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 
 **Trang việc của Nhân viên giao.** Ba số: Tổng số đơn = Chưa giao + Đã giao. Gồm mọi đơn chưa giao và đơn đã giao trong ngày đang chọn (mặc định hôm nay, giờ Việt Nam). Mỗi đơn: số đơn, tên khách, điện thoại (bấm gọi), địa chỉ, hàng, số lượng. Nút "Đã giao", "Hoàn tác".
 
+Trang của Nhân viên giao có ba tab: **Đơn giao** (như trên), **Tìm mã**, **Sắp hàng** (CR-027).
+
+- **Tìm mã:** ô tìm như trang chủ (mã, tên, màu, không cần gõ dấu). Bấm vào mã: ảnh, số còn theo màu × size ở cửa hàng chính, từng chi nhánh, hàng đang chuyển, và vị trí để hàng của mọi nơi (CR-019). Chỉ xem, không có ô nhập, không có giá vốn, giá bán. Số còn tính như app: chi nhánh theo phiếu chi nhánh (`branchStock`), đang chuyển theo phiếu chuyển chưa xong (`inTransit`, `local/transfer.mjs`).
+- **Sắp hàng:** nút "+ Phiếu sắp hàng" khi có quyền "Lập phiếu sắp hàng". Chọn kênh (Cửa hàng, Online), khách nếu biết (chỉ khách dùng được ở cửa hàng chính, không bắt buộc), tìm mã rồi điền số theo màu × size, ghi chú. Không có ô giá. Mỗi ô ghi "còn N" ở cửa hàng chính; vượt thì cảnh báo, vẫn lưu được. Danh sách phiếu của chính mình: Chờ duyệt (sửa, hủy được), Đã thành phiếu bán, Đã hủy (hiện 30 ngày). Phiếu đổi trạng thái ở máy khác thì trang hiện câu báo.
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-GV-07 | Nhân viên giao chỉ đọc bản rút gọn mã hàng qua `GET /api/viec/kho` và ảnh đang gắn với mã hàng (`/_blob/`); ảnh khác, API khác 403 |
+| BR-GV-08 | Phiếu sắp hàng chỉ ghi qua `POST /api/viec/pick` (`local/viecpick.mjs`): tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt (người khác 403, đã thành phiếu bán 409). Server kiểm kênh, khách, mã (còn, chưa dừng kinh doanh), màu, size, số nguyên dương; bỏ mọi trường giá |
+| BR-GV-09 | Tạo phiếu: ghi tin "📦 Phiếu sắp hàng mới …" vào Bàn giao như app. Hủy: xóa phiếu và ghi một dòng nhật ký hủy, xóa (`logs` kind `pick`), chủ khôi phục được như phiếu app xóa |
+| BR-GV-10 | Quyền "Lập phiếu sắp hàng" (`accounts.pick`, mặc định bật) bật, tắt ở màn Nhân viên. Người sửa chỉ bật được khi chính mình có `s_pick` |
+
 Hai trang này không nạp app; server chỉ gửi đúng các trường trên, không giá, vốn, công nợ. Tự cập nhật khi có thay đổi. Mọi API khác trả 403.
 
-US-GV-01. Given phiếu #12 chờ cắt, When Thủ kho chọn nv_cat, Then trang của nv_cat hiện phiếu #12 ở Chưa làm mà không cần tải lại. US-GV-02. Given nv_cat và nv_cat_2 mỗi người một phiếu, When nv_cat gọi thẳng API với phiếu của nv_cat_2, Then 403. US-GV-03. Given 3 đơn chưa giao, When bấm Đã giao một đơn, Then ba số là 3, 2, 1; tồn và công nợ không đổi.
+US-GV-01. Given phiếu #12 chờ cắt, When Thủ kho chọn nv_cat, Then trang của nv_cat hiện phiếu #12 ở Chưa làm mà không cần tải lại. US-GV-02. Given nv_cat và nv_cat_2 mỗi người một phiếu, When nv_cat gọi thẳng API với phiếu của nv_cat_2, Then 403. US-GV-03. Given 3 đơn chưa giao, When bấm Đã giao một đơn, Then ba số là 3, 2, 1; tồn và công nợ không đổi. US-GV-04. Given AO-01 còn 30 ở cửa hàng chính, 3 ở Q1, When Nhân viên giao tìm "ao 01", Then thấy 30, Q1 3 và vị trí để hàng, không thấy giá. US-GV-05. Given Nhân viên giao lưu phiếu sắp hàng Đen S 12 khi chỉ còn 10, Then được cảnh báo, phiếu vẫn lưu, kho không đổi, trang chủ của chủ shop hiện "Có 1 phiếu sắp hàng chờ duyệt".

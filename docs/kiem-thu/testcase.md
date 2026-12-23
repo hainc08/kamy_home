@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 390 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 397 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -566,6 +566,20 @@ File `test/ui/z-chung.mjs`, 6 ca.
 | CHG-04 | CR-014 A điều 5; nghiệm thu 13, 14 | Cao | Danh bạ đơn vị vận chuyển ở cửa hàng chính lọc theo nơi; tổng Tất cả bằng các nơi cộng lại | Xe Tùng (cửa hàng chính) nợ 100.000, Xe Q1 (Q1) nợ 200.000, Xe Q2 (Q2) nợ 50.000 | Mở 🚚 Đơn vị vận chuyển; bấm Tất cả, Cửa hàng chính, Q1, Q2 | Tất cả 350.000; Cửa hàng chính 100.000; Q1 200.000; Q2 50.000; mỗi dòng ghi nơi |
 | CHG-05 | CR-014 A điều 5; nghiệm thu 14 | Trung bình | Danh bạ khách ở cửa hàng chính: ô Khách cả shop đang nợ bằng khách kho chính cộng khách các chi nhánh | Chị Hoa nợ 300.000 ở cửa hàng chính, Lan Q1 nợ 200.000 ở Q1 | Mở Khách / nhà cung cấp | Khách xưởng đang nợ 300.000, khách chi nhánh đang nợ 200.000, khách cả shop đang nợ 500.000 |
 | CHG-06 | CR-014 A điều 3 (soát 23/12) | Cao | Phiếu bán chi nhánh chọn khách dùng chung của cửa hàng chính: khách vẫn thuộc cửa hàng chính | Chị Hoa (cửa hàng chính) dùng chung cho Q1 | Lập phiếu bán ở Q1, bấm chọn khách, chọn Chị Hoa | Ô chọn của Q1 có Chị Hoa; chọn xong Chị Hoa vẫn thuộc cửa hàng chính (không bị gán sang Q1), vẫn hiện ở Khách xưởng |
+
+## Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá (CR-027)
+
+File `test/ui/z-sapgiao.mjs`, 7 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SG-01 | CR-027 điều 1, 7 | Cao | Nhân viên giao tìm mã: thấy số còn ở cửa hàng chính, chi nhánh, đang chuyển và vị trí; không thấy giá, không sửa được | AO-01 còn 30 ở cửa hàng chính (để Kệ 3), 3 ở Q1 (Tủ kính) | Nhân viên giao mở trang việc → Tìm mã → gõ “ao 01 den” → bấm AO-01 | Hiện 30 cái cửa hàng chính, Q1 3 cái, vị trí Kệ 3 và Q1: Tủ kính; không có giá, không có ô nhập; số khớp app |
+| SG-02 | CR-027 điều 2, 3 | Cao | Lập phiếu sắp hàng không giá; vượt số còn thì cảnh báo vẫn lưu; trang chủ của chủ shop hiện thanh báo ngay | Chủ shop đang mở trang chủ | Nhân viên giao → Sắp hàng → + Phiếu sắp hàng → Online, khách Khách Một, AO-01 Đen S 12, Trắng M 1 → Lưu | Báo không đủ hàng nhưng lưu được; phiếu không có giá, kho không đổi; trang chủ hiện “Có 1 phiếu sắp hàng chờ duyệt”, bấm vào mở danh sách |
+| SG-03 | CR-027 điều 4, 5, 6 | Cao | Người có quyền chuyển thành phiếu bán; trang việc báo “đã thành phiếu bán”, phiếu không sửa, hủy được nữa | Nhân viên giao đã lập phiếu sắp hàng AO-01 Đen S 2 | Chủ shop đánh dấu phiếu đã chuyển thành phiếu bán; xem trang việc; gọi thẳng API sửa phiếu | Trang việc hiện câu báo và nhãn Đã thành phiếu bán, không còn nút Sửa, Hủy; server trả 409 |
+| SG-04 | CR-027 điều 6 | Cao | Khi còn chờ duyệt, người lập sửa hoặc hủy được phiếu của mình; app cập nhật ngay | Nhân viên giao đã lập phiếu AO-01 Đen S 2 | Bấm Sửa → đổi thành 5 → Lưu thay đổi; bấm Hủy phiếu → đồng ý | App thấy số 5 rồi phiếu biến mất; trang việc ghi Đã hủy; nhật ký hủy, xóa có phiếu này |
+| SG-05 | CR-027 điều 7 | Cao | Quyền “Lập phiếu sắp hàng” của Nhân viên giao ở màn Nhân viên: mặc định bật, tắt thì trang việc ẩn nút, server chặn | Tài khoản giao1 mới tạo | Admin mở giao1 → bỏ tích Lập phiếu sắp hàng → Lưu quyền | Lúc đầu ô được tích; sau khi tắt, trang việc không còn nút + Phiếu sắp hàng, gọi API bị 403 |
+| SG-06 | CR-027 (bố cục) | Vừa | Điện thoại 360: phần tìm mã và form phiếu sắp hàng không tràn ngang, ô số đủ to để bấm | Màn rộng 360 | Mở Tìm mã, xem AO-01; mở + Phiếu sắp hàng, thêm AO-01 | Không cuộn ngang trang; ô số cao ít nhất 40px |
+| SG-07 | CR-027 (soát lại) | Cao | Đang gõ tìm mã, đang chọn khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên | Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn | Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã | Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra |
 
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 

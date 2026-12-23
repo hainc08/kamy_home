@@ -36,3 +36,41 @@ Không đổi công thức. Phiếu sắp hàng không trừ kho, không ghi n�
 | Có bắt chọn khách không | Không bắt; người duyệt chọn khi chuyển thành phiếu bán | Khách chỉ nói kênh bán, màu, size, số lượng |
 | Nhân viên giao có thấy giá bán | Không | Khách nói bỏ qua giá; giá do người duyệt điền |
 | Vị trí để hàng | Hiện khi làm xong CR-019, nên làm CR-019 trước hoặc cùng | Hai yêu cầu dùng chung ô vị trí |
+
+## Đã làm
+
+- Trang việc của Nhân viên giao (`local/viec.html`) có ba tab: Đơn giao, Tìm mã, Sắp hàng.
+  - **Tìm mã:** tìm theo mã, tên, màu, không cần gõ dấu. Bấm vào mã thì hiện ảnh, số còn theo màu × size ở cửa hàng chính, từng chi nhánh, hàng đang chuyển, và vị trí để hàng của mọi nơi. Chỉ xem, không có giá.
+  - **Sắp hàng:** nút "+ Phiếu sắp hàng". Chọn kênh Cửa hàng hoặc Online, chọn khách nếu biết, tìm mã rồi điền số theo màu × size; mỗi ô ghi "còn N". Vượt số còn thì cảnh báo, vẫn lưu được. Không có ô giá. Danh sách phiếu của mình ghi Chờ duyệt (sửa, hủy được), Đã thành phiếu bán, Đã hủy; phiếu đổi trạng thái thì trang hiện câu báo.
+- Server (`local/viecpick.mjs`):
+  - `GET /api/viec/kho`: bản rút gọn mã hàng, không giá. Số chi nhánh và đang chuyển dùng lại hàm server đã có (`branchStock`, `inTransit` ở `local/transfer.mjs`), cùng cách tính với app.
+  - `POST /api/viec/pick`: tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt. Phiếu người khác 403, phiếu đã thành phiếu bán 409. Server kiểm kênh, khách, mã, màu, size, số lượng và bỏ mọi trường giá.
+  - Tạo phiếu thì ghi tin vào Bàn giao như app. Hủy phiếu thì ghi dòng nhật ký hủy, xóa, chủ shop khôi phục được.
+  - Ảnh: Nhân viên giao chỉ mở được ảnh đang gắn với mã hàng.
+- Quyền "Lập phiếu sắp hàng" ở màn Nhân viên, trong khối Vai trò và quyền của Nhân viên giao. Mặc định bật, lưu ở `accounts.pick`. Người sửa chỉ bật được khi chính mình có quyền này. Tắt thì trang việc ẩn tab Sắp hàng và server trả 403.
+- Trang chủ của Admin, Chủ shop và người có quyền chuyển phiếu sắp hàng thành phiếu bán hiện thanh "Có N phiếu sắp hàng chờ duyệt", không cần tải lại. Bấm vào thì mở danh sách Chờ chuyển (`KPAPP.openPicks`, nhóm `sap_hang_giao` trong `HTML_FIXES`).
+- Chuyển thành phiếu bán vẫn đi đúng luồng cũ của app: người duyệt chọn khách, điền giá, sửa lần cuối rồi lưu. Lúc đó mới trừ kho, ghi công nợ theo giá vừa điền.
+- Test: `test/viecpick.test.mjs` (7 ca); testcase giao diện SG-01…06 (`test/ui/z-sapgiao.mjs`).
+
+## Tự chốt thêm, không hỏi khách
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Thanh báo đếm phiếu nào | Mọi phiếu sắp hàng còn chờ chuyển, không riêng phiếu của Nhân viên giao | Phiếu nào chờ chuyển cũng là việc người duyệt phải làm |
+| "Hủy" phiếu của Nhân viên giao | Xóa phiếu và ghi nhật ký hủy, xóa, giống nút Xóa của app | App chỉ có hai trạng thái open và done; thêm trạng thái mới thì app sẽ coi phiếu đó vẫn đang chờ |
+| Phiếu đã hủy hiện bao lâu ở trang việc | 30 ngày | Đủ để người lập biết, danh sách không dài mãi |
+| Số "còn" trên ô nhập | Theo cửa hàng chính, gồm cả hàng chưa chia size như app | Phiếu sắp hàng thuộc cửa hàng chính |
+| Mã dừng kinh doanh | Tìm thấy, có nhãn, không thêm vào phiếu được | Nhân viên vẫn cần biết hàng còn ở đâu |
+
+## Sửa sau khi soát
+
+Reviewer độc lập soát code, không thấy lỗi lộ giá hay ghi đè dữ liệu. Đã sửa các điểm dưới đây, có test kèm theo (`test/viecpick.test.mjs`, ca SG-07):
+
+- Chủ shop đang bị tắt "Lập phiếu sắp hàng" mà tạo Nhân viên giao mới, hoặc đổi vai trò một người sang Nhân viên giao, thì người đó cũng bị tắt quyền này (trước đây quyền tự bật).
+- Sửa, hủy phiếu gửi kèm phiên bản của phiếu. Phiếu vừa bị sửa ở máy khác thì server trả 409, không đè mất phần người kia vừa sửa.
+- Khi đang gõ ở ô tìm, chỉ phần kết quả được vẽ lại, không đụng tới ô đang gõ, nên gõ dấu tiếng Việt không bị cắt ngang. Danh sách tự cập nhật (số tồn đổi, phiếu đổi) chờ người dùng rời ô mới vẽ lại, không mất khách vừa chọn, không mất chữ đang gõ.
+- Bản rút gọn mã hàng gom tồn chi nhánh một lần, không quét lại theo từng mã (2.000 mã × 3 chi nhánh dưới 1,5 giây).
+- Bật, tắt quyền thì trang việc của người đó cập nhật ngay.
+- Tự hủy phiếu chỉ hiện một câu báo. Lần đầu tải danh sách mã bị lỗi mạng thì 3 giây sau tự thử lại. Bấm Sửa vào phiếu vừa mất thì báo, không mở form phiếu mới trống. Ô ghi "00" được coi là để trống.
+
+Còn lại, chưa sửa: nếu người duyệt đã mở phiếu để chuyển thành phiếu bán mà Nhân viên giao sửa hoặc hủy đúng lúc đó, phiếu bán vẫn theo số người duyệt lưu (kho, công nợ đúng), nhưng trạng thái trên trang việc có thể lệch (ghi số đã sửa, hoặc ghi Đã hủy trong khi đơn đã bán). Muốn chặn hẳn phải sửa luồng chuyển phiếu của app; sẽ làm nếu gặp thật.

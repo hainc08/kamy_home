@@ -23,6 +23,7 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
+import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
@@ -396,14 +397,15 @@ const sse = (res, ev, data) => res.write(`event: ${ev}\ndata: ${JSON.stringify(d
 function touchesWorker(u, op) {
   if (JOB_COLLS.includes(op.c)) return true;
   if (u.role === "cut") return op.c === "cutords" && db.cutjobs?.[op.id]?.to === u.uid;
-  return op.c === "partners" || (op.c === "moves" && db.shipjobs?.[op.id]?.to === u.uid);
+  return op.c === "partners" || (op.c === "moves" && db.shipjobs?.[op.id]?.to === u.uid) || op.c === "picks" || (op.c === "logs" && op.data?.kind === "pick") || (op.c === ACCOUNTS && op.id === u.uid);
 }
+const KHO_COLLS = ["products", "bmoves", "transfers", "branches"]; // đổi thì bản rút gọn mã hàng của Nhân viên giao khác đi (CR-027)
 function broadcast(op) {
   const permsChanged = op.c === "staff" || op.c === "invites";
   for (const cl of clients) {
     const u = userByKey(cl.key);
     if (!u) continue;
-    if (isWorker(u)) { if (touchesWorker(u, op)) sse(cl.res, "viec", {}); }
+    if (isWorker(u)) { if (touchesWorker(u, op)) sse(cl.res, "viec", {}); if (u.role === "ship" && KHO_COLLS.includes(op.c)) sse(cl.res, "kho", {}); }
     else if (permsChanged) sse(cl.res, "snapshot", snapshotFor(u)); // quyền có thể đổi: gửi lại toàn bộ
     else if (canRead(u, op.c, op.id)) { const H = hideOf(u); if (!H) sse(cl.res, "op", op); else if (H[op.c] !== true) sse(cl.res, "op", op.type === "set" ? { ...op, data: viewOf(H, op.c, op.data) } : op); }
   }
@@ -613,7 +615,7 @@ function accountList(u) {
   for (const [id, j] of Object.entries(db.shipjobs || {})) if (j.st !== "done" && db.moves?.[id]) jobs[j.to] = (jobs[j.to] || 0) + 1;
   return Object.keys(users).map((k) => userByKey(k)).filter((x) => db[ACCOUNTS]?.[x.uid]).map((x) => ({
     uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
-    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(db.staff?.[x.uid] && !x.owner ? { rights: db.staff[x.uid].rights || {} } : {}),
+    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: db.staff[x.uid].rights || {} } : {}),
   }));
 }
 function mustEmail(email, uid) {
@@ -651,7 +653,7 @@ async function accountApi(op, b, u, req) {
         await write("set", "members", uid, memberDoc(a));
         await write("set", "staff", uid, staffDoc(rights));
       }
-      await write("set", ACCOUNTS, uid, a);
+      await write("set", ACCOUNTS, uid, role === "ship" && !hasRight(u, "s_pick") ? { ...a, pick: false } : a); // không cấp quyền mà người tạo đang bị tắt
     } catch (e) {
       delete users[key];
       await store.delUser(key).catch(() => {});
@@ -677,7 +679,14 @@ async function accountApi(op, b, u, req) {
     must(a.role === "shop" && !a.email && "Tài khoản Chủ shop cần có email");
     if (b.locked !== undefined) a.locked = !!b.locked;
     const worker = WORKER.includes(a.role), newRole = a.role !== cur.role;
-    must(b.rights !== undefined && (!isObj(b.rights) || worker) && "Vai trò này không có quyền chi tiết");
+    // Nhân viên giao chỉ có một quyền: Lập phiếu sắp hàng (CR-027), lưu ở accounts.pick, mặc định bật
+    const shipR = a.role === "ship" && !newRole && isObj(b.rights) && Object.keys(b.rights).every((k) => k === "s_pick");
+    if (shipR && b.rights.s_pick !== undefined) {
+      must(!!b.rights.s_pick && cur.pick === false && !hasRight(u, "s_pick") && "Chỉ cấp được quyền mà bạn đang có", 403);
+      a.pick = !!b.rights.s_pick;
+    }
+    if (newRole) { delete a.pick; if (a.role === "ship" && !hasRight(u, "s_pick")) a.pick = false; }
+    must(b.rights !== undefined && !shipR && (!isObj(b.rights) || worker) && "Vai trò này không có quyền chi tiết");
     const old = db.staff?.[uid], rights = !x.owner && !worker && (newRole || b.rights || !old) ? cleanRights(a.role, b.rights) : null;
     if (rights) {
       if (!b.rights) for (const k of RIGHT_KEYS) if (k !== "p_view" && k !== "a_staff" && !hasRight(u, k)) rights[k] = false;
@@ -1191,6 +1200,10 @@ const HTML_FIXES = {
     ["{const _h=shHTML;shHTML=function(k){if(!k?.br)return _h.apply(this,arguments);", "{const _h=shHTML;shHTML=function(k){if(!k?.br){let h=_h.apply(this,arguments);try{if(+k?.fee>0){const i=h.indexOf('</table>');if(i>0)h=h.slice(0,i+8)+'<div class=\"inv-n\">Phí vận chuyển shop trả: <b>'+money(k.fee)+'</b>'+(window.kpVc?kpVc.feeTxt(k):'')+'</div>'+h.slice(i+8)}}catch{}return h}"],
     ["' Phí vận chuyển: <b>'+money(k.fee)+'</b>':''}</div>`+h.slice(i+8)}catch{}return h}}\n{const _ph=pickHTML", "' Phí vận chuyển: <b>'+money(k.fee)+'</b>'+(window.kpVc?kpVc.feeTxt(k):''):''}</div>`+h.slice(i+8)}catch{}return h}}\n{const _ph=pickHTML"],
   ],
+  // CR-027: KPAPP mở openPicks (thanh báo phiếu sắp hàng chờ duyệt ở trang chủ mở danh sách Chờ chuyển), như nút ở Bàn giao
+  sap_hang_giao: [
+    ["get PK(){return PK},", "get PK(){return PK},openPicks:async()=>{if(!await leaveOk('Chuyển trang'))return;show('phieu');setType(canType('pick')?'pick':'out');PKF='open';renderPicks();setTimeout(()=>{try{$('#pkw').scrollIntoView({behavior:'smooth',block:'start'})}catch{}},200)},"],
+  ],
   dung_chung: [
     // CR-014 A: ô chọn khách ở mỗi nơi chỉ hiện khách của nơi đó và khách dùng chung (share). Không còn tự hiện khách ở nơi đã từng có phiếu (dữ liệu cũ đã đánh dấu dùng chung lúc server khởi động).
     ["function paInG(kind,br){if(kind!=='customer')return (id,p)=>!!p&&p.kind===kind;if(br){const S=paBrSet(br);return (id,p)=>!!p&&p.kind==='customer'&&(p.branch===br||(!p.branch&&S.has(id)))}const S=paWsSet();return (id,p)=>!!p&&p.kind==='customer'&&(!p.branch||S.has(id))}", "function paInG(kind,br){if(kind!=='customer')return (id,p)=>!!p&&p.kind===kind;const k=br||'main';return (id,p)=>!!p&&p.kind==='customer'&&((p.branch||'main')===k||(Array.isArray(p.share)&&p.share.includes(k)))}"],
@@ -1296,7 +1309,23 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && p === "/api/viec") {
         const day = url.searchParams.get("day") || "";
         const L = u.role === "cut" ? cutList(db, u.uid) : shipList(db, u.uid, /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : vnDay());
-        return send(res, 200, { name: u.name, role: u.role, ...L });
+        const pk = u.role === "ship" ? { pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db) } : {}) } : {};
+        return send(res, 200, { name: u.name, role: u.role, ...L, ...pk });
+      }
+      // CR-027: Nhân viên giao tìm mã, xem tồn và vị trí (không giá), lập, sửa, hủy phiếu sắp hàng của mình
+      if (req.method === "GET" && p === "/api/viec/kho") {
+        if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
+        return send(res, 200, khoList(db, u));
+      }
+      if (req.method === "POST" && p === "/api/viec/pick") {
+        if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
+        const b = await jsonBody(req, 1e6);
+        still();
+        const r = pickAct(db, u, isObj(b) ? b : {}, Date.now(), newId());
+        if (r.error) return send(res, r.status, { error: r.error });
+        const w = await writeMany(r.ops, u, b.act);
+        if (w.status !== 200) return send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
+        return send(res, 200, { ok: true, id: r.id || b.id });
       }
       if (req.method === "GET" && p === "/api/viec/events") {
         res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
@@ -1321,7 +1350,8 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 404, { error: "not_found" });
     }
-    if (u && isWorker(u) && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return send(res, 403, { error: "permission-denied" });
+    const shipImg = () => { try { return u.role === "ship" && req.method === "GET" && imgOk(db, decodeURIComponent(p.slice(7))); } catch { return false; } }; // ảnh mã hàng cho phần tìm mã (CR-027)
+    if (u && isWorker(u) && (p.startsWith("/api/") || (p.startsWith("/_blob/") && !shipImg()))) return send(res, 403, { error: "permission-denied" });
     if (p === "/api/me") {
       if (!u) return send(res, 401, { error: "login" });
       return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH, guard: GUARD });
