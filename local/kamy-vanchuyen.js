@@ -20,7 +20,10 @@
   const day = (t) => (t ? new Date(t).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
   const DB = () => ({ carriers: raw("carriers"), capital: raw("capital"), carpay: raw("carpay") });
   // Ở chi nhánh chỉ thấy đơn vị của nơi mình; cửa hàng chính thấy mọi đơn vị, có nhãn nơi (CR-014 A, quy tắc chung).
-  const cars = () => Object.entries(raw("carriers")).filter(([, x]) => live(x) && (!here() || (x.br || "") === here())).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(a.name).localeCompare(String(b.name), "vi"));
+  // Ô chọn: đơn vị của nơi mình và đơn vị dùng chung nơi mình (CR-014 A). all: danh bạ ở cửa hàng chính thấy mọi nơi.
+  const useAt = (x, pl) => (window.kpShare ? window.kpShare.usableAt(x, pl || window.kpShare.MAIN, "carriers") : (x.br || "") === (pl || ""));
+  const cars = (all) => Object.entries(raw("carriers")).filter(([, x]) => live(x) && ((all && !here()) || useAt(x, here()))).map(([id, x]) => ({ id, ...x })).sort((a, b) => String(a.name).localeCompare(String(b.name), "vi"));
+  let KF = "all"; // bộ lọc theo nơi ở danh bạ cửa hàng chính: all, main, mã chi nhánh
   const carName = (id) => (id && raw("carriers")[id]?.name) || "";
   const brName = (b) => { try { return b ? A().BRS[b]?.name || "chi nhánh" : "Cửa hàng chính"; } catch { return ""; } };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -116,17 +119,22 @@ ${L.map((x) => `<button class="btn g" data-kpvcto="${esc(x.id)}" style="display:
     if (!old) Object.assign(d, { br: here(), at: Date.now(), by: A().me || "", byName: (A().myNm && A().myNm()) || "" });
     try {
       const ref = id ? A().db.doc("carriers/" + id) : A().db.collection("carriers").doc();
-      await ref.set(d); toast(old ? "Đã lưu" : "Đã thêm " + name); return id || ref.id;
+      if (old) { const { share, br, ...up } = d; await ref.update(up); } else await ref.set(d); // sửa: không ghi đè nơi, dùng chung máy khác vừa đổi (CR-014 A)
+      toast(old ? "Đã lưu" : "Đã thêm " + name); return id || ref.id;
     } catch (er) { toast("Chưa lưu được: " + (er?.message || "thử lại"), 5000); return null; }
   }
 
   /* ---------- danh bạ, công nợ ---------- */
-  const sh = (h) => { A().sheet(h); const s = $("#sh"); if (s) s.onclick = onSheet; };
+  const sh = (h) => { A().sheet(h); const s = $("#sh"); if (s) { s.onclick = onSheet; delete s.dataset.kpvc; } };
   function home() {
-    const L = cars().map((x) => ({ ...x, s: carStat(DB(), x.id) })), T = L.reduce((a, x) => a + x.s.owe, 0);
+    const B = Object.entries(A().BRS || {}).filter(([, b]) => b && b.status !== "deleted"), main = !here() && B.length;
+    if (KF !== "all" && KF !== "main" && !B.some(([id]) => id === KF)) KF = "all";
+    const L = cars(true).filter((x) => !main || KF === "all" || (x.br || "main") === KF).map((x) => ({ ...x, s: carStat(DB(), x.id) })), T = L.reduce((a, x) => a + x.s.owe, 0);
+    const seg = main ? `<div class="seg" id="kpvcf" style="margin:0 0 8px;flex-wrap:wrap">${[["all", "Tất cả"], ["main", "Cửa hàng chính"], ...B.map(([id, b]) => [id, b.name || id])].map(([k, l]) => `<button data-kpvcf="${esc(k)}" class="${KF === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "";
+    const tag = (x) => (main ? ` <span class="hint">· ${esc(x.br ? brName(x.br) : "Cửa hàng chính")}${Array.isArray(x.share) && x.share.length ? " · dùng chung" : ""}</span>` : "");
     sh(`<h2 style="margin:0 0 4px">🚚 Đơn vị vận chuyển</h2><div class="hint" style="margin:0 0 8px">Phí shop trả cho bên chở hàng. Ghi ở phiếu chuyển hàng sang chi nhánh và phiếu trở hàng cho khách. Chưa trả thì là nợ của đơn vị đó.</div>
-<div class="tot" style="margin:0 0 8px"><span><b>Tổng đang nợ</b></span><b class="money ibig ${T ? "pos" : ""}">${vnd(T)} đ</b></div>
-${L.map((x) => `<button class="btn g" data-kpvcv="${esc(x.id)}" style="display:flex;width:100%;justify-content:space-between;text-align:left;margin:0 0 6px;gap:8px"><span><b>${esc(x.name)}</b>${x.phone ? ` <span class="hint">· ${esc(x.phone)}</span>` : ""}${!here() && x.br ? ` <span class="hint">· ${esc(brName(x.br))}</span>` : ""}</span><span class="${x.s.owe ? "pos" : "hint"}">${x.s.owe ? "Nợ " + vnd(x.s.owe) + " đ" : "Hết nợ"}</span></button>`).join("") || '<div class="hint">Chưa có đơn vị nào.</div>'}
+${seg}<div class="tot" style="margin:0 0 8px"><span><b>Tổng đang nợ</b></span><b class="money ibig ${T ? "pos" : ""}" id="kpvctot">${vnd(T)} đ</b></div>
+${L.map((x) => `<button class="btn g" data-kpvcv="${esc(x.id)}" style="display:flex;width:100%;justify-content:space-between;text-align:left;margin:0 0 6px;gap:8px"><span><b>${esc(x.name)}</b>${x.phone ? ` <span class="hint">· ${esc(x.phone)}</span>` : ""}${tag(x)}</span><span class="${x.s.owe ? "pos" : "hint"}">${x.s.owe ? "Nợ " + vnd(x.s.owe) + " đ" : "Hết nợ"}</span></button>`).join("") || '<div class="hint">Chưa có đơn vị nào.</div>'}
 <div class="row" style="gap:6px;margin-top:8px"><button class="btn" data-kpvcadd>+ Thêm đơn vị</button><button class="btn g" data-kpvcclose>Đóng</button></div>`);
   }
   function view(id) {
@@ -134,7 +142,7 @@ ${L.map((x) => `<button class="btn g" data-kpvcv="${esc(x.id)}" style="display:f
     const s = carStat(DB(), id), pays = Object.entries(raw("carpay")).filter(([, p]) => p.car === id).map(([pid, p]) => ({ id: pid, ...p })).sort((a, b) => b.at - a.at);
     const pay = R("i_edit") && !here();
     sh(`<button class="btn g s" data-kpvchome style="margin-bottom:8px">‹ Đơn vị vận chuyển</button><h2 style="margin:0">🚚 ${esc(x.name)}</h2>
-<div class="hint" style="margin:2px 0 8px">${[x.phone, x.addr, x.note, !here() && x.br ? brName(x.br) : ""].filter(Boolean).map(esc).join(" · ")}</div>
+<div class="hint" style="margin:2px 0 8px">${[x.phone, x.addr, x.note].filter(Boolean).map(esc).join(" · ")}</div>
 <div class="tot"><span>Tổng phí</span><b class="money">${vnd(s.fee)} đ</b><span>Đã trả</span><b class="money">${vnd(s.paid)} đ</b><span><b>Còn nợ</b></span><b class="money ibig ${s.owe ? "pos" : ""}">${vnd(s.owe)} đ</b></div>
 <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${s.owe && pay ? `<button class="btn" data-kpvcpay="${esc(id)}">💵 Thanh toán</button>` : ""}${R("k_edit") ? `<button class="btn g" data-kpvced="${esc(id)}">Sửa</button>` : ""}${R("k_del") && !s.trips.length && !pays.length ? `<button class="btn g" data-kpvcdel="${esc(id)}">Xóa</button>` : ""}</div>
 ${s.owe && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem được nợ, cửa hàng chính trả." : "Cần quyền ghi chi phí để trả nợ."}</div>` : ""}
@@ -155,6 +163,7 @@ ${s.owe && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem đư
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
     if ("kpvcclose" in d) return A().close();
     if ("kpvchome" in d) return home();
+    if (d.kpvcf) { KF = d.kpvcf; return home(); }
     if (d.kpvcv) return view(d.kpvcv);
     if ("kpvcadd" in d) return sh(`<h2 style="margin:0 0 8px">Thêm đơn vị vận chuyển</h2>${form({})}`);
     if (d.kpvced) return sh(`<h2 style="margin:0 0 8px">Sửa đơn vị vận chuyển</h2>${form({ id: d.kpvced, ...raw("carriers")[d.kpvced] })}`);
@@ -191,6 +200,7 @@ ${s.owe && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem đư
   /* ---------- app gọi vào ---------- */
   window.kpVc = {
     open: home,
+    view, // kamy-chung.js vẽ lại thẻ sau khi đổi dùng chung
     stat: (id) => carStat(DB(), id), // công nợ một đơn vị: { fee, paid, owe, trips }
     // Trường lưu kèm phiếu trở hàng (HTML_FIXES.van_chuyen)
     fields: (S) => (+S?.fee > 0 ? { car: S.car || "", feePd: +S.feePd || 0, feeM: S.feeM || "cash" } : { car: "", feePd: 0 }),

@@ -148,6 +148,29 @@ Khách trả lời thêm, 20/12/2026 (câu 14.1, phí vận chuyển trả ngay 
 - Khôi phục một phiếu bán đã hủy (Phiếu đã hủy, xóa, sửa) không tự ghi lại phí vận chuyển của nó: khi hủy phiếu bán, app mở lại phiếu sắp hàng, phí đi theo lần bán sau từ phiếu sắp hàng đó; tự ghi lại lúc khôi phục thì bán lại sẽ tính phí hai lần. Ghi lại bằng tay ở mục chi phí nếu cần.
 - Trang mở từ trước khi cập nhật phải tải lại mới ghi được (tăng phiên bản trang lên 9), để không bán, hủy phiếu có phí bằng code cũ.
 
+## Đã làm phần A, 23/12/2026
+
+- Mỗi khách, đơn vị vận chuyển thuộc nơi tạo. Ô chọn, ô tìm ở mỗi nơi chỉ hiện người của nơi đó và người dùng chung nơi đó. Bán hàng không còn tự làm khách thành dùng chung (trước đây khách có phiếu ở nơi nào thì tự hiện ở nơi đó).
+- Nút "Dùng chung" ở thẻ khách, thẻ khách chi nhánh, thẻ đơn vị vận chuyển: chỉ Admin, Chủ shop; tích những nơi được dùng, cần mật mã và lý do. Thẻ ghi "📍 Dùng ở: …".
+- Dữ liệu cũ: lúc server khởi động, khách đã có phiếu hoặc thanh toán ở nơi khác được đánh dấu dùng chung đúng những nơi đó. Màn hình mọi nơi giữ như trước, không đổi tên, không gộp, không xóa ai, không đổi số tiền.
+- Server chặn lập phiếu bán, phiếu chi nhánh, phiếu trở hàng, sắp hàng, phiếu chuyển hàng chọn khách hoặc đơn vị vận chuyển không dùng ở nơi đó.
+- Danh bạ cửa hàng chính: thêm ô "khách cả shop đang nợ" (khách xưởng + khách chi nhánh). Danh bạ đơn vị vận chuyển có bộ lọc Tất cả / Cửa hàng chính / từng chi nhánh, có nhãn nơi, tổng nợ theo bộ lọc.
+- Code: luật `local/share.mjs` (server ghép vào đầu `/kamy-chung.js`), màn hình `local/kamy-chung.js`, nhóm `dung_chung` trong HTML_FIXES (thay `paInG` của app), sửa `local/kamy-vanchuyen.js`, `local/transfer.mjs`, `local/server.mjs`.
+
+### Tự chốt khi làm phần A (không ảnh hưởng tổng tiền)
+
+- Không cho bỏ dùng chung ở nơi khách còn công nợ (khách nợ hoặc shop nợ khách), để còn chỗ thu, trả nợ.
+- Đơn vị vận chuyển lọc theo nơi tạo. Nợ vận chuyển hiện vẫn là nợ của cửa hàng chính (chủ dự án chốt 22/12/2026), nên chưa tách nợ một đơn vị theo từng nơi; làm ở CR-009.
+- Danh sách "Khách chi nhánh" ở cửa hàng chính vẫn hiện khách đã có giao dịch ở chi nhánh, để xem và thu nợ cũ; chỉ ô chọn lúc lập phiếu mới theo dùng chung.
+- Nhân viên chi nhánh vẫn nhận dữ liệu cả shop từ server (chỉ màn hình lọc); server không gửi dữ liệu nơi khác làm ở CR-009, như CR đã ghi.
+
+### Sửa sau khi soát độc lập, 23/12/2026
+
+- App tự gán nơi tạo cho khách chưa có nơi khi chọn ở phiếu chi nhánh: nay khách đang dùng chung giữ nguyên nơi tạo (trước khi sửa, khách cửa hàng chính dùng chung cho Q1 bị chuyển hẳn sang Q1, mất khỏi Khách xưởng).
+- Đổi nơi tạo của khách, đơn vị vận chuyển đã có: chỉ Admin, Chủ shop (server 403).
+- Sửa thông tin đơn vị vận chuyển không ghi đè nơi, dùng chung mà máy khác vừa đổi.
+- Đánh dấu dữ liệu cũ: đi qua phiếu một lần, ghi một lần; tính cả phiếu sắp hàng, phiếu trở hàng đang có ở cửa hàng chính.
+
 ## Ngoài phạm vi
 
 Gộp hai người trùng thành một; tự đổi tên dữ liệu cũ; chặn trùng số điện thoại; kết nối phần mềm của đơn vị vận chuyển.

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 378 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 384 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -553,6 +553,19 @@ File `test/ui/y-khachle.mjs`, 6 ca.
 | KL-04 | CR-033 | Vừa | Khách có tên không trả: vẫn lưu, ghi nợ | Có Khách Một | Phiếu bán chọn Khách Một 2 × 200.000, không trả → Lưu | Lưu được, Khách Một nợ 400.000 |
 | KL-05 | CR-033 | Vừa | Phiếu khách lẻ cũ còn thiếu tiền vẫn sửa được ghi chú; chi nhánh bán khách lẻ trả thiếu bị chặn | Phiếu bán khách lẻ cũ 1 × 200.000 chưa trả; Q1 có hàng | Sửa ghi chú phiếu cũ → Lưu; Q1 bán khách lẻ 1 × 150.000 trả 100.000 | Phiếu cũ lưu ghi chú mới; phiếu chi nhánh không lưu, báo phải trả đủ 150.000 đ |
 | KL-06 | CR-033 | Cao | Sửa phiếu khách lẻ đã trả đủ, đổi tiền trả về 0: không lưu được | Phiếu bán khách lẻ 2 × 200.000 đã trả 400.000 | Sửa phiếu, tiền khách trả 0; rồi điền lại 400.000 và sửa ghi chú → Lưu | Tiền trả 0 thì nút Lưu khóa, báo phải trả đủ 400.000 đ; trả đủ thì lưu được, tiền thu vẫn 400.000 |
+
+## Tách tệp khách, đơn vị vận chuyển theo nơi; dùng chung do Admin, Chủ shop tích (CR-014 phần A)
+
+File `test/ui/z-chung.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-01 | CR-014 A điều 1, 2; nghiệm thu 1 | Cao | Khách tạo ở chi nhánh Q1 không hiện ở cửa hàng chính và Q2, tìm cũng không ra; khách dùng chung thì hiện | Chị Hoa (cửa hàng chính), Lan Q1 (Q1), Mai chung (Q1, dùng chung cửa hàng chính) | Mở Khách / nhà cung cấp › Khách xưởng; tìm “lan”; xem ô chọn khách của Q1, Q2 | Cửa hàng chính thấy Chị Hoa, Mai chung, không thấy Lan Q1; tìm “lan” không ra; Q1 thấy Lan Q1 và Mai chung; Q2 không thấy ai |
+| CHG-02 | CR-014 A điều 3; nghiệm thu 2 | Cao | Chủ shop bật Dùng chung cho Lan Q1 ở cửa hàng chính: cửa hàng chính thấy, Q2 vẫn không thấy | Lan Q1 thuộc Q1 | Khách chi nhánh › Lan Q1 › Dùng chung › tích Cửa hàng chính › Lưu (mật mã, lý do) | Thẻ ghi “Dùng ở: Chi nhánh Q1 (nơi tạo), Cửa hàng chính”; khách xưởng có Lan Q1; Q2 không có |
+| CHG-03 | CR-014 A điều 3 (tự chốt) | Cao | Không bỏ dùng chung ở nơi khách còn nợ | Mai chung (Q1, dùng chung cửa hàng chính) nợ 300.000 ở cửa hàng chính | Mở thẻ Mai chung › Dùng chung › bỏ tích Cửa hàng chính › Lưu | Báo cửa hàng chính còn công nợ 300.000 đ, không lưu |
+| CHG-04 | CR-014 A điều 5; nghiệm thu 13, 14 | Cao | Danh bạ đơn vị vận chuyển ở cửa hàng chính lọc theo nơi; tổng Tất cả bằng các nơi cộng lại | Xe Tùng (cửa hàng chính) nợ 100.000, Xe Q1 (Q1) nợ 200.000, Xe Q2 (Q2) nợ 50.000 | Mở 🚚 Đơn vị vận chuyển; bấm Tất cả, Cửa hàng chính, Q1, Q2 | Tất cả 350.000; Cửa hàng chính 100.000; Q1 200.000; Q2 50.000; mỗi dòng ghi nơi |
+| CHG-05 | CR-014 A điều 5; nghiệm thu 14 | Trung bình | Danh bạ khách ở cửa hàng chính: ô Khách cả shop đang nợ bằng khách kho chính cộng khách các chi nhánh | Chị Hoa nợ 300.000 ở cửa hàng chính, Lan Q1 nợ 200.000 ở Q1 | Mở Khách / nhà cung cấp | Khách xưởng đang nợ 300.000, khách chi nhánh đang nợ 200.000, khách cả shop đang nợ 500.000 |
+| CHG-06 | CR-014 A điều 3 (soát 23/12) | Cao | Phiếu bán chi nhánh chọn khách dùng chung của cửa hàng chính: khách vẫn thuộc cửa hàng chính | Chị Hoa (cửa hàng chính) dùng chung cho Q1 | Lập phiếu bán ở Q1, bấm chọn khách, chọn Chị Hoa | Ô chọn của Q1 có Chị Hoa; chọn xong Chị Hoa vẫn thuộc cửa hàng chính (không bị gán sang Q1), vẫn hiện ở Khách xưởng |
 
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 

@@ -131,3 +131,8 @@ test("còn nợ mà chưa chọn đơn vị vận chuyển: không lập đượ
   bad(db, () => gui(db, 10, { fee: 200000, feePd: 0, car: "khong" }), 400, /không còn/);
   ok(gui(db, 10, { fee: 200000 })); do_(db, "accept", B1, { recv: L(10) }); ok(do_(db, "confirm", KHO)); assert.deepEqual([chi(db), quy(db)], [200000, 200000]);
 });
+test("CR-014 A: phiếu chuyển hàng ở kho tổng không chọn được đơn vị vận chuyển của chi nhánh; dùng chung thì được", () => {
+  const db = mk({ carriers: { xb: { name: "Xe B1", br: "b1" }, xs: { name: "Xe chung", br: "b1", share: ["main"] } } });
+  bad(db, () => gui(db, 10, { fee: 200000, feePd: 0, car: "xb" }), 400, /Xe B1 không dùng/);
+  ok(gui(db, 10, { fee: 200000, feePd: 0, car: "xs" }));
+});

@@ -7,6 +7,7 @@
  * Xong thì bmoves dùng cùng mã. Phiếu back ghi bmoves ngay (chi nhánh trừ liền), có xf: 1 tới khi kho tổng xác nhận.
  */
 import { feeBad, feeOps, tripDelIds } from "./vanchuyen.mjs";
+import { MAIN, usableAt } from "./share.mjs";
 
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 const bad = (status, error) => ({ status, error });
@@ -117,6 +118,7 @@ export function step(db, b, who, now = Date.now()) {
     const car = fee && typeof b.car === "string" ? b.car : "", feePd = fee ? (b.feePd === undefined ? fee : Math.round(+b.feePd || 0)) : 0;
     const fb = fee ? feeBad(db, { fee, paid: feePd, car }) : "";
     if (fb) return bad(400, fb);
+    if (car && !usableAt(db.carriers?.[car], b.type === "in" ? MAIN : b.br, "carriers")) return bad(400, `${db.carriers[car].name || car} không dùng ở nơi lập phiếu này. Admin, Chủ shop bật "Dùng chung" trước`); // CR-014 A
     const t = {
       br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines, recv: null, hold: b.type === "in" ? lines : [],
       note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", ...(fee ? { feePd, ...(car ? { car } : {}) } : {}), by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
