@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 419 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 426 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -637,6 +637,20 @@ File `test/ui/z-tong.mjs`, 2 ca.
 | --- | --- | --- | --- | --- | --- | --- |
 | TG-01 | CR-007 quy tắc 1–8 | Cao | Thẻ mã và chi tiết mã hiện Đang làm (đã cắt chưa giao + công đoạn), Tổng thực tế, Chờ cắt để riêng | Kho chính 30; phiếu cắt 50 đã cắt 48, giao May 20; phiếu cắt chờ 70; một phiếu cắt đã xóa 999 | Gõ AO-01 ở trang chủ → xem thẻ → mở chi tiết mã | Thẻ: Kho 30 · Đang làm 48 · Chờ cắt 70 · Tổng thực tế 78, nhắc 28 đã cắt chưa giao; chi tiết có bảng theo màu cộng đúng, phiếu đã xóa không tính |
 | TG-02 | CR-007 nơi hiển thị | Vừa | Ô Gõ mã hàng ở khu sản xuất có dòng gọn; bấm số phiếu cắt mở phiếu | Như TT-01 | Sản xuất → gõ AO-01 ở ô Gõ mã hàng; chi tiết mã → bấm phiếu chờ cắt | Gợi ý có dòng Đang làm 48 · Chờ cắt 70; mở được phiếu cắt |
+
+## Phiếu nhập bằng tệ, giá vốn theo tỷ giá thực trả (CR-022)
+
+File `test/ui/z-tygia.mjs`, 7 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NT-01 | CR-022 | Cao | Nhập vải bằng tệ, trả hai lần: 40.000 → 40.400 → 40.700, hết nợ, đúng quỹ; xóa lần trả thì về như cũ | Có NCC Tệ | Nhập V1 100 m, 10 tệ, tỷ giá 3.500, cước 500.000; trả 400 tệ × 3.600, 600 tệ × 3.550, rồi 500.000 đ; xóa lần trả 600 tệ | Giá đúng từng bước; quỹ giảm 4.070.000; hết nợ; xóa thì giá 40.400, nợ 2.100.000 |
+| NT-02 | CR-022 | Cao | Mua NVL bằng tệ, cước bằng tệ; sửa phiếu đã trả một phần vẫn đúng |  | CUC 200 cái × 5 tệ, tỷ giá 3.500, cước 100 tệ; trả 1.100 tệ × 3.600; mở sửa, đổi ghi chú, lưu | 19.250 → 19.800 một cái; sửa xong giá, nợ không đổi |
+| NT-03 | CR-022 | Cao | Nhập hàng bằng tệ, đã bán một phần: lãi ngày bán đổi, tồn đổi, vốn không mất đồng nào | Nhập 100 AO-01 giá 40.000 (1.000 tệ × 3.500, cước 500.000), hôm sau bán 40 giá 90.000 | NCC Một: Trả tiền NCC 1.000 tệ × 3.570 | Giá vốn 40.700; lãi giảm 28.000; giá trị tồn tăng 42.000; chênh lệch vốn chỉ giảm 28.000 |
+| NT-04 | CR-022 | Cao | Lập phiếu nhập hàng bằng tệ trên màn hình; phiếu đồng không có gì đổi |  | Phiếu nhập AO-01 Đen S 100, chọn Tệ, 10 tệ, tỷ giá 3.500, cước 500.000; lưu; rồi một phiếu đồng 30.000 | Lưu fx, giá 40.000, nợ 4.000.000; phiếu đồng không có fx |
+| NT-05 | CR-022 | Cao | Bán thấp hơn giá vốn: cảnh báo đỏ, vẫn bán được | AO-01 giá vốn 40.000 | Phiếu bán 30.000 rồi đổi 50.000; bỏ quyền xem giá vốn | 30.000 có cảnh báo; 50.000 không; không có quyền thì không thấy |
+| NT-06 | CR-022 | Cao | Phiếu vải tệ cũ: trả tệ rồi sửa ghi chú không lệch giá, vải đã dùng không bị tính hai lần | Phiếu vải cũ 100 m × 10 tệ, đã dùng 40 m | Trả 400 tệ × 3.600; mở sửa phiếu, đổi ghi chú, lưu | Giá lô, giá 40 m đã dùng, bình quân đều 40.400; giá gốc giữ nguyên |
+| NT-07 | CR-022 | TB | Nhập vải bằng đồng, và vải có cước bằng tệ |  | V1 100 m giá 45.000 đồng; lần nữa 100 m × 10 tệ × 3.500, cước 50 kg × 2 tệ | Phiếu đồng 4.500.000, không có fx; phiếu tệ 3.850.000, cước 100 tệ |
 
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 

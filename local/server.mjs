@@ -32,16 +32,18 @@ import { usedBy, useText } from "./usecheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
 import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
+import { fxPayBad, fxSlipBad } from "./tygia.mjs";
+import { recalc, SLOW, FAST } from "./tygialo.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 9; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 10; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"), TG_JS = path.join(HERE, "kamy-tygia.js"), TGR_JS = path.join(HERE, "tygia.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -434,6 +436,7 @@ async function writeDoc(kind, c, id, data, origin, who = null, act = null) {
   if (c === "pin") guard.relock();
   if (c === "staff" || c === "invites") await kickNonMembers();
   if (!(kind === "del" && !had)) await audit(who, act, kind, c, id, prev, next);
+  tgTouch(c, who);
   return { status: 200 };
 }
 
@@ -453,8 +456,24 @@ async function writeMany(ops, who, act) {
   }
   for (const o of L) broadcast(o.kind === "del" ? { type: "del", c: o.c, id: o.id } : { type: "set", c: o.c, id: o.id, data: o.data });
   for (const o of L) await audit(who, (o.auto ?? o.c === "products") ? { ...act, [AUTO]: true } : act, o.kind, o.c, o.id, o.prev, o.kind === "del" ? undefined : o.data);
+  for (const o of L) tgTouch(o.c, who);
   return { status: 200 };
 }
+/* ---------- giá thực tế của lô nhập bằng tệ (CR-022, tygialo.mjs) ----------
+   Chạy sau khi ghi xong một lượt: app ghi một phiếu làm nhiều bước (tồn, phiếu, tiền), tính giữa chừng thì số lệch.
+   Khôi phục, xóa toàn bộ (bulk) thì chờ 3 giây sau lần ghi cuối. Chạy lại không đổi gì nên gọi thừa không sao. */
+let tgTimer = null, tgAt = 0;
+function tgTouch(c, who, bulk) {
+  const wait = bulk ? 3000 : SLOW.has(c) ? 1000 : FAST.has(c) ? 300 : 0; if (!wait) return;
+  const at = Date.now() + wait; if (tgTimer && at <= tgAt) return;
+  clearTimeout(tgTimer); tgAt = at; tgTimer = setTimeout(() => { tgTimer = null; tgRun(who).catch((e) => console.error("Lỗi tính lại giá tệ:", e.message)); }, wait); tgTimer.unref();
+}
+const tgRun = (who) => xfSerial(async () => {
+  const by = who ? { uid: who.uid, name: displayName(who) } : { uid: "", name: "" }, ops = recalc(db, by); if (!ops.length) return;
+  const codes = [...new Set(ops.filter((o) => o.c === "products").map((o) => o.id))].sort();
+  const r = await withLocks(codes, () => { const L = recalc(db, by); return L.length ? writeMany(L, who, { id: "kptg", btn: "Tính lại giá theo tỷ giá thực trả", ctx: "" }) : { status: 200 }; });
+  if (r.status !== 200) tgTouch("matmv", who);
+});
 let xfChain = Promise.resolve(); // từng phiếu một: hai máy bấm cùng lúc thì máy sau thấy phiếu đã đổi
 const xfSerial = (fn) => { const p = xfChain.then(fn); xfChain = p.catch(() => {}); return p; };
 // App ghi tồn theo kiểu đọc rồi ghi cả bảng tồn, có khóa products/<mã> trong lúc đó: chờ khóa thì hai bên không đè số của nhau.
@@ -1278,13 +1297,78 @@ const HTML_FIXES = {
     [" $('#sh').oninput=e=>{sheetDirty=true;const q=e.target.dataset?.mq;", " if(window.kpNn)kpNn.open();$('#sh').oninput=e=>{sheetDirty=true;const q=e.target.dataset?.mq;"],
     ["'branches','bmoves','bpays'],BK_KIND", "'branches','bmoves','bpays','bprice','matgroups'],BK_KIND"],
   ],
+  // CR-022: phiếu nhập bằng tệ, trả nhà cung cấp bằng tệ (local/kamy-tygia.js); giá thực tế của lô do server tính lại (tygialo.mjs).
+  ty_gia: [
+    ["coView:i=>coView(i),get PRD()", "coView:i=>coView(i),get MSPAY(){return MSPAY},rcBuild:()=>rcBuild(),get PRD()"],
+    ["b+=y.dir==='in'?-(+y.amount||0):(+y.amount||0);return b}", "b+=y.dir==='in'?-(+y.amount||0):(+y.amount||0);return Math.abs(b)<.5?0:b}"],
+    ["function buyDue(x){if(!x||x.type!=='buy')return 0;", "function buyDue(x){if(!x||x.type!=='buy')return 0;{const z=window.kpTg?kpTg.due(x):null;if(z!=null)return z}"],
+    ["function payItem(k,x){if(!R('i_edit'))return noPerm();", "function payItem(k,x){if(!R('i_edit'))return noPerm();if(k==='m'&&x.supId&&window.kpTg&&kpTg.is(x))return supPay(x.supId);"],
+    ["C[x.m.id]=Math.round(x.raw-k2)}}\n return C}", "C[x.m.id]=Math.round(x.raw-k2)}}\n try{if(window.kpTg)kpTg.slips(C)}catch{}return C}"],
+    ["${p.method==='transfer'?'Chuyển khoản':'Tiền mặt'}${p.note?' · '+esc(p.note):''} · 👤", "${p.method==='transfer'?'Chuyển khoản':'Tiền mặt'}${window.kpTg?kpTg.txt(p):''}${p.note?' · '+esc(p.note):''} · 👤"],
+    ["${ndBar('sup',id,'sup')}<h3", "${ndBar('sup',id,'sup')}${window.kpTg?kpTg.oweTxt('sup',id):''}<h3"],
+    ["${ndBar('pa',id,'pa')}", "${ndBar('pa',id,'pa')}${window.kpTg&&!cust?kpTg.oweTxt('pa',id):''}"],
+    ["<b>${p.method==='transfer'?'Chuyển khoản':'Tiền mặt'}</b></div>${p.note?", "<b>${p.method==='transfer'?'Chuyển khoản':'Tiền mặt'}</b></div>${window.kpTg&&p.cny?`<div class=\"inv-n\">Trả bằng tệ${kpTg.txt(p)}</div>`:''}${p.note?"],
+    ["${money(buyDue(x))}</b></div>${(x.pays||[]).length?", "${money(buyDue(x))}</b></div>${window.kpTg?kpTg.note(x):''}${(x.pays||[]).length?"],
+    ["f.cny?['Giá vải',fq(f.cny)+' NDT × '+fq(f.rate)]:null", "f.cny&&f.cur!=='vnd'?['Giá vải',fq(f.cny)+' NDT × '+fq(f.rate)]:null,window.kpTg&&kpTg.is(x)?['Gốc, thực tế',kpTg.note(x)]:null"],
+    ["${(+l.unit||0).toLocaleString('vi-VN')}</td><td class=\"r\"><b>${(l.qty*(+l.unit||0)).toLocaleString('vi-VN')}</b></td>`:''}</tr>`).join('')}</tbody></table>\n ${mo?`<div class=\"inv-sum\"><span>Tổng số lượng", "${Math.round(+l.unit||0).toLocaleString('vi-VN')}</td><td class=\"r\"><b>${Math.round(l.qty*(+l.unit||0)).toLocaleString('vi-VN')}</b></td>`:''}</tr>`).join('')}</tbody></table>\n ${mo?`<div class=\"inv-sum\"><span>Tổng số lượng"],
+    [":`<div class=\"inv-n\">Tổng ${qty} sản phẩm.</div>`}", "+(window.kpTg?kpTg.note(m):''):`<div class=\"inv-n\">Tổng ${qty} sản phẩm.</div>`}"],
+    ["<span>Số tiền</span><b class=\"ibig\">${money(y.amount)}</b>${y.note?", "<span>Số tiền</span><b class=\"ibig\">${money(y.amount)}</b>${window.kpTg&&y.cny?`<span>Trả bằng tệ</span><b>${kpTg.txt(y).slice(3)}</b>`:''}${y.note?"],
+    ["<br><b class=\"money\">${money(y.amount)}</b>${y.note?' · '+esc(y.note):''}", "<br><b class=\"money\">${money(y.amount)}</b>${window.kpTg?kpTg.txt(y):''}${y.note?' · '+esc(y.note):''}"],
+    ["<input id=\"vp-a\" class=\"in\" inputmode=\"numeric\" value=\"${(+y.amount||0).toLocaleString('vi-VN')}\"${can?'':' disabled'}>", "<input id=\"vp-a\" class=\"in\" inputmode=\"numeric\" value=\"${(+y.amount||0).toLocaleString('vi-VN')}\"${can&&!y.cny?'':' disabled'}>${y.cny&&window.kpTg?`<div class=\"hint\">Trả bằng tệ${kpTg.txt(y)}. Cần đổi số tệ hay tỷ giá thì xóa lần trả này rồi ghi lại.</div>`:''}"],
+    ["<div class=\"hint\" id=\"ipyo\"></div>\n", "<div class=\"hint\" id=\"ipyo\"></div><div id=\"kptp\"></div>\n"],
+    [" const oweT=()=>{sid=$('#ipys').value;const o=supStat(sid).owe;", " const TP=window.kpTg?kpTg.pay('sup',()=>$('#ipys').value,'#ipya'):null;const oweT=()=>{sid=$('#ipys').value;if(TP)TP.upd();const o=supStat(sid).owe;"],
+    ["$$('#ipym button').forEach(x=>x.classList.toggle('on',x===b));return}\n", "$$('#ipym button').forEach(x=>x.classList.toggle('on',x===b));return}if(TP&&TP.click(b))return;\n"],
+    ["if('pyall' in d){const o=", "if('pyall' in d){if(TP&&TP.all())return;const o="],
+    ["if(!sid)return ivT('Chọn nhà cung cấp');if(!(a>0))return ivT('Nhập số tiền trả');const o=supStat(sid).owe;\n   if(a>o&&", "if(!sid)return ivT('Chọn nhà cung cấp');if(TP&&TP.bad())return ivT(TP.bad());if(!(a>0))return ivT('Nhập số tiền trả');const o=supStat(sid).owe,ov=TP?TP.over():null;\n   if((ov!=null?ov:a>o)&&"],
+    ["const doc={sup:sid,supName:MSUP[sid].name,amount:a,method:M,", "const doc={sup:sid,supName:MSUP[sid].name,amount:a,...(TP?TP.put():{}),method:M,"],
+    [" <label class=\"f\" for=\"pf-a\">Số tiền</label>", " <div id=\"kptp\"></div><label class=\"f\" for=\"pf-a\">Số tiền</label>"],
+    ["<button class=\"btn\" data-sv>Xác nhận</button><button class=\"btn g\" data-x>Hủy</button></div>`);\n $('#sh').onclick=async e=>{const t=e.target.closest('button');if(!t)return;\n  if(t.dataset.m){method=", "<button class=\"btn\" data-sv>Xác nhận</button><button class=\"btn g\" data-x>Hủy</button></div>`);const TP=dir==='out'&&p.kind==='supplier'&&window.kpTg?kpTg.pay('pa',()=>id,'#pf-a',pre.amount>0):null;if(TP)TP.upd();\n $('#sh').onclick=async e=>{const t=e.target.closest('button');if(!t)return;if(TP&&TP.click(t))return;\n  if(t.dataset.m){method="],
+    ["{const a=num($('#pf-a').value);if(!(a>0))return toast('Nhập số tiền');\n", "{if(TP&&TP.bad())return toast(TP.bad());const a=num($('#pf-a').value);if(!(a>0))return toast('Nhập số tiền');\n"],
+    ["add({partner:id,amount:a,method,dir,move:'',", "add({partner:id,amount:a,...(TP?TP.put():{}),method,dir,move:'',"],
+    ["price:l.price!=null?l.price:(l.mat&&MATS[l.mat]?bPr(MATS[l.mat]):'')}));\n", "price:l.price!=null?l.price:(l.mat&&MATS[l.mat]?bPr(MATS[l.mat]):'')}));const TG=type==='buy'&&window.kpTg?kpTg.ctl(EX):null;if(TG&&TG.on)L.forEach((l,i)=>{l.cy=TG.unit(i,qtyIn(l.qty))});const tgR=()=>L.filter(l=>l.mat&&qtyIn(l.qty)>0),tgQ=X=>X.map(l=>({q:qtyIn(l.qty),cy:qtyIn(l.cy)})),mmP=l=>{if(!TG||!TG.on)return numIn(l.price);const X=tgR(),i=X.indexOf(l);return i<0?0:TG.calc(tgQ(X)).tot[i]/qtyIn(l.qty)};\n"],
+    ["q=qtyIn(l.qty),p=numIn(l.price),st=+m.stock||0;", "q=qtyIn(l.qty),p=mmP(l),st=+m.stock||0;"],
+    ["const mmTot=()=>L.reduce((a,l)=>a+qtyIn(l.qty)*numIn(l.price),0);", "const mmTot=()=>L.reduce((a,l)=>a+qtyIn(l.qty)*mmP(l),0);"],
+    ["const draw=()=>{const tot=L.reduce((a,l)=>a+qtyIn(l.qty)*numIn(l.price),0);$('#mml')", "const draw=()=>{const tot=mmTot();$('#mml')"],
+    ["${type==='buy'?`<input class=\"in\" data-li=\"${i}\" data-f=\"price\" inputmode=\"numeric\"", "${TG&&TG.on?`<input class=\"in\" data-li=\"${i}\" data-f=\"cy\" inputmode=\"decimal\" placeholder=\"Tệ${bU(MATS[l.mat])?'/'+esc(bU(MATS[l.mat])):''}\" value=\"${esc(l.cy||'')}\">`:type==='buy'?`<input class=\"in\" data-li=\"${i}\" data-f=\"price\" inputmode=\"numeric\""],
+    [" <div class=\"hint\" style=\"margin:6px 0\">${type==='buy'?'Nguyên vật liệu · số lượng", " ${TG?TG.html():''}<div class=\"hint\" style=\"margin:6px 0\">${type==='buy'?'Nguyên vật liệu · số lượng"],
+    ["e=>{const t=e.target;if(t.id==='mmsup'){mmOwe();return}", "e=>{const t=e.target;if(TG&&TG.input(t)){sheetDirty=true;$$('#mml [data-mi]').forEach(x=>{x.innerHTML=mmInfo(L[+x.dataset.mi])});$('#mmt').textContent=money(mmTot());mmOwe();return}if(t.id==='mmsup'){mmOwe();return}"],
+    ["if(mi)mi.innerHTML=mmInfo(l);if($('#mmt'))$('#mmt').textContent=money(L.reduce((a,l)=>a+qtyIn(l.qty)*numIn(l.price),0));mmOwe()}};mmOwe();", "if(mi)mi.innerHTML=mmInfo(l);if(TG&&TG.on)$$('#mml [data-mi]').forEach(x=>{x.innerHTML=mmInfo(L[+x.dataset.mi])});if($('#mmt'))$('#mmt').textContent=money(mmTot());mmOwe()}};mmOwe();"],
+    ["  if('ladd' in d){L.push({mat:'',qty:'',price:''});", "  if(TG&&TG.click(b)){draw();mmOwe();return}if('ladd' in d){L.push({mat:'',qty:'',price:''});"],
+    ["price:+MATS[l.mat]?.price||0};const p=numIn(l.price);\n", "price:+MATS[l.mat]?.price||0};const p=mmP(l);\n"],
+    ["if(!ls.length)return ivT('Chưa có dòng nào đủ NVL và số lượng');\n", "if(!ls.length)return ivT('Chưa có dòng nào đủ NVL và số lượng');if(TG&&TG.bad())return ivT(TG.bad());const FXD=TG?TG.put(tgQ(tgR())):{};\n"],
+    ["dateAt($('#mmd').value),...(type==='buy'?{supplier:SID?MSUP[SID].name:$('#mms').value.trim(),method:M,paid:PD,...(SID?{supId:SID}:{})}:{})},b);", "dateAt($('#mmd').value),...FXD,...(type==='buy'?{supplier:SID?MSUP[SID].name:$('#mms').value.trim(),method:M,paid:PD,...(SID?{supId:SID}:{})}:{})},b);"],
+    ["mxrGet==='function'?mxrGet():{}),...(type==='buy'", "mxrGet==='function'?mxrGet():{}),...FXD,...(type==='buy'"],
+    ["<label class=\"f\" for=\"fby\">Giá 1 <span class=\"fbul\">${F.unit}</span> (tệ)</label>", "<label class=\"f\" for=\"fby\">Giá 1 <span class=\"fbul\">${F.unit}</span> (<span id=\"kptgy\">tệ</span>)</label>"],
+    [" <div class=\"fbsec\">Giá và cước</div>\n", " <div class=\"fbsec\">Giá và cước</div><div class=\"row\" id=\"kptgf\" style=\"gap:8px;align-items:center\"></div>\n"],
+    ["placeholder=\"Cước đ\" style=\"flex:1.2;min-width:0\"></div>\n", "placeholder=\"Cước đ\" style=\"flex:1.2;min-width:0\"></div><div class=\"row\" id=\"kptgk\" style=\"gap:8px;align-items:center;margin-top:6px\"></div>\n"],
+    [" const rlQ=r=>r.rl.map(qtyIn).filter(x=>x>0);\n", " const rlQ=r=>r.rl.map(qtyIn).filter(x=>x>0);const TF=window.kpTg?kpTg.fab(EX):null;if(TF)TF.init();\n"],
+    ["cny=qtyIn($('#fby').value),rate=numIn($('#fbr').value),vnd=Math.round(Q*cny*rate),ship=numIn($('#fbs').value),tot=", "tg=TF?TF.calc(Q):null,cny=tg?tg.cny:qtyIn($('#fby').value),rate=tg?tg.rate:numIn($('#fbr').value),vnd=tg?tg.vnd:Math.round(Q*cny*rate),ship=tg?tg.ship:numIn($('#fbs').value),tot="],
+    ["vnd&&cny?`${fq(Q)} × ${fq(cny)} tệ × ${rate.toLocaleString('vi-VN')}`:''", "vnd&&cny&&rate>1?`${fq(Q)} × ${fq(cny)} tệ × ${rate.toLocaleString('vi-VN')}`:''"],
+    ["  if(t.id==='fbkg'||t.id==='fbkp'){", "  if(TF&&TF.input(t)){sheetDirty=true;return owe()}if(t.id==='fbkg'||t.id==='fbkp'){"],
+    ["  if(d.fbir!=null){F.imgs.splice(", "  if(TF&&TF.click(b))return owe();if(d.fbir!=null){F.imgs.splice("],
+    ["ship:c.ship,kg:qtyIn($('#fbkg').value)||0,kgp:numIn($('#fbkp').value)||0,total:", "ship:c.ship,kg:qtyIn($('#fbkg').value)||0,kgp:TF?TF.kgp():numIn($('#fbkp').value)||0,...(c.rate>1?{}:{cur:'vnd'}),total:"],
+    ["...(SID?{supId:SID}:{}),fab};", "...(SID?{supId:SID}:{}),fab,...(TF?TF.put(c):{})};"],
+    ["rate:c.rate||last.rate,kgp:numIn($('#fbkp').value)||last.kgp,", "rate:(c.rate>1?c.rate:0)||last.rate,kgp:(TF&&TF.sc==='cny'?0:numIn($('#fbkp').value))||last.kgp,"],
+    [" const sumR=()=>R.reduce((a,r)=>a+(r.qty||0)*(r.unit||0),0);\n", " const TG=window.kpTg?kpTg.ctl(C.edit&&C.edit.type==='in'?C.edit:null):null;if(TG&&TG.on)R.forEach((r,i)=>{r.cy=TG.unit(i,r.qty)});if(TG&&kpTg.stash){const z=kpTg.stash;kpTg.stash=null;if(FP&&C.type==='in'){Object.assign(TG,z.s);R.forEach(r=>{r.cy=z.cy[r.code+'|'+r.color+'|'+r.size]||''})}}const tgOn=()=>C.type==='in'&&!!TG&&TG.on,tgQ=()=>R.map(r=>({q:r.qty||0,cy:qtyIn(r.cy)})),tgA=()=>{if(!tgOn())return;const z=TG.calc(tgQ()).tot;R.forEach((r,i)=>{r.unit=r.qty>0?z[i]/r.qty:0;r.uTouched=true})};\n const sumR=()=>R.reduce((a,r)=>a+(r.qty||0)*(r.unit||0),0);\n"],
+    ["  let errs=validate(C.type,R,C.edit,C.restock);if(window.kpErrs)", "  tgA();C.fx=C.type==='in'&&TG?TG.put(tgQ()):{};let errs=validate(C.type,R,C.edit,C.restock);if(window.kpErrs)"],
+    ["const bad=errs.some(isE)||!R.length||perr||kle||nsup;", "const tgBad=C.type==='in'&&TG?TG.bad():'';const bad=errs.some(isE)||!R.length||perr||kle||nsup||!!tgBad;"],
+    ["  <div style=\"margin-top:10px\" id=\"ct-lines\">", "  ${C.type==='in'&&TG?TG.html()+(tgBad?`<div class=\"em\">${tgBad}</div>`:''):''}<div style=\"margin-top:10px\" id=\"ct-lines\">"],
+    ["    <label>${C.type==='ret'?'Giá trả / 1 cái'", "    <label>${tgOn()?`Giá nhập / 1 cái (tệ)<input inputmode=\"decimal\" data-i=\"${i}\" data-f=\"cy\" value=\"${esc(r.cy||'')}\"></label><label>Ra đồng / 1 cái<input readonly value=\"${Math.round(r.unit||0).toLocaleString('vi-VN')}\"></label><label>Thành tiền (đ)<input readonly value=\"${Math.round((r.qty||0)*(r.unit||0)).toLocaleString('vi-VN')}\"></label></div>`:`${C.type==='ret'?'Giá trả / 1 cái'"],
+    ["data-f=\"line\" value=\"${((r.qty||0)*(r.unit||0)).toLocaleString('vi-VN')}\"></label></div>${window.kpGia?", "data-f=\"line\" value=\"${((r.qty||0)*(r.unit||0)).toLocaleString('vi-VN')}\"></label></div>`}${window.kpGia?"],
+    ["  if(el.id==='ct-r'){C.reason=el.value;draw();return}", "  if(tgOn()&&TG.input(el)){draw();return}if(el.id==='ct-r'){C.reason=el.value;draw();return}"],
+    ["if('ctgo' in t.dataset)return ctGo();\n", "if('ctgo' in t.dataset)return ctGo();if(C.type==='in'&&TG&&TG.click(t)){if(!TG.on)R.forEach(r=>{r.unit=Math.round(r.unit||0)});return draw()}\n"],
+    ["  PSTASH={type:C.type,units:", "  if(tgOn())kpTg.stash={s:{on:true,rate:TG.rate,ship:TG.ship,sc:TG.sc},cy:Object.fromEntries(R.map(r=>[r.code+'|'+r.color+'|'+r.size,r.cy||'']))};PSTASH={type:C.type,units:"],
+    ["${r.qty} × ${(+r.unit||0).toLocaleString('vi-VN')}</td>", "${r.qty} × ${Math.round(+r.unit||0).toLocaleString('vi-VN')}</td>"],
+    ["unit:+l.unit||0,cost:oc(l)})),by:old.by", "unit:+l.unit||0,cost:C.type==='in'&&C.fx&&'fx' in C.fx?+l.unit||0:oc(l)})),...(C.fx||{}),by:old.by"],
+    ["pcost(l.code,l.color,costAt[l.code]):costAt[l.code])})),by:me||''", "pcost(l.code,l.color,costAt[l.code]):costAt[l.code])})),...(C.fx||{}),by:me||''"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1332,6 +1416,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-tong.js") { // tổng thực tế một mã (CR-007)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(TONGR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(TONG_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-tygia.js") { // phiếu nhập bằng tệ, trả nhà cung cấp bằng tệ (CR-022)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(TGR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(TG_JS, "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-gia.js") { // giá tự điền theo khách, giá lẻ, giá buôn (CR-008)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1475,6 +1563,11 @@ const server = http.createServer(async (req, res) => {
       }
       // Nhập hàng, mua vải, NVL phải có nhà cung cấp (CR-021)
       if (kind !== "del" && !(u.owner && bulk === true) && supBlock(c, prev, next) && !isRestore(c, id, next, db)) return send(res, 422, { error: supText() });
+      // Số tệ, tỷ giá trên phiếu nhập và lần trả phải khớp (CR-022)
+      if (kind !== "del" && !(u.owner && bulk === true)) {
+        const fb = c === "msupay" || c === "payments" ? fxPayBad(next) : (c === "matmv" || c === "moves") && JSON.stringify(prev?.fx) !== JSON.stringify(next?.fx) ? fxSlipBad(next) : "";
+        if (fb) return send(res, 422, { error: fb });
+      }
       // Tách tệp theo nơi (CR-014 A): dùng chung chỉ Admin, Chủ shop đổi; phiếu chỉ chọn khách, đơn vị vận chuyển của nơi đó
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const sb = shareBad(db, c, prev, next, canManageStaff(u));
@@ -1539,6 +1632,7 @@ const server = http.createServer(async (req, res) => {
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
         : opened().length ? await xfSerial(() => writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...opened()], u, act))
         : await writeDoc(kind, c, id, data, origin, u, act);
+      if (u.owner && bulk === true) tgTouch(c, u, true);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }
     if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)) }) : send(res, 403, { error: "permission-denied" });
@@ -1752,6 +1846,7 @@ function runBackup() {
 if (Date.now() - latestBackupAt(BACKUP_DIR) > 24 * 3600 * 1000) setImmediate(runBackup);
 (function schedule() { setTimeout(() => { runBackup(); schedule(); }, msUntilNext2am()).unref(); })();
 
+await tgRun(null).catch((e) => console.error("Lỗi tính lại giá tệ:", e.message));
 server.listen(...listenArgs, () => {
   console.log(`Kamyhome đang chạy: ${listenArgs.join(" ")}${NO_AUTH ? " (bản demo, không đăng nhập)" : ""}`);
   console.log(`Nơi lưu: ${store.kind}; ảnh ở: ${ASSET_DIR}`);

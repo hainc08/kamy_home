@@ -138,6 +138,10 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 **Vải**
 
 - BR-VAI-01. Nhập vải theo cây (m hoặc yard; "Quy đổi: 1 y = 0,9144 m chính phẩm"), từng màu × độ dài từng cây. Tiền = Σ SL × giá tệ × tỷ giá + cước (kg × giá/kg, sửa tay được); giá/m = tổng ÷ số m. Phải chọn NCC (CR-021), như BR-NVL-02; phiếu cũ không có NCC vẫn tính là đã trả đủ.
+- BR-TG-01 (CR-022). Phiếu nhập vải, mua NVL, nhập hàng hóa chọn tính giá bằng đồng hoặc tệ; tệ thì có giá tệ từng dòng, tỷ giá (điền sẵn lần gần nhất), cước cả phiếu bằng đồng hoặc tệ, chia theo tiền hàng. Phiếu giữ giá gốc (`fx`: rate, ship, sc, cp) và hiện hai dòng Giá gốc, Thực tế.
+- BR-TG-02. Trả NCC chọn đồng hoặc tệ. Trả tệ: nhập số tệ, tỷ giá hôm trả; Tồn quỹ trừ số tệ × tỷ giá. Trừ phiếu cũ nhất trước. Trả đồng thì trừ nợ đồng (cước, phiếu đồng, nợ đầu kỳ) trước, còn lại trừ phần tệ theo tỷ giá trên phiếu. Trả trước bằng tệ giữ tỷ giá lúc trả cho phiếu sau. Trả đủ số tệ là hết nợ phần tệ.
+- BR-TG-03. Giá thực tế của lô = (phần đã trả × tỷ giá đã trả + phần chưa trả × tỷ giá trên phiếu + cước) ÷ số lượng. Mỗi lần trả, sửa, xóa phiếu hoặc lần trả, server tính lại cả lô: phiếu nhập, phiếu đã dùng, giá bình quân, giá vốn mã, tồn đầu kỳ lấy giá từ phiếu đó. Lãi đổi ở ngày bán, không có dòng chênh lệch tỷ giá. Phiếu đồng không đổi số nào.
+- BR-TG-04. Không sửa được số tiền của lần trả bằng tệ: xóa rồi ghi lại. "Trả ngay" trên phiếu nhập là tiền đồng, theo tỷ giá trên phiếu.
 - BR-VAI-05 (CR-026). Màn Vải có nút "+ Tạo mã vải": form như Nhập vải, số cây và số mét để trống được. Để trống: chỉ tạo mã, tồn 0, không phiếu, không nợ (giá tệ × tỷ giá ÷ quy đổi, nếu có điền, ghi làm giá tạm; lần mua đầu thay hẳn). Có số: chọn "Tồn đầu kỳ" (mặc định khi chưa chọn NCC, không ghi nợ, mục 4.4) hoặc "Hàng mua" (mặc định khi đã chọn NCC, ra phiếu nhập như BR-VAI-01). Mã trùng thì khóa nút lưu. Quyền `i_edit`.
 - BR-VAI-02. Từng cây: còn lại = m nhập − Σ đã dùng (`froll`).
 - BR-VAI-03. Kiểm kê vải: lý do Hao hụt / Đo sai lúc nhập / Mất / Vải vụn / Khác; báo đỏ khi lệch > 2% (cài được); ghi `matmv use` với SL = Σ (sổ − thực tế). Lỗi "Không có chênh lệch nào để lưu", "Số đo không được âm".

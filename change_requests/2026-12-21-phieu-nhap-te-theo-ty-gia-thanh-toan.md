@@ -80,3 +80,18 @@ Giá gốc trên phiếu vẫn ghi 1.000 tệ, tỷ giá 3.500.
 | Bán thấp hơn giá vốn | Cảnh báo, không chặn | Có lúc shop cố ý xả hàng |
 | Loại tiền khác | Chỉ tệ | Khách chỉ nhắc tệ |
 | Tỷ giá | Người dùng tự nhập, app điền sẵn tỷ giá lần gần nhất | Tỷ giá đổi tiền thực tế khác tỷ giá ngân hàng |
+
+## Đã làm (23/12/2026)
+
+- Luật phân bổ ở `local/tygia.mjs`, tính lại ở `local/tygialo.mjs` (server), màn hình ở `local/kamy-tygia.js`. Test `test/tygia.test.mjs`, giao diện NT-01…NT-07 (đủ 8 điều kiện nghiệm thu).
+- Phiếu vải tệ cũ dùng luôn được: số gốc lấy từ giá tệ, tỷ giá đã lưu. Phiếu nào số tiền không khớp giá tệ đã lưu thì giữ nguyên như phiếu đồng.
+
+Tự chốt thêm:
+
+| Điểm | Đã chọn |
+| --- | --- |
+| Trả bằng tiền đồng cho NCC đang nợ cả tệ lẫn đồng | Trừ nợ đồng trước, còn lại trừ phần tệ theo tỷ giá trên phiếu |
+| Nút Thanh toán ở phiếu tệ | Mở màn Trả tiền nhà cung cấp; tiền trừ phiếu cũ nhất trước, không trừ riêng phiếu đang mở |
+| Ô "Trả ngay" trên phiếu tệ | Ghi bằng đồng, theo tỷ giá trên phiếu. Trả ngay ở tỷ giá khác thì lưu phiếu chưa trả rồi vào Trả tiền NCC |
+| Sai số tệ, tỷ giá của một lần trả | Xóa lần trả rồi ghi lại, không sửa thẳng |
+| Cước nhiều dòng hàng | Chia theo tiền hàng từng dòng |

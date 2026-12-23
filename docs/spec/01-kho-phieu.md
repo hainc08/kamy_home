@@ -129,6 +129,7 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 - Dưới ô giá ghi nguồn: "Giá bán cho khách này ngày dd/MM/yyyy: X. Giá buôn hiện tại: [Y]" (bấm Y để dùng). Giá của tệp khách đổi **sau** lần bán gần nhất thì dòng màu cam "Giá lẻ đã đổi thành Y ngày …", bấm một lần để dùng giá mới.
 - Người bán vẫn sửa được giá; dòng đã tự gõ giá thì không bị điền đè khi đổi khách. Đổi giá lẻ, giá buôn không đổi phiếu đã lưu, công nợ, giá vốn, giá trị tồn.
 - **Loại khách** (`partners.ctype`: "w" khách buôn, còn lại khách lẻ): dòng 🏷 Loại khách ở thẻ khách, nút Đổi (cần `k_edit`, mật mã, lý do), có "Đổi nhiều khách cùng lúc". Khách cũ là khách lẻ.
+- BR-PH-21 (CR-022). Giá bán thấp hơn giá vốn thực tế của lô sắp xuất (nhập trước bán trước, tính theo nơi bán): dòng đỏ "Thấp hơn giá vốn thực tế X đ, lỗ Y đ một cái" ở phiếu bán cửa hàng chính và chi nhánh. Chỉ cảnh báo; chỉ người có `p_cost` thấy.
 - BR-PH-20. **Giá riêng của chi nhánh** (`bprice`, id `<chi nhánh>__<mã>`: {br, code, r, w, rAt, wAt, at, by, byName}). r, w trống thì theo giá xưởng; "Dùng lại giá xưởng" xóa bản ghi. Ai đổi: Admin, Chủ shop mọi chi nhánh; nhân viên chi nhánh có quyền `b_price` "Đổi giá bán ở chi nhánh" chỉ chi nhánh mình (mặc định bật cho Bán hàng, Thủ kho; tài khoản cũ chưa có ô quyền này thì theo `s_out`). Cần mật mã, lý do, vào Lịch sử chỉnh sửa. Server: 403 khi nơi khác hoặc thiếu quyền, 400 khi giá không phải số nguyên ≥ 0, chi nhánh hoặc mã không có. Đổi mã hàng thì giá đi theo mã mới.
 
 **Quy tắc**

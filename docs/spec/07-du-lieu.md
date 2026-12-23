@@ -29,8 +29,8 @@ CREATE TABLE docs (
 | Nhóm | Khóa | Trường chính | Tham chiếu | Đặc tả |
 | --- | --- | --- | --- | --- |
 | products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, createdAt, updatedAt | | 01 §1.1 |
-| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?}], by, byName, at, editedAt, editedBy | partner→partners; lines.code→products | 01 §1.4 |
-| payments | tự sinh | partner, amount, method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
+| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?}], by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ) | partner→partners; lines.code→products | 01 §1.4 |
+| payments | tự sinh | partner, amount, cny, rate (trả bằng tệ), method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
 | partners | tự sinh | kind, name, phone, address, bank, note, branch, nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
 | picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, by, at | →moves, ships | 01 §1.6 |
 | munits | tự sinh | stage, name, phone, note, auto, nd… | | 03 §3.2 |
@@ -39,10 +39,10 @@ CREATE TABLE docs (
 | cutords | tự sinh | lines, note, fabs, fper, fcol, status, prev, cut[], mdoc, doneAt, doneBy, hist | mdoc→mprod | 03 §3.4 |
 | ships | tự sinh | lines, note, partner, br, fee, status, dist, picks[], hist | →partners, branches, picks | 03 §3.5 |
 | mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, note | | 03 §3.6 |
-| matmv | tự sinh | type, lines[{mat, qty, price}], supplier, supId, method, paid, pays[], prod, bycode, auto, loss, fle, fkk, xr, note | →mats, msup, mprod | 03 §3.6 |
+| matmv | tự sinh | type, lines[{mat, qty, price}], supplier, supId, method, paid, pays[], prod, bycode, auto, loss, fle, fkk, xr, note, fx{rate, ship, sc, cp[]} | →mats, msup, mprod | 03 §3.6 |
 | bom | mã hàng | mats[{mat, qty}], cmats{}, wage, other, lock | →products, mats | 03 §3.6 |
 | msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |
-| msupay | tự sinh | sup, supName, amount, method, note, at | →msup | 03 §3.6 |
+| msupay | tự sinh | sup, supName, amount, cny, rate, method, note, at | →msup | 03 §3.6 |
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
 | capital | tự sinh | kind, cat, amount, method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
 | branches | tự sinh | name, phone, addr, note, staff[], emails[], status, hist | | 04 §4.1 |

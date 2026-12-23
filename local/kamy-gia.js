@@ -205,5 +205,5 @@ ${["r", "w"].map((t) => `<label style="display:flex;gap:8px;align-items:center;p
   }, true);
   new MutationObserver(() => { putProd(); putCust(); }).observe(document.documentElement, { childList: true, subtree: true });
 
-  window.kpGia = { unit, hint, again, snap, fill, editBr, editCt, bulk, priceRows };
+  window.kpGia = { unit, hint: (o) => hint(o) + (window.kpTg ? kpTg.warn(o) : ""), again, snap, fill, editBr, editCt, bulk, priceRows };
 })();
