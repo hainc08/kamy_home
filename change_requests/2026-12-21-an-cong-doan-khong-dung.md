@@ -43,3 +43,19 @@ Không có. Chỉ đổi cái gì hiện trên màn hình. Giá thành, tiền c
 | --- | --- | --- |
 | Ẩn hay cấm | Chỉ ẩn, vẫn mở ra dùng được | Khách nói "trừ khi click" |
 | Ai khai được | Người có quyền sửa giá thành hoặc sản xuất như hiện nay | Không thêm quyền mới |
+
+## Đã làm (23/12/2026)
+
+- Form mã hàng, khung giá gia công có hàng ô **Công đoạn của mã này** (Cắt, Hoàn thiện luôn có). Bỏ tích thì ẩn ô giá của công đoạn đó, trừ khi ô đó đã có giá. Lưu vào trường `stages` của mã.
+- Phiếu sản xuất, phần Chuyển đến: mã đã khai chỉ hiện công đoạn đã tích. Công đoạn kế tiếp bị bỏ thì lấy công đoạn đang bật sau nó. Cuối danh sách có nút "+ Công đoạn đã ẩn (N)".
+- Công đoạn đang cầm hàng của mã, có giá công, hoặc có nơi đã tích trên phiếu thì luôn hiện. Lưu phiếu giao sang công đoạn chưa tích thì app thêm công đoạn đó vào mã.
+- Mã mới thêm vào phiếu thì danh sách nơi nhận vẽ lại theo mã.
+- Mã nguồn: `local/congdoan.mjs` (test `test/congdoan.test.mjs`), `local/kamy-congdoan.js`, nhóm `cong_doan` trong `HTML_FIXES`, `local/rightcheck.mjs`, `local/guard.mjs` (`stages` là trường tự cập nhật). Testcase giao diện CGD-01 đến CGD-04.
+
+## Tự chốt thêm
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Mã cũ chưa khai | Form tích sẵn công đoạn mã đã từng qua; phiếu sản xuất vẫn hiện đủ cho tới khi khai | Mã đang làm lần đầu chưa từng qua công đoạn kế tiếp; nếu ẩn theo lịch sử thì nhà may trả hàng sẽ không thấy Giặt |
+| Mở form mà không đổi ô công đoạn | Lưu mã vẫn để là chưa khai | Không tự biến mọi mã cũ thành "đã khai" chỉ vì sửa giá |
+| Thêm công đoạn khi lưu phiếu | Không cần quyền sửa mã, không hỏi mật mã | Chỉ đổi cái hiện trên màn hình, người sản xuất thường không có quyền sửa mã |

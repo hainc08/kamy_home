@@ -58,6 +58,7 @@ test("phần app tự ghi kèm việc chính không đòi thêm quyền", () => 
   assert.equal(only(["s_out"], "set", "payments", "y", undefined, { amount: 1, move: "m1" }), true, "thu tiền ngay trên phiếu bán");
   assert.equal(only(["s_in"], ...sua("products", P, { ...P, stock: { a: 3 }, cost: 6, costPrev: {} })), true, "nhập cộng tồn, đổi giá vốn");
   assert.equal(only(["m_edit"], "set", "matmv", "x", undefined, { type: "use", auto: true }), true, "may trừ vải");
+  assert.equal(only(["m_edit"], ...sua("products", P, { ...P, stages: ["may", "giat"] })), true, "giao sang công đoạn đã ẩn thì thêm vào mã (CR-020)");
   assert.equal(only(["m_edit"], ...sua("mats", { stock: 3 }, { stock: 2 })), true, "trừ tồn vải");
   assert.equal(only(["m_edit"], "del", "moves", "sx", db.moves.sx, undefined), true, "xóa phiếu hoàn thiện thì bỏ phiếu nhập của nó");
   assert.equal(only(["o_cancel"], "del", "payments", "y", { amount: 1, move: "m1" }, undefined), true, "hủy phiếu thì bỏ khoản thu của phiếu");

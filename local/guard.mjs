@@ -28,7 +28,7 @@ const rollMeasured = (a, b) => {
     a.cols.every((c, i) => Object.entries(c.ma || {}).every(([k, v]) => same(v, b.cols[i].ma?.[k])));
 };
 const AUTO = {
-  products: (a, b) => ["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel", ...[...Object.keys(a), ...Object.keys(b)].filter((k) => k.startsWith("loc_"))], // loc_: vị trí để hàng (CR-019)
+  products: (a, b) => ["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel", "stages", ...[...Object.keys(a), ...Object.keys(b)].filter((k) => k.startsWith("loc_"))], // loc_: vị trí để hàng (CR-019)
   mats: (a) => ["stock", "price", "lastPrice", "pricePrev", "imgs", "colors", "allQty", ...(a.name ? [] : ["name"])],
   matmv: (a, b) => [...(payAdded(a, b) ? ["paid", "pays"] : []), ...(rollMeasured(a.fab, b.fab) ? ["fab"] : []), "froll", "flost", ...(a.auto ? ["lines"] : [])],
   capital: (a, b) => (!a.paid && b.paid ? ["paid", "method", "paidAt", "paidBy", "paidByName", "paidNote"] : []),

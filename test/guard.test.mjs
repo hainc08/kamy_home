@@ -11,6 +11,7 @@ const CASES = [
   ["app tính lại giá vốn", "update", "products", "A", { cost: 1 }, { cost: 2, costLock: true, mrates: {}, cfab: 1, cdel: 1 }, false],
   ["nhập hàng tính lại giá vốn bình quân", "update", "products", "A", { cost: 1 }, { cost: 2, costPrev: { c0: 1, c1: 2 }, stock: {} }, false],
   ["sửa giá bán", "update", "products", "A", { price: 5, stock: {} }, { price: 6, stock: {} }, true],
+  ["giao sang công đoạn đã ẩn thì thêm vào mã (CR-020)", "update", "products", "A", { stages: ["may"] }, { stages: ["may", "giat"] }, false],
   ["đổi tồn kèm giá", "update", "products", "A", { price: 5, stock: { a: 3 } }, { price: 6, stock: { a: 2 } }, true],
   ["lưu lại không đổi gì", "set", "products", "A", { price: 5 }, { price: 5 }, false],
   ["tạo mã mới", "set", "products", "A", undefined, { price: 5 }, false],

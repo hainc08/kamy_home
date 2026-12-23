@@ -41,7 +41,7 @@ const CLIENT_VER = 9; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CDR_JS = path.join(HERE, "congdoan.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -791,7 +791,7 @@ const HTML_FIXES = {
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
      "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),paInG:(k,b)=>paInG(k,b),openPartner:i=>openPartner(i),openProduct:c=>openProduct(c),supForm:i=>supForm(i),mUnitForm:(i,s)=>mUnitForm(i,s),balance:i=>balance(i)," +
      // CR-006 B (kamy-dauky.js), gợi ý mã (kamy-goiy.js)
-     "get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+     "get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),get PRD(){return PRD},renderProd:()=>renderProd(),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
   ],
   // Mã trùng, tên trùng (CR-006 A, CR-014 C, kamy-trung.js): ô tên mang theo loại và nơi, "Dùng người này" trả luôn người đang có.
   // Thêm khách từ chi nhánh thì truyền chi nhánh ngay lúc tạo, không tạo thành khách xưởng rồi mới chuyển.
@@ -1244,13 +1244,23 @@ const HTML_FIXES = {
     ["function mpTable(code){", "function mpTable(code){if(window.kpTong)return kpTong.table(code);"],
     ["<div class=\"sb\">${esc(p.name||'')} · ${esc((p.colors||[]).join(', '))}</div></div><span class=\"btn s\" style=\"display:inline-flex;align-items:center\">+ Chọn</span>", "<div class=\"sb\">${esc(p.name||'')} · ${esc((p.colors||[]).join(', '))}</div>${mpLine(p.code)}</div><span class=\"btn s\" style=\"display:inline-flex;align-items:center\">+ Chọn</span>"],
   ],
+  // CR-020: công đoạn riêng của từng mã (local/kamy-congdoan.js, luật ở congdoan.mjs): mDstOf lọc theo mã trên phiếu, nút
+  // "+ Công đoạn đã ẩn", lưu phiếu xong thêm công đoạn vừa dùng, hàng ô công đoạn ở khung giá gia công. Đặt sau gia_ban.
+  cong_doan: [
+    ["const mDstOf=st=>{", "const mDstOf=st=>window.kpCd?kpCd.dst(st,mDstOf0(st)):mDstOf0(st),mDstOf0=st=>{"],
+    ["<button class=\"btn g s\" data-munew=\"${st}\">+ Thêm ${STN[st]}</button></div>`).join('')}`}}", "<button class=\"btn g s\" data-munew=\"${st}\">+ Thêm ${STN[st]}</button></div>`).join('')}${window.kpCd?kpCd.more(t):''}`}}"],
+    ["renderMLines();toast('Đã thêm mã '+c)}", "renderMLines();if(window.kpCd)kpCd.codes();toast('Đã thêm mã '+c)}"],
+    ["MH=mHoldOf(MP);if(d.op==='in')mRateRemember(d);", "MH=mHoldOf(MP);if(d.op==='in')mRateRemember(d);if(window.kpCd)kpCd.used(d);"],
+    ["FR0=JSON.stringify(fRateRead())}", "FR0=JSON.stringify(fRateRead());if(window.kpCd)kpCd.form(code)}"],
+    ["priceW:num($('#fpricew')?.value||''),", "priceW:num($('#fpricew')?.value||''),...(window.kpCd?kpCd.val():{}),"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1290,6 +1300,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-vanchuyen.js") { // công nợ vận chuyển tính như server (CR-014 B)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(VCR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(VC_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-congdoan.js") { // công đoạn riêng của từng mã (CR-020)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(CDR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(CD_JS, "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-tong.js") { // tổng thực tế một mã (CR-007)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 405 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 409 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -566,6 +566,17 @@ File `test/ui/z-chung.mjs`, 6 ca.
 | CHG-04 | CR-014 A điều 5; nghiệm thu 13, 14 | Cao | Danh bạ đơn vị vận chuyển ở cửa hàng chính lọc theo nơi; tổng Tất cả bằng các nơi cộng lại | Xe Tùng (cửa hàng chính) nợ 100.000, Xe Q1 (Q1) nợ 200.000, Xe Q2 (Q2) nợ 50.000 | Mở 🚚 Đơn vị vận chuyển; bấm Tất cả, Cửa hàng chính, Q1, Q2 | Tất cả 350.000; Cửa hàng chính 100.000; Q1 200.000; Q2 50.000; mỗi dòng ghi nơi |
 | CHG-05 | CR-014 A điều 5; nghiệm thu 14 | Trung bình | Danh bạ khách ở cửa hàng chính: ô Khách cả shop đang nợ bằng khách kho chính cộng khách các chi nhánh | Chị Hoa nợ 300.000 ở cửa hàng chính, Lan Q1 nợ 200.000 ở Q1 | Mở Khách / nhà cung cấp | Khách xưởng đang nợ 300.000, khách chi nhánh đang nợ 200.000, khách cả shop đang nợ 500.000 |
 | CHG-06 | CR-014 A điều 3 (soát 23/12) | Cao | Phiếu bán chi nhánh chọn khách dùng chung của cửa hàng chính: khách vẫn thuộc cửa hàng chính | Chị Hoa (cửa hàng chính) dùng chung cho Q1 | Lập phiếu bán ở Q1, bấm chọn khách, chọn Chị Hoa | Ô chọn của Q1 có Chị Hoa; chọn xong Chị Hoa vẫn thuộc cửa hàng chính (không bị gán sang Q1), vẫn hiện ở Khách xưởng |
+
+## Mỗi mã hàng chỉ hiện công đoạn của mã đó (CR-020)
+
+File `test/ui/z-congdoan.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CGD-01 | CR-020 nghiệm thu 1 | Cao | Mã chỉ tích Cắt, May, Hoàn thiện: giao từ cắt chỉ hiện nhà may; bấm “+ Công đoạn đã ẩn” thì hiện In, thêu | AO-01 tích công đoạn May; kho cắt nháp 40 | Sản xuất → Cắt → Hàng cắt giao đi → thêm AO-01 | Chuyển đến chỉ có Nhà may; có nút “+ Công đoạn đã ẩn (1)”; bấm vào thì có In, thêu |
+| CGD-02 | CR-020 nghiệm thu 2, 5 | Cao | Giao sang công đoạn đã ẩn rồi lưu: lần sau mã có công đoạn đó | Như CD-01 | Hàng cắt giao đi → In Thêu A 10 cái → Lưu | AO-01 có thêm In, thêu; lần sau giao từ cắt hiện In, thêu |
+| CGD-03 | CR-020 nghiệm thu 3, quy tắc 4 | Cao | Đang cầm hàng ở công đoạn đã bỏ tích thì vẫn hiện; mã chưa khai, chưa từng sản xuất thì hiện đủ | AO-01 chỉ tích May nhưng In Thêu A đang cầm 20 | Hàng cắt giao đi → thêm AO-01 | Vẫn hiện In, thêu |
+| CGD-04 | CR-020 quy tắc 1, 4 | Vừa | Form mã hàng có hàng ô công đoạn; mã cũ chưa khai gợi ý theo công đoạn đã qua; bỏ tích thì ẩn ô giá, lưu thì nhớ | AO-01 chưa khai, đã từng giao nhà may | Sửa mã AO-01 → xem hàng Công đoạn của mã này → bỏ tích Giặt → Lưu | Chỉ May được tích sẵn; ô giá giặt ẩn; mã lưu công đoạn May |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 

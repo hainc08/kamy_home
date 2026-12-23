@@ -21,6 +21,13 @@
 - BR-CD-04. Xóa hẳn chỉ khi chưa có phiếu, tiền trả, nợ đầu kỳ; có thì chỉ ẩn.
 - BR-CD-05. 🔀 Chuyển giao thêm `links ["a|b"]` (sắp chữ cái, hai chiều). Nơi được giao tới = công đoạn đang bật kế tiếp + các công đoạn có link (trừ cat).
 
+**Công đoạn của từng mã (CR-020, `products.stages`)**: hàng ô "Công đoạn của mã này" ở khung giá gia công của form mã hàng (Cắt, Hoàn thiện luôn có). Luật ở `local/congdoan.mjs`, màn hình `local/kamy-congdoan.js`; chỉ đổi cái hiện trên màn hình.
+- BR-CD-06. Mã đã khai: bước Chuyển đến của phiếu sản xuất chỉ hiện công đoạn đã tích; công đoạn kế tiếp bị bỏ thì lấy công đoạn đang bật sau nó. Phiếu nhiều mã hiện công đoạn của mọi mã; phiếu có mã chưa khai, hoặc chưa có mã nào, thì hiện đủ như cũ. Tắt công đoạn cho cả shop vẫn ưu tiên.
+- BR-CD-07. Công đoạn đang cầm hàng của mã, có giá công lớn hơn 0, hoặc có nơi đã tích trên phiếu thì luôn hiện. Còn công đoạn bị ẩn thì cuối danh sách có nút "+ Công đoạn đã ẩn (N)", bấm vào hiện đủ.
+- BR-CD-08. Lưu phiếu giao sang công đoạn mã chưa tích thì app thêm công đoạn đó vào `stages` của mã (không cần quyền sửa mã, không hỏi mật mã: trường tự cập nhật ở `rightcheck.mjs`, `guard.mjs`).
+- BR-CD-09. Form mã chưa khai: tích sẵn công đoạn mã đã từng qua hoặc đã có giá công, chưa có gì thì tích đủ; không đổi ô nào thì lưu mã vẫn để là chưa khai. Bỏ tích thì ẩn ô giá của công đoạn đó (còn giá thì vẫn hiện).
+- US-CD-06. Given mã A tích Cắt, May, Hoàn thiện, When giao từ Cắt, Then chỉ hiện nhà may; bấm "+ Công đoạn đã ẩn (1)" chọn In Thêu A và lưu, Then lần sau mã A hiện In, thêu.
+
 ## 3.2 Xưởng (`munits`)
 
 Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị} tên này"), phone, note, auto, nd… Không xóa xưởng đã có phiếu: "Đơn vị này đã có phiếu, giữ lại để xem lịch sử. Không xóa được."
