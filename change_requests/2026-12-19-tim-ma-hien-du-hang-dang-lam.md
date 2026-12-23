@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.2, `03` mục 3.3 và 3.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 4 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Trạng thái dev: **Đã merge vào dev — commit 6bc3d05, ngày 23/12/2026**. Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
 - Liên quan: CR-003, CR-011 (thợ cắt hoàn thành phiếu), CR-006 phần B (hàng đang sản xuất nhập đầu kỳ), phần C (bảng gợi ý mã ở trang chủ)
 
 ## Yêu cầu (nguyên văn)
