@@ -4,6 +4,7 @@
  * rep: người này được xem báo cáo, lãi của chi nhánh (r_profit) nên được nhận giá vốn.
  */
 import { usableAt } from "./share.mjs";
+import { capBr, SAL } from "./chiphi.mjs";
 
 export const COST_F = ["cost", "costPrev", "costLock", "cfab", "cdel"];
 const HIDE_T = ["fee", "feeM", "feePd", "car"], ND = ["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"], NO_COST = ["p_cost", "r_view", "r_profit"];
@@ -33,6 +34,11 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
     }
     case "bpays": case "chat": return d.br === br ? d : undefined;
     case "picks": return d.pbr === br ? d : undefined; // pbr: phiếu sắp hàng của chi nhánh. picks.br là phiếu cửa hàng chính sắp để chuyển sang chi nhánh
+    case "capital": { // chi phí của chi nhánh, chỉ người được xem lãi; không gửi tên, lương tháng của từng người
+      if (!rep || d.kind !== "exp" || capBr(db, d) !== br) return undefined;
+      const x = omit(d, ["emp", "salBase", "offDays", "workDays", "car", "trip", "carpay", "splitOf"]);
+      return { ...x, br, ...(d.cat === SAL ? { note: "" } : {}) };
+    }
     case "partners":
       if (d.kind !== "customer" || !(usableAt(d, br, c) || d.branch === br || U().has("p:" + id))) return undefined;
       return d.ndBr === br ? d : omit(d, ND);

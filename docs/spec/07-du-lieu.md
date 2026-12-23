@@ -44,7 +44,7 @@ CREATE TABLE docs (
 | msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |
 | msupay | tự sinh | sup, supName, amount, cny, rate, method, note, at | →msup | 03 §3.6 |
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
-| capital | tự sinh | kind, cat, amount, method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
+| capital | tự sinh | kind, cat, amount, br (nơi chịu chi phí), method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
 | branches | tự sinh | name, phone, addr, note, staff[], emails[], status, hist | | 04 §4.1 |
 | bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf | →branches, partners, mprod | 04 §4.1 |
 | transfers | tự sinh, xong thì trùng mã `bmoves` | br, type `in`/`back`, dest, st, lines, recv, hold, note, fee, feeM, by, byName, at, x{side, prev, by, byName, at, reason}, hist[] | →branches, products, bmoves | 04 §4.1a |
@@ -68,7 +68,7 @@ CREATE TABLE docs (
 | settings/stages | cố định | list[{k, name, ic, c}], order[], off[], links[], at, by, byName | | 03 §3.1 |
 | settings/fundopen | cố định | rows[], at, by, byName | | 04 §4.4 |
 | settings/openstock | cố định | rows[] | | 04 §4.4 |
-| settings/expmulti | cố định | cats, emps[], wd | | 04 §4.3 |
+| settings/expmulti | cố định | cats, emps[] (có br), wd | | 04 §4.3 |
 | settings/i18n_en, i18n_zh | cố định | {chữ Việt: bản dịch} | | 06 §6.7 |
 
 ## 7.3 ERD (quan hệ logic)
@@ -133,6 +133,7 @@ erDiagram
 | picks | Phiếu do chi nhánh lập (`pbr` là chi nhánh đó). `picks.br` là phiếu cửa hàng chính sắp để chuyển đi, không gửi |
 | bmoves, bpays, transfers, chat | Bản có `br` là chi nhánh đó; không có giá vốn từng dòng, phí chuyển hàng |
 | partners, carriers | Người dùng được ở chi nhánh (`02` §2.1) hoặc đã có phiếu ở đó; không có NCC, không có nợ đầu kỳ ở nơi khác |
+| capital | Chỉ người có `r_profit`: khoản `exp` của chi nhánh, không có tên, lương tháng, ngày nghỉ |
 | bprice, branches, staff, members | Của chi nhánh, của chính mình; đồng nghiệp chỉ có tên |
 | munits | Chỉ tên xưởng có trên phiếu gửi lại xưởng của chi nhánh |
 | settings/app, settings/stages, meta, pin; reads, nreads, notifs | Như cũ; ba nhóm sau chỉ của chính mình |

@@ -38,7 +38,7 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 
 ### 4.1b Màn chi nhánh như cửa hàng riêng (CR-009, `local/kamy-chinhanh.js`)
 
-- BR-CNR-01. Màn chi nhánh phủ cả màn hình, menu: Trang chủ, Khách (`k_view`), Đơn hàng (`o_view`, `s_out` hoặc `s_pick`), Thanh toán (`k_view`), Báo cáo (`r_view`), Bàn giao (`c_view`). Thiếu quyền thì mục ẩn. Điện thoại ở dưới, máy tính ở trên.
+- BR-CNR-01. Màn chi nhánh phủ cả màn hình, menu: Trang chủ, Khách (`k_view`), Đơn hàng (`o_view`, `s_out` hoặc `s_pick`), Thanh toán (`k_view`), Báo cáo (`r_view`), Chi phí (Admin, Chủ shop: `i_view`; nhân viên chi nhánh: `r_view` và `r_profit`), Bàn giao (`c_view`). Thiếu quyền thì mục ẩn. Điện thoại ở dưới, máy tính ở trên.
 - BR-CNR-02. Mỗi mã ở trang chủ hiện "Chi nhánh n · Cửa hàng chính m". Mã chi nhánh chưa có mà cửa hàng chính còn hàng vẫn hiện, không bán được; chỉ người của cửa hàng chính thấy nút lấy hàng từ kho tổng.
 - BR-CNR-03. Admin, Chủ shop có ô "Nơi làm việc" ở trang chủ và trong màn chi nhánh. Chọn chi nhánh thì thấy đúng màn của chi nhánh đó, chọn Cửa hàng chính thì quay về.
 - BR-CNR-04. Phiếu sắp hàng của chi nhánh: `picks` có `pbr`, không trừ kho, không lẫn vào danh sách của cửa hàng chính, chưa giao được cho Nhân viên giao (server 400). Chuyển thành phiếu bán (`s_pickok`) thì ghi `bmoves` bán và đánh dấu `status:'done', bmove`.
@@ -88,11 +88,21 @@ US-CH-01. Given kho tổng 20, When gửi 10 sang B, Then kho tổng 10, đang c
 
 Trường: kind, cat, amount ("Nhập số tiền"), method, paid (mặc định "Chưa thanh toán"), pays, note, at; lương thêm emp, salBase, offDays, workDays; bổ sung vốn thêm vb:true; phí chi nhánh thêm bmove.
 
+### 4.2a Chi phí, lương của từng nơi (CR-009, `local/chiphi.mjs`)
+
+- BR-CPN-01. Khoản `exp` có `br` là nơi chịu; chuỗi trống là cửa hàng chính. Khoản chưa có `br`: phí chuyển hàng tính cho chi nhánh nhận, còn lại là cửa hàng chính. Góp vốn, đầu tư, rút tiền luôn ở cửa hàng chính (server 400 nếu gắn chi nhánh, hoặc chi nhánh không còn).
+- BR-CPN-02. Form chi phí có ô "Của nơi nào", mặc định Cửa hàng chính; mở từ chi nhánh thì điền sẵn chi nhánh đó. Bảng lương nhớ nhân viên theo nơi (`expmulti.emps[].br`). Danh sách Vốn và chi phí lọc được theo nơi.
+- BR-CPN-03. Trùng người, trùng tháng, dù khác nơi, thì hỏi lại trước khi lưu.
+- BR-CPN-04. Tiền chi vẫn trừ Tồn quỹ chung. Công thức báo cáo tổng không đổi.
+- BR-CPN-05. Nhân viên chi nhánh có `r_profit` xem được chi phí của chi nhánh mình, không ghi được; khoản lương không kèm tên, lương tháng, ngày nghỉ, ghi chú.
+
+US-CPN-01. Given chi nhánh B, C, When Chủ shop ghi tiền điện 500.000 cho B, Then lãi ròng B giảm 500.000, báo cáo tổng giảm 500.000, C không đổi.
+
 ## 4.3 Chi phí nhiều hạng mục và chi lương
 
 **Mục đích.** Ghi cả tháng chi phí một lần, trong đó có bảng "Lương nhân viên".
 
-- BR-LG-01. Mẫu lưu ở `settings/expmulti {cats, emps[{name, base, last}], wd}`; wd = ngày công/tháng, mặc định 26.
+- BR-LG-01. Mẫu lưu ở `settings/expmulti {cats, emps[{name, base, last, br}], wd}`; wd = ngày công/tháng, mặc định 26.
 - BR-LG-02. Thực nhận = max(0, round(lương tháng − ngày nghỉ × lương tháng ÷ wd)).
 - BR-LG-03. Mỗi nhân viên ghi một `capital {kind:'exp', cat:'Lương nhân viên', emp, salBase, offDays, workDays}`; mỗi hạng mục khác có tiền thành một khoản riêng.
 - Lỗi: "Có dòng lương chưa ghi tên nhân viên", "Điền số tiền vào ít nhất một hạng mục".

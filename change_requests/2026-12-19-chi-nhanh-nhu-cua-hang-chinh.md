@@ -163,6 +163,15 @@ BHXH, thuế, bảng chấm công từng ngày, quỹ riêng của chi nhánh, h
 - Admin, Chủ shop có ô "Nơi làm việc" để vào từng chi nhánh.
 - Test: `test/brview.test.mjs`, giao diện `CR-03` đến `CR-07`.
 
+**Đợt 3 (23/12/2026), phần C, D, E:**
+
+- Form chi phí, bảng lương có ô "Của nơi nào". Danh sách Vốn và chi phí lọc theo nơi, file Excel có cột "Của nơi".
+- Trùng người, trùng tháng thì hỏi lại trước khi lưu lương.
+- Màn chi nhánh có mục Chi phí; Báo cáo chi nhánh có chi phí, lương, lãi ròng. Báo cáo chính có bảng "Lãi ròng từng nơi", cộng đúng bằng lãi ròng cả shop.
+- Test: `test/chiphi.test.mjs`, giao diện `CR-08` đến `CR-10`.
+
+**Đã tự chốt ở đợt 3:** tài khoản chi nhánh được xem lãi thì thấy tổng tiền lương, không thấy tên và lương từng người. Chi phí cũ không ghi nơi là của cửa hàng chính, riêng phí chuyển hàng tính cho chi nhánh nhận.
+
 **Đã tự chốt ở đợt 2:** nhận hàng từ kho tổng vẫn do cửa hàng chính lập phiếu gửi, chi nhánh duyệt (như CR-004). Phiếu sắp hàng của chi nhánh chưa giao cho Nhân viên giao. Vai trò mới không có Nhập khác, vì việc đó làm hàng tăng mà không có nợ hay tiền ra.
 
 **Đã tự chốt ở đợt 1:** nhân viên chi nhánh không có quyền Xem lợi nhuận thì cũng không thấy giá vốn, kể cả khi đang tích Xem giá vốn (theo mục A.3). Tin Bàn giao của chi nhánh tách riêng, màn hình làm ở đợt 2.

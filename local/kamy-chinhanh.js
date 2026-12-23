@@ -2,6 +2,7 @@
  * kamy-chinhanh.js – màn một chi nhánh như một cửa hàng riêng (CR-009 đợt 2, docs/spec/04 mục 4.1).
  * App vẽ khung brView, brTab (index.html); HTML_FIXES chi_nhanh_man_hinh gọi vào kpCn ở đây để đổi: ô chọn nơi làm việc, menu, trang chủ,
  * mục Thanh toán, Bàn giao, phiếu sắp hàng của chi nhánh. Hàm của app đọc qua KPCNA (mở trong cùng nhóm sửa).
+ * Chi phí, lương của từng nơi (đợt 3): luật ở chiphi.mjs, server ghép vào đầu file này.
  * Phiếu sắp hàng của chi nhánh: picks có pbr = mã chi nhánh (picks.br là phiếu cửa hàng chính sắp để chuyển sang chi nhánh).
  */
 (function () {
@@ -57,10 +58,11 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
   function re() { work(); if (open()) { g(() => C().brTab()); badge(); } }
 
   /* ---------- khung ---------- */
-  const TABS = [["stock", "kho", "Trang chủ", () => true], ["cust", "khach", "Khách", () => R("k_view")], ["slips", "don", "Đơn hàng", () => R("o_view") || R("s_out") || R("s_pick")], ["pay", "tien", "Thanh toán", () => R("k_view")], ["rep", "baocao", "Báo cáo", () => R("r_view")], ["chat", "chat", "Bàn giao", () => R("c_view")]];
+  const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7zm0 0a3 3 0 013-3h11v3M16 13.5h2"/></svg>';
+  const TABS = [["stock", "kho", "Trang chủ", () => true], ["cust", "khach", "Khách", () => R("k_view")], ["slips", "don", "Đơn hàng", () => R("o_view") || R("s_out") || R("s_pick")], ["pay", "tien", "Thanh toán", () => R("k_view")], ["cost", "", "Chi phí", () => (mine() ? R("r_view") && R("r_profit") : R("i_view"))], ["rep", "baocao", "Báo cáo", () => R("r_view")], ["chat", "chat", "Bàn giao", () => R("c_view")]];
   function nav(t, id) {
     const L = TABS.filter(([, , , ok]) => ok()), on = t === "pick" ? "slips" : t;
-    return `<div class="cnnav nopdf" role="navigation" aria-label="Menu chi nhánh">${L.map(([k, v, l]) => `<button data-brt="${k}" class="${k === on ? "on" : ""}">${g(() => $(`#nav [data-v="${v}"] svg`).outerHTML, "")}<span>${l}</span>${k === "chat" ? '<i class="nb" data-cnbadge hidden></i>' : ""}</button>`).join("")}</div>`;
+    return `<div class="cnnav nopdf" role="navigation" aria-label="Menu chi nhánh">${L.map(([k, v, l]) => `<button data-brt="${k}" class="${k === on ? "on" : ""}">${v ? g(() => $(`#nav [data-v="${v}"] svg`).outerHTML, "") : ICON}<span>${l}</span>${k === "chat" ? '<i class="nb" data-cnbadge hidden></i>' : ""}</button>`).join("")}</div>`;
   }
   // Quyền vừa bị tắt mà đang đứng ở mục đó thì về trang chủ
   function fix() { const t = tab() === "pick" ? "slips" : tab(); if (!TABS.some(([k, , , ok]) => k === t && ok())) C().BRT = "stock"; return C().BRT; }
@@ -186,16 +188,79 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     see(id); badge(); work();
   }
 
+  /* ---------- chi phí, lương của từng nơi ---------- */
+  let backTo = "", CT = "", CF = "all";
+  const raw = (c) => (window.kpRaw && window.kpRaw(c)) || {}, DB = () => ({ bmoves: raw("bmoves"), transfers: raw("transfers") });
+  const caps = () => C().CAPS || [], bn = (br) => (br ? A().BRS[br]?.name || "Chi nhánh đã xóa" : "Cửa hàng chính");
+  const costOk = () => R("r_profit") && (mine() ? R("r_view") : R("i_view"));
+  // Đóng form chi phí mở từ màn chi nhánh thì về lại mục Chi phí
+  function closed() { const b = backTo; if (!b) return; backTo = ""; setTimeout(() => { if (!$("#ov.on") && A().BRS[b]) { C().BRT = "cost"; C().brView(b); } }, 0); }
+  function costTab(id, q) {
+    const [f, t] = C().rng("br"), S = costSum(DB(), caps(), id, f, t), can = !mine() && R("i_edit");
+    const L = S.L.filter((x) => (!CT || (CT === "sal") === (x.cat === SAL)) && (!q || C().norm([x.cat, x.note, x.emp].join(" ")).includes(q))).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const chip = (v, l) => `<button data-cncf="${v}" class="${CT === v ? "on" : ""}">${l}</button>`;
+    return `${C().dateCtl("br")}<div class="kp"><div><b class="money">${money(S.exp)}</b><span>chi phí</span></div><div><b class="money">${money(S.sal)}</b><span>lương nhân viên</span></div><div><b class="money">${money(S.exp + S.sal)}</b><span>tổng chi của chi nhánh</span></div>${S.due ? `<div><b class="money pos">${money(S.due)}</b><span>chưa thanh toán</span></div>` : ""}</div>
+<div class="row nopdf" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${can ? '<button class="btn" data-cncapnew="exp">+ Ghi chi phí</button><button class="btn g" data-cncapnew="sal">👥 Ghi lương</button>' : ""}<div class="seg">${chip("", "Tất cả")}${chip("exp", "Chi phí")}${chip("sal", "Lương")}</div></div>
+<div class="hint" style="margin:0 0 6px">${vn(L.length)} khoản. Phí chuyển hàng từ kho tổng sang tính cho chi nhánh này.</div>${L.slice(0, 300).map((x) => `<div class="pr" ${mine() ? "" : `data-cncap="${h(x.id)}" role="button" tabindex="0"`} style="width:100%;grid-template-columns:minmax(0,1fr) auto${mine() ? "" : ";cursor:pointer"}"><div><div class="nm">${h(x.cat || "Chi phí")}${x.emp ? " · " + h(x.emp) : ""}</div><div class="sb">${C().capPaid(x) ? "" : '<b class="pos">Chưa thanh toán</b> · '}${C().when(x.at)}${x.note && !x.emp ? " · " + h(x.note) : ""}</div></div><b class="money">${money(x.amount)}</b></div>`).join("") || '<div class="hint">Chưa có khoản nào trong thời gian này.</div>'}`;
+  }
+  // Ô "Của nơi nào" ở form ghi khoản chi
+  function capPlace(E, pre, K) {
+    if (!live().length) return "";
+    const cur = E ? capBr(DB(), E) : pre?.br || "", L = live(); if (cur && !L.some((b) => b.id === cur)) L.push({ id: cur, name: bn(cur) });
+    return `<div id="cnbrw"${K === "exp" ? "" : " hidden"}><label class="f" for="icbr">Của nơi nào</label><select class="in" id="icbr" data-was="${h(cur)}"><option value="">Cửa hàng chính</option>${L.map((b) => `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>${h(b.name)}</option>`).join("")}</select><div class="hint" style="margin:4px 0 0">Khoản này tính vào lãi lỗ của nơi được chọn, báo cáo tổng vẫn cộng đủ.</div></div>`;
+  }
+  const exBr = () => $("#icbr")?.value || "";
+  function capBrOf(K, E) {
+    const s = $("#icbr"); if (!s) return {};
+    if (K !== "exp") return E?.br ? { br: "" } : {};
+    return E ? (s.value !== s.dataset.was ? { br: s.value } : {}) : s.value ? { br: s.value } : {};
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("#sh #ick [data-k]"), w = $("#cnbrw"); if (b && w) w.hidden = b.dataset.k !== "exp"; }, true);
+  document.addEventListener("change", (e) => { if (e.target.id === "icbr") C().exPlace(e.target.value); else if (e.target.id === "cncapf") { CF = e.target.value; C().renderInv(); } }, true);
+  // Trùng người trong cùng tháng: hỏi lại trước khi ghi, để không trả lương hai lần
+  async function salDup(L, at) {
+    const D = salDups(caps(), L.filter((x) => x.emp).map((x) => x.emp), at); if (!D.length) return true;
+    return !!(await A().ask(`Tháng ${new Date(at).getMonth() + 1} đã có khoản lương của: ${D.map((x) => `<b>${h(x.emp)}</b> ${money(x.amount)} (${h(bn(capBr(DB(), x)))})`).join(", ")}. Ghi thêm nữa thì người này có hai khoản lương trong tháng.`, "Vẫn ghi", "Trùng lương trong tháng"));
+  }
+  const placeName = (x) => (x.kind === "exp" ? bn(capBr(DB(), x)) : "Cửa hàng chính");
+  const tag = (x) => { const b = x.kind === "exp" ? capBr(DB(), x) : ""; return b ? `🏬 ${h(bn(b))} · ` : ""; };
+  const docPlace = (x) => (live().length || capBr(DB(), x) ? `<span>Của nơi</span><b>${h(placeName(x))}</b>` : "");
+  const capFilter = (L) => { if (CF === "all" || !live().length) return L; const D = DB(); return L.filter((x) => capBr(D, x) === CF); };
+  const capSel = () => (live().length ? `<label class="nopdf" style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-weight:700">Của nơi <select id="cncapf" class="in" style="width:auto;flex:0 1 280px">${[["all", "Tất cả các nơi"], ["", "Cửa hàng chính"], ...live().map((b) => [b.id, b.name])].map(([v, l]) => `<option value="${h(v)}"${v === CF ? " selected" : ""}>${h(l)}</option>`).join("")}</select></label>` : "");
+
+  /* ---------- lãi ròng từng nơi = lãi gộp − chi phí, lương − giá vốn hàng hỏng, tặng ---------- */
+  const rnd = Math.round;
+  function netOf(ids, f, t, x) {
+    const D = DB(), S = ids.map((i) => costSum(D, caps(), i, f, t)), sum = (k) => S.reduce((a, s) => a + s[k], 0), loss = C().brLoss(ids, f, t);
+    x ||= C().brRepData(ids, f, t);
+    return { gross: x.rev - x.cogs, exp: sum("exp"), sal: sum("sal"), loss, net: x.rev - x.cogs - sum("exp") - sum("sal") - loss };
+  }
+  function repTiles(ids, f, t, x) {
+    if (!costOk()) return "";
+    const n = netOf(ids, f, t, x), box = (v, l, c = "") => `<div><b class="money ${c}">${money(rnd(v))}</b><span>${l}</span></div>`;
+    return `${box(n.exp, "chi phí")}${box(n.sal, "lương nhân viên")}${n.loss ? box(n.loss, "hàng hỏng, tặng theo giá vốn") : ""}${box(n.net, "lãi ròng (lãi gộp − chi phí − lương" + (n.loss ? " − hàng hỏng, tặng)" : ")"), n.net >= 0 ? "neg" : "pos")}`;
+  }
+  // Báo cáo chính: tổng bằng đúng lợi nhuận ròng của app, cửa hàng chính là phần còn lại sau khi trừ các chi nhánh
+  function places(f, t) {
+    if (!costOk() || mine()) return "";
+    const p = C().invProfit(f, t), exp = caps().filter((x) => x.kind === "exp" && (x.at || 0) >= f && (x.at || 0) <= t).reduce((a, x) => a + (+x.amount || 0), 0), T = { gross: p.rev - p.cogs, cost: exp, loss: p.loss };
+    const B = Object.entries(A().BRS).map(([id, b]) => { const n = netOf([id], f, t); return { id, dead: b.status === "deleted", name: bn(id), gross: n.gross, cost: n.exp + n.sal, loss: n.loss }; }).filter((r) => !r.dead || r.gross || r.cost || r.loss);
+    const M = { name: "Cửa hàng chính" }; for (const k of ["gross", "cost", "loss"]) M[k] = T[k] - B.reduce((a, r) => a + r[k], 0);
+    const row = (r, b) => { const n = r.gross - r.cost - r.loss; return `<tr${r.id && !r.dead ? ` data-bro2="${h(r.id)}" style="cursor:pointer"` : ""}><td>${b ? "<b>" : ""}${h(r.name)}${r.dead ? " (đã xóa)" : r.id ? " ›" : ""}${b ? "</b>" : ""}<div class="hint" style="margin:0">lãi gộp ${money(rnd(r.gross))} · chi phí, lương ${money(rnd(r.cost))}${rnd(r.loss) ? " · hao hụt " + money(rnd(r.loss)) : ""}</div></td><td class="r"><b class="money ${n >= 0 ? "neg" : "pos"}">${money(rnd(n))}</b></td></tr>`; };
+    return `<div id="cnplaces"><h3 style="margin:14px 0 6px">Lãi ròng từng nơi · cùng kỳ</h3><table class="inv-tb"><thead><tr><th>Nơi</th><th class="r">Lãi ròng</th></tr></thead><tbody>${row(M)}${B.map((r) => row(r)).join("")}${row({ name: "Tổng tất cả", ...T }, true)}</tbody></table></div>`;
+  }
+
   /* ---------- nối vào app ---------- */
   const top = () => { const e = $("header"); if (e) document.documentElement.style.setProperty("--cnh", e.offsetHeight + "px"); };
   addEventListener("resize", top);
   function draw(id, t, q, w) {
-    top();
+    top(); backTo = "";
     const b = $("#brw"); if (b) b.dataset.cnt = t;
     if (t !== "chat") delete w.dataset.cn;
     badge();
     if (t === "stock") w.innerHTML = home(id, q);
     else if (t === "pay") w.innerHTML = payTab(id, q);
+    else if (t === "cost") w.innerHTML = costTab(id, q);
     else if (t === "pick") w.innerHTML = pickTab(id, q);
     else if (t === "chat") chatTab(id, w);
     else return false;
@@ -208,6 +273,9 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     if (d.cnget) return go(A().brNew("in", id, { codes: [d.cnget] }));
     if ("cnmore" in d) { more += 120; return go(C().brTab()); }
     if (d.cnpf !== undefined) { const [k, v] = d.cnpf.split("|"); PF[k] = v; return go(C().brTab()); }
+    if (d.cncapnew) { backTo = id; C().capForm("exp", { br: id }); if (d.cncapnew === "sal") C().exOpen(); return true; }
+    if (d.cncap) { backTo = id; C().invDoc("c", d.cncap); return true; }
+    if (d.cncf !== undefined) { CT = d.cncf; return go(C().brTab()); }
     if ("cncol" in d) return go((async () => { const p = await C().pickPartner("customer", "", { br: id }); if (p) C().brCollect(id, p); else if (p === "") toast("Chọn tên khách để thu nợ"); })());
     if ("cnsend" in d) return go((async () => {
       const i = $("#cnin"), v = i.value.trim(); if (!v) return; t.disabled = true;
@@ -220,7 +288,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     })());
     return false;
   }
-  window.kpCn = { nav, fix, head, draw, click, sub, pick, savePick, pickDone, setPicks, setChat, work };
+  window.kpCn = { nav, fix, head, draw, click, sub, pick, savePick, pickDone, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
   // Dữ liệu tới trước khi file này chạy: app giữ tạm ở kpCnQ
   for (const [k, L] of Object.entries(window.kpCnQ || {})) k === "picks" ? C().setPK(setPicks(L)) : C().setCM(setChat(L));
   setInterval(() => { g(work); lost(); }, 1500);

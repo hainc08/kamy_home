@@ -33,6 +33,8 @@
 | Lãi gộp chi nhánh | Σ bmoves: DT − GV |
 | Hao hụt sản xuất | Vải: dòng `use` có lý do "Hao hụt…"/"Bỏ đi…" × giá + Hàng lỗi: dòng LOSS × giá lô (hoặc đền/cái) − đền đã trừ (không âm) + chi nhánh xuất hỏng |
 | Chi phí hoạt động | Σ capital kind=exp trong kỳ |
+| Lãi ròng một chi nhánh (CR-009) | Lãi gộp CN − chi phí, lương của CN (`04` §4.2a) − giá vốn xuất khác (hỏng, tặng) |
+| Lãi ròng cửa hàng chính (CR-009) | Lợi nhuận ròng của cả shop − lãi ròng các chi nhánh; bảng "Lãi ròng từng nơi" luôn cộng đúng bằng tổng |
 | **Lợi nhuận ròng** | (DT − GV − HH) + lãi gộp CN − HH CN − HH sản xuất − chi phí |
 | Tổng thu (mọi nguồn) | payments in + bpays in + góp vốn |
 | Tổng chi | payments out + bpays out + mpay (trừ đền) + msupay + phần đã trả khi mua NVL + capital inv/exp đã trả |

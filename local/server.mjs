@@ -25,6 +25,7 @@ import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
+import { capBad } from "./chiphi.mjs";
 import { costReady, costAll, costOf } from "./giavon.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
@@ -1500,7 +1501,7 @@ const HTML_FIXES = {
     ["/* ---------- bấm mã hàng: tồn kho chính và từng chi nhánh ---------- */", "BRTY.pick='Phiếu sắp hàng';BRIC.pick='📋';{const _d=brDoc;brDoc=function(id){if(window.kpCn&&kpCn.pick(id))return;return _d.apply(this,arguments)}}\n" +
       "{const _a=brAct;brAct=function(){const L=_a.apply(this,arguments);if(canType('pick'))L.splice(L.length&&L[0][0]==='out'?1:0,0,['pick','📋 Phiếu sắp hàng']);return L}}\n" +
       "window.KPCNA={get BRT(){return BRT},set BRT(v){BRT=v},get BRC(){return BRC},brView:i=>brView(i),brTab:()=>brTab(),brDoc:i=>brDoc(i),brStat:(i,f,t)=>brStat(i,f,t),brSum:o=>brSum(o),brCollect:(b,p)=>brCollect(b,p),pickPartner:(k,c,o)=>pickPartner(k,c,o)," +
-      "pickHTML:k=>pickHTML(k),pdfBtn:(...a)=>pdfBtn(...a),img:p=>img(p),total:p=>total(p),dateCtl:i=>dateCtl(i),rng:i=>rng(i),when:t=>when(t),money:n=>money(n),norm:t=>norm(t),canType:t=>canType(t),ding:()=>ding(),logDel:(...a)=>logDel(...a),writeErr:e=>writeErr(e),METHOD,setPK:v=>{PK=v},setCM:v=>{CM=v}};\n" +
+      "pickHTML:k=>pickHTML(k),pdfBtn:(...a)=>pdfBtn(...a),img:p=>img(p),total:p=>total(p),dateCtl:i=>dateCtl(i),rng:i=>rng(i),when:t=>when(t),money:n=>money(n),norm:t=>norm(t),canType:t=>canType(t),ding:()=>ding(),logDel:(...a)=>logDel(...a),writeErr:e=>writeErr(e),METHOD,setPK:v=>{PK=v},setCM:v=>{CM=v},get CAPS(){return CAPS},capForm:(k,p)=>capForm(k,p),invDoc:(k,i)=>invDoc(k,i),capPaid:x=>capPaid(x),renderInv:()=>renderInv(),invProfit:(f,t)=>invProfit(f,t),brRepData:(i,f,t)=>brRepData(i,f,t),brLoss:(ids,f,t)=>BM.reduce((a,m)=>m.type==='xout'&&m.status!=='deleted'&&ids.includes(m.br)&&(m.at||0)>=f&&(m.at||0)<=t?a+(m.lines||[]).reduce((s,l)=>s+(+l.qty||0)*lcost(l,m),0):a,0),exPlace:v=>{if(!EXS)return;(EXS.by=EXS.by||{})[EXS.br||'']=EXS.emps;EXS.br=v;EXS.emps=EXS.by[v]||exEmps(v);exRecalc();exDraw()},exOpen:()=>{if(!EXS)return;EXS.open=true;if(!EXS.emps.length)EXS.emps.push({name:'',base:0,off:0,amt:0});exDraw();$('#icml .exsal')?.scrollIntoView({block:'start'})}};\n{const _cl=close;close=function(){const r=_cl.apply(this,arguments);if(window.kpCn)kpCn.closed();return r}}\n" +
       "/* ---------- bấm mã hàng: tồn kho chính và từng chi nhánh ---------- */"],
     ["function brView(id,keep){const b=BRS[id];if(!b)return brHome(keep);", "function brView(id,keep){const b=BRS[id];if(!b)return brHome(keep);if(window.kpCn)kpCn.fix();"],
     ["const sw=brList().length>1?", "const sw=window.kpCn?kpCn.head(id):brList().length>1?"],
@@ -1524,6 +1525,25 @@ const HTML_FIXES = {
     ["if('vo' in b.dataset)return viewOrder(id);\n  if(b.dataset.sz", "if('vo' in b.dataset)return m.br?brDoc(id):viewOrder(id);\n  if(b.dataset.sz"],
     ["<div class=\"row\" style=\"gap:6px;margin-top:12px\">${can&&!del&&ed?", "<div class=\"row\" style=\"gap:6px;margin-top:12px\">${!del&&brPriced(m.type)&&R('x_tem')?'<button class=\"btn g\" data-bdtem>In tem</button>':''}${can&&!del&&ed?"],
     ["if('bddel' in d)return brDel(m);if('bdrs' in d)", "if('bdtem' in d)return printSheet(m.id);if('bddel' in d)return brDel(m);if('bdrs' in d)"],
+  ],
+  // CR-009 đợt 3: chi phí, lương của từng nơi (local/chiphi.mjs, kamy-chinhanh.js); công thức lãi tổng không đổi
+  chi_phi_noi: [
+    ["<div class=\"hint\" id=\"ickh\" style=\"margin:0 0 6px\">${CAPH[K]}</div>", "<div class=\"hint\" id=\"ickh\" style=\"margin:0 0 6px\">${CAPH[K]}</div>${window.kpCn?kpCn.capPlace(E,pre,K):''}"],
+    ["const doc={kind:K,cat:c,amount:a,", "const doc={kind:K,...(window.kpCn?kpCn.capBrOf(K,E):{}),cat:c,amount:a,"],
+    ["const doc={kind:'exp',cat:x.cat,", "const doc={kind:'exp',...(window.kpCn?kpCn.capBrOf('exp',null):{}),cat:x.cat,"],
+    [" b.disabled=true;let ok=0,sum=0;const now=Date.now();\n try{for(const x of L){const doc", " if(window.kpCn&&!await kpCn.salDup(L,at))return;b.disabled=true;let ok=0,sum=0;const now=Date.now();\n try{for(const x of L){const doc"],
+    ["function exmInit(pre){", "const exEmps=br=>{const L=(EXM.emps||[]).filter(e=>e&&e.name&&(e.br||'')===(br||''));const M=L.length||!br?L:brStaffOf(br).map(n=>({name:n,base:0}));return M.map(e=>{const b=+e.base||+e.amt||0;return {name:String(e.name),base:b,off:0,amt:b,last:+e.last||0}})};\nfunction exmInit(pre){const br0=window.kpCn?kpCn.exBr():'';"],
+    [" const emps=(EXM.emps||[]).filter(e=>e&&e.name).map(e=>{const b=+e.base||+e.amt||0;return {name:String(e.name),base:b,off:0,amt:b,last:+e.last||0}});", " const emps=exEmps(br0);"],
+    ["EXS={rows,emps,open:false,", "EXS={rows,emps,br:br0,open:false,"],
+    ["const emps=EXS.emps.filter(x=>String(x.name).trim()).map(x=>({name:String(x.name).trim().slice(0,60),base:+x.base||0,last:+x.amt>0?+x.amt:(+x.last||0)}));", "const ebr=EXS.br||'',emps=[...(EXM.emps||[]).filter(e=>e&&(e.br||'')!==ebr),...EXS.emps.filter(x=>String(x.name).trim()).map(x=>({name:String(x.name).trim().slice(0,60),base:+x.base||0,last:+x.amt>0?+x.amt:(+x.last||0),...(ebr?{br:ebr}:{})}))];"],
+    [":esc(x.cat||'')}</div><div class=\"sb\">${dueH}", ":esc(x.cat||'')}</div><div class=\"sb\">${!isM&&window.kpCn?kpCn.tag(x):''}${dueH}"],
+    ["L=L.filter(x=>norm([CAPK[x.kind],x.cat,x.note,x.amount,whoN(x.by,x.byName)].join(' ')).includes(q));const ed=R('i_edit');", "L=L.filter(x=>norm([CAPK[x.kind],x.cat,x.note,x.amount,whoN(x.by,x.byName)].join(' ')).includes(q));if(window.kpCn)L=kpCn.capFilter(L);const ed=R('i_edit');"],
+    ["+ Chi đầu tư / Lương nhân viên</button></div>`:''}${dateCtl('iv')}`;", "+ Chi đầu tư / Lương nhân viên</button></div>`:''}${window.kpCn?kpCn.capSel():''}${dateCtl('iv')}`;"],
+    ["<span>Hạng mục</span><b>${esc(x.cat||'')}</b><span>Số tiền</span>", "<span>Hạng mục</span><b>${esc(x.cat||'')}</b>${x.kind==='exp'&&window.kpCn?kpCn.docPlace(x):''}<span>Số tiền</span>"],
+    ["const r=[['Ngày','Loại','Hạng mục','Số tiền','Hình thức','Ghi chú']];for(const c of CAPS.filter(", "const r=[['Ngày','Loại','Hạng mục','Số tiền','Hình thức','Ghi chú','Của nơi']];for(const c of CAPS.filter("],
+    ["r.push([EXD(c.at),CAPK[c.kind]||c.kind,c.cat||'',+c.amount||0,METHOD[c.method]||c.method||'',c.note||'']);return [{name:'Vốn, khoản chi'", "r.push([EXD(c.at),CAPK[c.kind]||c.kind,c.cat||'',+c.amount||0,METHOD[c.method]||c.method||'',c.note||'',window.kpCn?kpCn.placeName(c):'']);return [{name:'Vốn, khoản chi'"],
+    ["<span>lợi nhuận gộp</span></div>`:''}<div><b class=\"money\">${money(x.cin)}</b>", "<span>lợi nhuận gộp</span></div>`:''}${window.kpCn?kpCn.repTiles(ids,f,t,x):''}<div><b class=\"money\">${money(x.cin)}</b>"],
+    ["Bấm vào chi nhánh để xem báo cáo riêng.</div>`;", "Bấm vào chi nhánh để xem báo cáo riêng.</div>${window.kpCn?kpCn.places(f,t):''}`;"],
   ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
@@ -1565,9 +1585,9 @@ const server = http.createServer(async (req, res) => {
       const u = who(req);
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-chinhanh.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-chinhanh.js" ? CN_JS : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1588,6 +1608,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-congdoan.js") { // công đoạn riêng của từng mã (CR-020)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(CDR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(CD_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-chinhanh.js") { // màn chi nhánh, chi phí từng nơi (CR-009)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(path.join(HERE, "chiphi.mjs"), "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(CN_JS, "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-tong.js") { // tổng thực tế một mã (CR-007)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1757,6 +1781,7 @@ const server = http.createServer(async (req, res) => {
         const fb = c === "msupay" || c === "payments" ? fxPayBad(next) : (c === "matmv" || c === "moves") && JSON.stringify(prev?.fx) !== JSON.stringify(next?.fx) ? fxSlipBad(next) : "";
         if (fb) return send(res, 422, { error: fb });
       }
+      if (c === "capital" && kind !== "del" && !(u.owner && bulk === true)) { const m = capBad(db, prev, next); if (m) return send(res, 400, { error: m }); } // chi phí thuộc nơi nào (CR-009)
       // Tách tệp theo nơi (CR-014 A): dùng chung chỉ Admin, Chủ shop đổi; phiếu chỉ chọn khách, đơn vị vận chuyển của nơi đó
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const sb = shareBad(db, c, prev, next, canManageStaff(u));
