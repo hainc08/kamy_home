@@ -37,3 +37,17 @@ Không đổi công thức: dùng chung cách tính tồn đầu kỳ đã chố
 | --- | --- | --- |
 | Bắt buộc nhập tồn đầu kỳ | Không | Mã mới thường chưa có hàng |
 | Lưu đi đâu | Cùng chỗ với màn Nhập tồn đầu kỳ | Một nguồn số, không lệch giữa hai màn |
+
+## Đã làm (23/12/2026)
+
+- Ba form gửi qua `/api/openstock`, mã mới và số lượng ghi cùng một lần. Test: `test/openstock.test.mjs` (CR-030), giao diện TM-02, TM-03, TM-05, TM-06.
+- Vải đầu kỳ giữ độ dài từng cây đã gõ; nhập ở màn Nhập tồn đầu kỳ thì vẫn chia đều như cũ.
+
+Tự chốt thêm:
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Hàng ở xưởng theo size | Chỉ theo màu | App giữ hàng ở xưởng theo màu, chưa có size; màn Nhập tồn đầu kỳ cũng vậy |
+| Ô "Số lượng tồn hiện có" có sẵn ở form NVL | Đổi thành "Tồn đầu kỳ", tính vào Vốn ban đầu | Trước đây ghi thẳng vào tồn nên chênh lệch vốn tăng giả. NVL đã tạo trước bản này giữ nguyên |
+| Ngày tồn đầu kỳ | Ngày sớm nhất có dữ liệu, như mặc định ở màn Nhập tồn đầu kỳ | Form tạo mã không hỏi thêm ngày |
+| Nhân viên chi nhánh | Không nhập được tồn đầu kỳ NVL, vải, xưởng | Luật sẵn có của CR-006 B |

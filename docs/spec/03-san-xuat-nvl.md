@@ -132,9 +132,13 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (vào lãi lỗ, không vào tồn quỹ — Q3).
 - BR-NVL-05. **Tự trừ theo định mức** khi giao cat/theu/may hoặc báo cắt: cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
 
+- BR-NVL-06 (CR-030). Ô "Tồn đầu kỳ" ở form tạo mã NVL lưu qua `/api/openstock`: tính vào Vốn ban đầu, hiện ở màn Nhập tồn đầu kỳ. Trước CR-030 ô này ghi thẳng vào tồn, làm chênh lệch vốn tăng giả.
+- BR-SX-11 (CR-030). Form thêm xưởng, nơi gia công có phần "Hàng đang ở đây lúc bắt đầu dùng app": chọn mã, điền số theo màu; giá trị mỗi cái tính như màn Nhập tồn đầu kỳ. Cần `i_edit` và `m_edit`.
+
 **Vải**
 
 - BR-VAI-01. Nhập vải theo cây (m hoặc yard; "Quy đổi: 1 y = 0,9144 m chính phẩm"), từng màu × độ dài từng cây. Tiền = Σ SL × giá tệ × tỷ giá + cước (kg × giá/kg, sửa tay được); giá/m = tổng ÷ số m. Phải chọn NCC (CR-021), như BR-NVL-02; phiếu cũ không có NCC vẫn tính là đã trả đủ.
+- BR-VAI-05 (CR-026). Màn Vải có nút "+ Tạo mã vải": form như Nhập vải, số cây và số mét để trống được. Để trống: chỉ tạo mã, tồn 0, không phiếu, không nợ (giá tệ × tỷ giá ÷ quy đổi, nếu có điền, ghi làm giá tạm; lần mua đầu thay hẳn). Có số: chọn "Tồn đầu kỳ" (mặc định khi chưa chọn NCC, không ghi nợ, mục 4.4) hoặc "Hàng mua" (mặc định khi đã chọn NCC, ra phiếu nhập như BR-VAI-01). Mã trùng thì khóa nút lưu. Quyền `i_edit`.
 - BR-VAI-02. Từng cây: còn lại = m nhập − Σ đã dùng (`froll`).
 - BR-VAI-03. Kiểm kê vải: lý do Hao hụt / Đo sai lúc nhập / Mất / Vải vụn / Khác; báo đỏ khi lệch > 2% (cài được); ghi `matmv use` với SL = Σ (sổ − thực tế). Lỗi "Không có chênh lệch nào để lưu", "Số đo không được âm".
 - BR-VAI-04. Trả NCC / bán vải theo cây: "Chưa chọn cây nào", "Chọn nhà cung cấp", "Nhập tên người mua".

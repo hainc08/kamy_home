@@ -19,6 +19,7 @@
   const FORMS = [
     { id: "fcode", btn: "#fsave", code: "products", except: () => g(() => A().editing, null), key: (v) => v.trim().toUpperCase().replace(/\s+/g, "-") },
     { id: "imc", btn: "#sh [data-imok]", code: "mats", key: (v) => v.trim().toUpperCase() },
+    { id: "fbc", btn: "#sh [data-fbok]", code: "mats", off: () => !$("#kpmv"), key: (v) => v.trim().toUpperCase() }, // chỉ form Tạo mã vải: form Nhập vải được gõ mã đang có để nhập thêm
     { id: "np-n", btn: "#sh2 [data-y]", tel: "#np-p", use: "sheet", of: (i) => ({ c: "partners", doc: { kind: i.dataset.dk || "customer", branch: i.dataset.db || "" } }) },
     { id: "ep-n", btn: "#sh [data-sv]", tel: "#ep-p", use: "open", of: (i) => ({ c: "partners", except: i.dataset.dx, doc: { kind: i.dataset.dx ? db().partners[i.dataset.dx]?.kind : $("#ep-k .on")?.dataset.k || "customer", branch: i.dataset.db || "" } }) },
     { id: "isn", btn: "#sh [data-isok]", tel: "#isp", of: (i) => ({ c: "msup", except: i.dataset.dx, doc: {} }) },
@@ -40,7 +41,7 @@
   function check(F) {
     const i = document.getElementById(F.id); if (!i) return; const b = $(F.btn); if (!b) return;
     if (+i.dataset.kpgo > Date.now()) return; // đang lưu: bản vừa tạo đã vào bộ nhớ, đừng báo trùng với chính nó
-    const r = i.disabled || i.hidden || !i.value.trim() ? null : look(F, i), at = i.parentElement.classList.contains("row") ? i.parentElement : i;
+    const r = i.disabled || i.hidden || F.off?.() || !i.value.trim() ? null : look(F, i), at = i.parentElement.classList.contains("row") ? i.parentElement : i;
     let e = at.nextElementSibling?.classList.contains("kpdup") ? at.nextElementSibling : null;
     if (!r) { e?.remove(); if (b.dataset.kpdup) { delete b.dataset.kpdup; b.disabled = false; } return; }
     const html = `<b>${h(r.msg)}</b>${r.view ? `<button type="button" data-kpview="${h(r.view)}" data-nopin>Xem mã ${h(r.view)}</button>` : ""}${r.sug.map((s) => `<button type="button" data-kpsug="${h(s)}" data-nopin>${h(s)}</button>`).join("")}${r.use.slice(0, 3).map((x) => `<button type="button" data-kpuse="${h(x.id)}" data-nopin>Dùng người này: ${h(who(x))}</button>`).join("")}`;

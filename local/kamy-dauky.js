@@ -252,6 +252,15 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     if ($("#otw")) draw(); g(() => A().renderKho()); g(() => A().invSoon());
     toast(other ? "Lần bấm Lưu trước đã lưu xong với số lúc đó, số vừa sửa chưa lưu. Xem mục Đã nhập tồn đầu kỳ ở dưới, cần thì xóa dòng sai rồi nhập lại." : `Đã lưu tồn đầu kỳ: ${A().money(tot)}`, other ? 9000 : 3500);
   }
+  // Tồn đầu kỳ ngay ở form tạo mã (CR-030, kamy-taoma.js): body như lúc bấm Lưu ở màn này. ready: bản mới đã về máy chưa. Trả true nếu đã lưu.
+  let qk = null; // lần gửi không rõ kết quả: bấm lại với đúng số đó thì dùng lại mã lần lưu, không cộng hai lần
+  async function quick(body, ready) {
+    const sig = JSON.stringify(body); if (qk?.sig !== sig) { const d = new Date(A().otFirst()); qk = { sig, key: rid(), at: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() }; }
+    const r = await send({ a: "save", key: qk.key, at: qk.at, ...body }, "nhập tồn đầu kỳ"), lost = r.status === 0 || r.status >= 500;
+    if (!lost) qk = null;
+    if (r.status !== 200) { if (r.status !== -1) toast(`Chưa lưu được: ${errOf(r)}${lost ? " Bấm lưu lại, số không bị cộng hai lần." : ""}`, 7000); return false; }
+    await wait50(ready); g(() => A().renderKho()); g(() => A().invSoon()); return true;
+  }
   async function del(id) {
     const r = rows().find((x) => x.id === id); if (!r) return;
     if (!A().R("i_edit")) return toast("Bạn chưa được cấp quyền nhập tồn đầu kỳ");
@@ -281,5 +290,5 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   const st = document.createElement("style");
   st.textContent = ".kpoc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kpoc .chip{min-height:40px;max-width:100%;overflow-wrap:anywhere}.kpo0{color:#b45309}.kpog{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kpog label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}.kpog small{display:block;color:#64748b;font-weight:400;font-size:12px}.kpog input{width:100%;min-width:0;text-align:center;min-height:40px;padding:2px}.kpof .f{margin-top:8px}.kpof #kpofe[hidden]{display:none}";
   document.head.appendChild(st);
-  window.kpOt = { per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO };
+  window.kpOt = { per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick };
 })();

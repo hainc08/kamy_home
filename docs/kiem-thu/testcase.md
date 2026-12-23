@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 409 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 415 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -604,6 +604,19 @@ File `test/ui/z-sapgiao.mjs`, 7 ca.
 | SG-05 | CR-027 điều 7 | Cao | Quyền “Lập phiếu sắp hàng” của Nhân viên giao ở màn Nhân viên: mặc định bật, tắt thì trang việc ẩn nút, server chặn | Tài khoản giao1 mới tạo | Admin mở giao1 → bỏ tích Lập phiếu sắp hàng → Lưu quyền | Lúc đầu ô được tích; sau khi tắt, trang việc không còn nút + Phiếu sắp hàng, gọi API bị 403 |
 | SG-06 | CR-027 (bố cục) | Vừa | Điện thoại 360: phần tìm mã và form phiếu sắp hàng không tràn ngang, ô số đủ to để bấm | Màn rộng 360 | Mở Tìm mã, xem AO-01; mở + Phiếu sắp hàng, thêm AO-01 | Không cuộn ngang trang; ô số cao ít nhất 40px |
 | SG-07 | CR-027 (soát lại) | Cao | Đang gõ tìm mã, đang chọn khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên | Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn | Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã | Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra |
+
+## Tạo mã vải không cần nhập lô (CR-026), tồn đầu kỳ ngay ở form tạo mã vải, NVL, xưởng (CR-030)
+
+File `test/ui/z-taoma.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TM-01 | CR-026 | Cao | Tạo mã vải để trống số lượng | Có NCC Vải | Màn Vải, + Tạo mã vải: V05, màu Đen, Be, không điền cây; Tạo mã vải | Có mã V05 tồn 0; không có phiếu nhập, không nợ, không có dòng đầu kỳ; mở chi tiết V05 |
+| TM-02 | CR-026, CR-030 | Cao | Tạo mã vải có số cây, chưa chọn NCC: tồn đầu kỳ, giữ độ dài từng cây |  | V06 Đen 2 cây 60, 40,5 m; Be 1 cây 20 m; giá 40.000 | Tồn 120,5; không phiếu nhập, không nợ; Vốn ban đầu +4.820.000; ba cây đúng độ dài; có dòng ở màn Nhập tồn đầu kỳ |
+| TM-03 | CR-026, CR-030 | Cao | Chọn NCC thì là hàng mua, tự chọn lại Tồn đầu kỳ thì không ghi nợ | Có NCC Vải | V07 100 m giá 40.000, NCC Vải, lưu; V08 như vậy nhưng bấm Tồn đầu kỳ | V07 ra phiếu nhập, nợ 4.000.000; V08 không đổi nợ |
+| TM-04 | CR-026, CR-006 A | Cao | Mã vải trùng bị khóa; form Nhập vải vẫn nhập thêm được mã cũ | Đã có V1 | Tạo mã vải gõ v1; mở + Nhập vải gõ V1 | Tạo mã: báo đã có, khóa nút. Nhập vải: không khóa |
+| TM-05 | CR-030 | Cao | Tạo NVL có tồn đầu kỳ: tính vào Vốn ban đầu, giữ quy đổi |  | CUC: 1 hộp = 100 cái, 50.000/hộp, tồn đầu kỳ 3 hộp, báo khi còn 50 | Tồn 300 cái giá 500; Vốn ban đầu +150.000, chênh lệch vốn không đổi |
+| TM-06 | CR-030 | Cao | Thêm xưởng kèm hàng đang giữ | AO-01 có định mức | Thêm nhà may Xưởng Hòa, AO-01 Đen 40; thêm Xưởng Bình không có hàng | Xưởng Hòa giữ 40, giá trị 65.000 một cái, không nợ công; Xưởng Bình tạo như cũ |
 
 ## Tìm mã thì hiện đủ số hàng đang ở từng khâu sản xuất, Tổng thực tế, Chờ cắt để riêng (CR-007)
 

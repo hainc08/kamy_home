@@ -83,3 +83,19 @@ test("quyền xóa, áp giá theo từng loại; người của chi nhánh chỉ
   for (const f of [at, del]) { assert.deepEqual(f({ branch: "b1" }), [403, 200, 403, 403, 403]); assert.deepEqual(f({ make: false }), [200, 200, 200, 200, 403]); assert.deepEqual(f({ sell: false }), [403, 403, 403, 200, 200]); }
   assert.ok(reprice(db, { items: [{ id: rows[4].id, per: 1 }] }, { ...W, make: false }).done); assert.ok(reprice(db, { items: [{ id: rows[4].id, per: 1 }] }, { ...W, branch: "b1" }).done);
 });
+test("CR-030: tạo NVL có quy đổi, mức báo, định mức cùng tồn đầu kỳ trong một lần", () => {
+  const db = DB(), mats = [{ code: "CUC", name: "Cúc", unit: "cái", buyUnit: "hộp", per: 100, price: 500, minStock: 50, norm: 2, normAuto: false, note: "ghi chú" }];
+  const rows = run(db, save(db, S([{ k: "m", mat: "CUC", qty: 300 }], { mats }), W)), { at, by, ...m } = db.mats.CUC;
+  assert.deepEqual(m, { code: "CUC", name: "Cúc", unit: "cái", buyUnit: "hộp", per: 100, price: 500, stock: 300, minStock: 50, note: "ghi chú", norm: 2, normAuto: false }); assert.equal(rows[0].val, 150000);
+  for (const bad of [{ per: -1 }, { per: "x" }, { minStock: -5 }, { norm: -1 }]) assert.match(save(DB(), S([{ k: "m", mat: "CUC", qty: 1 }], { mats: [{ ...mats[0], ...bad }] }), W).error, /không đúng/);
+});
+test("CR-030: vải đầu kỳ giữ độ dài từng cây, ảnh", () => {
+  const db = DB(), mats = [{ code: "V9", name: "Kaki", fab: true, colors: ["Đen"], price: 40000, imgs: ["abc-1", "local/17-aB3.jpg", "x/../y", 5] }], c = { color: "Đen", m: 95.5, n: 9, rl: [50, 45.5] };
+  const rows = run(db, save(db, S([{ k: "f", mat: "V9", cols: [c] }], { mats }), W));
+  assert.deepEqual([rows[0].cols, rows[0].val, db.mats.V9.stock, db.mats.V9.imgs], [[{ color: "Đen", m: 95.5, n: 2, rl: [50, 45.5] }], 3820000, 95.5, ["abc-1", "local/17-aB3.jpg"]]);
+  for (const rl of [[50, 40], [95.5, 0], [100, -4.5], ["a"]]) assert.match(save(DB(), S([{ k: "f", mat: "V", cols: [{ ...c, rl }] }]), W).error, /cây vải/);
+});
+test("CR-030: xưởng mới kèm ghi chú và hàng đang giữ", () => {
+  const db = DB(); run(db, save(db, S([{ k: "sx", unit: "newunit0001", code: "A", lines: [{ color: "Đen", qty: 7 }], per: 100 }], { units: [{ id: "newunit0001", stage: "may", name: "May Ba", phone: "09", note: "gần chợ" }] }), W));
+  assert.deepEqual([db.munits.newunit0001.note, holdAt(db, "newunit0001", "A", "Đen")], ["gần chợ", 7]);
+});

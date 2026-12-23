@@ -54,12 +54,14 @@ function newProduct(x, who, now) {
 function newMat(x, who, now) {
   const code = str(x?.code, 40).toUpperCase(); if (!code || /[\/#?]/.test(code)) bad("Mã nguyên liệu không đúng");
   const fab = !!x.fab, unit = fab ? "m" : str(x.unit, 30) || "cái", p = num(x.price ?? 0); if (!(p >= 0) || p > 1e12) bad("Giá không đúng");
-  const o = { code, name: str(x.name) || code, unit, buyUnit: unit, per: 1, price: Math.round(p * 100) / 100, stock: 0, minStock: 0, note: "", at: now, by: who.uid };
-  return [code, fab ? { ...o, fab: true, imgs: [], colors: names(x.colors, "màu"), norm: 0, normAuto: false } : { ...o, norm: 1, normAuto: true }];
+  // Form tạo mã (CR-030) gửi thêm quy đổi, mức báo, định mức chung, ghi chú, ảnh; màn Nhập tồn đầu kỳ không gửi thì lấy mặc định.
+  const opt = (k, d, what, ok = (n) => n >= 0) => { if (x[k] === undefined) return d; const n = num(x[k]); if (!ok(n) || n > 1e9) bad(`${what} không đúng`); return n; };
+  const o = { code, name: str(x.name) || code, unit, buyUnit: fab ? unit : str(x.buyUnit, 30) || unit, per: fab ? 1 : opt("per", 1, "Số quy đổi", (n) => n > 0), price: Math.round(p * 100) / 100, stock: 0, minStock: opt("minStock", 0, "Mức báo sắp hết"), note: str(x.note, 500), at: now, by: who.uid };
+  return [code, fab ? { ...o, fab: true, imgs: arr(x.imgs).filter((i) => typeof i === "string" && /^[\w./-]{1,120}$/.test(i) && !i.includes("..")).slice(0, 20), colors: names(x.colors, "màu"), norm: 0, normAuto: false } : { ...o, norm: opt("norm", 1, "Định mức"), normAuto: x.normAuto === undefined ? true : x.normAuto === true }];
 }
 function newUnit(x, who, now) {
   const id = str(x?.id, 40), name = str(x?.name, 80), stage = str(x?.stage, 40); if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !name || !stage) bad("Xưởng chưa đủ thông tin");
-  return [id, { stage, name, phone: str(x.phone, 30), note: "", by: who.uid, at: now }];
+  return [id, { stage, name, phone: str(x.phone, 30), note: str(x.note, 500), by: who.uid, at: now }];
 }
 
 // who: { uid, name, edit (i_edit), sell (s_in), make (m_edit), add (p_add) }. Trả { ops, done } hoặc { error, status }.
@@ -116,11 +118,13 @@ function doSave(db, b, who, now) {
       let q, o, neg;
       if (r.k === "m") { q = r3(num(r.qty)); if (!q || Math.abs(q) > 1e9) bad(`${m.code}: số lượng không đúng`); neg = q < 0; o = { qty: q }; }
       else {
-        const cols = arr(r.cols).map((c) => ({ color: str(c?.color, 60), m: r3(num(c?.m)), n: Math.max(1, Math.round(+c?.n || 1)), fr: c?.fr })); neg = cols.some((c) => c.m < 0);
+        const cols = arr(r.cols).map((c) => ({ color: str(c?.color, 60), m: r3(num(c?.m)), n: Math.max(1, Math.round(+c?.n || 1)), fr: c?.fr, ...(c?.rl !== undefined ? { rl: arr(c.rl).map((v) => r3(num(v))), n: Math.max(1, arr(c.rl).length) } : {}) })); neg = cols.some((c) => c.m < 0);
         if (!cols.length || cols.some((c) => !c.m || Math.abs(c.m) > 1e7 || c.m < 0 !== neg)) bad(`${m.code}: số mét không đúng`);
+        // rl: độ dài từng cây (form Tạo mã vải); không có thì app chia đều cho n cây.
+        if (cols.some((c) => c.rl && (neg || !c.rl.length || c.rl.length > 1000 || c.rl.some((v) => !(v > 0)) || Math.abs(sum(c.rl, Number) - c.m) > 0.01 * c.rl.length))) bad(`${m.code}: độ dài các cây vải không khớp số mét`);
         // Bớt mét: màn hình chọn sẵn trừ ở cây nào (fr), số phải khớp nhau.
         if (neg && cols.some((c) => !isObj(c.fr) || Object.values(c.fr).some((v) => !(v > 0)) || Math.abs(sum(Object.values(c.fr), Number) + c.m) > 0.01)) bad(`${m.code}: số mét bớt không khớp các cây vải`);
-        o = { cols: cols.map((c) => (neg ? { color: c.color, m: c.m, fr: c.fr } : { color: c.color, m: c.m, n: c.n })) }; q = r3(sum(cols, (c) => c.m));
+        o = { cols: cols.map((c) => (neg ? { color: c.color, m: c.m, fr: c.fr } : { color: c.color, m: c.m, n: c.n, ...(c.rl ? { rl: c.rl } : {}) })) }; q = r3(sum(cols, (c) => c.m));
       }
       if (neg && -q > (+m.stock || 0) + 1e-6) bad(`${m.code} (trừ quá số đang có)`, 409);
       const pr = neg ? lockPrice(old, m, r.mat) : +m.price || 0;
