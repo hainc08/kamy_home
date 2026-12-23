@@ -64,13 +64,14 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | Admin | email trong `OWNER_EMAILS` | IT, bằng lệnh `reset-password.mjs` | Toàn quyền + việc riêng (§3.3) |
 | Chủ shop | `shop` | Admin | 30 quyền của Quản lý, tạo và quản lý tài khoản Member, giao việc, xem lịch sử thay đổi. Không đụng tài khoản Admin, Chủ shop khác; không làm việc ở §3.3 |
 | Bán hàng | `sales` | Admin, Chủ shop | Theo quyền được tích (§3.2) |
+| Cửa hàng chi nhánh | `branch` | Admin, Chủ shop | Vào thẳng màn chi nhánh được chọn (bắt buộc chọn khi tạo); chỉ dữ liệu chi nhánh đó và số tồn cửa hàng chính (`04` §4.1b) |
 | Thủ kho | `stock` | Admin, Chủ shop | Theo quyền được tích (§3.2), cộng giao việc cắt và giao hàng |
 | Quản lý sản xuất | `prod` | Admin, Chủ shop | Vải, NVL, phiếu cắt, xưởng, công đoạn, giao việc (CR-031). Không thấy bán hàng, công nợ khách, chi phí, lãi; server không gửi thu chi, vốn xuống máy |
 | Kế toán | `acct` | Admin, Chủ shop | Thu chi, công nợ, chi phí, Tồn quỹ, Kết sổ, báo cáo, lãi (CR-031). Không sửa kho, phiếu |
 | Nhân viên cắt | `cut` | Admin, Chủ shop | Chỉ phiếu cắt được giao cho mình (`03` §3.8) |
 | Nhân viên giao | `ship` | Admin, Chủ shop | Chỉ đơn được giao cho mình (`03` §3.8) |
 
-Sáu vai trò cuối gọi chung là Member. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
+Bảy vai trò cuối gọi chung là Member. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
 
 ### 3.2 Quyền chi tiết và vai trò mẫu
 
@@ -122,6 +123,8 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | h_view | Xem lịch sử chỉnh sửa, phiếu đã hủy, xóa, sửa (`06` §6.9, §6.10) | — | — | — | — | — |
 
 Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop có đủ mọi quyền; Admin tắt được từng quyền của Chủ shop, tắt là mất ở cả app và server (CR-023). Admin luôn đủ quyền, không ai tắt được. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
+
+**Mẫu của vai trò Cửa hàng chi nhánh (CR-009):** bán, khách trả, sắp hàng, chuyển phiếu sắp thành phiếu bán, sửa giá bán, khách (xem, sửa, thu tiền), đơn hàng (xem, sửa, hủy), báo cáo và lợi nhuận của chi nhánh, bàn giao, tiện ích. Không có giá vốn, Nhập khác, sản xuất, vải.
 
 **Mẫu của hai vai trò mới:** Quản lý sản xuất có `m_view`, `m_edit`, `m_done`, `m_pay`, `f_edit`, `j_give`, `d_del`; Kế toán có `p_cost`, `m_view`, `m_pay`, `i_view`, `i_edit`, `k_view`, `k_edit`, `k_pay`, `o_view`, `r_view`, `r_profit`, `y_fund`; cả hai có bàn giao và tiện ích (Kế toán không in tem). Bỏ tích, tích thêm từng quyền được.
 

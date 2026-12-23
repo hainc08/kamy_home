@@ -13,7 +13,7 @@ export const SLIPS = new Set(["moves", "bmoves", "payments", "bpays", "capital",
 const KIND = { move: "moves", pay: "payments", product: "products", partner: "partners", chat: "chat", pick: "picks", prod: "mprod", mpay: "mpay", bmove: "bmoves", branch: "branches", bpay: "bpays", cutord: "cutords", ship: "ships", capital: "capital", msup: "msup", msupay: "msupay", bom: "bom", mat: "mats", matmv: "matmv" };
 const SOFT = new Set(["bmove", "bpay", "cutord", "ship"]); // xóa mềm: bản ghi còn, status = deleted
 const isXf = (c, d) => c === "bmoves" && (d?.type === "in" || d?.type === "back"); // phiếu chuyển hàng hai bên: transfer.mjs lo
-const brOf = (d) => String(d?.br || d?.branch || "");
+const brOf = (d) => String(d?.br || d?.pbr || d?.branch || "");
 
 export const logDoc = (x) => (x?.kind === "move" ? x.data?.move : x?.data) || null;
 const logId = (x) => { const d = logDoc(x); return String((x.kind === "bom" ? String(x.title || "").replace(/^Định mức\s*/, "").trim() : x.kind === "product" ? d?.code : d?.id) || ""); };

@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3 và giả định G5, `04` mục 4.1 đến 4.3, `05`, `07` mục 7.4 sau khi duyệt)
-- Trạng thái dev: **Đang làm**. Đợt 1 (server chỉ gửi dữ liệu của chi nhánh) đã merge vào dev — commit 6f5bd32, ngày 23/12/2026; đợt 2, 3, 4 chưa làm. Bản thiết kế: `docs/superpowers/specs/2026-12-23-chi-nhanh-rieng-design.md`
+- Trạng thái dev: **Đang làm**. Đợt 1 (server chỉ gửi dữ liệu của chi nhánh) đã merge vào dev — commit 6f5bd32, ngày 23/12/2026; đợt 2 (giao diện, vai trò) đã merge vào dev — commit @@, ngày 23/12/2026; đợt 3, 4 chưa làm. Bản thiết kế: `docs/superpowers/specs/2026-12-23-chi-nhanh-rieng-design.md`
 - Liên quan: CR-003 (vai trò, tài khoản), CR-004 (chuyển hàng hai bên xác nhận), CR-006 phần C (gợi ý mã), CR-008 phần B (nhớ giá theo khách)
 
 ## Yêu cầu (nguyên văn)
@@ -155,4 +155,14 @@ BHXH, thuế, bảng chấm công từng ngày, quỹ riêng của chi nhánh, h
 - Giá vốn chi nhánh do server tính bằng đúng hàm của app; chỉ người có quyền Xem lợi nhuận nhận được. Số khớp máy Chủ shop.
 - Test: `test/brview.test.mjs`, giao diện `CR-01`, `CR-02`.
 
-**Đã tự chốt:** nhân viên chi nhánh không có quyền Xem lợi nhuận thì cũng không thấy giá vốn, kể cả khi đang tích Xem giá vốn (theo mục A.3). Tin Bàn giao của chi nhánh tách riêng, màn hình làm ở đợt 2.
+**Đợt 2 (23/12/2026), phần B và mục 25:**
+
+- Vai trò Cửa hàng chi nhánh, bắt buộc chọn chi nhánh khi tạo; đăng nhập vào thẳng màn chi nhánh. Đổi chi nhánh ở màn Nhân viên.
+- Màn chi nhánh có trang chủ, menu Khách, Đơn hàng, Thanh toán, Báo cáo, Bàn giao như cửa hàng chính; mỗi mã hiện tồn chi nhánh và tồn cửa hàng chính.
+- Phiếu sắp hàng riêng của chi nhánh, chuyển thành phiếu bán. In tem phiếu chi nhánh. Bàn giao riêng từng chi nhánh.
+- Admin, Chủ shop có ô "Nơi làm việc" để vào từng chi nhánh.
+- Test: `test/brview.test.mjs`, giao diện `CR-03` đến `CR-07`.
+
+**Đã tự chốt ở đợt 2:** nhận hàng từ kho tổng vẫn do cửa hàng chính lập phiếu gửi, chi nhánh duyệt (như CR-004). Phiếu sắp hàng của chi nhánh chưa giao cho Nhân viên giao. Vai trò mới không có Nhập khác, vì việc đó làm hàng tăng mà không có nợ hay tiền ra.
+
+**Đã tự chốt ở đợt 1:** nhân viên chi nhánh không có quyền Xem lợi nhuận thì cũng không thấy giá vốn, kể cả khi đang tích Xem giá vốn (theo mục A.3). Tin Bàn giao của chi nhánh tách riêng, màn hình làm ở đợt 2.

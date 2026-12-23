@@ -36,6 +36,17 @@ US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30
 US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Then chỉ thấy B, không thấy nút nhận hàng từ kho tổng.
 - BR-CNH-07. Vị trí để hàng (CR-019): mỗi chi nhánh có ô vị trí riêng trên thẻ mã hàng, nhân viên chi nhánh chỉ thấy và sửa ô của chi nhánh mình (spec 01 mục 1.2, BR-SP-10…12).
 
+### 4.1b Màn chi nhánh như cửa hàng riêng (CR-009, `local/kamy-chinhanh.js`)
+
+- BR-CNR-01. Màn chi nhánh phủ cả màn hình, menu: Trang chủ, Khách (`k_view`), Đơn hàng (`o_view`, `s_out` hoặc `s_pick`), Thanh toán (`k_view`), Báo cáo (`r_view`), Bàn giao (`c_view`). Thiếu quyền thì mục ẩn. Điện thoại ở dưới, máy tính ở trên.
+- BR-CNR-02. Mỗi mã ở trang chủ hiện "Chi nhánh n · Cửa hàng chính m". Mã chi nhánh chưa có mà cửa hàng chính còn hàng vẫn hiện, không bán được; chỉ người của cửa hàng chính thấy nút lấy hàng từ kho tổng.
+- BR-CNR-03. Admin, Chủ shop có ô "Nơi làm việc" ở trang chủ và trong màn chi nhánh. Chọn chi nhánh thì thấy đúng màn của chi nhánh đó, chọn Cửa hàng chính thì quay về.
+- BR-CNR-04. Phiếu sắp hàng của chi nhánh: `picks` có `pbr`, không trừ kho, không lẫn vào danh sách của cửa hàng chính, chưa giao được cho Nhân viên giao (server 400). Chuyển thành phiếu bán (`s_pickok`) thì ghi `bmoves` bán và đánh dấu `status:'done', bmove`.
+- BR-CNR-05. Bàn giao của chi nhánh: `chat` có `br`. Tin chi nhánh không hiện ở Bàn giao của cửa hàng chính; Admin, Chủ shop đọc ở màn chi nhánh, số tin mới hiện ở ô Nơi làm việc.
+- BR-CNR-06. Thanh toán: chỉ `bpays` của chi nhánh, lọc theo ngày, tiền vào hay ra, tiền mặt hay chuyển khoản.
+- BR-CNR-07. In tem phiếu chi nhánh ghi tên, địa chỉ, điện thoại chi nhánh.
+- BR-CNR-08. Vai trò Cửa hàng chi nhánh bắt buộc có chi nhánh. Chi nhánh bị xóa thì tài khoản không nhận dữ liệu nào, màn hình báo "Chưa có chi nhánh".
+
 ### 4.1a Chuyển hàng hai bên xác nhận (CR-004)
 
 Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST /api/transfer`, server kiểm quyền và ghi tất cả các bản liên quan một lần.

@@ -1,0 +1,233 @@
+/*
+ * kamy-chinhanh.js – màn một chi nhánh như một cửa hàng riêng (CR-009 đợt 2, docs/spec/04 mục 4.1).
+ * App vẽ khung brView, brTab (index.html); HTML_FIXES chi_nhanh_man_hinh gọi vào kpCn ở đây để đổi: ô chọn nơi làm việc, menu, trang chủ,
+ * mục Thanh toán, Bàn giao, phiếu sắp hàng của chi nhánh. Hàm của app đọc qua KPCNA (mở trong cùng nhóm sửa).
+ * Phiếu sắp hàng của chi nhánh: picks có pbr = mã chi nhánh (picks.br là phiếu cửa hàng chính sắp để chuyển sang chi nhánh).
+ */
+(function () {
+  "use strict";
+  const C = () => window.KPCNA || {}, A = () => window.KPAPP || {};
+  const $ = (q, el = document) => el.querySelector(q);
+  const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
+  const h = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const R = (k) => !!g(() => A().R(k), false), vn = (n) => (+n || 0).toLocaleString("vi-VN"), money = (n) => C().money(n);
+  const boss = () => !!g(() => A().isOwn || A().admin, false), mine = () => g(() => A().myBr(), "") || "";
+  const live = () => Object.entries(g(() => A().BRS, {}) || {}).map(([id, b]) => ({ ...b, id })).filter((b) => b.status !== "deleted").sort((a, b) => (a.at || 0) - (b.at || 0));
+  const toast = (...a) => A().toast(...a);
+
+  const css = document.createElement("style");
+  css.textContent = `#ov:has(#brw[data-brv=view]){top:var(--cnh,57px);background:var(--bg);align-items:stretch;justify-content:center}
+#ov:has(#brw[data-brv=view]) .shx{max-width:1180px;max-height:none;height:100%;border-radius:0;padding:14px max(4vw,14px) calc(84px + env(safe-area-inset-bottom))}
+#brw[data-brv=view]{display:flex;flex-direction:column}#brw[data-brv=view]>*{order:1;flex:none}#brw[data-brv=view]>[data-cnact]~*{order:5}#brw[data-brv=view]>[data-brhm]{order:6;margin-top:10px}#brw[data-brv=view] h2{margin:0;font-size:20px}
+body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:none!important}body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back+h1{display:block}
+#brw[data-brv=view]>.sbar{order:2;margin-top:8px}#brw[data-brv=view]>.attl{order:2}#brw[data-brv=view]>[data-cnact]{order:3}#brw[data-brv=view]>#brtv{order:4}
+#brw:not([data-cnt=stock])>[data-cnact],#brw[data-cnt=pay]>.sbar .satt,#brw[data-cnt=chat]>.sbar,#brw[data-cnt=rep]>.sbar{display:none!important}
+#brw[data-cnt=chat]>.row:last-of-type [data-pdfsh]{display:none}
+.cnhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.cnhd label{display:flex;gap:8px;align-items:center;font-weight:700;min-width:0}.cnhd select{min-height:44px;width:auto;max-width:62vw;font-weight:700}
+#cnwork{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-weight:700;flex-wrap:wrap}#cnwork select{width:auto;min-width:180px;flex:0 1 320px;min-height:44px}
+#brw .cnnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;margin:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.cnnav button{flex:1;min-width:0;border:0;background:none;min-height:62px;font:inherit;font-size:11.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);padding:0 2px;position:relative;cursor:pointer}.cnnav svg{width:22px;height:22px;flex:none}.cnnav button.on{color:var(--ac);font-weight:700}
+#brw [data-cnact]{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#brw [data-cnact] button{border:2px solid var(--hc,var(--line));background:color-mix(in srgb,var(--hc,#64748b) 10%,var(--bg));min-height:48px;padding:8px 12px}#brw [data-cnact] button span{color:var(--hc,var(--ink))}#brw [data-cnact] button{font-weight:700}#brw [data-xlist]{color:var(--hc)}
+#brw [data-bnew=out]{--hc:#e11d48;grid-column:1/-1}#brw [data-bnew=pick]{--hc:#0891b2}#brw [data-bnew=ret]{--hc:#d97706}#brw [data-bnew=in],#brw [data-xlist]{--hc:#059669}#brw [data-bnew=back]{--hc:#9333ea}
+.cnq{font-size:15px;margin-top:3px}.cnq b{font-size:18px}.cnq .z{color:var(--mut)}.cnc{padding:0 12px 10px;font-size:14px;color:var(--mut);flex:1}
+.cnb{display:flex;gap:8px;padding:0 12px 12px}.cnb .btn{flex:1;min-height:44px}
+#cnchat{display:flex;flex-direction:column;gap:6px}#cnbox{display:flex;gap:8px;align-items:flex-end;margin-top:10px}#cnbox textarea{flex:1;min-width:0}
+@media(min-width:900px){#ov:has(#brw[data-brv=view]) .shx{padding-bottom:24px;padding-top:0}#brw .cnnav{position:sticky;top:0;bottom:auto;order:0!important;justify-content:center;border-top:0;border-bottom:1px solid var(--line);margin:0 0 12px}.cnnav button{flex:none;flex-direction:row;min-height:50px;padding:0 18px;font-size:15px;gap:6px}#brw [data-cnact]{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#brw [data-bnew=out]{grid-column:auto}}
+@media(max-width:480px){#brw [data-cnact]{grid-template-columns:1fr 1fr}#brw [data-cnact] button span{font-size:14px!important}}`;
+  document.head.appendChild(css);
+
+  /* ---------- phiếu sắp hàng, tin nhắn của chi nhánh: app chỉ giữ của cửa hàng chính, phần có pbr, br để ở đây ---------- */
+  let PK = [], CH = [], inited = false;
+  const picks = (br) => PK.filter((k) => k.pbr === br);
+  const seenK = (br) => "kamy_cnseen_" + br, seen = (br) => +g(() => localStorage.getItem(seenK(br)), 0) || 0;
+  const see = (br) => { const t = CH.filter((m) => m.br === br).reduce((a, m) => Math.max(a, +m.at || 0), 0); if (t > seen(br)) g(() => localStorage.setItem(seenK(br), t)); };
+  const unread = (br) => (R("c_view") ? CH.filter((m) => m.br === br && m.by !== A().me && (+m.at || 0) > seen(br)).length : 0);
+  function setPicks(L) { PK = L.filter((k) => k.pbr); window.kpCnPk = PK; re(); return L.filter((k) => !k.pbr); }
+  function setChat(L) {
+    const old = new Set(CH.map((m) => m.id)), b = mine();
+    CH = L.filter((m) => m.br).sort((a, z) => (a.at || 0) - (z.at || 0));
+    if (!inited) { inited = true; for (const x of new Set(CH.map((m) => m.br))) if (!seen(x)) see(x); }
+    else {
+      const f = CH.filter((m) => !old.has(m.id) && m.by !== A().me && m.br === b);
+      if (f.length && R("c_view")) { g(() => C().ding()); if (tab() !== "chat" || !open()) toast(`💬 ${f.at(-1).name || "Nhân viên"}: ${String(f.at(-1).text || "").slice(0, 80)}`, 5000); }
+    }
+    re(); return L.filter((m) => !m.br);
+  }
+  const open = () => !!$('#ov.on #brw[data-brv="view"]'), tab = () => C().BRT;
+  function re() { work(); if (open()) { g(() => C().brTab()); badge(); } }
+
+  /* ---------- khung ---------- */
+  const TABS = [["stock", "kho", "Trang chủ", () => true], ["cust", "khach", "Khách", () => R("k_view")], ["slips", "don", "Đơn hàng", () => R("o_view") || R("s_out") || R("s_pick")], ["pay", "tien", "Thanh toán", () => R("k_view")], ["rep", "baocao", "Báo cáo", () => R("r_view")], ["chat", "chat", "Bàn giao", () => R("c_view")]];
+  function nav(t, id) {
+    const L = TABS.filter(([, , , ok]) => ok()), on = t === "pick" ? "slips" : t;
+    return `<div class="cnnav nopdf" role="navigation" aria-label="Menu chi nhánh">${L.map(([k, v, l]) => `<button data-brt="${k}" class="${k === on ? "on" : ""}">${g(() => $(`#nav [data-v="${v}"] svg`).outerHTML, "")}<span>${l}</span>${k === "chat" ? '<i class="nb" data-cnbadge hidden></i>' : ""}</button>`).join("")}</div>`;
+  }
+  // Quyền vừa bị tắt mà đang đứng ở mục đó thì về trang chủ
+  function fix() { const t = tab() === "pick" ? "slips" : tab(); if (!TABS.some(([k, , , ok]) => k === t && ok())) C().BRT = "stock"; return C().BRT; }
+  function badge() { const e = $("#brw [data-cnbadge]"), n = unread(C().BRC); if (e) { e.hidden = !n; e.textContent = n > 99 ? "99+" : n; } }
+  const opts = (cur) => `<option value=""${cur ? "" : " selected"}>Cửa hàng chính</option>${live().map((b) => { const n = unread(b.id); return `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>${h(b.name)}${n ? ` (${n} tin mới)` : ""}</option>`; }).join("")}`;
+  const head = (id) => (boss() ? `<div class="cnhd nopdf"><label>Nơi làm việc <select class="in" data-cnsw data-nodirty aria-label="Nơi làm việc">${opts(id)}</select></label></div>` : "");
+  // Ô chọn nơi làm việc ở trang chủ cửa hàng chính: chỉ Admin, Chủ shop
+  function work() {
+    const v = $("#v-kho"); let w = $("#cnwork");
+    if (!v || !boss() || !live().length) return w?.remove();
+    if (!w) { w = document.createElement("div"); w.id = "cnwork"; w.className = "nopdf"; w.innerHTML = '<label for="cnwsel">🏬 Nơi làm việc</label><select id="cnwsel" class="in" data-cnsw></select>'; v.prepend(w); }
+    const s = $("select", w), o = opts(""); if (s.kpH !== o && document.activeElement !== s) s.innerHTML = s.kpH = o;
+  }
+  document.addEventListener("change", async (e) => {
+    const s = e.target.closest?.("[data-cnsw]"); if (!s) return;
+    e.stopPropagation();
+    const id = s.value; if (s.id === "cnwsel") { s.value = ""; s.blur(); }
+    if (!id) return A().close();
+    if (s.id === "cnwsel" && !(await A().leaveOk("Mở chi nhánh"))) return;
+    C().BRT = "stock"; C().brView(id);
+  }, true);
+
+  /* ---------- trang chủ ---------- */
+  let more = 60, moreAt = "";
+  const price = (br, p) => g(() => window.kpGia.unit({ code: p.code, br, partner: "" }), null) ?? (+p.price || 0);
+  function home(id, q) {
+    const P = A().P || {}, S = A().brStock(id), sum = (o) => C().brSum(o), toks = q.split(/\s+/).filter(Boolean);
+    const at = id + "|" + q; if (at !== moreAt) { moreAt = at; more = 60; }
+    const hay = (p) => C().norm([p.code, p.name, ...(p.colors || []), ...(p.sizes || [])].join(" ")), has = (c) => Object.values(S[c] || {}).some((v) => v);
+    const L = Object.values(P).filter((p) => (has(p.code) || (!p.stop && C().total(p) > 0) || (q && !p.stop)) && (!q || toks.every((k) => hay(p).includes(k))))
+      .map((p) => ({ p, n: sum(S[p.code]), has: has(p.code) })).sort((a, b) => b.has - a.has || b.n - a.n || C().total(b.p) - C().total(a.p));
+    const here = L.filter((x) => x.has), T = here.reduce((a, x) => a + x.n, 0), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const st = C().brStat(id, +d0, Infinity), sell = C().canType("out"), adj = boss() || R("s_count") || R("p_edit");
+    const tiles = `<div class="kp nopdf"><div><b>${vn(here.length)}</b><span>mã đang có ở chi nhánh</span></div><div><b>${vn(T)}</b><span>sản phẩm ở chi nhánh</span></div>${R("o_view") ? `<button data-brt="slips"><b>${vn(st.n)}</b><span>bán hôm nay${R("k_view") ? " · " + money(st.rev) : ""}</span></button>` : ""}${R("k_view") ? `<button data-brt="cust"><b class="money pos">${money(st.debt)}</b><span>khách đang nợ</span></button>` : ""}</div>`;
+    const card = ({ p, n }) => {
+      const by = {}; for (const [k, v] of Object.entries(S[p.code] || {})) { const c = k.split("__")[0]; by[c] = (by[c] || 0) + v; }
+      const pr = price(id, p), col = Object.entries(by).filter(([, v]) => v);
+      return `<article class="tag"><div class="hd" data-brcode="${h(p.code)}"><div class="phw">${C().img(p)}</div><div style="min-width:0"><div class="cd">${h(p.code)}</div><div class="nm">${h(p.name || "")}${pr ? ` · <span style="white-space:nowrap">${money(pr)}</span>` : ""}</div><div class="cnq"><span class="${n < 0 ? "negc" : n ? "" : "z"}">Chi nhánh <b>${vn(n)}</b></span> · Cửa hàng chính <b>${vn(C().total(p))}</b></div></div></div>
+${col.length ? `<div class="cnc">${col.map(([c, v]) => `<span class="${v < 0 ? "negc" : ""}">${h(c)} ${vn(v)}</span>`).join(" · ")}</div>` : '<div class="cnc">Chi nhánh chưa có mã này.</div>'}<div class="cnb nopdf">${sell && n > 0 ? `<button class="btn" data-cnsell="${h(p.code)}">🛒 Bán</button>` : ""}${sell && !mine() && C().total(p) > 0 && n <= 0 ? `<button class="btn g" data-cnget="${h(p.code)}">📥 Lấy từ kho tổng</button>` : ""}${adj ? `<button class="btn g brsua" data-bsadj="${h(p.code)}" style="flex:0 1 auto;background:none;color:inherit;border:1px solid var(--line)" aria-label="Sửa số tồn ${h(p.code)}">Sửa tồn</button>` : ""}</div></article>`;
+    };
+    return `${q ? "" : tiles}<div class="grid">${L.slice(0, more).map(card).join("") || `<div class="empty" style="grid-column:1/-1">${q ? `Không có mã nào khớp “${h(q)}”.` : "Chi nhánh và cửa hàng chính chưa có hàng."}</div>`}</div>${L.length > more ? `<button class="btn g nopdf" data-cnmore style="width:100%;margin-top:12px">Xem thêm ${vn(L.length - more)} mã</button>` : ""}`;
+  }
+
+  /* ---------- đơn hàng: phiếu | phiếu sắp hàng ---------- */
+  function sub(on, id) {
+    const n = picks(id || C().BRC).filter((k) => k.status !== "done").length;
+    return R("s_pick") || R("s_out") ? `<div class="seg nopdf" style="margin:0 0 10px"><button data-brt="slips" class="${on === "slips" ? "on" : ""}">Phiếu</button><button data-brt="pick" class="${on === "pick" ? "on" : ""}">Phiếu sắp hàng (${n})</button></div>` : "";
+  }
+  const who = (k) => (k.partner ? A().PA[k.partner]?.name || "(đã xóa)" : "Khách lẻ"), qty = (k) => (k.lines || []).reduce((a, l) => a + (+l.qty || 0), 0);
+  function pickTab(id, q) {
+    const [f, t] = C().rng("br");
+    const L = picks(id).filter((k) => (k.status !== "done" || ((k.at || 0) >= f && (k.at || 0) <= t)) && (!q || C().norm([who(k), k.note, ...(k.lines || []).map((l) => l.code)].join(" ")).includes(q))).sort((a, b) => (a.status === "done") - (b.status === "done") || (b.at || 0) - (a.at || 0)).slice(0, 200);
+    return `${sub("pick", id)}${C().canType("pick") ? '<button class="btn" data-bnew="pick" style="margin:0 0 10px">+ Lập phiếu sắp hàng</button>' : ""}<div class="hint" style="margin:0 0 6px">Phiếu sắp hàng không trừ kho. Đang chờ hiện trước, phiếu đã bán theo thời gian chọn ở dưới.</div>${C().dateCtl("br")}
+${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0" style="width:100%;cursor:pointer;grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${h(who(k))} · ${qty(k)} cái</div><div class="sb">${C().when(k.at)} · 👤 ${h(k.byName || "")}${k.note ? " · " + h(k.note) : ""}</div></div><span class="chip${k.status === "done" ? "" : " on"}" style="min-height:26px;font-size:13px">${k.status === "done" ? "Đã bán" : "Chờ bán"}</span></div>`).join("") || '<div class="hint">Chưa có phiếu sắp hàng nào.</div>'}`;
+  }
+  const pickDoc = (k) => C().pickHTML(k).replace('<div class="inv-s">Người soạn:', () => `<div class="inv-s">Chi nhánh: <b>${h(A().BRS[k.pbr]?.name || "")}</b></div><div class="inv-s">Người soạn:`);
+  // Xem phiếu sắp hàng của chi nhánh. Trả false nếu id không phải phiếu loại này (brDoc của app xử lý tiếp).
+  function pick(id) {
+    const k = PK.find((x) => x.id === id); if (!k) return false;
+    if (window.navMark) window.navMark(C().brDoc, [id]);
+    const op = k.status !== "done", own = boss() || k.by === A().me, sell = C().canType("out") && R("s_pickok");
+    A().sheet(`<button class="btn g s" data-brbk style="margin-bottom:8px">‹ ${h(A().BRS[k.pbr]?.name || "Chi nhánh")}</button><div id="cnpk">${pickDoc(k)}</div><div class="row" style="gap:6px;margin-top:14px;flex-wrap:wrap">${op && sell ? '<button class="btn" data-cnconv>🛒 Chuyển thành phiếu bán</button>' : ""}${op && C().canType("pick") && (own || R("s_out")) ? '<button class="btn g" data-cned>Sửa</button>' : ""}${!op && k.bmove && A().BM.some((m) => m.id === k.bmove) ? '<button class="btn g" data-cnbm>Xem phiếu bán</button>' : ""}${op && (own || R("o_cancel")) ? '<button class="btn r" data-cndel>Xóa</button>' : ""}<button class="btn g" data-x>Đóng</button></div>`);
+    g(() => C().pdfBtn("Phieu sap hang chi nhanh", () => pickDoc(k), ""));
+    $("#sh").onclick = async (e) => {
+      const d = e.target.closest("button")?.dataset; if (!d) return;
+      if ("x" in d) return A().close();
+      if ("brbk" in d) { C().BRT = "pick"; return C().brView(k.pbr); }
+      const pre = { partner: k.partner || "", lines: k.lines, note: k.note || "" };
+      if ("cnconv" in d) { await A().brNew("out", k.pbr, pre); if (A().BS?.type === "out") A().BS.pick = k.id; return; }
+      if ("cned" in d) return A().brNew("pick", k.pbr, { ...pre, edit: k.id });
+      if ("cnbm" in d) return A().brDoc(k.bmove);
+      if ("cndel" in d) {
+        if (!(await A().ask(`Xóa <b>phiếu sắp hàng</b> của ${h(who(k))} (${qty(k)} cái)? Kho không thay đổi.`, "Xóa", "Xóa phiếu sắp hàng?"))) return;
+        try { await A().db.doc("picks/" + k.id).delete(); C().logDel("pick", "Phiếu sắp hàng " + (A().BRS[k.pbr]?.name || ""), who(k) + " · " + qty(k) + " sản phẩm", k); toast("Đã xóa phiếu sắp hàng"); C().BRT = "pick"; C().brView(k.pbr); } catch (er) { toast(C().writeErr(er)); }
+      }
+    };
+    return true;
+  }
+  // Gọi từ brCommit khi đang soạn phiếu sắp hàng. Trả mã phiếu, null nếu chưa lưu được.
+  async function savePick(BS, L) {
+    const db = A().db, now = Date.now(), me = A().me || "", d = { partner: BS.partner || "", reason: "store", lines: L.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty })), note: String(BS.note || "").slice(0, 300) };
+    try {
+      if (BS.edit) {
+        const up = { ...d, editedAt: now, editedBy: me, editedByName: A().myNm() };
+        await db.doc("picks/" + BS.edit).update(up); PK = PK.map((k) => (k.id === BS.edit ? { ...k, ...up } : k)); toast("Đã sửa phiếu sắp hàng"); return BS.edit;
+      }
+      const ref = db.collection("picks").doc(), k = { ...d, pbr: BS.br, status: "open", by: me, byName: A().myNm(), at: now };
+      await ref.set(k); if (!PK.some((x) => x.id === ref.id)) PK = [{ ...k, id: ref.id }, ...PK];
+      window.kpCnPk = PK; toast("Đã lưu phiếu sắp hàng. Kho không thay đổi."); return ref.id;
+    } catch (er) { toast(C().writeErr(er)); return null; }
+  }
+  async function pickDone(pk, id) {
+    try { await A().db.doc("picks/" + pk).update({ status: "done", bmove: id, doneAt: Date.now(), doneBy: A().me || "", doneByName: A().myNm() }); }
+    catch (er) { toast("Đã bán xong, nhưng chưa đánh dấu được phiếu sắp hàng: " + C().writeErr(er), 5000); }
+  }
+
+  /* ---------- thanh toán ---------- */
+  let PF = { dir: "", m: "" };
+  function payTab(id, q) {
+    const [f, t] = C().rng("br"), PA = A().PA, M = C().METHOD;
+    const base = A().BPY.filter((y) => y.br === id && y.status !== "deleted" && (y.at || 0) >= f && (y.at || 0) <= t && (!q || C().norm([PA[y.partner]?.name, PA[y.partner]?.phone, y.note].join(" ")).includes(q)));
+    const L = base.filter((y) => (!PF.dir || y.dir === PF.dir) && (!PF.m || y.method === PF.m)).sort((a, b) => (b.at || 0) - (a.at || 0)), s = (fn) => money(base.filter(fn).reduce((a, y) => a + (+y.amount || 0), 0));
+    const chip = (k, v, l) => `<button data-cnpf="${k}|${v}" class="${PF[k] === v ? "on" : ""}">${l}</button>`;
+    return `${C().dateCtl("br")}<div class="kp"><div><b class="money neg">${s((y) => y.dir === "in")}</b><span>khách trả</span></div><div><b class="money">${s((y) => y.dir !== "in")}</b><span>hoàn tiền cho khách</span></div><div><b class="money">${s((y) => y.dir === "in" && y.method === "cash")}</b><span>thu tiền mặt</span></div><div><b class="money">${s((y) => y.dir === "in" && y.method === "transfer")}</b><span>thu chuyển khoản</span></div></div>
+<div class="row nopdf" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${C().canType("out") || R("k_pay") ? '<button class="btn" data-cncol>💵 Thu nợ khách</button>' : ""}<div class="seg">${chip("dir", "", "Tất cả")}${chip("dir", "in", "Tiền vào")}${chip("dir", "out", "Tiền ra")}</div><div class="seg">${chip("m", "", "Mọi hình thức")}${chip("m", "cash", "Tiền mặt")}${chip("m", "transfer", "Chuyển khoản")}</div></div>
+<div class="hint" style="margin:0 0 6px">${vn(L.length)} lần thanh toán, mới nhất ở trên.</div>${L.slice(0, 300).map((y) => `<div class="pr" ${y.bmove ? `data-bdoc="${h(y.bmove)}"` : y.partner ? `data-bpid="${h(y.partner)}"` : ""} style="width:100%;cursor:pointer;grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${y.dir === "in" ? "Khách trả tiền" : "Hoàn tiền cho khách"} · ${h(y.partner ? PA[y.partner]?.name || "(đã xóa)" : "khách lẻ")}</div><div class="sb">${C().when(y.at)} · ${h(M[y.method] || "")}${y.note ? " · " + h(y.note) : ""}</div></div><b class="money ${y.dir === "in" ? "neg" : ""}">${y.dir === "in" ? "+" : "−"}${money(y.amount)}</b></div>`).join("") || '<div class="hint">Không có lần thanh toán nào trong thời gian này.</div>'}`;
+  }
+
+  /* ---------- bàn giao của chi nhánh ---------- */
+  function chatList(id) {
+    let last = ""; const day = (t) => new Date(t).toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit" });
+    return CH.filter((m) => m.br === id).slice(-300).map((m) => {
+      const d = day(m.at), me = m.by === A().me, x = d !== last ? `<div class="cday">${h(d)}</div>` : ""; last = d;
+      return `${x}<div class="cm${me ? " mine" : ""}"><div class="cn">${me ? "Bạn" : h(m.name || "Nhân viên")}${m.role === "owner" ? "<i>Chủ shop</i>" : ""}</div><div class="ct">${h(m.text || "")}</div><div class="cf"><span>${new Date(m.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>${me || boss() ? `<button data-cncdel="${h(m.id)}">Xóa</button>` : ""}</div></div>`;
+    }).join("") || '<p class="hint">Chưa có tin nhắn. Viết việc cần bàn giao ở ô dưới, người của chi nhánh và Chủ shop đều đọc được.</p>';
+  }
+  function chatTab(id, w) {
+    if (w.dataset.cn !== "chat" + id || !$("#cnchat", w)) {
+      w.innerHTML = `<div id="cnchat"></div>${R("c_send") ? '<div id="cnbox" class="nopdf"><textarea id="cnin" class="in" rows="2" maxlength="2000" data-nodirty placeholder="Viết tin bàn giao" aria-label="Tin bàn giao"></textarea><button class="btn" data-cnsend>Gửi</button></div>' : ""}`;
+      w.dataset.cn = "chat" + id; setTimeout(() => { const s = $("#sh"); if (tab() === "chat" && s) s.scrollTop = s.scrollHeight; }, 0);
+    }
+    const c = $("#cnchat", w), x = chatList(id); if (c.kpH !== x) { const grow = c.kpH !== undefined; c.innerHTML = c.kpH = x; if (grow) { const s = $("#sh"); s.scrollTop = s.scrollHeight; } }
+    see(id); badge(); work();
+  }
+
+  /* ---------- nối vào app ---------- */
+  const top = () => { const e = $("header"); if (e) document.documentElement.style.setProperty("--cnh", e.offsetHeight + "px"); };
+  addEventListener("resize", top);
+  function draw(id, t, q, w) {
+    top();
+    const b = $("#brw"); if (b) b.dataset.cnt = t;
+    if (t !== "chat") delete w.dataset.cn;
+    badge();
+    if (t === "stock") w.innerHTML = home(id, q);
+    else if (t === "pay") w.innerHTML = payTab(id, q);
+    else if (t === "pick") w.innerHTML = pickTab(id, q);
+    else if (t === "chat") chatTab(id, w);
+    else return false;
+    return true;
+  }
+  function click(t, id) {
+    const d = t.dataset, go = (p) => { p; return true; };
+    if (d.cnpk) return go(A().brDoc(d.cnpk));
+    if (d.cnsell) return go(A().brNew("out", id, { codes: [d.cnsell] }));
+    if (d.cnget) return go(A().brNew("in", id, { codes: [d.cnget] }));
+    if ("cnmore" in d) { more += 120; return go(C().brTab()); }
+    if (d.cnpf !== undefined) { const [k, v] = d.cnpf.split("|"); PF[k] = v; return go(C().brTab()); }
+    if ("cncol" in d) return go((async () => { const p = await C().pickPartner("customer", "", { br: id }); if (p) C().brCollect(id, p); else if (p === "") toast("Chọn tên khách để thu nợ"); })());
+    if ("cnsend" in d) return go((async () => {
+      const i = $("#cnin"), v = i.value.trim(); if (!v) return; t.disabled = true;
+      try { await A().db.collection("chat").add({ text: v.slice(0, 2000), by: A().me || "", name: A().myNm() || "Nhân viên", role: boss() ? "owner" : "staff", br: id, at: Date.now() }); i.value = ""; } catch (er) { toast(C().writeErr(er)); }
+      t.disabled = false;
+    })());
+    if (d.cncdel) return go((async () => {
+      const m = CH.find((x) => x.id === d.cncdel); if (!m || !(await A().ask(`Xóa tin nhắn “${h(String(m.text || "").slice(0, 80))}”?`, "Xóa"))) return;
+      try { await A().db.doc("chat/" + m.id).delete(); C().logDel("chat", `Tin nhắn của ${m.name || "Nhân viên"}`, m.text || "", m); toast("Đã xóa tin nhắn"); } catch (er) { toast(C().writeErr(er)); }
+    })());
+    return false;
+  }
+  window.kpCn = { nav, fix, head, draw, click, sub, pick, savePick, pickDone, setPicks, setChat, work };
+  // Dữ liệu tới trước khi file này chạy: app giữ tạm ở kpCnQ
+  for (const [k, L] of Object.entries(window.kpCnQ || {})) k === "picks" ? C().setPK(setPicks(L)) : C().setCM(setChat(L));
+  setInterval(() => { g(work); lost(); }, 1500);
+  // Tài khoản Cửa hàng chi nhánh mà chi nhánh đã bị xóa: server không gửi gì, báo rõ thay vì hiện kho trống.
+  function lost() {
+    const on = window.KPME?.role === "branch" && !!g(() => A().loaded, false) && !mine(); let e = $("#cnlost");
+    if (!on) return e?.remove();
+    if (!e) { e = document.createElement("div"); e.id = "cnlost"; e.className = "kpov"; e.innerHTML = '<div class="kpbox"><h2>Chưa có chi nhánh</h2><p>Chi nhánh của tài khoản này không còn hoạt động. Nhờ Admin hoặc Chủ shop chọn lại chi nhánh ở mục Nhân viên.</p><button class="btn" onclick="location.reload()">Tải lại</button></div>'; document.body.appendChild(e); }
+  }
+})();

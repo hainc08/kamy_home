@@ -24,7 +24,7 @@ async function one(c) {
     s = await env({ auth, extra, files: files?.(), noPin });
     if (seed) await s.seed(seed);
     const page = async (o = {}) => {
-      const p = await C.page(s.base, { init, cookie: o.cookie, vp: (arg("vp") || o.vp || c.vp) === "pc" ? PC : PHONE });
+      const p = await C.page(s.base, { init, cookie: o.cookie, vp: { pc: PC, 360: { ...PHONE, width: 360 } }[arg("vp") || o.vp || c.vp] || PHONE });
       pages.push(p); if (!o.raw) await p.open(); return p;
     };
     const p = raw ? null : await page();

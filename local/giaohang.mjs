@@ -22,7 +22,7 @@ const BUSY = "Đơn này vừa được xử lý ở máy khác, xem lại đơn
 // Số phiếu giống app (onoN): thứ tự theo thời gian trong cả nhóm.
 function numbers(docs) {
   const m = new Map();
-  Object.entries(docs || {}).sort((a, b) => (+a[1].at || 0) - (+b[1].at || 0) || a[0].localeCompare(b[0])).forEach(([id], i) => m.set(id, "#" + (i + 1)));
+  Object.entries(docs || {}).filter(([, d]) => !d.pbr).sort((a, b) => (+a[1].at || 0) - (+b[1].at || 0) || a[0].localeCompare(b[0])).forEach(([id], i) => m.set(id, "#" + (i + 1)));
   return m;
 }
 // Đơn đang có hiệu lực. Phiếu sắp hàng đã bán theo cách cũ, đã xóa thì đơn chờ giao không còn tác dụng.
@@ -53,6 +53,7 @@ function group(L) {
 export function deliAssign(db, { id, uid, pick }, who, now = Date.now()) {
   const k = pick || own(db.picks, id), cur = own(db.delis, id), live = liveDeli(db, id);
   if (!k) return bad(404, "Phiếu sắp hàng này không còn nữa");
+  if (k.pbr) return bad(400, "Phiếu sắp hàng của chi nhánh không giao cho Nhân viên giao"); // CR-009
   if (k.status === "done") return bad(409, "Phiếu sắp hàng này đã xong, không giao được nữa");
   if (live && live.st !== "todo") return bad(409, pickLock(db, id));
   if (!uid) return { ops: cur?.st === "todo" ? [{ kind: "del", c: "delis", id }] : [] };

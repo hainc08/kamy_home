@@ -240,7 +240,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   const MONEY = new Set(["price", "cost", "amount", "total", "paid", "discount", "ship", "debt", "val", "unit"]);
   const RLAB = () => { const o = {}; g(() => A().RGR.forEach((gr) => gr[1].forEach(([k, l]) => (o[k] = gr[0] + ": " + l))), 0); return o; };
   const VAL = {
-    role: { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", cut: "Nhân viên cắt", ship: "Nhân viên giao", editor: "Quản lý", contributor: "Nhân viên" },
+    role: { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", branch: "Cửa hàng chi nhánh", cut: "Nhân viên cắt", ship: "Nhân viên giao", editor: "Quản lý", contributor: "Nhân viên" },
     st: { todo: "chưa làm", doing: "đang cắt", reported: "đã báo cắt xong", done: "đã giao" },
   };
   const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"], res: ["Khôi phục", "kp-add"], wipe: ["Xóa lịch sử", "kp-del"] };

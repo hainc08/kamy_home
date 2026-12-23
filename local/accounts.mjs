@@ -4,8 +4,8 @@
  * Bảng users: khóa là email với Admin và tài khoản cũ, là "u:<uid>" với tài khoản tạo mới. Chỉ khóa email mới so với OWNER_EMAILS,
  * nên khai email nào khi tạo tài khoản cũng không thành Admin được.
  */
-export const ROLES = { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", cut: "Nhân viên cắt", ship: "Nhân viên giao" };
-export const MEMBER = ["sales", "stock", "prod", "acct", "cut", "ship"];
+export const ROLES = { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", branch: "Cửa hàng chi nhánh", cut: "Nhân viên cắt", ship: "Nhân viên giao" };
+export const MEMBER = ["sales", "stock", "prod", "acct", "branch", "cut", "ship"];
 export const WORKER = ["cut", "ship"]; // chỉ dùng trang việc của mình, không vào app
 
 export const RIGHT_KEYS = ["p_view", "p_add", "p_edit", "p_del", "p_cost", "s_in", "s_ret", "s_out", "s_rets", "s_pick", "m_view", "m_edit", "m_done", "m_pay",
@@ -17,6 +17,7 @@ const TEMPLATE = {
   shop: RIGHT_KEYS,
   sales: [...COMMON, "p_cost", "k_view"],
   stock: [...COMMON, "p_add", "p_edit", "p_del", "s_in", "s_ret", "m_view", "m_edit", "m_done", "j_give", "s_count", "d_del"],
+  branch: [...COMMON, "o_cancel", "k_view", "k_edit", "k_pay", "r_view", "r_profit"], // CR-009: đủ việc của một shop ở chi nhánh mình
   prod: ["p_view", "m_view", "m_edit", "m_done", "m_pay", "f_edit", "j_give", "d_del", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"],
   acct: ["p_view", "p_cost", "m_view", "m_pay", "i_view", "i_edit", "k_view", "k_edit", "k_pay", "o_view", "r_view", "r_profit", "y_fund", "c_view", "c_send", "x_pdf", "x_ai"],
 };

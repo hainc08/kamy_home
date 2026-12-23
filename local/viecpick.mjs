@@ -47,7 +47,7 @@ export const customers = (db) => Object.entries(db.partners || {}).filter(([, p]
 // Số phiếu giống app (onoN): thứ tự theo thời gian trong cả nhóm.
 function numbers(docs) {
   const m = new Map();
-  Object.entries(docs || {}).sort((a, b) => (+a[1].at || 0) - (+b[1].at || 0) || a[0].localeCompare(b[0])).forEach(([id], i) => m.set(id, "#" + (i + 1)));
+  Object.entries(docs || {}).filter(([, d]) => !d.pbr).sort((a, b) => (+a[1].at || 0) - (+b[1].at || 0) || a[0].localeCompare(b[0])).forEach(([id], i) => m.set(id, "#" + (i + 1)));
   return m;
 }
 const nameOf = (db, code) => String(own(db.products, String(code))?.name || "");

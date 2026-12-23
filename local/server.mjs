@@ -42,11 +42,11 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 11; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 12; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"), TG_JS = path.join(HERE, "kamy-tygia.js"), TGR_JS = path.join(HERE, "tygia.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CN_JS = path.join(HERE, "kamy-chinhanh.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"), TG_JS = path.join(HERE, "kamy-tygia.js"), TGR_JS = path.join(HERE, "tygia.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const GH_JS = path.join(HERE, "kamy-giaohang.js"); // đơn giao từ phiếu sắp hàng (CR-012)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
@@ -235,7 +235,9 @@ const canHistory = (u) => isMember(u) && !isWorker(u) && hasRight(u, "h_view");
 // Người xem lịch sử: all thấy hết; boss (Chủ shop bị tắt bớt quyền) thấy mọi chi nhánh, tài khoản, nhưng bị che phần thiếu quyền.
 const viewerOf = (u) => { const boss = canManageStaff(u); return { all: boss && RIGHT_KEYS.every((k) => hasRight(u, k)), boss, right: (k) => hasRight(u, k), branch: boss ? "" : branchOf(u) }; };
 // Chi nhánh của nhân viên, như myBr trong app: có tên trong danh sách nhân viên của chi nhánh còn hoạt động.
-const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.status !== "deleted" && ((b.staff || []).includes(u.uid) || (u.email && (b.emails || []).includes(u.email))))?.[0] || "";
+// Tài khoản Cửa hàng chi nhánh mà chi nhánh đã xóa hoặc bị gỡ tên thì trả NO_BR: không thuộc đâu, không được nhận dữ liệu cửa hàng chính.
+const NO_BR = "-";
+const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.status !== "deleted" && ((b.staff || []).includes(u.uid) || (u.email && (b.emails || []).includes(u.email))))?.[0] || (u.role === "branch" ? NO_BR : "");
 const canAssign = (u) => isMember(u) && (u.owner || hasRight(u, "j_give")) && (canManageStaff(u) || !branchOf(u)); // việc cắt, giao là của cửa hàng chính
 const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
@@ -341,7 +343,7 @@ function auditDiff(prev, next, c) {
   walk("", isObj(prev) ? prev : {}, isObj(next) ? next : {}, 0);
   return out;
 }
-const brOf = (d) => (isObj(d) ? String(d.br || d.branch || "") : ""); // chi nhánh của bản ghi
+const brOf = (d) => (isObj(d) ? String(d.br || d.pbr || d.branch || "") : ""); // chi nhánh của bản ghi
 const docTitle = (d) => (isObj(d) ? String(d.code || d.name || d.title || d.text || d.note || "").slice(0, 120) : "");
 function displayName(u) {
   if (NO_AUTH) return "Chủ shop";
@@ -722,6 +724,14 @@ const mustRole = (u, role) => {
   must(!(MEMBER.includes(role) || role === "shop") && "Chọn vai trò cho tài khoản");
   must(role === "shop" && !u.owner && "Chỉ Admin cấp được vai trò Chủ shop", 403);
 };
+const liveBranch = (id) => typeof id === "string" && Object.hasOwn(db.branches || {}, id) && db.branches[id].status !== "deleted";
+// Vai trò Cửa hàng chi nhánh gắn với đúng một chi nhánh (CR-009). Ghi tên vào danh sách nhân viên của chi nhánh đó, gỡ khỏi chi nhánh khác.
+async function putBranch(uid, br, write) {
+  for (const [id, b] of Object.entries(db.branches || {})) {
+    const L = b.staff || [], has = L.includes(uid);
+    if (has !== (id === br)) await write("update", "branches", id, { staff: id === br ? [...L, uid] : L.filter((x) => x !== uid) });
+  }
+}
 const cleanName = (s, d) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || d;
 const cleanEmail = (s) => String(s ?? "").trim().toLowerCase();
 
@@ -734,6 +744,7 @@ async function accountApi(op, b, u, req) {
     must(checkUser(user)); mustFree(user);
     must(role === "shop" && !email && "Tài khoản Chủ shop cần có email");
     if (email) mustEmail(email);
+    must(role === "branch" && !liveBranch(b.br) && "Chọn chi nhánh cho tài khoản Cửa hàng chi nhánh");
     must(checkPw(b.password, user));
     const rights = cleanRights(role);
     for (const k of RIGHT_KEYS) if (k !== "p_view" && k !== "a_staff" && !hasRight(u, k)) rights[k] = false; // không cấp quyền mà người tạo đang bị tắt
@@ -746,11 +757,13 @@ async function accountApi(op, b, u, req) {
         await write("set", "members", uid, memberDoc(a));
         await write("set", "staff", uid, staffDoc(rights));
       }
+      if (role === "branch") await putBranch(uid, b.br, write);
       await write("set", ACCOUNTS, uid, role === "ship" && !hasRight(u, "s_pick") ? { ...a, pick: false } : a); // không cấp quyền mà người tạo đang bị tắt
     } catch (e) {
       delete users[key];
       await store.delUser(key).catch(() => {});
       for (const c of ["members", "staff"]) if (db[c]?.[uid]) await writeDoc("del", c, uid, null, "", u, act);
+      if (role === "branch") await putBranch(uid, "", write).catch(() => {});
       if (e instanceof Deny) throw e;
       console.error("Lỗi tạo tài khoản:", e.message);
       throw new Deny(503, "Chưa lưu được, thử lại sau");
@@ -772,6 +785,9 @@ async function accountApi(op, b, u, req) {
     must(a.role === "shop" && !a.email && "Tài khoản Chủ shop cần có email");
     if (b.locked !== undefined) a.locked = !!b.locked;
     const worker = WORKER.includes(a.role), newRole = a.role !== cur.role;
+    const toBr = b.br !== undefined ? String(b.br || "") : newRole && a.role === "branch" ? branchOf({ uid, email: a.email }) : null; // null: không đổi nơi làm việc
+    must(a.role === "branch" && toBr !== null && !liveBranch(toBr) && "Chọn chi nhánh cho tài khoản Cửa hàng chi nhánh");
+    must(toBr && !liveBranch(toBr) && "Không tìm thấy chi nhánh này");
     // Nhân viên giao chỉ có một quyền: Lập phiếu sắp hàng (CR-027), lưu ở accounts.pick, mặc định bật
     const shipR = a.role === "ship" && !newRole && isObj(b.rights) && Object.keys(b.rights).every((k) => k === "s_pick");
     if (shipR && b.rights.s_pick !== undefined) {
@@ -789,6 +805,7 @@ async function accountApi(op, b, u, req) {
     if (!x.owner) {
       if (!worker) {
         await write("set", "members", uid, memberDoc(a, db.members?.[uid]));
+        if (toBr !== null) await putBranch(uid, toBr, write);
         if (rights) await write("set", "staff", uid, staffDoc(rights));
       }
       await write("set", ACCOUNTS, uid, a);
@@ -1478,6 +1495,36 @@ const HTML_FIXES = {
     ["function rcBuild(){if(RCOST)return RCOST;let W={},R;", "function rcBuild(){if(RCOST)return RCOST;{const z=window.kpBrc&&kpBrc();if(z)return z}let W={},R;"],
     ["rcBuild:()=>rcBuild(),get PRD()", "rcBuild:()=>rcBuild(),brRe:()=>brRe(),get PRD()"],
   ],
+  // CR-009 đợt 2: màn chi nhánh như cửa hàng chính (local/kamy-chinhanh.js), phiếu sắp hàng riêng (picks.pbr), bàn giao riêng (chat.br), in tem phiếu chi nhánh
+  chi_nhanh_man_hinh: [
+    ["/* ---------- bấm mã hàng: tồn kho chính và từng chi nhánh ---------- */", "BRTY.pick='Phiếu sắp hàng';BRIC.pick='📋';{const _d=brDoc;brDoc=function(id){if(window.kpCn&&kpCn.pick(id))return;return _d.apply(this,arguments)}}\n" +
+      "{const _a=brAct;brAct=function(){const L=_a.apply(this,arguments);if(canType('pick'))L.splice(L.length&&L[0][0]==='out'?1:0,0,['pick','📋 Phiếu sắp hàng']);return L}}\n" +
+      "window.KPCNA={get BRT(){return BRT},set BRT(v){BRT=v},get BRC(){return BRC},brView:i=>brView(i),brTab:()=>brTab(),brDoc:i=>brDoc(i),brStat:(i,f,t)=>brStat(i,f,t),brSum:o=>brSum(o),brCollect:(b,p)=>brCollect(b,p),pickPartner:(k,c,o)=>pickPartner(k,c,o)," +
+      "pickHTML:k=>pickHTML(k),pdfBtn:(...a)=>pdfBtn(...a),img:p=>img(p),total:p=>total(p),dateCtl:i=>dateCtl(i),rng:i=>rng(i),when:t=>when(t),money:n=>money(n),norm:t=>norm(t),canType:t=>canType(t),ding:()=>ding(),logDel:(...a)=>logDel(...a),writeErr:e=>writeErr(e),METHOD,setPK:v=>{PK=v},setCM:v=>{CM=v}};\n" +
+      "/* ---------- bấm mã hàng: tồn kho chính và từng chi nhánh ---------- */"],
+    ["function brView(id,keep){const b=BRS[id];if(!b)return brHome(keep);", "function brView(id,keep){const b=BRS[id];if(!b)return brHome(keep);if(window.kpCn)kpCn.fix();"],
+    ["const sw=brList().length>1?", "const sw=window.kpCn?kpCn.head(id):brList().length>1?"],
+    ["<div class=\"kp\" style=\"margin:10px 0\">${brAct(id)", "<div class=\"kp\" data-cnact style=\"margin:10px 0\">${brAct(id)"],
+    ["<div class=\"seg\" style=\"margin:8px 0 10px\">${BRTABS.map(([k,l])=>`<button data-brt=\"${k}\" class=\"${BRT===k?'on':''}\">${l}</button>`).join('')}</div>", "${window.kpCn?kpCn.nav(BRT,id):`<div class=\"seg\" style=\"margin:8px 0 10px\">${BRTABS.map(([k,l])=>`<button data-brt=\"${k}\" class=\"${BRT===k?'on':''}\">${l}</button>`).join('')}</div>`}"],
+    ["function brTab(){const id=BRC,w=$('#brtv');if(!w)return;const q=norm(BRQ.trim());", "function brTab(){const id=BRC,w=$('#brtv');if(!w)return;const q=norm(BRQ.trim());if(window.kpCn&&kpCn.draw(id,BRT,q,w))return;"],
+    ["w.innerHTML=`${dateCtl('br')}<div class=\"seg\" style=\"margin:0 0 8px;flex-wrap:wrap\">${[['all','Tất cả']", "w.innerHTML=`${window.kpCn?kpCn.sub('slips',id):''}${dateCtl('br')}<div class=\"seg\" style=\"margin:0 0 8px;flex-wrap:wrap\">${[['all','Tất cả']"],
+    ["const d=t.dataset;if(t.closest('.sbar'))return;", "const d=t.dataset;if(t.closest('.sbar'))return;if(window.kpCn&&kpCn.click(t,id))return;"],
+    ["async function brNew(type,br,pre={}){if(!brOK())", "async function brNew(type,br,pre={}){if(!(type==='pick'?canType('pick'):brOK()))"],
+    ["${brPriced(t)?`<label class=\"f\" for=\"bs-p\">Khách hàng</label>", "${brPriced(t)||t==='pick'?`<label class=\"f\" for=\"bs-p\">Khách hàng</label>"],
+    ["<small>còn ${brSum(src[p.code])}</small></button>`", "<small>còn ${brSum(src[p.code])}${BS.type==='in'?'':' · cửa hàng chính '+total(p)}</small></button>`"],
+    ["if(t!=='ret'&&t!=='xin'){const old=BS.edit?", "if(t!=='ret'&&t!=='xin'&&t!=='pick'){const old=BS.edit?"],
+    ["async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();", "async function brCommit(L,paid){const t=BS.type,br=BS.br,now=Date.now();if(t==='pick')return kpCn.savePick(BS,L);"],
+    ["if(t==='in'&&pk){try{await db.doc('picks/'+pk)", "if(t==='out'&&pk)await kpCn.pickDone(pk,id);if(t==='in'&&pk){try{await db.doc('picks/'+pk)"],
+    ["PK=s.docs.map(d=>({...d.data(),id:d.id}));try{renderPicks();pkMode()}catch{}", "{const L=s.docs.map(d=>({...d.data(),id:d.id}));if(window.kpCn)PK=kpCn.setPicks(L);else{(window.kpCnQ=window.kpCnQ||{}).picks=L;PK=L.filter(k=>!k.pbr)}}try{renderPicks();pkMode()}catch{}"],
+    ["function onChat(docs){const prev=cmMax;", "function onChat(docs){if(window.kpCn)docs=kpCn.setChat(docs);else{(window.kpCnQ=window.kpCnQ||{}).chat=docs;docs=docs.filter(m=>!m.br)}const prev=cmMax;"],
+    ["()=>PK,()=>MMV,", "()=>PK,()=>window.kpCnPk||[],()=>MMV,"],
+    ["function temData(m){const pa=PA[m.partner],pays=PY.filter(y=>y.move===m.id),", "function temData(m){const pa=PA[m.partner],pays=m.br?BPY.filter(y=>y.bmove===m.id&&y.status!=='deleted'):PY.filter(y=>y.move===m.id),"],
+    ["'kamyhome')}</div><div class=\"t-c t-tt\">${T}</div>", "'kamyhome')}</div>${m.br&&BRS[m.br]?`<div class=\"t-c t-sm\">${esc([brName(m.br),BRS[m.br].addr,BRS[m.br].phone].filter(Boolean).join(' · '))}</div>`:''}<div class=\"t-c t-tt\">${T}</div>"],
+    ["const m=MV.find(x=>x.id===id);if(!m)return toast('Chưa tải xong phiếu, thử lại sau giây lát');", "const m=MV.find(x=>x.id===id)||BM.find(x=>x.id===id);if(!m)return toast('Chưa tải xong phiếu, thử lại sau giây lát');"],
+    ["if('vo' in b.dataset)return viewOrder(id);\n  if(b.dataset.sz", "if('vo' in b.dataset)return m.br?brDoc(id):viewOrder(id);\n  if(b.dataset.sz"],
+    ["<div class=\"row\" style=\"gap:6px;margin-top:12px\">${can&&!del&&ed?", "<div class=\"row\" style=\"gap:6px;margin-top:12px\">${!del&&brPriced(m.type)&&R('x_tem')?'<button class=\"btn g\" data-bdtem>In tem</button>':''}${can&&!del&&ed?"],
+    ["if('bddel' in d)return brDel(m);if('bdrs' in d)", "if('bdtem' in d)return printSheet(m.id);if('bddel' in d)return brDel(m);if('bdrs' in d)"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -1494,7 +1541,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
@@ -1518,9 +1565,9 @@ const server = http.createServer(async (req, res) => {
       const u = who(req);
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-chinhanh.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-chinhanh.js" ? CN_JS : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });

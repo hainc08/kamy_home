@@ -125,12 +125,13 @@ erDiagram
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |
 | audit (lịch sử chỉnh sửa) | `GET /api/audit`: Admin, Chủ shop, người có `h_view` (server lọc dòng, bỏ giá vốn, tiền công) | chỉ server ghi; xóa qua `/api/audit/delete`, `/api/audit/wipe`: Admin, Chủ shop |
 
-**Nhân viên chi nhánh (CR-009 đợt 1, `local/brview.mjs`):** người không phải Admin, Chủ shop mà có tên trong `branches.staff` chỉ nhận dữ liệu của chi nhánh đó. Lọc theo danh sách cho phép: nhóm không có trong bảng thì không gửi.
+**Nhân viên chi nhánh (CR-009, `local/brview.mjs`):** người không phải Admin, Chủ shop mà có tên trong `branches.staff` chỉ nhận dữ liệu của chi nhánh đó. Lọc theo danh sách cho phép: nhóm không có trong bảng thì không gửi.
 
 | Nhóm | Nhận được |
 | --- | --- |
 | products | Mọi mã, có tồn cửa hàng chính, không có giá vốn |
-| bmoves, bpays, transfers, picks, chat | Bản có `br` là chi nhánh đó; không có giá vốn từng dòng, phí chuyển hàng |
+| picks | Phiếu do chi nhánh lập (`pbr` là chi nhánh đó). `picks.br` là phiếu cửa hàng chính sắp để chuyển đi, không gửi |
+| bmoves, bpays, transfers, chat | Bản có `br` là chi nhánh đó; không có giá vốn từng dòng, phí chuyển hàng |
 | partners, carriers | Người dùng được ở chi nhánh (`02` §2.1) hoặc đã có phiếu ở đó; không có NCC, không có nợ đầu kỳ ở nơi khác |
 | bprice, branches, staff, members | Của chi nhánh, của chính mình; đồng nghiệp chỉ có tên |
 | munits | Chỉ tên xưởng có trên phiếu gửi lại xưởng của chi nhánh |

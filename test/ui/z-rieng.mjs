@@ -6,7 +6,7 @@ import { ON, shop, SALES } from "./c-quyen.mjs";
 const O = { ...ON, raw: true }, T0 = Date.now() - 9e6;
 const L = (q, o = {}) => [{ code: "AO-01", color: "Đen", size: "S", qty: q, unit: 0, cost: 100000, ...o }];
 const bm = (br, type, q, i, o = {}) => ({ br, type, partner: "", lines: L(q, o.l), note: "", by: "x", byName: "Demo", at: T0 + i * 1000, ...o });
-const SEED = () => ({
+export const SEED = () => ({
   ...base({ "Đen__S": 60 }), ...units, branches: { b1: { name: "Cửa hàng Q1", at: 1 }, b2: { name: "Cửa hàng Q2", at: 2 } },
   partners: { k1: { kind: "customer", name: "Khách Q1", branch: "b1", createdAt: 1 }, k2: { kind: "customer", name: "Khách Q2", branch: "b2", createdAt: 1 }, kc: { kind: "customer", name: "Khách chính", createdAt: 1 } },
   moves: {
@@ -38,4 +38,45 @@ tc("CR-02", "CR-009 A2, A3", "Cao", "Nhân viên chi nhánh bán hàng bình th�
   eq(await p.ev("[P['AO-01'].cost??null,P['AO-01'].stock['Đen__S'],BM.every(m=>m.br==='b1'&&m.lines.every(l=>l.cost===undefined)),R('p_cost'),R('r_profit'),brList().length]"), [null, 60, true, false, false, 1], "dữ liệu trên máy");
   const n = s.list("bmoves").length; await p.run((o) => T.br(o), { type: "out", cells: { "Đen|S": 2 }, price: 250000, partner: "k1" });
   const L2 = s.list("bmoves"); eq(L2.length, n + 1, "có phiếu"); const m = L2.sort((a, b) => b.at - a.at)[0]; eq([m.br, m.lines[0].qty, m.lines[0].cost], ["b1", 2, s.all("products")["AO-01"].cost], "phiếu trên server");
+});
+
+const doi = (x, to = 5000) => T.until(() => __ev(x), to, x);
+const NV_CN = async (s, own) => (await mkAcc(s.base, own, { user: "cnq1", role: "branch", br: "b1" })).cookie;
+tc("CR-03", "CR-009 mục 25", "Cao", "Admin tạo tài khoản Cửa hàng chi nhánh, phải chọn chi nhánh; đăng nhập vào thẳng trang chủ chi nhánh", { ...O, given: "Hai chi nhánh Q1, Q2", steps: "Nhân viên → Tạo tài khoản → vai trò Cửa hàng chi nhánh, chọn Q1; đăng nhập bằng tài khoản đó", expect: "Trang chủ Q1 có nút bán, sắp hàng, menu 6 mục; mỗi mã có tồn chi nhánh và cửa hàng chính; không có vải, sản xuất" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, SEED()); const o = await vao(page, own), pw = "cn-" + Date.now();
+  const r = await o.run(async (pw) => { show("nhanvien"); await T.sel('[data-kpa="new"]'); const f = T.q(".kpbox"), an = f.querySelector("[data-rbr]").hidden; T.set(".kpbox [name=user]", "cuahang1"); T.set(".kpbox [name=role]", "branch"); const hien = !f.querySelector("[data-rbr]").hidden; T.set(".kpbox [name=pw]", pw); f.querySelector(".btn:not([type])").click(); await T.sl(200); const con = !!T.q(".kpbox"); T.set(".kpbox [name=rbr]", "b1"); f.querySelector(".btn:not([type])").click(); await T.until(() => !T.q(".kpbox"), 4000, "tạo xong"); return [an, hien, con]; }, pw);
+  eq(r, [true, true, true], "ô chi nhánh ẩn, hiện, chưa chọn thì chưa tạo");
+  const { login } = await import("../helpers.mjs"); const p = await vao(page, (await login(s.base, "cuahang1", pw)).cookie);
+  const t = await p.run(async () => { await T.until(() => T.q("#brw .cnnav"), 5000, "menu"); return { nav: T.qa("#brw .cnnav button span").map(T.n), act: T.qa("#brw [data-cnact] [data-bnew]").map((x) => x.dataset.bnew), ma: T.n(T.q('#brtv [data-brcode="AO-01"] .cnq')), chon: !!T.q("[data-cnsw]"), txt: T.text("#sh"), tran: document.documentElement.scrollWidth > innerWidth + 1 }; });
+  eq(t.nav, ["Trang chủ", "Khách", "Đơn hàng", "Thanh toán", "Báo cáo", "Bàn giao"], "menu"); eq(t.act, ["out", "pick", "ret", "back", "xout"], "nút việc (nhận hàng từ kho tổng do cửa hàng chính lập)");
+  eq([t.ma, t.chon, t.tran], ["Chi nhánh 2 · Cửa hàng chính 60", false, false], "tồn hai nơi, không có ô đổi nơi làm việc, không tràn"); yes(/Cửa hàng Q1/.test(t.txt) && !/vải|xưởng may|Giá vốn/i.test(t.txt), "chữ trên màn");
+});
+tc("CR-04", "CR-009 B", "Cao", "Phiếu sắp hàng riêng của chi nhánh: lập, sửa, chuyển thành phiếu bán; cửa hàng chính không lẫn", { ...O, given: "Tài khoản Cửa hàng chi nhánh Q1", steps: "Lập phiếu sắp 2 cái cho Khách Q1, sửa thành 1, chuyển thành phiếu bán", expect: "Tồn không đổi khi sắp; bán xong tồn trừ 1, phiếu sắp ghi Đã bán; danh sách phiếu sắp của cửa hàng chính trống" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, SEED()), ck = await NV_CN(s, own), p = await vao(page, ck), o = await vao(page, own);
+  await p.run((x) => T.br(x), { type: "pick", cells: { "Đen|S": 2 }, partner: "k1", note: "Giao chiều" });
+  let L = s.list("picks"); eq(L.length, 1, "có phiếu"); eq([L[0].pbr, L[0].br, L[0].partner, L[0].lines[0].qty, L[0].status, L[0].lines[0].unit], ["b1", undefined, "k1", 2, "open", undefined], "phiếu sắp");
+  yes(await p.run(() => /PHIẾU SẮP HÀNG/.test(T.text("#cnpk")) && /Cửa hàng Q1/.test(T.text("#cnpk"))), "mở phiếu"); eq(await p.ev("brSum(brStock('b1')['AO-01'])"), 2, "tồn không đổi");
+  await o.run(() => T.until(() => (window.kpCnPk || []).length, 4000, "Admin nhận phiếu")); eq(await o.ev("PK.length"), 0, "cửa hàng chính không lẫn");
+  await p.run(async () => { await T.sel("[data-cned]"); await T.sl(200); T.set('#sh [data-bq="AO-01"]', 1); await T.sel("#sh [data-bsok]"); await T.asks(3, 500); await T.sl(500); });
+  eq(s.list("picks")[0].lines[0].qty, 1, "đã sửa");
+  await p.run(async () => { await T.until(() => T.q("[data-cnconv]"), 4000, "nút chuyển"); await T.sel("[data-cnconv]"); await T.sl(250); await T.sel("#sh [data-bsok]"); await T.asks(3, 500); await T.sl(700); });
+  const k = s.list("picks")[0], m = s.all("bmoves")[k.bmove]; eq([k.status, m?.type, m?.br, m?.partner, m?.lines[0].qty, m?.lines[0].unit], ["done", "out", "b1", "k1", 1, 250000], "phiếu bán, giá gần nhất của khách"); eq(await p.ev("brSum(brStock('b1')['AO-01'])"), 1, "tồn sau bán");
+});
+tc("CR-05", "CR-009 B2", "Cao", "Thanh toán, Bàn giao của chi nhánh tách riêng", { ...O, given: "Tài khoản Q1 và Admin cùng mở", steps: "Q1 thu nợ 100.000, gửi tin bàn giao; Admin chọn nơi làm việc Q1", expect: "Khoản thu nằm ở Thanh toán của Q1; tin không vào Bàn giao cửa hàng chính; Admin thấy cả hai khi chọn Q1" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, SEED()), p = await vao(page, await NV_CN(s, own)), o = await vao(page, own);
+  await p.run(async () => { await T.sel('.cnnav [data-brt="pay"]'); await T.sel("[data-cncol]"); await T.sel('#sh2 [data-pick="k1"]'); await T.until(() => T.q("#bc-a"), 3000, "ô thu nợ"); T.set("#bc-a", 100000); await T.sel("#sh2 [data-y]"); await T.sl(500); __ev("BRT='pay';brView('b1')"); await T.until(() => /100\.000/.test(T.text("#brtv")), 3000, "khoản thu");
+    await T.sel('.cnnav [data-brt="chat"]'); T.set("#cnin", "Còn 2 đơn chưa giao"); await T.sel("[data-cnsend]"); await T.until(() => /Còn 2 đơn/.test(T.text("#cnchat")), 3000, "tin"); });
+  eq([s.list("bpays").at(-1).br, s.list("chat")[0].br], ["b1", "b1"], "trên server");
+  const r = await o.run(async () => { await T.until(() => /1 tin mới/.test(T.text("#cnwork")), 5000, "báo tin mới"); const cm = __ev("CM.length"); T.set("#cnwsel", "b1"); await T.until(() => T.q("#brw .cnnav"), 3000, "màn chi nhánh"); await T.sel('.cnnav [data-brt="chat"]'); const c = T.text("#cnchat"); await T.sel('.cnnav [data-brt="pay"]'); const y = T.text("#brtv"); T.set("#brw [data-cnsw]", ""); await T.sl(300); return { cm, c, y, dong: !T.q("#ov.on"), tin: /tin mới/.test(T.text("#cnwork")) }; });
+  eq([r.cm, r.dong, r.tin], [0, true, false], "không lẫn vào cửa hàng chính, về lại cửa hàng chính, đã đọc"); yes(/Còn 2 đơn/.test(r.c) && /100\.000/.test(r.y), "Admin thấy");
+});
+tc("CR-06", "CR-009 B5", "Cao", "Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả", { ...O, given: "Nhân viên Q1 không có quyền Xem báo cáo, Xem khách", steps: "Mở chi nhánh, mở một phiếu bán, In tem", expect: "Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1" }, async ({ s, page }) => {
+  const { own, nv, uid } = await shop(s, { ...SALES, k_view: false }, SEED()); await gan(s, own, uid); const p = await vao(page, nv);
+  eq(await p.run(async () => { await T.until(() => T.q("#brw .cnnav"), 5000, "menu"); return T.qa("#brw .cnnav button span").map(T.n); }), ["Trang chủ", "Đơn hàng", "Bàn giao"], "menu");
+  const t = await p.run(async () => { __ev("brDoc('a9')"); await T.sel("[data-bdtem]"); return [T.q("#temsz") ? 1 : 0, __ev("temBill(BM.find(m=>m.id==='a9'))")]; }); eq(t[0], 1, "màn in tem"); yes(/Cửa hàng Q1/.test(t[1]), t[1].slice(0, 300));
+});
+tc("CR-07", "CR-009 B1", "Vừa", "Màn chi nhánh không tràn ngang ở 360 px và trên máy tính", { ...O, given: "Admin", steps: "Mở từng mục của chi nhánh ở 360 px và trên máy tính", expect: "Không tràn, nút cao từ 44 px" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, SEED());
+  for (const vp of ["360", "pc"]) { const p = await page({ cookie: own, vp }); await p.run(() => T.until(() => __ev("!!P['AO-01']&&permReady&&BM.length>0"), 8000, "app"));
+    const r = await p.run(async () => { __ev("brView('b1')"); const o = []; for (const t of ["stock", "cust", "slips", "pick", "pay", "rep", "chat"]) { __ev(`BRT='${t}';brView('b1',true)`); await T.sl(120); const s = T.q("#sh"), hd = document.querySelector("header").getBoundingClientRect().bottom; if (t === "stock" && T.q("#brw .cnnav").getBoundingClientRect().top < hd - 1) o.push("menu bị đầu trang che"); if (T.q("#brw h2").getBoundingClientRect().top > T.q("#brtv").getBoundingClientRect().top) o.push(t + " tên nằm dưới"); if (s.scrollWidth > s.clientWidth + 1) o.push(t + " tràn " + s.scrollWidth + ">" + s.clientWidth); for (const b of T.qa(".cnnav button, .cnb .btn")) if (T.vis(b) && b.getBoundingClientRect().height < 44) o.push(t + " nút thấp " + T.n(b)); } return o; }); eq(r, [], vp); }
 });

@@ -17,7 +17,7 @@ const placeName = (db, pl) => (pl === MAIN ? "cửa hàng chính" : "chi nhánh 
 export function legacyIndex(db) {
   const M = new Map(), add = (id, pl) => { if (id && typeof id === "string") (M.get(id) || M.set(id, new Set()).get(id)).add(pl); };
   for (const c of ["moves", "payments"]) for (const x of Object.values(db[c] || {})) add(x?.partner, MAIN);
-  for (const x of Object.values(db.picks || {})) if (x && !x.br) add(x.partner, MAIN);
+  for (const x of Object.values(db.picks || {})) if (x && !x.br) add(x.partner, x.pbr || MAIN);
   for (const x of Object.values(db.ships || {})) { add(x?.tp, MAIN); add(x?.partner, MAIN); }
   for (const c of ["bmoves", "bpays"]) for (const x of Object.values(db[c] || {})) if (x?.br && x.status !== "deleted") add(x.partner, x.br);
   return M;
@@ -60,6 +60,6 @@ export function placeBlock(db, c, prev, next) {
   if (c === "moves") return chk("partner", MAIN, "partners");
   if (c === "bmoves") return next.br ? chk("partner", next.br, "partners") : "";
   if (c === "ships") return chk("tp", MAIN, "partners") || chk("partner", MAIN, "partners") || chk("car", MAIN, "carriers");
-  if (c === "picks") return (next.br ? "" : chk("partner", MAIN, "partners")) || chk("car", MAIN, "carriers");
+  if (c === "picks") return (next.br ? "" : chk("partner", next.pbr || MAIN, "partners")) || chk("car", MAIN, "carriers");
   return "";
 }

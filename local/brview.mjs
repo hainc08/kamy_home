@@ -31,7 +31,8 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
       if (!rep) for (const k of ["lines", "recv", "hold"]) if (x[k]) x[k] = bare(x[k]);
       return x;
     }
-    case "bpays": case "picks": case "chat": return d.br === br ? d : undefined;
+    case "bpays": case "chat": return d.br === br ? d : undefined;
+    case "picks": return d.pbr === br ? d : undefined; // pbr: phiếu sắp hàng của chi nhánh. picks.br là phiếu cửa hàng chính sắp để chuyển sang chi nhánh
     case "partners":
       if (d.kind !== "customer" || !(usableAt(d, br, c) || d.branch === br || U().has("p:" + id))) return undefined;
       return d.ndBr === br ? d : omit(d, ND);
@@ -53,7 +54,8 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
 export function brBlock(db, br, uid, c, id, prev, next) {
   const all = (f) => [prev, next].every((x) => !x || f(x));
   switch (c) {
-    case "bmoves": case "bpays": case "picks": case "chat": return !all((x) => x.br === br);
+    case "bmoves": case "bpays": case "chat": return !all((x) => x.br === br);
+    case "picks": return !all((x) => x.pbr === br && !x.br);
     case "partners": return !all((x) => x.kind === "customer" && x.branch === br);
     case "products": return !prev || !next || [...new Set([...Object.keys(prev), ...Object.keys(next)])].some((k) => k !== "loc_" + br && k !== "updatedAt" && JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
     case "bprice": return !id.startsWith(br + "__");
@@ -71,7 +73,8 @@ export const costLines = (db, L, old) => (Array.isArray(L) ? L.map((l) => { if (
 export function fill(db, br, kind, c, prev, data) {
   let d = data;
   const put = (o) => { d = { ...d, ...o }; };
-  if (!prev && (c === "chat" || c === "picks")) put({ br });
+  if (!prev && c === "chat") put({ br });
+  if (!prev && c === "picks") put({ pbr: br });
   if (!prev && c === "partners" && !d.branch) put({ branch: br });
   if (c === "bmoves" && Array.isArray(d.lines)) put({ lines: costLines(db, d.lines, prev?.lines) });
   if (kind === "set" && prev) {

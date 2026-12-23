@@ -11,7 +11,8 @@ const DB = { branches: { b1: { name: "Q1", staff: ["u1", "u2"] }, b2: { name: "Q
 test("see: nhóm lạ, nhóm của cửa hàng chính không gửi; bản của chi nhánh khác không gửi", () => {
   const S = (c, id, d, rep = false) => see(DB, "b1", "u1", c, id, d, rep);
   for (const c of ["moves", "payments", "capital", "mprod", "matmv", "mats", "msup", "bom", "mpay", "msupay", "carpay", "cutords", "ships", "delis", "cutjobs", "ksclose", "logs", "backups", "nhommoi"]) assert.equal(S(c, "x", { br: "b1" }), undefined, c);
-  for (const c of ["bmoves", "bpays", "transfers", "picks", "chat"]) assert.deepEqual([!!S(c, "x", { br: "b1" }), S(c, "x", { br: "b2" }), S(c, "x", {})], [true, undefined, undefined], c);
+  for (const c of ["bmoves", "bpays", "transfers", "chat"]) assert.deepEqual([!!S(c, "x", { br: "b1" }), S(c, "x", { br: "b2" }), S(c, "x", {})], [true, undefined, undefined], c);
+  assert.deepEqual([!!S("picks", "x", { pbr: "b1" }), S("picks", "x", { pbr: "b2" }), S("picks", "x", { br: "b1" }), S("picks", "x", {})], [true, undefined, undefined, undefined], "chỉ phiếu sắp hàng do chi nhánh lập");
   assert.deepEqual([S("settings", "openstock", {}), S("settings", "fundopen", {}), !!S("settings", "app", {})], [undefined, undefined, true]);
   assert.deepEqual([S("branches", "b2", DB.branches.b2), S("staff", "u2", {}), S("members", "u2", { name: "Hai", email: "e" }), S("members", "u3", { name: "Ba" })], [undefined, undefined, { name: "Hai" }, undefined]);
   assert.deepEqual([S("munits", "x1", { name: "May A", stage: "may", phone: "1" }), S("munits", "x2", { name: "B" })], [{ name: "May A", stage: "may" }, undefined]);
@@ -32,6 +33,7 @@ test("brBlock: chặn ghi vào nơi khác kể cả đổi br; mã hàng chỉ �
   assert.deepEqual([B("bmoves", "x", undefined, { br: "b1" }), B("bmoves", "x", undefined, { br: "b2" }), B("bmoves", "x", { br: "b2" }, { br: "b1" }), B("bmoves", "x", { br: "b2" }, undefined)], [false, true, true, true]);
   assert.deepEqual([B("products", "A", P, { ...P, loc_b1: "kệ 1" }), B("products", "A", P, { ...P, stock: {} }), B("products", "B", undefined, P)], [false, true, true]);
   assert.deepEqual([B("partners", "p", undefined, { kind: "customer", branch: "b1" }), B("partners", "p", { kind: "customer", share: ["b1"] }, { kind: "customer", share: ["b1"], name: "x" })], [false, true]);
+  assert.deepEqual([B("picks", "x", undefined, { pbr: "b1" }), B("picks", "x", undefined, { br: "b1" }), B("picks", "x", { pbr: "b2" }, { pbr: "b1" }), B("picks", "x", undefined, { pbr: "b1", br: "b1" })], [false, true, true, true]);
   for (const c of ["moves", "payments", "capital", "mprod", "mats", "settings", "branches", "cutords"]) assert.equal(B(c, "x", undefined, { br: "b1" }), true, c);
 });
 test("fill: điền giá vốn cho dòng phiếu, dòng cũ giữ giá cũ; ghi cả bản không làm mất phần đã ẩn", () => {
@@ -105,4 +107,24 @@ test("thời gian thực: phiếu nơi khác không tới máy chi nhánh; giá 
   assert.equal((await call(own, "/api/update", { c: "branches", id: "b2", data: { staff: [a.uid, b.uid] }, act: { tk: await ticket(s.base, own, PIN) } })).status, 200);
   const d = await x.doi((e) => x.ev.indexOf(e) >= n && e[0] === "snapshot" && e[1].branches.b2 && !e[1].branches.b1); assert.deepEqual([Object.keys(d.bmoves).sort(), Object.keys(d.moves)], [["c2", "q2"], []]);
   x.dong(); y.dong();
+});
+
+test("vai trò Cửa hàng chi nhánh: phải chọn chi nhánh, tạo xong thuộc đúng chi nhánh; bị gỡ tên thì không nhận dữ liệu cửa hàng chính", async () => {
+  const pw = newPw(), tao = (o) => call(own, "/api/accounts/create", { user: "cnq1", name: "Q1", role: "branch", password: pw, ...o });
+  assert.deepEqual([(await tao({})).status, (await tao({ br: "khong" })).status], [400, 400]);
+  const c = await tao({ br: "b1" }); assert.equal(c.status, 200, c.body.error); const uid = c.body.uid;
+  assert.ok(rec("branches").b1.staff.includes(uid));
+  const q = rec("staff")[uid].rights; assert.deepEqual([q.s_out, q.k_pay, q.r_profit, q.s_in, q.p_cost, q.i_edit, q.t_ok], [true, true, true, false, false, false, false]);
+  const ck = (await login(s.base, "cnq1", pw)).cookie, x = await nghe(ck), d = await x.snap(); x.dong(); assert.deepEqual([Object.keys(d.branches), Object.keys(d.moves)], [["b1"], []]);
+  assert.equal(await ghi(ck, "picks", "pk1", { partner: "k1", lines: [l(1)], status: "open", at: 9 }), 200); assert.deepEqual([rec("picks").pk1.pbr, rec("picks").pk1.br], ["b1", undefined]);
+  assert.equal(await ghi(ck, "picks", "pk2", { partner: "k2", pbr: "b1", lines: [l(1)], status: "open", at: 9 }), 409, "khách của Q2");
+  const sua = (b) => call(own, "/api/accounts/update", { uid, ...b });
+  assert.equal((await sua({ br: "" })).status, 400); assert.equal((await sua({ br: "b2" })).status, 200); assert.deepEqual([rec("branches").b1.staff.includes(uid), rec("branches").b2.staff.includes(uid)], [false, true]);
+  // chi nhánh bị xóa
+  assert.equal((await call(own, "/api/update", { c: "branches", id: "b2", data: { status: "deleted" }, act: { tk: await ticket(s.base, own, PIN) } })).status, 200);
+  const y = await nghe(ck), e = await y.snap(); y.dong(); assert.deepEqual([Object.keys(e.branches), Object.keys(e.bmoves), Object.keys(e.partners), Object.keys(e.moves), Object.keys(e.capital)], [[], [], [], [], []]);
+  assert.equal(await ghi(ck, "moves", "m9", { type: "out", reason: "store", partner: "kc", lines: [l(1, { unit: 200 })], at: 9 }), 403);
+  // đổi vai trò sang Cửa hàng chi nhánh
+  assert.equal((await call(own, "/api/accounts/update", { uid: b.uid, role: "branch" })).status, 400, "chi nhánh cũ đã xóa, chưa chọn chi nhánh mới");
+  assert.equal((await call(own, "/api/accounts/update", { uid: b.uid, role: "branch", br: "b1" })).status, 200); assert.ok(rec("branches").b1.staff.includes(b.uid));
 });

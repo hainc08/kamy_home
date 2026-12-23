@@ -37,8 +37,9 @@ test("khôi phục phiếu cũ, nạp sao lưu, đổi tên màu: không bị ch
   assert.equal((await w("set", { c: "products", id: "A", data: { code: "A", colors: ["Đen tuyền"], sizes: ["S"], stock: {} }, ren: { from: "A", colors: { "Đen": "Đen tuyền" }, sizes: {} } })).status, 200);
   assert.equal(raw("moves").sl.lines[0].color, "Đen tuyền");
 });
+const VER = +fs.readFileSync(new URL("../local/server.mjs", import.meta.url), "utf8").match(/CLIENT_VER = (\d+)/)[1];
 test("trang mở từ bản trước bị chặn ngay lần ghi đầu", async () => {
-  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 9 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 11 })).status, 200);
+  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: VER - 1 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: VER })).status, 200);
 });
 test("CR-033: phiếu bán khách lẻ mới phải trả đủ; có khách, xuất khác, sửa phiếu cũ không xét", async () => {
   const S = { type: "out", reason: "store", partner: "", note: "", lines: [L({ qty: 2, unit: 200000 })], at: 7 };
