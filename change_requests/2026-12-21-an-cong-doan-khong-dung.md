@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 21/12/2026 (yêu cầu khách đánh số "18"; không phải CR-018 của dự án)
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.1, 3.3 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 4, làm cùng CR-011 (chưa merge vào dev)
+- Trạng thái dev: **Đã merge vào dev — commit cc45c9c, ngày 23/12/2026**
 - Liên quan: CR-011 (phiếu cắt), CR-018 (hoàn thiện nhập kho), CR-006 phần B (hàng đang ở xưởng), CR-007 (hiện hàng ở từng công đoạn)
 
 ## Yêu cầu (nguyên văn)
