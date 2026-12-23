@@ -71,3 +71,18 @@ export function bpriceBad(db, id, prev, next, { place, boss, right }) {
   if (boss) return "";
   return right && place === d.br ? "" : 403;
 }
+// Người không có quyền Sửa giá bán (s_price, CR-031): giá phiếu bán phải là giá tự điền, giá theo loại khách, giá trên phiếu sắp hàng đang mở của khách đó,
+// hoặc giá đã có trên chính phiếu đang sửa. Giá 0 của phiếu xuất khác (tặng, mẫu) không tính. Trả câu báo, "" nếu được.
+export function priceBad(db, c, prev, next) {
+  if (!next || next.type !== "out" || next.status === "deleted" || (c !== "moves" && c !== "bmoves")) return "";
+  const br = c === "bmoves" ? next.br || "" : "", partner = next.partner || "", at = (l) => [l.code, l.color, l.size || "", Math.round(+l.unit || 0)].join("|");
+  const old = new Set((prev?.lines || []).map(at)), src = { P: db.products, MV: Object.values(db.moves || {}), BM: Object.values(db.bmoves || {}), PA: db.partners, BP: db.bprice };
+  const pk = new Set(Object.values(db.picks || {}).filter((k) => k && k.status !== "done" && (k.partner || "") === partner).flatMap((k) => (k.lines || []).filter((l) => +l.unit > 0).map((l) => l.code + "|" + Math.round(+l.unit))));
+  for (const l of next.lines || []) {
+    const u = Math.round(+l.unit || 0);
+    if (old.has(at(l)) || pk.has(l.code + "|" + u) || (!u && next.reason !== "store" && next.reason !== "online")) continue;
+    const s = salePrice({ ...src, br, partner, code: l.code, color: l.color, size: l.size });
+    if (s && u !== s.unit && u !== s.tier.price) return `Bạn chưa được cấp quyền sửa giá bán. ${[l.code, l.color, l.size].filter(Boolean).join(" ")}: giá là ${s.unit.toLocaleString("vi-VN")}`;
+  }
+  return "";
+}

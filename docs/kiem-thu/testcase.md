@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 436 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 440 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -618,6 +618,17 @@ File `test/ui/z-nhomnvl.mjs`, 4 ca.
 | NN-02 | CR-032 | Cao | Bấm nhóm: tích sẵn, cộng dồn nhóm thứ hai, lưu theo định mức chung | Nhóm Quần bò có 1 NVL đã xóa; nhóm Áo | Bấm Quần bò, rồi Áo, Lưu | Quần bò tích 3; thêm Áo thành 4, không trùng; số lượng theo định mức chung 2 |
 | NN-03 | CR-032 | Cao | Tạo, sửa, xóa nhóm mà không mất phần đang nhập | Chưa có nhóm | Tích KHUY, KHOA; Tạo nhóm Quần bò; tạo trùng tên; sửa thêm CHI; xóa | Nhóm có đúng NVL; trùng tên bị báo; xóa nhóm không đổi định mức, không mất ô đang tích |
 | NN-04 | CR-032, CR-008 | Cao | Sao lưu, xóa toàn bộ rồi khôi phục giữ nhóm phụ kiện và giá riêng chi nhánh | Có 2 nhóm, 1 giá riêng | Sao lưu; xóa toàn bộ; khôi phục | Hai nhóm và giá riêng còn đủ |
+
+## Quyền tách ra, vai trò Quản lý sản xuất, Kế toán (CR-031)
+
+File `test/ui/z-quyen.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| QS-01 | CR-031 | Cao | Admin tạo tài khoản Quản lý sản xuất, Kế toán ở màn Nhân viên; mở ra thấy đúng quyền mẫu | Admin ở màn Nhân viên | Tạo hai tài khoản bằng hộp Tạo tài khoản, mở từng người | Có đủ hai vai trò; Kế toán không có ô Rút tiền; quyền tích đúng mẫu |
+| QS-02 | CR-031 | Cao | Quản lý sản xuất: mở được Vải, NVL, sản xuất; không có Khách, Đơn hàng, Báo cáo, Kết sổ, Bán hàng | Đăng nhập tài khoản Quản lý sản xuất | Xem trang chủ, mở NVL | Đúng các mục |
+| QS-03 | CR-031 | Cao | Kế toán: có Khách, Báo cáo, Kết sổ, Tồn quỹ, ghi chi phí; không mở được kiểm kê, tạo NVL | Đăng nhập tài khoản Kế toán | Xem trang chủ, Kết sổ, Tồn quỹ, form chi phí; mở kiểm kê, tạo NVL | Phần tiền mở được, phần kho báo chưa được cấp quyền |
+| QS-04 | CR-031 | Cao | Không có quyền Sửa giá bán: ô giá trên phiếu bán khóa, bán đúng giá tự điền vẫn được | Nhân viên bán hàng bị tắt Sửa giá bán | Mở phiếu bán AO-01, bấm vào ô giá | Ô giá chỉ đọc, có câu báo; nhân viên có quyền thì sửa được |
 
 ## Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá (CR-027)
 

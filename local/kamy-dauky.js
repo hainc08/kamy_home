@@ -75,7 +75,7 @@
   // Có giá lần đầu thì máy đang mở (người có quyền tồn kho) tự báo server áp giá, một lần duy nhất. Chờ hai nhịp cho giá đứng yên.
   let last = "", until = Date.now() + 4000, busy = false;
   setInterval(async () => {
-    if (busy || Date.now() < until || !g(() => A().loaded && A().R("i_edit"), false)) return;
+    if (busy || Date.now() < until || !g(() => A().loaded && A().R("f_edit"), false)) return;
     const items = rows().filter((r) => r.np).map((r) => g(() => priced(r), null)).filter(Boolean), sig = JSON.stringify(items);
     if (!items.length || sig !== last) { last = items.length ? sig : ""; return; }
     busy = true;
@@ -113,8 +113,8 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   /* ---------- tạo mã ngay trong màn ---------- */
   const KIND = {
     p: { t: "Tạo mã hàng mới", right: "p_add", f: [["code", "Mã hàng", "VD: B05"], ["name", "Tên hàng", ""], ["colors", "Màu, cách nhau bằng dấu phẩy", "Đen, Trắng"], ["sizes", "Size, cách nhau bằng dấu phẩy", "S, M, L"], ["cost", "Giá vốn một cái (chưa biết thì để trống)", "0"], ["price", "Giá bán", "0"]] },
-    m: { t: "Tạo mã NVL mới", right: "i_edit", f: [["code", "Mã NVL", "VD: NVL05"], ["name", "Tên", ""], ["unit", "Đơn vị dùng", "cái, cuộn, m"], ["price", "Giá một đơn vị (chưa biết thì để trống)", "0"]] },
-    f: { t: "Tạo mã vải mới", right: "i_edit", f: [["code", "Mã vải", "VD: V05"], ["name", "Tên vải", ""], ["colors", "Màu, cách nhau bằng dấu phẩy", "Đen, Trắng"], ["price", "Giá một mét (chưa biết thì để trống)", "0"]] },
+    m: { t: "Tạo mã NVL mới", right: "f_edit", f: [["code", "Mã NVL", "VD: NVL05"], ["name", "Tên", ""], ["unit", "Đơn vị dùng", "cái, cuộn, m"], ["price", "Giá một đơn vị (chưa biết thì để trống)", "0"]] },
+    f: { t: "Tạo mã vải mới", right: "f_edit", f: [["code", "Mã vải", "VD: V05"], ["name", "Tên vải", ""], ["colors", "Màu, cách nhau bằng dấu phẩy", "Đen, Trắng"], ["price", "Giá một mét (chưa biết thì để trống)", "0"]] },
     u: { t: "Thêm nơi gia công", right: "m_edit", f: [["name", "Tên", "VD: Xưởng may Hòa"], ["phone", "Số điện thoại", ""]] },
   };
   const kindOf = (t) => (t === "m" || t === "f" ? t : "p"), split = (v) => String(v || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
@@ -263,7 +263,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   }
   async function del(id) {
     const r = rows().find((x) => x.id === id); if (!r) return;
-    if (!A().R("i_edit")) return toast("Bạn chưa được cấp quyền nhập tồn đầu kỳ");
+    if (!A().R("f_edit")) return toast("Bạn chưa được cấp quyền nhập tồn đầu kỳ");
     if (r.k === "f") {
       const used = g(() => sum(A().fabRolls(r.mat).filter((o) => o.buy === "ot_" + r.id), (o) => +o.used || 0), 0);
       if (used > 0.001) return toast(`Vải tồn đầu kỳ này đã cắt hoặc đã điều chỉnh ${used.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} m, không xóa được. Muốn bớt số thì nhập số mét âm ở tab Vải.`, 6000);

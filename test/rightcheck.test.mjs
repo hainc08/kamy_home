@@ -19,7 +19,7 @@ const CHAN = [
   ["khách trả", ["set", "moves", "x", undefined, { type: "ret" }], ["s_ret"]],
   ["phiếu bán", ["set", "moves", "x", undefined, { type: "out" }], ["s_out"]],
   ["trả NCC", ["set", "moves", "x", undefined, { type: "rets" }], ["s_rets"]],
-  ["kiểm kê", ["set", "moves", "x", undefined, { type: "adj" }], ["p_edit"]],
+  ["kiểm kê", ["set", "moves", "x", undefined, { type: "adj" }], ["s_count"]],
   ["hoàn thiện về kho", ["set", "moves", "x", undefined, { type: "in", reason: "prod" }], ["m_done"]],
   ["sửa phiếu", ["set", "moves", "m1", { type: "out", note: "" }, { type: "out", note: "a" }], ["o_edit"]],
   ["hủy phiếu", ["del", "moves", "m1", { type: "out" }, undefined], ["o_cancel"]],
@@ -39,10 +39,10 @@ const CHAN = [
   ["phiếu may", ["set", "mprod", "x", undefined, { op: "out", lines: [] }], ["m_edit"]],
   ["trả tiền công", ["set", "mpay", "x", undefined, { amount: 1 }], ["m_pay"]],
   ["chi phí", ["set", "capital", "x", undefined, { kind: "exp" }], ["i_edit"]],
-  ["sửa NVL", ["update", "mats", "x", { name: "a" }, { name: "b" }], ["i_edit"]],
-  ["nhập NVL", ["set", "matmv", "x", undefined, { type: "buy" }], ["i_edit"]],
-  ["sửa giá thành", ["set", "bom", "x", { wage: 1, mats: [] }, { wage: 2, mats: [] }], ["i_edit"]],
-  ["NCC vải", ["set", "msup", "x", undefined, { name: "a" }], ["i_edit"]],
+  ["sửa NVL", ["update", "mats", "x", { name: "a" }, { name: "b" }], ["f_edit"]],
+  ["nhập NVL", ["set", "matmv", "x", undefined, { type: "buy" }], ["f_edit"]],
+  ["sửa giá thành", ["set", "bom", "x", { wage: 1, mats: [] }, { wage: 2, mats: [] }], ["f_edit"]],
+  ["NCC vải", ["set", "msup", "x", undefined, { name: "a" }], ["f_edit"]],
   ["trả NCC vải", ["set", "msupay", "x", undefined, { amount: 1 }], ["i_edit"]],
   ["nhắn bàn giao", ["set", "chat", "x", undefined, { text: "chào" }], ["c_send"]],
 ];
@@ -62,7 +62,7 @@ test("phần app tự ghi kèm việc chính không đòi thêm quyền", () => 
   assert.equal(only(["m_edit"], ...sua("mats", { stock: 3 }, { stock: 2 })), true, "trừ tồn vải");
   assert.equal(only(["m_edit"], "del", "moves", "sx", db.moves.sx, undefined), true, "xóa phiếu hoàn thiện thì bỏ phiếu nhập của nó");
   assert.equal(only(["o_cancel"], "del", "payments", "y", { amount: 1, move: "m1" }, undefined), true, "hủy phiếu thì bỏ khoản thu của phiếu");
-  assert.equal(only(["s_out"], ...sua("picks", { status: "open" }, { status: "done", moveId: "m" })), true, "bán từ phiếu sắp hàng");
+  assert.equal(only(["s_pickok"], ...sua("picks", { status: "open" }, { status: "done", moveId: "m" })), true, "bán từ phiếu sắp hàng");
   assert.equal(only(["m_edit"], "set", "chat", "x", undefined, { text: "✂️ Phiếu cắt hàng mới" }), true, "tin báo tự động");
   assert.equal(only(["s_pick"], "set", "chat", "x", undefined, { text: "tin tự gõ", pick: "" }), false, "tin tự gõ vẫn cần quyền nhắn");
 });
@@ -92,5 +92,5 @@ test("CR-024 mục 7: lưu công đoạn cần quyền ghi sản xuất, cài đ
 });
 test("CR-032: tạo, sửa, xóa nhóm phụ kiện cần quyền ghi vốn, NVL", () => {
   const G = { name: "Quần bò", mats: ["KHUY"] };
-  for (const a of [["set", "matgroups", "g", undefined, G], ["set", "matgroups", "g", G, { ...G, name: "Quần" }], ["del", "matgroups", "g", G, undefined]]) assert.deepEqual([only(["i_edit"], ...a), only(["m_edit", "p_edit", "s_in"], ...a)], [true, false], a[0]);
+  for (const a of [["set", "matgroups", "g", undefined, G], ["set", "matgroups", "g", G, { ...G, name: "Quần" }], ["del", "matgroups", "g", G, undefined]]) assert.deepEqual([only(["f_edit"], ...a), only(["m_edit", "p_edit", "s_in"], ...a)], [true, false], a[0]);
 });

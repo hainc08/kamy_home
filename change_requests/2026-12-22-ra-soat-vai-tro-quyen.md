@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 22/12/2026 (khách đánh số "25", câu thứ hai)
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3, `07` mục 7.4)
+- Spec đã chốt: `docs/spec/00` mục 3, `07` mục 7.4
 - Trạng thái dev: Chưa merge vào dev
 - Liên quan: CR-003 (tài khoản), CR-009 và mục 25 (vai trò Cửa hàng chi nhánh), CR-023 (bật tắt quyền Chủ shop), CR-024 mục 7 (server chặn quyền Bán hàng, Thủ kho), CR-025, CR-027, CR-029
 
@@ -61,3 +61,17 @@ Không đổi công thức. Chỉ đổi ai được bấm nút nào.
 | Bộ quyền mẫu của vai trò mới | Như bảng trên | Khách nhờ bổ sung cho đủ; tích lại được từng tài khoản |
 | Kế toán có thấy lãi | Có (`r_profit`), bỏ tích được | Công việc kế toán cần |
 | Tài khoản cũ | Giữ nguyên việc đang làm được | Không ai bị chặn đột ngột |
+| Vai trò Cửa hàng chi nhánh, quyền `b_in` | Làm cùng CR-009 | Server chưa lọc dữ liệu theo chi nhánh; mở trước thì chi nhánh thấy số của cả shop |
+| Rút tiền `y_draw` | Chỉ Chủ shop tích được | Giữ đúng CR-025 |
+| `d_del` | Áp cho vải, NVL, NCC vải, xưởng; khách, đơn vị vận chuyển vẫn theo `k_del` | Đã có quyền xóa khách riêng |
+| `y_fund` | Ẩn màn Tồn quỹ, Kết sổ | Số do trình duyệt tính từ thu chi; thu chi, vốn vẫn do server lọc như trước |
+| Trả NCC vải, NVL | Theo `i_edit` | Là chi tiền, không phải nhập vải |
+| Không có `s_price` | Vẫn bán được đúng giá tự điền | Nhân viên bán không bị kẹt |
+
+## Đã làm
+
+- Vai trò Quản lý sản xuất, Kế toán ở màn Nhân viên, kèm bộ quyền mẫu.
+- 8 quyền mới: `f_edit`, `j_give`, `s_count`, `s_price`, `s_pickok`, `y_fund`, `y_draw`, `d_del`. Tài khoản cũ suy theo quyền đang có.
+- Server chặn từng quyền (trừ `y_fund` như bảng trên); giá bán khác giá tự điền khi không có `s_price` thì trả 422.
+- Quản lý sản xuất: server không gửi thu chi, vốn, trả nợ vận chuyển, kết sổ xuống máy.
+- Test: `test/quyen.test.mjs`, giao diện `QS-01` đến `QS-04`.

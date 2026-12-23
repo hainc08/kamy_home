@@ -4,25 +4,36 @@
  * Bảng users: khóa là email với Admin và tài khoản cũ, là "u:<uid>" với tài khoản tạo mới. Chỉ khóa email mới so với OWNER_EMAILS,
  * nên khai email nào khi tạo tài khoản cũng không thành Admin được.
  */
-export const ROLES = { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", cut: "Nhân viên cắt", ship: "Nhân viên giao" };
-export const MEMBER = ["sales", "stock", "cut", "ship"];
+export const ROLES = { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", cut: "Nhân viên cắt", ship: "Nhân viên giao" };
+export const MEMBER = ["sales", "stock", "prod", "acct", "cut", "ship"];
 export const WORKER = ["cut", "ship"]; // chỉ dùng trang việc của mình, không vào app
 
 export const RIGHT_KEYS = ["p_view", "p_add", "p_edit", "p_del", "p_cost", "s_in", "s_ret", "s_out", "s_rets", "s_pick", "m_view", "m_edit", "m_done", "m_pay",
-  "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok", "b_price"]; // b_price: đổi giá bán ở chi nhánh (CR-008)
+  "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok", "b_price", // b_price: đổi giá bán ở chi nhánh (CR-008)
+  "f_edit", "j_give", "s_count", "s_price", "s_pickok", "y_fund", "y_draw", "d_del"]; // tách từ quyền cũ (CR-031), xem SPLIT
 // Giống vai trò mẫu trong app (ROLE_R, index.html).
-const COMMON = ["p_view", "s_out", "s_rets", "s_pick", "b_price", "o_view", "o_edit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"];
+const COMMON = ["p_view", "s_out", "s_rets", "s_pick", "b_price", "s_price", "s_pickok", "o_view", "o_edit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"];
 const TEMPLATE = {
   shop: RIGHT_KEYS,
   sales: [...COMMON, "p_cost", "k_view"],
-  stock: [...COMMON, "p_add", "p_edit", "p_del", "s_in", "s_ret", "m_view", "m_edit", "m_done"],
+  stock: [...COMMON, "p_add", "p_edit", "p_del", "s_in", "s_ret", "m_view", "m_edit", "m_done", "j_give", "s_count", "d_del"],
+  prod: ["p_view", "m_view", "m_edit", "m_done", "m_pay", "f_edit", "j_give", "d_del", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"],
+  acct: ["p_view", "p_cost", "m_view", "m_pay", "i_view", "i_edit", "k_view", "k_edit", "k_pay", "o_view", "r_view", "r_profit", "y_fund", "c_view", "c_send", "x_pdf", "x_ai"],
 };
+// Quyền tách ra ở CR-031. Bản ghi chưa có khóa thì theo quyền cũ, để không ai mất hay thêm việc. App có bảng y hệt ở HTML_FIXES quyen_tach.
+export const SPLIT = {
+  f_edit: (r) => r.i_edit, s_count: (r) => r.p_edit, s_price: (r) => r.s_out, s_pickok: (r) => r.s_out || r.s_in, y_fund: (r) => r.r_view, d_del: (r) => r.i_edit || r.m_edit,
+  j_give: (r, role) => role === "shop" || role === "stock", y_draw: (r, role) => role === "shop" && r.i_edit,
+};
+export const fillRights = (r, role) => ({ ...r, ...Object.fromEntries(Object.entries(SPLIT).filter(([k]) => !Object.hasOwn(r, k)).map(([k, f]) => [k, !!f(r, role)])) });
 // Bộ quyền hợp lệ của một vai trò. Không truyền rights: lấy vai trò mẫu. a_staff do vai trò quyết định, không ai tích được.
 export function cleanRights(role, rights) {
+  if (rights) rights = fillRights(rights, role);
   const r = Object.fromEntries(RIGHT_KEYS.map((k) => [k, rights ? Object.hasOwn(rights, k) && !!rights[k] : (TEMPLATE[role] || []).includes(k)]));
   if (rights && !Object.hasOwn(rights, "b_price")) r.b_price = !!rights.s_out; // bản ghi trước CR-008: theo quyền bán hàng
   r.p_view = true;
   r.a_staff = role === "shop";
+  if (role !== "shop") r.y_draw = false; // rút tiền chỉ Admin, Chủ shop (CR-025)
   return r;
 }
 // Bản ghi staff/{uid} như app tự ghi (recSet): rights kèm levels, perms của đời cũ. rv: quyền của Chủ shop đã đặt theo CR-023;

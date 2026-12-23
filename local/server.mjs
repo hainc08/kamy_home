@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore, okName, AUDIT, ACCOUNTS } from "./store.mjs";
 import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
-import { ROLES, MEMBER, WORKER, RIGHT_KEYS, cleanRights, overGrant, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
+import { ROLES, MEMBER, WORKER, RIGHT_KEYS, SPLIT, fillRights, cleanRights, overGrant, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
@@ -23,7 +23,7 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
-import { bpriceBad } from "./giaban.mjs";
+import { bpriceBad, priceBad } from "./giaban.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
@@ -225,6 +225,7 @@ const hasRight = (u, k) => {
   if (u.role === "shop" && !!d && !d.rv) return true;
   if (!isObj(r)) return false;
   if (Object.hasOwn(r, k)) return !!r[k];
+  if (SPLIT[k]) return !!SPLIT[k](Object.fromEntries(["i_edit", "p_edit", "s_out", "s_in", "r_view", "m_edit"].map((x) => [x, hasRight(u, x)])), u.role); // CR-031
   const L = LEGACY[k]; return !!L && !Object.hasOwn(r, L[0]) && !!r[L[1]];
 };
 const canManageStaff = (u) => isMember(u) && (u.owner || u.role === "shop");
@@ -233,7 +234,7 @@ const canHistory = (u) => isMember(u) && !isWorker(u) && hasRight(u, "h_view");
 const viewerOf = (u) => { const boss = canManageStaff(u); return { all: boss && RIGHT_KEYS.every((k) => hasRight(u, k)), boss, right: (k) => hasRight(u, k), branch: boss ? "" : branchOf(u) }; };
 // Chi nhánh của nhân viên, như myBr trong app: có tên trong danh sách nhân viên của chi nhánh còn hoạt động.
 const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.status !== "deleted" && ((b.staff || []).includes(u.uid) || (u.email && (b.emails || []).includes(u.email))))?.[0] || "";
-const canAssign = (u) => isMember(u) && (u.owner || u.role === "shop" || u.role === "stock");
+const canAssign = (u) => isMember(u) && (u.owner || hasRight(u, "j_give"));
 const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
 const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, ...JOB_COLLS]);
@@ -251,7 +252,7 @@ function canWrite(u, c, id) {
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
   // Tồn đầu kỳ: Admin hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác: chỉ Admin.
-  if (c === "settings") return (id === "openstock" && hasRight(u, "i_edit")) || (id === "stages" && hasRight(u, "m_edit"));
+  if (c === "settings") return (id === "openstock" && hasRight(u, "f_edit")) || (id === "stages" && hasRight(u, "m_edit"));
   if (c === "members") return id === u.uid;
   return true;
 }
@@ -371,12 +372,13 @@ async function audit(u, act, kind, c, id, prev, next) {
 }
 // Không gửi lương, thu chi, giá vốn cho nhân viên không có quyền xem (CR-024 mục 7). Chỉ khi người đó không lập phiếu nào:
 // app tính giá vốn dòng phiếu, giá vốn trung bình khi nhập ngay trên máy người lập, bỏ đi thì số sai.
-const WRITES = ["s_in", "s_ret", "s_out", "s_rets", "s_pick", "p_add", "p_edit", "p_del", "m_edit", "m_done", "m_pay", "i_edit", "o_edit", "o_cancel", "k_pay", "k_edit", "k_del", "y_del"];
+const WRITES = ["s_in", "s_ret", "s_out", "s_rets", "s_pick", "p_add", "p_edit", "p_del", "m_edit", "m_done", "m_pay", "i_edit", "f_edit", "s_count", "o_edit", "o_cancel", "k_pay", "k_edit", "k_del", "y_del"];
 const COST_F = ["cost", "costPrev", "costLock", "cfab", "cdel"];
 function hideOf(u) {
   if (!u || u.owner || canManageStaff(u)) return null;
   const h = (k) => hasRight(u, k), w = WRITES.some(h);
-  if (w) return null;
+  // Quản lý sản xuất (CR-031): không gửi thu chi, vốn, quỹ xuống máy, dù có quyền ghi phiếu
+  if (w) return u.role === "prod" ? { capital: !h("i_view"), payments: !h("k_view") && !h("k_pay"), bpays: !h("k_view") && !h("k_pay"), carpay: !h("i_view"), ksclose: !h("k_view") } : null;
   return { capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), msupay: !h("i_view"), carpay: !h("i_view"), ksclose: !h("k_view"), cost: !h("p_cost") };
 }
 function viewOf(H, c, d) {
@@ -496,7 +498,7 @@ async function openstockApi(req, b, whoNow) {
   const codes = [...new Set(lockCodes(db, b).filter((c) => okName(c) && Object.hasOwn(db.products || {}, c)))].sort();
   return withLocks(codes, async () => {
     const u = whoNow(), boss = canManageStaff(u), has = (k) => hasRight(u, k); // sau khi chờ khóa
-    const who = { uid: u.uid, name: displayName(u), edit: has("i_edit"), sell: has("s_in"), make: has("m_edit"), add: has("p_add"), branch: boss ? "" : branchOf(u) };
+    const who = { uid: u.uid, name: displayName(u), edit: has("f_edit"), sell: has("s_in"), make: has("m_edit"), add: has("p_add"), branch: boss ? "" : branchOf(u) };
     const r = (b.a === "save" ? otSave : b.a === "del" ? otRemove : otReprice)(db, b, who);
     if (r.error) throw new Deny(r.status, r.error);
     if (!r.ops.length) return { ok: true, done: true };
@@ -545,6 +547,7 @@ async function deliApi(req, b, whoNow, work) {
     const x = { ...b, reason };
     const r = work ? deliWork(db, who, x, newId()) : b.a === "assign" ? deliAssign(db, x, who) : deliStep(db, x, who, { move: newId(), pay: newId(), log: newId() });
     if (r.error) throw new Deny(r.status, r.error);
+    if (b.a === "confirm" && !work && !u.owner && !hasRight(u, "s_price")) { const m = priceBad(db, "moves", null, r.ops.find((o) => o.c === "moves")?.data); if (m) throw new Deny(422, m); }
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
     return { ok: true, ...(work ? {} : { doc: r.doc || null }) };
   });
@@ -662,7 +665,7 @@ function accountList(u) {
   for (const [uid, n] of Object.entries(deliJobs(db))) jobs[uid] = (jobs[uid] || 0) + n; // đơn giao từ phiếu sắp hàng (CR-012)
   return Object.keys(users).map((k) => userByKey(k)).filter((x) => db[ACCOUNTS]?.[x.uid]).map((x) => ({
     uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
-    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: db.staff[x.uid].rights || {} } : {}),
+    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: fillRights(db.staff[x.uid].rights || {}, x.role) } : {}),
   }));
 }
 function mustEmail(email, uid) {
@@ -1407,13 +1410,44 @@ const HTML_FIXES = {
     ["<span>hàng đang chuyển giữa kho tổng và chi nhánh</span>", "<span>${kpXf.name('hàng đang chuyển giữa kho tổng và chi nhánh')}</span>"],
     ["<br>🚚 Đang chuyển: ${money(kt)}", "<br>${kpXf.name('🚚 Đang chuyển')}: ${money(kt)}"],
   ],
+  // CR-031: thêm quyền tách từ quyền cũ; tài khoản chưa có khóa mới thì theo quyền cũ (bảng y hệt SPLIT ở accounts.mjs).
+  quyen_tach: [
+    ["['p_edit','Sửa mã'],", "['p_edit','Sửa mã'],['s_count','Kiểm kê, sửa số tồn'],"],
+    ["['s_pick','Tạo phiếu sắp hàng']", "['s_pick','Tạo phiếu sắp hàng'],['s_pickok','Chuyển phiếu sắp hàng thành phiếu bán'],['s_price','Sửa giá bán trên phiếu']"],
+    ["['m_pay','Tiền công nhà may, giặt (xem, trả)']", "['m_pay','Tiền công nhà may, giặt (xem, trả)'],['f_edit','Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ'],['j_give','Giao việc cắt, giao hàng'],['d_del','Xóa xưởng, vải, NVL, NCC vải chưa phát sinh']"],
+    ["['i_edit','Ghi vốn, chi phí, nguyên vật liệu, giá thành']", "['i_edit','Ghi vốn, chi phí, lương, trả nhà cung cấp vải, NVL'],['y_draw','Rút tiền (chỉ Chủ shop)']"],
+    ["['r_profit','Xem lợi nhuận']", "['r_profit','Xem lợi nhuận'],['y_fund','Xem Tồn quỹ, Kết sổ']"],
+    ["if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;", "if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;{const z=rec.rights,ro=window.KPME&&KPME.role,N={f_edit:z.i_edit,s_count:z.p_edit,s_price:z.s_out,s_pickok:z.s_out||z.s_in,y_fund:z.r_view,d_del:z.i_edit||z.m_edit,j_give:ro==='shop'||ro==='stock',y_draw:ro==='shop'&&z.i_edit};for(const k in N)if(z[k]===undefined)r[k]=!!N[k]}"],
+    ["function adjust(code,mode){const p=P[code];if(!p)return;", "function adjust(code,mode){const p=P[code];if(!p)return;if(!R('s_count'))return noPerm();"],
+    ["function brAdj(id,code){const p=P[code];if(!p||!BRS[id])return;", "function brAdj(id,code){const p=P[code];if(!p||!BRS[id])return;if(!R('s_count'))return noPerm();"],
+    ["${open&&R('s_out')?'<button class=\"btn\" data-pkconv>", "${open&&R('s_out')&&R('s_pickok')?'<button class=\"btn\" data-pkconv>"],
+    ["function ksView(){if(!pv.reports)", "function ksView(){if(!pv.reports||!R('y_fund'))"],
+    ["if(b)b.hidden=!pv.reports;const b2=$('#rks');if(b2)b2.hidden=!pv.reports}", "if(b)b.hidden=!pv.reports||!R('y_fund');const b2=$('#rks');if(b2)b2.hidden=!pv.reports||!R('y_fund')}"],
+    ["if(!k||!R('i_view')||!R('r_profit')||", "if(!k||!R('y_fund')||!R('i_view')||!R('r_profit')||"],
+    ["${admin&&R('i_edit')?'<button class=\"btn\" data-tqrut>", "${admin&&R('y_draw')?'<button class=\"btn\" data-tqrut>"],
+    ["k==='npl')return INV_FULL&&R('i_view')", "k==='npl')return INV_FULL&&(R('i_view')||R('f_edit'))"],
+    ["if(!(INV_FULL&&R('i_view')&&Object.keys(MATS).length))return '';", "if(!(INV_FULL&&(R('i_view')||R('f_edit'))&&Object.keys(MATS).length))return '';"],
+    ["show=INV_FULL&&R('i_view')&&Object.keys(MATS).length>0", "show=INV_FULL&&(R('i_view')||R('f_edit'))&&Object.keys(MATS).length>0"],
+    ["if(!INV_FULL||!R('i_view'))return[];", "if(!INV_FULL||!(R('i_view')||R('f_edit')))return[];"],
+  ],
 };
+// Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
+// App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
+const MONEY = new Set(["payItem", "invCaps", "capForm", "supPay", "supPayDoc", "icSalPick", "salAI", "tqView"]), EITHER = new Set(["invOverview", "invDoc", "invAI", "invSync"]);
+function splitEdit(html) {
+  let fn = "";
+  return html.replace(/function (\w+)\(|R\('i_edit'\)/g, (m, name) => {
+    if (name) { fn = name; return m; }
+    return MONEY.has(fn) ? m : EITHER.has(fn) ? "(R('i_edit')||R('f_edit'))" : "R('f_edit')";
+  });
+}
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
   if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
+  html = splitEdit(html);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1603,6 +1637,7 @@ const server = http.createServer(async (req, res) => {
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
       // Quyền chi tiết của Chủ shop (CR-023). Bán hàng, Thủ kho: phần lớn vẫn kiểm ở app.
       if (!u.owner && lacks((k) => hasRight(u, k), kind, c, id, prev ?? (ren?.from && db.products?.[ren.from]) ?? undefined, next, db)) return send(res, 403, { error: "permission-denied" });
+      if (!u.owner && kind !== "del" && !hasRight(u, "s_price") && !isRestore(c, id, next, db)) { const m = priceBad(db, c, prev, next); if (m) return send(res, 422, { error: m }); } // CR-031
       // Rút tiền ra khỏi gian hàng chỉ Admin, Chủ shop (CR-025)
       if (c === "capital" && [prev, next].some((x) => x?.kind === "draw") && !u.owner && u.role !== "shop") return send(res, 403, { error: "permission-denied" });
       // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.

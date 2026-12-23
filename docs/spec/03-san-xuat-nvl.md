@@ -111,7 +111,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-SH-04 (CR-012). Hộp lưu phiếu có nơi nhận và hộp chia hàng có ô "Người giao hàng" (Admin, Chủ shop, Thủ kho, người có `s_pick`; một người thì chọn sẵn, bắt buộc chọn). Phiếu có nơi nhận: server tạo luôn phiếu sắp hàng cho phần chưa chia và đơn giao trong cùng một lần ghi. Chưa có tài khoản giao hàng nào thì làm như cũ.
 - BR-SH-03. Chỉ sửa khi còn `open` và chưa có phiếu sắp hàng.
 
-## 3.6 Vải và NVL (xem i_view, ghi i_edit)
+## 3.6 Vải và NVL (xem i_view hoặc f_edit, ghi f_edit)
 
 **Mã NVL (`mats`)**
 

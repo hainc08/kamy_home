@@ -65,12 +65,14 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | Chủ shop | `shop` | Admin | 30 quyền của Quản lý, tạo và quản lý tài khoản Member, giao việc, xem lịch sử thay đổi. Không đụng tài khoản Admin, Chủ shop khác; không làm việc ở §3.3 |
 | Bán hàng | `sales` | Admin, Chủ shop | Theo quyền được tích (§3.2) |
 | Thủ kho | `stock` | Admin, Chủ shop | Theo quyền được tích (§3.2), cộng giao việc cắt và giao hàng |
+| Quản lý sản xuất | `prod` | Admin, Chủ shop | Vải, NVL, phiếu cắt, xưởng, công đoạn, giao việc (CR-031). Không thấy bán hàng, công nợ khách, chi phí, lãi; server không gửi thu chi, vốn xuống máy |
+| Kế toán | `acct` | Admin, Chủ shop | Thu chi, công nợ, chi phí, Tồn quỹ, Kết sổ, báo cáo, lãi (CR-031). Không sửa kho, phiếu |
 | Nhân viên cắt | `cut` | Admin, Chủ shop | Chỉ phiếu cắt được giao cho mình (`03` §3.8) |
 | Nhân viên giao | `ship` | Admin, Chủ shop | Chỉ đơn được giao cho mình (`03` §3.8) |
 
-Bốn vai trò cuối gọi chung là Member. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
+Sáu vai trò cuối gọi chung là Member. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
 
-### 3.2 31 quyền chi tiết và vai trò mẫu
+### 3.2 Quyền chi tiết và vai trò mẫu
 
 Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 
@@ -91,7 +93,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | m_done | Nhập hàng hoàn thiện về kho | — | — | ✔ | — | ✔ |
 | | m_pay | Tiền công xưởng (xem, trả) | — | — | — | — | ✔ |
 | Chi phí | i_view | Xem vốn, chi phí, giá thành | — | — | — | — | ✔ |
-| | i_edit | Ghi vốn, chi phí, NVL, giá thành | — | — | — | — | ✔ |
+| | i_edit | Ghi vốn, chi phí, lương, trả NCC vải, NVL | — | — | — | — | ✔ |
 | Khách/NCC | k_view | Xem | — | ✔ | — | — | ✔ |
 | | k_edit | Thêm, sửa | — | — | — | — | ✔ |
 | | k_del | Xóa | — | — | — | — | ✔ |
@@ -108,10 +110,22 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | x_tem | In tem | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Chi nhánh | t_ok | Xác nhận chuyển hàng, đơn giao (`04` §4.1a) | — | — | — | — | — |
+| Tách ra ở CR-031 | f_edit | Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ | — | — | — | — | ✔ |
+| | j_give | Giao việc cắt, giao hàng | — | — | ✔ | — | ✔ |
+| | s_count | Kiểm kê, sửa số tồn | — | — | ✔ | — | ✔ |
+| | s_price | Sửa giá bán trên phiếu | — | ✔ | ✔ | — | ✔ |
+| | s_pickok | Chuyển phiếu sắp hàng thành phiếu bán | — | ✔ | ✔ | — | ✔ |
+| | y_fund | Xem Tồn quỹ, Kết sổ | — | — | — | — | ✔ |
+| | y_draw | Rút tiền (chỉ Chủ shop) | — | — | — | — | ✔ |
+| | d_del | Xóa xưởng, vải, NVL, NCC vải chưa phát sinh | — | — | ✔ | — | ✔ |
 | Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
 | | h_view | Xem lịch sử chỉnh sửa, phiếu đã hủy, xóa, sửa (`06` §6.9, §6.10) | — | — | — | — | — |
 
 Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop có đủ mọi quyền; Admin tắt được từng quyền của Chủ shop, tắt là mất ở cả app và server (CR-023). Admin luôn đủ quyền, không ai tắt được. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
+
+**Mẫu của hai vai trò mới:** Quản lý sản xuất có `m_view`, `m_edit`, `m_done`, `m_pay`, `f_edit`, `j_give`, `d_del`; Kế toán có `p_cost`, `m_view`, `m_pay`, `i_view`, `i_edit`, `k_view`, `k_edit`, `k_pay`, `o_view`, `r_view`, `r_profit`, `y_fund`; cả hai có bàn giao và tiện ích (Kế toán không in tem). Bỏ tích, tích thêm từng quyền được.
+
+**Tài khoản có trước CR-031** chưa có khóa mới thì theo quyền cũ (`SPLIT` ở `local/accounts.mjs`): `f_edit` theo `i_edit`; `s_count` theo `p_edit`; `s_price` theo `s_out`; `s_pickok` theo `s_out` hoặc `s_in`; `y_fund` theo `r_view`; `d_del` theo `i_edit` hoặc `m_edit`; `j_give` theo vai trò Chủ shop, Thủ kho; `y_draw` là Chủ shop có `i_edit`. Không ai mất hay thêm việc.
 
 **Quyền suy ra dùng trong các module:** `perm.partners` = k_edit ∨ k_del ∨ k_pay (cho phép thấy/sửa giá và tiền); `pv.partners` = k_view; `canType(t)`: in→s_in, ret→s_ret, out→s_out, rets→s_rets, pick→s_pick, prod→m_view, inv→i_view, khác→p_edit.
 

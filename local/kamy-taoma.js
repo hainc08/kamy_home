@@ -68,7 +68,7 @@
 
   /* ---------- xưởng ---------- */
   let U = { st: "", m: {}, id: "" }; // id giữ nguyên khi bấm lại sau lúc mất mạng, để không ra hai xưởng
-  const may = () => g(() => A().R("i_edit") && A().R("m_edit") && !A().myBr(), false);
+  const may = () => g(() => A().R("f_edit") && A().R("m_edit") && !A().myBr(), false);
   const prods = (q) => { const T = A().norm(q).split(/\s+/).filter(Boolean); return Object.values(A().P).filter((p) => !p.stop && !U.m[p.code] && T.every((t) => A().norm(`${p.code} ${p.name || ""}`).includes(t))).slice(0, 8); };
   function box(st) {
     U = { st, m: {}, id: window.kpOt.rid() }; if (!may()) return "";

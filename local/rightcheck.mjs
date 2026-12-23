@@ -6,12 +6,12 @@
 import { isLoc } from "./vitri.mjs";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const SELL = ["s_in", "s_ret", "s_out", "s_rets"];
-const MOVE = { in: ["s_in"], ret: ["s_ret"], out: ["s_out"], rets: ["s_rets"], adj: ["p_edit"] };
-const BRANCH = { out: ["s_out"], ret: ["s_out"], wsh: ["s_out"], xin: ["s_in"], badj: ["p_edit"] }; // phiếu của chi nhánh
-const STOCK = [...SELL, "p_add", "p_edit", "o_edit", "o_cancel", "m_edit", "m_done", "m_pay", "i_edit"]; // việc có làm đổi tồn, giá vốn
+const MOVE = { in: ["s_in"], ret: ["s_ret"], out: ["s_out"], rets: ["s_rets"], adj: ["s_count"] };
+const BRANCH = { out: ["s_out"], ret: ["s_out"], wsh: ["s_out"], xin: ["s_in"], badj: ["s_count"] }; // phiếu của chi nhánh
+const STOCK = [...SELL, "p_add", "p_edit", "o_edit", "o_cancel", "m_edit", "m_done", "m_pay", "i_edit", "f_edit", "s_count"]; // việc có làm đổi tồn, giá vốn
 const PROD_AUTO = new Set(["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel", "stages", "updatedAt"]); // stages: công đoạn của mã (CR-020)
 const COST = new Set(["cost", "costPrev", "costLock", "cfab", "cdel"]); // giá vốn: chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu (CR-024 mục 7)
-const COSTW = ["s_in", "p_edit", "p_add", "m_done", "m_edit", "i_edit", "o_cancel"];
+const COSTW = ["s_in", "p_edit", "p_add", "m_done", "m_edit", "i_edit", "f_edit", "o_cancel"];
 const ND = new Set(["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"]);
 const MAT_AUTO = new Set(["stock", "price", "lastPrice", "pricePrev", "imgs", "colors", "allQty", "updatedAt"]);
 
@@ -46,7 +46,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
       if ([...ch].every((k) => ND.has(k))) return [["k_edit", "k_pay"]]; // nợ đầu kỳ
       return [[...ch].every((k) => k === "branch" || k === "updatedAt") ? ["k_edit", ...SELL, "s_pick"] : ["k_edit"]];
     case "carriers": return [del ? ["k_del"] : add ? ["k_edit", ...SELL, "s_pick"] : ["k_edit"]]; // đơn vị vận chuyển (CR-014 B): thêm nhanh ngay lúc lập phiếu
-    case "picks": return [cut ? ["s_pick", "o_cancel"] : !add && next.status === "done" ? ["s_pick", ...SELL] : ["s_pick"]];
+    case "picks": return [cut ? ["s_pick", "o_cancel"] : !add && next.status === "done" && a.status !== "done" ? ["s_pickok"] : ["s_pick"]];
     case "ships": return [add || cut ? ["s_pick"] : ["s_pick", "s_out"]];
     case "cutords": return [["m_edit"]];
     case "mprod": {
@@ -54,15 +54,16 @@ export function needRights(kind, c, id, prev, next, db = {}) {
       if (add) return [["m_edit", ...(d.br ? ["s_out"] : []), ...(d.moveId ? ["m_done"] : [])]]; // br: chi nhánh gửi lại xưởng
       return [in_(new Set(["lines", "wage", "xwage", "wlog"])) ? ["m_pay", "m_edit"] : ["m_edit"]];
     }
-    case "munits": return [["m_edit"]];
+    case "munits": return [["m_edit"], ...(cut ? [["d_del"]] : [])]; // d_del: xóa danh mục chưa phát sinh (CR-029, CR-031)
     case "mpay": return [d.kind === "pen" ? ["m_pay", "m_edit"] : ["m_pay"]]; // pen: tiền đền ghi cùng phiếu may
-    case "capital": return [["i_edit", ...(d.bmove && Object.hasOwn(db.bmoves || {}, d.bmove) ? ["s_out"] : [])]]; // bmove: phí chuyển hàng chi nhánh
-    case "mats": return [!add && !del && in_(MAT_AUTO) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
-    case "matmv": return [d.type !== "buy" && (d.auto || d.prod || d.fle) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
-    case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "at", "by"])) ? ["i_edit", "m_edit"] : ["i_edit"]];
-    case "matgroups": return [["i_edit"]]; // nhóm phụ kiện (CR-032)
-    case "msup": case "msupay": return [["i_edit"]];
-    case "settings": return [[id === "stages" ? "m_edit" : "i_edit"]];
+    case "capital": return [d.kind === "draw" ? ["y_draw"] : ["i_edit", ...(d.bmove && Object.hasOwn(db.bmoves || {}, d.bmove) ? ["s_out"] : [])]]; // bmove: phí chuyển hàng chi nhánh
+    case "mats": return [!add && !del && in_(MAT_AUTO) ? ["f_edit", "m_edit", "m_done"] : ["f_edit"], ...(del ? [["d_del"]] : [])];
+    case "matmv": return [d.type !== "buy" && (d.auto || d.prod || d.fle) ? ["f_edit", "m_edit", "m_done"] : ["f_edit"]];
+    case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "at", "by"])) ? ["f_edit", "m_edit"] : ["f_edit"]];
+    case "matgroups": return [["f_edit"]]; // nhóm phụ kiện (CR-032)
+    case "msup": return [["f_edit"], ...(del ? [["d_del"]] : [])];
+    case "msupay": return [["i_edit"]];
+    case "settings": return [[id === "stages" ? "m_edit" : id === "openstock" ? "f_edit" : "i_edit"]];
     case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];
     case "bpays": return [["s_out", "s_in", "k_pay"]];
     case "bprice": return [["b_price", "p_edit"]]; // giá bán riêng của chi nhánh (CR-008); nơi nào, ai được: giaban.mjs

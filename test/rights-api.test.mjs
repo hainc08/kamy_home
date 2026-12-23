@@ -28,7 +28,7 @@ after(() => s?.stop());
 
 test("Chủ shop mới có đủ quyền; Admin tắt quyền nào thì server chặn quyền đó, bật lại thì ghi được", async () => {
   assert.deepEqual(rec("staff")[cs.uid].rights, all());
-  await tat("i_edit", "s_in");
+  await tat("i_edit", "s_in", "f_edit");
   assert.equal(await ghi(cs.cookie, "capital", "c1", { kind: "exp", amount: 1 }), 403);
   assert.equal(await ghi(cs.cookie, "moves", "n1", { type: "in", partner: "", lines: L, at: 1 }), 403);
   assert.equal(await ghi(cs.cookie, "settings", "openstock", { rows: [] }), 403);

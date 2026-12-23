@@ -60,7 +60,7 @@
      1. Kiểm kê sửa ô đang âm: chọn lý do
      ===================================================================== */
   setTimeout(function reason() { const RS = g(() => A().REASON, null); if (RS) { if (!RS.hh) RS.hh = "hao hụt, mất, thừa"; } else setTimeout(reason, 500); }, 0);
-  const canOpen = () => !!(g(() => A().isOwn, false) || g(() => A().R("i_edit"), false));
+  const canOpen = () => !!(g(() => A().isOwn, false) || g(() => A().R("f_edit"), false));
 
   // Gọi từ adjust() (HTML_FIXES ton_am_ly_do) trước khi lưu. Trả {r:''} nếu không có ô âm, null nếu người dùng hủy.
   window.kpNegReason = function (code, lines, p) {

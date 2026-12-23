@@ -59,7 +59,7 @@ test("GET / áp đủ các nhóm HTML_FIXES và chèn kamy-patch.js trước </b
   assert.ok(html.includes("if(ch[k]<0&&dv<0&&!opt.neg)short.push("), "tồn âm vẫn cho phiếu làm tồn tăng");
   assert.ok(html.includes("const kpR=cnt?await kpNegReason(code,lines,p):{r:''};if(!kpR)return;"), "kiểm kê hỏi lý do khi sửa ô âm");
   assert.ok(html.includes("await kpAdjMove(kpR,{type:'adj'"), "phiếu kiểm kê ghi theo lý do");
-  assert.ok(html.includes("const otCan=()=>(isOwn||R('i_edit'))&&(otCanP()||otCanM());"), "tồn đầu kỳ chỉ chủ shop hoặc người được ủy quyền");
+  assert.ok(html.includes("const otCan=()=>(isOwn||R('f_edit'))&&(otCanP()||otCanM());"), "tồn đầu kỳ chỉ chủ shop hoặc người được ủy quyền");
   assert.ok(html.includes("return kpXf.create(BS,L);") && html.includes("const BK_COLS=['transfers',"), "chuyển hàng hai bên (cả nhóm chuyen_hang đã khớp)");
   assert.ok(html.includes("r.tr=kpXf.value();"), "hàng đang chuyển tính vào Vốn thực tế (cả nhóm dang_chuyen đã khớp)");
   assert.ok(html.includes("money(sv+mv+invAll+tr+br+fab+wip)"), "hàng đang chuyển tính vào tổng tài sản (cả nhóm dang_chuyen_tai_san đã khớp)");

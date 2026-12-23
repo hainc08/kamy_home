@@ -18,7 +18,7 @@
   const live = (id) => { const d = D[id], k = d && pickOf(id); return d && (d.st === "wait" || d.st === "x" || (d.st === "todo" && k && k.status !== "done")) ? d : null; };
   const me = () => g(() => window.kpXf.me(), {}) || {};
   const canOk = () => { const w = me(); return !!w.ok && !w.branch; };
-  const canGiao = () => { const w = me(); return !w.branch && (["admin", "shop", "stock"].includes(window.KPME?.role) || !!window.KPME?.owner || !!g(() => A().R("s_pick"), false)); };
+  const canGiao = () => { const w = me(); return !w.branch && (!!window.KPME?.owner || !!g(() => A().R("j_give"), false) || !!g(() => A().R("s_pick"), false)); };
   const ST = { todo: ["Chờ giao", "o"], wait: ["Chờ xác nhận cuối", "o"], x: ["Người giao xin hủy", "r"], done: ["Hoàn tất", "g"], cancel: ["Đã hủy", ""] };
   const kh = (d, k) => { const s = k || d; return s.br ? "🏬 " + (g(() => A().BRS[s.br].name, "") || "Chi nhánh") : g(() => A().PA[s.partner].name, "") || (s.partner ? "(đã xóa khỏi danh bạ)" : "Khách lẻ"); };
 

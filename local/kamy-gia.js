@@ -206,4 +206,11 @@ ${["r", "w"].map((t) => `<label style="display:flex;gap:8px;align-items:center;p
   new MutationObserver(() => { putProd(); putCust(); }).observe(document.documentElement, { childList: true, subtree: true });
 
   window.kpGia = { unit, hint: (o) => hint(o) + (window.kpTg ? kpTg.warn(o) : ""), again, snap, fill, editBr, editCt, bulk, priceRows };
+
+  // Không có quyền Sửa giá bán (CR-031): khóa ô giá trên phiếu bán, server cũng chặn.
+  document.addEventListener("focusin", (e) => {
+    const t = e.target, x = t.matches?.('#sh [data-f="unit"],#sh [data-f="line"]'), b = t.matches?.("[data-bsp]");
+    if (!(x || b) || g(() => A().R("s_price"), true) || (x ? !document.querySelector('#sh [data-t="out"].on') : A().BS?.type !== "out")) return;
+    t.readOnly = true; A().toast("Bạn chưa được cấp quyền sửa giá bán", 3000);
+  });
 })();

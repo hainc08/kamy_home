@@ -113,7 +113,7 @@ erDiagram
 | --- | --- | --- |
 | mọi nhóm (mặc định) | thành viên (Admin, Chủ shop, Bán hàng, Thủ kho đang hoạt động) | thành viên |
 | staff, meta | thành viên | Admin; Chủ shop sửa quyền Member qua `/api/accounts` |
-| settings | thành viên | Admin; riêng `openstock` thêm người có `i_edit` |
+| settings | thành viên | Admin; riêng `openstock` thêm người có `f_edit` |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
 | delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |
@@ -130,13 +130,17 @@ erDiagram
 | Dữ liệu | Quyền |
 | --- | --- |
 | Mã hàng | Thêm `p_add`; sửa `p_edit`; dừng kinh doanh `p_del` |
-| Phiếu kho | Nhập `s_in`, khách trả `s_ret`, bán `s_out`, trả NCC `s_rets`, kiểm kê `p_edit`, hoàn thiện về kho `m_done`; sửa `o_edit`; hủy `o_cancel` |
-| Phiếu sắp hàng, phiếu trở hàng | `s_pick` |
+| Phiếu kho | Nhập `s_in`, khách trả `s_ret`, bán `s_out`, trả NCC `s_rets`, kiểm kê `s_count`, hoàn thiện về kho `m_done`; sửa `o_edit`; hủy `o_cancel` |
+| Phiếu sắp hàng, phiếu trở hàng | `s_pick`; chuyển thành phiếu bán `s_pickok` |
+| Giá bán khác giá tự điền (`priceBad`, 422) | `s_price`; áp cho phiếu bán và lúc xác nhận đơn giao. Không có quyền vẫn bán được đúng giá tự điền, giá theo loại khách, giá trên phiếu sắp hàng, giá cũ của phiếu đang sửa |
 | Khách, NCC | Sửa `k_edit`; xóa `k_del`; thêm: `k_edit` hoặc quyền nhập, bán, sắp hàng (thêm nhanh lúc lập phiếu) |
 | Thu chi công nợ | Ghi, sửa `k_pay`; xóa `y_del` |
 | Phiếu cắt, may, giặt, xưởng | `m_edit`; tiền công `m_pay` |
-| Vốn, chi phí, vải, NVL, giá thành, tồn đầu kỳ | `i_edit` |
-| Phiếu chi nhánh | Bán, khách trả, gửi lại xưởng `s_out`; nhập NCC `s_in`; kiểm kê `p_edit` |
+| Vốn, chi phí, lương, trả NCC vải, NVL | `i_edit`; rút tiền `y_draw` |
+| Vải, NVL, định mức, nhóm phụ kiện, NCC vải, tồn đầu kỳ | `f_edit` |
+| Xóa vải, NVL, NCC vải, xưởng | Quyền ghi của loại đó, cộng `d_del` |
+| Giao việc cắt, giao hàng | `j_give` |
+| Phiếu chi nhánh | Bán, khách trả, gửi lại xưởng `s_out`; nhập NCC `s_in`; kiểm kê `s_count` |
 | Chuyển hàng | Lập, xin hủy: `s_out` hoặc `s_in`; các bước trả lời: `t_ok` |
 | Bàn giao | `c_send` |
 
