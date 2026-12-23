@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 23/12/2026 (khách đánh số "35")
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Rồi (`docs/spec/06` §6.12, `00` §3.1, `07` §7.4)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 67837e0, ngày 23/12/2026 (phần Bán vải tắt cho tới khi khai VAI_MYSQL_*; chuyển dữ liệu thật chờ "CHỐT CHUYỂN")
 - Liên quan: dự án Kamy vải (`C:\Users\Admin\work\kamyvai-web`), CR-003 (tài khoản, đăng nhập)
 
 ## Yêu cầu (nguyên văn)
