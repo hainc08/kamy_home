@@ -29,6 +29,7 @@ tc("DT-08", "Yêu cầu 20, NFR-07", "Cao", "Mạng chậm, máy khác ghi chen 
   const b = await page(); for (const x of [p, b]) await x.run(() => T.until(() => __ev("!!P['AO-01']")));
   await p.run(() => { const f = window.fetch; window.fetch = (u, o) => (u === "/api/update" ? new Promise((r) => setTimeout(r, 1000)).then(() => f(u, o)) : f(u, o)); __ev("db.doc('products/AO-01').update({name:'Tên mới'})"); });
   await b.run(async () => { await T.sl(200); await __ev("db.doc('products/AO-01').update({price:250000})"); }); await p.run(() => T.sl(1800));
+  for (let i = 0; i < 40 && s.all("products")["AO-01"].name !== "Tên mới"; i++) await p.run(() => T.sl(100)); // --guard: lần đầu bị 428, xin vé rồi gửi lại (thêm 1 giây chậm)
   const d = s.all("products")["AO-01"], q = "[P['AO-01'].name,P['AO-01'].price]"; eq([d.name, d.price], ["Tên mới", 250000], "máy chủ"); eq([await p.ev(q), await b.ev(q)], [["Tên mới", 250000], ["Tên mới", 250000]], "máy A, máy B");
 });
 tc("DT-09", "Yêu cầu 20, NFR-07", "Cao", "Lần ghi bị từ chối lúc máy khác vừa ghi: không quay về số cũ", { okErr: /writeErr|quyền|permission|403|Failed to load/i, given: "Máy A gửi chậm 1 giây và server từ chối", steps: "A đổi tên AO-01; trong lúc đó B đổi giá", expect: "Máy A về tên cũ nhưng thấy giá mới của B", seed: base({ "Đen__S": 10 }), lost: true }, async ({ s, p, page }) => {

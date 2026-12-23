@@ -4,6 +4,8 @@
 
 **Trường (`branches`):** name (✔ "Cần nhập tên chi nhánh"), phone, addr, note, staff[uid], emails[], status (`deleted` = xóa mềm), hist. Chỉ chủ hoặc quản lý thêm/sửa: "Chỉ chủ shop hoặc quản lý được thêm, sửa chi nhánh".
 
+**Giá bán ở chi nhánh (CR-008):** phiếu bán chi nhánh tự điền giá gần nhất đã bán cho khách đó ở chính chi nhánh, rồi giá riêng của chi nhánh (`bprice`) theo loại khách, rồi giá xưởng; chi nhánh đổi giá chỉ ảnh hưởng khách mua ở chi nhánh đó. Chi tiết, quyền `b_price`: docs/spec/01 mục 1.4 (BR-PH-20).
+
 **Tồn chi nhánh** không lưu sẵn; tính từ `bmoves` (trừ `status:'deleted'`) theo dấu dưới đây.
 
 **Loại phiếu chi nhánh (`bmoves.type`)**

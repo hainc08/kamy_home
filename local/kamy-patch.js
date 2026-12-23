@@ -533,11 +533,13 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     open: (p) => { was = JSON.parse(JSON.stringify(p)); },
     prod: (cur, data, stock) => {
       const out = { ...data, stock }; if (!was || was.code !== cur.code) return out;
-      for (const k of ["name", "price", "cost", "minStock"]) if (J(blank(data[k])) === J(blank(was[k]))) out[k] = cur[k] ?? data[k];
+      for (const k of ["name", "price", "priceW", "cost", "minStock"]) if (J(blank(data[k])) === J(blank(was[k]))) out[k] = cur[k] ?? data[k];
       if (J(data.images) === J(imgs(was))) { out.images = imgs(cur); out.imageId = out.images[0] || null; }
       if (data.mrates && J(rates(data.mrates)) === J(rates(was.mrates))) out.mrates = cur.mrates;
       // Màu, size máy khác vừa thêm: giữ lại cùng số tồn. Màu, size không đổi ở form này mới giữ, đổi thì theo form.
       if (J([data.colors, data.sizes]) === J([was.colors, was.sizes]) && J([cur.colors, cur.sizes]) !== J([was.colors, was.sizes])) { out.colors = cur.colors; out.sizes = cur.sizes; out.stock = cur.stock || {}; }
+      // Lúc đổi giá lẻ, giá buôn (CR-008): để báo khách cũ "giá đã đổi" khi bán
+      for (const [k, t] of [["price", "priceAt"], ["priceW", "priceWAt"]]) { if (J(blank(out[k])) !== J(blank(cur[k]))) out[t] = Date.now(); else if (cur[t]) out[t] = cur[t]; }
       return out;
     },
     diff: (old, d) => Object.fromEntries(Object.entries(d).filter(([k, v]) => k === "name" || J(blank(v)) !== J(blank(old[k])))),

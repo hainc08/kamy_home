@@ -115,3 +115,21 @@ Khách trả lời cả ba câu cho kamyhome, nên phần A và B làm ở kamyh
 ## Ngoài phạm vi
 
 Nhớ giá nhập theo nhà cung cấp; bảng giá riêng nhập tay cho từng khách; thêm loại khách khác ngoài lẻ và buôn; tự chuyển lẻ, buôn theo số lượng mua; in hóa đơn bằng tiếng Anh, tiếng Trung; mọi thay đổi ở app Kamy vải.
+
+## Đã làm (23/12/2026)
+
+- **Phần A**: lưu mã mới ở form tạo mã thì hiện hộp "Đã tạo mã X. Bạn có muốn tạo mã mới tiếp không?". Có: giữ giá lẻ, giá buôn, giá vốn, mức báo sắp hết, màu, size, giá gia công (cả giá từng màu), NVL đã tích; mã, tên, ảnh, ô tồn ban đầu trống. Không: về trang chủ, ô tìm trống. Người có quyền ghi NVL có thêm dòng "Điền định mức, giá thành cho mã X"; bảng định mức không tự bật nữa.
+- **Phần B**: giá tự điền theo thứ tự ở bảng Phần D, áp cho phiếu bán xưởng, chi nhánh, phiếu sắp hàng và phiếu trở hàng chuyển thành phiếu bán. Dưới ô giá có dòng nguồn giá; giá tệp khách đổi sau lần bán gần nhất thì dòng màu cam, bấm để dùng giá mới.
+- **Phần D**: form mã hàng có ô **Giá lẻ** (giá bán cũ) và **Giá buôn**. Thẻ khách có dòng Loại khách, đổi một khách hoặc nhiều khách cùng lúc. Thẻ mã hàng có mục Giá bán: giá cửa hàng chính và từng chi nhánh, nút Đổi giá riêng chi nhánh, "Dùng lại giá xưởng". Quyền mới **Đổi giá bán ở chi nhánh** (`b_price`) ở nhóm Kho, mã hàng.
+- Server: nhóm `bprice` (luật `local/giaban.mjs`): nhân viên chỉ đổi giá chi nhánh mình, cần `b_price`, cần mật mã và lý do kể cả lần đặt đầu; đổi mã hàng thì giá đi theo (`rename.mjs`).
+- Mã nguồn: `local/giaban.mjs`, `local/kamy-gia.js`, nhóm `tao_ma_tiep`, `gia_ban` trong `HTML_FIXES`, `local/accounts.mjs`, `local/rightcheck.mjs`, `local/guard.mjs`, `local/kamy-patch.js` (`kpKeep` giữ giá buôn, ghi lúc đổi giá). Test: `test/giaban.test.mjs`, `test/ui/z-giaban.mjs` (GB-01…06).
+
+## Tự chốt thêm
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Khách buôn ở chi nhánh khi chưa có giá buôn nào | Dùng giá lẻ của chi nhánh, không phải giá lẻ xưởng | Bảng D để giá lẻ xưởng ở cuối cho trường hợp nơi bán không có gì; khi chi nhánh có giá lẻ riêng thì khách buôn trả ít hơn khách lẻ là sai ý |
+| Ai thấy giá các chi nhánh trên thẻ mã | Admin, Chủ shop thấy mọi chi nhánh; nhân viên chi nhánh thấy chi nhánh mình; người cửa hàng chính thấy giá cửa hàng chính | Giá chi nhánh chỉ liên quan khách của chi nhánh |
+| Đặt giá chi nhánh lần đầu | Cũng hỏi mật mã, lý do | Lần đầu cũng là đổi giá bán đang dùng |
+| Dòng nguồn giá | Chỉ hiện khi đã chọn khách | Khách vãng lai luôn là giá lẻ, không cần giải thích |
+| Đổi giá xưởng ngoài form (AI, nhập Excel) | Không ghi lúc đổi giá, nên không có dòng cam | Hai đường này ít dùng; giá tự điền vẫn đúng |

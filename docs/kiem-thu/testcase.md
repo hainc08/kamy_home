@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 397 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 405 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -567,6 +567,19 @@ File `test/ui/z-chung.mjs`, 6 ca.
 | CHG-05 | CR-014 A điều 5; nghiệm thu 14 | Trung bình | Danh bạ khách ở cửa hàng chính: ô Khách cả shop đang nợ bằng khách kho chính cộng khách các chi nhánh | Chị Hoa nợ 300.000 ở cửa hàng chính, Lan Q1 nợ 200.000 ở Q1 | Mở Khách / nhà cung cấp | Khách xưởng đang nợ 300.000, khách chi nhánh đang nợ 200.000, khách cả shop đang nợ 500.000 |
 | CHG-06 | CR-014 A điều 3 (soát 23/12) | Cao | Phiếu bán chi nhánh chọn khách dùng chung của cửa hàng chính: khách vẫn thuộc cửa hàng chính | Chị Hoa (cửa hàng chính) dùng chung cho Q1 | Lập phiếu bán ở Q1, bấm chọn khách, chọn Chị Hoa | Ô chọn của Q1 có Chị Hoa; chọn xong Chị Hoa vẫn thuộc cửa hàng chính (không bị gán sang Q1), vẫn hiện ở Khách xưởng |
 
+## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
+
+File `test/ui/z-giaban.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GB-01 | CR-008 A | Cao | Tạo mã mới xong hỏi tạo tiếp; chọn Có giữ giá, màu, size, để trống mã, tên, tồn; chọn Không về trang chủ | Kho trống | Tạo A01 (2 màu, 2 size, giá 200.000, tồn 10) → Có → tạo A02 → Không | Form mới còn màu, size, giá; mã, tên, ô tồn trống; A02 lưu đủ, A01 không đổi; chọn Không thì về trang chủ |
+| GB-02 | CR-008 B1–B8 | Cao | Bán cho Lan 180.000 rồi 175.000 (sửa phiếu): lần sau tự điền giá gần nhất; khách khác giá lẻ | AO-01 giá lẻ 200.000; Khách Một đã mua 180.000, phiếu sau sửa thành 175.000 | Mở phiếu bán, chọn Khách Một; rồi Khách Hai | Khách Một tự điền 175.000, ghi “Giá bán cho khách này ngày …”; Khách Hai 200.000 |
+| GB-03 | CR-008 B9, D1–D2 | Cao | Đổi giá lẻ sau lần bán: khách cũ vẫn giá cũ kèm dòng cam, bấm để dùng giá mới; khách buôn tự điền giá buôn | AO-01 giá lẻ 220.000 (đổi sau lần Khách Một mua 175.000), giá buôn 170.000; Khách Hai là khách buôn | Phiếu bán Khách Một → bấm giá mới; phiếu bán Khách Hai | Khách Một 175.000, dòng cam “Giá lẻ đã đổi thành 220.000”, bấm thì ô giá thành 220.000; Khách Hai 170.000 |
+| GB-04 | CR-008 B4, D3–D5 | Cao | Chi nhánh nhớ riêng và có giá riêng: Q1 giá lẻ 230.000; Khách Một mua ở Q1 190.000; cửa hàng chính không theo | Q1 đặt giá lẻ AO-01 230.000; Khách Một mua ở Q1 190.000, ở cửa hàng chính 175.000; Khách Hai chưa mua | Phiếu bán ở Q1: Khách Một, Khách Hai; phiếu bán cửa hàng chính: Khách Hai | Q1: Khách Một 190.000, Khách Hai 230.000; cửa hàng chính Khách Hai 200.000 |
+| GB-05 | CR-008 D3, D4, D8 | Cao | Thẻ mã hàng có mục Giá bán; Chủ shop đặt giá riêng cho Q1 rồi dùng lại giá xưởng | AO-01 giá lẻ 200.000; chưa có giá chi nhánh | Mở AO-01 → Giá bán → Q1 Đổi → giá lẻ 230.000 → Lưu; Đổi → Dùng lại giá xưởng | Bảng ghi Q1 230.000 (riêng), Q2 200.000 (theo xưởng); dùng lại giá xưởng thì Q1 về 200.000 |
+| GB-06 | CR-008 D2 | Vừa | Thẻ khách có Loại khách; đổi Khách Hai thành khách buôn; đổi nhiều khách cùng lúc | Khách Một, Khách Hai là khách lẻ | Mở thẻ Khách Hai → Loại khách Đổi → Khách buôn → Lưu; Đổi → Đổi nhiều khách → chọn tất cả → Khách lẻ | Khách Hai thành khách buôn; sau đó cả hai về khách lẻ |
+
 ## Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá (CR-027)
 
 File `test/ui/z-sapgiao.mjs`, 7 ca.
@@ -580,6 +593,15 @@ File `test/ui/z-sapgiao.mjs`, 7 ca.
 | SG-05 | CR-027 điều 7 | Cao | Quyền “Lập phiếu sắp hàng” của Nhân viên giao ở màn Nhân viên: mặc định bật, tắt thì trang việc ẩn nút, server chặn | Tài khoản giao1 mới tạo | Admin mở giao1 → bỏ tích Lập phiếu sắp hàng → Lưu quyền | Lúc đầu ô được tích; sau khi tắt, trang việc không còn nút + Phiếu sắp hàng, gọi API bị 403 |
 | SG-06 | CR-027 (bố cục) | Vừa | Điện thoại 360: phần tìm mã và form phiếu sắp hàng không tràn ngang, ô số đủ to để bấm | Màn rộng 360 | Mở Tìm mã, xem AO-01; mở + Phiếu sắp hàng, thêm AO-01 | Không cuộn ngang trang; ô số cao ít nhất 40px |
 | SG-07 | CR-027 (soát lại) | Cao | Đang gõ tìm mã, đang chọn khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên | Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn | Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã | Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra |
+
+## Tìm mã thì hiện đủ số hàng đang ở từng khâu sản xuất, Tổng thực tế, Chờ cắt để riêng (CR-007)
+
+File `test/ui/z-tong.mjs`, 2 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TG-01 | CR-007 quy tắc 1–8 | Cao | Thẻ mã và chi tiết mã hiện Đang làm (đã cắt chưa giao + công đoạn), Tổng thực tế, Chờ cắt để riêng | Kho chính 30; phiếu cắt 50 đã cắt 48, giao May 20; phiếu cắt chờ 70; một phiếu cắt đã xóa 999 | Gõ AO-01 ở trang chủ → xem thẻ → mở chi tiết mã | Thẻ: Kho 30 · Đang làm 48 · Chờ cắt 70 · Tổng thực tế 78, nhắc 28 đã cắt chưa giao; chi tiết có bảng theo màu cộng đúng, phiếu đã xóa không tính |
+| TG-02 | CR-007 nơi hiển thị | Vừa | Ô Gõ mã hàng ở khu sản xuất có dòng gọn; bấm số phiếu cắt mở phiếu | Như TT-01 | Sản xuất → gõ AO-01 ở ô Gõ mã hàng; chi tiết mã → bấm phiếu chờ cắt | Gợi ý có dòng Đang làm 48 · Chờ cắt 70; mở được phiếu cắt |
 
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 

@@ -70,7 +70,7 @@ export function needTicket(kind, c, id, prev, next, db = {}) {
     if (prev === undefined) return false;
     return !(c === "mpay" && prev.kind === "pen" && prev.prod && !Object.hasOwn(db.mprod || {}, prev.prod)); // app tự dọn mỗi 60 giây
   }
-  if (prev === undefined) return (c === "moves" && next.type === "adj") || (c === "bmoves" && next.type === "badj") || (c === "matmv" && !!next.fkk) || isRestore(c, id, next, db);
+  if (prev === undefined) return c === "bprice" || (c === "moves" && next.type === "adj") || (c === "bmoves" && next.type === "badj") || (c === "matmv" && !!next.fkk) || isRestore(c, id, next, db);
   if (c === "bom") return false;
   if (c === "settings") return (id === "openstock" || id === "fundopen") && rowsChanged(prev, next);
   const a = isObj(prev) ? prev : {}, b = isObj(next) ? next : {};

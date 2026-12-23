@@ -9,9 +9,9 @@ export const MEMBER = ["sales", "stock", "cut", "ship"];
 export const WORKER = ["cut", "ship"]; // chỉ dùng trang việc của mình, không vào app
 
 export const RIGHT_KEYS = ["p_view", "p_add", "p_edit", "p_del", "p_cost", "s_in", "s_ret", "s_out", "s_rets", "s_pick", "m_view", "m_edit", "m_done", "m_pay",
-  "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok"];
+  "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok", "b_price"]; // b_price: đổi giá bán ở chi nhánh (CR-008)
 // Giống vai trò mẫu trong app (ROLE_R, index.html).
-const COMMON = ["p_view", "s_out", "s_rets", "s_pick", "o_view", "o_edit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"];
+const COMMON = ["p_view", "s_out", "s_rets", "s_pick", "b_price", "o_view", "o_edit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"];
 const TEMPLATE = {
   shop: RIGHT_KEYS,
   sales: [...COMMON, "p_cost", "k_view"],
@@ -20,6 +20,7 @@ const TEMPLATE = {
 // Bộ quyền hợp lệ của một vai trò. Không truyền rights: lấy vai trò mẫu. a_staff do vai trò quyết định, không ai tích được.
 export function cleanRights(role, rights) {
   const r = Object.fromEntries(RIGHT_KEYS.map((k) => [k, rights ? Object.hasOwn(rights, k) && !!rights[k] : (TEMPLATE[role] || []).includes(k)]));
+  if (rights && !Object.hasOwn(rights, "b_price")) r.b_price = !!rights.s_out; // bản ghi trước CR-008: theo quyền bán hàng
   r.p_view = true;
   r.a_staff = role === "shop";
   return r;

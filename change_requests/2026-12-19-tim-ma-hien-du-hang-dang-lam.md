@@ -91,3 +91,19 @@ Chờ cắt (chưa tính)    120
 ## Ngoài phạm vi
 
 Đổi ba ô thống kê đầu trang chủ; đổi gợi ý số nên cắt ở "Mã bán chạy sắp hết"; báo cáo sản xuất.
+
+## Đã làm (23/12/2026)
+
+- Thẻ mã ở trang chủ, bảng gợi ý mã và ô Gõ mã hàng ở khu sản xuất có dòng gọn "Kho · Chi nhánh · Đang chuyển · Đang làm · Chờ cắt · Tổng thực tế", khâu bằng 0 thì ẩn. Còn hàng đã cắt chưa giao thì có nhắc màu cam.
+- Chi tiết mã có bảng "Hàng đang ở đâu": kho chính, từng chi nhánh, đang chuyển, đang làm (đã cắt chưa giao, từng xưởng), Tổng thực tế, Chờ cắt (chưa tính). Dưới bảng là nút từng phiếu cắt ("phiếu 50 · đã cắt 48 · chưa giao 28", "Chờ cắt: 70 cái · Lan · đang cắt"), bấm mở phiếu, và bảng theo màu.
+- Chỉ người có quyền Xem sản xuất thấy; nhân viên chi nhánh chỉ thấy kho chính và chi nhánh mình. Số tự cập nhật vì tính lại mỗi lần app vẽ thẻ.
+- Mã nguồn: `local/tong.mjs` (luật, test `test/tong.test.mjs`), `local/kamy-tong.js`, nhóm `tong_thuc_te` trong `HTML_FIXES`, `local/kamy-goiy.js`. Testcase giao diện TG-01, TG-02.
+- Dòng "Đang giao khách" của CR-012 chưa có vì CR-012 chưa làm; làm CR-012 thì cộng vào `tongOf`.
+
+## Tự chốt thêm
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Số chưa giao thuộc phiếu cắt nào | Chia theo từng màu cho phiếu cắt xong gần nhất trước | Kho cắt nháp chỉ ghi theo mã và màu, không theo phiếu; phiếu cũ thường đã giao hết |
+| Thẻ mã chỉ có hàng ở kho chính | Không hiện dòng gọn | Thẻ đã có "Còn N", thêm dòng trùng số là rối |
+| Bảng chi nhánh cũ ở chi tiết mã | Giữ nguyên | Bảng đó có ma trận màu × size của từng chi nhánh, bảng mới chỉ có tổng |

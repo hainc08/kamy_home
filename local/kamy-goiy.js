@@ -16,6 +16,8 @@
   }
   const box = document.createElement("div");
   box.id = "kpgy"; box.className = "nopdf"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "Mã hàng gợi ý"); bar.appendChild(box);
+  // Dòng gọn tổng thực tế của CR-007 (kamy-tong.js), chỉ người có quyền Xem sản xuất.
+  const tg = (code) => { const L = g(() => window.kpTong.text(code), null); return L?.text ? `<small class="kptg" style="display:block">🧵 ${h(L.text)}${L.warn ? ` · ⚠ ${L.warn} đã cắt chưa giao` : ""}</small>` : ""; };
   const hide = () => { box.hidden = true; box.innerHTML = ""; };
   function fit() { // bảng nằm trọn phần màn còn thấy khi bàn phím đang mở
     if (box.hidden) return; const V = window.visualViewport, end = V ? V.offsetTop + V.height : innerHeight;
@@ -27,7 +29,7 @@
     const L = find(t), qty = g(() => A().R("i_view"), false);
     box.innerHTML = L.slice(0, MAX).map((p) => {
       const n = Object.values(p.stock || {}).reduce((a, v) => a + (+v || 0), 0), im = g(() => A().imgUrl(p), "");
-      return `<button type="button" role="option" data-kpgy="${h(p.code)}" data-nopin>${im ? `<img src="${h(im)}" alt="" loading="lazy">` : "<i></i>"}<span><b>${h(p.code)}</b>${p.name ? " " + h(p.name) : ""}${p.stop ? " <small>đã dừng kinh doanh</small>" : ""}</span>${qty ? `<em>còn ${n.toLocaleString("vi-VN")}</em>` : ""}</button>`;
+      return `<button type="button" role="option" data-kpgy="${h(p.code)}" data-nopin>${im ? `<img src="${h(im)}" alt="" loading="lazy">` : "<i></i>"}<span><b>${h(p.code)}</b>${p.name ? " " + h(p.name) : ""}${p.stop ? " <small>đã dừng kinh doanh</small>" : ""}${tg(p.code)}</span>${qty ? `<em>còn ${n.toLocaleString("vi-VN")}</em>` : ""}</button>`;
     }).join("") + (!L.length ? '<div class="kpgn">Không có mã nào khớp</div>' : L.length > MAX ? `<button type="button" class="kpga" data-kpgyall data-nopin>Xem tất cả ${L.length.toLocaleString("vi-VN")} mã</button>` : "");
     box.hidden = false; box.scrollTop = 0; fit();
   }

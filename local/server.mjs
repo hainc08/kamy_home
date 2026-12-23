@@ -23,6 +23,7 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
+import { bpriceBad } from "./giaban.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
@@ -40,7 +41,7 @@ const CLIENT_VER = 9; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
@@ -214,7 +215,7 @@ const isMember = (u) => !!u && (u.owner || (!u.locked && (isWorker(u) || (["shop
 // Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
 // Admin luôn đủ quyền. Chủ shop theo quyền Admin đặt (CR-023); bản ghi từ trước chưa có rv thì đủ quyền.
 // Bản ghi đời cũ thiếu khóa thì bù như rightsOf của app: s_pick theo s_out, m_view/m_edit/m_done theo s_in, m_pay theo k_pay.
-const LEGACY = { s_pick: ["s_pick", "s_out"], m_view: ["m_view", "s_in"], m_edit: ["m_view", "s_in"], m_done: ["m_view", "s_in"], m_pay: ["m_pay", "k_pay"] };
+const LEGACY = { s_pick: ["s_pick", "s_out"], b_price: ["b_price", "s_out"], m_view: ["m_view", "s_in"], m_edit: ["m_view", "s_in"], m_done: ["m_view", "s_in"], m_pay: ["m_pay", "k_pay"] };
 const hasRight = (u, k) => {
   if (u.owner) return true; const d = db.staff?.[u.uid], r = d?.rights;
   if (u.role === "shop" && !!d && !d.rv) return true;
@@ -790,7 +791,7 @@ const HTML_FIXES = {
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
      "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),paInG:(k,b)=>paInG(k,b),openPartner:i=>openPartner(i),openProduct:c=>openProduct(c),supForm:i=>supForm(i),mUnitForm:(i,s)=>mUnitForm(i,s),balance:i=>balance(i)," +
      // CR-006 B (kamy-dauky.js), gợi ý mã (kamy-goiy.js)
-     "get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+     "get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
   ],
   // Mã trùng, tên trùng (CR-006 A, CR-014 C, kamy-trung.js): ô tên mang theo loại và nơi, "Dùng người này" trả luôn người đang có.
   // Thêm khách từ chi nhánh thì truyền chi nhánh ngay lúc tạo, không tạo thành khách xưởng rồi mới chuyển.
@@ -1218,13 +1219,38 @@ const HTML_FIXES = {
     // Danh bạ cửa hàng chính: tổng khách cả shop đang nợ = khách kho chính + khách các chi nhánh
     ["try{if(khOk('brc'))add('brc',money(khBrRows().reduce((a,r)=>a+Math.max(0,r.v),0)),'khách chi nhánh đang nợ','pos')}catch{}", "try{if(khOk('brc'))add('brc',money(khBrRows().reduce((a,r)=>a+Math.max(0,r.v),0)),'khách chi nhánh đang nợ','pos')}catch{}try{if(khOk('brc')){const v=Object.keys(PA).filter(id=>PA[id].kind==='customer').reduce((a,id)=>a+Math.max(0,balance(id)),0)+khBrRows().reduce((a,r)=>a+Math.max(0,r.v),0);T.push(`<div id=\"kpallkh\"><b class=\"money pos\">${money(v)}</b><span>khách cả shop đang nợ</span></div>`)}}catch{}"],
   ],
+  // CR-008 A: tạo mã mới xong hỏi tạo tiếp (local/kamy-gia.js); chọn Có thì giữ giá, màu, size, giá gia công, NVL; mã, tên, ảnh, tồn ban đầu để trống. Bảng định mức không tự bật
+  tao_ma_tiep: [
+    ["resetForm();$('#q').value=code;navRet();try{renderKho()}catch{}", "const KG=isNew&&window.kpGia?{...kpGia.snap(),colors:fColors(),sizes:[...fSizes],rc:Object.fromEntries(fCol.filter(c=>c.name.trim()).map(c=>[c.name.trim(),Object.fromEntries(SORD.map(st=>[st,FRGV[st+'|'+frK(c)]||'']))]))}:null;resetForm();if(KG){kpGia.again(code,{bom:INV_FULL&&R('i_edit')}).then(a=>{if(a==='more'){fCol=KG.colors.map(n=>({orig:null,name:n}));colorList();fSz=KG.sizes.map(n=>({orig:null,name:n}));sizeChips();kpGia.fill(KG);for(const c of fCol)for(const st of SORD){const v=KG.rc[c.name]?.[st];if(v)FRGV[st+'|'+frK(c)]=v}try{fRateGiat()}catch{}fDirty=false;setTimeout(()=>{try{$('#fcode').focus()}catch{}},60)}else{$('#q').value='';navRet();try{renderKho()}catch{}if(a==='bom')setTimeout(()=>{try{bomEdit(code)}catch{}},350)}})}else{$('#q').value=code;navRet();try{renderKho()}catch{}}"],
+    ["if(isNew&&INV_FULL&&R('i_edit'))setTimeout(()=>{try{bomEdit(code)}catch{}},350);", "if(isNew&&!KG&&INV_FULL&&R('i_edit'))setTimeout(()=>{try{bomEdit(code)}catch{}},350);"],
+  ],
+  // CR-008 B, D: giá tự điền theo khách và tệp khách (local/giaban.mjs), dòng nguồn giá dưới ô giá, giá buôn trên mã hàng, quyền đổi giá chi nhánh b_price
+  gia_ban: [
+    ["const defUnit=(type,code,partner,color,size)=>{const p=P[code];if(!p)return 0;", "const defUnit=(type,code,partner,color,size)=>{const p=P[code];if(!p)return 0;if(type==='out'&&window.kpGia){const g=kpGia.unit({code,partner,color,size,br:''});if(g!=null)return g}"],
+    ["function bsDefPrice(code){const p=P[code];if(!p)return 0;", "function bsDefPrice(code){const p=P[code];if(!p)return 0;if(BS.type==='out'&&window.kpGia){const g=kpGia.unit({code,partner:BS.partner||'',br:BS.br||''});if(g!=null)return g}"],
+    ["<label>Thành tiền<input inputmode=\"numeric\" data-i=\"${i}\" data-f=\"line\" value=\"${((r.qty||0)*(r.unit||0)).toLocaleString('vi-VN')}\"></label></div>", "<label>Thành tiền<input inputmode=\"numeric\" data-i=\"${i}\" data-f=\"line\" value=\"${((r.qty||0)*(r.unit||0)).toLocaleString('vi-VN')}\"></label></div>${window.kpGia?kpGia.hint({type:C.type,code:r.code,partner:C.partner||'',color:r.color,size:r.size,br:'',unit:r.unit,at:'i:'+i}):''}"],
+    ["value=\"${vn(bsPrice(c))}\"></div>`:''}", "value=\"${vn(bsPrice(c))}\"></div>${window.kpGia?kpGia.hint({type:BS.type,code:c,partner:BS.partner||'',br:BS.br||'',unit:bsPrice(c),at:'b:'+c}):''}`:''}"],
+    ["<label class=\"f\" for=\"fprice\">Giá bán (đ)</label><input id=\"fprice\" class=\"in\" inputmode=\"numeric\" placeholder=\"VD: 180000\"></div></div>", "<label class=\"f\" for=\"fprice\">Giá lẻ (đ)</label><input id=\"fprice\" class=\"in\" inputmode=\"numeric\" placeholder=\"VD: 180000\"></div>\n  <div style=\"flex:1;min-width:150px\"><label class=\"f\" for=\"fpricew\">Giá buôn (đ)</label><input id=\"fpricew\" class=\"in\" inputmode=\"numeric\" placeholder=\"Trống: dùng giá lẻ\"></div></div>"],
+    ["$('#fprice').value=p.price||'';", "$('#fprice').value=p.price||'';if($('#fpricew'))$('#fpricew').value=p.priceW||'';"],
+    ["price:num($('#fprice').value),", "price:num($('#fprice').value),priceW:num($('#fpricew')?.value||''),"],
+    ["await db.doc('products/'+code).set({...data,stock:st,createdAt:Date.now(),by:me||''});", "await db.doc('products/'+code).set({...data,stock:st,createdAt:Date.now(),by:me||'',priceAt:Date.now(),...(data.priceW?{priceWAt:Date.now()}:{})});"],
+    ["['p_edit','Sửa mã'],", "['p_edit','Sửa mã'],['b_price','Đổi giá bán ở chi nhánh'],"],
+    ["if(rec.rights.s_pick===undefined)r.s_pick=!!rec.rights.s_out;", "if(rec.rights.s_pick===undefined)r.s_pick=!!rec.rights.s_out;if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;"],
+  ],
+  // CR-007: tổng thực tế một mã (local/kamy-tong.js, luật ở tong.mjs): thẻ mã, chi tiết mã có thêm Đã cắt chưa giao, Chờ cắt,
+  // chi nhánh, đang chuyển; ô Gõ mã hàng khu sản xuất có dòng gọn. Chỉ đổi phần hiển thị.
+  tong_thuc_te: [
+    ["function mpLine(code){", "function mpLine(code){if(window.kpTong)return kpTong.line(code);"],
+    ["function mpTable(code){", "function mpTable(code){if(window.kpTong)return kpTong.table(code);"],
+    ["<div class=\"sb\">${esc(p.name||'')} · ${esc((p.colors||[]).join(', '))}</div></div><span class=\"btn s\" style=\"display:inline-flex;align-items:center\">+ Chọn</span>", "<div class=\"sb\">${esc(p.name||'')} · ${esc((p.colors||[]).join(', '))}</div>${mpLine(p.code)}</div><span class=\"btn s\" style=\"display:inline-flex;align-items:center\">+ Chọn</span>"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1264,6 +1290,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-vanchuyen.js") { // công nợ vận chuyển tính như server (CR-014 B)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(VCR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(VC_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-tong.js") { // tổng thực tế một mã (CR-007)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(TONGR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(TONG_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-gia.js") { // giá tự điền theo khách, giá lẻ, giá buôn (CR-008)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(GIAR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(GIA_JS, "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-xoa.js") { // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1414,6 +1448,11 @@ const server = http.createServer(async (req, res) => {
       if (c === "products" && kind !== "del") {
         const lb = locBad(prev, next, { place: branchOf(u) || "main", boss: canManageStaff(u) });
         if (lb) return send(res, lb, { error: lb === 403 ? "Chỉ sửa được vị trí để hàng của nơi mình" : "Vị trí để hàng tối đa 200 ký tự" });
+      }
+      // Giá bán riêng của chi nhánh (CR-008): nhân viên chỉ đổi giá chi nhánh mình, cần quyền đổi giá
+      if (c === "bprice") {
+        const gb = bpriceBad(db, id, prev, next, { place: branchOf(u) || "main", boss: canManageStaff(u), right: hasRight(u, "b_price") });
+        if (gb) return send(res, gb, { error: gb === 403 ? "Chỉ đổi được giá bán của chi nhánh mình, cần quyền Đổi giá bán ở chi nhánh" : "invalid-argument" });
       }
       if (kind !== "del" && (c === "ships" || c === "picks") && +next?.fee > 0 && ["fee", "feePd", "car"].some((k) => next[k] !== prev?.[k])) { // CR-014 B: phí còn nợ phải có đơn vị vận chuyển
         const m = feeBad(db, { fee: +next.fee, paid: next.feePd === undefined ? +next.fee : +next.feePd, car: next.car || "" });

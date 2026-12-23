@@ -88,6 +88,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-CO-01. Tạo: lines[{code, color, qty}] (qty 0 được — nháp), note "Ghi chú cho người cắt", fabs/fper/fcol (vải và tiêu hao/1 sp; app nhớ thành định mức mã), hist. "Chưa chọn màu cần cắt…". Gửi tin Bàn giao "✂️ Phiếu cắt hàng mới…". Không trừ NVL.
 - BR-CO-02. Báo đã cắt → `mprod` stage cat op in, `to:'CUT'`; cutords {status:'done', doneAt, doneBy, cut[], mdoc}; trừ vải/NVL theo cây (`froll`, `fcol`); lưu số dư vải `fbal`; hỏi xử lý vải thừa: cộng vào tồn / đổi, bán / ghi hao hụt.
 - BR-CO-03. Kho CUT = Σ dòng to=CUT − Σ dòng from=CUT. "Giao hết": chọn một nơi nhận, điền toàn bộ số còn. Xóa một lần giao → hàng về lại nháp.
+- BR-CO-04. Hàng ở kho cắt nháp và số trên phiếu Chờ cắt hiện ở thẻ mã, chi tiết mã (CR-007, `docs/spec/01` BR-SP-13 đến 15).
 
 ## 3.5 Trở hàng (`ships`)
 

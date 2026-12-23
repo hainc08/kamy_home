@@ -12,7 +12,9 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | --- | --- | --- | --- | --- |
 | code | Mã | string ≤ 40 | ✔ | Tự viết hoa, khoảng trắng → "-"; regex `^[A-Z0-9][A-Z0-9_.\-]{0,39}$`; duy nhất. Nút "Tự tạo mã" = 3 chữ đầu tên (không dấu) + 2 chữ số |
 | name | Tên hàng | string | — | |
-| price | Giá bán (đ) | int ≥ 0 | — | |
+| price | Giá lẻ (đ) | int ≥ 0 | — | Giá lẻ của cửa hàng chính (xưởng). Trước CR-008 gọi là Giá bán |
+| priceW | Giá buôn (đ) | int ≥ 0 | — | CR-008. Trống hoặc 0: khách buôn dùng giá lẻ |
+| priceAt, priceWAt | — | epoch ms | hệ thống | Lúc đổi giá lẻ, giá buôn (CR-008), để báo khách cũ "giá đã đổi" |
 | cost | Giá nhập / giá vốn (đ) | int ≥ 0 | — | Chỉ lưu khi người dùng có `perm.partners`; khóa khi `costLock` |
 | costLock | — | bool | — | Tự đặt khi mã có định mức khóa hoặc có giá vải: giá vốn = giá thành |
 | costPrev | — | {c0, c1} | — | Giá trước lần cập nhật gần nhất, dùng khi hoàn tác |
@@ -31,6 +33,8 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 - BR-SP-02. Sửa mã: tồn chuyển theo tên gốc của màu/size. Màu, size còn hàng ở kho tổng, chi nhánh, đang chuyển hoặc ở xưởng thì không xóa được, kể cả số âm; server trả 409 và nêu còn ở đâu (CR-016).
 - BR-SP-03. Đổi mã chỉ khi kho tổng, mọi chi nhánh, hàng đang chuyển, hàng ở xưởng, đã cắt chưa giao đều 0 (CR-016; `leftOver` ở `local/rename.mjs`). Khi đó hỏi "Đổi mã A thành B? Các đơn cũ cũng được đổi sang mã mới." → cập nhật `lines` trong mọi `moves`, xóa bản ghi mã cũ (Q5). Bản web (20/12/2026) sửa lỗi của prototype: đổi mã, tên màu, tên size thì phiếu kho, phiếu chi nhánh, phiếu chuyển, phiếu sản xuất, đền xưởng, sắp hàng, trở hàng, phiếu cắt, việc cắt được giao, NVL đã dùng, định mức, tồn đầu kỳ và phiếu trong nhật ký xóa cũng đổi theo, cùng một lần ghi với mã hàng (`local/rename.mjs`); không đổi được sang mã đang có.
 - BR-SP-04. Không xóa mã (CR-016). Nút "Dừng kinh doanh" (`p_del`, mật mã, lý do) ghi `products.stop = {at, by, byName}`; "Kinh doanh lại" bỏ đi. Mã đã dừng: có nhãn, xếp cuối, không nhập thêm, không lập phiếu cắt mới; vẫn bán, trả, chuyển, kiểm kê hàng còn lại. Server từ chối xóa `products`, trừ khi Admin xóa toàn bộ dữ liệu hoặc khôi phục bản sao lưu. Prototype: xóa được, ghi `logs` kind `product`; dòng nhật ký cũ vẫn khôi phục được.
+- BR-SP-06. **Hỏi tạo mã tiếp** (CR-008 A). Tạo mới ở form tạo mã lưu xong thì hỏi "Đã tạo mã X. Bạn có muốn tạo mã mới tiếp không?" với hai nút **Có, tạo tiếp** và **Không, về trang chủ** (ô tìm để trống). Có: form mới giữ giá lẻ, giá buôn, giá vốn, mức báo sắp hết, màu, size, giá gia công, NVL đã tích; để trống mã, tên, ảnh, số tồn ban đầu; con trỏ ở ô Mã. Lưu không thành công thì không hỏi. Sửa mã, tạo hàng loạt, tạo nhanh ở tồn đầu kỳ không hỏi. Bảng định mức không tự bật nữa, người có `i_edit` mở bằng dòng "Điền định mức, giá thành cho mã X" trong hộp hỏi.
+- BR-SP-07. **Giá trên thẻ mã hàng** (CR-008 D). Mục 💰 Giá bán: giá lẻ, giá buôn của cửa hàng chính và từng chi nhánh (riêng hoặc theo xưởng). Admin, Chủ shop thấy mọi chi nhánh; nhân viên chi nhánh thấy chi nhánh mình. Nút Đổi cho người đổi được giá của nơi đó (BR-PH-20).
 - BR-SP-05. Tạo hàng loạt (AI điền bảng): mỗi dòng mã, tên, giá bán, giá vốn, màu, size (phân cách `,;/`), giá may/giặt/hoàn thiện, ảnh. Lỗi theo dòng: "Mã X đã có (tên)…", "Mã bị trùng trong danh sách", "Màu bị trùng". Mã có tồn sinh `moves in/init` ghi chú "Tạo hàng loạt".
 
 **Thông báo lỗi (nguyên văn):** "Bạn không có quyền sửa mã hàng" · "Mã chỉ gồm chữ không dấu, số, dấu - hoặc _" · "Mã X đã có rồi" · "Bạn chưa được cấp quyền sửa mã" / "…thêm mã" · "Cần ít nhất 1 màu" · "Màu “X” bị trùng. Mỗi mã chỉ được có mỗi màu 1 lần." · "Cần ít nhất 1 size".
@@ -60,6 +64,12 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 - BR-SP-11. Nhân viên chi nhánh thấy và sửa ô của chi nhánh mình; mọi người còn lại thấy ô cửa hàng chính. Server từ chối (403) nhân viên sửa ô của nơi khác; Admin, Chủ shop sửa được mọi ô (`local/vitri.mjs`).
 - BR-SP-12. Máy khác sửa thì ô tự cập nhật; máy đang gõ dở hoặc vừa lưu lỗi (mất mạng) giữ chữ của mình, báo "Chưa lưu được vị trí", bấm ra ngoài lần nữa là lưu lại. Đổi mã hàng thì vị trí đi theo mã mới.
 - US-SP-10. Given cửa hàng chính ghi "Kệ 3" cho mã A, When nhân viên Q1 mở mã A, Then ô trống; ghi "Tủ kính" thì cửa hàng chính vẫn thấy "Kệ 3".
+
+**Tổng thực tế một mã (CR-007):** người có quyền Xem sản xuất (`m_view`) thấy trên thẻ mã, ở bảng gợi ý mã và ở ô Gõ mã hàng khu sản xuất một dòng gọn "Kho 40 · Chi nhánh 25 · Đang chuyển 10 · Đang làm 230 · Chờ cắt 120 · Tổng thực tế 305"; khâu bằng 0 thì ẩn, chỉ có kho chính thì không hiện dòng. Chi tiết mã có bảng "Hàng đang ở đâu" và bảng theo màu (nơi đang cầm, màu, số). Luật ở `local/tong.mjs`, màn hình `local/kamy-tong.js`; chỉ đổi phần hiển thị.
+- BR-SP-13. Đang làm = đã cắt chưa giao (kho cắt nháp CUT) + mọi xưởng đang cầm, gồm công đoạn tự tạo. Tổng thực tế = kho chính + chi nhánh + đang chuyển + đang làm. Chờ cắt (phiếu cắt `open`) để dòng riêng, không cộng. Phiếu cắt đã xóa, hàng hao hụt, lỗi không tính. Số âm hiện màu đỏ.
+- BR-SP-14. Còn hàng đã cắt chưa giao thì luôn có nhắc màu cam. Dòng phiếu cắt ghi số trên phiếu, số đã cắt, số chưa giao (số chưa giao của từng màu chia cho phiếu cắt xong gần nhất trước); dòng Chờ cắt ghi số trên phiếu, người cắt, tình trạng (chưa làm, đang cắt). Bấm vào mở phiếu cắt.
+- BR-SP-15. Nhân viên chi nhánh chỉ thấy số kho chính và chi nhánh mình. Không có `m_view` thì thấy như cũ.
+- US-SP-13. Given phiếu cắt A01 120 cái chưa cắt, When tìm A01, Then thấy "Chờ cắt 120", Tổng thực tế không đổi; báo đã cắt 118 thì Chờ cắt mất, "Đã cắt, chưa giao" 118, Tổng thực tế tăng 118.
 
 **Bộ lọc nhanh:** Hết hàng (tổng = 0) · Sắp hết (0 < tổng ≤ lowT) · < 50 · < 100. `lowT(p) = minStock > 0 ? minStock : 10`.
 
@@ -107,6 +117,20 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 
 **Đơn giá mặc định:** trả hàng (ret/rets) có chọn người → đơn giá của dòng cùng mã-màu-size trong phiếu bán/nhập gần nhất của chính người đó (không có thì cùng mã). Không có lịch sử: in/rets dùng giá vốn, out/ret dùng giá bán.
 
+**Giá bán tự điền (CR-008 B, D; `local/giaban.mjs`).** Áp cho phiếu bán ở cửa hàng chính, phiếu bán ở chi nhánh, phiếu sắp hàng và phiếu trở hàng chuyển thành phiếu bán. Thứ tự:
+
+| Thứ tự | Giá lấy từ |
+| --- | --- |
+| 1 | Giá gần nhất đã bán cho đúng khách đó, tại đúng nơi bán: đúng mã, màu, size → cùng mã, màu → cùng mã. "Gần nhất" theo lúc bán hoặc lúc sửa phiếu, cái nào sau. Bỏ phiếu đã hủy, phiếu bán thanh lý, dòng giá 0 |
+| 2 | Giá của nơi bán theo loại khách: khách buôn lấy giá buôn của chi nhánh, rồi giá buôn xưởng; khách lẻ (và khách buôn khi chưa có giá buôn nào) lấy giá lẻ của chi nhánh |
+| 3 | Giá lẻ của cửa hàng chính |
+
+- Khách vãng lai (không chọn khách) dùng giá lẻ của nơi bán. Cửa hàng chính và từng chi nhánh nhớ riêng.
+- Dưới ô giá ghi nguồn: "Giá bán cho khách này ngày dd/MM/yyyy: X. Giá buôn hiện tại: [Y]" (bấm Y để dùng). Giá của tệp khách đổi **sau** lần bán gần nhất thì dòng màu cam "Giá lẻ đã đổi thành Y ngày …", bấm một lần để dùng giá mới.
+- Người bán vẫn sửa được giá; dòng đã tự gõ giá thì không bị điền đè khi đổi khách. Đổi giá lẻ, giá buôn không đổi phiếu đã lưu, công nợ, giá vốn, giá trị tồn.
+- **Loại khách** (`partners.ctype`: "w" khách buôn, còn lại khách lẻ): dòng 🏷 Loại khách ở thẻ khách, nút Đổi (cần `k_edit`, mật mã, lý do), có "Đổi nhiều khách cùng lúc". Khách cũ là khách lẻ.
+- BR-PH-20. **Giá riêng của chi nhánh** (`bprice`, id `<chi nhánh>__<mã>`: {br, code, r, w, rAt, wAt, at, by, byName}). r, w trống thì theo giá xưởng; "Dùng lại giá xưởng" xóa bản ghi. Ai đổi: Admin, Chủ shop mọi chi nhánh; nhân viên chi nhánh có quyền `b_price` "Đổi giá bán ở chi nhánh" chỉ chi nhánh mình (mặc định bật cho Bán hàng, Thủ kho; tài khoản cũ chưa có ô quyền này thì theo `s_out`). Cần mật mã, lý do, vào Lịch sử chỉnh sửa. Server: 403 khi nơi khác hoặc thiếu quyền, 400 khi giá không phải số nguyên ≥ 0, chi nhánh hoặc mã không có. Đổi mã hàng thì giá đi theo mã mới.
+
 **Quy tắc**
 
 - BR-PH-01. Dòng phải đúng mã, màu, size có trong mã: "Không có mã “X”", "Mã X không có màu “Y”", "Mã X không có size “Z”", "Chưa chọn mã/màu/size".
@@ -141,6 +165,14 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
   - Given tồn 5, When máy A và B cùng bán 3 trong 1 giây, Then cả hai lưu theo thứ tự khóa và tồn cuối = −1 (vì bán âm được phép), không mất lượt ghi nào.
 - US-PH-05. Trả NCC vượt tồn.
   - Given tồn 2, When trả NCC 3, Then báo "Chỉ còn 2 cái …" và không lưu.
+- US-PH-06. Nhớ giá theo khách (CR-008).
+  - Given A01 giá lẻ 200.000, Lan đã mua 180.000, When lập phiếu bán chọn Lan và A01, Then tự điền 180.000; chọn khách khác thì 200.000.
+  - Given Lan mua ở xưởng 175.000, ở chi nhánh B 190.000, When bán ở B, Then 190.000; ở xưởng vẫn 175.000.
+  - Given đổi giá lẻ A01 thành 220.000 sau lần Lan mua, When bán cho Lan, Then vẫn 175.000 kèm dòng cam "Giá lẻ đã đổi thành 220.000", bấm thì dùng 220.000.
+- US-PH-07. Giá lẻ, giá buôn từng nơi (CR-008).
+  - Given A01 giá lẻ 200.000, giá buôn 170.000, When bán cho khách buôn mới, Then 170.000; khách lẻ mới 200.000.
+  - Given chi nhánh B đặt giá lẻ 230.000, When bán cho khách lẻ mới ở B, Then 230.000; ở xưởng và chi nhánh C vẫn 200.000; khách buôn ở B vẫn 170.000.
+  - Given người của B, When gửi lệnh đổi giá của C lên server, Then bị từ chối (403).
 
 ## 1.5 Sửa phiếu, hủy phiếu
 

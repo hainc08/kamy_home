@@ -9,6 +9,7 @@ const newCode = (p, o) => p.run(async (o) => {
   await T.sl(100);
   for (const [k, v] of Object.entries(o.stock || {})) { const [c, z] = k.split("|"); T.set(T.cell("#v-them", c, z), v); }
   await T.sel("#fsave"); const asks = await T.asks(2); await T.sl(300);
+  await T.until(() => !T.q("#fsave").disabled, 4000, "lưu xong").catch(() => {}); const ag = T.q('#kpagain [data-a="home"]'); if (ag) { ag.click(); await T.sl(150); } // CR-008: hộp hỏi tạo mã tiếp
   return { asks, t: T.toasts.map((x) => x.s).join("|") };
 }, o);
 const adj = (p, cells, count) => p.run(async (cells, count) => {
