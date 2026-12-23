@@ -14,7 +14,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-006](2026-12-19-trung-ma-ton-dau-ky-tim-nhanh.md) | 19/12/2026 | Chặn mã trùng ngay khi gõ; tồn đầu kỳ có khu vực sản xuất và tạo mã mới tại chỗ; gợi ý mã ở trang chủ | Không có | Rồi, 21/12/2026 | Đã merge vào dev — commit 5c47cb9, ngày 21/12/2026 (chờ test) |
 | [CR-007](2026-12-19-tim-ma-hien-du-hang-dang-lam.md) | 19/12/2026 | Tìm mã hiện đủ kho chính, chi nhánh, đang chuyển, chờ cắt, đã cắt chưa giao, các công đoạn và tổng thực tế | Không có | Có | **Đã merge vào dev — commit 6bc3d05, ngày 23/12/2026** |
 | [CR-008](2026-12-19-tao-ma-tiep-nho-gia-khach.md) | 19/12/2026 | Hỏi tạo mã mới tiếp; nhớ giá bán theo từng khách; giá lẻ, giá buôn riêng cho xưởng và từng chi nhánh | Không có | Có | **Đã merge vào dev — commit 6bc3d05, ngày 23/12/2026** |
-| [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Một phần | **Đang làm**: đợt 1, 2/4 đã merge vào dev — commit 6f5bd32, 7cbac2f, ngày 23/12/2026; còn chi phí và báo cáo, nhập hàng NCC |
+| [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Một phần | **Đang làm**: đợt 1, 2, 3/4 đã merge vào dev — commit 6f5bd32, 7cbac2f, c824c81, ngày 23/12/2026; còn nhập hàng NCC |
 | [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, Admin và Chủ shop, có mật khẩu bảo mật | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
 | [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
 | [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Có | **Đã merge vào dev — commit 058c3f9, ngày 23/12/2026** |
@@ -54,7 +54,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019 cùng CR-027; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019, CR-027, CR-008 đã code |
 | Làm trước đợt 3 còn lại | CR-023 | Đã code, chờ test |
 | 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-012, CR-020, CR-022 đã code; CR-011 chờ khách chọn, CR-018 làm sau CR-011 |
-| 5 | CR-009 cùng CR-031 | CR-031 xong; CR-009 xong đợt 2/4 (23/12/2026) |
+| 5 | CR-009 cùng CR-031 | CR-031 xong; CR-009 xong đợt 3/4 (23/12/2026) |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
 | Chưa xếp đợt (đã đủ câu trả lời) | CR-037 (cách A, cần bản thiết kế trước khi code) | Chưa làm |

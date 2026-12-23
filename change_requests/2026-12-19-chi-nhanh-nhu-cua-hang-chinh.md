@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3 và giả định G5, `04` mục 4.1 đến 4.3, `05`, `07` mục 7.4 sau khi duyệt)
-- Trạng thái dev: **Đang làm**. Đợt 1 (server chỉ gửi dữ liệu của chi nhánh) đã merge vào dev — commit 6f5bd32, ngày 23/12/2026; đợt 2 (giao diện, vai trò) đã merge vào dev — commit 7cbac2f, ngày 23/12/2026; đợt 3, 4 chưa làm. Bản thiết kế: `docs/superpowers/specs/2026-12-23-chi-nhanh-rieng-design.md`
+- Trạng thái dev: **Đang làm**. Đợt 1 (server chỉ gửi dữ liệu của chi nhánh) đã merge vào dev — commit 6f5bd32, ngày 23/12/2026; đợt 2 (giao diện, vai trò) đã merge vào dev — commit 7cbac2f, ngày 23/12/2026; đợt 3 (chi phí, lương, báo cáo) đã merge vào dev — commit c824c81, ngày 23/12/2026; đợt 4 chưa làm. Bản thiết kế: `docs/superpowers/specs/2026-12-23-chi-nhanh-rieng-design.md`
 - Liên quan: CR-003 (vai trò, tài khoản), CR-004 (chuyển hàng hai bên xác nhận), CR-006 phần C (gợi ý mã), CR-008 phần B (nhớ giá theo khách)
 
 ## Yêu cầu (nguyên văn)
