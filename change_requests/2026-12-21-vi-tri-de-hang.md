@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 21/12/2026 (yêu cầu khách đánh số "17"; không phải CR-017 của dự án)
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Có, `docs/spec/01` mục 1.2 (BR-SP-10…12, US-SP-10), `04` mục 4.1 (BR-CNH-07)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit e3aacda, ngày 23/12/2026
 - Liên quan: CR-005 (mật mã khi sửa: mục này được miễn), CR-007 (màn chi tiết mã), CR-009 (giao diện chi nhánh)
 
 ## Yêu cầu (nguyên văn)
@@ -57,6 +57,8 @@ Tự chốt thêm khi làm:
 | Ô nằm ở đâu | Ngay dưới ảnh, sát góc trái, không đè lên ảnh | Điều kiện nghiệm thu 4 (không che mặt sản phẩm); đè lên ảnh thì che mất hàng khi ảnh nhỏ |
 | Admin, Chủ shop mở mã | Thấy ô cửa hàng chính; server vẫn cho sửa ô chi nhánh nếu cần | App chưa có màn mã hàng riêng cho từng chi nhánh (CR-009 sẽ làm) |
 | Xóa hết chữ | Lưu là ô trống, hiện lại "Ghi vị trí" | Khách nói sửa tùy ý |
+
+Sửa sau khi soát (reviewer độc lập): chữ có dấu cách cuối làm ô thôi nhận cập nhật từ máy khác; đóng thẻ lúc đang gõ dở vẫn lưu (ca VT-06); mã mới tạo kèm vị trí cũng kiểm độ dài, kiểu chữ. Giữ nguyên: người chỉ có quyền xem mã cũng ghi được vị trí nơi mình, đúng câu "ai mở được mã hàng ở nơi đó thì sửa được".
 
 ## Ngoài phạm vi
 
