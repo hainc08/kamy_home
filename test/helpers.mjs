@@ -14,7 +14,8 @@ export const tmpDir = (p = "kamyhome-test-") => fs.mkdtempSync(path.join(os.tmpd
 const freePort = () => new Promise((ok, no) => { const s = net.createServer().once("error", no).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
 // startServer({env, dir}) -> { base, dir, stop() }. env cộng thêm vào KAMY_DB=file, KAMY_DATA_DIR=dir, PORT ngẫu nhiên.
-export async function startServer({ env = {}, dir = tmpDir(), port } = {}) {
+export async function startServer({ env = {}, dir = tmpDir(), port } = {}, lan = 1) {
+  const own = !port;
   port ||= await freePort();
   const base = `http://127.0.0.1:${port}`;
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(KAMY_|MYSQL_|DB_|OWNER_EMAILS)/.test(k)));
@@ -22,8 +23,10 @@ export async function startServer({ env = {}, dir = tmpDir(), port } = {}) {
     env: { ...clean, KAMY_DB: "file", KAMY_DATA_DIR: dir, PORT: String(port), HOST: "127.0.0.1", ...env }, stdio: "pipe",
   });
   let out = ""; srv.stdout.on("data", (d) => (out += d)); srv.stderr.on("data", (d) => (out += d));
-  for (let i = 0; i < 50; i++) {
-    try { await fetch(base + "/healthz"); return { base, dir, port, stop: () => new Promise((r) => { srv.once("exit", r); srv.kill(); }) }; } catch {}
+  // Chỉ nhận khi chính server này báo đang nghe: cổng vừa nhả có thể đã vào tay tiến trình khác, server đó cũng trả lời /healthz.
+  for (let i = 0; i < 150; i++) {
+    if (own && lan < 4 && /EADDRINUSE/.test(out)) { srv.kill(); return startServer({ env, dir }, lan + 1); }
+    if (out.includes("Kamyhome đang chạy")) try { await fetch(base + "/healthz"); return { base, dir, port, stop: () => new Promise((r) => { srv.once("exit", r); srv.kill(); }) }; } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
   srv.kill();

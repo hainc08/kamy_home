@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 440 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 442 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -629,6 +629,15 @@ File `test/ui/z-quyen.mjs`, 4 ca.
 | QS-02 | CR-031 | Cao | Quản lý sản xuất: mở được Vải, NVL, sản xuất; không có Khách, Đơn hàng, Báo cáo, Kết sổ, Bán hàng | Đăng nhập tài khoản Quản lý sản xuất | Xem trang chủ, mở NVL | Đúng các mục |
 | QS-03 | CR-031 | Cao | Kế toán: có Khách, Báo cáo, Kết sổ, Tồn quỹ, ghi chi phí; không mở được kiểm kê, tạo NVL | Đăng nhập tài khoản Kế toán | Xem trang chủ, Kết sổ, Tồn quỹ, form chi phí; mở kiểm kê, tạo NVL | Phần tiền mở được, phần kho báo chưa được cấp quyền |
 | QS-04 | CR-031 | Cao | Không có quyền Sửa giá bán: ô giá trên phiếu bán khóa, bán đúng giá tự điền vẫn được | Nhân viên bán hàng bị tắt Sửa giá bán | Mở phiếu bán AO-01, bấm vào ô giá | Ô giá chỉ đọc, có câu báo; nhân viên có quyền thì sửa được |
+
+## Chi nhánh như cửa hàng riêng (CR-009, docs/spec/04 mục 4.1)
+
+File `test/ui/z-rieng.mjs`, 2 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CR-01 | CR-009 A6 | Cao | Lãi gộp, giá vốn, tồn, nợ của chi nhánh trên máy nhân viên chi nhánh khớp máy Chủ shop | Q1 có đủ loại phiếu, hai lô giá khác nhau ở cửa hàng chính; nhân viên Q1 được xem lợi nhuận | Mở báo cáo Q1 trên hai máy; bán thêm một phiếu | Mọi số bằng nhau, trước và sau |
+| CR-02 | CR-009 A2, A3 | Cao | Nhân viên chi nhánh bán hàng bình thường, máy không có giá vốn, thấy tồn cửa hàng chính | Nhân viên bán hàng gán vào Q1 | Mở chi nhánh, bán 2 cái cho Khách Q1 | Lưu được; phiếu trên server có giá vốn; máy không có giá vốn |
 
 ## Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá (CR-027)
 

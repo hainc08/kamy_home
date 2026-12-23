@@ -125,6 +125,21 @@ erDiagram
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |
 | audit (lịch sử chỉnh sửa) | `GET /api/audit`: Admin, Chủ shop, người có `h_view` (server lọc dòng, bỏ giá vốn, tiền công) | chỉ server ghi; xóa qua `/api/audit/delete`, `/api/audit/wipe`: Admin, Chủ shop |
 
+**Nhân viên chi nhánh (CR-009 đợt 1, `local/brview.mjs`):** người không phải Admin, Chủ shop mà có tên trong `branches.staff` chỉ nhận dữ liệu của chi nhánh đó. Lọc theo danh sách cho phép: nhóm không có trong bảng thì không gửi.
+
+| Nhóm | Nhận được |
+| --- | --- |
+| products | Mọi mã, có tồn cửa hàng chính, không có giá vốn |
+| bmoves, bpays, transfers, picks, chat | Bản có `br` là chi nhánh đó; không có giá vốn từng dòng, phí chuyển hàng |
+| partners, carriers | Người dùng được ở chi nhánh (`02` §2.1) hoặc đã có phiếu ở đó; không có NCC, không có nợ đầu kỳ ở nơi khác |
+| bprice, branches, staff, members | Của chi nhánh, của chính mình; đồng nghiệp chỉ có tên |
+| munits | Chỉ tên xưởng có trên phiếu gửi lại xưởng của chi nhánh |
+| settings/app, settings/stages, meta, pin; reads, nreads, notifs | Như cũ; ba nhóm sau chỉ của chính mình |
+
+- Ghi: chỉ bản của chi nhánh mình, cả bản cũ lẫn bản mới, ngoài ra 403. Mã hàng chỉ đổi ô vị trí nơi mình. Khách tạo mới tự mang tên chi nhánh.
+- Giá vốn: chỉ người có `r_profit` nhận. Server tính bằng chính hàm `rcBuild` của app trên dữ liệu cả shop (`local/giavon.mjs`), gửi ở nhóm ảo `brcost/<chi nhánh>`, không lưu database. Người khác: server gửi quyền với `p_cost`, `r_view`, `r_profit` tắt. Giá vốn trên dòng phiếu do server điền.
+- Đổi chi nhánh của một người: máy họ nhận lại toàn bộ dữ liệu ngay.
+
 **Quyền ghi của Chủ shop (CR-023, `local/rightcheck.mjs`):** thiếu quyền thì 403.
 
 | Dữ liệu | Quyền |
@@ -144,7 +159,7 @@ erDiagram
 | Chuyển hàng | Lập, xin hủy: `s_out` hoặc `s_in`; các bước trả lời: `t_ok` |
 | Bàn giao | `c_send` |
 
-Phần app tự ghi kèm (bán trừ tồn, thu tiền trên phiếu bán, may trừ vải) đi theo quyền của việc chính. Quyền **xem** chỉ chặn ở màn hình app và ở lịch sử; dữ liệu gốc vẫn tải về máy (`CR-009`).
+Phần app tự ghi kèm (bán trừ tồn, thu tiền trên phiếu bán, may trừ vải) đi theo quyền của việc chính. Quyền **xem** của nhân viên cửa hàng chính phần lớn chỉ chặn ở màn hình app và ở lịch sử; nhân viên chi nhánh thì server lọc như trên.
 
 **Phiên bản trang:** trang gửi kèm số phiên bản (`VER` trong `kamy-shim.js`); trang mở từ trước một bản không tương thích bị từ chối (409) ngay lần ghi đầu và phải tải lại.
 

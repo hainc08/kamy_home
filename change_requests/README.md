@@ -54,7 +54,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019 cùng CR-027; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019, CR-027, CR-008 đã code |
 | Làm trước đợt 3 còn lại | CR-023 | Đã code, chờ test |
 | 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-012, CR-020, CR-022 đã code; CR-011 chờ khách chọn, CR-018 làm sau CR-011 |
-| 5 | CR-009 cùng CR-031 | CR-031 xong 23/12/2026, còn CR-009 |
+| 5 | CR-009 cùng CR-031 | CR-031 xong; CR-009 xong đợt 1/4 (23/12/2026) |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
 | Chưa xếp đợt (đã đủ câu trả lời) | CR-037 (cách A, cần bản thiết kế trước khi code) | Chưa làm |

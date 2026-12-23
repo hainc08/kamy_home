@@ -24,6 +24,8 @@ import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuy
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
+import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
+import { costReady, costAll, costOf } from "./giavon.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
@@ -234,7 +236,7 @@ const canHistory = (u) => isMember(u) && !isWorker(u) && hasRight(u, "h_view");
 const viewerOf = (u) => { const boss = canManageStaff(u); return { all: boss && RIGHT_KEYS.every((k) => hasRight(u, k)), boss, right: (k) => hasRight(u, k), branch: boss ? "" : branchOf(u) }; };
 // Chi nhánh của nhân viên, như myBr trong app: có tên trong danh sách nhân viên của chi nhánh còn hoạt động.
 const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.status !== "deleted" && ((b.staff || []).includes(u.uid) || (u.email && (b.emails || []).includes(u.email))))?.[0] || "";
-const canAssign = (u) => isMember(u) && (u.owner || hasRight(u, "j_give"));
+const canAssign = (u) => isMember(u) && (u.owner || hasRight(u, "j_give")) && (canManageStaff(u) || !branchOf(u)); // việc cắt, giao là của cửa hàng chính
 const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
 const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, ...JOB_COLLS]);
@@ -373,7 +375,6 @@ async function audit(u, act, kind, c, id, prev, next) {
 // Không gửi lương, thu chi, giá vốn cho nhân viên không có quyền xem (CR-024 mục 7). Chỉ khi người đó không lập phiếu nào:
 // app tính giá vốn dòng phiếu, giá vốn trung bình khi nhập ngay trên máy người lập, bỏ đi thì số sai.
 const WRITES = ["s_in", "s_ret", "s_out", "s_rets", "s_pick", "p_add", "p_edit", "p_del", "m_edit", "m_done", "m_pay", "i_edit", "f_edit", "s_count", "o_edit", "o_cancel", "k_pay", "k_edit", "k_del", "y_del"];
-const COST_F = ["cost", "costPrev", "costLock", "cfab", "cdel"];
 function hideOf(u) {
   if (!u || u.owner || canManageStaff(u)) return null;
   const h = (k) => hasRight(u, k), w = WRITES.some(h);
@@ -387,7 +388,45 @@ function viewOf(H, c, d) {
   if (c === "products" && H.cost && isObj(d)) { const x = { ...d }; for (const k of COST_F) delete x[k]; return x; }
   return d;
 }
-function snapshotFor(u) {
+/* Nhân viên chi nhánh chỉ nhận dữ liệu của chi nhánh mình (CR-009, brview.mjs). cl.sent: những bản đã gửi xuống máy này,
+   để báo xóa đúng bản không còn được xem mà không nhắc tới bản chưa từng gửi. */
+const brUser = (u) => (!u || u.owner || canManageStaff(u) || isWorker(u) ? "" : branchOf(u));
+const seesCost = (u) => hasRight(u, "r_profit");
+function brSnapshot(u, br, cl) {
+  const out = {}, used = usedAt(db, br), rep = seesCost(u);
+  cl?.sent?.clear();
+  for (const [c, docs] of Object.entries(db)) {
+    const o = (out[c] = {});
+    for (const [id, d] of Object.entries(docs)) { const x = canRead(u, c, id) ? see(db, br, u.uid, c, id, pub(c, d), rep, used) : undefined; if (x) { o[id] = x; cl?.sent?.add(c + "/" + id); } }
+  }
+  if (rep) try { out.brcost = { [br]: costOf(db, br) }; } catch (e) { console.error("Lỗi tính giá vốn chi nhánh:", e.message); }
+  return out;
+}
+function brSend(cl, u, br, op) {
+  const k = op.c + "/" + op.id, x = op.type === "set" && canRead(u, op.c, op.id) ? see(db, br, u.uid, op.c, op.id, op.data, seesCost(u)) : undefined;
+  if (x) { cl.sent.add(k); sse(cl.res, "op", { ...op, data: x }); }
+  else if (cl.sent.delete(k)) sse(cl.res, "op", { type: "del", c: op.c, id: op.id, origin: op.origin });
+  if (op.c === "bmoves" && x?.unit && !cl.sent.has("munits/" + x.unit) && db.munits?.[x.unit]) brSend(cl, u, br, { type: "set", c: "munits", id: x.unit, data: db.munits[x.unit] });
+}
+// Giá vốn phụ thuộc phiếu của cả shop: ghi xong một lượt mới tính, và chỉ khi có người chi nhánh xem được lãi đang mở app.
+const COST_C = new Set(["bmoves", "moves", "mprod", "matmv", "mats", "munits"]);
+let brcTimer = null;
+function brcTouch(c) {
+  if (!COST_C.has(c) || brcTimer || ![...clients].some((cl) => cl.br && seesCost(userByKey(cl.key)))) return;
+  brcTimer = setTimeout(() => {
+    brcTimer = null;
+    let R = null;
+    for (const cl of clients) {
+      const u = userByKey(cl.key); if (!cl.br || !u || !seesCost(u) || brUser(u) !== cl.br) continue;
+      try { sse(cl.res, "op", { type: "set", c: "brcost", id: cl.br, data: costOf(db, cl.br, (R ||= costAll(db))) }); } catch (e) { console.error("Lỗi tính giá vốn chi nhánh:", e.message); return; }
+    }
+  }, 400);
+  brcTimer.unref();
+}
+function snapshotFor(u, cl) {
+  const br = brUser(u);
+  if (cl) { cl.br = br; cl.sent ||= new Set(); }
+  if (br) return brSnapshot(u, br, cl);
   const out = {}, H = hideOf(u);
   for (const [c, docs] of Object.entries(db)) {
     const o = {};
@@ -414,9 +453,11 @@ function broadcast(op) {
     const u = userByKey(cl.key);
     if (!u) continue;
     if (isWorker(u)) { if (touchesWorker(u, op)) sse(cl.res, "viec", {}); if (u.role === "ship" && KHO_COLLS.includes(op.c)) sse(cl.res, "kho", {}); }
-    else if (permsChanged) sse(cl.res, "snapshot", snapshotFor(u)); // quyền có thể đổi: gửi lại toàn bộ
+    else if (permsChanged || brUser(u) !== cl.br) sse(cl.res, "snapshot", snapshotFor(u, cl)); // quyền, chi nhánh có thể đổi: gửi lại toàn bộ
+    else if (cl.br) brSend(cl, u, cl.br, op);
     else if (canRead(u, op.c, op.id)) { const H = hideOf(u); if (!H) sse(cl.res, "op", op); else if (H[op.c] !== true) sse(cl.res, "op", op.type === "set" ? { ...op, data: viewOf(H, op.c, op.data) } : op); }
   }
+  brcTouch(op.c);
 }
 setInterval(() => { for (const cl of clients) cl.res.write(": ping\n\n"); }, 25000);
 
@@ -522,10 +563,12 @@ async function transferApi(req, b, whoNow) {
     if (!act) throw new Deny(428, "ticket");
     const reason = b.a === "cancel" && GUARD ? act[WHY] : typeof b.reason === "string" ? b.reason.trim().slice(0, 300) : "";
     if (reason) act[WHY] = reason;
+    const atBr = brUser(u);
+    if (atBr && b.a === "create") b = { ...b, lines: costLines(db, b.lines) };
     const r = xfStep(db, { ...b, reason }, who);
     if (r.error) throw new Deny(r.status, r.error);
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
-    return { ok: true, st: r.doc.st, doc: r.doc };
+    return { ok: true, st: r.doc.st, doc: atBr ? see(db, atBr, u.uid, "transfers", b.id, r.doc, seesCost(u)) : r.doc };
   });
 }
 /* ---------- đơn giao từ phiếu sắp hàng (CR-012, giaohang.mjs) ---------- */
@@ -1430,6 +1473,11 @@ const HTML_FIXES = {
     ["show=INV_FULL&&R('i_view')&&Object.keys(MATS).length>0", "show=INV_FULL&&(R('i_view')||R('f_edit'))&&Object.keys(MATS).length>0"],
     ["if(!INV_FULL||!R('i_view'))return[];", "if(!INV_FULL||!(R('i_view')||R('f_edit')))return[];"],
   ],
+  // CR-009: máy nhân viên chi nhánh không có phiếu của cả shop nên dùng giá vốn server đã tính (giavon.mjs)
+  chi_nhanh_rieng: [
+    ["function rcBuild(){if(RCOST)return RCOST;let W={},R;", "function rcBuild(){if(RCOST)return RCOST;{const z=window.kpBrc&&kpBrc();if(z)return z}let W={},R;"],
+    ["rcBuild:()=>rcBuild(),get PRD()", "rcBuild:()=>rcBuild(),brRe:()=>brRe(),get PRD()"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -1450,6 +1498,8 @@ function appHtml() {
   html = splitEdit(html);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
+
+costReady(appHtml()); // hàm tính giá vốn lấy từ chính trang đang phục vụ (CR-009)
 
 const isHttps = (req) => String(req.headers["x-forwarded-proto"] || "").includes("https");
 
@@ -1608,7 +1658,7 @@ const server = http.createServer(async (req, res) => {
       const cl = { res, key: u.key };
       clients.add(cl);
       sse(res, "ver", CLIENT_VER);
-      sse(res, "snapshot", snapshotFor(u));
+      sse(res, "snapshot", snapshotFor(u, cl));
       req.on("close", () => clients.delete(cl));
       return;
     }
@@ -1629,8 +1679,10 @@ const server = http.createServer(async (req, res) => {
       // CR-012: phiếu sắp hàng, phiếu trở hàng gửi kèm người giao (giao): tách ra, đơn giao ghi cùng một lần với phiếu
       let giao = "";
       if ((c === "picks" || c === "ships") && isObj(data) && "giao" in data) { const { giao: g, ...rest } = data; data = rest; giao = typeof g === "string" ? g : ""; }
-      const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
+      const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined, atBr = brUser(u);
+      if (atBr && kind !== "del") data = fill(db, atBr, kind, c, prev, data); // máy chi nhánh không biết giá vốn, phần đã ẩn (CR-009)
       const next = kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data };
+      if (atBr && brBlock(db, atBr, u.uid, c, id, prev, next)) return send(res, 403, { error: "Chỉ ghi được dữ liệu của chi nhánh mình" });
       if (giao && !canGiao(u)) return send(res, 403, { error: "permission-denied" });
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.

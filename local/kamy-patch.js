@@ -585,6 +585,14 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   { const _rs = window.kpResnap; if (typeof _rs === "function") window.kpResnap = function () { const r = _rs.apply(this, arguments); setTimeout(xfCheck, 200); return r; }; }
   // Khoản đã có từ trước khi mở app không báo lại: ghi nhận một lần khi dữ liệu đã tải.
   { let n = 0; const t = setInterval(() => { n++; try { if (window.kpTq && A().P && Object.keys(A().P).length) { for (const e of window.kpTq(Date.now() + 864e5).xfL || []) xfSeen.add(e.at + "|" + e.to + "|" + Math.round(e.m)); clearInterval(t); } } catch {} if (n > 60) clearInterval(t); }, 500); }
+  // CR-009: nhân viên chi nhánh dùng giá vốn server đã tính; có số mới thì vẽ lại màn chi nhánh.
+  let brcV = null, brcR = null;
+  window.kpBrc = () => {
+    const d = Object.values((window.kpRaw && window.kpRaw("brcost")) || {})[0]; if (!d) return null;
+    if (brcV !== d) { brcV = d; brcR = { imp: {}, loss: {}, dmg: {}, wshC: {}, D: {}, ...d }; }
+    return brcR;
+  };
+  setInterval(() => { try { const o = brcV; if (window.kpBrc() && o && o !== brcV) A().brRe(); } catch {} }, 700);
   // renderStaff của app là hàm async trong khối { } nên không bọc được: kiểm định kỳ khi màn Nhân viên đang mở.
   setInterval(() => { try { homeBtn(); if (document.getElementById("v-nhanvien")?.classList.contains("on")) card(); } catch {} }, 1000);
 })();

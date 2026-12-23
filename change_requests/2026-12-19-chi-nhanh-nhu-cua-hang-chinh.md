@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/00` mục 3 và giả định G5, `04` mục 4.1 đến 4.3, `05`, `07` mục 7.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 5 (chưa merge vào dev). Khách đã chốt ngày 20/12/2026, xem mục "Đã chốt với khách"
+- Trạng thái dev: **Đang làm**. Đợt 1 (server chỉ gửi dữ liệu của chi nhánh) đã merge vào dev, ngày 23/12/2026; đợt 2, 3, 4 chưa làm. Bản thiết kế: `docs/superpowers/specs/2026-12-23-chi-nhanh-rieng-design.md`
 - Liên quan: CR-003 (vai trò, tài khoản), CR-004 (chuyển hàng hai bên xác nhận), CR-006 phần C (gợi ý mã), CR-008 phần B (nhớ giá theo khách)
 
 ## Yêu cầu (nguyên văn)
@@ -145,3 +145,14 @@ Thêm vào CR này:
 ## Ngoài phạm vi
 
 BHXH, thuế, bảng chấm công từng ngày, quỹ riêng của chi nhánh, hoa hồng bán hàng, tính tăng ca; hai chi nhánh chuyển hàng thẳng cho nhau; chi nhánh tự tạo mã hàng.
+
+## Đã làm
+
+**Đợt 1 (23/12/2026), phần A:**
+
+- Server chỉ gửi cho nhân viên chi nhánh dữ liệu của chi nhánh đó, cộng danh mục mã hàng và số tồn cửa hàng chính. Không gửi giá vốn, phí chuyển hàng, nhà cung cấp, chi phí, vốn, sản xuất, dữ liệu chi nhánh khác.
+- Ghi vào dữ liệu của nơi khác thì server từ chối. Đổi người sang chi nhánh khác thì máy họ nhận lại dữ liệu ngay.
+- Giá vốn chi nhánh do server tính bằng đúng hàm của app; chỉ người có quyền Xem lợi nhuận nhận được. Số khớp máy Chủ shop.
+- Test: `test/brview.test.mjs`, giao diện `CR-01`, `CR-02`.
+
+**Đã tự chốt:** nhân viên chi nhánh không có quyền Xem lợi nhuận thì cũng không thấy giá vốn, kể cả khi đang tích Xem giá vốn (theo mục A.3). Tin Bàn giao của chi nhánh tách riêng, màn hình làm ở đợt 2.
