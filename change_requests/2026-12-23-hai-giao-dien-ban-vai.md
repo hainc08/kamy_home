@@ -57,6 +57,16 @@ Bản đầu (cùng ngày) bị cắt ở chữ "và"; bản trên là bản đ�
 2. Có cần một báo cáo gộp lãi lỗ hoặc tồn quỹ của cả hai bên không? Theo yêu cầu thì hiện là **không gộp**.
 3. Kamy vải đang chạy thật ở đâu, đã có dữ liệu thật chưa? Khi gộp sẽ chuyển nguyên dữ liệu và tài khoản sang, giữ đúng số liệu (làm theo quy trình "CHỐT CHUYỂN").
 
+## Khách đã trả lời (23/12/2026)
+
+| Câu | Khách trả lời | Áp dụng |
+| --- | --- | --- |
+| 1. Xưởng may có mua vải của cửa hàng vải không | Không mua, bỏ qua | Không cần ghi hai lần, không nối hai kho vải |
+| 2. Có báo cáo gộp hai bên không | Không gộp. Hai bên là hai mảng hoàn toàn khác nhau; gộp vào một app chỉ để một app vận hành được hai kiểu kinh doanh | Không có báo cáo, tồn quỹ, công nợ chung |
+| 3. Kamy vải đang chạy ở đâu | Đang chạy trên kamy-vai-dev trên Hostinger | Dữ liệu và tài khoản lấy từ bản đó khi chuyển, theo quy trình "CHỐT CHUYỂN"; chưa đụng gì tới website, database của Kamy vải trên Hostinger |
+
+Không còn câu nào chờ khách. Cách làm theo cách A (đã duyệt). Việc tiếp theo: viết bản thiết kế ở `docs/superpowers/specs/`, rồi mới code.
+
 ## Ảnh hưởng số liệu
 
 Không đổi công thức của bên nào. Hai bên không dùng chung số liệu, nên không bên nào làm lệch số của bên kia.
