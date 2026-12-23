@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 22/12/2026 (khách đánh số "22")
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/06` trang việc, `01` phiếu sắp hàng)
-- Trạng thái dev: Chưa merge vào dev
+- Spec đã chốt: Rồi (`docs/spec/03` mục 3.8 trang việc, `01` mục 1.6 phiếu sắp hàng, `06` mục 6.2)
+- Trạng thái dev: Đã merge vào dev — commit f207a0d, ngày 23/12/2026
 - Liên quan: CR-003 (vai trò Nhân viên giao chỉ vào trang việc), CR-019 (vị trí để hàng), CR-004 (thanh báo khi hai bên chuyển cho nhau), CR-023 (quyền)
 
 ## Yêu cầu (nguyên văn)

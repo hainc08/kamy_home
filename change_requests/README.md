@@ -31,7 +31,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-024](2026-12-21-kiem-thu-tong-the.md) | 21/12/2026 | Kiểm thử tổng thể vòng đời doanh nghiệp; tự sửa lỗi nghiêm trọng, liệt kê việc cần chọn | Không có | Rồi (phần lỗi nghiêm trọng) | Đã merge vào dev — commit 8bbef44, ngày 21/12/2026 (phần lỗi nghiêm trọng, đã lên trang dev 22/12/2026); phần còn lại mục 1–7: Đã merge vào dev — commit 0555973, ngày 22/12/2026; hàng hỏng ở xưởng chờ thanh lý (câu 1): Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-025](2026-12-22-rut-tien.md) | 22/12/2026 | Rút tiền ra khỏi gian hàng: ghi ở Tồn quỹ, có lịch sử, không trừ vào lãi | Không có | Chưa | Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
 | [CR-026](2026-12-22-tao-ma-vai.md) | 22/12/2026 | Nút tạo mã vải ở màn Vải, không cần nhập lô vải | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
-| [CR-027](2026-12-22-nhan-vien-giao-sap-hang.md) | 22/12/2026 | Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá; người có quyền điền giá, chuyển thành phiếu bán | Không có | Chưa | **Chưa làm**, cùng CR-019 (chưa merge vào dev) |
+| [CR-027](2026-12-22-nhan-vien-giao-sap-hang.md) | 22/12/2026 | Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá; người có quyền điền giá, chuyển thành phiếu bán | Không có | Rồi | Đã merge vào dev — commit f207a0d, ngày 23/12/2026 |
 | [CR-028](2026-12-22-nhan-vien-cat-xac-nhan.md) | 22/12/2026 | Trùng CR-011: nhân viên cắt mở màn cắt hàng như trang chính, tự xác nhận | — | — | **Gộp vào CR-011** |
 | [CR-029](2026-12-22-xoa-khi-chua-phat-sinh.md) | 22/12/2026 | Xóa được mọi thứ đã tạo khi tồn, nợ bằng 0 và không còn phiếu hiệu lực; chặn xóa mã NVL còn tồn | Sửa lỗ hổng xóa NVL còn tồn | Chưa | Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
 | [CR-030](2026-12-22-ton-dau-ky-khi-tao.md) | 22/12/2026 | Ô tồn đầu kỳ khi tạo mã vải, NVL, xưởng | Không có | Chưa | **Chưa làm**, cùng CR-026 (chưa merge vào dev) |
@@ -44,13 +44,13 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 ## Còn phải làm (cập nhật 21/12/2026)
 
-Đã code 20/34 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 019, 021, 023, 024, 025, 029, 033, 034, 036, và CR-014 (đủ ba phần). Chưa code 14 CR (CR-035 chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 21/34 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, và CR-014 (đủ ba phần). Chưa code 13 CR (CR-035 chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
 | 1 | CR-005, CR-010 | Đã lên trang dev, chờ test |
 | 2 | CR-004, CR-015, CR-016 | Đã code, chờ test |
-| 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019 đã code; còn CR-008 |
+| 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019 cùng CR-027; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019, CR-027 đã code; còn CR-008 |
 | Làm trước đợt 3 còn lại | CR-023 | Đã code, chờ test |
 | 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | Chưa làm |
 | 5 | CR-009 | Chưa làm |
