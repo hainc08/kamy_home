@@ -35,7 +35,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-028](2026-12-22-nhan-vien-cat-xac-nhan.md) | 22/12/2026 | Trùng CR-011: nhân viên cắt mở màn cắt hàng như trang chính, tự xác nhận | — | — | **Gộp vào CR-011** |
 | [CR-029](2026-12-22-xoa-khi-chua-phat-sinh.md) | 22/12/2026 | Xóa được mọi thứ đã tạo khi tồn, nợ bằng 0 và không còn phiếu hiệu lực; chặn xóa mã NVL còn tồn | Sửa lỗ hổng xóa NVL còn tồn | Chưa | Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
 | [CR-030](2026-12-22-ton-dau-ky-khi-tao.md) | 22/12/2026 | Ô tồn đầu kỳ khi tạo mã vải, NVL, xưởng | Không có | Có | **Đã merge vào dev — commit 2b46eaa, ngày 23/12/2026** |
-| [CR-031](2026-12-22-ra-soat-vai-tro-quyen.md) | 22/12/2026 | Thêm vai trò Cửa hàng chi nhánh, Quản lý sản xuất, Kế toán; tách quyền vải NVL, giao việc, kiểm kê, giá bán, rút tiền, xóa danh mục | Không có | Chưa | **Chưa làm**, cùng CR-009 và CR-024 mục 7 (chưa merge vào dev) |
+| [CR-031](2026-12-22-ra-soat-vai-tro-quyen.md) | 22/12/2026 | Thêm vai trò Cửa hàng chi nhánh, Quản lý sản xuất, Kế toán; tách quyền vải NVL, giao việc, kiểm kê, giá bán, rút tiền, xóa danh mục | Không có | Rồi | Đã merge vào dev — commit 2607f71, ngày 23/12/2026; vai trò Cửa hàng chi nhánh làm cùng CR-009 |
 | [CR-032](2026-12-22-nhom-nvl-hay-dung.md) | 22/12/2026 | Định mức NVL khi tạo mã: NVL hay dùng lên đầu, NVL đã tích dồn lên trên, nhóm phụ kiện (quần bò, áo…) tích sẵn một lần | Không có | Có | **Đã merge vào dev — commit 991f822, ngày 23/12/2026** |
 | [CR-033](2026-12-22-khach-le-tra-du.md) | 22/12/2026 | Khách lẻ phải trả đủ tiền mới xác nhận đơn, không có công nợ khách lẻ | Hết khoản trả thiếu bị mất | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-034](2026-12-22-ket-so-dem-tien.md) | 22/12/2026 | Kết sổ có ô tiền mặt đếm thực tế, báo thừa thiếu, lưu bản chốt từng ngày | Không có | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
@@ -45,7 +45,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 ## Còn phải làm (cập nhật 23/12/2026)
 
-Đã code 29/35 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-012, CR-020, CR-022, CR-026, CR-030, CR-032 và CR-014 (đủ ba phần). Chưa code 6 CR: CR-009, 011, 018, 031, 035, 037 (CR-035 chờ khách chọn gói AI; CR-037 khách đã trả lời, chờ bản thiết kế), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 30/35 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-012, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032 và CR-014 (đủ ba phần). Chưa code 5 CR: CR-009, 011, 018, 035, 037 (CR-035 chờ khách chọn gói AI; CR-037 khách đã trả lời, chờ bản thiết kế), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019 cùng CR-027; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019, CR-027, CR-008 đã code |
 | Làm trước đợt 3 còn lại | CR-023 | Đã code, chờ test |
 | 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-012, CR-020, CR-022 đã code; CR-011 chờ khách chọn, CR-018 làm sau CR-011 |
-| 5 | CR-009 cùng CR-031 | Chưa làm |
+| 5 | CR-009 cùng CR-031 | CR-031 xong 23/12/2026, còn CR-009 |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
 | Chưa xếp đợt (đã đủ câu trả lời) | CR-037 (cách A, cần bản thiết kế trước khi code) | Chưa làm |

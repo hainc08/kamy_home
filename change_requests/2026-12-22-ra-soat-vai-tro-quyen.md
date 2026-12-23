@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026 (khách đánh số "25", câu thứ hai)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: `docs/spec/00` mục 3, `07` mục 7.4
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 2607f71, ngày 23/12/2026 (vai trò Cửa hàng chi nhánh, quyền `b_in` làm cùng CR-009)
 - Liên quan: CR-003 (tài khoản), CR-009 và mục 25 (vai trò Cửa hàng chi nhánh), CR-023 (bật tắt quyền Chủ shop), CR-024 mục 7 (server chặn quyền Bán hàng, Thủ kho), CR-025, CR-027, CR-029
 
 ## Yêu cầu (nguyên văn)
