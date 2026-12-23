@@ -50,6 +50,7 @@ node test/ui/tai-lieu.mjs            # sinh lại docs/kiem-thu/testcase.md từ
 python tools/xlsx-to-seed.py <file.xlsx>              # file "Xuất toàn bộ ra Excel" → local/data/seed-demo.json
 node local/import-json.mjs <file.json> [--replace]    # nạp file JSON (tắt server trước khi nạp)
 node local/reset-password.mjs <tài khoản|email Admin> # đặt lại mật khẩu hoặc tạo Admin đầu tiên, in mật khẩu mới, đăng xuất mọi máy (tắt server trước)
+node local/import-vai.mjs <kamy-YYYYMMDD.json.gz> [--anh=] [--gop=a:b] [--ten=a:b] [--ghi]  # chuyển dữ liệu Kamy vải vào phần Bán vải; không có --ghi là xem trước
 node local/import-assets.mjs <thư-mục-ảnh> [export.json] # ảnh cũ claude.ai → <DATA>/assets/legacy, giữ nguyên id
 ```
 
@@ -60,6 +61,8 @@ node local/import-assets.mjs <thư-mục-ảnh> [export.json] # ảnh cũ claude
 - Mọi yêu cầu thay đổi làm và soát thẳng trên nhánh `dev`, kèm cập nhật `docs/spec/`. Không làm trên `demo` nữa. Hỏi chủ dự án trước khi push `dev` (push là trang dev tự cập nhật).
 - Mỗi yêu cầu có một file trong `change_requests/` (mẫu và bảng tổng ở `change_requests/README.md`). File ghi nguyên văn yêu cầu, những gì đã đổi, và **trạng thái dev**: `Chưa merge vào dev` hoặc `Đã merge vào dev — commit <hash>, ngày dd/MM/yyyy`.
 - Khi đưa một CR sang dev: cập nhật dòng trạng thái trong file CR và trong bảng tổng ở `README.md`, cùng commit với phần code trên dev.
+
+**Phần Bán vải (CR-037)**: toàn bộ app Kamy vải nằm ở `vai/` (gốc: `kamyvai-web` commit `418cc8e`, từ nay sửa ở đây), chạy ở `/vai/` trong cùng tiến trình qua `local/vai.mjs` → `taoApp(CFG, host)` ở `vai/server/app.mjs`. Dữ liệu tách hẳn: database `VAI_MYSQL_*` (không khai là tắt; `VAI_DB=file` khi chạy trên máy), ảnh và sao lưu ở `KAMY_DATA_DIR/vai`. Chỉ chung tài khoản: `accounts.vai` là vai trò bên vải (chỉ Admin đặt), vai trò `fab` là chỉ vào Bán vải; quyền chi tiết bên vải ở `staff` của database vải, `syncStaff` đồng bộ sau mỗi lần đổi tài khoản. Trang `/vai/` gọi API qua `window.VAI_BASE`: đường dẫn mới trong `vai/web`, `vai/server/kamy-shim.js` phải cộng tiền tố này. Cookie `kp_gd=vai` nhớ giao diện theo máy. Không nối số liệu hai bên. Chuyển dữ liệu bản cũ: `local/import-vai.mjs` (runbook mục 6b). Test trong `vai/test` cần `playwright` (không cài ở repo này): chép `vai/` ra thư mục cạnh một `node_modules` có playwright rồi chạy `node --test`; test nối hai phần là `test/vai.test.mjs`, `test/import-vai.test.mjs`, ca giao diện `GD-`.
 
 Compose của kamyhome đặt `name: kamyhome`. Đừng bỏ dòng này: thư mục `local/` của kamyvai-web trùng tên, thiếu nó compose sẽ thay container `kamy-mysql` của kamyvai.
 

@@ -169,3 +169,5 @@ Phần app tự ghi kèm (bán trừ tồn, thu tiền trên phiếu bán, may t
 **Vé thao tác:** sửa, hủy, xóa, khôi phục phải kèm vé lấy từ `POST /api/pin/ticket` (mật mã + lý do), thiếu thì 428 (`06` §6.3). Áp dụng cho mọi người, kể cả Admin, và cả khi xóa tài khoản. Bản chạy không đăng nhập (`KAMY_AUTH=none`) không chặn, trừ khi đặt `KAMY_GUARD=on` (dùng để kiểm thử).
 
 Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, `POST /api/viec/act` và đăng xuất; mọi API khác trả 403.
+
+**Phần Bán vải (CR-037):** database MySQL riêng (`VAI_MYSQL_*`), bảng theo `vai/server/db/`; ảnh, sao lưu hằng ngày ở `KAMY_DATA_DIR/vai`. Không đổi bảng nào của Kamyhome. `accounts` thêm trường `vai` (vai trò bên Bán vải, trống là không được vào). Quyền chi tiết bên vải ở nhóm `staff` trong database Bán vải, server tự đồng bộ theo tài khoản Kamyhome. Bảng tài khoản, phiên của Kamy vải gốc không dùng.

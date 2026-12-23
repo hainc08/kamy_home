@@ -1,6 +1,8 @@
 # CR-037: Hai giao diện trong một app, bản thiết kế
 
-Yêu cầu, câu trả lời của khách: `change_requests/2026-12-23-hai-giao-dien-ban-vai.md`. Tài liệu này ghi cách làm theo cách A đã duyệt. **Chưa code, chờ chủ dự án duyệt bản này.**
+Yêu cầu, câu trả lời của khách: `change_requests/2026-12-23-hai-giao-dien-ban-vai.md`. Tài liệu này ghi cách làm theo cách A đã duyệt. Chủ dự án duyệt ngày 23/12/2026.
+
+**Khác với bản duyệt lúc đầu (đã sửa trong bài):** không thêm trường `home` mà thêm vai trò `fab` "Chỉ Bán vải", để tài khoản lạ mặc định bị từ chối ở Kamyhome; ô Bán vải chọn đủ 8 vai trò của Kamy vải; nút chuyển ở đầu trang bên vải nằm trong khung mở ra khi bấm tên mình.
 
 ## Mục tiêu
 
@@ -34,12 +36,12 @@ Nối kho vải bán với mục Vải, NVL của xưởng; đổi công thức 
 
 | Trường | Nghĩa | Mặc định |
 | --- | --- | --- |
-| `home` | Được vào Sản xuất quần áo / bán hàng | Có, tài khoản cũ giữ như hiện nay |
-| `vai` | Vai trò bên Bán vải: Chủ shop, Bán hàng, Thủ kho; trống là không được vào | Trống |
+| `vai` | Vai trò bên Bán vải (8 vai của Kamy vải); trống là không được vào | Trống |
+| `role: "fab"` | Chỉ Bán vải: không vào Kamyhome | Tài khoản cũ giữ vai trò đang có |
 
 - Quyền chi tiết bên vải vẫn theo bảng quyền của Kamy vải (`staff/{uid}` trong dữ liệu bên vải), sửa ở màn Nhân viên của bên Bán vải.
 - Admin vào được cả hai bên, đủ quyền. Chủ shop Kamyhome **không** tự động vào được bên vải, Admin phải bật.
-- Server chặn: không có `home` thì mọi `/api/*` của Kamyhome trả 403; không có `vai` thì mọi `/vai/api/*` trả 403.
+- Server chặn: vai trò `fab` thì mọi `/api/*` của Kamyhome trả 403; không có `vai` thì mọi `/vai/api/*` trả 403.
 - Nhân viên cắt, Nhân viên giao giữ trang việc riêng, không có giao diện thứ hai.
 
 **Chuyển giao diện.** Cài đặt của Kamyhome có dòng "Giao diện (máy này)" ngay trên dòng Ngôn ngữ, chỉ hiện với người vào được cả hai bên. Bên vải có dòng tương tự trong Cài đặt và một nút ở đầu trang. Máy nhớ lựa chọn cuối; mở app thì vào thẳng bên đó. Người chỉ có một bên thì luôn vào bên đó. Đang soạn phiếu chưa lưu thì hỏi trước khi chuyển.
@@ -53,7 +55,7 @@ Nối kho vải bán với mục Vải, NVL của xưởng; đổi công thức 
 | Đợt | Nội dung | Kiểm bằng |
 | --- | --- | --- |
 | 1 | Đưa mã vào `vai/`, chạy ở `/vai/` với dữ liệu riêng, dùng phiên Kamyhome | Toàn bộ test của Kamy vải chạy xanh trong repo này, gồm bộ so số liệu chuẩn |
-| 2 | Trường `home`, `vai`, ô chọn ở màn Nhân viên, chặn ở server | Test từng vai trò gọi thẳng server hai bên |
+| 2 | Vai trò `fab`, trường `vai`, ô chọn ở màn Nhân viên, chặn ở server | Test từng vai trò gọi thẳng server hai bên |
 | 3 | Dòng Giao diện, nút chuyển, nhớ theo máy | Test giao diện trên điện thoại, máy tính |
 | 4 | Công cụ chuyển dữ liệu từ bản kamy-vai-dev, đối chiếu tồn, công nợ, quỹ, lãi lỗ trước và sau | Chạy thử trên bản sao; chuyển thật chờ "CHỐT CHUYỂN" |
 

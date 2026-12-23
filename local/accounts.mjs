@@ -4,9 +4,12 @@
  * Bảng users: khóa là email với Admin và tài khoản cũ, là "u:<uid>" với tài khoản tạo mới. Chỉ khóa email mới so với OWNER_EMAILS,
  * nên khai email nào khi tạo tài khoản cũng không thành Admin được.
  */
-export const ROLES = { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", branch: "Cửa hàng chi nhánh", cut: "Nhân viên cắt", ship: "Nhân viên giao" };
+export const ROLES = { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", branch: "Cửa hàng chi nhánh", cut: "Nhân viên cắt", ship: "Nhân viên giao", fab: "Chỉ Bán vải" };
 export const MEMBER = ["sales", "stock", "prod", "acct", "branch", "cut", "ship"];
 export const WORKER = ["cut", "ship"]; // chỉ dùng trang việc của mình, không vào app
+// CR-037: "fab" chỉ vào phần Bán vải (/vai/), không là thành viên của Kamyhome. accounts/{uid}.vai: vai trò bên Bán vải, trống là không được vào.
+export const NO_STAFF = [...WORKER, "fab"]; // vai trò không có dòng quyền staff/{uid}
+export const VAI_ROLES = ["owner", "manager", "accountant", "stock", "sales", "viewer", "cutter", "shipper"];
 
 export const RIGHT_KEYS = ["p_view", "p_add", "p_edit", "p_del", "p_cost", "s_in", "s_ret", "s_out", "s_rets", "s_pick", "m_view", "m_edit", "m_done", "m_pay",
   "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok", "b_price", "b_in", // b_price: đổi giá bán ở chi nhánh (CR-008); b_in: chi nhánh nhập hàng nhà cung cấp (CR-009), mặc định chỉ Chủ shop

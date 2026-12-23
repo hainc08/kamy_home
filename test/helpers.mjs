@@ -18,7 +18,7 @@ export async function startServer({ env = {}, dir = tmpDir(), port } = {}, lan =
   const own = !port;
   port ||= await freePort();
   const base = `http://127.0.0.1:${port}`;
-  const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(KAMY_|MYSQL_|DB_|OWNER_EMAILS)/.test(k)));
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(KAMY_|MYSQL_|VAI_|DB_|OWNER_EMAILS)/.test(k)));
   const srv = spawn(process.execPath, [path.join(ROOT, "local", "server.mjs")], {
     env: { ...clean, KAMY_DB: "file", KAMY_DATA_DIR: dir, PORT: String(port), HOST: "127.0.0.1", ...env }, stdio: "pipe",
   });

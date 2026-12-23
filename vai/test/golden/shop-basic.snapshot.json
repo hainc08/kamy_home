@@ -1,0 +1,441 @@
+{
+ "chinh": {
+  "stock": {
+   "3DKI0ym8AuKefAWifeef": {
+    "by": {
+     "Đen": {
+      "n": 3,
+      "q": 104
+     }
+    },
+    "n": 3,
+    "q": 104,
+    "v": 4160000,
+    "ln": 0,
+    "lq": 0,
+    "bq": 0
+   },
+   "CjcxpJIJV1mn6K7GVoxl": {
+    "by": {
+     "Xanh": {
+      "n": 2,
+      "q": 90
+     }
+    },
+    "n": 2,
+    "q": 90,
+    "v": 3780000,
+    "ln": 0,
+    "lq": 0,
+    "bq": 0
+   },
+   "KePbPRmjwDmpY9tflB7D": {
+    "by": {
+     "Trắng": {
+      "n": 1,
+      "q": 45
+     },
+     "Đỏ": {
+      "n": 0,
+      "q": 0
+     }
+    },
+    "n": 1,
+    "q": 45,
+    "v": 2076435,
+    "ln": 0,
+    "lq": 0,
+    "bq": 0
+   }
+  },
+  "partners": {
+   "9k1Ho9LepUi169PnUISg": {
+    "balance": 200000,
+    "cny": null
+   },
+   "E0213AWoW6c4sN9GMDsc": {
+    "balance": 4200000,
+    "cny": 1200
+   },
+   "Hy8JMPb08GIeAil7l9Ia": {
+    "balance": 4337135,
+    "cny": null
+   },
+   "jlSGk7RH9Jl15mlE9JBO": {
+    "balance": 0,
+    "cny": null
+   },
+   "tyCwRrmewvQD7nvE2qkq": {
+    "balance": 2255000,
+    "cny": null
+   }
+  },
+  "fund": {
+   "cash": -600000,
+   "bank": 12000000,
+   "t0": {
+    "cash": 1797581220213,
+    "bank": 1797581311474
+   },
+   "on": true
+  },
+  "cap": {
+   "st": 6020000,
+   "n": 1,
+   "adj": 0,
+   "kc": 2000000,
+   "sc": 0,
+   "xc": 0,
+   "nk": 1,
+   "ns": 0,
+   "nx": 0,
+   "cash": 0,
+   "bank": 0,
+   "tot": 8020000
+  },
+  "realCap": {
+   "sv": 10016435,
+   "kd": 2255000,
+   "cash": -600000,
+   "bank": 12000000,
+   "fon": true,
+   "sd": 8537135,
+   "xd": 200000,
+   "cp": 0,
+   "ap": 0,
+   "gross": 23671435,
+   "net": 14934300,
+   "tot": 23671435
+  },
+  "pnl": {
+   "all": {
+    "sales": 5100000,
+    "disc": 20000,
+    "retv": 325000,
+    "rev": 4755000,
+    "cogs": 2912145,
+    "gp": 1842855,
+    "loss": 60000,
+    "sLoss": 0,
+    "sGain": 0,
+    "sd": [],
+    "ex": {
+     "util": 1500000,
+     "salary": 5600000
+    },
+    "exT": 7100000,
+    "np": -5317145,
+    "nOut": 2,
+    "buy": 9737135,
+    "q": {
+     "m": 70
+    },
+    "byF": {
+     "KePbPRmjwDmpY9tflB7D": {
+      "q": 15,
+      "amt": 1200000,
+      "cost": 692145
+     },
+     "3DKI0ym8AuKefAWifeef": {
+      "q": 50,
+      "amt": 3250000,
+      "cost": 2000000
+     },
+     "CjcxpJIJV1mn6K7GVoxl": {
+      "q": 10,
+      "amt": 650000,
+      "cost": 420000
+     }
+    },
+    "byC": {
+     "jlSGk7RH9Jl15mlE9JBO": 1200000,
+     "tyCwRrmewvQD7nvE2qkq": 3880000
+    },
+    "lq": {
+     "n": 0,
+     "rev": 0,
+     "cost": 0
+    }
+   },
+   "18/12": {
+    "sales": 5100000,
+    "disc": 20000,
+    "retv": 325000,
+    "rev": 4755000,
+    "cogs": 2912145,
+    "gp": 1842855,
+    "loss": 60000,
+    "sLoss": 0,
+    "sGain": 0,
+    "sd": [],
+    "ex": {
+     "util": 1500000,
+     "salary": 5600000
+    },
+    "exT": 7100000,
+    "np": -5317145,
+    "nOut": 2,
+    "buy": 9737135,
+    "q": {
+     "m": 70
+    },
+    "byF": {
+     "KePbPRmjwDmpY9tflB7D": {
+      "q": 15,
+      "amt": 1200000,
+      "cost": 692145
+     },
+     "3DKI0ym8AuKefAWifeef": {
+      "q": 50,
+      "amt": 3250000,
+      "cost": 2000000
+     },
+     "CjcxpJIJV1mn6K7GVoxl": {
+      "q": 10,
+      "amt": 650000,
+      "cost": 420000
+     }
+    },
+    "byC": {
+     "jlSGk7RH9Jl15mlE9JBO": 1200000,
+     "tyCwRrmewvQD7nvE2qkq": 3880000
+    },
+    "lq": {
+     "n": 0,
+     "rev": 0,
+     "cost": 0
+    }
+   }
+  },
+  "day": {
+   "18/12": {
+    "out": 5080000,
+    "nOut": 2,
+    "ret": 325000,
+    "q": {
+     "m": 75
+    },
+    "inv": 12275000,
+    "nIn": 2,
+    "inC": 2500000,
+    "inT": 2000000,
+    "outC": 1000000,
+    "outT": 0,
+    "exC": 7100000,
+    "exT": 0,
+    "qiC": 0,
+    "qiT": 0,
+    "qoC": 0,
+    "qoT": 0,
+    "debt": 1880000,
+    "dep": 300000,
+    "coll": 1000000,
+    "netC": -5600000,
+    "netT": 2000000
+   }
+  },
+  "salary": [
+   {
+    "days": 30,
+    "nets": [
+     5600000
+    ]
+   }
+  ],
+  "errors": []
+ },
+ "bmxspe22n": {
+  "stock": {
+   "3DKI0ym8AuKefAWifeef": {
+    "by": {
+     "Đen": {
+      "n": 0,
+      "q": 0
+     }
+    },
+    "n": 0,
+    "q": 0,
+    "v": 0,
+    "ln": 0,
+    "lq": 0,
+    "bq": 0
+   },
+   "CjcxpJIJV1mn6K7GVoxl": {
+    "by": {
+     "Xanh": {
+      "n": 0,
+      "q": 0
+     }
+    },
+    "n": 0,
+    "q": 0,
+    "v": 0,
+    "ln": 0,
+    "lq": 0,
+    "bq": 0
+   },
+   "KePbPRmjwDmpY9tflB7D": {
+    "by": {
+     "Trắng": {
+      "n": 1,
+      "q": 40
+     },
+     "Đỏ": {
+      "n": 0,
+      "q": 0
+     }
+    },
+    "n": 1,
+    "q": 40,
+    "v": 1845720,
+    "ln": 0,
+    "lq": 0,
+    "bq": 0
+   }
+  },
+  "partners": {
+   "0DwQPHKu0pI3RNkfY2Oo": {
+    "balance": 0,
+    "cny": null
+   }
+  },
+  "fund": {
+   "cash": 1600000,
+   "bank": 0,
+   "t0": {
+    "cash": null,
+    "bank": null
+   },
+   "on": false
+  },
+  "cap": {
+   "st": 0,
+   "n": 0,
+   "adj": 0,
+   "kc": 0,
+   "sc": 0,
+   "xc": 0,
+   "nk": 0,
+   "ns": 0,
+   "nx": 0,
+   "cash": 0,
+   "bank": 0,
+   "tot": 0
+  },
+  "realCap": {
+   "sv": 1845720,
+   "kd": 0,
+   "cash": 1600000,
+   "bank": 0,
+   "fon": false,
+   "sd": 0,
+   "xd": 0,
+   "cp": 0,
+   "ap": 0,
+   "gross": 3445720,
+   "net": 3445720,
+   "tot": 3445720
+  },
+  "pnl": {
+   "all": {
+    "sales": 1600000,
+    "disc": 0,
+    "retv": 0,
+    "rev": 1600000,
+    "cogs": 922860,
+    "gp": 677140,
+    "loss": 0,
+    "sLoss": 0,
+    "sGain": 0,
+    "sd": [],
+    "ex": {},
+    "exT": 0,
+    "np": 677140,
+    "nOut": 1,
+    "buy": 0,
+    "q": {
+     "m": 20
+    },
+    "byF": {
+     "KePbPRmjwDmpY9tflB7D": {
+      "q": 20,
+      "amt": 1600000,
+      "cost": 922860
+     }
+    },
+    "byC": {
+     "0DwQPHKu0pI3RNkfY2Oo": 1600000
+    },
+    "lq": {
+     "n": 0,
+     "rev": 0,
+     "cost": 0
+    }
+   },
+   "18/12": {
+    "sales": 1600000,
+    "disc": 0,
+    "retv": 0,
+    "rev": 1600000,
+    "cogs": 922860,
+    "gp": 677140,
+    "loss": 0,
+    "sLoss": 0,
+    "sGain": 0,
+    "sd": [],
+    "ex": {},
+    "exT": 0,
+    "np": 677140,
+    "nOut": 1,
+    "buy": 0,
+    "q": {
+     "m": 20
+    },
+    "byF": {
+     "KePbPRmjwDmpY9tflB7D": {
+      "q": 20,
+      "amt": 1600000,
+      "cost": 922860
+     }
+    },
+    "byC": {
+     "0DwQPHKu0pI3RNkfY2Oo": 1600000
+    },
+    "lq": {
+     "n": 0,
+     "rev": 0,
+     "cost": 0
+    }
+   }
+  },
+  "day": {
+   "18/12": {
+    "out": 1600000,
+    "nOut": 1,
+    "ret": 0,
+    "q": {
+     "m": 20
+    },
+    "inv": 0,
+    "nIn": 0,
+    "inC": 1600000,
+    "inT": 0,
+    "outC": 0,
+    "outT": 0,
+    "exC": 0,
+    "exT": 0,
+    "qiC": 0,
+    "qiT": 0,
+    "qoC": 0,
+    "qoT": 0,
+    "debt": 0,
+    "dep": 0,
+    "coll": 0,
+    "netC": 1600000,
+    "netT": 0
+   }
+  },
+  "salary": [],
+  "errors": []
+ }
+}

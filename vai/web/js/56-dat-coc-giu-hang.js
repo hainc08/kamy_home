@@ -1,0 +1,44 @@
+/* ================= ĐẶT CỌC, GIỮ HÀNG ================= */
+let H={},BHOLD='';
+/* máy khác vừa lấy hoặc hủy phần giữ này (LT-012) */
+const holdGone=hid=>{if(!hid||!H[hid]||H[hid].status==='open')return false;toast('Phần giữ hàng này vừa được lấy hoặc hủy ở máy khác. Kiểm tra lại trước khi làm tiếp',5000);return true};
+const holdsOpen=()=>Object.entries(H).filter(([,h])=>h.status==='open').map(([id,h])=>({...h,id})).sort((a,b)=>(a.until||9e15)-(b.until||9e15));
+function heldQ(fab,color,ex){let q=0;for(const h of holdsOpen()){if(h.id===ex)continue;for(const l of h.lines||[])if(l.fab===fab&&(color==null||(l.color||'')===(color||'')))q+=+l.qty||0}return r2(q)}
+/* phần của phiếu lấn vào hàng đang giữ cho khách khác (CR-041): L = [{fab, color, qty, sel: các cây nguyên}], ex = phần giữ đang lấy. Giống holdBroken trong server/an-toan.mjs */
+function heldHit(L,ex){const G={},O=holdsOpen().filter(h=>h.id!==ex),out=[];for(const l of L){const g=G[l.fab+'|'+(l.color||'')]||={fab:l.fab,color:l.color||'',q:0,sel:[]};g.q+=+l.qty||0;g.sel.push(...l.sel||[])}
+ for(const g of Object.values(G)){const of=x=>x.fab===g.fab&&(x.color||'')===g.color,hq=heldQ(g.fab,g.color,ex),tq=recsOf(g.fab,g.color).reduce((a,r)=>a+r.left,0);
+  if(!(hq&&g.q>tq-hq+EPS)&&!O.some(h=>(h.lines||[]).some(x=>(x.sel||[]).some(r=>g.sel.includes(r)))))continue;
+  out.push(`<b>${esc((F[g.fab]?.code||'?')+(g.color?' '+g.color:''))}</b> đang giữ ${qf(hq)} ${un(F[g.fab])} cho ${esc([...new Set(O.filter(h=>(h.lines||[]).some(of)).map(h=>pName(h.partner)))].join(', '))}`)}
+ return out}
+function holdDep(h){return PY.filter(y=>y.hold===h.id&&y.dir==='in').reduce((a,y)=>a+(+y.amount||0),0)}
+function renderHolds(){const el=$('#bholds');if(!el)return;const L=holdsOpen();if(!L.length||!R('b_out')){el.innerHTML='';return}const now=Date.now();
+ el.innerHTML=`<div class="hd2" style="margin:4px 0 6px">📌 Đang giữ hàng cho khách (${L.length})</div>`+L.map(h=>{const late=h.until&&h.until<now-864e5/2;return `<div class="pr hold${late?' late':''}" data-hid="${esc(h.id)}"><div><div class="nm">${esc(pName(h.partner))}${h.id===BHOLD?' <span class="tp in">đang lấy</span>':''}</div><div class="sb">${esc((h.lines||[]).map(l=>(F[l.fab]?.code||'?')+(l.color?' '+l.color:'')+' '+qf(l.qty)+un(F[l.fab])).join(', '))}${h.until?' · hẹn '+day(h.until):''}${late?' · <b style="color:#dc2626">quá hẹn</b>':''}</div></div><div class="bl">${money(holdDep(h))}<small>đã cọc</small></div></div>`}).join('')}
+function holdView(hid){const h={...H[hid],id:hid};if(!H[hid])return;const dep=holdDep(h);
+ sheet(`<h2>Giữ hàng cho ${esc(pName(h.partner))}</h2><p>${when(h.at)} · ${esc(h.by||'')}${h.until?'<br>Hẹn lấy: <b>'+day(h.until)+'</b>':''}${h.note?'<br>'+esc(h.note):''}</p>
+ <table class="it"><tbody>${(h.lines||[]).map(l=>`<tr><td><b>${esc(fabName(l.fab))}</b> ${esc(l.color||'')}<small>${l.mode==='roll'?(l.sel||[]).length+' cây nguyên':'cắt lẻ'}</small></td><td class="r">${qf(l.qty)} ${un(F[l.fab])}</td><td class="r">${l.price?money(mon(l.price)):''}</td></tr>`).join('')}</tbody></table>
+ <div class="kp"><div><b>${money(dep)}</b><span>tiền cọc đã nhận</span></div></div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-take>Khách lấy hàng, làm phiếu bán</button><button class="btn r s" data-un>Hủy giữ hàng</button><button class="btn back" data-x>Quay lại</button></div>`);
+ $('#sh').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)return close();
+  if('take' in b.dataset){close();editEnd('out');dvOff();BP=h.partner;BHOLD=hid;BCH=BDATE='';SL=(h.lines||[]).map(l=>({...newSL(l.fab),color:l.color||'',mode:l.mode||'cut',qty:l.mode==='roll'?'':String(l.qty).replace('.',','),sel:(l.sel||[]).filter(r=>RL[r]&&RL[r].left>EPS),roll:'',...(l.bon?{bon:true,bq:l.bq||''}:{}),price:l.price||''}));show('ban');renderBan();toast('Đã điền hàng đang giữ. Kiểm tra rồi bấm Tiếp tục');return}
+  if('un' in b.dataset){const why=await gate(`Hủy giữ hàng cho <b>${esc(pName(h.partner))}</b>?`,'Tiếp tục',{why:'Lý do hủy giữ hàng'});if(!why)return;
+   sheet(`<h2>Hủy giữ hàng</h2><p>Khách đã cọc <b>${money(dep)}</b>. Xử lý tiền cọc thế nào?</p><div class="row" style="flex-direction:column;align-items:stretch">${dep>0?'<button class="btn" data-k="refund" data-m="cash">Trả lại tiền cọc bằng tiền mặt</button><button class="btn" data-k="refund" data-m="transfer">Trả lại tiền cọc bằng chuyển khoản</button>':'<button class="btn" data-k="refund">Không có cọc, chỉ hủy giữ hàng</button>'}<button class="btn g" data-k="keep">Giữ cọc, trừ vào lần mua sau</button><button class="btn r" data-k="lose">Khách bỏ cọc (shop giữ, ghi thu nhập khác)</button><button class="btn back" data-x>Quay lại</button></div>`);
+   $('#sh').onclick=async e2=>{const b2=e2.target.closest('button');if(!b2)return;if('x' in b2.dataset)return holdView(hid);const k=b2.dataset.k;if(!k||$('#sh').dataset.dang)return;if(holdGone(hid)){close();return later(render)}/* đang lưu thì các nút còn lại cũng khóa (LT-010) */$('#sh').dataset.dang=1;busy(b2,true);const at=Date.now();
+    try{const W=[db.doc('holds/'+hid).set({...stripId(h),status:'cancel',cancelAt:at,cancelBy:myName,dep:k})];
+     if(k==='refund'&&dep>0){const pr=db.collection('payments').doc();W.push(pr.set({partner:h.partner,dir:'out',amount:dep,method:b2.dataset.m,hold:hid,note:'Trả lại tiền cọc giữ hàng',at,by:myName}))}
+     if(k==='lose'&&dep>0){const er=db.collection('expenses').doc();W.push(er.set({cat:'other',amount:-dep,method:'cash',note:'Khách bỏ cọc giữ hàng: '+pName(h.partner),at,by:myName,partner:'',hold:hid}));const pr=db.collection('payments').doc();W.push(pr.set({partner:h.partner,dir:'out',amount:dep,method:'none',hold:hid,note:'Khách bỏ cọc (shop giữ)',at,by:myName}))}
+     W.push(logSet('unhold',pName(h.partner)+' · cọc '+money(dep)+' · '+(k==='refund'?'trả lại cọc':k==='keep'?'giữ cọc':'khách bỏ cọc'),hid,why));await Promise.all(W);close();toast('Đã hủy giữ hàng');later(render)}catch(er){busy(b2,false);toast('Chưa lưu được: '+wErr(er))}finally{delete $('#sh').dataset.dang}}}}}
+function holdForm(){if(!R('b_out'))return;if(!BP)return toast('Chọn hoặc thêm khách trước (giữ hàng cần tên khách)');
+ const c=sCalc();const bad=c.res.findIndex((o,i)=>SL[i].fab&&(o.err||!o.qty));if(bad>=0)return toast('Dòng '+(bad+1)+' chưa đủ: '+(c.res[bad].err||'chưa có số lượng'));
+ const lines=SL.map((l,i)=>({l,o:c.res[i]})).filter(x=>x.l.fab&&x.o.qty).map(({l,o})=>({fab:l.fab,color:l.color||'',mode:l.mode,qty:r2(o.qty),sel:l.mode==='roll'?l.sel.slice():[],...(l.mode==='roll'&&l.bon&&dec(l.bq)>0?{bon:1,bq:l.bq}:{}),price:l.price||''}));if(!lines.length)return toast('Chưa có dòng vải nào');
+ let meth='cash';const est=c.res.reduce((a,o)=>a+(o.amt||0),0);
+ sheet(`<h2>Đặt cọc, giữ hàng</h2><p>Khách: <b>${esc(pName(BP))}</b><br>${lines.map(l=>esc((F[l.fab]?.code||'')+' '+l.color+' '+qf(l.qty)+un(F[l.fab]))).join(', ')}${est?'<br>Tạm tính: <b>'+money(est)+'</b>':''}</p>
+ <label class="f" for="hd-d">Tiền cọc (đ)</label><input id="hd-d" class="in" inputmode="numeric" placeholder="VD: 500k (để 0 nếu không cọc)">
+ <div class="seg" id="hd-m" style="margin-top:8px"><button data-m="cash" class="on">Tiền mặt</button><button data-m="transfer">Chuyển khoản</button></div>
+ <label class="f" for="hd-u">Hẹn ngày lấy</label><input id="hd-u" class="in" type="date" value="${new Date(Date.now()+3*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}">
+ <label class="f" for="hd-n">Ghi chú</label><input id="hd-n" class="in" placeholder="VD: khách lấy chiều thứ 7">
+ <p class="hint">Hàng được đánh dấu "đang giữ" ở Kho và khi bán cho khách khác. Tiền cọc vào sổ của khách, khi lấy hàng sẽ tự trừ.</p>
+ <div class="row" style="margin-top:12px"><button class="btn" data-sv>Lưu giữ hàng</button><button class="btn back" data-x>Quay lại</button></div>`);
+ $('#sh').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){meth=b.dataset.m;$$('#hd-m button').forEach(x=>x.classList.toggle('on',x===b));return}if('x' in b.dataset)return close();if(!('sv' in b.dataset)||!need())return;
+  const dep=mon($('#hd-d').value),u=$('#hd-u').value,at=Date.now();const ref=db.collection('holds').doc();const h={partner:BP,lines,until:u?new Date(u+'T18:00').getTime():0,note:$('#hd-n').value.trim(),at,by:myName,status:'open'};
+  busy(b,true);try{const W=[ref.set(h)];if(dep>0){const pr=db.collection('payments').doc();W.push(pr.set({partner:BP,dir:'in',amount:dep,method:meth,hold:ref.id,note:'Đặt cọc giữ hàng',at,by:myName}))}await Promise.all(W);H[ref.id]=h;
+   logIt('hold',pName(BP)+' · '+lines.length+' dòng · cọc '+money(dep),ref.id);editEnd('out');BHOLD='';SL=[newSL()];BP='';BCH=BDATE='';BX=newBX();sheetDirty=false;close();toast('Đã giữ hàng'+(dep?', nhận cọc '+money(dep):''));later(()=>{renderBan();window.scrollTo(0,0)})}catch(er){busy(b,false);toast('Chưa lưu được: '+wErr(er))}}}

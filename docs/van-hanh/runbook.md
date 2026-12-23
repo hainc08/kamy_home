@@ -145,6 +145,22 @@ Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do Admin tự �
 - **Lần đầu cập nhật từ bản đăng nhập bằng email**: mọi người đăng nhập bằng phần trước @ của email, mật khẩu cũ. Trùng tên thì có thêm số: xem ở màn Nhân viên.
 - **Ai đã sửa gì**: màn Nhân viên → "🕘 Lịch sử thay đổi" (Admin và Chủ shop).
 
+## 6b. Phần Bán vải (CR-037)
+
+**Bật:** tạo một database MySQL riêng, thêm `VAI_MYSQL_DATABASE`, `VAI_MYSQL_USER`, `VAI_MYSQL_PASSWORD` trong hPanel (sửa trong hPanel, đừng gửi qua API vì là thay cả bộ), khởi động lại. `/healthz` trả `"vai":"on"` là chạy; `connecting` là đang thử kết nối; `error`, `off` thì xem log dòng "Phần Bán vải". Bỏ ba biến này là tắt, Kamyhome không bị ảnh hưởng.
+
+**Chuyển dữ liệu từ bản Kamy vải riêng** (chỉ làm khi khách báo "CHỐT CHUYỂN"):
+
+1. Hẹn giờ, báo mọi người ngừng ghi ở bản Kamy vải cũ. Khởi động lại bản cũ không tự tạo thêm bản sao lưu trong ngày: đổi tên file `backup/kamy-<hôm nay>.json.gz` rồi khởi động lại thì có bản mới nhất.
+2. Tải file `backup/kamy-YYYYMMDD.json.gz` và thư mục `assets` trong thư mục dữ liệu của bản cũ về máy IT. Không đưa lên git.
+3. Xem trước (không ghi gì): `node --env-file=<file env> local/import-vai.mjs <file> --anh=<thư mục assets>`. Lệnh liệt kê số bản ghi, từng tài khoản, ảnh thiếu, và các tài khoản trùng tên hoặc trùng email.
+4. Mỗi tài khoản trùng, hỏi chủ shop có phải cùng một người không: cùng người thì `--gop=tênVải:tênKamyhome`, khác người thì `--ten=tênVải:tênMới`. Lệnh không tự gộp.
+5. Tắt app, chạy lại lệnh kèm `--ghi`. Lệnh tự đọc lại và so tồn, công nợ, quỹ, vốn, lãi lỗ, lương của từng nơi với file nguồn. **Báo lệch thì dừng**, tiếp tục dùng bản cũ.
+6. Chạy từ máy IT thì ảnh nằm ở `KAMY_DATA_DIR/vai/assets` trên máy: tải lên đúng thư mục đó trên hosting. Bật lại app, Admin vào Bán vải kiểm các số chính.
+7. Bản Kamy vải cũ giữ nguyên, chỉ để tra cứu, tới khi khách đồng ý tắt.
+
+Admin của bản cũ thành Chủ shop bên Bán vải (Admin chỉ có ở `OWNER_EMAILS`). Mật khẩu cũ dùng tiếp được, trừ tài khoản gộp thì dùng mật khẩu Kamyhome.
+
 ## 7. Theo dõi và sự cố
 
 - **UptimeRobot** (hoặc tương đương): kiểm `https://<domain>/healthz` mỗi 5 phút, báo về email/Zalo IT khi không trả 200.

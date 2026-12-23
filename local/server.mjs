@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore, okName, AUDIT, ACCOUNTS } from "./store.mjs";
 import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
-import { ROLES, MEMBER, WORKER, RIGHT_KEYS, SPLIT, fillRights, cleanRights, overGrant, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
+import { ROLES, MEMBER, WORKER, NO_STAFF, VAI_ROLES, RIGHT_KEYS, SPLIT, fillRights, cleanRights, overGrant, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
@@ -39,6 +39,7 @@ import { save as otSave, remove as otRemove, reprice as otReprice, follow, resca
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { fxPayBad, fxSlipBad } from "./tygia.mjs";
 import { recalc, SLOW, FAST } from "./tygialo.mjs";
+import { moVai, vaiConfig } from "./vai.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -118,19 +119,21 @@ function userByKey(key) {
   const x = Object.hasOwn(users, key) ? users[key] : null;
   if (!x) return null;
   const a = state.docs[ACCOUNTS]?.[x.uid] || {}, owner = ownerEmails().includes(key);
-  return { uid: x.uid, key, user: a.user || "", email: a.email ?? (key.includes("@") ? key : ""), name: a.name || x.name || "", owner, role: owner ? "admin" : a.role || "", locked: !owner && !!a.locked };
+  return { uid: x.uid, key, user: a.user || "", email: a.email ?? (key.includes("@") ? key : ""), name: a.name || x.name || "", owner, role: owner ? "admin" : a.role || "", locked: !owner && !!a.locked, vai: owner ? "admin" : VAI_ROLES.includes(a.vai) ? a.vai : "" };
 }
 const keyOfUid = (uid) => Object.keys(users).find((k) => users[k].uid === uid) || "";
 const keyOfUser = (user) => { const e = Object.entries(state.docs[ACCOUNTS] || {}).find(([, a]) => a.user === user); return e ? keyOfUid(e[0]) : ""; };
 const SESSION_MS = 180 * 24 * 3600 * 1000; // NFR-01: phiên hết hạn sau 180 ngày
-function who(req) {
+function whoAny(req) {
   if (NO_AUTH) return userByKey(DEMO_EMAIL);
   const tok = cookieOf(req, COOKIE), s = sessions[tok];
   if (!s) return null;
   if (!(Date.now() - (+s.at || 0) < SESSION_MS)) { delete sessions[tok]; store.delSession(tok).catch(() => {}); return null; }
   const u = userByKey(s.email);
-  return isMember(u) ? u : null;
+  return canEnter(u) ? u : null;
 }
+// Người dùng của Kamyhome. Người chỉ được vào Bán vải (CR-037) không phải thành viên, whoAny mới thấy.
+function who(req) { const u = whoAny(req); return isMember(u) ? u : null; }
 
 // Chống dò mật khẩu: sai 5 lần trong 15 phút thì khóa tên tài khoản đó 15 phút, kể cả tên không có (tính trong bộ nhớ).
 const FAIL_MAX = 5, FAIL_WIN = 15 * 60 * 1000;
@@ -214,12 +217,19 @@ async function checkOwnerPw(u, pw) {
 /* ---------- dữ liệu & quyền ---------- */
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const db = state.docs; // bảng -> { id: data }
-const stop = async () => { try { await store.close(); } finally { process.exit(0); } };
+const stop = async () => { try { await vai.close().catch(() => {}); await store.close(); } finally { process.exit(0); } };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
 const isWorker = (u) => !!u && !u.owner && WORKER.includes(u.role);
 const isMember = (u) => !!u && (u.owner || (!u.locked && (isWorker(u) || (["shop", ...MEMBER].includes(u.role) && !!db.staff?.[u.uid]))));
+const canEnter = (u) => isMember(u) || (!!u?.vai && !u.locked); // đăng nhập được: vào Kamyhome, hoặc Bán vải
+/* ---------- phần Bán vải (/vai/, CR-037): dữ liệu riêng, dùng chung tài khoản và phiên ---------- */
+const vaiAcc = (u) => { const a = u?.vai ? db[ACCOUNTS]?.[u.uid] || {} : null; return a && { uid: u.uid, username: u.user || u.name, name: u.name || u.user, email: u.email, role: u.vai, locked: u.locked, at: a.at || 0, by: a.by || "" }; };
+const vai = moVai(vaiConfig(process.env, DATA), {
+  who: (req) => vaiAcc(whoAny(req)), get: (uid) => vaiAcc(userByKey(keyOfUid(uid))), sid: (req) => sidOf(req),
+  list: () => Object.keys(users).map((k) => vaiAcc(userByKey(k))).filter(Boolean), home: (uid) => isMember(userByKey(keyOfUid(uid))),
+});
 // Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
 // Admin luôn đủ quyền. Chủ shop theo quyền Admin đặt (CR-023); bản ghi từ trước chưa có rv thì đủ quyền.
 // Bản ghi đời cũ thiếu khóa thì bù như rightsOf của app: s_pick theo s_out, m_view/m_edit/m_done theo s_in, m_pay theo k_pay.
@@ -265,7 +275,7 @@ function canWrite(u, c, id) {
 // Người không còn là thành viên (bị xóa khỏi Nhân viên, lời mời bị gỡ): đăng xuất mọi máy, ngắt realtime.
 async function kickNonMembers() {
   for (const [tok, s] of Object.entries(sessions)) {
-    if (!isMember(userByKey(s.email))) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
+    if (!canEnter(userByKey(s.email))) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
   }
   for (const cl of [...clients]) {
     if (!isMember(userByKey(cl.key))) { clients.delete(cl); cl.res.end(); }
@@ -275,6 +285,7 @@ async function kickNonMembers() {
 async function dropSessions(key) {
   for (const [tok, s] of Object.entries(sessions)) if (s.email === key) { delete sessions[tok]; await store.delSession(tok).catch(() => {}); }
   for (const cl of [...clients]) if (cl.key === key) { clients.delete(cl); cl.res.end(); }
+  vai.kick(users[key]?.uid);
 }
 
 /* ---------- lịch sử thay đổi ----------
@@ -700,7 +711,7 @@ if (!NO_AUTH) {
   // Khôi phục bản sao lưu cũ: người được tạo, đổi vai trò sau bản đó thiếu hoặc sai dòng quyền, thì nhận lại quyền mẫu của vai trò.
   for (const [uid, a] of Object.entries(db[ACCOUNTS] || {})) {
     const key = keyOfUid(uid);
-    if (!key || userByKey(key).owner || WORKER.includes(a.role) || !a.role) continue;
+    if (!key || userByKey(key).owner || NO_STAFF.includes(a.role) || !a.role) continue;
     const r = db.staff?.[uid]?.rights;
     if (db.staff?.[uid] && !!r?.a_staff === (a.role === "shop") && (a.role !== "shop" || db.staff[uid].rv)) continue; // a_staff lệch vai trò: quyền của vai trò cũ; Chủ shop chưa có rv: từ trước CR-023
     await put("staff", uid, staffDoc(cleanRights(a.role)));
@@ -719,14 +730,14 @@ const must = (msg, status = 400) => { if (msg) throw new Deny(status, msg); }; /
 const okWrite = (r) => { if (r.status !== 200) throw new Deny(r.status, "Chưa lưu được, thử lại sau"); };
 
 // "all": toàn bộ; "name": chỉ tên tài khoản, tên hiển thị (Admin sửa Admin); "": không được đụng vào.
-const canEditAcc = (u, x) => (x.owner ? (u.owner ? "name" : "") : u.owner || MEMBER.includes(x.role) ? "all" : "");
+const canEditAcc = (u, x) => (x.owner ? (u.owner ? "name" : "") : u.owner || (MEMBER.includes(x.role) && x.vai !== "owner") ? "all" : "");
 function accountList(u) {
   const jobs = {}; // số việc chưa xong của từng người cắt, người giao
   for (const [id, j] of Object.entries(db.cutjobs || {})) if (j.st !== "reported" && db.cutords?.[id]?.status === "open") jobs[j.to] = (jobs[j.to] || 0) + 1;
   for (const [id, j] of Object.entries(db.shipjobs || {})) if (j.st !== "done" && db.moves?.[id]) jobs[j.to] = (jobs[j.to] || 0) + 1;
   for (const [uid, n] of Object.entries(deliJobs(db))) jobs[uid] = (jobs[uid] || 0) + n; // đơn giao từ phiếu sắp hàng (CR-012)
   return Object.keys(users).map((k) => userByKey(k)).filter((x) => db[ACCOUNTS]?.[x.uid]).map((x) => ({
-    uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
+    uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, vai: x.vai, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
     email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: fillRights(db.staff[x.uid].rights || {}, x.role) } : {}),
   }));
 }
@@ -738,9 +749,19 @@ function mustEmail(email, uid) {
 }
 const mustFree = (user, uid) => must(Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.user === user) && "Tên tài khoản này đã có người dùng", 409);
 const mustRole = (u, role) => {
-  must(!(MEMBER.includes(role) || role === "shop") && "Chọn vai trò cho tài khoản");
+  must(!(MEMBER.includes(role) || role === "shop" || role === "fab") && "Chọn vai trò cho tài khoản");
   must(role === "shop" && !u.owner && "Chỉ Admin cấp được vai trò Chủ shop", 403);
+  must(role === "fab" && !u.owner && "Chỉ Admin cho vào phần Bán vải được", 403);
 };
+// Vai trò bên Bán vải (CR-037): chỉ Admin đặt. Người cắt, người giao của Kamyhome chỉ có trang việc của mình.
+function vaiOf(u, role, vai) {
+  const r = String(vai || "");
+  must(!!r && !u.owner && "Chỉ Admin cho vào phần Bán vải được", 403);
+  must(!!r && !VAI_ROLES.includes(r) && "Chọn vai trò bên Bán vải");
+  must(!!r && WORKER.includes(role) && "Nhân viên cắt, Nhân viên giao không vào phần Bán vải được. Đổi vai trò trước");
+  must(role === "fab" && !r && "Chọn vai trò bên Bán vải");
+  return r;
+}
 const liveBranch = (id) => typeof id === "string" && Object.hasOwn(db.branches || {}, id) && db.branches[id].status !== "deleted";
 // Vai trò Cửa hàng chi nhánh gắn với đúng một chi nhánh (CR-009). Ghi tên vào danh sách nhân viên của chi nhánh đó, gỡ khỏi chi nhánh khác.
 async function putBranch(uid, br, write) {
@@ -763,14 +784,15 @@ async function accountApi(op, b, u, req) {
     if (email) mustEmail(email);
     must(role === "branch" && !liveBranch(b.br) && "Chọn chi nhánh cho tài khoản Cửa hàng chi nhánh");
     must(checkPw(b.password, user));
+    const fab = vaiOf(u, role, b.vai);
     const rights = cleanRights(role);
     for (const k of RIGHT_KEYS) if (k !== "p_view" && k !== "a_staff" && !hasRight(u, k)) rights[k] = false; // không cấp quyền mà người tạo đang bị tắt
     const uid = newId(28), key = "u:" + uid, salt = crypto.randomBytes(16).toString("hex"), name = cleanName(b.name, user);
-    const a = { user, name, email, role, locked: false, at: Date.now(), by: u.uid };
+    const a = { user, name, email, role, locked: false, at: Date.now(), by: u.uid, ...(fab ? { vai: fab } : {}) };
     users[key] = { uid, name, salt, hash: hashPw(b.password, salt) };
     try {
       await store.saveUser(key, users[key]);
-      if (!WORKER.includes(role)) {
+      if (!NO_STAFF.includes(role)) {
         await write("set", "members", uid, memberDoc(a));
         await write("set", "staff", uid, staffDoc(rights));
       }
@@ -794,17 +816,22 @@ async function accountApi(op, b, u, req) {
   must((!can || (can === "name" && op !== "update")) && "Không có quyền sửa tài khoản này", 403);
   if (op === "update") {
     const a = { ...cur };
-    must(can === "name" && ["email", "role", "locked", "rights"].some((k) => b[k] !== undefined) && "Với Admin chỉ sửa được tên tài khoản và tên hiển thị", 403);
+    must(can === "name" && ["email", "role", "locked", "rights", "vai"].some((k) => b[k] !== undefined) && "Với Admin chỉ sửa được tên tài khoản và tên hiển thị", 403);
     if (b.user !== undefined) { a.user = normUser(b.user); must(checkUser(a.user)); mustFree(a.user, uid); }
     if (b.name !== undefined) a.name = cleanName(b.name, a.user);
     if (b.role !== undefined) { mustRole(u, b.role); a.role = b.role; }
     if (b.email !== undefined) { a.email = cleanEmail(b.email); if (a.email && a.email !== cur.email) mustEmail(a.email, uid); }
     must(a.role === "shop" && !a.email && "Tài khoản Chủ shop cần có email");
     if (b.locked !== undefined) a.locked = !!b.locked;
-    const worker = WORKER.includes(a.role), newRole = a.role !== cur.role;
+    const worker = NO_STAFF.includes(a.role), newRole = a.role !== cur.role;
     const toBr = b.br !== undefined ? String(b.br || "") : newRole && a.role === "branch" ? branchOf({ uid, email: a.email }) : null; // null: không đổi nơi làm việc
     must(a.role === "branch" && toBr !== null && !liveBranch(toBr) && "Chọn chi nhánh cho tài khoản Cửa hàng chi nhánh");
     must(toBr && !liveBranch(toBr) && "Không tìm thấy chi nhánh này");
+    if (b.vai !== undefined || newRole) { // đổi sang người cắt, người giao thì thôi vào Bán vải
+      const fab = b.vai !== undefined ? (must(!u.owner && "Chỉ Admin cho vào phần Bán vải được", 403), vaiOf(u, a.role, b.vai)) : WORKER.includes(a.role) ? "" : cur.vai || "";
+      must(a.role === "fab" && !fab && "Chọn vai trò bên Bán vải");
+      if (fab) a.vai = fab; else delete a.vai;
+    }
     // Nhân viên giao chỉ có một quyền: Lập phiếu sắp hàng (CR-027), lưu ở accounts.pick, mặc định bật
     const shipR = a.role === "ship" && !newRole && isObj(b.rights) && Object.keys(b.rights).every((k) => k === "s_pick");
     if (shipR && b.rights.s_pick !== undefined) {
@@ -831,6 +858,7 @@ async function accountApi(op, b, u, req) {
     return { uid, user: a.user };
   }
   if (op === "password") {
+    must(!!cur.vai && !u.owner && "Người này vào được cả phần Bán vải, chỉ Admin đặt lại được mật khẩu", 403);
     must(checkPw(b.password, cur.user));
     const old = users[key], salt = crypto.randomBytes(16).toString("hex");
     users[key] = { ...old, salt, hash: hashPw(b.password, salt) };
@@ -1625,8 +1653,10 @@ const server = http.createServer(async (req, res) => {
     const p = url.pathname;
 
     if (req.method === "GET" && (p === "/" || p === "/index.html")) {
+      const x = whoAny(req), u = isMember(x) ? x : null;
+      // Người chỉ có Bán vải, hoặc máy đang chọn giao diện Bán vải (cookie do nút chuyển đặt). Bán vải đang hỏng thì vẫn vào Kamyhome.
+      if (x?.vai && (!u || (vai.on && !isWorker(u) && cookieOf(req, "kp_gd") === "vai"))) { res.writeHead(302, { Location: "/vai/", "Cache-Control": "no-store" }); return res.end(); }
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-      const u = who(req);
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
     if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
@@ -1676,7 +1706,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;
       for (const docs of Object.values(db)) n += Object.keys(docs).length;
-      return send(res, 200, { ok: true, store: store.kind, docs: n, uptimeS: Math.round((Date.now() - STARTED) / 1000) });
+      return send(res, 200, { ok: true, store: store.kind, docs: n, vai: vai.state, uptimeS: Math.round((Date.now() - STARTED) / 1000) });
     }
     if (req.method === "GET" && p === "/robots.txt") {
       res.writeHead(200, { "Content-Type": "text/plain" });
@@ -1684,6 +1714,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });
+    if (p === "/vai" || p.startsWith("/vai/")) return await vai.route(req, res, url, !!whoAny(req));
 
     /* Đăng nhập bằng tài khoản. Không tự đăng ký. Sai tên hay sai mật khẩu trả lời như nhau, kể cả thời gian. */
     if (req.method === "POST" && p === "/api/login") {
@@ -1693,7 +1724,7 @@ const server = http.createServer(async (req, res) => {
       const ok = hashPw(password, x?.salt || "kamyhome") === x?.hash;
       if (!x || !ok) { addFail(user); return send(res, 401, { error: "Tài khoản hoặc mật khẩu không đúng" }); }
       fails.delete(user);
-      if (!isMember(userByKey(email))) return send(res, 403, { error: "Tài khoản đang bị khóa. Liên hệ quản trị." });
+      if (!canEnter(userByKey(email))) return send(res, 403, { error: "Tài khoản đang bị khóa. Liên hệ quản trị." });
       const token = crypto.randomBytes(32).toString("hex");
       sessions[token] = { email, at: Date.now() };
       await store.saveSession(token, sessions[token]);
@@ -1701,7 +1732,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/logout" || p === "/logout") {
       const tok = cookieOf(req, COOKIE);
-      if (sessions[tok]) { delete sessions[tok]; await store.delSession(tok); }
+      if (sessions[tok]) { delete sessions[tok]; await store.delSession(tok); vai.kickToken(tok); }
       res.writeHead(302, { Location: "/", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0` });
       return res.end();
     }
@@ -1763,10 +1794,10 @@ const server = http.createServer(async (req, res) => {
     const shipImg = () => { try { return u.role === "ship" && req.method === "GET" && imgOk(db, decodeURIComponent(p.slice(7))); } catch { return false; } }; // ảnh mã hàng cho phần tìm mã (CR-027)
     if (u && isWorker(u) && (p.startsWith("/api/") || (p.startsWith("/_blob/") && !shipImg()))) return send(res, 403, { error: "permission-denied" });
     if (p === "/api/me") {
-      if (!u) return send(res, 401, { error: "login" });
-      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH, guard: GUARD });
+      if (!u) return whoAny(req) ? send(res, 403, { error: "permission-denied" }) : send(res, 401, { error: "login" });
+      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH, guard: GUARD, vai: vai.state !== "off" && u.vai ? 1 : 0 });
     }
-    if (!u && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return send(res, 401, { error: "session_expired" });
+    if (!u && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return whoAny(req) ? send(res, 403, { error: "permission-denied" }) : send(res, 401, { error: "session_expired" });
 
     if (req.method === "GET" && p === "/api/events") {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
@@ -1941,9 +1972,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/accounts" || p.startsWith("/api/accounts/")) {
       if (NO_AUTH || !canManageStaff(u)) return send(res, 403, { error: NO_AUTH ? "Bản demo không có đăng nhập nên không tạo tài khoản" : "Không có quyền quản lý tài khoản" });
-      if (req.method === "GET") return send(res, 200, { me: u.uid, owner: u.owner, items: accountList(u) });
+      if (req.method === "GET") return send(res, 200, { me: u.uid, owner: u.owner, vaiOn: vai.state !== "off", items: accountList(u) });
       const b = await jsonBody(req, 1e5);
-      return send(res, 200, await serial(() => { still(); return accountApi(p.slice(14), isObj(b) ? b : {}, u, req); })); // kiểm lại khi tới lượt
+      return send(res, 200, await serial(async () => { still(); try { return await accountApi(p.slice(14), isObj(b) ? b : {}, u, req); } finally { vai.sync({ uid: u.uid, name: displayName(u) }); } })); // kiểm lại khi tới lượt
     }
     if (req.method === "GET" && p === "/api/workers") {
       if (!canAssign(u)) return send(res, 403, { error: "permission-denied" });

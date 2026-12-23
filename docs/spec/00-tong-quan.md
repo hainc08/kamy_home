@@ -70,8 +70,9 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | Kế toán | `acct` | Admin, Chủ shop | Thu chi, công nợ, chi phí, Tồn quỹ, Kết sổ, báo cáo, lãi (CR-031). Không sửa kho, phiếu |
 | Nhân viên cắt | `cut` | Admin, Chủ shop | Chỉ phiếu cắt được giao cho mình (`03` §3.8) |
 | Nhân viên giao | `ship` | Admin, Chủ shop | Chỉ đơn được giao cho mình (`03` §3.8) |
+| Chỉ Bán vải | `fab` | Admin | Không vào Kamyhome, chỉ vào phần Bán vải với vai trò bên đó (`06` §6.12, CR-037) |
 
-Bảy vai trò cuối gọi chung là Member. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
+Bảy vai trò từ Bán hàng đến Nhân viên giao gọi chung là Member. Vai trò ở phần Bán vải là trường riêng (`accounts.vai`), chỉ Admin đặt. Bán hàng, Thủ kho được gán vào một chi nhánh thì chỉ thấy chi nhánh đó. `admin` trong code app = Admin hoặc Chủ shop: chỉ họ thấy menu Nhân viên.
 
 ### 3.2 Quyền chi tiết và vai trò mẫu
 

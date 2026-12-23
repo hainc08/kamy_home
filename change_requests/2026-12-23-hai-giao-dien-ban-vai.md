@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 23/12/2026 (khách đánh số "35")
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa
+- Spec đã chốt: Rồi (`docs/spec/06` §6.12, `00` §3.1, `07` §7.4)
 - Trạng thái dev: Chưa merge vào dev
 - Liên quan: dự án Kamy vải (`C:\Users\Admin\work\kamyvai-web`), CR-003 (tài khoản, đăng nhập)
 
@@ -32,7 +32,7 @@ Bản đầu (cùng ngày) bị cắt ở chữ "và"; bản trên là bản đ�
    - một người khách, nhà cung cấp có ở cả hai bên thì là hai bản ghi riêng.
 4. Một website, một lần đăng nhập. Không phải đăng nhập lại khi chuyển giao diện.
 
-## Đề xuất cách làm (chờ chủ dự án duyệt)
+## Cách làm (chủ dự án duyệt cách A ngày 23/12/2026)
 
 | Cách | Làm thế nào | Được | Mất |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Bản đầu (cùng ngày) bị cắt ở chữ "và"; bản trên là bản đ�
 | --- | --- | --- |
 | Lựa chọn giao diện nhớ theo đâu | Theo máy, giống dòng Ngôn ngữ (máy này). Mở app thì vào giao diện dùng lần trước. | Khách đặt dòng này cạnh Ngôn ngữ |
 | Ai thấy dòng Giao diện | Chỉ người được vào cả hai bên. Người chỉ làm một bên thì vào thẳng bên đó, không thấy dòng chọn. | Nhân viên cửa hàng vải không cần thấy xưởng may, và ngược lại |
-| Quyền vào từng bên | Ở màn Nhân viên, mỗi tài khoản có hai ô: "Vào Sản xuất quần áo / bán hàng", "Vào Bán vải". Bên Bán vải giữ vai trò, quyền của Kamy vải. Admin luôn vào được cả hai. | Tách biệt mà vẫn một tài khoản |
+| Quyền vào từng bên | Ở màn Nhân viên, Admin chọn vai trò ở khối "Phần Bán vải"; người chỉ làm bên vải thì có vai trò "Chỉ Bán vải". Bên Bán vải giữ vai trò, quyền của Kamy vải. Admin luôn vào được cả hai. | Tách biệt mà vẫn một tài khoản |
 | Ngôn ngữ, cỡ chữ, màu | Mỗi bên giữ cài đặt riêng như hiện nay | Hai app vốn khác nhau |
 | Mục Vải, NVL của Kamyhome | Giữ nguyên, không nối với kho bán vải | Khách nói hai phần không liên quan đến nhau |
 
@@ -65,7 +65,28 @@ Bản đầu (cùng ngày) bị cắt ở chữ "và"; bản trên là bản đ�
 | 2. Có báo cáo gộp hai bên không | Không gộp. Hai bên là hai mảng hoàn toàn khác nhau; gộp vào một app chỉ để một app vận hành được hai kiểu kinh doanh | Không có báo cáo, tồn quỹ, công nợ chung |
 | 3. Kamy vải đang chạy ở đâu | Đang chạy trên kamy-vai-dev trên Hostinger | Dữ liệu và tài khoản lấy từ bản đó khi chuyển, theo quy trình "CHỐT CHUYỂN"; chưa đụng gì tới website, database của Kamy vải trên Hostinger |
 
-Không còn câu nào chờ khách. Cách làm theo cách A (đã duyệt). Bản thiết kế: `docs/superpowers/specs/2026-12-23-hai-giao-dien-ban-vai-design.md`, chờ chủ dự án duyệt rồi mới code.
+Không còn câu nào chờ khách. Cách làm theo cách A (đã duyệt). Bản thiết kế: `docs/superpowers/specs/2026-12-23-hai-giao-dien-ban-vai-design.md`, đã duyệt 23/12/2026.
+
+## Đã làm
+
+- `vai/`: mã Kamy vải lấy từ `kamyvai-web` nhánh dev, commit `418cc8e` (tới CR-045 bên đó). Từ đây sửa Bán vải ở repo này. Không chép `docker-compose.yml` vì trùng tên container của bản gốc.
+- `vai/server/app.mjs`: tách phần khởi động của server Kamy vải thành hàm để gắn vào server Kamyhome; `local/vai.mjs` nối đường dẫn, tài khoản, bật tắt.
+- Màn Nhân viên có khối "Phần Bán vải", vai trò "Chỉ Bán vải"; Cài đặt hai bên có dòng Giao diện.
+- `local/import-vai.mjs`: chuyển dữ liệu, tài khoản, ảnh từ bản riêng; xem trước, liệt kê tài khoản trùng, tự đối chiếu số sau khi ghi.
+
+## Đã tự chốt khi làm
+
+| Điểm | Đã chọn | Vì sao |
+| --- | --- | --- |
+| Chủ shop Kamyhome có tự vào Bán vải không | Không, Admin phải bật | Hai mảng khác nhau, có thể khác người quản |
+| Admin của bản Kamy vải cũ | Thành Chủ shop bên vải | Admin chỉ có một nguồn là `OWNER_EMAILS` |
+| Tài khoản đang khóa bên vải, gộp vào người còn làm ở Kamyhome | Phiếu gộp, không cho vào Bán vải | Không mở lại quyền đã khóa |
+| Đặt lại mật khẩu người có vào Bán vải | Chỉ Admin | Chủ shop Kamyhome đổi mật khẩu người khác là vào được dữ liệu bên vải |
+
+## Còn lại
+
+1. Bật trên trang dev: cần một database MySQL mới trên Hostinger và ba biến `VAI_MYSQL_*`. Chưa có thì dòng Giao diện không hiện, app chạy như cũ.
+2. Chuyển dữ liệu thật từ kamy-vai-dev: chờ "CHỐT CHUYỂN" (cách làm ở `docs/van-hanh/runbook.md` mục 6b).
 
 ## Ảnh hưởng số liệu
 

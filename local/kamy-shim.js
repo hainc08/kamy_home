@@ -23,7 +23,7 @@
   async function getMe() {
     const r = await fetch("/api/me", { cache: "no-store" });
     if (r.ok) return (window.KPME = await r.json());
-    if (r.status === 401) location.reload(); // hết phiên: server trả màn đăng nhập
+    if (r.status === 401 || r.status === 403) location.reload(); // hết phiên: server trả màn đăng nhập; chỉ còn được vào Bán vải: server chuyển sang /vai/
     return new Promise(() => {});
   }
   const ready = getMe();
@@ -113,7 +113,7 @@
       netBar(true);
       if (es.readyState !== EventSource.CLOSED) return; // trình duyệt tự kết nối lại
       const r = await fetch("/api/me").catch(() => null);
-      if (r && r.status === 401) location.reload();
+      if (r && (r.status === 401 || r.status === 403)) location.reload();
       else setTimeout(connect, 3000);
     };
   }

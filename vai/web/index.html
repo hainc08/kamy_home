@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light only">
+<title>Kamy vải</title>
+<meta name="claude:search" content="Phần mềm bán vải cho cửa hàng, tiệm buôn vải: nhập vải theo cây, cuộn, theo mét hoặc kg, xem tồn kho theo mẫu và màu, bán nguyên cây hoặc cắt lẻ, theo dõi công nợ khách và nhà cung cấp, báo cáo doanh thu, lợi nhuận. Giao diện trắng, nút hồng, ưu tiên điện thoại, thanh điều hướng dưới cùng.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css"></head><body>
+<header><h1>kamy<b>vải</b></h1><button id="who" aria-label="Tài khoản của bạn" title="Tài khoản của bạn, đăng xuất">Đang kết nối…</button><button id="apps" class="ib" aria-label="Ứng dụng nhanh" title="Ứng dụng nhanh: Gmail, Zalo, bảng tính…"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button><button id="mus" class="ib" aria-label="Nghe nhạc, trò chuyện AI" title="Nghe nhạc, trò chuyện AI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button><button id="help" class="ib hlp" aria-label="Hướng dẫn sử dụng" title="Hướng dẫn sử dụng"><b>?</b><span>Hướng dẫn</span></button><button id="gear" class="ib" aria-label="Thông tin cửa hàng" title="Thông tin cửa hàng"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></header>
+<div id="brbar" hidden><button id="brsw" type="button">🏬 Cửa hàng chính ▾</button><span id="brh"></span></div>
+<div id="mp" hidden><div id="mpt"></div><audio id="mpa" controls></audio><button id="mpn" aria-label="Bài tiếp">⏭</button><button id="mpx" aria-label="Tắt nhạc">✕</button></div>
+<div id="stat"></div>
+<div class="trbox" id="warn" hidden></div>
+<nav id="nav">
+ <button data-v="kho" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-6 9 6v11H3z"/><path d="M9 20v-6h6v6"/></svg>Kho vải</button>
+ <button data-v="thuchi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Thu chi</button>
+ <button data-v="bangiao" id="hdv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h11v10H2zM13 10h5l3 3v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Bàn giao</span><span class="nbd" id="hdvb"></span></button>
+ <button data-v="khach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Khách, công nợ</button>
+ <button data-v="don"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Phiếu</button>
+ <button data-v="baocao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Báo cáo</button>
+ <button data-v="nhanvien" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M21 20c0-2-1-4-3-4.5"/></svg>Tài khoản</button>
+</nav>
+<main>
+<section id="v-kho" class="on">
+ <div class="trbox" id="trn-kho" hidden></div>
+ <div class="edw" id="edw" hidden></div>
+ <div class="trbox" id="audit" hidden></div>
+ <div class="note" id="pend" hidden></div>
+ <div class="go2"><button class="btn g hgb" data-go="nhap" style="--hc:#059669;--hb:#ecfdf5">⬇ Nhập vải</button><button class="btn g hgb" data-go="ban" style="--hc:#e11d48;--hb:#fff1f2">✂ Bán vải</button><button class="btn g hgb" id="hbr" style="--hc:#7c3aed;--hb:#f3effd">🏪 Chi nhánh cửa hàng</button></div>
+ <div class="go3" id="hq"><button class="btn g s" data-q="ret">↩ Khách trả lại</button><button class="btn g s" data-q="rs">⚠ Trả vải lỗi NCC</button><button class="btn g s" data-q="close">🔒 Chốt sổ</button></div>
+ <div id="kkp" class="kp"></div>
+ <div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Tồn kho vải</h2><div class="row" style="margin:0;gap:6px"><button class="btn g xp" id="kxp">Xuất file</button><button class="btn g" id="fob" hidden>📥 Số dư kỳ trước</button><button class="btn g" id="fkk">Kiểm kê</button><button class="btn g" id="fkq">Kiểm kê bằng tem</button><button class="btn" id="fnew">+ Thêm mẫu vải</button></div></div>
+ <div class="bar cmd" data-kind="k" style="margin-top:10px"><label class="ib att" aria-label="Gắn ảnh hoặc file cho AI" title="Gắn ảnh, PDF, Excel">📎<input type="file" id="kaif" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.txt" multiple hidden></label><textarea id="kq" rows="1" class="grow" placeholder="Tìm vải, hỏi AI hoặc gõ lệnh…" autocomplete="off" enterkeyhint="go"></textarea><button class="ib mic" hidden aria-label="Nói"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ib go" aria-label="Tìm, hỏi AI"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+ <div class="attl" id="kath"></div><div class="hint" id="khint" style="margin:0 2px 8px">Gõ để lọc ngay. Bấm Enter để hỏi AI, ví dụ <b>vải đen còn bao nhiêu mét?</b>, hoặc gõ lệnh bắt đầu bằng <b>nhập</b>, <b>bán</b>, <b>khách trả lại</b> để điền phiếu nhanh, hoặc lệnh xuất file như <b>xuất excel tồn kho</b>, <b>gửi pdf công nợ chị Lan</b>. Bấm 📎 để gửi ảnh tem, ảnh vải, đơn hàng (ảnh, PDF, Excel) cho AI tìm và đối chiếu tồn kho.</div>
+ <div class="note" id="kmsg" hidden></div>
+ <div class="seg" id="kf"><button data-f="" class="on">Tất cả</button><button data-f="in">Còn hàng</button><button data-f="low">Sắp hết</button><button data-f="out">Hết hàng</button><button data-f="re">Nên nhập</button></div>
+ <div class="row ksr"><label class="f" for="ksort" style="margin:0">Xếp theo</label><select id="ksort" class="in" style="flex:1;max-width:240px"><option value="code">Mã</option><option value="asc">Tồn ít → nhiều</option><option value="desc">Tồn nhiều → ít</option></select></div>
+ <div id="klist" class="grid"></div>
+</section>
+
+<section id="v-nhap" data-m="in">
+ <h2 id="ntitle">Nhập vải · tạo mã vải</h2>
+ <div class="seg" id="nmode"><button data-m="in" class="on">Nhập từ NCC</button><button data-m="ret">Khách trả lại</button></div>
+ <button type="button" class="btn g" id="npob" hidden></button><div class="note" id="npo" hidden></div>
+ <div class="aic" id="nai"><div class="aih">✨ AI điền nhanh</div>
+ <div class="hint" style="margin:2px 0 8px">Chụp tem cây vải, phiếu giao hàng, bảng kê (ảnh, PDF, Excel) hoặc gõ/nói: <i>nhập từ xưởng Minh vải VAI05 kaki, đen 3 cây 45 48 50, be 2 cây 47 49, giá 45k</i>. AI tự điền mã, màu, số cây, số yard. Kiểm tra lại rồi mới bấm Tiếp tục.</div>
+ <div class="bar cmd" data-kind="n" style="margin:0"><label class="ib att" aria-label="Gắn ảnh hoặc file cho AI" title="Gắn ảnh, PDF, Excel">📎<input type="file" id="naif" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.txt" multiple hidden></label><textarea id="nq" rows="2" class="grow" placeholder="Gõ hoặc nói thông tin lô vải…" autocomplete="off"></textarea><button class="ib mic" hidden aria-label="Nói"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="btn go" id="nago">AI điền</button></div>
+ <div class="attl" id="nath"></div><div class="sug" id="nsug"></div><div class="note" id="nmsg" hidden></div></div>
+ <datalist id="fabcodes"></datalist>
+ <div class="qk" id="nquick"></div>
+ <div id="nblocks"></div>
+ <button class="btn g" id="nadd">+ Thêm mẫu vải khác vào phiếu</button>
+ <div class="fbsec" id="npartl">Nhà cung cấp, thanh toán</div>
+ <div class="row"><select id="npart" class="in" style="flex:1"></select><button class="btn g" id="npartn">+ Mới</button></div><div class="qk" id="nqp"></div>
+ <div id="nshipw" hidden><label class="f" for="nship" id="nshipl">Cước vận chuyển ghi nợ cho</label><div class="row"><select id="nship" class="in" style="flex:1"></select><button class="btn g" id="nshipn">+ Mới</button></div></div>
+ <div id="npayw"><label class="f" for="npay" id="npayl">Đã trả ngay (mặc định chưa thanh toán)</label>
+ <div class="payr"><input id="npay" class="in" inputmode="numeric" value="" placeholder="0"><button class="btn g s" id="npay0">Chưa trả</button><button class="btn g s" id="npayf">Trả đủ</button></div>
+ <div class="seg" id="nmeth" style="margin-top:8px"><button data-m="cash" class="on">Tiền mặt</button><button data-m="transfer">Chuyển khoản</button></div>
+ <div class="hint owe" id="nowe"></div></div>
+ <div id="nspayw" hidden><label class="f" for="nspay" id="nspayl">Trả bên vận chuyển</label>
+ <div class="payr"><input id="nspay" class="in" inputmode="numeric" value="" placeholder="0"><button class="btn g s" id="nspay0">Chưa trả</button><button class="btn g s" id="nspayf">Trả đủ</button></div>
+ <div class="seg" id="nsmeth" style="margin-top:8px"><button data-m="cash" class="on">Tiền mặt</button><button data-m="transfer">Chuyển khoản</button></div>
+ <div class="hint owe" id="nsowe"></div></div>
+ <div class="fbg2"><div><label class="f" for="ndate" id="ndatel">Ngày nhập</label><input id="ndate" class="in" type="date"></div>
+ <div><label class="f" for="nnote">Ghi chú</label><input id="nnote" class="in" placeholder="Không bắt buộc"></div></div>
+ <div class="note" id="nedit" hidden></div>
+ <div class="tot" id="ntot"></div>
+ <div class="miss-l" id="nmiss" role="alert" hidden></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="nsave">Tiếp tục: kiểm tra, lưu</button><button class="btn g" id="nclear">Làm lại</button></div>
+</section>
+
+<section id="v-ban">
+ <div class="trbox" id="trn-ban" hidden></div>
+ <h2>Phiếu bán vải</h2>
+ <div class="note dvn" id="dvn" hidden></div>
+ <div class="seg" id="bmode" hidden><button data-bm="sale">Bán cho khách</button><button data-bm="tr">🚚 Chuyển hàng đi chi nhánh</button></div>
+ <label class="f" for="bpart">Khách hàng</label>
+ <div class="row"><select id="bpart" class="in" style="flex:1"></select><button class="btn g" id="bpartn">+ Mới</button></div><div class="qk" id="bqp"></div>
+ <div class="hint" id="bdebt"></div>
+ <div class="fbg2"><div id="bdatew"><label class="f" for="bdate">Ngày bán</label><input id="bdate" class="in" type="date"></div><div id="bchw"><label class="f" for="bchan">Kênh bán</label><select id="bchan" class="in"></select></div></div>
+ <div id="bx"></div>
+ <div class="note" id="bedit" hidden></div>
+<label class="f" for="bq">Tìm nhanh hoặc gõ lệnh cho AI</label>
+ <div class="bar cmd" data-kind="b"><label class="ib att" aria-label="Gắn ảnh hoặc file cho AI" title="Gắn ảnh, PDF, Excel">📎<input type="file" id="baif" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.txt" multiple hidden></label><textarea id="bq" rows="1" class="grow" placeholder="Gõ mã vải hoặc lệnh bán…" autocomplete="off" enterkeyhint="go"></textarea><button class="ib mic" hidden aria-label="Nói"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ib go" aria-label="Thực hiện lệnh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+ <div class="hint" style="margin:0 2px 6px">VD: <b>bán cho chị Lan K01 đen 12,5m, K02 trắng 2 cây giá 70k</b>. Bấm 📎 để gửi ảnh đơn đặt hàng, tin nhắn của khách, PDF, Excel cho AI điền phiếu.</div><div class="attl" id="bath"></div><div class="sug" id="bsug"></div><div class="note" id="bmsg" hidden></div><div id="bholds"></div>
+ <div class="qk" id="bquick"></div>
+ <button type="button" class="btn g" id="bscan">📷 Quét tem cây vải</button>
+ <div id="blines"></div>
+ <button class="btn g" id="badd">+ Thêm dòng vải</button>
+ <div id="dvx" hidden></div>
+ <div class="tot" id="btot"></div>
+ <div class="miss-l" id="bmiss" role="alert" hidden></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="bsave">Tiếp tục: tính tiền</button><button class="btn g" id="bhold">📌 Đặt cọc, giữ hàng</button><button class="btn g" id="bclear">Làm lại</button></div>
+</section>
+
+<section id="v-khach">
+ <div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Khách, nhà cung cấp, chi phí</h2><div class="row" style="margin:0;gap:6px"><button class="btn g xp" id="pxp">Xuất file</button><button class="btn" id="kadd">+ Thêm mới</button></div></div>
+ <div class="seg" id="kkind" style="margin-top:8px"><button data-k="customer" class="on">Khách hàng</button><button data-k="supplier">Nhà cung cấp</button><button data-k="service">Chi phí</button><button data-k="cost" id="kcostb">🧾 Chi phí cửa hàng</button></div>
+ <div id="kcost" hidden>
+ <div class="row" style="margin:6px 0 8px;gap:6px;flex-wrap:wrap"><button class="btn s" id="eadd">+ Ghi chi phí</button><button class="btn g s" id="esal">👥 Lương nhân viên</button><button class="btn g s" id="efix">Chi phí cố định</button></div>
+ <div class="seg" id="eper"></div>
+ <div id="ekp" class="kp"></div>
+ <div id="efixn"></div><div id="ecat" class="bars"></div><div id="elist"></div>
+ </div>
+ <div id="kpart">
+ <div id="pkp" class="kp"></div>
+ <div class="bar"><input id="pq" placeholder="Tìm tên, số điện thoại…" autocomplete="off" enterkeyhint="search"></div>
+ <div class="row" style="margin:6px 0 10px;justify-content:space-between"><label class="chip"><input type="checkbox" id="pdebt"> Chỉ hiện người còn nợ</label><button class="btn g s" id="kob" hidden>📥 Nhập nợ đầu kỳ</button></div>
+ <div id="plist"></div>
+ </div>
+</section>
+
+<section id="v-don">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:6px 0">Tất cả phiếu nhập, bán</h2><div class="row" style="margin:0;gap:6px"><button class="btn g" id="dlog">Nhật ký</button><button class="btn g xp" id="dxp">Xuất file</button></div></div>
+ <div class="seg" id="dtype"><button data-t="" class="on">Tất cả</button><button data-t="in">Nhập</button><button data-t="out">Bán</button><button data-t="ret">Khách trả</button><button data-t="rs">Trả NCC</button><button data-t="liq">Thanh lý</button><button data-t="adj">Kiểm kho</button><button data-t="tr">Chuyển kho</button><button data-t="open">Đầu kỳ</button><button data-t="pay">Thu chi</button><button data-t="void">Đã hủy</button></div>
+ <div class="seg" id="dper"></div>
+ <div class="bar"><input id="dq" placeholder="Tìm số phiếu, tên khách, mã vải…" autocomplete="off" enterkeyhint="search"></div>
+ <div class="hint" id="dsum"></div>
+ <div id="dlist"></div>
+</section>
+
+<section id="v-thuchi">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 id="tch" style="margin:6px 0">Thu chi</h2><div class="row" style="margin:0;gap:6px"><button class="btn back s" data-go="kho">Trang chủ</button><button class="btn g xp" id="tcx">Xuất file</button></div></div>
+ <div class="tcb" id="tcb"><button class="btn" data-tc="in">Thu tiền</button><button class="btn" data-tc="out">Trả tiền</button><button class="btn g" data-tc="ex">+ Ghi chi phí</button><button class="btn g" data-tc="many">Ghi nhiều khoản</button><button class="btn g" data-tc="inc">+ Thu khác</button><button class="btn g" data-tc="sal">👥 Lương</button><button class="btn g" data-tc="fix">Chi phí cố định</button><button class="btn g" data-tc="fund">Góp, rút quỹ</button></div>
+ <div id="tcfix"></div>
+ <div class="seg" id="tcper"></div>
+ <div id="tckp" class="kp"></div>
+ <div class="tcf"><select id="tck" class="in" aria-label="Loại thu chi"></select><div class="seg" id="tca" role="group" aria-label="Tiền mặt hay chuyển khoản"><button data-a="">Tất cả</button><button data-a="cash">Tiền mặt</button><button data-a="bank">Chuyển khoản</button></div></div>
+ <div class="bar"><input id="tcq" placeholder="Tìm tên, nội dung, số phiếu…" autocomplete="off" enterkeyhint="search"></div>
+ <p class="hint" id="tcn"></p>
+ <div id="tclist"></div>
+</section>
+
+<section id="v-bangiao">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 id="dvh" style="margin:6px 0">Bàn giao</h2><button class="btn back s" data-go="kho">Trang chủ</button></div>
+ <button class="btn dvnew" id="dvnew">+ Báo hàng trở</button>
+ <div class="seg" id="dvtab"></div>
+ <div id="dv-open"></div>
+ <div id="dv-cat" hidden></div>
+ <div id="dv-hist" hidden><div class="seg" id="dvper"></div><div class="bar"><input id="dvq" placeholder="Tìm số đơn, khách, mã vải…" autocomplete="off" enterkeyhint="search"></div><div id="dvlist"></div></div>
+ <div id="dv-chat" hidden><div class="row" style="flex-wrap:nowrap"><input id="chq" class="in" style="flex:1;min-width:0" aria-label="Tìm tin nhắn" placeholder="Tìm tin nhắn…" autocomplete="off" enterkeyhint="search"><button class="btn g" id="chb" aria-label="Chuông báo tin mới"></button></div>
+  <details id="chw" class="sdb" hidden><summary>🧹 Dọn tin nhắn <small id="cht0"></small></summary><label class="f" for="chk">Tự xóa tin nhắn</label><select id="chk" class="in"><option value="0">Không tự xóa</option><option value="1">Sau 1 ngày</option><option value="3">Sau 3 ngày</option><option value="7">Sau 7 ngày</option><option value="30">Sau 30 ngày</option><option value="90">Sau 90 ngày</option></select><button class="btn r s" id="cha" style="margin-top:10px">Xóa hết tin nhắn</button></details>
+  <div id="chl" role="log" aria-label="Tin nhắn nhóm"></div>
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="cht" class="in" rows="2" maxlength="2000" style="flex:1;min-width:0;resize:none" aria-label="Nội dung tin nhắn" placeholder="Nhắn cho cả nhóm…"></textarea><button class="btn" id="chs">Gửi</button></div></div>
+</section>
+
+<section id="v-giao">
+ <h2>Đơn giao của tôi</h2>
+ <div id="wk-s"><label class="f" for="wk-q">Tìm mã hàng: còn bao nhiêu, ở đâu</label><input id="wk-q" class="in" type="search" autocomplete="off" placeholder="Gõ mã hoặc tên vải"><div id="wk-sr" aria-live="polite"></div></div>
+ <button class="btn wkb" id="wk-new">+ Lập đơn giao</button>
+ <div id="wk-f" hidden></div>
+ <div id="wk-n"></div>
+ <div id="wk-l"></div>
+</section>
+
+<section id="v-cat">
+ <h2>Việc cắt của tôi</h2>
+ <div id="ct-n"></div>
+ <div id="ct-l"></div>
+</section>
+
+<section id="v-nhanvien"><div id="tkb"></div></section>
+
+<section id="v-baocao">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:6px 0">Báo cáo kinh doanh</h2><div class="row" style="margin:0;gap:6px"><button class="btn" id="rclose">Chốt sổ cuối ngày</button><button class="btn g" id="rdocs">📷 Chứng từ CK</button><button class="btn g xp" id="rxp">Xuất file</button></div></div>
+ <div id="rall" class="rsec" hidden><div class="rsh"><span>🏢 Toàn hệ thống</span><small>doanh thu, lợi nhuận theo thời gian chọn</small></div><div class="seg" id="raper"></div><div id="rallb"></div><div class="seg" id="rscope" role="group" aria-label="Phạm vi báo cáo"></div><p class="hint" id="rscn"></p></div>
+ <div id="rcapw" class="rsec"><div class="rsh"><span>💼 Vốn, tiền</span><small>theo số liệu hiện tại</small></div>
+ <div id="rfund"></div><div id="rhero"></div><div class="row" id="rfundb" style="margin:2px 0 6px;gap:6px"></div>
+ <details id="rcapd" class="sdb"><summary><b>Vốn ban đầu gồm những gì</b> <span id="rcaps"></span></summary><div id="rcap"></div></details>
+ <details id="rvtd" class="sdb"><summary><b>Vốn thực tế tính thế nào</b></summary><div id="rvt"></div></details></div>
+ <div class="rsec"><div class="rsh"><span>📈 Kết quả kinh doanh</span></div><div class="seg" id="rper"></div><div id="rpk" class="kp rpk"></div><div id="rpl"></div></div>
+ <div class="rsec"><div class="rsh"><span>💵 Dòng tiền trong kỳ</span></div><div id="rkp" class="kp"></div></div>
+ <div class="rsec"><div class="rsh"><span>📒 Công nợ hiện tại</span><small>bấm ô để xem sổ công nợ</small></div><div id="rdebt" class="kp"></div></div>
+ <div class="rsec"><div class="rsh"><span>⚖️ Hòa vốn mỗi tháng</span></div><div id="rbe"></div></div>
+ <div class="rsec"><div class="rsh"><span>🏆 Vải bán chạy</span></div><div id="rtop" class="bars"></div></div>
+ <div class="rsec"><div class="rsh"><span>⭐ Khách mua nhiều</span></div><div id="rcus" class="bars"></div></div>
+</section>
+</main>
+<div id="ov" class="ov"><div class="shw"><div class="shbar"><button id="shbk" type="button" aria-label="Quay lại"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Quay lại</button><button id="shhome" type="button" aria-label="Về trang Kho vải"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg>Trang chủ</button></div><div id="sh" class="shx" role="dialog" aria-modal="true"></div></div></div>
+<div id="ov3" class="ov"><div id="sh3" class="shx" role="dialog" aria-modal="true"></div></div>
+<div id="ov2" class="ov"><div id="sh2" class="shx" role="alertdialog" aria-modal="true"></div></div>
+<div id="toast"></div>
+
+<script src="/app.js"></script>
+</body></html>

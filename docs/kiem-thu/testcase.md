@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 453 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 458 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -607,6 +607,18 @@ File `test/ui/z-giaban.mjs`, 6 ca.
 | GB-04 | CR-008 B4, D3–D5 | Cao | Chi nhánh nhớ riêng và có giá riêng: Q1 giá lẻ 230.000; Khách Một mua ở Q1 190.000; cửa hàng chính không theo | Q1 đặt giá lẻ AO-01 230.000; Khách Một mua ở Q1 190.000, ở cửa hàng chính 175.000; Khách Hai chưa mua | Phiếu bán ở Q1: Khách Một, Khách Hai; phiếu bán cửa hàng chính: Khách Hai | Q1: Khách Một 190.000, Khách Hai 230.000; cửa hàng chính Khách Hai 200.000 |
 | GB-05 | CR-008 D3, D4, D8 | Cao | Thẻ mã hàng có mục Giá bán; Chủ shop đặt giá riêng cho Q1 rồi dùng lại giá xưởng | AO-01 giá lẻ 200.000; chưa có giá chi nhánh | Mở AO-01 → Giá bán → Q1 Đổi → giá lẻ 230.000 → Lưu; Đổi → Dùng lại giá xưởng | Bảng ghi Q1 230.000 (riêng), Q2 200.000 (theo xưởng); dùng lại giá xưởng thì Q1 về 200.000 |
 | GB-06 | CR-008 D2 | Vừa | Thẻ khách có Loại khách; đổi Khách Hai thành khách buôn; đổi nhiều khách cùng lúc | Khách Một, Khách Hai là khách lẻ | Mở thẻ Khách Hai → Loại khách Đổi → Khách buôn → Lưu; Đổi → Đổi nhiều khách → chọn tất cả → Khách lẻ | Khách Hai thành khách buôn; sau đó cả hai về khách lẻ |
+
+## Hai giao diện trong một app: Sản xuất quần áo / bán hàng và Bán vải (CR-037)
+
+File `test/ui/z-giaodien.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GD-01 | CR-037 | Cao | Dòng Giao diện nằm trên Ngôn ngữ ở Cài đặt; chuyển qua lại không đăng nhập lại; máy nhớ phần chọn cuối | Admin mở Cài đặt trên điện thoại | Chọn Bán vải; mở lại app; ở Bán vải bấm tên mình, chọn Sản xuất quần áo / bán hàng; mở lại app | Vào đúng phần, không hỏi đăng nhập; mở lại vẫn ở phần vừa chọn; không tràn ngang |
+| GD-02 | CR-037 | Cao | Đang làm dở thì hỏi trước khi chuyển giao diện; bấm Hủy thì ở lại | Admin đang gõ dở ở Cài đặt | Gõ tên mục; chọn Bán vải; Hủy; chọn lại rồi đồng ý | Hủy thì ở lại, chữ còn nguyên; đồng ý thì sang Bán vải |
+| GD-03 | CR-037 | Cao | Người không được vào Bán vải không thấy dòng Giao diện; người chỉ có Bán vải mở app là vào thẳng, không có nút chuyển | Một Bán hàng, một Chỉ Bán vải | Mỗi người mở app | Đúng phần, không có nút chuyển |
+| GD-04 | CR-037 | Cao | Admin cho một người vào Bán vải ở màn Nhân viên; tạo tài khoản Chỉ Bán vải; bên Bán vải chỉ sửa quyền | Admin ở màn Nhân viên | Chọn vai trò ở khối Phần Bán vải rồi lưu; tạo tài khoản Chỉ Bán vải; sang mục Tài khoản của Bán vải | Lưu đúng; danh sách ghi vai trò Bán vải; bên Bán vải không có nút tạo, khóa, đặt mật khẩu |
+| GD-05 | CR-037 | Cao | Số liệu Bán vải chạy trong Kamyhome bằng đúng bản Kamy vải gốc; bên Kamyhome không đổi | Bộ dữ liệu mẫu của Kamy vải nạp vào phần Bán vải | Mở Bán vải ở cửa hàng chính rồi chi nhánh; so với bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương khớp từng số; dữ liệu Kamyhome giữ nguyên |
 
 ## Bảng tiêu hao NVL: hay dùng lên đầu, khối Đã chọn, nhóm phụ kiện (CR-032)
 

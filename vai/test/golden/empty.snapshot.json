@@ -1,0 +1,49 @@
+{
+ "chinh": {
+  "stock": {},
+  "partners": {},
+  "fund": {
+   "cash": 0,
+   "bank": 0,
+   "t0": {
+    "cash": null,
+    "bank": null
+   },
+   "on": false
+  },
+  "cap": {
+   "st": 0,
+   "n": 0,
+   "adj": 0,
+   "kc": 0,
+   "sc": 0,
+   "xc": 0,
+   "nk": 0,
+   "ns": 0,
+   "nx": 0,
+   "cash": 0,
+   "bank": 0,
+   "tot": 0
+  },
+  "realCap": {
+   "sv": 0,
+   "kd": 0,
+   "cash": 0,
+   "bank": 0,
+   "fon": false,
+   "sd": 0,
+   "xd": 0,
+   "cp": 0,
+   "ap": 0,
+   "gross": 0,
+   "net": 0,
+   "tot": 0
+  },
+  "pnl": {
+   "all": null
+  },
+  "day": {},
+  "salary": [],
+  "errors": []
+ }
+}

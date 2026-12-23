@@ -151,3 +151,17 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - Trang chủ: Khu vực sản xuất, chi phí · Nhập NVL · Bán thanh lý · Kết sổ cuối ngày · Chi nhánh · Nhập tồn đầu kỳ.
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.
 - ❓ Hướng dẫn: nội dung tĩnh + chỉ đường từng bước.
+
+## 6.12 Hai giao diện: Sản xuất quần áo / bán hàng và Bán vải (CR-037)
+
+Toàn bộ app Kamy vải chạy ở `/vai/` trong cùng website. Hai phần chỉ chung tài khoản đăng nhập; hàng, khách, nhà cung cấp, công nợ, quỹ, vốn, lãi lỗ, báo cáo, mật mã, sao lưu, xóa dữ liệu đều riêng, không số nào cộng sang nhau. Công thức của Bán vải giữ nguyên bản Kamy vải gốc.
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-GD-01 | Cài đặt có dòng "Giao diện (máy này)" ngay trên Ngôn ngữ, chỉ hiện với người vào được cả hai phần. Bên Bán vải, dòng này ở đầu Cài đặt và ở khung mở ra khi bấm tên mình đầu trang |
+| BR-GD-02 | Chuyển không phải đăng nhập lại. Đang làm dở thì hỏi trước. Máy nhớ phần chọn cuối, mở app là vào phần đó |
+| BR-GD-03 | Admin vào được cả hai phần, đủ quyền. Người khác, kể cả Chủ shop, chỉ vào Bán vải khi Admin chọn vai trò ở khối "Phần Bán vải" (màn Nhân viên). Người cắt, người giao của Kamyhome không vào được |
+| BR-GD-04 | Vai trò bên Bán vải: Chủ shop, Quản lý, Kế toán, Thủ kho, Bán hàng, Chỉ xem kho, Nhân viên cắt, Nhân viên giao. Đổi vai trò thì quyền về mẫu của vai mới; quyền chi tiết sửa ở mục Tài khoản bên Bán vải (Admin, Chủ shop bên vải) |
+| BR-GD-05 | Tạo, khóa, xóa, đặt mật khẩu chỉ làm ở màn Nhân viên của Kamyhome, có tác dụng ngay ở cả hai phần. Tài khoản có vào Bán vải: chỉ Admin đặt lại mật khẩu; tài khoản có vai trò Chủ shop bên vải: chỉ Admin sửa |
+| BR-GD-06 | Người chỉ có một phần gọi thẳng API của phần kia: 403, không nhận dữ liệu |
+| BR-GD-07 | Phần Bán vải chưa bật hoặc mất kết nối database: chỉ `/vai/` báo, Kamyhome chạy bình thường |

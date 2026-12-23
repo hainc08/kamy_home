@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, tmpDir, seedUsers, newPw, setPin } from "../helpers.mjs";
+import { injectHook } from "../../vai/test/helpers/moc.mjs";
 export const PW = newPw(); // mật khẩu Admin của lần chạy này
 export const PIN = "2468"; // mật mã thử, page.js tự điền khi hộp hỏi hiện (trừ khi ca đặt window.__pinTay)
 
@@ -44,12 +45,13 @@ export async function openChrome() {
           const { requestId, request } = m.params;
           try {
             const { body } = await S("Fetch.getResponseBody", { requestId });
+            if (request.url === base + "/vai/app.js") return await S("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/javascript; charset=utf-8" }], body: Buffer.from(injectHook(Buffer.from(body, "base64").toString("utf8"))).toString("base64") }); // móc window.__kamy của phần Bán vải
             const html = Buffer.from(body, "base64").toString("utf8").replace("<script>\n{\n", "<script>\n{\nwindow.__ev=c=>eval(c);");
             await S("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "text/html; charset=utf-8" }], body: Buffer.from(html).toString("base64") });
           } catch { S("Fetch.continueRequest", { requestId }).catch(() => {}); }
         })();
       });
-      await Promise.all([S("Runtime.enable"), S("Page.enable"), S("Fetch.enable", { patterns: [{ urlPattern: base + "/", requestStage: "Response" }] }),
+      await Promise.all([S("Runtime.enable"), S("Page.enable"), S("Fetch.enable", { patterns: ["/", "/vai/app.js"].map((x) => ({ urlPattern: base + x, requestStage: "Response" })) }),
         S("Emulation.setDeviceMetricsOverride", vp), S("Page.addScriptToEvaluateOnNewDocument", { source: init + ";\n" + HELPERS })]);
       await S("Network.enable"); await S("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] }); // phông chữ ngoài làm trang chờ mạng
       if (cookie) await S("Network.setCookie", { name: cookie.split("=")[0], value: cookie.split("=").slice(1).join("="), url: base });
