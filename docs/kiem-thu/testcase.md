@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 450 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 453 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -632,7 +632,7 @@ File `test/ui/z-quyen.mjs`, 4 ca.
 
 ## Chi nhánh như cửa hàng riêng (CR-009, docs/spec/04 mục 4.1)
 
-File `test/ui/z-rieng.mjs`, 10 ca.
+File `test/ui/z-rieng.mjs`, 13 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -646,6 +646,9 @@ File `test/ui/z-rieng.mjs`, 10 ca.
 | CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
 | CR-09 | CR-009 D | Cao | Bảng lương riêng từng chi nhánh; trùng người trùng tháng thì hỏi lại | Chưa có lương | Q1 → Ghi lương: Lan 7.800.000, nghỉ 2 ngày; ghi lần nữa ở cửa hàng chính | Lương 7.200.000, một khoản của Q1; lần hai hỏi lại, bấm hủy thì không ghi |
 | CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
+| CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
+| CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
+| CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
 
 ## Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá (CR-027)
 

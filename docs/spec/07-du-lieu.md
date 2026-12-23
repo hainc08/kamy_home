@@ -29,7 +29,7 @@ CREATE TABLE docs (
 | Nhóm | Khóa | Trường chính | Tham chiếu | Đặc tả |
 | --- | --- | --- | --- | --- |
 | products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, createdAt, updatedAt | | 01 §1.1 |
-| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?}], by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ) | partner→partners; lines.code→products | 01 §1.4 |
+| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?}], by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ), toBr (chi nhánh nhận, CR-009) | partner→partners; lines.code→products | 01 §1.4 |
 | payments | tự sinh | partner, amount, cny, rate (trả bằng tệ), method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
 | partners | tự sinh | kind, name, phone, address, bank, note, branch, nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
 | picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, by, at | →moves, ships | 01 §1.6 |
@@ -46,7 +46,7 @@ CREATE TABLE docs (
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
 | capital | tự sinh | kind, cat, amount, br (nơi chịu chi phí), method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
 | branches | tự sinh | name, phone, addr, note, staff[], emails[], status, hist | | 04 §4.1 |
-| bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf | →branches, partners, mprod | 04 §4.1 |
+| bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf, buy, sup, supName, sPaid, payM (phiếu nhập NCC) | →branches, partners, mprod | 04 §4.1 |
 | transfers | tự sinh, xong thì trùng mã `bmoves` | br, type `in`/`back`, dest, st, lines, recv, hold, note, fee, feeM, by, byName, at, x{side, prev, by, byName, at, reason}, hist[] | →branches, products, bmoves | 04 §4.1a |
 | bpays | tự sinh | br, partner, amount, method, dir, bmove, note, status | →branches, bmoves | 04 §4.1 |
 | proofs | `{col}__{id}` | col, id, imgs[], at, editedAt | → bản ghi bất kỳ | 02 §2.5 |
@@ -119,6 +119,7 @@ erDiagram
 | delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |
 | transfers | thành viên | chỉ server qua `POST /api/transfer` (`04` §4.1a); Admin ghi thẳng khi sao lưu, khôi phục, xóa toàn bộ |
 | bmoves loại `in`, `back` | thành viên | như transfers; các loại khác theo mặc định |
+| moves có `toBr`, bmoves có `buy` | thành viên | chỉ server qua `POST /api/nhapcn` (`04` §4.1c); Admin ghi thẳng khi sao lưu, khôi phục |
 | branches: `staff`, `emails` | thành viên | Admin, Chủ shop; các trường khác theo mặc định |
 | members/{uid} | thành viên | Admin; người dùng ghi bản của mình, tên và email server lấy từ tài khoản |
 | backups, secure, invites | Admin | Admin |

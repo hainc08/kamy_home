@@ -27,6 +27,7 @@ import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad } from "./chiphi.mjs";
 import { costReady, costAll, costOf } from "./giavon.mjs";
+import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
@@ -572,6 +573,21 @@ async function transferApi(req, b, whoNow) {
     if (r.error) throw new Deny(r.status, r.error);
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
     return { ok: true, st: r.doc.st, doc: atBr ? see(db, atBr, u.uid, "transfers", b.id, r.doc, seesCost(u)) : r.doc };
+  });
+}
+/* ---------- chi nhánh nhập hàng nhà cung cấp (CR-009, nhapcn.mjs) ---------- */
+async function buyApi(req, b, whoNow) {
+  if (!okName(b.id) || b.id.length > 100) throw new Deny(400, "invalid-argument");
+  const codes = [...new Set([...(Array.isArray(b.lines) ? b.lines : []), ...(db.bmoves?.[b.id]?.lines || [])].map((l) => l?.code).filter((c) => okName(c) && Object.hasOwn(db.products || {}, c)))].sort();
+  return withLocks(codes, async () => {
+    const u = whoNow(), boss = canManageStaff(u), at = brUser(u), who = { uid: u.uid, name: displayName(u), boss, branch: boss ? "" : branchOf(u), ok: hasRight(u, "b_in"), edit: hasRight(u, "o_edit"), cancel: hasRight(u, "o_cancel") };
+    const r = buyStep(db, { ...b, log: newId(), reason: "" }, who);
+    if (r.error) throw new Deny(r.status, r.error);
+    const act = withTicket(req, b.act, b.a !== "save");
+    if (!act) throw new Deny(428, "ticket");
+    if (act[WHY]) for (const o of r.ops) if (o.c === "logs") o.data.why = act[WHY];
+    if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
+    return { ok: true, doc: at ? see(db, at, u.uid, "bmoves", b.id, r.doc, seesCost(u)) : r.doc };
   });
 }
 /* ---------- đơn giao từ phiếu sắp hàng (CR-012, giaohang.mjs) ---------- */
@@ -1478,7 +1494,7 @@ const HTML_FIXES = {
     ["['m_pay','Tiền công nhà may, giặt (xem, trả)']", "['m_pay','Tiền công nhà may, giặt (xem, trả)'],['f_edit','Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ'],['j_give','Giao việc cắt, giao hàng'],['d_del','Xóa xưởng, vải, NVL, NCC vải chưa phát sinh']"],
     ["['i_edit','Ghi vốn, chi phí, nguyên vật liệu, giá thành']", "['i_edit','Ghi vốn, chi phí, lương, trả nhà cung cấp vải, NVL'],['y_draw','Rút tiền (chỉ Chủ shop)']"],
     ["['r_profit','Xem lợi nhuận']", "['r_profit','Xem lợi nhuận'],['y_fund','Xem Tồn quỹ, Kết sổ']"],
-    ["if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;", "if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;{const z=rec.rights,ro=window.KPME&&KPME.role,N={f_edit:z.i_edit,s_count:z.p_edit,s_price:z.s_out,s_pickok:z.s_out||z.s_in,y_fund:z.r_view,d_del:z.i_edit||z.m_edit,j_give:ro==='shop'||ro==='stock',y_draw:ro==='shop'&&z.i_edit};for(const k in N)if(z[k]===undefined)r[k]=!!N[k]}"],
+    ["if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;", "if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;{const z=rec.rights,ro=window.KPME&&KPME.role,N={f_edit:z.i_edit,s_count:z.p_edit,s_price:z.s_out,s_pickok:z.s_out||z.s_in,y_fund:z.r_view,d_del:z.i_edit||z.m_edit,j_give:ro==='shop'||ro==='stock',y_draw:ro==='shop'&&z.i_edit,b_in:ro==='shop'&&z.s_in};for(const k in N)if(z[k]===undefined)r[k]=!!N[k]}"],
     ["function adjust(code,mode){const p=P[code];if(!p)return;", "function adjust(code,mode){const p=P[code];if(!p)return;if(!R('s_count'))return noPerm();"],
     ["function brAdj(id,code){const p=P[code];if(!p||!BRS[id])return;", "function brAdj(id,code){const p=P[code];if(!p||!BRS[id])return;if(!R('s_count'))return noPerm();"],
     ["${open&&R('s_out')?'<button class=\"btn\" data-pkconv>", "${open&&R('s_out')&&R('s_pickok')?'<button class=\"btn\" data-pkconv>"],
@@ -1544,6 +1560,34 @@ const HTML_FIXES = {
     ["r.push([EXD(c.at),CAPK[c.kind]||c.kind,c.cat||'',+c.amount||0,METHOD[c.method]||c.method||'',c.note||'']);return [{name:'Vốn, khoản chi'", "r.push([EXD(c.at),CAPK[c.kind]||c.kind,c.cat||'',+c.amount||0,METHOD[c.method]||c.method||'',c.note||'',window.kpCn?kpCn.placeName(c):'']);return [{name:'Vốn, khoản chi'"],
     ["<span>lợi nhuận gộp</span></div>`:''}<div><b class=\"money\">${money(x.cin)}</b>", "<span>lợi nhuận gộp</span></div>`:''}${window.kpCn?kpCn.repTiles(ids,f,t,x):''}<div><b class=\"money\">${money(x.cin)}</b>"],
     ["Bấm vào chi nhánh để xem báo cáo riêng.</div>`;", "Bấm vào chi nhánh để xem báo cáo riêng.</div>${window.kpCn?kpCn.places(f,t):''}`;"],
+  ],
+  // CR-009 đợt 4: chi nhánh nhập hàng nhà cung cấp (nhapcn.mjs). Lô hàng vào thẳng chi nhánh, không qua kho tổng; form dùng chung với phiếu chi nhánh, loại đang soạn là buy.
+  nhap_chi_nhanh: [
+    ["['s_in','Nhập hàng'],['s_ret','Nhận khách trả']]]", "['s_in','Nhập hàng'],['s_ret','Nhận khách trả'],['b_in','Chi nhánh nhập hàng nhà cung cấp']]]"],
+    ["(R.imp[m.id]||{})[k]??(+l.cost||0);else SP('M',k).push({q,c:+l.cost||0})}", "(R.imp[m.id]||{})[k]??(+l.cost||0);else SP(m.toBr?'B'+m.toBr:'M',k).push({q,c:+l.cost||0})}"],
+    ["if(m.type==='in'){const c=use('M',l,pre+i);SP(w,k).push({q,c})}", "if(m.type==='in'&&m.buy)R.line[pre+i]=+l.cost||0;else if(m.type==='in'){const c=use('M',l,pre+i);SP(w,k).push({q,c})}"],
+    ["const brPriced=t=>t==='out'||t==='ret';", "const brPriced=t=>t==='out'||t==='ret'||t==='buy';"],
+    ["BRTY.pick='Phiếu sắp hàng';BRIC.pick='📋';", "BRTY.pick='Phiếu sắp hàng';BRIC.pick='📋';BRTY.buy='Nhập hàng nhà cung cấp';BRIC.buy='🧾';"],
+    ["{if(window.kpCn&&kpCn.pick(id))return;return _d.apply(this,arguments)}}", "{if(window.kpCn&&(kpCn.pick(id)||kpCn.buyDoc(id)))return;return _d.apply(this,arguments)}}"],
+    ["['pick','📋 Phiếu sắp hàng']);return L}}", "['pick','📋 Phiếu sắp hàng']);if(R('b_in'))L.push(['buy','🧾 Nhập hàng NCC']);return L}}"],
+    ["if(!(type==='pick'?canType('pick'):brOK()))", "if(!(type==='pick'?canType('pick'):type==='buy'?R('b_in'):brOK()))"],
+    ["edit:pre.edit||null,from:pre.from||''};\n for(const c of pre.codes||[])if(P[c]&&!BS", "edit:pre.edit||null,from:pre.from||'',sup:pre.sup||'',supName:pre.supName||''};\n for(const c of pre.codes||[])if(P[c]&&!BS"],
+    ["function bsDefPrice(code){const p=P[code];if(!p)return 0;", "function bsDefPrice(code){const p=P[code];if(!p)return 0;if(BS.type==='buy')return kpCn.buyPrice(BS.br,code);"],
+    ["${brPriced(t)||t==='pick'?`<label class=\"f\" for=\"bs-p\">Khách hàng</label>", "${t==='buy'?kpCn.buyHead(BS):brPriced(t)||t==='pick'?`<label class=\"f\" for=\"bs-p\">Khách hàng</label>"],
+    ["<label class=\"f\" for=\"bs-pd\">${t==='out'?", "<label class=\"f\" for=\"bs-pd\">${t==='buy'?'Trả nhà cung cấp ngay':t==='out'?"],
+    ["placeholder=\"${t==='out'?'Để trống: khách lẻ", "placeholder=\"${t==='buy'?'Để trống: ghi nợ hết':t==='out'?'Để trống: khách lẻ"],
+    ["if('bspick' in d){const r=await pickPartner('customer',BS.partner,{br:BS.br});", "if('cnsup' in d){const r=await kpCn.pickSup(BS.sup);if(r&&BS){BS.sup=r.id;BS.supName=r.name;sheetDirty=true;bsKeep()}return}if('bspick' in d){const r=await pickPartner('customer',BS.partner,{br:BS.br});"],
+    ["if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');", "if(t==='wsh'&&!MU[BS.unit])return toast('Chọn xưởng nhận hàng');if(t==='buy'&&!BS.sup)return toast('Chọn nhà cung cấp trước');"],
+    ["if(t!=='ret'&&t!=='xin'&&t!=='pick'){const old=BS.edit?", "if(t!=='ret'&&t!=='xin'&&t!=='pick'&&t!=='buy'){const old=BS.edit?"],
+    ["if(t==='ret'&&paid==null)paid=BS.partner?0:T;", "if(t==='ret'&&paid==null)paid=BS.partner?0:T;if(t==='buy'){paid=paid||0;if(paid>T)return toast('Số tiền trả lớn hơn tiền hàng '+money(T)+'. Sửa lại số tiền trả.',5000)}"],
+    ["${dst}${brPriced(t)?' · '+esc(BS.partner?", "${dst}${t==='buy'?' · '+esc(BS.supName):brPriced(t)?' · '+esc(BS.partner?"],
+    ["<span>${t==='out'?'Khách trả ngay':'Shop hoàn tiền'} (", "<span>${t==='buy'?'Trả nhà cung cấp ngay':t==='out'?'Khách trả ngay':'Shop hoàn tiền'} ("],
+    [":brPriced(t)&&T-paid>0&&t==='out'?", ":t==='buy'?`<div class=\"note\" style=\"margin-top:8px\">${T-paid>0?'Còn nợ '+esc(BS.supName)+' <b>'+money(T-paid)+'</b>':'Đã trả đủ nhà cung cấp'}. Hàng vào thẳng tồn chi nhánh.</div>`:brPriced(t)&&T-paid>0&&t==='out'?"],
+    ["if(t==='pick')return kpCn.savePick(BS,L);", "if(t==='pick')return kpCn.savePick(BS,L);if(t==='buy')return kpCn.saveBuy(BS,L,paid);"],
+    ["${esc(BRSH[m.type]||'')} · ${bQty(m)} cái${m.partner?", "${esc(m.buy?'Nhập NCC':BRSH[m.type]||'')} · ${bQty(m)} cái${m.supName?' · '+esc(m.supName):''}${m.partner?"],
+    ["<div><b>${x.inQ}</b><span>nhận từ kho tổng</span></div>", "<div><b>${x.inQ}</b><span>nhập vào (kho tổng, nhà cung cấp)</span></div>"],
+    ["function editOrder(id){const m=MV.find(x=>x.id===id);if(!m||m.type==='adj')return;", "function editOrder(id){const m=MV.find(x=>x.id===id);if(!m||m.type==='adj')return;if(m.toBr)return brDoc(id);"],
+    ["const m=MV.find(x=>x.id===t.dataset.undo);if(!m)return;", "const m=MV.find(x=>x.id===t.dataset.undo);if(!m)return;if(m.toBr)return brDoc(m.id);"],
   ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
@@ -1755,6 +1799,7 @@ const server = http.createServer(async (req, res) => {
       const next = kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data };
       if (atBr && brBlock(db, atBr, u.uid, c, id, prev, next)) return send(res, 403, { error: "Chỉ ghi được dữ liệu của chi nhánh mình" });
       if (giao && !canGiao(u)) return send(res, 403, { error: "permission-denied" });
+      if ((c === "moves" || c === "bmoves") && (isBuy(prev) || isBuy(next)) && !(u.owner && bulk === true)) return send(res, 409, { error: "Phiếu nhập hàng của chi nhánh: sửa hoặc hủy ở màn chi nhánh" }); // chỉ ghi qua /api/nhapcn
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
@@ -1867,6 +1912,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/transfer") {
       const b = await jsonBody(req, 5e6);
       return send(res, 200, await xfSerial(() => transferApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (p === "/api/nhapcn") {
+      if (!hasRight(u, "b_in")) return send(res, 403, { error: "Bạn chưa được cấp quyền nhập hàng nhà cung cấp" });
+      if (req.method === "GET") return send(res, 200, { items: suppliers(db) });
+      const b = await jsonBody(req, 5e6);
+      return send(res, 200, await xfSerial(() => buyApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "GET" && p === "/api/giao") return canGiao(u) || hasRight(u, "t_ok") ? send(res, 200, { items: shipWorkers() }) : send(res, 403, { error: "permission-denied" });
     if (req.method === "POST" && p === "/api/giao") {

@@ -3,7 +3,7 @@
  * vào đầu kamy-ban.js cho màn hình, nên ở đây chỉ dùng JavaScript thuần, không import.
  */
 // Loại phiếu bắt buộc có giá. Nhập ban đầu, nhập từ hoàn thiện, kiểm kê, chuyển nội bộ: giá 0 là đúng.
-export const needInfo = (c, d) => (c === "moves" ? ["out", "ret", "rets"].includes(d?.type) || (d?.type === "in" && !["init", "prod"].includes(d.reason)) : c === "bmoves" && ["out", "ret"].includes(d?.type));
+export const needInfo = (c, d) => (c === "moves" ? ["out", "ret", "rets"].includes(d?.type) || (d?.type === "in" && !["init", "prod"].includes(d.reason)) : c === "bmoves" && ["out", "ret", "buy"].includes(d?.type)); // buy: phiếu nhập NCC đang soạn ở chi nhánh, lưu xuống là loại in
 export function slipMiss(c, d, products = {}) {
   if (!needInfo(c, d)) return [];
   const free = c === "moves" && d.type === "out" && d.reason === "other", L = Array.isArray(d.lines) ? d.lines : [], out = []; // xuất khác: app tính 0 đ

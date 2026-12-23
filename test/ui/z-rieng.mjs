@@ -106,3 +106,48 @@ tc("CR-10", "CR-009 C3", "Vừa", "Phí chuyển hàng tính cho chi nhánh nh�
   const l = await o.run(async () => { __ev("show('phieu');setType('inv');IV.tab='cap';RG.iv={d:0};renderInv()"); await T.sl(300); const n = T.qa("#ilist [data-ivd]").length; T.set("#cncapf", "b2"); await T.sl(300); return [n, T.qa("#ilist [data-ivd]").length, T.text("#ilist [data-ivd]")]; });
   eq([l[0], l[1]], [2, 1], "lọc"); yes(/Cửa hàng Q2/.test(l[2]), l[2]);
 });
+// Vốn thực tế sau khi trả hết nợ NCC, tồn quỹ, nợ NCC s1, tồn kho chính, giá vốn mã, tồn Q1
+const TIEN = "(()=>[Math.round(vtData().all-vtData().nccH),tqData(Date.now()).all,balance('s1'),total(P['AO-01']),P['AO-01'].cost,brSum(brStock('b1')['AO-01'])])()";
+const NCC = () => { const D = SEED(); D.partners.s1 = { kind: "supplier", name: "NCC Vải Hà", phone: "0909", createdAt: 1 }; D.moves.n0 = { type: "in", reason: "", partner: "s1", lines: L(1, { unit: 50000, cost: 50000 }), by: "x", at: T0 - 9000 }; D.moves.n9 = { type: "out", reason: "store", partner: "kc", lines: L(1, { unit: 200000 }), by: "x", at: T0 - 8000 }; return D; };
+const nhap = async (o) => {
+  __ev("close();BRT='stock';brView('b1')"); await T.sl(150); await T.sel('#sh [data-bnew="buy"]'); await T.sl(200); T.set("#bsq", "AO-01"); await T.sl(150); await T.sel('#sh [data-bsadd="AO-01"]'); await T.sl(100);
+  const gia = T.q('#sh [data-bsp="AO-01"]').value; T.set([...document.querySelectorAll('#sh [data-bq="AO-01"]')].find((x) => x.dataset.k === "Đen__S"), o.q); await T.sel("#sh [data-bsok]"); await T.sl(200); const chan = [T.toasts.at(-1)?.s];
+  await T.sel("#cnsup"); await T.until(() => T.q("#sh2 [data-s]"), 4000, "danh sách NCC"); const ds = T.text("#sh2"); T.q('#sh2 [data-s="s1"]').click(); await T.sl(200);
+  await T.sel("#sh [data-bsok]"); await T.sl(200); chan.push(T.toasts.at(-1)?.s); T.set('#sh [data-bsp="AO-01"]', o.p); T.set("#bs-pd", o.paid); await T.sel("#sh [data-bsok]"); await T.until(() => T.q("#ov2.on #sh2 [data-y]"), 3000, "kiểm tra"); const kt = T.text("#sh2"); T.q("#sh2 [data-y]").click(); await T.until(() => T.q("#cnbuy"), 5000, "phiếu nhập"); return { gia, chan, ds, kt, ph: T.text("#sh") };
+};
+tc("CR-11", "CR-009 F", "Cao", "Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi", { ...O, given: "Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi", steps: "Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy", expect: "Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, NCC()), a = await mkAcc(s.base, own, { user: "cnq1", role: "branch", br: "b1" }), up = await s.post("/api/accounts/update", { uid: a.uid, rights: { ...s.all("staff")[a.uid].rights, b_in: true, r_profit: false } }, own); eq(up.status, 200, "tích quyền");
+  const o = await vao(page, own), p = await vao(page, a.cookie), t0 = await o.ev(TIEN), r = await p.run(nhap, { q: 10, p: 100000, paid: 400000 });
+  eq(r.gia, "0", "không gợi ý giá bán"); yes(/Chọn nhà cung cấp/.test(r.chan[0]) && /giá/.test(r.chan[1]), r.chan.join(" | ")); yes(/NCC Vải Hà/.test(r.ds) && !/0909|50\.000/.test(r.ds), "chỉ thấy tên: " + r.ds); yes(/Còn nợ NCC Vải Hà 600\.000/.test(r.kt), r.kt); yes(/NCC Vải Hà.*1\.000\.000.*400\.000.*600\.000/.test(r.ph), r.ph);
+  const m = s.list("bmoves").find((x) => x.buy); await o.run((i) => T.until(() => __ev(`MV.some(m=>m.id==='${i}')&&BM.some(m=>m.id==='${i}')&&PY.some(y=>y.move==='${i}')`), 5000, "máy chủ shop nhận"), m.id);
+  const t1 = await o.ev(TIEN); eq(t1, [t0[0], t0[1] - 400000, t0[2] === 0 ? 0 : t1[2], t0[3], t0[4], t0[5] + 10], "vốn, quỹ, kho chính, giá vốn mã, tồn Q1"); eq(Math.abs(t1[2] - t0[2]), 600000, "nợ NCC");
+  eq(await p.ev("[MV.length,PY.length,Object.values(PA).some(x=>x.kind!=='customer')]"), [0, 0, false], "máy chi nhánh không có phiếu mua, thanh toán, nhà cung cấp");
+  const cu = t0[5], ban = (id, q, at) => s.post("/api/set", { c: "bmoves", id, data: { ...bm("b1", "out", q, 0, { partner: "k1", l: { unit: 250000 } }), at } }, own);
+  eq((await ban("s1", cu, Date.now())).status, 200, "bán hàng cũ"); eq((await ban("s2", 1, Date.now() + 5)).status, 200, "bán 1 cái lô mới"); await o.run(() => T.until(() => __ev("BM.some(m=>m.id==='s2')"), 4000, "phiếu bán"));
+  eq(await o.ev("lcost(BM.find(m=>m.id==='s2').lines[0],BM.find(m=>m.id==='s2'))"), 100000, "giá vốn cái vừa bán");
+  const h = await p.run(async (i) => { await T.until(() => __ev("BM.some(m=>m.id==='s2')"), 4000, "phiếu bán"); __ev(`brDoc('${i}')`); await T.sel("[data-cnbx]"); await T.asks(3, 800); await T.sl(600); return T.toasts.at(-1)?.s; }, m.id); yes(/Không hủy được/.test(h), h);
+  await p.run(async (i) => { __ev(`brDoc('${i}')`); await T.sel("[data-cnbed]"); await T.sl(250); T.set('#sh [data-bsp="AO-01"]', 90000); await T.sel("#sh [data-bsok]"); await T.asks(3, 800); await T.sl(700); }, m.id);
+  eq([s.all("moves")[m.id].lines[0].unit, s.all("bmoves")[m.id].lines[0].cost, s.list("payments").filter((y) => y.move === m.id).map((y) => y.amount)], [90000, 90000, [400000]], "đã sửa giá");
+  for (const i of ["s1", "s2"]) eq((await s.post("/api/update", { c: "bmoves", id: i, data: { status: "deleted" } }, own)).status, 200, "bỏ phiếu bán " + i);
+  await p.run(async (i) => { await T.until(() => __ev("!BM.some(m=>m.id==='s2'&&m.status!=='deleted')"), 4000, "bỏ phiếu bán"); __ev(`brDoc('${i}')`); await T.sel("[data-cnbx]"); await T.asks(3, 800); await T.until(() => /Đã hủy/.test(T.text("#cnbuy")), 4000, "đã hủy"); }, m.id);
+  await o.run((i) => T.until(() => __ev(`!MV.some(m=>m.id==='${i}')`), 4000, "hủy"), m.id); eq(await o.ev(TIEN), t0, "hủy xong mọi số về như cũ");
+  const l = s.list("logs").at(-1); eq([l.kind, l.data.move.id, !!l.why], ["move", m.id, true], "nhật ký hủy có lý do");
+});
+tc("CR-12", "CR-009 F1", "Cao", "Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn", { ...O, given: "Tài khoản Q1 mới tạo; Q2 được tích quyền", steps: "Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu", expect: "Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, NCC()), q1 = await mkAcc(s.base, own, { user: "cnq1", role: "branch", br: "b1" }), ck = q1.cookie, z = await mkAcc(s.base, own, { user: "cnq2", role: "branch", br: "b2" }), p = await vao(page, ck);
+  eq((await s.post("/api/accounts/update", { uid: z.uid, rights: { ...s.all("staff")[z.uid].rights, b_in: true } }, own)).status, 200, "tích quyền Q2");
+  eq([s.all("staff")[q1.uid].rights.b_in, (await s.post("/api/accounts/update", { uid: q1.uid, rights: { ...s.all("staff")[q1.uid].rights, r_profit: false } }, own)).status], [false, 200], "mặc định tắt; Q1 không xem lãi");
+  eq(await p.run(async () => { await T.until(() => T.q("#brw .cnnav"), 5000, "menu"); return !!T.q('[data-bnew="buy"]'); }), false, "không có nút");
+  const b = { a: "save", id: "nq", br: "b1", sup: "s1", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 3, unit: 70000 }], paid: 0, method: "cash" }, P = (x, c) => s.post("/api/nhapcn", x, c).then((r) => r.status);
+  eq([await P(b, ck), await P(b, z.cookie), s.list("bmoves").some((m) => m.buy)], [403, 403, false], "server từ chối"); eq(await P(b, own), 200, "Admin nhập cho Q1");
+  await p.run(() => T.until(() => __ev("BM.some(m=>m.id==='nq')"), 4000, "phiếu tới máy Q1")); eq(await p.ev("(()=>{const m=BM.find(m=>m.id==='nq');return [m.sup??null,m.supName??null,m.lines[0].unit??null,m.lines[0].cost??null,m.lines[0].qty]})()"), [null, null, null, null, 3], "máy Q1 chỉ thấy số lượng");
+  const w = (c, d, k = own) => s.post("/api/update", { c, id: "nq", data: d }, k).then((r) => r.status);
+  eq([await w("moves", { note: "x" }), await w("bmoves", { note: "x" }), await w("bmoves", { note: "x" }, ck), (await s.post("/api/transfer", { a: "cancel", id: "nq", st: "done", reason: "x" }, own)).status], [409, 409, 409, 409], "chỉ ghi qua đường riêng");
+  eq([s.all("moves").nq.toBr, s.all("moves").nq.partner], ["b1", "s1"], "phiếu mua ở sổ chung");
+});
+tc("CR-13", "CR-009 F", "Vừa", "Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px", { ...O, given: "Admin, Q1 có một phiếu nhập NCC", steps: "Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px", expect: "Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px" }, async ({ s, page }) => {
+  const { own } = await shop(s, SALES, NCC()); eq((await s.post("/api/nhapcn", { a: "save", id: "nq", br: "b1", sup: "s1", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 3, unit: 70000 }], paid: 0 }, own)).status, 200, "nhập");
+  const p = await page({ cookie: own, vp: "360" }); await p.run(() => T.until(() => __ev("!!P['AO-01']&&permReady&&MV.some(m=>m.id==='nq')"), 8000, "app"));
+  const r = await p.run(async () => { __ev("viewOrder('nq')"); await T.sl(200); const a = T.text("#sh"); await T.sel("[data-edm]"); await T.asks(2, 400); await T.until(() => T.q("#cnbuy"), 3000, "phiếu chi nhánh"); const c1 = document.documentElement.scrollWidth > innerWidth + 1; await T.sel("[data-cnbed]"); await T.sl(300); return [a, c1, document.documentElement.scrollWidth > innerWidth + 1, T.q("#cnsup").offsetHeight >= 44, T.q('#sh [data-bsp="AO-01"]').value, T.text("#cnsup")]; });
+  yes(/Nhập thẳng vào Cửa hàng Q1/.test(r[0]), r[0].slice(0, 300)); eq(r.slice(1, 5), [false, false, true, "70.000"], "tràn, tràn, nút, giá"); yes(/NCC Vải Hà/.test(r[5]), r[5]);
+});

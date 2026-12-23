@@ -154,6 +154,72 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
       window.kpCnPk = PK; toast("Đã lưu phiếu sắp hàng. Kho không thay đổi."); return ref.id;
     } catch (er) { toast(C().writeErr(er)); return null; }
   }
+  /* ---------- nhập hàng nhà cung cấp (đợt 4; server: nhapcn.mjs) ---------- */
+  const total = (L) => (L || []).reduce((a, l) => a + (+l.qty || 0) * (+l.unit || 0), 0);
+  // Giá gợi ý: lần nhập gần nhất của chính chi nhánh, chưa có thì để 0 cho người nhập tự điền
+  const buyPrice = (br, code) => { const m = A().BM.filter((x) => x.buy && x.br === br && x.status !== "deleted").sort((a, b) => (b.at || 0) - (a.at || 0)).find((x) => x.lines.some((l) => l.code === code)); return +m?.lines.find((l) => l.code === code)?.unit || 0; };
+  const buyHead = (BS) => `<label class="f" for="cnsup">Nhà cung cấp</label><button class="btn g" id="cnsup" data-cnsup style="width:100%;max-width:420px;display:flex;align-items:center;justify-content:space-between;text-align:left"><span>${h(BS.supName || "Chọn nhà cung cấp")}</span><span>▾</span></button><div class="hint" style="margin:4px 2px 0">Chỉ nhập mã đã có. Hàng vào thẳng tồn chi nhánh, phần chưa trả là nợ nhà cung cấp của shop.</div>`;
+  async function api(b, need) {
+    const go = async () => {
+      try {
+        const r = await fetch("/api/nhapcn", b ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, act: window.kpAct ? window.kpAct() : {} }) } : { cache: "no-store" });
+        return { status: r.status, ...(await r.json().catch(() => ({}))) };
+      } catch { return { status: 0 }; }
+    };
+    let r = await go();
+    if (r.status === 428 && need && window.kpPinGate) {
+      if (window.kpTicket) window.kpTicket.dead = true;
+      if (!(await window.kpPinGate(need))) return null;
+      r = await go();
+    }
+    if (r.status === 200) { if (need && window.kpTicket) window.kpTicket.used = Date.now(); return r; }
+    toast(r.status === 0 ? "Chưa kết nối được server, thử lại sau." : r.status === 401 ? "Phiên đăng nhập đã hết, tải lại trang rồi đăng nhập lại." : r.error && !/^[a-z_-]+$/.test(r.error) ? r.error : "Chưa lưu được, thử lại sau.", 7000);
+    return null;
+  }
+  async function pickSup(cur) {
+    const r = await api(); if (!r) return null;
+    return new Promise((ok) => {
+      const s2 = $("#sh2"), ov = $("#ov2"), row = (s) => `<button class="pr" data-s="${h(s.id)}" style="width:100%;min-height:48px;text-align:left${s.id === cur ? ";background:var(--acs)" : ""}"><span class="nm">${h(s.name)}</span></button>`;
+      const list = (q) => { const L = r.items.filter((s) => !q || C().norm(s.name).includes(C().norm(q))); return L.slice(0, 80).map(row).join("") || `<div class="hint">${r.items.length ? "Không có nhà cung cấp nào khớp." : "Chưa có nhà cung cấp nào."} Nhờ cửa hàng chính thêm vào danh bạ.</div>`; };
+      s2.innerHTML = `<h2 style="font-size:20px;margin:0 0 8px">Chọn nhà cung cấp</h2><input id="cnsq" class="in" placeholder="Gõ tên nhà cung cấp" autocomplete="off"><div id="cnsl" style="margin:10px 0;max-height:50vh;overflow:auto">${list("")}</div><button class="btn g" data-n>Đóng</button>`;
+      ov.classList.add("on");
+      const fin = (v) => { ov.classList.remove("on"); s2.onclick = null; ok(v); };
+      $("#cnsq").oninput = (e) => { $("#cnsl").innerHTML = list(e.target.value.trim()); };
+      ov.onclick = (e) => { if (e.target === ov) fin(null); };
+      s2.onclick = (e) => { const b = e.target.closest("[data-s],[data-n]"); if (b) fin("n" in b.dataset ? null : r.items.find((s) => s.id === b.dataset.s) || null); };
+    });
+  }
+  const put = (id, d) => { const L = A().BM, i = L.findIndex((m) => m.id === id); if (!d) return; if (i < 0) L.unshift({ ...d, id }); else L[i] = { ...d, id }; };
+  // Gọi từ brCommit. Gửi lại đúng phiếu đó do mất mạng thì giữ mã cũ, server không ghi lần hai.
+  async function saveBuy(BS, L, paid) {
+    const b = { a: BS.edit ? "edit" : "save", br: BS.br, sup: BS.sup, lines: L.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty, unit: l.unit })), paid, method: BS.method, note: BS.note || "" }, k = JSON.stringify(b);
+    if (BS.kpKey !== k) { BS.kpKey = k; BS.kpId = BS.edit || A().db.collection("bmoves").doc().id; }
+    const r = await api({ ...b, id: BS.kpId }, BS.edit ? "sửa phiếu nhập hàng" : ""); if (!r) return null;
+    put(BS.kpId, r.doc); toast(BS.edit ? "Đã sửa phiếu nhập hàng" : `Đã nhập ${qty({ lines: L })} cái vào ${A().BRS[BS.br]?.name || "chi nhánh"}`); return BS.kpId;
+  }
+  function buyDoc(id) {
+    const m = A().BM.find((x) => x.id === id && x.buy); if (!m) return false;
+    if (window.navMark) window.navMark(C().brDoc, [id]);
+    const del = m.status === "deleted", see = !!m.supName, T = total(m.lines), can = !del && see && R("b_in"), bn = h(A().BRS[m.br]?.name || "Chi nhánh");
+    const doc = () => `<div class="inv"><div class="inv-h"><div><div class="inv-t">NHẬP HÀNG NHÀ CUNG CẤP</div><div class="inv-s">${C().when(m.at)}</div><div class="inv-s">Chi nhánh: <b>${bn}</b></div><div class="inv-s">Người lập: <b>${h(m.byName || "")}</b></div></div></div>${see ? `<div class="inv-p"><div><span>Nhà cung cấp</span><b>${h(m.supName)}</b></div>${del ? '<div><span>Trạng thái</span><b style="color:#dc2626">Đã hủy</b></div>' : ""}</div>` : ""}
+<table class="inv-tb"><thead><tr><th>Mã · màu · size</th><th class="r">SL</th>${see ? '<th class="r">Giá nhập</th><th class="r">Thành tiền</th>' : ""}</tr></thead><tbody>${m.lines.map((l) => `<tr><td><b>${h(l.code)}</b> ${h(l.color)} · ${h(l.size || "SL tổng")}</td><td class="r">${vn(l.qty)}</td>${see ? `<td class="r">${vn(l.unit)}</td><td class="r"><b>${money(l.qty * l.unit)}</b></td>` : ""}</tr>`).join("")}</tbody></table>
+<div class="tot" style="background:transparent;border-top:1px dashed var(--line);border-radius:0;padding:10px 0 0"><span>Tổng ${vn(qty(m))} sản phẩm</span><b class="money">${see ? money(T) : ""}</b>${see ? `<span>Trả lúc nhập (${m.payM === "transfer" ? "chuyển khoản" : "tiền mặt"})</span><b class="money">${money(m.sPaid)}</b><span>Ghi nợ lúc nhập</span><b class="money">${money(T - (+m.sPaid || 0))}</b>` : ""}</div>${m.note ? `<div class="hint">Ghi chú: ${h(m.note)}</div>` : ""}</div>`;
+    A().sheet(`<button class="btn g s" data-brbk style="margin-bottom:8px">‹ ${bn}</button><div id="cnbuy">${doc()}</div><h3 style="margin:12px 0 6px">Lịch sử phiếu</h3>${(m.hist || []).slice().reverse().map((x) => `<div class="sb" style="padding:4px 0;border-top:1px solid var(--line)">${C().when(x.at)} · 👤 ${h(x.byName || "")} · <b>${h(x.act)}</b>${x.txt ? " · " + h(x.txt) : ""}</div>`).join("")}
+<div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap">${can && R("o_edit") ? '<button class="btn g" data-cnbed>Sửa</button>' : ""}${can && R("o_cancel") ? '<button class="btn g" data-cnbx style="color:var(--bad)">Hủy phiếu</button>' : ""}<button class="btn g" data-x>Đóng</button></div>`);
+    g(() => C().pdfBtn("Phieu nhap hang chi nhanh", doc, ""));
+    $("#sh").onclick = async (e) => {
+      const d = e.target.closest("button")?.dataset; if (!d) return;
+      if ("x" in d) return A().close();
+      if ("brbk" in d) { C().BRT = "slips"; return C().brView(m.br); }
+      if ("cnbed" in d) return A().brNew("buy", m.br, { edit: m.id, sup: m.sup, supName: m.supName, lines: m.lines, note: m.note, paid: +m.sPaid || 0, method: m.payM });
+      if ("cnbx" in d) {
+        if (!(await A().ask(`Hủy phiếu nhập ${vn(qty(m))} cái của <b>${h(m.supName)}</b>? Hàng trừ khỏi tồn chi nhánh, khoản đã trả và nợ của phiếu được bỏ đi. Không khôi phục được.`, "Hủy phiếu"))) return;
+        const r = await api({ a: "cancel", id: m.id }, "hủy phiếu nhập hàng"); if (!r) return;
+        put(m.id, r.doc); toast("Đã hủy phiếu nhập hàng"); buyDoc(m.id);
+      }
+    };
+    return true;
+  }
   async function pickDone(pk, id) {
     try { await A().db.doc("picks/" + pk).update({ status: "done", bmove: id, doneAt: Date.now(), doneBy: A().me || "", doneByName: A().myNm() }); }
     catch (er) { toast("Đã bán xong, nhưng chưa đánh dấu được phiếu sắp hàng: " + C().writeErr(er), 5000); }
@@ -288,7 +354,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     })());
     return false;
   }
-  window.kpCn = { nav, fix, head, draw, click, sub, pick, savePick, pickDone, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
+  window.kpCn = { nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
   // Dữ liệu tới trước khi file này chạy: app giữ tạm ở kpCnQ
   for (const [k, L] of Object.entries(window.kpCnQ || {})) k === "picks" ? C().setPK(setPicks(L)) : C().setCM(setChat(L));
   setInterval(() => { g(work); lost(); }, 1500);

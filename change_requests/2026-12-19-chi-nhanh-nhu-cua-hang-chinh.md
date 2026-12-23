@@ -170,6 +170,15 @@ BHXH, thuế, bảng chấm công từng ngày, quỹ riêng của chi nhánh, h
 - Màn chi nhánh có mục Chi phí; Báo cáo chi nhánh có chi phí, lương, lãi ròng. Báo cáo chính có bảng "Lãi ròng từng nơi", cộng đúng bằng lãi ròng cả shop.
 - Test: `test/chiphi.test.mjs`, giao diện `CR-08` đến `CR-10`.
 
+**Đợt 4 (23/12/2026), phần F:**
+
+- Quyền "Chi nhánh nhập hàng nhà cung cấp" ở màn Nhân viên, mặc định tắt, server kiểm.
+- Nút "Nhập hàng NCC" ở màn chi nhánh: chọn nhà cung cấp, số lượng, giá nhập, số trả ngay. Tồn chi nhánh, nợ nhà cung cấp, Tồn quỹ đổi cùng lúc; cửa hàng chính không đổi.
+- Sửa, hủy cần mật mã và lý do; hàng đã bán thì không hủy được, nhưng sửa giá được.
+- Test: `test/nhapcn.test.mjs`, giao diện `CR-11` đến `CR-13`.
+
+**Đã tự chốt ở đợt 4:** nhà cung cấp mới do cửa hàng chính thêm vào danh bạ, chi nhánh chỉ chọn. Không trả quá tổng tiền phiếu. Phiếu đã hủy thì lập phiếu mới, không khôi phục.
+
 **Đã tự chốt ở đợt 3:** tài khoản chi nhánh được xem lãi thì thấy tổng tiền lương, không thấy tên và lương từng người. Chi phí cũ không ghi nơi là của cửa hàng chính, riêng phí chuyển hàng tính cho chi nhánh nhận.
 
 **Đã tự chốt ở đợt 2:** nhận hàng từ kho tổng vẫn do cửa hàng chính lập phiếu gửi, chi nhánh duyệt (như CR-004). Phiếu sắp hàng của chi nhánh chưa giao cho Nhân viên giao. Vai trò mới không có Nhập khác, vì việc đó làm hàng tăng mà không có nợ hay tiền ra.

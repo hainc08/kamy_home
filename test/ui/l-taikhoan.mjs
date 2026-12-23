@@ -54,7 +54,7 @@ tc("TK-14", "CR-023", "Cao", "Admin tắt quyền của Chủ shop: máy đang m
   const q = await page({ cookie: nv }), p = await page({ cookie: own }), co = () => q.run(() => [__ev("R('r_profit')"), __ev("R('h_view')"), !!document.getElementById("gkph"), __ev("admin"), __ev("R('s_out')")]);
   const cho = (v) => q.run((v) => T.until(() => __ev("R('r_profit')") === v, 4000, "quyền đổi ngay"), v);
   await q.run(() => T.until(() => document.getElementById("gkph"), 4000, "nút Lịch sử")); eq(await co(), [true, true, true, true, true], "lúc đầu");
-  eq(await p.run(async (u) => { await T.acc(u); const L = T.qa("[data-rt]"); return [L.length, L.filter((i) => i.checked && !i.disabled).length, !!T.q('[data-rt="a_staff"]')]; }, uid), [41, 41, false], "danh sách quyền");
+  eq(await p.run(async (u) => { await T.acc(u); const L = T.qa("[data-rt]"); return [L.length, L.filter((i) => i.checked && !i.disabled).length, !!T.q('[data-rt="a_staff"]')]; }, uid), [42, 42, false], "danh sách quyền");
   const luu = (v) => p.run(async (v) => { T.set('[data-rt="r_profit"]', v); T.set('[data-rt="h_view"]', v); await T.blk("quyen"); await T.toast(/Đã lưu quyền/); await T.sl(300); return [T.q('[data-rt="r_profit"]').checked, T.n(T.q('[data-rt="r_profit"]').closest("[data-kpr]").querySelector("[data-rn]"))]; }, v);
   eq(await luu(false), [false, "2/3"], "sau khi tắt"); await cho(false); await q.run(() => T.until(() => !document.getElementById("gkph"), 4000, "mất nút Lịch sử")); eq(await co(), [false, false, false, true, true], "mất ngay");
   await q.open(); await q.run(() => T.sl(600)); eq(await co(), [false, false, false, true, true], "tải lại vẫn mất");
@@ -63,11 +63,11 @@ tc("TK-14", "CR-023", "Cao", "Admin tắt quyền của Chủ shop: máy đang m
 tc("TK-15", "CR-023", "Cao", "Chủ shop xem quyền của mình và Chủ shop khác nhưng không sửa được; không cấp được quyền mình không có", { ...O, given: "Chủ shop bị tắt Xem lợi nhuận", steps: "Mở tài khoản của mình; mở nhân viên Bán hàng; mở Admin", expect: "Của mình: ô bị khóa, có dòng lý do, không có nút lưu; của nhân viên: sửa được, trừ ô Xem lợi nhuận" }, async ({ s, page }) => {
   const { own, nv, uid } = await shop(s, only("a_staff")); await s.post("/api/accounts/update", { uid, rights: Object.fromEntries(RIGHT_KEYS.map((k) => [k, k !== "r_profit"])) }, own); const b = await mkAcc(s.base, own, { user: "ban", role: "sales" });
   const p = await page({ cookie: nv }), xem = () => p.run(() => { const L = T.qa("[data-rt]"); return [L.length, L.filter((i) => !i.disabled).length, !!T.q('[data-blk="quyen"] [data-ok]'), /Chỉ Admin/.test(T.text('[data-blk="quyen"]')), T.q('[data-rt="r_profit"]')?.checked]; });
-  await p.run((u) => T.acc(u), uid); eq(await xem(), [41, 0, false, true, false], "của mình");
-  await p.run(async (u) => { await T.sel('[data-kpa="list"]'); await T.sl(200); await T.acc(u); }, b.uid); eq(await xem(), [40, 39, true, false, false], "của nhân viên");
+  await p.run((u) => T.acc(u), uid); eq(await xem(), [42, 0, false, true, false], "của mình");
+  await p.run(async (u) => { await T.sel('[data-kpa="list"]'); await T.sl(200); await T.acc(u); }, b.uid); eq(await xem(), [41, 40, true, false, false], "của nhân viên");
 });
 tc("TK-16", "CR-023", "Vừa", "Chi tiết Chủ shop ở 360 px không tràn ngang", { ...O, given: "Admin mở Chủ shop trên điện thoại", steps: "Đo bề ngang", expect: "Không tràn, ô bấm cao từ 44 px" }, async ({ s, page }) => {
-  const { own, uid } = await shop(s, only("a_staff")), p = await page({ cookie: own }); eq(await p.run(async (u) => { await T.acc(u); return [document.documentElement.scrollWidth <= innerWidth, T.qa("[data-rt]").length === 41 && T.qa("[data-rt]").every((i) => i.closest("label").getBoundingClientRect().height >= 44)]; }, uid), [true, true], "bố cục");
+  const { own, uid } = await shop(s, only("a_staff")), p = await page({ cookie: own }); eq(await p.run(async (u) => { await T.acc(u); return [document.documentElement.scrollWidth <= innerWidth, T.qa("[data-rt]").length === 42 && T.qa("[data-rt]").every((i) => i.closest("label").getBoundingClientRect().height >= 44)]; }, uid), [true, true], "bố cục");
 });
 tc("TK-07", "Chi tiết tài khoản", "Cao", "Đang sửa dở mà quay lại thì hỏi; nút Back của điện thoại về danh sách", { ...O, given: "Đang ở chi tiết một người", steps: "Sửa tên; bấm ‹ Danh sách → Hủy; bấm Back → đồng ý; mở lại, bấm Back khi chưa sửa; mở lại, sửa dở, bấm sang Kho", expect: "Hủy thì còn nguyên chữ; đồng ý thì về danh sách, vẫn ở màn Nhân viên; chưa sửa thì không hỏi" }, async ({ s, page }) => {
   const { own, uid } = await shop(s, SALES), p = await page({ cookie: own });

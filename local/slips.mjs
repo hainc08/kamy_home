@@ -13,7 +13,7 @@ export const SLIPS = new Set(["moves", "bmoves", "payments", "bpays", "capital",
 const KIND = { move: "moves", pay: "payments", product: "products", partner: "partners", chat: "chat", pick: "picks", prod: "mprod", mpay: "mpay", bmove: "bmoves", branch: "branches", bpay: "bpays", cutord: "cutords", ship: "ships", capital: "capital", msup: "msup", msupay: "msupay", bom: "bom", mat: "mats", matmv: "matmv" };
 const SOFT = new Set(["bmove", "bpay", "cutord", "ship"]); // xóa mềm: bản ghi còn, status = deleted
 const isXf = (c, d) => c === "bmoves" && (d?.type === "in" || d?.type === "back"); // phiếu chuyển hàng hai bên: transfer.mjs lo
-const brOf = (d) => String(d?.br || d?.pbr || d?.branch || "");
+const brOf = (d) => String(d?.br || d?.toBr || d?.pbr || d?.branch || "");
 
 export const logDoc = (x) => (x?.kind === "move" ? x.data?.move : x?.data) || null;
 const logId = (x) => { const d = logDoc(x); return String((x.kind === "bom" ? String(x.title || "").replace(/^Định mức\s*/, "").trim() : x.kind === "product" ? d?.code : d?.id) || ""); };
@@ -28,7 +28,7 @@ export function fromLog(id, x, db, last = lastLogs(db)) {
   const c = KIND[x.kind] || "", d = logDoc(x), did = logId(x), cur = own(db[c], did), at = +x.at || 0;
   const again = !!did && last.get(x.kind + "|" + did) > at; // đã có lại rồi bị xóa lần nữa
   const done = +x.restoredAt || ((cur && cur.status !== "deleted") || again ? 1 : 0);
-  const no = done || !c || !d || !did || x.kind === "branch" || (x.kind === "prod" && d.op === "done") || (SOFT.has(x.kind) && !cur);
+  const no = done || !c || !d || !did || d.toBr || x.kind === "branch" || (x.kind === "prod" && d.op === "done") || (SOFT.has(x.kind) && !cur);
   return {
     key: "l:" + id, tab: x.kind === "move" ? "huy" : "xoa", kind: String(x.kind || ""), c, id: did, at, uid: x.by || "", name: x.byName || "", why: x.why || "", slipAt: +d?.at || 0, br: brOf(d),
     title: String(x.title || ""), ty: String(d?.type || ""), pa: String(d?.partner || ""), back: no ? "" : isXf(c, d) ? "laplai" : "khoiphuc", done,
@@ -40,7 +40,7 @@ export function fromTransfer(id, t) {
 }
 // Phiếu hiện tại (d) còn mở được form sửa của app không.
 const EDIT = {
-  moves: (d) => d.type !== "adj" && d.reason !== "prod", bmoves: (d) => ["out", "ret", "xin", "xout"].includes(d.type), payments: () => true, capital: () => true, matmv: (d) => ["buy", "use"].includes(d.type) && !d.fab && !d.fkk,
+  moves: (d) => d.type !== "adj" && d.reason !== "prod" && !d.toBr, bmoves: (d) => ["out", "ret", "xin", "xout"].includes(d.type), payments: () => true, capital: () => true, matmv: (d) => ["buy", "use"].includes(d.type) && !d.fab && !d.fkk,
   picks: (d) => d.status !== "done", cutords: (d) => d.status === "open", ships: (d) => d.status === "open" && !(d.picks || []).length,
 };
 export function fromAudit(aid, e, db) {

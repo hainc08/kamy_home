@@ -9,7 +9,7 @@ export const MEMBER = ["sales", "stock", "prod", "acct", "branch", "cut", "ship"
 export const WORKER = ["cut", "ship"]; // chỉ dùng trang việc của mình, không vào app
 
 export const RIGHT_KEYS = ["p_view", "p_add", "p_edit", "p_del", "p_cost", "s_in", "s_ret", "s_out", "s_rets", "s_pick", "m_view", "m_edit", "m_done", "m_pay",
-  "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok", "b_price", // b_price: đổi giá bán ở chi nhánh (CR-008)
+  "i_view", "i_edit", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "a_staff", "h_view", "t_ok", "b_price", "b_in", // b_price: đổi giá bán ở chi nhánh (CR-008); b_in: chi nhánh nhập hàng nhà cung cấp (CR-009), mặc định chỉ Chủ shop
   "f_edit", "j_give", "s_count", "s_price", "s_pickok", "y_fund", "y_draw", "d_del"]; // tách từ quyền cũ (CR-031), xem SPLIT
 // Giống vai trò mẫu trong app (ROLE_R, index.html).
 const COMMON = ["p_view", "s_out", "s_rets", "s_pick", "b_price", "s_price", "s_pickok", "o_view", "o_edit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"];
@@ -24,7 +24,7 @@ const TEMPLATE = {
 // Quyền tách ra ở CR-031. Bản ghi chưa có khóa thì theo quyền cũ, để không ai mất hay thêm việc. App có bảng y hệt ở HTML_FIXES quyen_tach.
 export const SPLIT = {
   f_edit: (r) => r.i_edit, s_count: (r) => r.p_edit, s_price: (r) => r.s_out, s_pickok: (r) => r.s_out || r.s_in, y_fund: (r) => r.r_view, d_del: (r) => r.i_edit || r.m_edit,
-  j_give: (r, role) => role === "shop" || role === "stock", y_draw: (r, role) => role === "shop" && r.i_edit,
+  j_give: (r, role) => role === "shop" || role === "stock", y_draw: (r, role) => role === "shop" && r.i_edit, b_in: (r, role) => role === "shop" && r.s_in,
 };
 export const fillRights = (r, role) => ({ ...r, ...Object.fromEntries(Object.entries(SPLIT).filter(([k]) => !Object.hasOwn(r, k)).map(([k, f]) => [k, !!f(r, role)])) });
 // Bộ quyền hợp lệ của một vai trò. Không truyền rights: lấy vai trò mẫu. a_staff do vai trò quyết định, không ai tích được.

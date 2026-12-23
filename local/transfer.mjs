@@ -132,6 +132,7 @@ export function step(db, b, who, now = Date.now()) {
 
   const from = own(FROM, b.a), m = own(db.bmoves, id);
   if (!from) return bad(400, "invalid-argument");
+  if (m?.buy) return bad(409, "Phiếu này là phiếu nhập hàng nhà cung cấp, sửa hoặc hủy ở màn chi nhánh"); // nhapcn.mjs
   let t = own(db.transfers, id);
   if (!t && m && ["in", "back"].includes(m.type)) t = { // phiếu có từ trước CR-004: đã hoàn tất
     br: m.br, type: m.type, dest: m.dest || "", st: m.status === "deleted" ? "cancel" : "done", lines: m.lines || [], recv: null, hold: [], note: m.note || "", fee: +m.fee || 0, feeM: m.feeM || "cash", by: m.by || "", byName: m.byName || "", at: m.at || now, x: null, hist: m.hist || [],

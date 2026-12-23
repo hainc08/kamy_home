@@ -65,7 +65,7 @@ Bản đầu (cùng ngày) bị cắt ở chữ "và"; bản trên là bản đ�
 | 2. Có báo cáo gộp hai bên không | Không gộp. Hai bên là hai mảng hoàn toàn khác nhau; gộp vào một app chỉ để một app vận hành được hai kiểu kinh doanh | Không có báo cáo, tồn quỹ, công nợ chung |
 | 3. Kamy vải đang chạy ở đâu | Đang chạy trên kamy-vai-dev trên Hostinger | Dữ liệu và tài khoản lấy từ bản đó khi chuyển, theo quy trình "CHỐT CHUYỂN"; chưa đụng gì tới website, database của Kamy vải trên Hostinger |
 
-Không còn câu nào chờ khách. Cách làm theo cách A (đã duyệt). Việc tiếp theo: viết bản thiết kế ở `docs/superpowers/specs/`, rồi mới code.
+Không còn câu nào chờ khách. Cách làm theo cách A (đã duyệt). Bản thiết kế: `docs/superpowers/specs/2026-12-23-hai-giao-dien-ban-vai-design.md`, chờ chủ dự án duyệt rồi mới code.
 
 ## Ảnh hưởng số liệu
 

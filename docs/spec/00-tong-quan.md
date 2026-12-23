@@ -111,6 +111,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | x_tem | In tem | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Chi nhánh | t_ok | Xác nhận chuyển hàng, đơn giao (`04` §4.1a) | — | — | — | — | — |
+| Chi nhánh | b_in | Chi nhánh nhập hàng nhà cung cấp (`04` §4.1c); chỉ có tác dụng với người thuộc một chi nhánh và Admin, Chủ shop | — | — | — | — | — |
 | Tách ra ở CR-031 | f_edit | Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ | — | — | — | — | ✔ |
 | | j_give | Giao việc cắt, giao hàng | — | — | ✔ | — | ✔ |
 | | s_count | Kiểm kê, sửa số tồn | — | — | ✔ | — | ✔ |

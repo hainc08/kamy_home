@@ -47,6 +47,18 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 - BR-CNR-07. In tem phiếu chi nhánh ghi tên, địa chỉ, điện thoại chi nhánh.
 - BR-CNR-08. Vai trò Cửa hàng chi nhánh bắt buộc có chi nhánh. Chi nhánh bị xóa thì tài khoản không nhận dữ liệu nào, màn hình báo "Chưa có chi nhánh".
 
+### 4.1c Chi nhánh nhập hàng nhà cung cấp (CR-009 F, `local/nhapcn.mjs`)
+
+- BR-NCN-01. Quyền `b_in`, mặc định tắt (Chủ shop theo `s_in`). Người có quyền chỉ nhập cho chi nhánh mình; Admin, Chủ shop nhập cho mọi chi nhánh. Nhân viên cửa hàng chính không dùng được dù có tích.
+- BR-NCN-02. Phiếu có nhà cung cấp, số lượng, giá nhập (bắt buộc, một mã một giá), số trả ngay từ 0 đến tổng tiền, để trống là ghi nợ hết. Chỉ nhập mã đã có. Giá gợi ý là giá lần nhập gần nhất của chính chi nhánh.
+- BR-NCN-03. Một lần lưu ghi cùng lúc `moves/<id>` (nhập mua, `toBr` là chi nhánh), `payments` nếu có trả, `bmoves/<id>` (type `in`, `buy:1`). Nợ nhà cung cấp, Tồn quỹ, báo cáo tổng tính theo công thức sẵn có. Tồn và giá vốn bình quân ở cửa hàng chính không đổi.
+- BR-NCN-04. Giá vốn: lô vào thẳng hàng đợi FIFO của chi nhánh (`rcBuild1` vá ở nhóm `nhap_chi_nhanh`), không lấy lô của cửa hàng chính.
+- BR-NCN-05. Sửa (`o_edit`), hủy (`o_cancel`) cần mật mã và lý do, đổi đủ cả ba bản. Bớt số hàng đã bán hoặc xuất đi thì bị chặn (409); chỉ đổi giá thì được. Hủy ghi một dòng nhật ký, không khôi phục được.
+- BR-NCN-06. Chỉ ghi qua `POST /api/nhapcn`; ghi thẳng `moves`, `bmoves` của phiếu này bị từ chối (409), trừ sao lưu, khôi phục của Admin. Ở cửa hàng chính, Sửa hoặc Hủy phiếu mua này mở phiếu bên chi nhánh.
+- BR-NCN-07. Máy chi nhánh chỉ nhận tên nhà cung cấp, không nhận số nợ, điện thoại. Người không có `b_in`, không xem lãi chỉ thấy số lượng, không thấy giá nhập và nhà cung cấp.
+
+US-NCN-01. Given B có quyền nhập, When nhập 10 cái giá 100.000, trả 400.000, Then tồn B +10, Tồn quỹ −400.000, nợ NCC +600.000, vốn sau khi trả hết nợ không đổi; bán 1 cái của lô này thì giá vốn 100.000.
+
 ### 4.1a Chuyển hàng hai bên xác nhận (CR-004)
 
 Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST /api/transfer`, server kiểm quyền và ghi tất cả các bản liên quan một lần.

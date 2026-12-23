@@ -25,7 +25,12 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
   const U = () => (used ||= usedAt(db, br));
   switch (c) {
     case "products": return rep ? d : omit(d, COST_F);
-    case "bmoves": return d.br !== br ? undefined : { ...omit(d, ["mdata"]), ...(rep || !d.lines ? {} : { lines: bare(d.lines) }) };
+    case "bmoves": {
+      if (d.br !== br) return undefined;
+      const x = { ...omit(d, ["mdata"]), ...(rep || !d.lines ? {} : { lines: bare(d.lines) }) };
+      if (!d.buy || rep || db.staff?.[uid]?.rights?.b_in === true) return x;
+      return { ...omit(x, ["sup", "supName", "sPaid", "payM"]), lines: (x.lines || []).map((l) => omit(l, ["unit"])) }; // phiếu nhập NCC: chỉ người được nhập, người xem lãi thấy giá, nhà cung cấp
+    }
     case "transfers": {
       if (d.br !== br) return undefined;
       const x = omit(d, HIDE_T);

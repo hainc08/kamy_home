@@ -75,8 +75,8 @@ export function recalc(db, who, now = Date.now()) {
   for (const code of codes) {
     const pr = D.products?.[code]; if (!pr || pr.costLock) continue;
     const ev = [], add = (d, sg) => { let q = 0, v = 0; (d.lines || []).forEach((l, i) => { if (l.code !== code) return; q += sg * num(l.qty); const o = was["moves/" + d.id]; if (o && sg > 0) v += num(l.qty) * (num(D.moves[d.id].lines[i].unit) - num(o.lines[i].unit)); }); if (q) ev.push({ at: num(d.at), q, v }); };
-    for (const d of mv) if (live(d)) add(d, d.type === "in" || (d.type === "ret" && d.restock !== false) || d.type === "adj" ? 1 : d.type === "out" || d.type === "rets" ? -1 : 0);
-    for (const d of list(db.bmoves)) if (live(d)) add(d, d.type === "in" ? -1 : d.type === "back" && d.dest === "good" ? 1 : 0);
+    for (const d of mv) if (live(d) && !d.toBr) add(d, d.type === "in" || (d.type === "ret" && d.restock !== false) || d.type === "adj" ? 1 : d.type === "out" || d.type === "rets" ? -1 : 0);
+    for (const d of list(db.bmoves)) if (live(d) && !d.buy) add(d, d.type === "in" ? -1 : d.type === "back" && d.dest === "good" ? 1 : 0);
     ev.sort((a, b) => a.at - b.at || b.q - a.q);
     let s = Math.max(0, Object.values(pr.stock || {}).reduce((a, v) => a + num(v), 0) - ev.reduce((a, e) => a + e.q, 0)), p = 0;
     for (const e of ev) { if (e.q > 0) p = s > EPS ? (s * p + e.v) / (s + e.q) : e.v / e.q; s = Math.max(0, s + e.q); }
