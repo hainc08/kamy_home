@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026 (khách đánh số "23", yêu cầu này tách thành CR-028, CR-029, CR-030)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Chưa
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: **Đã merge vào dev — commit 2b46eaa, ngày 23/12/2026**
 - Liên quan: CR-006 B (Nhập tồn đầu kỳ, `/api/openstock`), CR-026 (nút tạo mã vải)
 
 ## Yêu cầu (nguyên văn, cả mục 23)

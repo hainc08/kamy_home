@@ -17,7 +17,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Chưa | **Chưa làm**, đợt 5, khách đã chốt 20/12/2026 (chưa merge vào dev) |
 | [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, Admin và Chủ shop, có mật khẩu bảo mật | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
 | [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
-| [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Chưa | **Chưa làm**, đợt 4 (chưa merge vào dev) |
+| [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Có | **Đã merge vào dev — commit 058c3f9, ngày 23/12/2026** |
 | [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | Phần C đã merge vào dev — commit 5c47cb9, ngày 21/12/2026 (chờ test); phần B đã merge vào dev — commit 9f77cb4, ngày 22/12/2026 (Sau khi trả hết nợ giảm đúng bằng nợ vận chuyển); phần A đã merge vào dev — commit c7325ee, ngày 23/12/2026 |
 | [CR-015](2026-12-20-muc-phieu-huy-xoa-sua-trong-cai-dat.md) | 20/12/2026 | Mục "Phiếu đã hủy, xóa, sửa" trong Cài đặt: gom một chỗ, tra theo ngày, khôi phục hoặc mở sửa lại | Không có | Cách làm, 20/12/2026 | Đã merge vào dev — commit 6b15e3e, ngày 20/12/2026 (chờ test) |
 | [CR-016](2026-12-20-khong-doi-xoa-ma-dung-kinh-doanh.md) | 20/12/2026 | Còn hàng thì không đổi mã; không xóa mã, chỉ dừng kinh doanh; không xóa màu, size còn hàng | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 5815db0, 20/12/2026 (chờ test) |
@@ -26,17 +26,17 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-019](2026-12-21-vi-tri-de-hang.md) | 21/12/2026 | Ô ghi vị trí để hàng trên ảnh mã hàng, mỗi nơi một vị trí, sửa không cần mật mã | Không có | Có | Đã merge vào dev — commit e3aacda, ngày 23/12/2026 |
 | [CR-020](2026-12-21-an-cong-doan-khong-dung.md) | 21/12/2026 | Mỗi mã hàng chỉ hiện công đoạn của mã đó, công đoạn khác ẩn sau một nút | Không có | Có | **Đã merge vào dev — commit cc45c9c, ngày 23/12/2026** |
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Đổi Vốn thực tế (Sau khi trả hết nợ) bằng đúng số đang trả dư | Rồi | Đã merge vào dev — commit e4981fd, ngày 22/12/2026 |
-| [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-021, khách đã chốt 21/12/2026 (chưa merge vào dev) |
+| [CR-022](2026-12-21-phieu-nhap-te-theo-ty-gia-thanh-toan.md) | 21/12/2026 | Phiếu nhập bằng tệ: nợ theo tệ, mỗi lần trả một tỷ giá, giá vốn theo số thực trả; cảnh báo bán dưới giá vốn | Không có | Có | **Đã merge vào dev — commit 90491b8, ngày 23/12/2026** |
 | [CR-023](2026-12-21-bat-tat-quyen-tung-tai-khoan.md) | 21/12/2026 | Admin bật, tắt từng quyền của Chủ shop, mất thật ở app và server; Admin luôn đủ quyền | Không có | Rồi | Đã merge vào dev — commit 97ca6c3, ngày 21/12/2026 (chờ test) |
 | [CR-024](2026-12-21-kiem-thu-tong-the.md) | 21/12/2026 | Kiểm thử tổng thể vòng đời doanh nghiệp; tự sửa lỗi nghiêm trọng, liệt kê việc cần chọn | Không có | Rồi (phần lỗi nghiêm trọng) | Đã merge vào dev — commit 8bbef44, ngày 21/12/2026 (phần lỗi nghiêm trọng, đã lên trang dev 22/12/2026); phần còn lại mục 1–7: Đã merge vào dev — commit 0555973, ngày 22/12/2026; hàng hỏng ở xưởng chờ thanh lý (câu 1): Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-025](2026-12-22-rut-tien.md) | 22/12/2026 | Rút tiền ra khỏi gian hàng: ghi ở Tồn quỹ, có lịch sử, không trừ vào lãi | Không có | Chưa | Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
-| [CR-026](2026-12-22-tao-ma-vai.md) | 22/12/2026 | Nút tạo mã vải ở màn Vải, không cần nhập lô vải | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
+| [CR-026](2026-12-22-tao-ma-vai.md) | 22/12/2026 | Nút tạo mã vải ở màn Vải, không cần nhập lô vải | Không có | Có | **Đã merge vào dev — commit 2b46eaa, ngày 23/12/2026** |
 | [CR-027](2026-12-22-nhan-vien-giao-sap-hang.md) | 22/12/2026 | Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá; người có quyền điền giá, chuyển thành phiếu bán | Không có | Rồi | Đã merge vào dev — commit f207a0d, ngày 23/12/2026 |
 | [CR-028](2026-12-22-nhan-vien-cat-xac-nhan.md) | 22/12/2026 | Trùng CR-011: nhân viên cắt mở màn cắt hàng như trang chính, tự xác nhận | — | — | **Gộp vào CR-011** |
 | [CR-029](2026-12-22-xoa-khi-chua-phat-sinh.md) | 22/12/2026 | Xóa được mọi thứ đã tạo khi tồn, nợ bằng 0 và không còn phiếu hiệu lực; chặn xóa mã NVL còn tồn | Sửa lỗ hổng xóa NVL còn tồn | Chưa | Đã merge vào dev — commit 0555973, ngày 22/12/2026 |
-| [CR-030](2026-12-22-ton-dau-ky-khi-tao.md) | 22/12/2026 | Ô tồn đầu kỳ khi tạo mã vải, NVL, xưởng | Không có | Chưa | **Chưa làm**, cùng CR-026 (chưa merge vào dev) |
+| [CR-030](2026-12-22-ton-dau-ky-khi-tao.md) | 22/12/2026 | Ô tồn đầu kỳ khi tạo mã vải, NVL, xưởng | Không có | Có | **Đã merge vào dev — commit 2b46eaa, ngày 23/12/2026** |
 | [CR-031](2026-12-22-ra-soat-vai-tro-quyen.md) | 22/12/2026 | Thêm vai trò Cửa hàng chi nhánh, Quản lý sản xuất, Kế toán; tách quyền vải NVL, giao việc, kiểm kê, giá bán, rút tiền, xóa danh mục | Không có | Chưa | **Chưa làm**, cùng CR-009 và CR-024 mục 7 (chưa merge vào dev) |
-| [CR-032](2026-12-22-nhom-nvl-hay-dung.md) | 22/12/2026 | Định mức NVL khi tạo mã: NVL hay dùng lên đầu, NVL đã tích dồn lên trên, nhóm phụ kiện (quần bò, áo…) tích sẵn một lần | Không có | Chưa | **Chưa làm** (chưa merge vào dev) |
+| [CR-032](2026-12-22-nhom-nvl-hay-dung.md) | 22/12/2026 | Định mức NVL khi tạo mã: NVL hay dùng lên đầu, NVL đã tích dồn lên trên, nhóm phụ kiện (quần bò, áo…) tích sẵn một lần | Không có | Có | **Đã merge vào dev — commit 991f822, ngày 23/12/2026** |
 | [CR-033](2026-12-22-khach-le-tra-du.md) | 22/12/2026 | Khách lẻ phải trả đủ tiền mới xác nhận đơn, không có công nợ khách lẻ | Hết khoản trả thiếu bị mất | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-034](2026-12-22-ket-so-dem-tien.md) | 22/12/2026 | Kết sổ có ô tiền mặt đếm thực tế, báo thừa thiếu, lưu bản chốt từng ngày | Không có | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-035](2026-12-22-bat-ai.md) | 22/12/2026 | Bật AI trên bản web | Không có | Chưa | **Báo giá đã có**, chờ khách chọn gói (chưa merge vào dev) |
@@ -45,7 +45,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 ## Còn phải làm (cập nhật 23/12/2026)
 
-Đã code 24/35 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-020 và CR-014 (đủ ba phần). Chưa code 11 CR: CR-009, 011, 012, 018, 022, 026, 030, 031, 032, 035, 037 (CR-035 chờ khách chọn gói AI; CR-037 khách đã trả lời, chờ bản thiết kế), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 29/35 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-012, CR-020, CR-022, CR-026, CR-030, CR-032 và CR-014 (đủ ba phần). Chưa code 6 CR: CR-009, 011, 018, 031, 035, 037 (CR-035 chờ khách chọn gói AI; CR-037 khách đã trả lời, chờ bản thiết kế), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -53,9 +53,9 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 2 | CR-004, CR-015, CR-016 | Đã code, chờ test |
 | 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019 cùng CR-027; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019, CR-027, CR-008 đã code |
 | Làm trước đợt 3 còn lại | CR-023 | Đã code, chờ test |
-| 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-020 đã code; còn lại chưa làm |
+| 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-012, CR-020, CR-022 đã code; CR-011 chờ khách chọn, CR-018 làm sau CR-011 |
 | 5 | CR-009 cùng CR-031 | Chưa làm |
-| Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Chưa làm |
+| Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
 | Chưa xếp đợt (đã đủ câu trả lời) | CR-037 (cách A, cần bản thiết kế trước khi code) | Chưa làm |
 

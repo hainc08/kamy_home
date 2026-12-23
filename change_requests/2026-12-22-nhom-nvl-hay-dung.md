@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 22/12/2026
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.6, phần tiêu hao NVL)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: **Đã merge vào dev — commit 991f822, ngày 23/12/2026**
 - Liên quan: CR-008 (tạo mã tiếp; bảng định mức mở từ hộp hỏi sau khi lưu mã), CR-030 (tồn đầu kỳ khi tạo)
 
 ## Yêu cầu (nguyên văn)

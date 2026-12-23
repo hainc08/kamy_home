@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 21/12/2026 (ý thứ ba của yêu cầu khách đánh số "19")
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.6, `01` mục 1.4, `05` mục 5.4 sau khi duyệt)
-- Trạng thái dev: **Chưa làm**, đợt 4, sau CR-021 (chưa merge vào dev). Khách đã chốt câu 22.1 ngày 21/12/2026, chờ duyệt kế hoạch
+- Trạng thái dev: **Đã merge vào dev — commit 90491b8, ngày 23/12/2026**
 - Liên quan: CR-021 (bắt buộc nhà cung cấp, trả trước), CR-008 (giá bán theo khách), CR-006 (giá lần mua đầu của tồn đầu kỳ)
 
 ## Yêu cầu (nguyên văn)
