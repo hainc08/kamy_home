@@ -8,9 +8,10 @@
 
 ## Yêu cầu (nguyên văn)
 
-> 35. Ở phần cài đặt của kamyhome trên chỗ ngôn ngữ thêm 2 giao diện mới có tên, sản xuất quần ao/bán hàng Và bán vải, đưa tất cả kamy vải vào mục bán vải khi chọn mục bán vải sẽ về giao diện bán vải, đang ở giao diện bán vải có thể quay về giao diện chính của kamyhome, coi như bê hết tất cả về kamyhom, 2 phần này sẽ tách biệt hoàn toàn nhau không kiên quan gì đến nhau, để tôi có thê kinh doanh được 2 kiểu khác nhau ở cùng 1 app và
+> 35. Ở phần cài đặt của kamyhome trên chỗ ngôn ngữ thêm 2 giao diện mới có tên, sản xuất quần ao/bán hàng
+> Và bán vải, đưa tất cả phần mềm của kamy vải vào mục bán vải khi chọn mục bán vải sẽ về giao diện bán vải, đang ở giao diện bán vải có thể quay về giao diện chính của kamyhome, coi như bê hết tất cả về kamyhome 2 phần này sẽ tách biệt hoàn toàn nhau không liên quan gì đến nhau, để tôi có thê kinh doanh được 2 kiểu khác nhau ở cùng 1 app
 
-Câu cuối bị cắt ở chữ "và": cần hỏi khách muốn thêm gì (câu hỏi 1).
+Bản đầu (cùng ngày) bị cắt ở chữ "và"; bản trên là bản đầy đủ khách gửi lại, câu cuối kết thúc ở "ở cùng 1 app". Chữ "Và" đầu dòng thứ hai nối hai tên giao diện, không phải ý thêm.
 
 ## Hiện tại
 
@@ -52,10 +53,9 @@ Câu cuối bị cắt ở chữ "và": cần hỏi khách muốn thêm gì (câ
 
 ## Câu hỏi cho khách
 
-1. Câu cuối "…ở cùng 1 app **và**" bị cắt. Khách muốn thêm gì sau chữ "và"?
-2. Xưởng may của shop có mua vải từ chính cửa hàng vải không? Nếu có, theo yêu cầu "tách biệt hoàn toàn" thì phải ghi hai lần: bên Bán vải ghi một phiếu bán, bên Kamyhome ghi một phiếu mua vải. Tiền và công nợ giữa hai bên cũng không tự trừ cho nhau. Khách đồng ý như vậy không?
-3. Có cần một báo cáo gộp lãi lỗ hoặc tồn quỹ của cả hai bên không? Theo yêu cầu thì hiện là **không gộp**.
-4. Kamy vải đang chạy thật ở đâu, đã có dữ liệu thật chưa? Khi gộp sẽ chuyển nguyên dữ liệu và tài khoản sang, giữ đúng số liệu (làm theo quy trình "CHỐT CHUYỂN").
+1. Xưởng may của shop có mua vải từ chính cửa hàng vải không? Nếu có, theo yêu cầu "tách biệt hoàn toàn" thì phải ghi hai lần: bên Bán vải ghi một phiếu bán, bên Kamyhome ghi một phiếu mua vải. Tiền và công nợ giữa hai bên cũng không tự trừ cho nhau. Khách đồng ý như vậy không?
+2. Có cần một báo cáo gộp lãi lỗ hoặc tồn quỹ của cả hai bên không? Theo yêu cầu thì hiện là **không gộp**.
+3. Kamy vải đang chạy thật ở đâu, đã có dữ liệu thật chưa? Khi gộp sẽ chuyển nguyên dữ liệu và tài khoản sang, giữ đúng số liệu (làm theo quy trình "CHỐT CHUYỂN").
 
 ## Ảnh hưởng số liệu
 
