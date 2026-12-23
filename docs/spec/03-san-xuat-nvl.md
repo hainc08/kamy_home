@@ -145,6 +145,8 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 **Định mức (`bom`, khóa = mã hàng):** mats[{mat, qty}], cmats {màu: [{mat, qty}]}, wage, other, lock. **matskip** (khóa = mã hàng): mã không dùng NVL.
 
+- Bảng "Tiêu hao nguyên vật liệu" của một mã (CR-032): NVL xếp theo số mã hàng đang dùng, nhiều trước, kèm "dùng ở N mã"; NVL đã tích dồn lên khối "Đã chọn (N)" ở đầu. Hàng nút **nhóm phụ kiện** (`matgroups` {name, mats[], at, by}): bấm một nhóm thì tích sẵn NVL của nhóm, bấm nhóm nữa thì cộng thêm; nhóm không nhớ số lượng, để trống là theo định mức chung. Tạo, sửa, xóa nhóm cần `i_edit` (server 403), không hỏi mật mã; xóa nhóm không đổi định mức đã lưu.
+
 **NCC vải/NVL (`msup`) và công nợ**
 
 - BR-NCCV-01. `owe = Σ tiền mua + nợ đầu kỳ − (đã trả trên phiếu + Σ msupay + giá trị trả hàng)`.

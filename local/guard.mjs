@@ -10,7 +10,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 // Không phải dữ liệu bán hàng, hoặc đã có quyền riêng.
-const FREE = new Set(["chat", "notifs", "reads", "nreads", "members", "proofs", "matskip", "meta", "invites", "backups", "secure", "pin", "staff", "logs"]);
+const FREE = new Set(["chat", "notifs", "reads", "nreads", "members", "proofs", "matskip", "matgroups", "meta", "invites", "backups", "secure", "pin", "staff", "logs"]);
 const ANY = ["updatedAt", "hist"];
 const DONE = ["status", "doneAt", "doneBy", "doneByName"];
 const ND = ["nd", "ndAt", "ndNote", "ndBy", "ndByName", "ndUp", "ndH", "ndBr"]; // nợ đầu kỳ

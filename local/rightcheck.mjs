@@ -60,6 +60,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "mats": return [!add && !del && in_(MAT_AUTO) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
     case "matmv": return [d.type !== "buy" && (d.auto || d.prod || d.fle) ? ["i_edit", "m_edit", "m_done"] : ["i_edit"]];
     case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "at", "by"])) ? ["i_edit", "m_edit"] : ["i_edit"]];
+    case "matgroups": return [["i_edit"]]; // nhóm phụ kiện (CR-032)
     case "msup": case "msupay": return [["i_edit"]];
     case "settings": return [[id === "stages" ? "m_edit" : "i_edit"]];
     case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];

@@ -90,3 +90,7 @@ test("CR-024 mục 7: lưu công đoạn cần quyền ghi sản xuất, cài đ
   assert.equal(only(["i_edit"], "set", "settings", "stages", undefined, { list: [] }), false, "i_edit không lưu công đoạn");
   assert.equal(only(["m_edit"], "set", "settings", "openstock", undefined, { rows: [] }), false, "m_edit không ghi tồn đầu kỳ");
 });
+test("CR-032: tạo, sửa, xóa nhóm phụ kiện cần quyền ghi vốn, NVL", () => {
+  const G = { name: "Quần bò", mats: ["KHUY"] };
+  for (const a of [["set", "matgroups", "g", undefined, G], ["set", "matgroups", "g", G, { ...G, name: "Quần" }], ["del", "matgroups", "g", G, undefined]]) assert.deepEqual([only(["i_edit"], ...a), only(["m_edit", "p_edit", "s_in"], ...a)], [true, false], a[0]);
+});

@@ -226,7 +226,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", capital: "Vốn, chi phí", msup: "NCC nguyên vật liệu",
     msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", transfers: "Phiếu chuyển hàng", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
     ships: "Phiếu trở hàng", cutords: "Phiếu cắt hàng", staff: "Nhân viên", invites: "Lời mời nhân viên", settings: "Cài đặt", pin: "Mật mã sửa, xóa",
-    proofs: "Chứng từ", matskip: "Bỏ qua NVL", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:",
+    proofs: "Chứng từ", matskip: "Bỏ qua NVL", matgroups: "Nhóm phụ kiện", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:",
   };
   const FIELD = {
     name: "Tên", code: "Mã", price: "Giá bán", cost: "Giá vốn", stock: "Tồn", minStock: "Tồn tối thiểu", colors: "Màu", sizes: "Size",

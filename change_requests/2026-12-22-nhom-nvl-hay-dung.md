@@ -52,3 +52,12 @@ Không đổi tiền, tồn, giá vốn. Chỉ đổi cách chọn NVL. Giá th�
 4. Bấm "Quần bò" rồi "Áo": NVL của cả hai nhóm đều được tích, không trùng.
 5. Xóa NVL KHOA: nhóm "Quần bò" còn KHUY, CHI.
 6. Nhân viên không có `i_edit` gọi thẳng server ghi `matgroups`: 403.
+
+## Đã làm (23/12/2026)
+
+- `local/kamy-nhomnvl.js` xếp lại các dòng có sẵn của bảng tiêu hao; test giao diện NN-01…NN-04, `test/rightcheck.test.mjs`.
+- Gõ số lượng vào NVL chưa tích thì app tự tích như cũ, rời ô mới dồn lên trên, để không mất con trỏ khi đang gõ.
+
+Tự chốt thêm: tạo, sửa, xóa nhóm không hỏi mật mã và lý do, vì nhóm chỉ giúp tích nhanh, không đổi số liệu. Tạo nhóm khi đang có NVL đã tích thì nhóm mới tích sẵn các NVL đó.
+
+Sửa kèm (lỗi của CR-008): giá bán riêng từng chi nhánh (`bprice`) thiếu trong bản sao lưu bấm tay của app, khôi phục thì mất. Bản sao lưu bấm tay tạo trước bản này không có giá riêng; sao lưu tự động của server vẫn đủ.

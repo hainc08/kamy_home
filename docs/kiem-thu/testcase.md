@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 415 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 419 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -590,6 +590,17 @@ File `test/ui/z-giaban.mjs`, 6 ca.
 | GB-04 | CR-008 B4, D3–D5 | Cao | Chi nhánh nhớ riêng và có giá riêng: Q1 giá lẻ 230.000; Khách Một mua ở Q1 190.000; cửa hàng chính không theo | Q1 đặt giá lẻ AO-01 230.000; Khách Một mua ở Q1 190.000, ở cửa hàng chính 175.000; Khách Hai chưa mua | Phiếu bán ở Q1: Khách Một, Khách Hai; phiếu bán cửa hàng chính: Khách Hai | Q1: Khách Một 190.000, Khách Hai 230.000; cửa hàng chính Khách Hai 200.000 |
 | GB-05 | CR-008 D3, D4, D8 | Cao | Thẻ mã hàng có mục Giá bán; Chủ shop đặt giá riêng cho Q1 rồi dùng lại giá xưởng | AO-01 giá lẻ 200.000; chưa có giá chi nhánh | Mở AO-01 → Giá bán → Q1 Đổi → giá lẻ 230.000 → Lưu; Đổi → Dùng lại giá xưởng | Bảng ghi Q1 230.000 (riêng), Q2 200.000 (theo xưởng); dùng lại giá xưởng thì Q1 về 200.000 |
 | GB-06 | CR-008 D2 | Vừa | Thẻ khách có Loại khách; đổi Khách Hai thành khách buôn; đổi nhiều khách cùng lúc | Khách Một, Khách Hai là khách lẻ | Mở thẻ Khách Hai → Loại khách Đổi → Khách buôn → Lưu; Đổi → Đổi nhiều khách → chọn tất cả → Khách lẻ | Khách Hai thành khách buôn; sau đó cả hai về khách lẻ |
+
+## Bảng tiêu hao NVL: hay dùng lên đầu, khối Đã chọn, nhóm phụ kiện (CR-032)
+
+File `test/ui/z-nhomnvl.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NN-01 | CR-032 | Cao | NVL hay dùng lên đầu, tích thì dồn lên khối Đã chọn | KHUY dùng ở 3 mã, CHI 1 mã; định mức của mã đã xóa không tính | Mở tiêu hao mã mới; tích KHOA; điền số 3; bỏ tích | KHUY, CHI, BANG, KHOA; KHOA lên đầu, điền được ngay; bỏ tích về chỗ cũ |
+| NN-02 | CR-032 | Cao | Bấm nhóm: tích sẵn, cộng dồn nhóm thứ hai, lưu theo định mức chung | Nhóm Quần bò có 1 NVL đã xóa; nhóm Áo | Bấm Quần bò, rồi Áo, Lưu | Quần bò tích 3; thêm Áo thành 4, không trùng; số lượng theo định mức chung 2 |
+| NN-03 | CR-032 | Cao | Tạo, sửa, xóa nhóm mà không mất phần đang nhập | Chưa có nhóm | Tích KHUY, KHOA; Tạo nhóm Quần bò; tạo trùng tên; sửa thêm CHI; xóa | Nhóm có đúng NVL; trùng tên bị báo; xóa nhóm không đổi định mức, không mất ô đang tích |
+| NN-04 | CR-032, CR-008 | Cao | Sao lưu, xóa toàn bộ rồi khôi phục giữ nhóm phụ kiện và giá riêng chi nhánh | Có 2 nhóm, 1 giá riêng | Sao lưu; xóa toàn bộ; khôi phục | Hai nhóm và giá riêng còn đủ |
 
 ## Nhân viên giao tìm mã, xem tồn và vị trí, lập phiếu sắp hàng không giá (CR-027)
 
