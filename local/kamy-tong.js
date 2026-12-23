@@ -32,7 +32,8 @@
       code,
       main: sum(p.stock),
       brs: brAll().map((x) => ({ id: x.id, name: x.b.name || "Chi nhánh", n: sum(x.S[code]) })).filter((x) => x.n),
-      tr: g(() => window.kpXf.total(code), 0),
+      tr: g(() => window.kpXf.total(code) - (window.kpGh ? kpGh.total(code) : 0), 0),
+      dg: g(() => kpGh.total(code), 0),
       MH: g(() => a.MH, {}),
       MU: g(() => a.MU, {}),
       SORD: Object.keys(g(() => a.STG, {}) || {}),
@@ -48,20 +49,22 @@
   const stName = (st) => g(() => A().STG[st], "") || "";
 
   function line(code) {
-    if (!can()) return "";
+    const giu = g(() => kpGh.held(code), ""); // đang giữ cho đơn giao (CR-012)
+    if (!can()) return giu;
     const L = tongLine(g(() => data(code), null));
-    if (!L.text) return "";
-    return `<div class="hint kptg" style="margin:2px 0 0">🧵 ${h(L.text)}${L.warn ? ` <b style="color:#c2410c;white-space:nowrap">⚠ ${L.warn} đã cắt chưa giao</b>` : ""}</div>`;
+    if (!L.text) return giu;
+    return giu + `<div class="hint kptg" style="margin:2px 0 0">🧵 ${h(L.text)}${L.warn ? ` <b style="color:#c2410c;white-space:nowrap">⚠ ${L.warn} đã cắt chưa giao</b>` : ""}</div>`;
   }
 
   function table(code) {
     if (!can()) return "";
     const t = g(() => data(code), null);
-    if (!t || !(t.wip || t.wait || t.tr || t.brT)) return "";
+    if (!t || !(t.wip || t.wait || t.tr || t.dg || t.brT)) return "";
     const row = (a, q, o = {}) => `<tr${o.cls ? ` class="${o.cls}"` : ""}><td${o.sub ? ' style="padding-left:18px"' : ""}>${a}</td><td class="r"${red(q)}><b>${q.toLocaleString("vi-VN")}</b></td></tr>`;
     const R = [row("Kho chính", t.main)];
     if (t.brs.length) { R.push(row("Chi nhánh", t.brT)); for (const b of t.brs) R.push(row(h(b.name), b.n, { sub: 1 })); }
     if (t.tr) R.push(row("Đang chuyển", t.tr));
+    if (t.dg) R.push(row("Đang giao khách", t.dg));
     if (t.wip) {
       R.push(row("Đang làm", t.wip));
       if (t.cut) R.push(row('<span style="color:#c2410c">Đã cắt, chưa giao (!)</span>', t.cut, { sub: 1 }));

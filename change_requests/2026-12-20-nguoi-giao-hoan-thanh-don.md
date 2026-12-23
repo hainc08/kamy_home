@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/01` mục 1.6, `03` mục 3.5 và 3.8, `07` mục 7.4 khi làm)
+- Spec đã chốt: Rồi (`docs/spec/01` mục 1.6, `03` mục 3.5 và 3.8, `05` mục 5.5, `07` mục 7.4)
 - Trạng thái dev: **Chưa làm**, đợt 4 (chưa merge vào dev). Không có câu nào phải hỏi lại khách, các điểm tự chốt ở cuối file
 - Liên quan: CR-003 (trang việc của người giao), CR-004 (chuyển hàng sang chi nhánh, **làm trước CR này**), CR-005 (lý do hủy), CR-007 (tổng thực tế của một mã), CR-008 (nhớ giá theo khách)
 
@@ -100,6 +100,23 @@ Phiếu trở hàng, phiếu sắp hàng đang mở trước khi cập nhật: g
 | Ai xác nhận cuối | Chủ shop và người được ủy quyền | Theo nguyên tắc khách chốt ở 4.4 |
 | Tiền người giao thu hộ | Chủ shop ghi lúc xác nhận cuối | Người giao không thấy tiền (CR-003), người giữ tiền cuối cùng là người xác nhận |
 | Giao thiếu | Không tự tạo đơn bù | Tránh sinh đơn ngoài ý muốn |
+
+## Đã làm
+
+- Luật ở `local/giaohang.mjs`, màn hình ở `local/kamy-giaohang.js` và tab Đơn giao trong `local/viec.html`; nhóm dữ liệu mới `delis`, không đổi bảng database.
+- Kiểm: `test/giaohang.test.mjs` (15 ca luật và API), `test/ui/z-dongiao.mjs` (DG-01 đến DG-10).
+
+Tự chốt thêm khi làm:
+
+| Điểm | Đã chọn |
+| --- | --- |
+| Hủy đơn | Phiếu sắp hàng bị xóa như khi xóa trong app, để lại nhật ký; đơn giao ghi lý do; số đã chia trả về phiếu trở hàng |
+| Chủ shop hủy đơn đã giao xong | Cần mật mã và lý do như mọi lần hủy (CR-005). Trả lại chỉ cần lý do |
+| Bán vào hàng đang giữ | Hỏi lại, không chặn |
+| Ngày của đơn bán | Lúc xác nhận cuối, không phải lúc giao xong |
+| Phí vận chuyển trên phiếu trở hàng | Ghi cùng lúc với đơn bán |
+| Vốn thực tế | Hàng đang giao khách cộng chung vào dòng "Hàng đang chuyển", tên dòng đổi theo |
+| Shop sửa phiếu khi người giao đang mở đơn | Lần gửi theo bản cũ bị từ chối, số điền lại theo phiếu mới |
 
 ## Ngoài phạm vi
 

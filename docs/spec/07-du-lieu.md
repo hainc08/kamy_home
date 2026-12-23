@@ -116,6 +116,7 @@ erDiagram
 | settings | thành viên | Admin; riêng `openstock` thêm người có `i_edit` |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
+| delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |
 | transfers | thành viên | chỉ server qua `POST /api/transfer` (`04` §4.1a); Admin ghi thẳng khi sao lưu, khôi phục, xóa toàn bộ |
 | bmoves loại `in`, `back` | thành viên | như transfers; các loại khác theo mặc định |
 | branches: `staff`, `emails` | thành viên | Admin, Chủ shop; các trường khác theo mặc định |

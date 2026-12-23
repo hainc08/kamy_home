@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 426 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 436 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -577,6 +577,23 @@ File `test/ui/z-congdoan.mjs`, 4 ca.
 | CGD-02 | CR-020 nghiệm thu 2, 5 | Cao | Giao sang công đoạn đã ẩn rồi lưu: lần sau mã có công đoạn đó | Như CD-01 | Hàng cắt giao đi → In Thêu A 10 cái → Lưu | AO-01 có thêm In, thêu; lần sau giao từ cắt hiện In, thêu |
 | CGD-03 | CR-020 nghiệm thu 3, quy tắc 4 | Cao | Đang cầm hàng ở công đoạn đã bỏ tích thì vẫn hiện; mã chưa khai, chưa từng sản xuất thì hiện đủ | AO-01 chỉ tích May nhưng In Thêu A đang cầm 20 | Hàng cắt giao đi → thêm AO-01 | Vẫn hiện In, thêu |
 | CGD-04 | CR-020 quy tắc 1, 4 | Vừa | Form mã hàng có hàng ô công đoạn; mã cũ chưa khai gợi ý theo công đoạn đã qua; bỏ tích thì ẩn ô giá, lưu thì nhớ | AO-01 chưa khai, đã từng giao nhà may | Sửa mã AO-01 → xem hàng Công đoạn của mã này → bỏ tích Giặt → Lưu | Chỉ May được tích sẵn; ô giá giặt ẩn; mã lưu công đoạn May |
+
+## Đơn giao từ phiếu sắp hàng: người giao chốt số thực tế, cửa hàng xác nhận cuối (CR-012)
+
+File `test/ui/z-dongiao.mjs`, 10 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DG-01 | CR-012 nghiệm thu 1, 2, 3 | Cao | Phiếu trở hàng 10 cái cho khách hiện ngay ở máy người giao; giao 8 thì kho trừ 8; chủ shop xác nhận mới thành đơn bán | AO-01 Đen S còn 10, có một tài khoản giao hàng | Lưu phiếu trở hàng 10 cái cho khách; người giao mở đơn, sửa 8, Hoàn thành; chủ shop bấm thanh báo, giá 180.000, khách trả 0, Xác nhận | Sau khi lưu: kho 10. Sau khi giao: kho 2, đang giao khách 8, chưa có đơn bán, vốn không đổi. Sau xác nhận: một đơn bán 8 cái, nợ 1.440.000 |
+| DG-02 | CR-012 nghiệm thu 4, 7 | Cao | Người giao hủy đơn phải có lý do; chủ shop đồng ý thì kho không đổi, không có đơn bán | Đơn giao 10 cái | Người giao bấm Hủy đơn, gửi khi chưa chọn lý do; chọn Hết hàng rồi gửi; chủ shop Đồng ý hủy | Chưa có lý do thì không gửi. Đồng ý xong kho vẫn 10, phiếu sắp hàng mất, còn trong nhật ký |
+| DG-03 | CR-012 nghiệm thu 5 | Cao | Chủ shop trả lại đơn đã giao: kho cộng lại, đơn về máy người giao kèm lý do | Người giao đã hoàn thành 8 trên 10 | Chủ shop bấm Trả lại, ghi lý do | Kho về 10; máy người giao hiện lại đơn chờ giao và lý do |
+| DG-04 | CR-012 C, CR-005 | Cao | Chủ shop hủy đơn đang chờ xác nhận cần mật mã và lý do; hàng về kho | Người giao đã hoàn thành 8 | Bấm Hủy đơn, nhập mật mã và lý do | Kho về 10, đơn giao Đã hủy, không có đơn bán |
+| DG-05 | CR-012 nghiệm thu 6 | Cao | Phiếu đi chi nhánh: người giao hoàn thành thì thành phiếu chuyển hàng chờ chi nhánh duyệt, chủ shop không phải xác nhận thêm | Phiếu sắp hàng 10 cái sang Q1 | Người giao hoàn thành 8 | Kho 2, một phiếu chuyển 8 cái chờ chi nhánh duyệt, không có thanh đơn giao; Cần kiểm tra không báo lệch |
+| DG-06 | CR-012 A5 | Cao | Bán vào hàng đang giữ cho đơn giao thì cảnh báo; phiếu đang chờ xác nhận không bán, sửa, xóa được ở chỗ khác | Đen S còn 10, đang giữ 10 cho đơn giao | Hỏi bán 3 cái Đen S; rồi người giao hoàn thành, mở phiếu sắp hàng | Có câu hỏi hàng đang giữ. Phiếu sắp hàng chỉ còn nút Mở đơn giao |
+| DG-07 | CR-012 A3, nghiệm thu 8, E | Cao | Giao, đổi người ở phiếu sắp hàng cũ; người giao khác và người không có quyền bị server từ chối | Hai người giao, một nhân viên không có quyền xác nhận | Mở phiếu sắp hàng, chọn Tuấn rồi đổi Hải; Tuấn gửi lệnh hoàn thành; Hải tự gửi xác nhận cuối; nhân viên gửi xác nhận | Đơn theo người mới; mọi lệnh sai người đều 403 |
+| DG-08 | CR-012 nghiệm thu 9 | Cao | Hai máy cùng xác nhận một đơn: chỉ có một đơn bán | Đơn chờ xác nhận mở ở hai máy | Cùng gửi xác nhận | Một lần được, một lần báo đơn vừa xử lý; một đơn bán |
+| DG-09 | CR-012 C4 | Cao | Đơn của khách lẻ: khách trả điền sẵn đủ tiền, trả thiếu thì không xác nhận được; không đồng ý hủy thì giao người khác | Đơn khách lẻ 10 cái, người giao xin hủy | Không đồng ý, giao Hải; Hải giao 8; chủ shop sửa khách trả thiếu rồi Trả đủ, chuyển khoản, xác nhận | Đơn sang Hải; thiếu tiền thì báo; xong có đơn bán và phiếu thu chuyển khoản đủ tiền |
+| DG-10 | CR-012 nghiệm thu 11 | Vừa | Điện thoại 360: trang việc và màn xác nhận không tràn ngang, ô nhập đủ to | Màn rộng 360 | Người giao mở đơn; chủ shop mở đơn chờ xác nhận | Không tràn ngang, ô cao từ 40px |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 

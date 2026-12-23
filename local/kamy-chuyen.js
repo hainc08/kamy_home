@@ -199,8 +199,9 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     const w = me(), T = Object.values(XF), home = document.getElementById("hgo"), v = document.querySelector('#sh #brw[data-brv="view"]'), id = v && (w.branch || g(() => A().BRC, ""));
     const n = (f) => T.filter(f).length, ok = n((t) => t.st === "wait_main"), x = n((t) => t.st === "x_br");
     put(home?.closest(".row"), "kpxmain", w.main && !w.branch && ok + x ? [`Có ${ok + x} đơn từ chi nhánh chờ xác nhận (${ok} xác nhận, ${x} xin hủy)`, "o"] : null, () => list({}));
+    put(home?.closest(".row"), "kpxgiao", !w.branch && window.kpGh ? kpGh.bar() : null, () => kpGh.list("need")); // đơn giao người giao đã xong hoặc xin hủy (CR-012)
     // CR-027: phiếu sắp hàng (của Nhân viên giao hay của ai lập) chờ chuyển thành phiếu bán
-    const pk = (w.boss || w.sell) && !w.branch && g(() => A().R("s_out"), false) ? (g(() => A().PK, []) || []).filter((k) => k.status !== "done").length : 0;
+    const pk = (w.boss || w.sell) && !w.branch && g(() => A().R("s_out"), false) ? (g(() => A().PK, []) || []).filter((k) => k.status !== "done" && !(window.kpGh && kpGh.live(k.id))).length : 0; // đã giao cho người đi giao thì theo thanh ở trên
     put(home?.closest(".row"), "kpxpick", pk ? [`Có ${pk} phiếu sắp hàng chờ duyệt`, "o"] : null, () => A().openPicks && A().openPicks());
     const sees = id && (w.boss || w.branch === id), a = sees ? n((t) => t.br === id && t.st === "wait_br") : 0, c = sees ? n((t) => t.br === id && t.st === "x_main") : 0;
     const at = v?.querySelector(".kp");
@@ -233,6 +234,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       if (!OPEN.includes(t.st) || t.x?.prev === "done" || (t.type === "back" && t.dest !== "good")) continue;
       for (const l of t.type === "in" ? t.hold || [] : t.lines) if (l.code === code && l.qty) o[key(l)] = (o[key(l)] || 0) + l.qty;
     }
+    for (const l of window.kpGh ? kpGh.holds() : []) if (l.code === code) o[key(l)] = (o[key(l)] || 0) + (+l.qty || 0); // đang giao khách (CR-012)
     return o;
   }
   // Giá trị hàng đang chuyển theo giá vốn từng đợt, như fifoVal tính kho tổng; chưa tính được theo đợt thì lấy giá vốn của mã.
@@ -255,6 +257,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     add("kho tổng", cells(g(() => A().P[code].stock, {})));
     for (const [id, b] of Object.entries(g(() => A().BRS, {}) || {})) if (b.status !== "deleted") add(b.name || "chi nhánh", cells(g(() => A().brStock(id)[code], {})));
     add("đang chuyển", Object.values(XF).filter((t) => OPEN.includes(t.st)).flatMap((t) => t.lines.filter((l) => l.code === code && only(l.color, l.size)).map((l) => l.qty)));
+    add("đang giao khách", (window.kpGh ? kpGh.holds() : []).filter((l) => l.code === code && only(l.color, l.size)).map((l) => l.qty));
     const MU = g(() => A().MU, {}) || {};
     for (const [u, o] of Object.entries(g(() => A().MH, {}) || {})) if (u === "CUT" || MU[u]) add(u === "CUT" ? "đã cắt chưa giao" : MU[u].name || "xưởng", Object.entries(o[code] || {}).filter(([c]) => only(c)).map(([, v]) => (u === "CUT" ? Math.max(0, v) : v)));
     return out;
@@ -263,6 +266,7 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
   window.kpXf = {
     // Gọi từ brCommit: gửi phiếu mới. Trả mã phiếu, null nếu chưa lưu được (phiếu đang soạn giữ nguyên).
     async create(BS, L) {
+      if (BS.pick && window.kpGh && kpGh.locked(BS.pick)) { toast("Phiếu sắp hàng này người giao vừa xử lý, mở đơn giao để xem.", 6000); return null; }
       const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash", ...(BS.type === "in" && +BS.fee > 0 ? { car: BS.car || "", feePd: +BS.feePd || 0 } : {}) }; // CR-014 B: đơn vị vận chuyển, số đã trả
       const k = JSON.stringify(b); // gửi lại đúng phiếu đó do mất mạng thì giữ mã cũ, server không trừ kho lần hai
       if (BS.kpKey !== k) { BS.kpKey = k; BS.kpId = newId(); }
@@ -337,7 +341,9 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       window.kpRen = from !== to || Object.keys(colors).length || Object.keys(zs).length ? { from, to, colors, sizes: zs } : null;
     },
     qty, total, value, cost,
-    note: (code) => { const n = total(code); return n ? ` · 🚚 Đang chuyển: ${n} cái` : ""; },
+    note: (code) => { const d = window.kpGh ? kpGh.total(code) : 0, n = total(code) - d; return (n ? ` · 🚚 Đang chuyển: ${n} cái` : "") + (d ? ` · 🛵 Đang giao khách: ${d} cái` : ""); },
+    name: (t) => (window.kpGh && kpGh.holds().length ? t + ", đang giao khách" : t), // tên dòng ở Vốn thực tế, tổng tài sản
+    me, bars: () => g(bars),
   };
 
   (function start() {

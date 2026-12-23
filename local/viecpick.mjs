@@ -5,6 +5,7 @@
  * Phiếu bị hủy, xóa không còn ở picks; trạng thái Đã hủy đọc từ nhật ký hủy, xóa (logs kind "pick"), như app ghi khi xóa.
  */
 import { branchStock, inTransit } from "./transfer.mjs";
+import { heldLines, liveDeli } from "./giaohang.mjs";
 import { usableAt, MAIN } from "./share.mjs";
 import { isLoc } from "./vitri.mjs";
 
@@ -29,6 +30,7 @@ const branchesOf = (db) => Object.entries(db.branches || {}).filter(([, b]) => l
 export function khoList(db, u) {
   const B = branchesOf(db), go = inTransit(db), BC = {}; // BC[mã][chi nhánh]["Màu__Size"]: gom một lần, không quét lại theo từng mã
   for (const b of B) for (const [k, v] of branchStock(db, b.id)) { if (!v) continue; const i = k.indexOf("|"), c = k.slice(0, i); ((BC[c] ||= {})[b.id] ||= {})[k.slice(i + 1)] = v; }
+  for (const l of heldLines(db)) { const o = (go[l.code] ||= {}), k = l.color + "__" + l.size; o[k] = (o[k] || 0) + l.qty; } // đang giao khách (CR-012)
   const items = Object.entries(db.products || {}).map(([code, p]) => {
     const br = own(BC, code) || {};
     const loc = {};
@@ -55,7 +57,7 @@ const lineView = (db, L) => (L || []).map((l) => ({ code: String(l.code || ""), 
 export function myPicks(db, uid, now = Date.now()) {
   const no = numbers(db.picks), out = [];
   const view = (id, d) => ({ id, v: +d.editedAt || +d.at || 0, reason: d.reason === "online" ? "online" : "store", partner: String(d.partner || ""), partnerName: String(own(db.partners, d.partner)?.name || ""), note: String(d.note || ""), at: +d.at || 0, lines: lineView(db, d.lines) });
-  for (const [id, d] of Object.entries(db.picks || {})) if (d?.by === uid && !d.br) out.push({ ...view(id, d), no: no.get(id), st: d.status === "done" ? "done" : "open", ...(d.status === "done" ? { doneAt: +d.doneAt || 0, doneByName: String(d.doneByName || "") } : {}) });
+  for (const [id, d] of Object.entries(db.picks || {})) if (d?.by === uid && !d.br) out.push({ ...view(id, d), no: no.get(id), st: d.status === "done" ? "done" : "open", ...(liveDeli(db, id) ? { giao: liveDeli(db, id).toName } : {}), ...(d.status === "done" ? { doneAt: +d.doneAt || 0, doneByName: String(d.doneByName || "") } : {}) });
   const seen = new Set();
   for (const g of Object.values(db.logs || {}).sort((a, b) => (+b.at || 0) - (+a.at || 0))) {
     const d = g?.kind === "pick" && g.data;
@@ -100,6 +102,7 @@ export function pickAct(db, u, b, now = Date.now(), newId = "") {
   if (b.a !== "new") {
     if (!cur) return bad(404, "Phiếu này không còn nữa, tải lại danh sách");
     if (cur.by !== u.uid) return bad(403, "Chỉ sửa, hủy được phiếu của chính bạn");
+    if (liveDeli(db, id)) return bad(409, "Phiếu này đã giao cho người đi giao, xem ở mục Đơn giao");
     if (cur.status === "done") return bad(409, "Phiếu đã chuyển thành phiếu bán, không sửa, hủy được nữa");
     if (b.v !== undefined && +b.v !== (+cur.editedAt || +cur.at || 0)) return bad(409, "Phiếu vừa được sửa ở máy khác. Xem lại phiếu rồi làm lại");
   }

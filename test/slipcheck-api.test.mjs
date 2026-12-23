@@ -38,7 +38,7 @@ test("khôi phục phiếu cũ, nạp sao lưu, đổi tên màu: không bị ch
   assert.equal(raw("moves").sl.lines[0].color, "Đen tuyền");
 });
 test("trang mở từ bản trước bị chặn ngay lần ghi đầu", async () => {
-  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 9 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 10 })).status, 200);
+  assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 9 })).status, 409); assert.equal((await w("set", { c: "products", id: "B", data: {}, origin: "t", v: 11 })).status, 200);
 });
 test("CR-033: phiếu bán khách lẻ mới phải trả đủ; có khách, xuất khác, sửa phiếu cũ không xét", async () => {
   const S = { type: "out", reason: "store", partner: "", note: "", lines: [L({ qty: 2, unit: 200000 })], at: 7 };

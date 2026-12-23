@@ -73,7 +73,7 @@ export function branchStock(db, br) {
 const name = (l, left) => `${l.code} ${l.color} ${l.size ? "size " + l.size : "SL tổng"} (còn ${left})`;
 
 // Cộng trừ kho tổng. list: [dòng, số cộng (âm là trừ)]. Trả { ops } hoặc lỗi thiếu hàng. Mã, màu, size không còn thì bỏ qua, như app.
-function stock(db, list, now) {
+export function stockOps(db, list, now) {
   const D = new Map();
   const add = (l, size, v) => { if (v) { const k = full({ ...l, size }); const o = D.get(k) || { l: { ...l, size }, v: 0 }; o.v += v; D.set(k, o); } };
   for (const [l, v] of list) {
@@ -123,7 +123,7 @@ export function step(db, b, who, now = Date.now()) {
       br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines, recv: null, hold: b.type === "in" ? lines : [],
       note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", ...(fee ? { feePd, ...(car ? { car } : {}) } : {}), by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
     };
-    if (b.type === "in") { const r = stock(db, lines.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
+    if (b.type === "in") { const r = stockOps(db, lines.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
     const S = branchStock(db, b.br), short = lines.filter((l) => (S.get(full(l)) || 0) < l.qty);
     if (short.length) return bad(409, "Chi nhánh không đủ: " + short.map((l) => name(l, S.get(full(l)) || 0)).join(", "));
     const m = { br: b.br, type: "back", partner: "", lines, restock: null, dest: t.dest, unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist: t.hist, xf: 1 };
@@ -150,7 +150,7 @@ export function step(db, b, who, now = Date.now()) {
     if (!sum(got)) return bad(400, "Không nhận cái nào thì bấm Hủy phiếu");
     const Q = new Map(got.map((l) => [full(l), l.qty])), held = new Map(t.hold.map((l) => [full(l), l.qty]));
     const recv = t.lines.map((l) => ({ ...l, qty: Q.get(full(l)) || 0 })), hold = t.lines.map((l) => ({ ...l, qty: Math.max(l.qty, Q.get(full(l)) || 0) }));
-    const r = stock(db, hold.map((l) => [l, (held.get(full(l)) || 0) - l.qty]), now);
+    const r = stockOps(db, hold.map((l) => [l, (held.get(full(l)) || 0) - l.qty]), now);
     if (r.error) return r;
     const same = recv.every((l, i) => l.qty === t.lines[i].qty);
     return done({ st: "wait_main", recv, hold, hist: H(t, same ? "Chi nhánh xác nhận đủ" : "Chi nhánh sửa số nhận", same ? sum(recv) + " cái" : `${sum(t.lines)} → ${sum(recv)} cái`, who.branch !== t.br) }, r.ops);
@@ -160,11 +160,11 @@ export function step(db, b, who, now = Date.now()) {
     const hist = H(t, "Kho tổng xác nhận");
     if (t.type === "back") {
       if (!m) return bad(404, "Không tìm thấy phiếu trả hàng");
-      const r = stock(db, t.dest === "good" ? t.lines.map((l) => [l, l.qty]) : [], now), { xf, ...rest } = m;
+      const r = stockOps(db, t.dest === "good" ? t.lines.map((l) => [l, l.qty]) : [], now), { xf, ...rest } = m;
       return r.error ? r : done({ st: "done", hist }, [...r.ops, set("bmoves", id, { ...rest, hist })]);
     }
     const lines = t.recv.filter((l) => l.qty), got = new Map(lines.map((l) => [full(l), l.qty]));
-    const r = stock(db, t.hold.map((l) => [l, l.qty - (got.get(full(l)) || 0)]), now);
+    const r = stockOps(db, t.hold.map((l) => [l, l.qty - (got.get(full(l)) || 0)]), now);
     if (r.error) return r;
     const cap = t.fee > 0 ? id.slice(0, 190) + "-phi" : "", car = t.car || "", feePd = t.feePd ?? t.fee;
     const bm = { br: t.br, type: "in", partner: "", lines, restock: null, dest: "", unit: "", note: t.note, by: t.by, byName: t.byName, at: t.at, hist, ...(cap ? { fee: t.fee, feeM: t.feeM, feeCap: cap, feePd, ...(car ? { car } : {}) } : {}) };
@@ -196,7 +196,7 @@ export function step(db, b, who, now = Date.now()) {
   if (b.a === "refuse") return done({ st: t.x.prev, x: null, hist: H(t, side + " không đồng ý hủy", reason, thay) });
   const hist = H(t, side + " đồng ý hủy", "", thay), wasDone = t.x.prev === "done";
   const back = t.type === "in" ? (wasDone ? m?.lines || [] : t.hold).map((l) => [l, +l.qty || 0]) : wasDone && t.dest === "good" ? t.lines.map((l) => [{ ...l, z0: 0 }, -(+l.qty || 0)]) : []; // app cũ cộng phiếu trả vào đúng ô size, không chia theo z0
-  const r = stock(db, back, now);
+  const r = stockOps(db, back, now);
   if (r.error) return r;
   const ops = [...r.ops];
   if (m) { const { xf, ...rest } = m; ops.push(set("bmoves", id, { ...rest, status: "deleted", delAt: now, delBy: who.uid, hist })); }

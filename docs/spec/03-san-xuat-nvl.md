@@ -108,6 +108,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 - BR-SH-01. Quyền: s_pick hoặc s_out. Trường: lines[{code, color, size, qty, unit?}], note, partner hoặc br, fee (chỉ khi gửi chi nhánh), dist {chỉ số dòng: số đã chia}, picks[], hist. Không trừ kho; kho thiếu chỉ cảnh báo "Vẫn lưu được". Tạo xong gửi tin Bàn giao.
 - BR-SH-02. Chia hàng: mỗi khách / chi nhánh tạo một `picks {status:'open', ship, reason:'store'}`; trạng thái part/done theo số còn. Lỗi: "Có dòng chia nhiều hơn số còn lại: …", "Chưa chia cho khách nào", "Phiếu này đã chia hết".
+- BR-SH-04 (CR-012). Hộp lưu phiếu có nơi nhận và hộp chia hàng có ô "Người giao hàng" (Admin, Chủ shop, Thủ kho, người có `s_pick`; một người thì chọn sẵn, bắt buộc chọn). Phiếu có nơi nhận: server tạo luôn phiếu sắp hàng cho phần chưa chia và đơn giao trong cùng một lần ghi. Chưa có tài khoản giao hàng nào thì làm như cũ.
 - BR-SH-03. Chỉ sửa khi còn `open` và chưa có phiếu sắp hàng.
 
 ## 3.6 Vải và NVL (xem i_view, ghi i_edit)
@@ -197,6 +198,28 @@ Trang của Nhân viên giao có ba tab: **Đơn giao** (như trên), **Tìm mã
 | BR-GV-08 | Phiếu sắp hàng chỉ ghi qua `POST /api/viec/pick` (`local/viecpick.mjs`): tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt (người khác 403, đã thành phiếu bán 409). Server kiểm kênh, khách, mã (còn, chưa dừng kinh doanh), màu, size, số nguyên dương; bỏ mọi trường giá |
 | BR-GV-09 | Tạo phiếu: ghi tin "📦 Phiếu sắp hàng mới …" vào Bàn giao như app. Hủy: xóa phiếu và ghi một dòng nhật ký hủy, xóa (`logs` kind `pick`), chủ khôi phục được như phiếu app xóa |
 | BR-GV-10 | Quyền "Lập phiếu sắp hàng" (`accounts.pick`, mặc định bật) bật, tắt ở màn Nhân viên. Người sửa chỉ bật được khi chính mình có `s_pick` |
+
+**Đơn giao từ phiếu sắp hàng (CR-012).** Nhóm `delis`, id là id phiếu sắp hàng; luật `local/giaohang.mjs`, màn hình `local/kamy-giaohang.js`. Không ghi giá, tiền vào nhóm này.
+
+| Trạng thái | Nhãn | Kho | Ai làm gì tiếp |
+| --- | --- | --- | --- |
+| todo | Chờ giao | chưa trừ, "Đang giữ cho phiếu" | Người giao sửa số thực tế rồi Hoàn thành, hoặc Hủy đơn kèm lý do |
+| wait | Chờ xác nhận cuối | đã trừ theo số thực tế, "Đang giao khách" | Xác nhận → done; Trả lại (lý do) → todo, hàng về kho; Hủy (mật mã, lý do) → cancel, hàng về kho |
+| x | Người giao xin hủy | chưa trừ | Đồng ý → cancel; Không đồng ý (giữ hoặc đổi người giao) → todo |
+| done | Hoàn tất | | Có đơn bán, hoặc phiếu chuyển hàng nếu đi chi nhánh |
+| cancel | Đã hủy | | Phiếu sắp hàng bị xóa, để lại nhật ký, số đã chia trả về phiếu trở hàng |
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-GH-01 | Người giao gửi qua `POST /api/viec/giao`: chỉ đơn của mình và đang chờ giao (403, 409). Số thực tế là số nguyên từ 0, đủ mọi dòng, không vượt tồn kho; tất cả bằng 0 thì phải hủy đơn |
+| BR-GH-02 | Shop sửa phiếu trong lúc người giao đang mở đơn: lần gửi theo bản cũ bị từ chối, trang việc báo và điền lại số |
+| BR-GH-03 | Xác nhận, trả lại, hủy, trả lời xin hủy qua `POST /api/giao`: Admin, Chủ shop, người có `t_ok`, không thuộc chi nhánh |
+| BR-GH-04 | Xác nhận cuối tạo đơn bán theo số thực tế, ngày bán là lúc xác nhận; giá điền sẵn: giá trên phiếu → giá gần nhất của khách → giá theo loại khách, sửa được. Khách có tên: khách trả mặc định 0; khách lẻ phải trả đủ (CR-033) |
+| BR-GH-05 | "Đang giao khách" tính vào Vốn thực tế theo giá vốn và Tổng thực tế của mã, không tính doanh thu, lãi, công nợ |
+| BR-GH-06 | Đi chi nhánh: người giao hoàn thành thì tạo phiếu chuyển hàng theo số thực tế (CR-004), không có bước xác nhận cuối |
+| BR-GH-07 | Trang chủ hiện thanh "Có N đơn giao chờ xác nhận, M đơn xin hủy" cho người xác nhận được |
+
+US-GH-01. Given phiếu trở hàng 10 cái cho Lan đã giao cho Tuấn, When Tuấn hoàn thành 8, Then kho giảm 8, Đang giao khách 8, doanh thu và nợ của Lan chưa đổi. US-GH-02. Given đơn trên, When Chủ shop xác nhận giá 180.000, khách trả 0, Then có một đơn bán 8 cái, Lan nợ thêm 1.440.000.
 
 Hai trang này không nạp app; server chỉ gửi đúng các trường trên, không giá, vốn, công nợ. Tự cập nhật khi có thay đổi. Mọi API khác trả 403.
 

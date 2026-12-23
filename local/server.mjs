@@ -24,6 +24,7 @@ import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuy
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
 import { bpriceBad } from "./giaban.mjs";
+import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
@@ -39,12 +40,13 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 10; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 11; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
 const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"), TG_JS = path.join(HERE, "kamy-tygia.js"), TGR_JS = path.join(HERE, "tygia.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
+const GH_JS = path.join(HERE, "kamy-giaohang.js"); // đơn giao từ phiếu sắp hàng (CR-012)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
 
 const readJson = (f, def) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return def; } };
@@ -244,6 +246,7 @@ function canWrite(u, c, id) {
   if (!isMember(u) || isWorker(u) || SERVER_ONLY.has(c)) return false;
   if (u.owner) return true;
   if (c === "carpay") return false; // lần trả đơn vị vận chuyển: qua /api/vanchuyen (CR-014 B)
+  if (c === "delis") return false; // đơn giao: qua /api/giao, /api/viec/giao (CR-012)
   if (c === "transfers") return false; // phiếu chuyển hàng: qua /api/transfer. Admin ghi thẳng được để khôi phục bản sao lưu
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
@@ -400,7 +403,7 @@ const sse = (res, ev, data) => res.write(`event: ${ev}\ndata: ${JSON.stringify(d
 function touchesWorker(u, op) {
   if (JOB_COLLS.includes(op.c)) return true;
   if (u.role === "cut") return op.c === "cutords" && db.cutjobs?.[op.id]?.to === u.uid;
-  return op.c === "partners" || (op.c === "moves" && db.shipjobs?.[op.id]?.to === u.uid) || op.c === "picks" || (op.c === "logs" && op.data?.kind === "pick") || (op.c === ACCOUNTS && op.id === u.uid);
+  return op.c === "partners" || (op.c === "moves" && db.shipjobs?.[op.id]?.to === u.uid) || op.c === "picks" || op.c === "delis" || (op.c === "logs" && op.data?.kind === "pick") || (op.c === ACCOUNTS && op.id === u.uid);
 }
 const KHO_COLLS = ["products", "bmoves", "transfers", "branches"]; // đổi thì bản rút gọn mã hàng của Nhân viên giao khác đi (CR-027)
 function broadcast(op) {
@@ -523,6 +526,29 @@ async function transferApi(req, b, whoNow) {
     return { ok: true, st: r.doc.st, doc: r.doc };
   });
 }
+/* ---------- đơn giao từ phiếu sắp hàng (CR-012, giaohang.mjs) ---------- */
+const canGiao = (u) => canAssign(u) || (hasRight(u, "s_pick") && !branchOf(u)); // người lập phiếu trở hàng, phiếu sắp hàng chọn được người giao
+const shipWorkers = () => Object.entries(db[ACCOUNTS] || {}).filter(([, a]) => a.role === "ship" && !a.locked).map(([uid, a]) => ({ uid, name: a.name, user: a.user }));
+// work: người giao gọi từ trang việc (done, cancel). Còn lại là cửa hàng: assign, confirm, back, cancel, agree, refuse.
+async function deliApi(req, b, whoNow, work) {
+  if (!okName(b.id) || b.id.length > 200) throw new Deny(400, "invalid-argument");
+  const d = db.delis?.[b.id], L = [...(d?.hold || []), ...(db.picks?.[b.id]?.lines || [])];
+  const codes = b.a === "assign" ? [] : [...new Set(L.map((l) => l?.code).filter((c) => okName(c) && Object.hasOwn(db.products || {}, c)))].sort();
+  return withLocks(codes, async () => {
+    const u = whoNow(), who = { uid: u.uid, name: displayName(u), ok: hasRight(u, "t_ok") && (canManageStaff(u) || !branchOf(u)) }; // sau khi chờ khóa
+    if (b.a === "assign" && !work && !canGiao(u)) throw new Deny(403, "Bạn chưa được cấp quyền giao đơn");
+    if (b.a !== "assign" && !work && !who.ok) throw new Deny(403, "Bạn chưa được cấp quyền Xác nhận chuyển hàng, đơn giao");
+    const act = b.a === "cancel" && !work ? withTicket(req, b.act, true) : isObj(b.act) ? { ...b.act } : {};
+    if (!act) throw new Deny(428, "ticket");
+    const reason = b.a === "cancel" && !work && GUARD ? act[WHY] : typeof b.reason === "string" ? b.reason.trim().slice(0, 300) : "";
+    if (reason) act[WHY] = reason;
+    const x = { ...b, reason };
+    const r = work ? deliWork(db, who, x, newId()) : b.a === "assign" ? deliAssign(db, x, who) : deliStep(db, x, who, { move: newId(), pay: newId(), log: newId() });
+    if (r.error) throw new Deny(r.status, r.error);
+    if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
+    return { ok: true, ...(work ? {} : { doc: r.doc || null }) };
+  });
+}
 /* ---------- phí vận chuyển, công nợ đơn vị vận chuyển (CR-014 phần B, vanchuyen.mjs) ---------- */
 // fee: phiếu bán vừa làm từ phiếu sắp hàng có phí trở hàng thì ghi phí; unfee: phiếu bán đã hủy thì xóa phí;
 // pay: trả nợ một đơn vị (chuyến cũ trước); unpay: hủy một lần trả (cần mật mã và lý do).
@@ -633,6 +659,7 @@ function accountList(u) {
   const jobs = {}; // số việc chưa xong của từng người cắt, người giao
   for (const [id, j] of Object.entries(db.cutjobs || {})) if (j.st !== "reported" && db.cutords?.[id]?.status === "open") jobs[j.to] = (jobs[j.to] || 0) + 1;
   for (const [id, j] of Object.entries(db.shipjobs || {})) if (j.st !== "done" && db.moves?.[id]) jobs[j.to] = (jobs[j.to] || 0) + 1;
+  for (const [uid, n] of Object.entries(deliJobs(db))) jobs[uid] = (jobs[uid] || 0) + n; // đơn giao từ phiếu sắp hàng (CR-012)
   return Object.keys(users).map((k) => userByKey(k)).filter((x) => db[ACCOUNTS]?.[x.uid]).map((x) => ({
     uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
     email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: db.staff[x.uid].rights || {} } : {}),
@@ -1362,13 +1389,31 @@ const HTML_FIXES = {
     ["unit:+l.unit||0,cost:oc(l)})),by:old.by", "unit:+l.unit||0,cost:C.type==='in'&&C.fx&&'fx' in C.fx?+l.unit||0:oc(l)})),...(C.fx||{}),by:old.by"],
     ["pcost(l.code,l.color,costAt[l.code]):costAt[l.code])})),by:me||''", "pcost(l.code,l.color,costAt[l.code]):costAt[l.code])})),...(C.fx||{}),by:me||''"],
   ],
+  // CR-012: đơn giao từ phiếu sắp hàng (local/kamy-giaohang.js, luật giaohang.mjs): người giao chọn lúc lưu, lúc chia phiếu trở hàng; cảnh báo bán vào hàng đang giữ.
+  don_giao: [
+    ["<label class=\"f\" for=\"sh-n\">Ghi chú</label>", "${window.kpGh&&(SHIP.tp||SHIP.tb)?kpGh.box():''}<label class=\"f\" for=\"sh-n\">Ghi chú</label>"],
+    ["if('shok' in b.dataset){b.disabled=true;", "if('shok' in b.dataset){const GH=window.kpGh?kpGh.boxOk(!!(SHIP.tp||SHIP.tb)):{};if(!GH)return;b.disabled=true;"],
+    ["await db.doc('ships/'+k.id).update({lines,note,", "await db.doc('ships/'+k.id).update({...GH,lines,note,"],
+    ["await ref.set(x);nid=ref.id;if(!SH", "await ref.set({...x,...GH});nid=ref.id;if(!SH"],
+    ["  <div class=\"row\" style=\"margin-top:14px\"><button class=\"btn\" data-sdok", "  ${window.kpGh&&S.us.length?kpGh.box():''}<div class=\"row\" style=\"margin-top:14px\"><button class=\"btn\" data-sdok"],
+    ["if(!G.length)return toast('Chưa chia cho khách nào');", "if(!G.length)return toast('Chưa chia cho khách nào');const GH=window.kpGh?kpGh.boxOk(true):{};if(!GH)return;"],
+    ["await ref.set(p);ids.push(ref.id);", "await ref.set({...p,...GH});ids.push(ref.id);"],
+    [" const ls=idx.map(i=>{const l=k.lines[i];return{code:l.code,color:l.color,size:l.size,qty:shLeft(k,i)", " const GH=window.kpGh?await kpGh.ask():{};if(!GH)return;const ls=idx.map(i=>{const l=k.lines[i];return{code:l.code,color:l.color,size:l.size,qty:shLeft(k,i)"],
+    ["await ref.set(p);try{pickChat({...p,id:ref.id})}catch{}\n", "await ref.set({...p,...GH});try{pickChat({...p,id:ref.id})}catch{}\n"],
+    ["function viewPick(k0){navMark(viewPick,arguments);", "function viewPick(k0){navMark(viewPick,arguments);if(window.kpGh)setTimeout(()=>kpGh.pick(k0.id),0);"],
+    ["'⚠ Cảnh báo bán âm kho'))return}", "'⚠ Cảnh báo bán âm kho'))return;if(window.kpGh&&!await kpGh.saleOk(C,R))return}"],
+    ["const BK_COLS=['transfers','ksclose',", "const BK_COLS=['transfers','delis','ksclose',"],
+    ["row('🚚 Hàng đang chuyển giữa kho tổng và chi nhánh',v.tr)", "row(kpXf.name('🚚 Hàng đang chuyển giữa kho tổng và chi nhánh'),v.tr)"],
+    ["<span>hàng đang chuyển giữa kho tổng và chi nhánh</span>", "<span>${kpXf.name('hàng đang chuyển giữa kho tổng và chi nhánh')}</span>"],
+    ["<br>🚚 Đang chuyển: ${money(kt)}", "<br>${kpXf.name('🚚 Đang chuyển')}: ${money(kt)}"],
+  ],
 };
 function appHtml() {
   let html = fs.readFileSync(APP_HTML, "utf8").replace(/\r\n/g, "\n");
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
 
@@ -1389,9 +1434,9 @@ const server = http.createServer(async (req, res) => {
       const u = who(req);
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1469,13 +1514,19 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && p === "/api/viec") {
         const day = url.searchParams.get("day") || "";
         const L = u.role === "cut" ? cutList(db, u.uid) : shipList(db, u.uid, /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : vnDay());
-        const pk = u.role === "ship" ? { pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db) } : {}) } : {};
+        const pk = u.role === "ship" ? { giao: deliList(db, u.uid, L.day), pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db) } : {}) } : {};
         return send(res, 200, { name: u.name, role: u.role, ...L, ...pk });
       }
       // CR-027: Nhân viên giao tìm mã, xem tồn và vị trí (không giá), lập, sửa, hủy phiếu sắp hàng của mình
       if (req.method === "GET" && p === "/api/viec/kho") {
         if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
         return send(res, 200, khoList(db, u));
+      }
+      // CR-012: người giao hoàn thành (kho trừ theo số thực tế) hoặc xin hủy đơn
+      if (req.method === "POST" && p === "/api/viec/giao") {
+        if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
+        const b = await jsonBody(req, 1e6);
+        return send(res, 200, await xfSerial(() => deliApi(req, isObj(b) ? b : {}, () => { still(); return u; }, true)));
       }
       if (req.method === "POST" && p === "/api/viec/pick") {
         if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
@@ -1541,8 +1592,12 @@ const server = http.createServer(async (req, res) => {
         data = { ...data, name: u.name, email: u.email };
       }
       if (c === "pin" && kind !== "del" && !(id === "main" && kind === "set" && String(data.hash || "").length > 20)) return send(res, 400, { error: "invalid-argument" });
+      // CR-012: phiếu sắp hàng, phiếu trở hàng gửi kèm người giao (giao): tách ra, đơn giao ghi cùng một lần với phiếu
+      let giao = "";
+      if ((c === "picks" || c === "ships") && isObj(data) && "giao" in data) { const { giao: g, ...rest } = data; data = rest; giao = typeof g === "string" ? g : ""; }
       const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined;
       const next = kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data };
+      if (giao && !canGiao(u)) return send(res, 403, { error: "permission-denied" });
       if (c === "bmoves" && !u.owner && xfDirect(prev, next)) return send(res, 403, { error: "permission-denied" });
       // Ai thuộc chi nhánh nào quyết định được xác nhận bên nào của phiếu chuyển: chỉ Admin, Chủ shop gán.
       if (c === "branches" && !canManageStaff(u) && ["staff", "emails"].some((k) => JSON.stringify(prev?.[k] || []) !== JSON.stringify(next?.[k] || []))) return send(res, 403, { error: "permission-denied" });
@@ -1607,6 +1662,8 @@ const server = http.createServer(async (req, res) => {
         const t = xfRename(db, id, next, ren, { uid: u.uid, name: displayName(u) });
         return t.error ? t : { ops: [...t.ops, ...renameSlips(db, id, ren), ...(moved ? [{ kind: "del", c: "products", id: ren.from }] : [])] };
       };
+      const locked = c === "picks" && prev && !(u.owner && bulk === true) ? pickLock(db, id) : ""; // người giao đã giao hoặc đang xin hủy (CR-012)
+      if (locked) return send(res, 409, { error: locked });
       const opening = u.owner && bulk === true ? "" : otBlock(c, prev, next);
       if (opening) return send(res, 409, { error: opening });
       const same = dup();
@@ -1628,7 +1685,13 @@ const server = http.createServer(async (req, res) => {
       if (!need && autoColl(c)) act[AUTO] = true;
       if (c === "logs" && kind !== "del") { const { why, ...d } = data; data = prev === undefined && act[WHY] ? { ...d, why: act[WHY] } : d; } // lý do lấy từ vé
       if (need && prev === undefined && isRestore(c, id, data, db)) act[RES] = true;
-      const r = moved.ops.length
+      const giaoOps = () => {
+        const w = { uid: u.uid, name: displayName(u) };
+        if (c === "picks") { const r = deliAssign(db, { id, uid: giao, pick: next }, w); return r.error ? r : { ops: [{ kind: "set", c, id, data: next, auto: false }, ...r.ops] }; }
+        const r = shipSplit(db, id, next, giao, w, newId()); return r.error ? r : { ops: [{ kind: "set", c, id, data: r.ship, auto: false }, ...r.ops] };
+      };
+      const r = giao && kind !== "del" ? await xfSerial(() => { const m = giaoOps(); return m.error ? m : writeMany(m.ops, u, act); })
+        : moved.ops.length
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
         : opened().length ? await xfSerial(() => writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...opened()], u, act))
         : await writeDoc(kind, c, id, data, origin, u, act);
@@ -1645,6 +1708,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/transfer") {
       const b = await jsonBody(req, 5e6);
       return send(res, 200, await xfSerial(() => transferApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (req.method === "GET" && p === "/api/giao") return canGiao(u) || hasRight(u, "t_ok") ? send(res, 200, { items: shipWorkers() }) : send(res, 403, { error: "permission-denied" });
+    if (req.method === "POST" && p === "/api/giao") {
+      const b = await jsonBody(req, 1e6);
+      return send(res, 200, await xfSerial(() => deliApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/vanchuyen") {
       const b = await jsonBody(req, 1e5);

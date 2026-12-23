@@ -207,6 +207,8 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 
 Phiếu còn open: trang chủ của Admin, Chủ shop và người có `s_out` (không thuộc chi nhánh) hiện thanh "Có N phiếu sắp hàng chờ duyệt", bấm vào mở danh sách Chờ chuyển (CR-027). Phiếu Nhân viên giao lập không có giá: người chuyển thành phiếu bán chọn khách, điền giá, sửa lần cuối rồi lưu; lúc đó mới trừ kho, ghi công nợ theo giá vừa điền.
 
+Phiếu đã giao cho Nhân viên giao (CR-012) đi theo luồng đơn giao ở `03` §3.8: không đếm ở thanh trên, trong phiếu có ô "Người giao hàng" để chọn, đổi, bỏ. Đơn đang chờ xác nhận cuối hoặc đang xin hủy thì phiếu bị khóa (server 409 khi sửa, xóa, bán), chỉ còn nút "Mở đơn giao". Trong lúc chờ giao, mã hàng hiện "Đang giữ cho phiếu: N", kho chưa trừ; bán vượt số còn lại sau khi giữ thì app hỏi lại.
+
 US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then tồn giảm 5, pick `done` có `moveId`.
 
 ## 1.7 Đơn hàng và in

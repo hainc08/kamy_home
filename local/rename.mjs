@@ -4,8 +4,9 @@
  * Thêm nhóm dữ liệu mới có chứa mã hàng thì thêm vào COLLS kèm ca trong test/rename.test.mjs.
  */
 import { isOpen, branchStock } from "./transfer.mjs";
+import { heldLines } from "./giaohang.mjs";
 
-const COLLS = ["moves", "bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs", "bprice"];
+const COLLS = ["moves", "bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs", "bprice", "delis"];
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 
@@ -53,6 +54,8 @@ export function leftOver(db, code, only = () => true) {
   }
   const xf = Object.values(db.transfers || {}).filter(isOpen).flatMap((t) => t.lines.filter((l) => l.code === code && only(l.color, l.size)));
   add("đang chuyển", xf.reduce((a, l) => a + (+l.qty || 0), 0), xf.length);
+  const dg = heldLines(db).filter((l) => l.code === code && only(l.color, l.size)); // CR-012
+  add("đang giao khách", dg.reduce((a, l) => a + (+l.qty || 0), 0), dg.length);
   const H = {}, hold = (u, l, v) => { if (only(l.color) && (u === "CUT" || own(db.munits, u))) { const o = (H[u] ||= {}); o[l.color] = (o[l.color] || 0) + v; } }; // như mHoldOf trong app; CUT âm là giao không qua phiếu cắt, không phải hàng
   for (const d of Object.values(db.mprod || {})) {
     for (const l of d.lines || []) if (l.code === code) { const q = +l.qty || 0; if (d.from) hold(d.from, l, -q); if (d.op !== "done") hold(l.to, l, q); }

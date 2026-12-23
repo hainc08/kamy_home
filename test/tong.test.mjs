@@ -79,6 +79,13 @@ test("Dòng gọn: khâu bằng 0 thì ẩn, có nhắc hàng đã cắt chưa g
   assert.equal(tongLine(tongOf(b)).text, "");
 });
 
+test("Hàng đang giao khách (CR-012) là một khâu riêng, cộng vào Tổng thực tế; bằng 0 thì ẩn", () => {
+  const t = tongOf({ ...base(), dg: 8 });
+  assert.equal(t.total, tongOf(base()).total + 8);
+  assert.equal(tongLine(t).text, "Kho 40 · Chi nhánh 25 · Đang chuyển 10 · Đang giao khách 8 · Đang làm 230 · Chờ cắt 120 · Tổng thực tế 313");
+  assert.ok(!("dg" in tongOf(base())));
+});
+
 test("Mã không có trong sản xuất: không có dòng nào", () => {
   const t = tongOf({ ...base(), code: "Z9" });
   assert.equal(t.wip + t.wait, 0);

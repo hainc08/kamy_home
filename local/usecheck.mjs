@@ -7,16 +7,16 @@ const NAME = {
   moves: "phiếu kho", bmoves: "phiếu chi nhánh", mprod: "phiếu sản xuất", matmv: "phiếu NVL, vải", mpay: "lần trả tiền công",
   msupay: "lần trả NCC", payments: "lần thu, chi tiền", bpays: "lần thu, chi ở chi nhánh", picks: "phiếu sắp hàng", ships: "phiếu giao",
   cutords: "phiếu cắt", transfers: "phiếu chuyển hàng", cutjobs: "việc cắt", shipjobs: "việc giao", partners: "khách của chi nhánh",
-  capital: "khoản phí vận chuyển", carpay: "lần trả đơn vị vận chuyển",
+  delis: "đơn giao", capital: "khoản phí vận chuyển", carpay: "lần trả đơn vị vận chuyển",
 };
 // Nhóm dữ liệu → [trường trỏ tới mã, các nhóm phiếu cần soi]
 const SCAN = {
-  products: [["code"], ["moves", "bmoves", "mprod", "transfers", "picks", "ships", "cutords", "cutjobs", "shipjobs"]],
+  products: [["code"], ["moves", "bmoves", "mprod", "transfers", "picks", "ships", "cutords", "cutjobs", "shipjobs", "delis"]],
   mats: [["mat"], ["matmv", "mprod", "cutords", "cutjobs"]],
   msup: [["sup", "supId"], ["matmv", "msupay"]],
   munits: [["unit", "from", "to"], ["mprod", "mpay", "cutords", "cutjobs"]],
-  partners: [["partner"], ["moves", "payments", "bmoves", "bpays", "picks", "ships", "transfers"]],
-  branches: [["br", "branch"], ["bmoves", "bpays", "transfers", "partners"]],
+  partners: [["partner"], ["moves", "payments", "bmoves", "bpays", "picks", "ships", "transfers", "delis"]],
+  branches: [["br", "branch"], ["bmoves", "bpays", "transfers", "partners", "delis"]],
   carriers: [["car"], ["capital", "carpay", "ships", "picks", "transfers"]], // đơn vị vận chuyển (CR-014 B)
 };
 const live = (d) => !!d && typeof d === "object" && d.status !== "deleted" && d.st !== "cancel"; // st: phiếu chuyển hàng đã hủy (transfer.mjs)
