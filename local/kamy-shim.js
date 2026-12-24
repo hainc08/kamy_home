@@ -10,6 +10,7 @@
   "use strict";
   // Tăng cùng CLIENT_VER ở server.mjs khi trang mở từ trước không được ghi tiếp: server từ chối lần ghi đầu, trang tự tải lại khi không có form mở.
   const VER = 13;
+  const CUT = window.KPCUT; // trang cắt hàng của Nhân viên cắt (CR-011): dữ liệu đã lọc, lần ghi chỉ nằm trên máy, kamy-cat.js gửi cả gói
   const ORIGIN = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
@@ -21,6 +22,7 @@
 
   /* ---------- người đang đăng nhập ---------- */
   async function getMe() {
+    if (CUT) return (window.KPME = { uid: CUT.uid, user: "", email: "", name: CUT.name, owner: false, role: "cut", member: true, guard: false, vai: 0 });
     const r = await fetch("/api/me", { cache: "no-store" });
     if (r.ok) return (window.KPME = await r.json());
     if (r.status === 401 || r.status === 403) location.reload(); // hết phiên: server trả màn đăng nhập; chỉ còn được vào Bán vải: server chuyển sang /vai/
@@ -87,7 +89,39 @@
   };
   if (typeof addEventListener === "function") addEventListener("offline", () => netBar(true));
   if (typeof addEventListener === "function") addEventListener("online", () => { if (navigator.onLine) netBar(false); });
+  if (CUT) {
+    let base = "{}", wrote = new Set(), t = 0;
+    CUT.write = (kind, c, id, data) => {
+      const T = (cache[c] ||= {}), prev = T[id];
+      if (kind === "update" && prev === undefined) throw err("not-found");
+      if (kind === "del") delete T[id]; else T[id] = kind === "set" ? clone(data) : { ...(prev || {}), ...clone(data) };
+      wrote.add(c + "/" + id); notify(c);
+    };
+    CUT.wrote = () => { const o = {}; for (const k of wrote) { const i = k.indexOf("/"), c = k.slice(0, i), id = k.slice(i + 1); if (cache[c]?.[id]) (o[c] ||= {})[id] = clone(cache[c][id]); } return o; };
+    CUT.rollback = () => { cache = JSON.parse(base); wrote.clear(); notify("*"); };
+    CUT.pull = async () => {
+      const r = await fetch("/api/viec/cut?id=" + encodeURIComponent(CUT.id), { cache: "no-store" });
+      if (r.status === 401) return location.reload();
+      if (r.status === 403 || r.status === 404 || r.status === 409) return CUT.gone?.();
+      if (!r.ok) throw err("unavailable");
+      const b = await r.json();
+      if (CUT.busy) return; // đang gửi: giữ nguyên, máy chủ tự báo nếu số đã đổi
+      if (b.rev === CUT.rev) return;
+      CUT.rev = b.rev; base = JSON.stringify(b.docs); wrote.clear(); cache = b.docs;
+      if (!loaded) { loaded = true; loadedResolve(); }
+      notify("*");
+      setTimeout(() => CUT.fresh?.(), 0);
+    };
+    CUT.soon = () => { clearTimeout(t); t = setTimeout(() => CUT.pull().catch(() => CUT.soon()), loaded ? 300 : 0); };
+  }
   function connect() {
+    if (CUT) {
+      const es = new EventSource("/api/viec/events?cat=1");
+      es.onopen = () => { if (navigator.onLine !== false) netBar(false); };
+      es.addEventListener("viec", CUT.soon); es.addEventListener("cat", CUT.soon);
+      es.onerror = () => { netBar(true); if (es.readyState === EventSource.CLOSED) setTimeout(connect, 3000); };
+      return CUT.soon();
+    }
     const es = new EventSource("/api/events");
     es.onopen = () => { if (navigator.onLine !== false) netBar(false); };
     es.addEventListener("snapshot", (e) => {
@@ -154,6 +188,7 @@
   async function write(kind, c, id, data) {
     await loadedP;
     if (kind !== "del" && !isObj(data)) throw err("invalid-argument", "Dữ liệu ghi phải là object");
+    if (CUT) return CUT.write(kind, c, id, data);
     const t = (cache[c] ||= {});
     const prev = t[id];
     if (kind === "update" && prev === undefined) throw err("not-found", "Không tìm thấy bản ghi " + c + "/" + id);
@@ -193,6 +228,7 @@
       update: (data) => write("update", c, id, data),
       delete: () => write("del", c, id),
       acquire: async ({ holder, ttlMs } = {}) => {
+        if (CUT) return { acquired: true };
         const r = await fetch("/api/acquire", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ c, id, holder, ttlMs }),
@@ -295,7 +331,7 @@
   };
   const sampleTay = Object.assign(() => aiOff(), { json: () => aiOff(), limits: async () => ({ images: true }) });
 
-  const services = { db, user, sample: null, sample_tay: sampleTay, assets, downloads, dictation: makeDictation() };
+  const services = { db, user, sample: null, sample_tay: CUT ? null : sampleTay, assets: CUT ? null : assets, downloads, dictation: makeDictation() };
   ready.then(connect);
   window.claude = {
     use: async (name) => {

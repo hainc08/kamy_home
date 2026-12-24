@@ -51,14 +51,14 @@ export async function openChrome() {
           } catch { S("Fetch.continueRequest", { requestId }).catch(() => {}); }
         })();
       });
-      await Promise.all([S("Runtime.enable"), S("Page.enable"), S("Fetch.enable", { patterns: ["/", "/vai/app.js"].map((x) => ({ urlPattern: base + x, requestStage: "Response" })) }),
+      await Promise.all([S("Runtime.enable"), S("Page.enable"), S("Fetch.enable", { patterns: ["/", "/viec/cat*", "/vai/app.js"].map((x) => ({ urlPattern: base + x, requestStage: "Response" })) }),
         S("Emulation.setDeviceMetricsOverride", vp), S("Page.addScriptToEvaluateOnNewDocument", { source: init + ";\n" + HELPERS })]);
       await S("Network.enable"); await S("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] }); // phông chữ ngoài làm trang chờ mạng
       if (cookie) await S("Network.setCookie", { name: cookie.split("=")[0], value: cookie.split("=").slice(1).join("="), url: base });
       pg.run = async (fn, ...args) => {
         const src = typeof fn === "function" ? `(${fn})(${args.map((a) => JSON.stringify(a)).join(",")})` : fn;
         const r = await S("Runtime.evaluate", { expression: src, awaitPromise: true, returnByValue: true });
-        if (r.exceptionDetails) throw new Error("[trang] " + (r.exceptionDetails.exception?.description || r.exceptionDetails.exception?.value || r.exceptionDetails.text).toString().slice(0, 700));
+        if (r.exceptionDetails) throw new Error("[trang] " + (r.exceptionDetails.exception?.description || r.exceptionDetails.exception?.value || r.exceptionDetails.text).toString().slice(0, 2500));
         return r.result.value;
       };
       pg.ev = (code) => pg.run(`Promise.resolve(__ev(${JSON.stringify(code)}))`);

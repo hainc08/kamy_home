@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 490 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 495 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -283,10 +283,10 @@ File `test/ui/l-taikhoan.mjs`, 25 ca.
 | TK-10 | Chi tiết tài khoản | Vừa | Bố cục danh sách và chi tiết ở 360 px | Nhân viên tên dài | Mở danh sách, chi tiết | Không tràn ngang; nút, ô tích cao ít nhất 44 px; một cột |
 | TK-11 | Chi tiết tài khoản | Vừa | Bố cục danh sách và chi tiết ở 1440 px | Nhân viên tên dài | Mở danh sách, chi tiết | Không tràn ngang; nút, ô tích cao ít nhất 44 px; khối quyền và các khối khác nằm hai cột |
 | CV-01 | Giao việc cắt | Cao | Thủ kho giao phiếu cắt, máy người cắt hiện ngay; đổi người thì chuyển máy | Phiếu #1 chờ cắt; cat1, cat2 đang mở trang việc | Thủ kho mở phiếu → chọn cat1; rồi đổi sang cat2 | Phiếu hiện ở máy cat1, sau khi đổi thì mất ở cat1 và hiện ở cat2; danh sách phiếu cắt ghi tên người cắt |
-| CV-02 | Người cắt | Cao | Bắt đầu cắt, báo cắt xong theo màu, sửa lại; ba con số khớp danh sách trên cả hai máy | cat1 có 3 phiếu, mở ở hai máy | Máy 1 bắt đầu #1; báo xong Đen 98, Trắng 50; Sửa lại | Số: 3-0-3 → 3-1-2 → 2-0-2 → 3-1-2 ở cả hai máy; phiếu cắt và kho không đổi; Bàn giao có tin báo |
-| CV-03 | Người cắt | Vừa | Đang nhập số thì máy khác giao thêm việc, số đang gõ không mất | cat1 đang nhập số báo cắt | Admin giao thêm phiếu #2 | Hiện phiếu #2, ô đang nhập giữ nguyên |
-| CV-08 | Người cắt | Cao | Thủ kho sửa phiếu lúc người cắt đang nhập, số đã gõ vẫn đúng màu | cat1 nhập Đen 98, Trắng 47 cho phiếu #1 | Admin thêm màu Đỏ lên đầu phiếu; cat1 gửi | Đen 98, Trắng 47 giữ đúng màu; Đỏ hiện sẵn số cần cắt |
-| CV-09 | Người cắt | Vừa | Thủ kho đổi số cần cắt, ô chưa gõ lấy số mới | cat1 đang mở ô nhập, chưa gõ | Admin đổi Đen từ 100 thành 80 | Ô Đen hiện 80 |
+| CV-02 | Người cắt | Cao | Mở phiếu là chuyển Đang làm; ba con số khớp danh sách trên cả hai máy | cat1 có 3 phiếu, mở ở hai máy | Máy 1 mở phiếu #1 rồi bấm Việc cắt để quay lại | Số 3-0-3 → 3-1-2 ở cả hai máy; phiếu cắt và kho chưa đổi |
+| CV-03 | Người cắt | Vừa | Đang nhập số thì máy khác giao thêm việc, hoặc thoát ra vào lại: số đang gõ không mất | cat1 đang nhập số cắt phiếu #1 | Admin giao thêm phiếu #2; cat1 về danh sách rồi mở lại #1 | Ô đang nhập giữ nguyên cả hai lần |
+| CV-08 | Người cắt | Cao | Shop sửa phiếu lúc người cắt đang nhập: hiện màu mới, giữ số đã gõ, ô chưa gõ lấy số mới | cat1 gõ Đen 98 cho phiếu #1 (Đen 100, Trắng 50) | Admin thêm màu Đỏ 30, đổi Trắng thành 40 | Đỏ 30, Đen 98, Trắng 40; có câu báo phiếu vừa sửa |
+| CV-09 | Người cắt | Cao | Phiếu bị đổi sang người khác lúc đang nhập thì về danh sách; mở phiếu không phải của mình cũng vậy | cat1 đang mở phiếu #1 | Admin đổi sang cat2; cat1 mở thẳng đường dẫn phiếu #1 | Về danh sách, có câu báo; lần sau không mở được |
 | CV-04 | Người giao | Cao | Người giao thấy khách, địa chỉ, hàng; bấm Đã giao, hoàn tác; không đụng kho và nợ | giao1 có đơn #1 (Chị Lan), #2 (khách lẻ) | Mở trang; bấm Đã giao đơn #1; Hoàn tác | 2-2-0 → 2-1-1 → 2-2-0; không thấy tiền; tồn và công nợ không đổi |
 | CV-05 | Giao đơn | Cao | Giao đơn bán cho người giao ngay trong đơn; đơn đã giao thì khóa chọn | Thủ kho mở đơn #1 | Chọn giao1; giao1 bấm Đã giao; mở lại đơn | Đơn ghi đã giao và giờ giao, không còn ô đổi người |
 | CV-06 | Bán hàng không giao việc | Vừa | Nhân viên Bán hàng không chọn được người giao nhưng xem được ai giao | Đơn #1 đã giao cho giao1 | Bán hàng mở đơn #1 và #2 | #1 ghi tên người giao, không có ô chọn; #2 không có khung |
@@ -645,6 +645,18 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 | KG-04 | CR-042 câu 1 | Cao | Chở sang chi nhánh: chọn chi nhánh làm nơi nhận, người duyệt chuyển hàng như phiếu chuyển chi nhánh | Chi nhánh Quận 1 | Nhân viên giao tìm “quan 1”, chọn, 2 cái, Lưu; chủ shop bấm Chuyển hàng sang chi nhánh, lưu | Phiếu ghi chi nhánh, không hỏi kênh bán; thành phiếu chuyển 2 cái chờ chi nhánh nhận; trang việc ghi Đã chuyển hàng |
 | KG-05 | CR-042, CR-027 (việc nhỏ) | Cao | Nhân viên giao sửa phiếu đúng lúc người duyệt đang mở: báo và không bán theo số cũ | Chủ shop đang duyệt phiếu 2 cái | Nhân viên giao sửa thành 5 cái; chủ shop bấm xác nhận | Báo “vừa sửa phiếu sắp hàng này”, không có đơn bán, kho không đổi |
 | KG-06 | CR-042 câu 2, CR-012 | Cao | Đơn đã giao cho người đi giao: lúc xác nhận cuối cũng ghi được chi phí phát sinh | Phiếu của Chị Hoà giao cho Bạn giao1, đã giao xong 2 cái | Chủ shop mở đơn giao, chi phí 25.000, Xác nhận | Đơn bán 300.000 và một khoản chi 25.000 đã trả |
+
+## Nhân viên cắt tự hoàn thành phiếu cắt, vải trừ ngay (CR-011)
+
+File `test/ui/z-nguoicat.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
+| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
+| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
+| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
+| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
 
 ## CR-039: ô tích NCC đã nhân quy đổi. CR-038: nhập một lúc nhiều mã vải, năm ô khổ × gam/m², cước tổng
 

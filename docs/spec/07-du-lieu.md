@@ -58,7 +58,7 @@ CREATE TABLE docs (
 | staff | uid | rights{31}, levels, perms, updatedAt | | 06 §6.2 |
 | members | uid | name, email, role, joinedAt, seenAt | | 06 §6.2 |
 | accounts | uid | user, name, email, role (admin, shop, sales, stock, cut, ship), locked, at, by, pwAt | | 06 §6.2 |
-| cutjobs | id phiếu cắt | title, to, toName, st (todo, doing, reported), cut[{code, color, qty}], startedAt, reportedAt, by, at | id→cutords; to→accounts | 03 §3.8 |
+| cutjobs | id phiếu cắt | title, to, toName, st (todo, doing), startedAt, doneAt, by, at; bản cũ có st reported, cut[], reportedAt | id→cutords; to→accounts | 03 §3.8 |
 | shipjobs | id đơn bán | title, to, toName, st (todo, done), doneAt, by, at | id→moves; to→accounts | 03 §3.8 |
 | invites | email | email, name, rights, levels, perms, at | | 06 §6.2 |
 | meta/owner | cố định | uid, name | | |
@@ -115,7 +115,7 @@ erDiagram
 | staff, meta | thành viên | Admin; Chủ shop sửa quyền Member qua `/api/accounts` |
 | settings | thành viên | Admin; `app` thêm Chủ shop; `openstock` thêm người có `f_edit`; `stages` thêm người có `m_edit`; `expmulti` thêm người có `i_edit` không thuộc chi nhánh |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
-| cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
+| cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`, `/api/viec/cut`; lưu phiếu cắt mới kèm `catTo`) |
 | delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |
 | transfers | thành viên | chỉ server qua `POST /api/transfer` (`04` §4.1a); Admin ghi thẳng khi sao lưu, khôi phục, xóa toàn bộ |
 | bmoves loại `in`, `back` | thành viên | như transfers; các loại khác theo mặc định |
@@ -168,6 +168,6 @@ Phần app tự ghi kèm (bán trừ tồn, thu tiền trên phiếu bán, may t
 
 **Vé thao tác:** sửa, hủy, xóa, khôi phục phải kèm vé lấy từ `POST /api/pin/ticket` (mật mã + lý do), thiếu thì 428 (`06` §6.3). Áp dụng cho mọi người, kể cả Admin, và cả khi xóa tài khoản. Bản chạy không đăng nhập (`KAMY_AUTH=none`) không chặn, trừ khi đặt `KAMY_GUARD=on` (dùng để kiểm thử).
 
-Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, `POST /api/viec/act` và đăng xuất; mọi API khác trả 403.
+Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, `POST /api/viec/act` và đăng xuất. Nhân viên cắt thêm trang `/viec/cat`, `GET` và `POST /api/viec/cut` (chỉ phiếu của mình, dữ liệu không giá, CR-011); cả hai xem được ảnh mã hàng. Mọi API khác trả 403.
 
 **Phần Bán vải (CR-037):** database MySQL riêng (`VAI_MYSQL_*`), bảng theo `vai/server/db/`; ảnh, sao lưu hằng ngày ở `KAMY_DATA_DIR/vai`. Không đổi bảng nào của Kamyhome. `accounts` thêm trường `vai` (vai trò bên Bán vải, trống là không được vào). Quyền chi tiết bên vải ở nhóm `staff` trong database Bán vải, server tự đồng bộ theo tài khoản Kamyhome. Bảng tài khoản, phiên của Kamy vải gốc không dùng.

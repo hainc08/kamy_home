@@ -1,6 +1,6 @@
 /*
  * Việc được giao (docs/spec/03 mục 3.8). Hàm thuần trên dữ liệu bộ nhớ; server.mjs ghi xuống nơi lưu.
- * cutjobs/{id phiếu cắt}: { title, to, toName, st: todo|doing|reported, cut?, startedAt?, reportedAt?, by, at }
+ * cutjobs/{id phiếu cắt}: { title, to, toName, st: todo|doing, startedAt?, doneAt?, by, at }; bản cũ có st reported, cut (số đã báo, dùng điền sẵn)
  * shipjobs/{id đơn bán}:  { title, to, toName, st: todo|done, doneAt?, by, at }
  * Tách khỏi cutords, moves: app ghi đè phiếu cũng không mất người được giao, và việc giao không thể làm lệch số liệu.
  */
@@ -25,7 +25,7 @@ const numOf = (v) => Math.max(0, Math.round(+v || 0));
 // Chỉ các trường người cắt cần: không giá, không khách, không định mức vải.
 export function cutList(db, uid) {
   const no = numbers(db.cutords);
-  const all = mine(db, KIND.cut, uid).map(([id, j]) => {
+  const items = mine(db, KIND.cut, uid).map(([id, j]) => {
     const d = db.cutords[id], rows = new Map();
     for (const l of d.lines || []) {
       const k = l.code + "|" + l.color;
@@ -33,10 +33,13 @@ export function cutList(db, uid) {
       r.qty += numOf(l.qty);
       rows.set(k, r);
     }
-    return { id, no: no.get(id), at: +d.at || 0, note: String(d.note || ""), st: j.st, lines: [...rows.values()], ...(j.cut ? { cut: j.cut } : {}) };
+    return { id, no: no.get(id), at: +d.at || 0, note: String(d.note || ""), st: j.st === "todo" ? "todo" : "doing", lines: [...rows.values()] };
   }).sort((a, b) => (b.st === "doing") - (a.st === "doing") || a.at - b.at);
-  const items = all.filter((x) => x.st !== "reported"), doing = items.filter((x) => x.st === "doing").length;
-  return { counts: { total: items.length, doing, todo: items.length - doing }, items, reported: all.filter((x) => x.st === "reported") };
+  const doing = items.filter((x) => x.st === "doing").length;
+  // Phiếu mình đã cắt xong (CR-011), mới nhất trước
+  const done = Object.entries(db.cutords || {}).filter(([, d]) => d?.status === "done" && d.doneBy === uid).sort((a, b) => (+b[1].doneAt || 0) - (+a[1].doneAt || 0)).slice(0, 30)
+    .map(([id, d]) => ({ id, no: no.get(id), doneAt: +d.doneAt || 0, lines: (d.cut || []).map((l) => ({ code: String(l.code || ""), name: nameOf(db, l.code), color: String(l.color || ""), qty: numOf(l.qty) })) }));
+  return { counts: { total: items.length, doing, todo: items.length - doing }, items, done };
 }
 
 // Đơn chưa giao (mọi ngày) và đơn đã giao trong ngày day (giờ Việt Nam). Không gửi tiền, giá vốn, công nợ.
@@ -71,10 +74,10 @@ export function assign(db, { k, id, uid }, by, now = Date.now()) {
 
 // Người cắt, người giao bấm trên việc của mình: [trạng thái được phép, trạng thái mới].
 const STEP = {
-  cut: { start: [["todo"], "doing"], report: [["todo", "doing"], "reported"], reopen: [["reported"], "doing"] },
+  cut: { start: [["todo"], "doing"] },
   ship: { done: [["todo"], "done"], undo: [["done"], "todo"] },
 };
-export function workerAct(db, u, { id, a, cut }, now = Date.now()) {
+export function workerAct(db, u, { id, a }, now = Date.now()) {
   const K = KIND[u.role], step = own(STEP[u.role], a), j = own(db[K.jobs], id);
   if (!step) return bad(400, "invalid-argument");
   if (!j || j.to !== u.uid) return bad(403, "Việc này không còn giao cho bạn");
@@ -83,21 +86,7 @@ export function workerAct(db, u, { id, a, cut }, now = Date.now()) {
   if (!step[0].includes(j.st)) return bad(409, "Việc này vừa được cập nhật ở máy khác, xem lại danh sách");
   const data = { ...j, st: step[1] };
   if (a === "start") data.startedAt = now;
-  if (a === "reopen") { delete data.cut; delete data.reportedAt; }
   if (a === "done") data.doneAt = now;
   if (a === "undo") delete data.doneAt;
-  if (a === "report") {
-    const want = new Set((d.lines || []).map((l) => l.code + "|" + l.color)), seen = new Set();
-    if (!Array.isArray(cut) || !cut.length) return bad(400, "Nhập số đã cắt theo từng màu");
-    for (const l of cut) {
-      const key = l?.code + "|" + l?.color;
-      if (!want.has(key) || seen.has(key) || !Number.isInteger(l.qty) || l.qty < 0 || l.qty > 1e6) return bad(400, "Số đã cắt không hợp lệ, tải lại danh sách rồi nhập lại");
-      seen.add(key);
-    }
-    if (!cut.some((l) => l.qty > 0)) return bad(400, "Nhập số đã cắt của ít nhất một màu");
-    data.cut = cut.map((l) => ({ code: l.code, color: l.color, qty: l.qty }));
-    data.startedAt ||= now;
-    data.reportedAt = now;
-  }
   return { c: K.jobs, id, data };
 }

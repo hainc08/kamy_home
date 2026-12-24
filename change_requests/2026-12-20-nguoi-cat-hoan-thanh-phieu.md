@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.4 và 3.8, `07` mục 7.4 khi làm)
-- Trạng thái dev: **Chưa làm**, đợt 4 (chưa merge vào dev). Không có câu nào phải hỏi lại khách, các điểm tự chốt ở cuối file
+- Spec đã chốt: Rồi, 24/12/2026 (`docs/spec/03` mục 3.4 BR-CO-05, mục 3.8 BR-GV-07 đến 14; `07` mục 7.4). Thiết kế: `docs/superpowers/specs/2026-12-24-nguoi-cat-hoan-thanh-phieu-design.md`
+- Trạng thái dev: Đã code, chưa merge vào dev
 - Liên quan: CR-003 (giao việc cắt, trang việc; CR này **thay** bước Thủ kho xác nhận), CR-005 (mật mã khi sửa, xóa), CR-007 (số chờ cắt, đã cắt chưa giao)
 
 ## Yêu cầu (nguyên văn)
@@ -31,6 +31,10 @@ Thêm vào CR này:
 - Trước khi xác nhận, người cắt sửa được mọi ô, kể cả thêm hoặc bớt mã, màu, size, cây vải.
 - Xác nhận xong là cắt xong chính thức, hàng vào phiếu cắt nháp chờ giao như bình thường. Chủ shop nhận thông báo; sau đó chỉ chủ shop sửa được, kèm mật mã và lý do.
 - Người cắt dùng chính hàm cắt hàng của app, không viết lại phép tính, để tồn vải, giá vốn ra y hệt khi chủ shop bấm. Người cắt không thấy giá vải, giá vốn.
+
+## Khách chốt cách làm (24/12/2026)
+
+> Người cắt vải bấm xong thì vải trừ trực tiếp luôn trên hệ thống,
 
 ## Quy tắc
 

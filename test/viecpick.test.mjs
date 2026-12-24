@@ -119,7 +119,9 @@ test("server: chỉ Nhân viên giao đọc được bản rút gọn, không c�
   assert.equal((await call(A.cat1.cookie, "/api/viec/kho")).status, 403);
   assert.equal((await call(A.giao1.cookie, "/_blob/img1")).status, 200);
   assert.equal((await call(A.giao1.cookie, "/_blob/img2")).status, 403);
-  assert.equal((await call(A.cat1.cookie, "/_blob/img1")).status, 403);
+  // CR-011: màn cắt hiện ảnh mã hàng, ảnh khác vẫn cấm
+  assert.equal((await call(A.cat1.cookie, "/_blob/img1")).status, 200);
+  assert.equal((await call(A.cat1.cookie, "/_blob/img2")).status, 403);
   assert.equal((await call(A.giao1.cookie, "/api/snapshot")).status, 403);
 });
 

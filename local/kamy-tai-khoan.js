@@ -331,9 +331,21 @@
     drawJob();
   }
   window.kpJob = kpJob;
+  /* Hộp lưu phiếu cắt mới (HTML_FIXES.cat_vai, CR-011): phải chọn người cắt hoặc Tôi tự cắt. */
+  window.kpCatBox = () => {
+    api("/api/workers").then(({ items }) => {
+      const s = document.getElementById("kpcatto"), L = items.filter((w) => w.role === "cut");
+      if (!s) return;
+      s.insertAdjacentHTML("beforeend", L.map((w) => `<option value="${h(w.uid)}">${h(w.name)} · ${w.wait ? `đang có ${w.wait} phiếu` : "chưa có phiếu nào"}</option>`).join(""));
+      if (!L.length) s.insertAdjacentHTML("afterend", '<div class="hint" style="margin:4px 0 0">Chưa có tài khoản Nhân viên cắt. Tạo ở mục Nhân viên để giao phiếu cho người cắt.</div>');
+    }).catch((e) => A().toast(e.message, 4500));
+    return '<label class="f" for="kpcatto">Người cắt</label><select class="in" id="kpcatto"><option value="">Chọn người cắt</option><option value="me">Tôi tự cắt</option></select>';
+  };
+  window.kpCatTo = () => document.getElementById("kpcatto")?.value || "";
   function drawJob() {
     if (!cur || !cur.el.isConnected) { cur = null; return; }
     const { k, id, el, workers } = cur, j = J[k][id];
+    // Việc báo xong theo cách cũ (trước CR-011) còn giữ số ở j.cut
     const cut = j?.cut ? `<div style="margin-top:6px">Số báo đã cắt: ${j.cut.map((l) => `${h(l.code)} ${h(l.color)} <b>${(+l.qty).toLocaleString("vi-VN")}</b>`).join(" · ")}</div>${A().R?.("m_edit") ? '<div class="hint" style="margin:2px 0 0">Kiểm lại rồi bấm "Báo đã cắt, chuyển giao" để trừ vải.</div>' : ""}` : "";
     const gone = j && !workers.some((w) => w.uid === j.to);
     const pick = canAssign() && j?.st !== "done" ? `<select class="in" style="margin-top:6px" aria-label="${K[k].who}"><option value="">${K[k].none}</option>${gone ? `<option value="${h(j.to)}" selected>${h(j.toName)} (đã khóa hoặc đã xóa)</option>` : ""}${workers.map((w) => `<option value="${h(w.uid)}"${j?.to === w.uid ? " selected" : ""}>${h(w.name)}${w.name !== w.user ? ` (${h(w.user)})` : ""}</option>`).join("")}</select>${workers.length ? "" : `<div class="hint" style="margin:4px 0 0">Chưa có tài khoản ${k === "cut" ? "Nhân viên cắt" : "Nhân viên giao"}. Tạo ở mục Nhân viên.</div>`}` : "";

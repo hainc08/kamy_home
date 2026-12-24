@@ -11,7 +11,7 @@ const call = (ck, p, b) => call0(s.base, ck, p, b);
 const set = (c, id, data) => call(own, "/api/set", { c, id, data });
 const rec = (c) => JSON.parse(fs.readFileSync(path.join(dir, "db", c + ".json"), "utf8"));
 const give = (ck, k, id, uid) => call(ck, "/api/job/assign", { k, id, uid }).then((r) => r.status);
-const act = (who, id, a, cut) => call(A[who].cookie, "/api/viec/act", { id, a, cut }).then((r) => r.status);
+const act = (who, id, a) => call(A[who].cookie, "/api/viec/act", { id, a }).then((r) => r.status);
 const viec = (who, q = "") => call(A[who].cookie, "/api/viec" + q).then((r) => r.body);
 
 before(async () => {
@@ -70,23 +70,14 @@ test("người cắt chỉ thấy phiếu của mình, không có giá; mọi AP
   assert.equal((await call(A.stock.cookie, "/api/viec")).status, 404, "trang việc chỉ cho người cắt, người giao");
 });
 
-test("bắt đầu cắt, báo cắt xong, sửa lại: ba con số khớp danh sách; phiếu cắt không đổi", async () => {
+test("bắt đầu cắt: ba con số khớp danh sách; phiếu cắt không đổi; báo xong kiểu cũ không còn", async () => {
   const truoc = rec("cutords");
   assert.equal(await act("cat1", "c3", "start"), 403, "phiếu của người khác");
-  assert.equal(await act("cat1", "c1", "done"), 400);
+  for (const a of ["done", "report", "reopen"]) assert.equal(await act("cat1", "c1", a), 400, a);
   assert.equal(await act("cat1", "c1", "start"), 200);
   assert.equal(await act("cat1", "c1", "start"), 409, "bấm hai lần ở hai máy");
-  assert.deepEqual((await viec("cat1")).counts, { total: 2, doing: 1, todo: 1 });
-  const D = (d, r) => [{ code: "AO1", color: "Đen", qty: d }, { code: "AO1", color: "Đỏ", qty: r }];
-  for (const cut of [undefined, [], D(0, 0), D(-1, 5), D(1.5, 5), D("9", 5), [{ code: "AO1", color: "Xanh", qty: 5 }], [...D(1, 1), ...D(1, 1)]]) assert.equal(await act("cat1", "c1", "report", cut), 400, JSON.stringify(cut));
-  assert.equal(await act("cat1", "c1", "report", D(98, 50)), 200);
-  let v = await viec("cat1");
-  assert.deepEqual([v.counts, v.items.map((x) => x.id), v.reported.map((x) => x.id)], [{ total: 1, doing: 0, todo: 1 }, ["c2"], ["c1"]]);
-  const chat = Object.values(rec("chat"));
-  assert.match(chat[0].text, /cat1_tk báo cắt xong Phiếu cắt #1: AO1 Đen 98, AO1 Đỏ 50/);
-  assert.equal(await act("cat1", "c1", "reopen"), 200);
-  v = await viec("cat1");
-  assert.deepEqual([v.counts.doing, v.items[0].cut], [1, undefined]);
+  const v = await viec("cat1");
+  assert.deepEqual([v.counts, v.items.map((x) => [x.id, x.st]), v.done], [{ total: 2, doing: 1, todo: 1 }, [["c1", "doing"], ["c2", "todo"]], []]);
   assert.deepEqual(rec("cutords"), truoc);
 });
 
@@ -94,7 +85,7 @@ test("đổi người: người cũ mất việc, người mới bắt đầu t�
   assert.equal(await give(own, "cut", "c1", A.cat1.uid), 200);
   assert.equal(rec("cutjobs").c1.st, "doing", "chọn lại đúng người thì giữ tiến độ");
   assert.equal(await give(own, "cut", "c1", A.cat2.uid), 200);
-  assert.equal(await act("cat1", "c1", "report", [{ code: "AO1", color: "Đen", qty: 1 }]), 403);
+  assert.equal(await act("cat1", "c1", "start"), 403);
   assert.deepEqual((await viec("cat2")).items.map((x) => [x.id, x.st]), [["c1", "todo"], ["c3", "todo"]]);
   await call(own, "/api/update", { c: "cutords", id: "c3", data: { status: "done" } });
   assert.deepEqual((await viec("cat2")).items.map((x) => x.id), ["c1"]);

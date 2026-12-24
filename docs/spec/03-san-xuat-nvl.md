@@ -89,11 +89,12 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 | Trạng thái | Nhãn | Từ → đến | Ai |
 | --- | --- | --- | --- |
 | open | Chờ cắt | (mới) → open | m_edit |
-| done | Đã cắt | open → done khi Báo đã cắt | m_edit |
+| done | Đã cắt | open → done khi Báo đã cắt | m_edit, hoặc Nhân viên cắt được giao phiếu (CR-011) |
 | deleted | Đã xóa | bất kỳ → deleted (xóa mềm, giữ `prev`); khôi phục về `prev` | m_edit + PIN |
 
 - BR-CO-01. Tạo: lines[{code, color, qty}] (qty 0 được — nháp), note "Ghi chú cho người cắt", fabs/fper/fcol (vải và tiêu hao/1 sp; app nhớ thành định mức mã), hist. "Chưa chọn màu cần cắt…". Gửi tin Bàn giao "✂️ Phiếu cắt hàng mới…". Không trừ NVL.
 - BR-CO-02. Báo đã cắt → `mprod` stage cat op in, `to:'CUT'`; cutords {status:'done', doneAt, doneBy, cut[], mdoc}; trừ vải/NVL theo cây (`froll`, `fcol`); lưu số dư vải `fbal`; hỏi xử lý vải thừa: cộng vào tồn / đổi, bán / ghi hao hụt.
+- BR-CO-05 (CR-011). Hộp lưu phiếu cắt **mới** có ô **Người cắt** trên ô ghi chú, bắt buộc chọn: một tài khoản Nhân viên cắt (kèm số phiếu đang chờ) hoặc "Tôi tự cắt". Phiếu và việc giao ghi cùng một lần ở server; người không hợp lệ thì phiếu cũng không lưu. Lưu xong về màn Bàn giao. Bản không đăng nhập không có ô này.
 - BR-CO-03. Kho CUT = Σ dòng to=CUT − Σ dòng from=CUT. "Giao hết": chọn một nơi nhận, điền toàn bộ số còn. Xóa một lần giao → hàng về lại nháp.
 - BR-CO-04. Hàng ở kho cắt nháp và số trên phiếu Chờ cắt hiện ở thẻ mã, chi tiết mã (CR-007, `docs/spec/01` BR-SP-13 đến 15).
 
@@ -188,9 +189,20 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 
 **Trang việc của Nhân viên cắt.** Ba số: Tổng cần làm = Đang làm + Chưa làm. Mỗi phiếu: số phiếu, mã, màu, số lượng, ghi chú.
 
-- "Bắt đầu cắt": Chưa làm → Đang làm.
-- "Báo cắt xong": nhập số thực cắt từng màu (số nguyên, ít nhất một màu lớn hơn 0). Phiếu ra khỏi ba số trên, chuyển xuống mục "Đã báo xong, chờ xác nhận"; Bàn giao có tin báo; trong phiếu cắt hiện số đã báo. Thủ kho kiểm rồi bấm "Báo đã cắt, chuyển giao" như cũ: chỉ lúc đó mới trừ vải.
-- "Sửa lại": khi Thủ kho chưa xác nhận, về Đang làm.
+Bấm phiếu thì mở **màn cắt hàng** (`/viec/cat?id=`), chính là màn "Báo cắt theo phiếu" của app, điền sẵn mã, màu, số lượng, vải, định mức, cây vải trên phiếu (CR-011). Mở lần đầu: Chưa làm → Đang làm.
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-GV-07 | Người cắt sửa được mọi ô trước khi xác nhận. Chỉ xong được khi có số lượng, mỗi mã đã chọn vải và có định mức, vải còn cây thì đã chọn cây, tổng size bằng số đã cắt |
+| BR-GV-08 | Vải thừa: hỏi cộng lại vào tồn, đổi hoặc bán, ghi hao hụt như BR-CO-02. Hộp xác nhận có bảng số phiếu ghi và số đã cắt, vải dùng và còn lại |
+| BR-GV-09 | Bấm Xác nhận là **trừ vải, NVL ngay**; phiếu thành Đã cắt, hàng vào kho cắt nháp, Bàn giao có tin "đã cắt xong, chờ chuyển giao". Không còn bước Thủ kho xác nhận. Mọi bản ghi vào cùng một lần; bấm hai lần hoặc gửi lại khi mất mạng chỉ trừ một lần |
+| BR-GV-10 | Số liệu (tồn, giá vải, định mức, số dư vải) giống từng trường với khi Thủ kho báo cắt trên cùng dữ liệu. Giá do server điền |
+| BR-GV-11 | Máy người cắt không nhận giá, tiền, giá vốn, nhà cung cấp, khách. Chỉ mở được phiếu đang giao cho mình |
+| BR-GV-12 | Vải, định mức hoặc phiếu vừa đổi ở máy khác thì server từ chối (409), số đang điền còn nguyên, xem lại rồi bấm lại. Shop sửa phiếu lúc đang điền: hiện phiếu mới, giữ số người cắt đã gõ |
+| BR-GV-13 | Số điền dở giữ trên máy đó, mở lại điền tiếp. Shop đã sửa phiếu sau đó thì bỏ |
+| BR-GV-14 | Xong rồi người cắt chỉ xem lại (mục "Đã cắt xong", 30 phiếu gần nhất). Ghi sai: Thủ kho, Chủ shop, Admin xóa phiếu báo cắt (mật mã, lý do), vải hoàn lại, phiếu về Chờ cắt cho đúng người đó |
+
+Phiếu "đã báo xong" theo cách cũ (trước CR-011) thành Đang làm, số đã báo được điền sẵn.
 
 **Trang việc của Nhân viên giao.** Ba số: Tổng số đơn = Chưa giao + Đã giao. Gồm mọi đơn chưa giao và đơn đã giao trong ngày đang chọn (mặc định hôm nay, giờ Việt Nam). Mỗi đơn: số đơn, tên khách, điện thoại (bấm gọi), địa chỉ, hàng, số lượng. Nút "Đã giao", "Hoàn tác".
 
