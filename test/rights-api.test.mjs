@@ -136,11 +136,27 @@ test("CR-024 mục 7 (soát): bản ghi quyền đời cũ thiếu khóa thì b�
 test("CR-003: Chủ shop lưu được Cài đặt chung, danh mục chi phí, công đoạn; nhân viên thường thì không", async () => {
   await tat();
   const luu = (ck) => Promise.all(["app", "expmulti", "stages", "fundopen", "la"].map((id) => ghi(ck, "settings", id, { at: 1 })));
-  assert.deepEqual(await luu(cs.cookie), [200, 200, 200, 403, 403]); // tồn quỹ đầu kỳ vẫn chỉ Admin
+  assert.deepEqual(await luu(cs.cookie), [200, 200, 200, 200, 403]); // tồn quỹ đầu kỳ: Admin, Chủ shop
   assert.deepEqual(await luu(nv.cookie), [403, 403, 403, 403, 403]);
+  await tat("r_profit"); assert.equal(await ghi(cs.cookie, "settings", "fundopen", { rows: [], at: 2 }), 403, "tắt quyền xem lợi nhuận thì không ghi tồn quỹ đầu kỳ");
   await tat("i_edit", "m_edit");
   assert.deepEqual((await luu(cs.cookie)).slice(0, 3), [200, 403, 403], "tắt quyền chi phí, sản xuất thì chỉ còn Cài đặt chung");
   await tat();
   const kt = await mkAcc(s.base, own, { user: "ktcaidat", role: "acct" });
   assert.deepEqual((await luu(kt.cookie)).slice(0, 2), [403, 200], "Kế toán lưu danh mục chi phí, không sửa Cài đặt chung");
+});
+
+test("bảng lương: chỉ người xem hoặc ghi chi phí nhận được; người khác vẫn nhận đủ số tiền khoản chi", async () => {
+  const EM = { cats: ["Điện"], emps: [{ name: "Lan Kín", base: 7654321 }], wd: 26 }, LG = { kind: "exp", cat: "Lương nhân viên", amount: 7000000, emp: "Lan Kín", salBase: 7654321, offDays: 2, workDays: 26, note: "Lương Lan Kín (lương tháng 7.654.321 đ)", paid: true, method: "cash", at: 1 };
+  const mo = async (ck) => { const ac = new AbortController(), r = await fetch(s.base + "/api/events", { signal: ac.signal, headers: { cookie: ck } }), rd = r.body.getReader(), o = { t: "" };
+    (async () => { try { for (;;) { const x = await rd.read(); if (x.done) return; o.t += new TextDecoder().decode(x.value, { stream: true }); } } catch { /* đã đóng */ } })();
+    o.dong = () => ac.abort(); for (let i = 0; i < 100 && !/event: snapshot\ndata: .*\n\n/.test(o.t); i++) await new Promise((k) => setTimeout(k, 20)); return o; };
+  assert.equal(await ghi(own, "settings", "expmulti", EM), 200); assert.equal(await ghi(own, "capital", "lg1", LG), 200);
+  const T = {}; for (const [n, role] of [["lgban", "sales"], ["lgkho", "stock"], ["lgketoan", "acct"]]) T[n] = await mo((await mkAcc(s.base, own, { user: n, role })).cookie);
+  // Ghi tiếp trong lúc các máy đang mở app
+  assert.equal(await ghi(own, "settings", "expmulti", { ...EM, wd: 27 }), 200); assert.equal(await ghi(own, "capital", "lg2", { ...LG, amount: 7000001 }), 200); assert.equal(await ghi(own, "capital", "dien", { kind: "exp", cat: "Điện", note: "Tiền điện tháng", amount: 5, at: 1 }), 200);
+  for (let i = 0; i < 100 && !Object.values(T).every((o) => /Tiền điện tháng/.test(o.t)); i++) await new Promise((k) => setTimeout(k, 20));
+  for (const o of Object.values(T)) o.dong();
+  for (const n of ["lgban", "lgkho"]) { assert.doesNotMatch(T[n].t, /Lan Kín|7654321|7\.654\.321|"emps"/, n); assert.match(T[n].t, /"amount":7000000\b/, n); assert.match(T[n].t, /"amount":7000001\b/, n); }
+  for (const x of [/"base":7654321/, /"wd":27/, /"salBase":7654321/]) assert.match(T.lgketoan.t, x, "kế toán vẫn đủ");
 });

@@ -126,6 +126,8 @@
     es.onopen = () => { if (navigator.onLine !== false) netBar(false); };
     es.addEventListener("snapshot", (e) => {
       cache = JSON.parse(e.data);
+      // App chép bảng lương vào máy để mở nhanh: người không được xem thì xóa bản chép cũ
+      if (!cache.settings?.expmulti) try { for (const k of Object.keys(localStorage)) if (k.startsWith("expmulti:")) localStorage.removeItem(k); } catch { /* máy chặn bộ nhớ */ }
       if (!loaded) { loaded = true; loadedResolve(); }
       notify("*");
     });

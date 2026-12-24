@@ -34,8 +34,8 @@ CREATE TABLE docs (
 | partners | tự sinh | kind, name, phone, address, bank, note, branch, nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
 | picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, by, at | →moves, ships | 01 §1.6 |
 | munits | tự sinh | stage, name, phone, note, auto, nd… | | 03 §3.2 |
-| mprod | tự sinh | op, stage, from, lines[{code, color, size?, qty, to, rate, rc, wage}], extra[], wage, wlog, xwage, moveId, br, cfab, fbal, csz, kind, total, partner, note | from/to→munits; moveId→moves | 03 §3.3 |
-| mpay | tự sinh | unit, amount, method, kind, prod, lines, note | →munits, mprod | 03 §3.3 |
+| mprod | tự sinh | op, stage, from, lines[{code, color, size?, qty, to, rate, rc, wage}], extra[], wage, wlog, xwage, moveId, br, cfab, fbal, csz, kind, total, partner, note; dcw (phiếu nhập kho cần đối chiếu), lost (số đã ghi Mất), bu (số thừa đã bù), dc (phiếu bù, mã phiếu nhập kho gốc) | from/to→munits; moveId→moves | 03 §3.3 |
+| mpay | tự sinh | unit, amount (âm khi hoàn tiền đền, có `rf`), method, kind, prod, lines, note; khoản do đối chiếu có dc, code, color, mat | →munits, mprod | 03 §3.3 |
 | cutords | tự sinh | lines, note, fabs, fper, fcol, status, prev, cut[], mdoc, doneAt, doneBy, hist | mdoc→mprod | 03 §3.4 |
 | ships | tự sinh | lines, note, partner, br, fee, status, dist, picks[], hist | →partners, branches, picks | 03 §3.5 |
 | mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, note | | 03 §3.6 |
@@ -58,6 +58,7 @@ CREATE TABLE docs (
 | staff | uid | rights{31}, levels, perms, updatedAt | | 06 §6.2 |
 | members | uid | name, email, role, joinedAt, seenAt | | 06 §6.2 |
 | accounts | uid | user, name, email, role (admin, shop, sales, stock, cut, ship), locked, at, by, pwAt | | 06 §6.2 |
+| recons | id phiếu nhập kho (`mprod` op done) | rows[{code, color, kind (thieu, thua), qty, shares[{to, qty, t (hong, mat), amount, auto, why, wage, back, pay, bu, rf}]}], by, at | id→mprod; shares.to→munits; pay→mpay; bu→mprod | 03 §3.3 |
 | cutjobs | id phiếu cắt | title, to, toName, st (todo, doing), startedAt, doneAt, by, at; bản cũ có st reported, cut[], reportedAt | id→cutords; to→accounts | 03 §3.8 |
 | shipjobs | id đơn bán | title, to, toName, st (todo, done), doneAt, by, at | id→moves; to→accounts | 03 §3.8 |
 | invites | email | email, name, rights, levels, perms, at | | 06 §6.2 |
@@ -113,8 +114,9 @@ erDiagram
 | --- | --- | --- |
 | mọi nhóm (mặc định) | thành viên (Admin, Chủ shop, Bán hàng, Thủ kho đang hoạt động) | thành viên |
 | staff, meta | thành viên | Admin; Chủ shop sửa quyền Member qua `/api/accounts` |
-| settings | thành viên | Admin; `app` thêm Chủ shop; `openstock` thêm người có `f_edit`; `stages` thêm người có `m_edit`; `expmulti` thêm người có `i_edit` không thuộc chi nhánh |
+| settings | thành viên; `expmulti` chỉ người có `i_view` hoặc `i_edit` | Admin; `app` thêm Chủ shop; `fundopen` thêm Chủ shop có `i_view`, `r_profit`; `openstock` thêm người có `f_edit`; `stages` thêm người có `m_edit`; `expmulti` thêm người có `i_edit` không thuộc chi nhánh |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
+| recons | người có `m_pay` (Admin, Chủ shop luôn thấy) | chỉ server: `POST /api/doichieu`, cần `m_pay` và `m_edit` (`03` §3.3); xóa theo phiếu nhập kho |
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`, `/api/viec/cut`; lưu phiếu cắt mới kèm `catTo`) |
 | delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |
 | transfers | thành viên | chỉ server qua `POST /api/transfer` (`04` §4.1a); Admin ghi thẳng khi sao lưu, khôi phục, xóa toàn bộ |

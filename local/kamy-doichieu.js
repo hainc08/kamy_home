@@ -1,0 +1,184 @@
+/*
+ * Đối chiếu thừa, thiếu lúc hoàn thiện nhập kho (CR-018). Server ghép doichieu.mjs (bỏ export) vào đầu file này: dcList, dcFlow, dcBack, dcItems...
+ * - after(id): phiếu nhập kho vừa lưu có dòng thiếu, thừa thì mở bảng; người không có quyền trả công thì chỉ báo, khoản đó nằm ở Chưa xác định.
+ * - open(id): bảng đối chiếu. Mỗi mã, màu một thẻ: từng nơi đã nhận, trả, giữ; điền số cái từng nơi chịu. Dòng để trống là Để sau.
+ * - list(unit): danh sách Thừa, thiếu, đền ở phần công nợ. unitHTML(u): cùng danh sách trong sổ của từng nơi.
+ * HTML_FIXES.doi_chieu nối app vào window.kpDc. Số đếm chờ ở trang chủ: bars() trong kamy-chuyen.js.
+ */
+(() => {
+  const A = () => window.KPAPP || {};
+  const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch { return d; } };
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const vnd = (n) => Math.round(+n || 0).toLocaleString("vi-VN");
+  const num = (s) => { const v = String(s ?? "").replace(/[^\d]/g, ""); return v === "" ? 0 : +v; };
+  const toast = (t, ms = 4500) => g(() => A().toast(t, ms));
+  const raw = (c) => g(() => window.kpRaw(c), {}) || {};
+  const DB = () => ({ mprod: raw("mprod"), mpay: raw("mpay"), munits: raw("munits"), recons: raw("recons"), bmoves: raw("bmoves") });
+  const R = (k) => g(() => A().R(k) !== false, false);
+  const can = () => R("m_pay") && R("m_edit") && !g(() => A().myBr(), "");
+  const day = (t) => new Date(t).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  const no = (id) => g(() => A().ono(id), id);
+  const nameOf = (db, u) => (u === "shop" ? "Shop chịu" : u === "none" ? "Hoàn thiện" : db.munits[u]?.name || "(nơi đã xóa)");
+  let WK = {}; // tài khoản Nhân viên cắt: uid → tên
+  const workers = async () => { try { const r = await fetch("/api/workers"); if (r.ok) WK = Object.fromEntries((await r.json()).items.filter((x) => x.role === "cut").map((x) => [x.uid, x.name || x.user])); } catch {} };
+
+  // Tiền đền mỗi cái: giá trị trước công đoạn đó cộng công nơi đó đã nhận cho cái đó. Hoàn thiện không được công cho hàng hỏng nên không cộng. null: chưa có giá thành.
+  function perOf(db, F, u, code) {
+    const st = u.startsWith("u:") ? "cat" : db.munits[u]?.stage; if (!st) return null;
+    const v = g(() => A().penPer(code, st), 0); return v > 0 ? v + (st === "ht" || st === "cat" ? 0 : F.units[u]?.wage || 0) : null;
+  }
+  // Nơi chọn được: các nơi đã từng giữ (trừ hoàn thiện với hàng thừa); thợ đã cắt mã này đứng đầu, thợ khác nằm sau nút.
+  function places(db, d, r, F) {
+    const SO = Object.keys(g(() => A().STG, {}) || {}), ix = (u) => SO.indexOf(db.munits[u]?.stage);
+    const L = Object.values(F.units).filter((x) => db.munits[x.unit] && (x.got || x.gave || x.loss) && (r.kind === "thieu" || x.unit !== d.from)).sort((a, b) => ix(a.unit) - ix(b.unit)).map((x) => ({ to: x.unit, x }));
+    if (r.kind === "thua") return L;
+    const C = new Map(); for (const [u, x] of Object.entries(db.munits)) if (x.stage === "cat") C.set(u, { to: u, cut: 0, name: x.name });
+    for (const [uid, name] of Object.entries(WK)) { const u = dcCutter(db, uid, name) || "u:" + uid; const o = C.get(u) || { to: u, name }; o.cut = F.cut.by[uid] || 0; C.set(u, o); }
+    for (const [u, o] of C) if (!o.cut && F.cut.by[db.munits[u]?.uid]) o.cut = F.cut.by[db.munits[u].uid];
+    const T = [...C.values()], did = T.filter((o) => o.cut), some = did.length > 0;
+    return [...T.map((o) => ({ ...o, more: some && !o.cut })).sort((a, b) => (b.cut || 0) - (a.cut || 0)), ...L.filter((x) => db.munits[x.to].stage !== "cat")];
+  }
+
+  /* ---------- bảng đối chiếu ---------- */
+  let CUR = null; // { id, rows: [{r, F, L}] }
+  const inp = (k, v, ph, w) => `<input class="in" inputmode="numeric" data-dq="${h(k)}" value="${v ? vnd(v) : ""}" placeholder="${ph}" style="width:${w}px;text-align:right">`;
+  function placeHTML(db, i, r, F, p, old) {
+    const u = p.to, x = p.x, S = (old?.shares || []).filter((s) => s.to === u), q = (t) => S.find((s) => (s.t || "") === t), nm = u === "shop" ? "Shop chịu" : u === "none" ? "Không nơi nào nhận" : p.name || nameOf(db, u);
+    const st = u.startsWith("u:") ? "cat" : db.munits[u]?.stage, lech = x && x.got !== x.gave + x.loss - x.extra;
+    let sub = u === "shop" ? "Không trừ tiền ai" : u === "none" ? "Ghi thừa ở hoàn thiện như trước nay" : x ? `nhận ${x.got} · trả ${x.gave}${x.loss ? ` · báo hỏng, thiếu ${x.loss}` : ""}${x.extra ? ` · báo thừa ${x.extra}` : ""} · còn giữ ${x.hold}` : p.cut ? `đã cắt ${p.cut}` : "thợ cắt";
+    if (r.kind === "thua" && x) { const b = dcBack(db, u, r.code, r.color, r.qty); sub += b.lost > 0 ? ` · đã báo thiếu ${b.lost}, bù được ${b.max}` : ` · bù được ${b.max}`; }
+    const k = `${i}|${u}`;
+    return `<div class="kpdcp${lech ? " l" : ""}"${p.more ? " data-more hidden" : ""} data-pl="${h(k)}"><div class="n"><b>${h(nm)}</b>${st ? ` <small>${h(g(() => A().STG[st], "") || "")}</small>` : ""}${lech ? ' <small class="w">nhận và trả lệch nhau</small>' : ""}<div class="hint" style="margin:0">${sub}</div></div>
+      <div class="q">${r.kind === "thieu" ? `<label>Hỏng${inp(k + "|hong", q("hong")?.qty, "0", 56)}</label><label>Mất${inp(k + "|mat", q("mat")?.qty, "0", 56)}</label>` : `<label>Bù${inp(k + "|", S[0]?.qty, "0", 56)}</label>${u === "none" ? "" : `<label>Công / cái${inp(k + "|w", S.length ? S[0].wage : x?.wage, "0", 88)}</label>`}`}</div>
+      <div class="a" data-am="${h(k)}"></div></div>`;
+  }
+  async function open(id, o = {}) {
+    if (!can()) return toast("Bạn chưa được cấp quyền trả công, sửa sản xuất nên không đối chiếu được");
+    await workers();
+    const db = DB(), d = db.mprod[id]; if (!d) return toast("Phiếu này không còn");
+    const rec = db.recons[id], rows = dcList(d).map((r) => { const F = dcFlow(db, r.code, r.color); return { r, F, L: [...places(db, d, r, F), { to: r.kind === "thieu" ? "shop" : "none" }], old: (rec?.rows || []).find((x) => dcKey(x) === dcKey(r)) }; });
+    CUR = { id, rows, why: {} };
+    // Tiền đã lưu khác số tự điền thì giữ số đã lưu
+    for (const [i, x] of rows.entries()) for (const s of x.old?.shares || []) if (s.t && s.to !== "shop" && s.amount !== null && s.amount !== s.auto) CUR.why[`${i}|${s.to}|${s.t}`] = { amt: s.amount, why: s.why || "" };
+    A().sheet(`<div id="kpdc"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">Đối chiếu thừa, thiếu</h2><button class="btn g" data-dcx>${o.back ? "‹ Quay lại" : "Đóng"}</button></div>
+      <div class="hint" style="margin:4px 0 8px">Phiếu nhập kho ${h(no(id))} · ${day(d.at)}. Phiếu đã lưu xong. Điền số cái từng nơi chịu, dòng nào chưa rõ thì để trống.</div>
+      ${rows.map((x, i) => `<div class="kpdcc" data-row="${i}"><div class="t"><b>${h(x.r.code)} ${h(x.r.color)}</b><b class="${x.r.kind}">${x.r.kind === "thieu" ? "Thiếu, hỏng" : "Thừa"} ${x.r.qty} cái</b></div>
+        <div class="hint" style="margin:0 0 6px">Đã cắt ${x.F.cut.qty} · đã nhập kho ${x.F.kho}${x.old ? " · <b>đã đối chiếu</b>, sửa thì hỏi mật mã và lý do" : ""}</div>
+        ${x.L.map((p) => placeHTML(db, i, x.r, x.F, p, x.old)).join("")}${x.L.some((p) => p.more) ? '<button class="btn g s" data-dcmore style="margin-top:6px">Thợ cắt khác</button>' : ""}
+        <div class="left" data-left="${i}"></div></div>`).join("")}
+      <div class="note" data-dctong style="margin-top:8px"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-dcsave>Lưu đối chiếu</button><button class="btn g" data-dcx>Để sau</button></div></div>`);
+    const sh = $("#sh"); calc(db);
+    sh.oninput = (e) => { const t = e.target; if (t.dataset?.dq != null || t.dataset?.da != null) { const v = num(t.value); t.value = t.value.trim() === "" ? "" : vnd(v); g(() => { A().dirty = true; }); if (t.dataset.da != null) (CUR.why[t.dataset.da] ||= {}).amt = t.value === "" ? null : v; calc(db); } else if (t.dataset?.dw != null) (CUR.why[t.dataset.dw] ||= {}).why = t.value; };
+    sh.onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if ("dcmore" in b.dataset) { $$("[data-more]", b.parentElement).forEach((x) => (x.hidden = false)); return b.remove(); }
+      if ("dcx" in b.dataset) { shut(); return o.back ? o.back() : undefined; }
+      if ("dcsave" in b.dataset) {
+        const P = payload(); if (P.error) return toast(P.error); if (!P.rows.length) return toast("Chưa điền nơi nào. Chưa rõ thì bấm Để sau.");
+        b.disabled = true; const ok = await api({ id, rows: P.rows }); if (!ok) { b.disabled = false; return; }
+        shut(); toast(P.rows.length < CUR.rows.length ? "Đã lưu. Dòng để trống nằm ở mục Thừa, thiếu, đền: Chưa xác định" : "Đã lưu đối chiếu"); if (o.back) setTimeout(o.back, 250);
+      }
+    };
+  }
+  const shut = () => { g(() => { A().dirty = false; }); const s = $("#sh"); s.oninput = null; g(() => A().close()); };
+  const val = (k) => num($(`#kpdc [data-dq="${CSS.escape(k)}"]`)?.value);
+  function calc(db) {
+    let T = 0, back = 0, wait = 0;
+    CUR.rows.forEach(({ r, F, L }, i) => {
+      let n = 0;
+      for (const p of L) {
+        const k = `${i}|${p.to}`, box = $(`#kpdc [data-am="${CSS.escape(k)}"]`); let html = "";
+        if (r.kind === "thieu") for (const t of ["hong", "mat"]) {
+          const q = val(`${k}|${t}`), kk = `${k}|${t}`; n += q; if (!q || p.to === "shop") continue;
+          const per = perOf(db, F, p.to, r.code), auto = per === null ? null : Math.round(per * q), w = CUR.why[kk]; if (w && w.q !== undefined && w.q !== q) { delete w.amt; } if (w) w.q = q;
+          const amt = w && w.amt !== undefined ? w.amt : auto; T += amt || 0;
+          html += `<div class="m"><span>Trừ đền ${t === "mat" ? "mất" : "hỏng"} ${q} cái${per === null ? " · <b>chưa có giá thành</b>" : ` × ${vnd(per)}`}</span><input class="in" inputmode="numeric" data-da="${h(kk)}" value="${amt === null ? "" : vnd(amt)}" placeholder="điền sau" style="width:112px;text-align:right"></div>${auto !== null && amt !== auto ? `<input class="in" data-dw="${h(kk)}" value="${h(w?.why || "")}" placeholder="Lý do sửa tiền đền" style="margin-top:4px">` : ""}`;
+        } else {
+          const q = val(`${k}|`); n += q;
+          if (q && p.to !== "none") { const b = dcBack(db, p.to, r.code, r.color, q), w = val(`${k}|w`); back += b.refund; html = q > b.max ? `<b class="pos">Chỉ bù được ${b.max} cái</b>` : `${b.held ? `Số đang giữ ${b.hold} → ${b.hold - b.held}. ` : ""}${b.refund ? `Hoàn tiền đền ${vnd(b.refund)} đ. ` : ""}${w ? `Cộng công ${vnd(w * q)} đ.` : ""}`; }
+        }
+        // chỉ vẽ lại khi khung đổi, để không mất con trỏ ở ô tiền, ô lý do
+        const f = document.activeElement, keep = box && box.contains(f) ? f : null;
+        if (box && box.kpH !== html) { const at = keep && [keep.dataset.da != null ? "da" : "dw", keep.dataset.da ?? keep.dataset.dw]; box.kpH = html; box.innerHTML = html; if (at) { const el = $(`[data-${at[0]}="${CSS.escape(at[1])}"]`, box); if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } } }
+      }
+      const e = $(`#kpdc [data-left="${i}"]`), d = r.qty - n; if (!n) wait++;
+      e.className = "left" + (n && d ? " b" : ""); e.textContent = !n ? "Để trống: chưa xác định" : d > 0 ? `Còn ${d} cái chưa chọn` : d < 0 ? `Chọn nhiều hơn ${-d} cái` : "Đủ";
+    });
+    const w = $("#kpdc [data-dctong]"); w.innerHTML = [T && `Trừ công nợ các nơi: <b>${vnd(T)} đ</b>`, back && `Hoàn tiền đền: <b>${vnd(back)} đ</b>`, wait && `${wait} dòng chưa xác định`].filter(Boolean).join(" · ") || "Chưa trừ tiền ai."; w.hidden = !w.innerHTML;
+  }
+  function payload() {
+    const rows = [], db = DB();
+    for (const [i, { r, F, L }] of CUR.rows.entries()) {
+      const shares = [];
+      for (const p of L) {
+        const k = `${i}|${p.to}`;
+        if (r.kind === "thieu") for (const t of ["hong", "mat"]) {
+          const q = val(`${k}|${t}`); if (!q) continue; if (p.to === "shop") { shares.push({ to: "shop", qty: q, t }); continue; }
+          const per = perOf(db, F, p.to, r.code), auto = per === null ? null : Math.round(per * q), w = CUR.why[`${k}|${t}`], amount = w && w.amt !== undefined ? w.amt : auto;
+          if (auto !== null && amount === null) return { error: `${r.code} ${r.color}: điền tiền đền, hoặc 0 nếu không trừ` };
+          if (auto !== null && amount !== auto && !(w.why || "").trim()) return { error: `${r.code} ${r.color}: ghi lý do sửa tiền đền` };
+          shares.push({ to: p.to, qty: q, t, amount, auto, ...(auto !== amount && w?.why ? { why: w.why.trim() } : {}) });
+        } else { const q = val(`${k}|`); if (q) shares.push({ to: p.to, qty: q, ...(p.to === "none" ? {} : { wage: val(`${k}|w`) }) }); }
+      }
+      const n = shares.reduce((a, s) => a + s.qty, 0); if (!n) continue;
+      if (n !== r.qty) return { error: n < r.qty ? `${r.code} ${r.color}: còn ${r.qty - n} cái chưa chọn` : `${r.code} ${r.color}: chọn nhiều hơn ${n - r.qty} cái` };
+      rows.push({ kind: r.kind, code: r.code, color: r.color, shares });
+    }
+    return { rows };
+  }
+  async function api(b) {
+    const go = async () => { try { const r = await fetch("/api/doichieu", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, act: window.kpAct ? window.kpAct() : {} }) }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; } catch { return { status: 0 }; } };
+    let r = await go();
+    if (r.status === 428 && window.kpPinGate) { if (window.kpTicket) window.kpTicket.dead = true; if (!(await window.kpPinGate("sửa đối chiếu thừa, thiếu"))) return false; r = await go(); if (r.status === 200 && window.kpTicket) window.kpTicket.used = Date.now(); }
+    if (r.status === 200) return true;
+    toast(r.error && r.error !== "ticket" ? r.error : r.status ? "Chưa lưu được, thử lại" : "Mất mạng, chưa lưu được", 6000); return false;
+  }
+
+  /* ---------- danh sách ở phần công nợ ---------- */
+  const ST = { wait: ["Chưa xác định", "#b45309"], noprice: ["Chưa có giá thành", "#b45309"], pen: ["Đã trừ", "#b91c1c"], back: ["Đã hoàn", "#15803d"], shop: ["Shop chịu", "#475569"], plus: ["Ghi thừa", "#1d4ed8"] };
+  const line = (db, x) => `<button type="button" class="kpdcl" data-kpdci="${h(x.id)}"><span><b>${h(x.code)} ${h(x.color)}</b> · ${h(x.kind)} <b>${x.qty}</b><small>${day(x.at)} · ${x.unit ? h(nameOf(db, x.unit)) : "chưa chọn nơi"} · phiếu ${h(no(x.id))}</small></span><span class="r"><b>${x.amount ? vnd(Math.abs(x.amount)) : x.wage ? "công " + vnd(x.wage) : ""}</b><small style="color:${ST[x.st][1]}">${ST[x.st][0]}</small></span></button>`;
+  const FL = { unit: "", q: "", st: "", from: "", to: "" };
+  const picked = (db) => { const q = g(() => A().norm(FL.q), FL.q.toLowerCase()) || "", f = FL.from ? new Date(FL.from + "T00:00").getTime() : 0, t = FL.to ? new Date(FL.to + "T23:59:59").getTime() : Infinity; return dcItems(db).filter((x) => (!FL.unit || x.unit === FL.unit) && (!FL.st || x.st === FL.st) && (!q || (g(() => A().norm(x.code + " " + x.color), "") || "").includes(q)) && x.at >= f && x.at <= t); };
+  function body() {
+    const db = DB(), L = picked(db), s = (f, v) => L.filter(f).reduce((a, x) => a + v(x), 0);
+    return `<div class="tot" style="margin:8px 0"><span>Thiếu, hỏng, mất</span><b>${s((x) => x.kind !== "Thừa", (x) => x.qty)} cái</b><span>Thừa</span><b>${s((x) => x.kind === "Thừa", (x) => x.qty)} cái</b><span>Đã trừ công nợ</span><b class="money">${vnd(s((x) => x.st === "pen", (x) => x.amount))} đ</b><span>Đã hoàn</span><b class="money">${vnd(-s((x) => x.st === "back", (x) => x.amount))} đ</b></div>${L.slice(0, 300).map((x) => line(db, x)).join("") || '<div class="hint">Không có khoản nào.</div>'}${L.length > 300 ? `<div class="hint">Còn ${L.length - 300} khoản cũ hơn, lọc theo ngày để xem.</div>` : ""}`;
+  }
+  function list(st) {
+    if (!R("m_pay")) return toast("Bạn chưa được cấp quyền xem tiền công"); if (typeof st === "string") Object.assign(FL, { unit: "", q: "", from: "", to: "", st });
+    const db = DB(), us = [...new Set(dcItems(db).map((x) => x.unit).filter((u) => u && u !== "shop"))].sort((a, b) => nameOf(db, a).localeCompare(nameOf(db, b), "vi"));
+    A().sheet(`<div id="kpdcl"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">Thừa, thiếu, đền</h2><button class="btn g" data-dcx>Đóng</button></div>
+      <div class="kpdcf"><select class="in" data-f="unit"><option value="">Tất cả các nơi</option>${us.map((u) => `<option value="${h(u)}"${u === FL.unit ? " selected" : ""}>${h(nameOf(db, u))}</option>`).join("")}</select><select class="in" data-f="st"><option value="">Mọi trạng thái</option>${Object.entries(ST).map(([k, v]) => `<option value="${k}"${k === FL.st ? " selected" : ""}>${v[0]}</option>`).join("")}</select>
+      <label>Từ ngày<input class="in" type="date" data-f="from" value="${FL.from}"></label><label>Đến ngày<input class="in" type="date" data-f="to" value="${FL.to}"></label><input class="in w" data-f="q" value="${h(FL.q)}" placeholder="Tìm mã, màu"></div><div data-dcb>${body()}</div></div>`);
+    const sh = $("#sh"); sh.oninput = (e) => { const k = e.target.dataset?.f; if (!k) return; FL[k] = e.target.value; $("[data-dcb]", sh).innerHTML = body(); };
+    sh.onclick = (e) => { if (e.target.closest("[data-dcx]")) shut(); };
+  }
+  function view(id, back) { const db = DB(), d = db.mprod[id]; if (dcNeeds(d) && can()) return open(id, { back }); g(() => A().viewMDoc(d ? { ...d, id } : null)); }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-kpdci],[data-kpdco],[data-kpdcs]"); if (!b) return; e.stopPropagation();
+    if (b.dataset.kpdcs != null) return list(b.dataset.kpdcs); if (b.dataset.kpdco) return open(b.dataset.kpdco); view(b.dataset.kpdci, $("#kpdcl") ? () => list() : null);
+  }, true);
+
+  window.kpDc = {
+    open, list,
+    count: () => (can() ? g(() => dcItems(DB()).filter((x) => x.st === "wait" || x.st === "noprice").length, 0) : 0),
+    async after(id) {
+      for (let i = 0; i < 20 && !raw("mprod")[id]; i++) await new Promise((r) => setTimeout(r, 100));
+      if (!dcNeeds(raw("mprod")[id])) return;
+      if (!can()) return toast("Phiếu có hàng thừa hoặc thiếu, chờ người có quyền trả công đối chiếu", 6000);
+      await open(id); await new Promise((res) => { const t = setInterval(() => { if (!$("#ov")?.classList.contains("on") || !$("#kpdc")) { clearInterval(t); res(); } }, 200); });
+    },
+    btn: (d) => (dcNeeds(raw("mprod")[d?.id]) && can() ? `<button class="btn" data-kpdco="${h(d.id)}">Đối chiếu thừa, thiếu</button>` : ""),
+    link: () => { const n = window.kpDc.count(); return R("m_pay") ? `<button class="btn g" data-kpdcs style="width:100%;margin:0 0 6px">⚖️ Thừa, thiếu, đền${n ? ` · <b class="pos">${n} khoản chưa xong</b>` : ""}</button>` : ""; },
+    unitHTML(u) { if (!R("m_pay")) return ""; const db = DB(), L = dcItems(db).filter((x) => x.unit === u); return L.length ? `<h3 style="margin:14px 0 6px">⚖️ Thừa, thiếu, đền (${L.length})</h3>${L.slice(0, 60).map((x) => line(db, x)).join("")}` : ""; },
+  };
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#kpdc .kpdcc{border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:0 0 10px;background:#fff}#kpdc .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px}#kpdc .thieu{color:#b91c1c}#kpdc .thua{color:#1d4ed8}
+#kpdc .kpdcp{border-top:1px solid #e2e8f0;padding:8px 0}#kpdc .kpdcp.l{background:#fffbeb}#kpdc .kpdcp .w{color:#b45309;font-weight:700}#kpdc .kpdcp small{color:#64748b}
+#kpdc .q{display:flex;gap:12px;margin-top:4px;flex-wrap:wrap}#kpdc .q label{display:flex;align-items:center;gap:6px;font-size:14px}#kpdc .q .in,#kpdc .m .in{margin:0;min-height:44px}
+#kpdc .a{font-size:14px;margin-top:4px}#kpdc .m{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}#kpdc .left{font-weight:700;margin-top:6px;color:#475569}#kpdc .left.b{color:#b91c1c}
+.kpdcl{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:0;border-top:1px solid #e2e8f0;padding:9px 2px;min-height:44px;cursor:pointer}.kpdcl small{display:block;color:#64748b;font-size:12.5px}.kpdcl .r{text-align:right;white-space:nowrap}.kpdcl>span:first-child{min-width:0;overflow-wrap:anywhere}
+.kpdcf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}.kpdcf .in{width:100%;min-width:0;margin:0}.kpdcf .w{grid-column:1/-1}.kpdcf label{font-size:12.5px;color:#64748b;min-width:0}
+</style>`);
+})();

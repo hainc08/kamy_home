@@ -223,7 +223,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
      ===================================================================== */
   const COLL = {
     products: "Mã hàng", moves: "Phiếu kho", payments: "Thu chi", partners: "Khách / NCC", mats: "Nguyên vật liệu", matmv: "Phiếu NVL",
-    bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", capital: "Vốn, chi phí", msup: "NCC nguyên vật liệu",
+    bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", recons: "Đối chiếu thừa, thiếu", capital: "Vốn, chi phí", msup: "NCC nguyên vật liệu",
     msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", transfers: "Phiếu chuyển hàng", delis: "Đơn giao", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
     ships: "Phiếu trở hàng", cutords: "Phiếu cắt hàng", staff: "Nhân viên", invites: "Lời mời nhân viên", settings: "Cài đặt", pin: "Mật mã sửa, xóa",
     proofs: "Chứng từ", matskip: "Bỏ qua NVL", matgroups: "Nhóm phụ kiện", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:",

@@ -8,6 +8,8 @@ import { cutSnap, cutDone, rolls } from "../local/catvai.mjs";
 
 const U = { uid: "c1", name: "Bạn cắt" }, NOW = 1.7e12;
 const KIN = ["88777", "99123", "40111", "45222", "41234", "533", "7111", "NCC Vải Kín", "Chị Lan"];
+// Tìm nguyên số: mốc giờ 13 chữ số có thể tình cờ chứa 533 ở giữa. Trả đoạn chữ quanh chỗ lộ, "" nếu không lộ.
+const lo = (s, x) => { const m = new RegExp(`(?<![0-9A-Za-z])${x}(?![0-9A-Za-z])`).exec(s); return m ? s.slice(Math.max(0, m.index - 40), m.index + 40) : ""; };
 const DB = () => ({
   products: { A1: { code: "A1", name: "Áo", colors: ["Đen"], sizes: ["S"], cost: 88777, price: 99123, stock: { "Đen__S": 9 } } },
   mats: { V1: { code: "V1", name: "Kaki", unit: "m", price: 41234, stock: 200, fab: true, colors: ["Đen"] }, C1: { code: "C1", name: "Cúc", unit: "cái", price: 533, stock: 1000 } },
@@ -25,7 +27,7 @@ const lam = (db, o) => cutDone(db, U, goi(db, o), id, NOW);
 
 test("dữ liệu gửi người cắt: không giá, tiền, nhà cung cấp, khách; chỉ phiếu của mình còn chờ cắt", () => {
   const db = DB(), s = JSON.stringify(cutSnap(db, U, "k1"));
-  for (const x of KIN) assert.ok(!s.includes(x), "lộ " + x);
+  for (const x of KIN) assert.equal(lo(s, x), "", "lộ " + x);
   assert.deepEqual(Object.keys(cutSnap(db, U, "k1").docs.cutords), ["k1"]);
   for (const x of ["k2", "khongco", "__proto__"]) assert.equal(cutSnap(db, U, x), null, x);
   db.cutords.k1.status = "done"; assert.equal(cutSnap(db, U, "k1"), null);
@@ -99,7 +101,7 @@ test("người cắt hoàn thành qua API; người khác, máy khác không ghi
   for (const w of ["cat2", "giao"]) { assert.equal((await call(A[w].cookie, "/api/viec/cut?id=p1")).status, 403, w); assert.equal((await call(A[w].cookie, "/api/viec/cut", { id: "p1" })).status, 403, w); }
   assert.ok([403, 404].includes((await call(A.kho.cookie, "/api/viec/cut?id=p1")).status), "thủ kho không dùng đường này");
   const snap = await call(A.cat1.cookie, "/api/viec/cut?id=p1"); assert.equal(snap.status, 200);
-  for (const x of KIN) assert.ok(!JSON.stringify(snap.body).includes(x), "lộ " + x);
+  for (const x of KIN) assert.equal(lo(JSON.stringify(snap.body), x), "", "lộ " + x);
   const html = await (await fetch(s.base + "/viec/cat?id=p1", { headers: { Cookie: A.cat1.cookie } })).text(); assert.match(html, /window\.KPCUT=/); assert.match(html, /kamy-cat\.js/); assert.doesNotMatch(html, /kamy-tai-khoan\.js/);
   const g = { ...goi(DB()), id: "p1", rev: snap.body.rev, act: { btn: "Xác nhận đã cắt" } };
   const [a, b] = await Promise.all([call(A.cat1.cookie, "/api/viec/cut", g), call(A.cat1.cookie, "/api/viec/cut", g)]);

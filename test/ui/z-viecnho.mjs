@@ -1,6 +1,7 @@
 // Việc nhỏ còn lại của CR-001, CR-003, CR-004, CR-029 (24/12/2026)
 import { tc, eq, has, yes, base, stock as st } from "./tc.mjs";
 import { shop, ON } from "./c-quyen.mjs";
+import { mkAcc } from "../helpers.mjs";
 
 const AT = Date.now() - 3600e3, D = "Đen__S";
 const DB = () => ({ ...base({ [D]: 20 }), branches: { b1: { name: "Cửa hàng Q1", staff: [], at: 1 } }, munits: { m1: { stage: "may", name: "Xưởng May", phone: "0909", note: "gần chợ", at: AT } },
@@ -45,4 +46,14 @@ tc("VN-05", "CR-004, CR-001", "Vừa", "Xuất PDF phiếu chuyển hàng và l�
   yes((await pdf(p, async () => { kpXf.open(window.__xid); await T.sel("#sh [data-xpdf]"); })) > 3000, "PDF phiếu chuyển");
   yes((await pdf(p, async () => { __ev("close()"); kpOpenHistory(); await T.until(() => document.querySelector("#kph .kpg"), 6000, "dòng lịch sử"); document.querySelector("#kph [data-kppdf]").click(); })) > 3000, "PDF lịch sử");
   yes(await p.run(() => !!document.querySelector("#kph .kpg") && !!document.querySelector("#kph .kpold")), "màn lịch sử bị đổi");
+});
+tc("VN-06", "CR-003", "Cao", "Chủ shop nhập, sửa được tồn quỹ đầu kỳ; Kế toán chỉ xem; máy nhân viên bán hàng không giữ bảng lương", { ...ON, raw: true, ms: 90000, given: "Tài khoản Chủ shop, Kế toán, Bán hàng; đã lưu bảng lương", steps: "Chủ shop: Tồn quỹ → nhập đầu kỳ 5.000.000 tiền mặt, 7.000.000 tài khoản → Lưu; Kế toán mở Tồn quỹ; Bán hàng mở app khi máy còn bản chép bảng lương cũ", expect: "Server lưu đúng, Tồn quỹ 12.000.000; Kế toán không có nút nhập, sửa, gọi thẳng server bị từ chối; máy Bán hàng xóa bản chép bảng lương" }, async ({ s, page }) => {
+  const { own, nv } = await shop(s, { a_staff: true }, DB()), mo = async (ck) => { const p = await page({ cookie: ck }); await p.run(() => T.until(() => __ev("!!P['AO-01']"), 8000, "dữ liệu")); return p; };
+  await s.post("/api/set", { c: "settings", id: "expmulti", data: { cats: [], emps: [{ name: "Lan", base: 7000000 }], wd: 26 } }, own);
+  const p = await mo(nv); has(await p.run(async () => { __ev("tqView()"); await T.sl(300); await T.sel("#sh [data-foadd]"); await T.sl(200); T.set("#foc", 5000000); T.set("#fob", 7000000); await T.sel("#sh [data-fosv]"); await T.sl(900); return T.toasts.map((x) => x.s).join("|"); }), /Đã lưu tồn quỹ đầu kỳ/, "báo");
+  eq(s.all("settings").fundopen.rows.map((r) => [r.cash, r.bank]), [[5000000, 7000000]], "trên server"); eq(await p.ev("tqData(Date.now()+1e6).all"), 12000000, "Tồn quỹ");
+  const kt = await mkAcc(s.base, own, { user: "ketoan1", name: "Kế toán", role: "acct" }), q = await mo(kt.cookie);
+  eq(await q.run(async () => { __ev("tqView()"); await T.sl(300); return [/Tồn quỹ đầu kỳ/.test(T.text("#sh")), !!T.q("#sh [data-foadd]"), !!T.q("#sh [data-foed]")]; }), [true, false, false], "Kế toán: thấy số, không có nút"); eq((await s.raw("/api/set", { c: "settings", id: "fundopen", data: { rows: [] } }, kt.cookie)).status, 403, "Kế toán gọi thẳng");
+  const bh = await mkAcc(s.base, own, { user: "banhang1", name: "Bán hàng", role: "sales" }), b = await mo(bh.cookie);
+  await b.run(async () => { localStorage.setItem("expmulti:kamyhome", '{"emps":[{"name":"Lan","base":7000000}]}'); }); const b2 = await mo(bh.cookie); eq(await b2.ev("localStorage.getItem('expmulti:kamyhome')"), null, "bản chép bảng lương");
 });

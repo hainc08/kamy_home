@@ -22,7 +22,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-015](2026-12-20-muc-phieu-huy-xoa-sua-trong-cai-dat.md) | 20/12/2026 | Mục "Phiếu đã hủy, xóa, sửa" trong Cài đặt: gom một chỗ, tra theo ngày, khôi phục hoặc mở sửa lại | Không có | Cách làm, 20/12/2026 | Đã merge vào dev — commit 6b15e3e, ngày 20/12/2026 (chờ test) |
 | [CR-016](2026-12-20-khong-doi-xoa-ma-dung-kinh-doanh.md) | 20/12/2026 | Còn hàng thì không đổi mã; không xóa mã, chỉ dừng kinh doanh; không xóa màu, size còn hàng | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 5815db0, 20/12/2026 (chờ test) |
 | [CR-017](2026-12-21-ban-nhap-nhanh-chan-phieu-thieu.md) | 21/12/2026 | Màn bán, nhập thấy hết màu và size trên điện thoại; phiếu thiếu giá, màu, số lượng không xác nhận được, có danh sách phiếu còn thiếu | Không có | Rồi | Đã merge vào dev — commit 10c77f3, ngày 21/12/2026 (chờ test) |
-| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Chưa | **Chưa làm**, đợt 4, sau CR-011, đã duyệt nội dung 21/12/2026 (chưa merge vào dev) |
+| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Rồi, 24/12/2026 | Đã code, chưa merge vào dev |
 | [CR-019](2026-12-21-vi-tri-de-hang.md) | 21/12/2026 | Ô ghi vị trí để hàng trên ảnh mã hàng, mỗi nơi một vị trí, sửa không cần mật mã | Không có | Có | Đã merge vào dev — commit e3aacda, ngày 23/12/2026 |
 | [CR-020](2026-12-21-an-cong-doan-khong-dung.md) | 21/12/2026 | Mỗi mã hàng chỉ hiện công đoạn của mã đó, công đoạn khác ẩn sau một nút | Không có | Có | **Đã merge vào dev — commit cc45c9c, ngày 23/12/2026** |
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Đổi Vốn thực tế (Sau khi trả hết nợ) bằng đúng số đang trả dư | Rồi | Đã merge vào dev — commit e4981fd, ngày 22/12/2026 |
@@ -50,7 +50,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 ## Còn phải làm (cập nhật 24/12/2026)
 
-Đã code 38/40 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-042 và CR-014 (đủ ba phần). Chưa code 2 CR: CR-018 (làm tiếp theo), CR-035 (chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 39/40 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-042 và CR-014 (đủ ba phần). Chưa code 1 CR: CR-035 (chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 2 | CR-004, CR-015, CR-016 | Đã code, chờ test |
 | 3 | CR-017; rồi CR-006 và CR-014 phần C; rồi CR-014 phần A, B cùng CR-021; rồi CR-019 cùng CR-027; rồi CR-008 | CR-017, CR-006, CR-021, CR-014 (A, B, C) đã code, chờ test; CR-019, CR-027, CR-008 đã code |
 | Làm trước đợt 3 còn lại | CR-023 | Đã code, chờ test |
-| 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-012, CR-020, CR-022 CR-011 đã code; CR-018 làm tiếp theo |
+| 4 | CR-011 cùng CR-020; rồi CR-018, CR-022, CR-012, CR-007 | CR-007, CR-012, CR-020, CR-022, CR-011, CR-018 đã code |
 | 5 | CR-009 cùng CR-031 | Đã code (23/12/2026) |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 495 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 503 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -473,7 +473,7 @@ File `test/ui/s-goiy.mjs`, 4 ca.
 
 ## Vòng đời doanh nghiệp (CR-024): đi qua giao diện thật, sau mỗi bước soi quỹ, kho, chi nhánh, đang sản xuất, NVL, vải, nợ các bên, doanh thu, giá vốn, lãi.
 
-File `test/ui/t-tongthe.mjs`, 11 ca.
+File `test/ui/t-tongthe.mjs`, 13 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -486,6 +486,8 @@ File `test/ui/t-tongthe.mjs`, 11 ca.
 | TT-07 | CR-024 mục 2, câu 1 22/12 | Cao | Hàng hỏng ở hoàn thiện bán thanh lý: tiền vào quỹ, lãi = tiền bán − giá vốn hàng hỏng | Hoàn thiện đã báo hỏng 1 cái giá vốn 96.000, đang chờ thanh lý | Bán thanh lý 1 cái × 20.000 | Tiền mặt và Kết sổ +20.000, lãi −76.000, hàng hỏng chờ thanh lý −96.000, lệch 0 |
 | TT-09 | CR-024 câu 1 22/12 | Cao | Báo hỏng ở hoàn thiện: chưa tính lỗ, hàng hỏng giữ giá vốn chờ thanh lý | Hoàn Thiện A giữ 20 cái, mỗi cái giá vốn 96.000 | Hoàn thiện báo hỏng 1 cái (không trừ đền) | Lãi không đổi; hàng hỏng chờ thanh lý +1, giá trị +96.000; lệch 0 |
 | TT-10 | CR-024 câu 1 22/12 | Cao | Hàng hỏng ở hoàn thiện có xưởng đền: giá vốn chờ thanh lý trừ tiền đền, không âm | Báo hỏng 1 cái giá vốn 96.000; lần một xưởng đền 40.000, lần hai đền 150.000 | Mở Vốn thực tế | Hàng hỏng chờ thanh lý: 56.000 khi đền 40.000; 0 khi đền 150.000; hao hụt sản xuất 0 cả hai lần |
+| TT-13 | CR-018 C1, B5 | Cao | Đối chiếu: hàng mất shop chịu là lỗ ngay, hàng hỏng có người đền thì giá vốn chờ thanh lý trừ tiền đền | Hoàn Thiện A giữ 20 cái, mỗi cái giá vốn 96.000 | Báo thiếu 2: một cái mất shop chịu, một cái hỏng hoàn thiện chịu | Lãi −96.000, nợ xưởng −96.000, chờ thanh lý +1 giá trị 0, lệch 0 |
+| TT-14 | CR-018 D2 | Cao | Đối chiếu: tìm thấy hàng đã đền, hoàn tiền thì giá vốn hàng tìm thấy bằng tiền hoàn, lãi không đổi | Nhà may làm mất 2 cái đã đền 100.000; hoàn thiện giữ 20 cái giá vốn 96.000 | Nhập kho 22, thừa 2 bù cho nhà may, không tính công | Nợ nhà may +100.000, giá trị kho + hàng đang làm +100.000, lãi không đổi, lệch 0 |
 | TT-08 | CR-024 mục 4 | Vừa | Vốn thực tế giải thích các khoản làm lệch so với lãi: đầu tư đã chi, chi phí chưa trả, nhập khác ở chi nhánh, hàng hỏng chờ thanh lý | Đã chi đầu tư 1.000.000, chi phí 500.000 chưa trả, Q1 nhập khác 2 cái giá 90.000, Q1 trả 1 cái hỏng | Mở Vốn thực tế | Có dòng Hàng hỏng chờ thanh lý 90.000 trong phần hàng; phần giải thích có đầu tư 1.000.000, chi phí chưa trả 500.000, nhập khác 180.000 |
 | TT-11 | CR-024 câu 1 22/12 | Vừa | Giá vốn FIFO tính lỗi: hàng hỏng ở hoàn thiện quay về tính hao hụt như cũ | Báo hỏng 1 cái ở hoàn thiện, giá ước 96.000 | Giả lập rcBuild báo lỗi, tính hao hụt sản xuất | Hao hụt sản xuất 96.000 (không mất khỏi cả hai nơi) |
 
@@ -590,6 +592,18 @@ File `test/ui/z-cuoc.mjs`, 6 ca.
 | CU-04 | CR-041 cước bằng tệ | Cao | Cước 100 tệ nợ Xe Tùng: hiện tệ và đồng, trả theo tỷ giá hôm trả, giá vốn theo tiền thực trả |  | Nhập V1 100 m × 10 tệ × 3.500, cước 100 tệ; trả Xe Tùng 40 tệ × 3.600; mở sửa phiếu, lưu | Nợ NCC 3.500.000, Xe Tùng 350.000 (100 tệ); trả xong quỹ −144.000, còn 60 tệ, giá 38.540; sửa không lệch |
 | CU-05 | CR-041 nghiệm thu 5 | Cao | Phiếu cũ giữ cước trong nợ NCC; sửa phiếu và chọn bên vận chuyển thì mới tách | Phiếu cũ 4.000.000 gồm cước 500.000 | Xem số; mở sửa, lưu không chọn; mở sửa, chọn Xe Hải, lưu | Nợ NCC 4.000.000 tới khi chọn Xe Hải; rồi 3.500.000 và 500.000 |
 | CU-06 | CR-041 trả đủ ngay | TB | Trả đủ cước lúc nhập, không chọn bên vận chuyển: quỹ trừ ngay, không vào chi phí, không sửa thẳng được khoản tiền |  | Nhập vải cước 500.000 bấm Trả đủ cước; mở khoản tiền ở Chi phí, vốn | Quỹ −500.000, chi phí 0, nợ NCC 3.500.000; khoản tiền không có nút Sửa, Xóa |
+
+## CR-018: đối chiếu thừa, thiếu lúc hoàn thiện nhập kho; chọn nơi chịu; danh sách ở phần công nợ
+
+File `test/ui/z-doichieu.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DC-01 | CR-018 nghiệm thu 1, 5, 9 | Cao | Ví dụ của CR: thiếu 5, nhà may mất 3, giặt hỏng 2 | Cắt 100, in, may, giặt đủ 100; giá thành 60.000 + 5.000 + 15.000 + 4.000 | Hoàn thiện nhập kho 95, thiếu 5; bảng tự mở; chọn may 3 giặt 1 rồi Lưu; sửa giặt 2 rồi Lưu | Lần đầu báo còn 1 cái; sau đó nhà may trừ 240.000, giặt 168.000, kho +95, chờ thanh lý +2; không tràn ngang ở điện thoại 360 |
+| DC-02 | CR-018 nghiệm thu 2 | Cao | Đã trừ đền ở công đoạn may, hoàn thiện nhập đủ: không hỏi, không trừ lần nữa | Nhà may trả 95, báo thiếu 5 và đã bị trừ đền | Hoàn thiện nhập kho đủ 95 | Không mở bảng, vẫn một khoản đền |
+| DC-03 | CR-018 nghiệm thu 3, 7 | Cao | Thừa 3, bù cho nhà may còn giữ 10; xóa phiếu nhập kho thì mọi số về như trước | Nhà may trả 90/100, 10 cái chưa rõ | Hoàn thiện đếm 93, bù thừa 3 cho nhà may; sau đó xóa phiếu nhập kho | Nhà may còn giữ 7 và thêm công 45.000, hoàn thiện 0, kho 93; xóa xong giữ lại 10 và 90, công nợ như trước |
+| DC-04 | CR-018 nghiệm thu 4 | Cao | Nhà may đã đền 5, tìm thấy 2: hoàn đúng tiền của 2 cái | Nhà may trả 95, thiếu 5 đã trừ đền 65.000 một cái | Hoàn thiện đếm được 97, bù 2 cho nhà may, không tính công | Hoàn 130.000; nhà may và hoàn thiện giữ 0 |
+| DC-05 | CR-018 nghiệm thu 6, 8; G1 | Cao | Để sau thì vào Chưa xác định, xử lý sau ra cùng kết quả; người không có quyền trả công bị server chặn | Thiếu 5 lúc nhập kho | Bấm Để sau; Thủ kho không có quyền trả công gọi thẳng server; Chủ mở từ danh sách, chọn nhà may 5, Lưu; sửa sang shop chịu | Kho đã +95, có một khoản Chưa xác định; server trả 403; sau đó nhà may trừ 400.000; sửa thì hỏi mật mã |
 
 ## Đơn giao từ phiếu sắp hàng: người giao chốt số thực tế, cửa hàng xác nhận cuối (CR-012)
 
@@ -779,7 +793,7 @@ File `test/ui/z-vanchuyen.mjs`, 6 ca.
 
 ## Việc nhỏ còn lại của CR-001, CR-003, CR-004, CR-029 (24/12/2026)
 
-File `test/ui/z-viecnho.mjs`, 5 ca.
+File `test/ui/z-viecnho.mjs`, 6 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -788,6 +802,7 @@ File `test/ui/z-viecnho.mjs`, 5 ca.
 | VN-03 | CR-029 | Cao | Xóa rồi khôi phục mã NVL, mã vải, NCC vải NVL | Mã KHUY, vải V9, NCC Khuy chưa phát sinh | Xóa từng thứ rồi khôi phục | Cả ba có lại y như cũ |
 | VN-04 | CR-004 | Cao | Mất mạng lúc gửi rồi sửa số: báo phiếu trước đã tới nơi, không thành hai phiếu | Server nhận phiếu 10 cái nhưng trả lời bị mất | Sửa thành 4 cái, gửi lại; quay lại, rồi gửi lần nữa và chọn Gửi thêm | Lần đầu vẫn một phiếu, kho 10; chọn Gửi thêm thì hai phiếu, kho 6 |
 | VN-05 | CR-004, CR-001 | Vừa | Xuất PDF phiếu chuyển hàng và lịch sử chỉnh sửa | Một phiếu chuyển 10 cái; mã AO-01 vừa đổi tên | Mở phiếu → Xuất PDF; mở Lịch sử chỉnh sửa → Xuất PDF | Có hai file PDF; mở lịch sử còn nguyên |
+| VN-06 | CR-003 | Cao | Chủ shop nhập, sửa được tồn quỹ đầu kỳ; Kế toán chỉ xem; máy nhân viên bán hàng không giữ bảng lương | Tài khoản Chủ shop, Kế toán, Bán hàng; đã lưu bảng lương | Chủ shop: Tồn quỹ → nhập đầu kỳ 5.000.000 tiền mặt, 7.000.000 tài khoản → Lưu; Kế toán mở Tồn quỹ; Bán hàng mở app khi máy còn bản chép bảng lương cũ | Server lưu đúng, Tồn quỹ 12.000.000; Kế toán không có nút nhập, sửa, gọi thẳng server bị từ chối; máy Bán hàng xóa bản chép bảng lương |
 
 ## Ô vị trí để hàng trên mã hàng, mỗi nơi một ô, sửa không cần mật mã (CR-019)
 

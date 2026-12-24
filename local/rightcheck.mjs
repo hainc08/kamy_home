@@ -63,7 +63,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "matgroups": return [["f_edit"]]; // nhóm phụ kiện (CR-032)
     case "msup": return [["f_edit"], ...(del ? [["d_del"]] : [])];
     case "msupay": return [["i_edit"]];
-    case "settings": return id === "app" ? [] : [[id === "stages" ? "m_edit" : id === "openstock" ? "f_edit" : "i_edit"]];
+    case "settings": return id === "app" ? [] : id === "fundopen" ? [["i_view"], ["r_profit"]] : [[id === "stages" ? "m_edit" : id === "openstock" ? "f_edit" : "i_edit"]];
     case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];
     case "bpays": return [["s_out", "s_in", "k_pay"]];
     case "bprice": return [["b_price", "p_edit"]]; // giá bán riêng của chi nhánh (CR-008); nơi nào, ai được: giaban.mjs

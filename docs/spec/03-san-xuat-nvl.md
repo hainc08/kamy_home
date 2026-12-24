@@ -84,6 +84,17 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - US-SX-03. Given hoàn thiện giữ 95, When xuất về kho 95 theo màu × size, Then tồn kho tăng 95, có `moves in/prod`.
 - US-SX-04. Given 95 cái đã chuyển từ M sang giặt, When xóa phiếu giao cho M, Then chặn với thông báo "Không xóa được: hàng của phiếu này đã được chuyển tiếp…".
 
+### Đối chiếu thừa, thiếu lúc nhập kho (CR-018)
+
+- Lưu phiếu hoàn thiện nhập kho có dòng thiếu, hỏng hoặc thừa thì phiếu mang `dcw: 1` và bảng đối chiếu tự mở. Kho đã nhập xong, không chờ bảng này. Bấm "Để sau", hoặc người lưu không có quyền trả công, thì khoản đó là "Chưa xác định"; trang chủ và trang Bàn giao nhắc số khoản đang chờ. Phiếu lưu trước CR-018 không có `dcw`, không bị hỏi.
+- Mỗi mã, mỗi màu một thẻ: đã cắt, đã nhập kho, từng nơi đã nhận, trả, báo hỏng, báo thừa, đang giữ. Một số lệch chia được cho nhiều nơi, kể cả "Shop chịu"; tổng phải bằng số lệch mới lưu được.
+- **Thiếu**: một cái đền bằng giá trị trước công đoạn đó (`penPer`) cộng công nơi đó đã nhận cho một cái. Thợ cắt chỉ đền vải và NVL. Tiền sửa được, có ghi lý do. Mã chưa có giá thành thì để trống tiền, điền sau. Chọn **Hỏng** thì hàng vào kho chờ thanh lý, **Mất** thì không vào và giá vốn tính vào lỗ, trừ phần đã đền.
+- **Thừa**: bù cho nơi phía trước. Nơi còn giữ hàng thì số đang giữ giảm (phiếu chuyển có `dc`); nơi đã bị trừ đền thì hoàn lại theo đúng giá đã trừ, tối đa bằng số đã trừ. Tiền công của số thừa tự điền, bỏ trống được. Không nơi nào nhận thì ghi thừa ở hoàn thiện như cũ.
+- Hoàn thiện không còn ô "Trừ đền" trên phiếu; các công đoạn giữa giữ ô này. Khoản đã trừ ở công đoạn giữa không bị hỏi lại.
+- Mục "Thừa, thiếu, đền" ở công nợ gia công lọc theo nơi, trạng thái, ngày, mã; sổ từng nơi có cùng danh sách. Mỗi tài khoản Nhân viên cắt gắn với một dòng tổ cắt (`munits.uid`), app tự tạo khi cần.
+- Đổi kết quả đã lưu cần mật mã và lý do. Xóa phiếu nhập kho thì khoản đền, hoàn, bù của phiếu đó cũng bỏ. Không sửa, xóa thẳng các khoản này (409).
+- App theo dõi hàng theo mã và màu: hai đợt cắt cùng mã, cùng màu chạy song song thì bảng hiện số gộp.
+
 ## 3.4 Phiếu cắt (`cutords`) và kho cắt nháp
 
 | Trạng thái | Nhãn | Từ → đến | Ai |

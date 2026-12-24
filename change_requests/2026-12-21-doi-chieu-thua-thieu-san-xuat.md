@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 21/12/2026 (phần sau của yêu cầu khách đánh số "16"; số này không phải CR-016 của dự án)
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.3 khi làm)
-- Trạng thái dev: **Chưa làm**, đợt 4, sau CR-011, chủ dự án đã duyệt nội dung 21/12/2026 (chưa merge vào dev)
+- Spec đã chốt: Rồi, `docs/spec/03` mục 3.3, `docs/spec/07`
+- Trạng thái dev: Chưa merge vào dev. Đã code 24/12/2026, chủ dự án đã duyệt nội dung 21/12/2026
 - Liên quan: CR-017 (phần đầu của cùng yêu cầu), CR-011 (người cắt), CR-006 (tồn đầu kỳ ở các công đoạn), CR-007 (số hàng ở từng công đoạn), CR-005 (mật mã, lý do)
 
 ## Yêu cầu (nguyên văn)
@@ -111,6 +111,14 @@ App theo dõi hàng theo **mã và màu**, không theo từng đợt cắt. Hai 
 | Chưa biết ai làm mất | "Để sau", không chặn nhập kho | Khách viết "vẫn làm bình thường" |
 | Không ai có lỗi | "Shop chịu" | App đang cho bỏ tích khi lỗi do vải |
 | Danh sách "nhà cung cấp" | Các nơi gia công và thợ cắt đã giữ hàng, không gồm người bán vải | Khách nói cập nhật ở công nợ nhà gia công và thợ cắt |
+
+## Tự chốt khi code (24/12/2026)
+
+- Chỉ phiếu nhập kho lưu từ bản này trở đi mới bị hỏi; phiếu cũ giữ nguyên.
+- Ô "Trừ đền" trên phiếu hoàn thiện bỏ đi, thay bằng bảng đối chiếu. Các công đoạn giữa giữ ô này.
+- Lời nhắc khoản chưa xác định đặt ở cả trang chủ và trang Bàn giao.
+- Hàng Hỏng đã bán thanh lý rồi thì không đổi sang Mất được nữa.
+- Khoản đền đã được hoàn ở phiếu sau thì phải sửa phiếu sau trước.
 
 ## Ngoài phạm vi
 

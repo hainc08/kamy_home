@@ -6,7 +6,7 @@
 import { isOpen, branchStock } from "./transfer.mjs";
 import { heldLines } from "./giaohang.mjs";
 
-const COLLS = ["moves", "bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs", "bprice", "delis"];
+const COLLS = ["moves", "bmoves", "transfers", "mprod", "mpay", "picks", "ships", "cutords", "cutjobs", "matmv", "logs", "bprice", "delis", "recons"];
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 

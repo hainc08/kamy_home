@@ -116,6 +116,7 @@ US-CPN-01. Given chi nhánh B, C, When Chủ shop ghi tiền điện 500.000 cho
 
 **Mục đích.** Ghi cả tháng chi phí một lần, trong đó có bảng "Lương nhân viên".
 
+- BR-LG-00. Bảng lương mẫu, tên người, lương tháng, ngày nghỉ ở khoản chi lương chỉ gửi xuống máy người có i_view hoặc i_edit. Người khác chỉ nhận số tiền khoản chi (để Tồn quỹ, Kết sổ không sai).
 - BR-LG-01. Mẫu lưu ở `settings/expmulti {cats, emps[{name, base, last, br}], wd}`; wd = ngày công/tháng, mặc định 26.
 - BR-LG-02. Thực nhận = max(0, round(lương tháng − ngày nghỉ × lương tháng ÷ wd)).
 - BR-LG-03. Mỗi nhân viên ghi một `capital {kind:'exp', cat:'Lương nhân viên', emp, salBase, offDays, workDays}`; mỗi hạng mục khác có tiền thành một khoản riêng.
@@ -127,7 +128,7 @@ Không có BHXH, thuế TNCN, chấm công (G5).
 
 ## 4.4 Đầu kỳ
 
-**Tồn quỹ đầu kỳ (`settings/fundopen`)** — quyền i_view + r_profit:
+**Tồn quỹ đầu kỳ (`settings/fundopen`)** — xem: i_view + r_profit; nhập, sửa, xóa: thêm điều kiện là Admin hoặc Chủ shop (server chặn người khác):
 `{rows:[{id:'fo…', at (00:00), cash, bank, note ≤ 120, by, byName, ed}], at, by, byName}`. Form: Ngày (mặc định ngày có dữ liệu đầu tiên), 💵 Tiền mặt, 🏦 Tài khoản, Lý do. Chỉ cộng vào Tồn quỹ và Vốn ban đầu.
 
 **Tồn đầu kỳ (`settings/openstock`)** `{rows:[…]}`:
