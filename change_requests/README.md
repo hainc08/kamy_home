@@ -42,14 +42,14 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-035](2026-12-22-bat-ai.md) | 22/12/2026 | Bật AI trên bản web | Không có | Chưa | **Báo giá đã có**, chờ khách chọn gói (chưa merge vào dev) |
 | [CR-036](2026-12-22-tu-bu-quy.md) | 22/12/2026 | Trả vượt tiền mặt hoặc tài khoản thì tự trừ sang bên kia trong Tồn quỹ; bỏ các khoản chuyển tiền, vay, cọc, tạm ứng | Đổi phần chia tiền mặt, tài khoản; tổng không đổi | Rồi | Đã merge vào dev — commit 257da87, ngày 22/12/2026 |
 | [CR-037](2026-12-23-hai-giao-dien-ban-vai.md) | 23/12/2026 | Cài đặt có dòng Giao diện: Sản xuất quần áo / bán hàng và Bán vải (đưa cả Kamy vải vào), hai bên tách biệt hoàn toàn, một lần đăng nhập | Không có | Rồi | Đã merge vào dev — commit 67837e0, ngày 23/12/2026; còn bật trên trang dev và chuyển dữ liệu |
-| [CR-038](2026-12-24-nhap-nhieu-ma-vai-cuoc-kg.md) | 24/12/2026 | Nhập một lúc nhiều mã vải của nhiều nhà cung cấp; dòng cước số kg gom xuống cuối, có dòng cước tổng; báo thừa thiếu kg | Cách chia cước tổng vào giá vốn | Chưa | **Chưa làm**, chờ chốt 2 câu hỏi (chưa merge vào dev) |
-| [CR-039](2026-12-24-vai-theo-yard.md) | 24/12/2026 | Nhập vải theo yard: ô tích "NCC đã nhân quy đổi"; tồn vải hiện cả yard và mét | Tiền vải, giá vốn của phiếu có tích | Chưa | **Chưa làm**, chờ xác nhận ví dụ tính tiền (chưa merge vào dev) |
-| [CR-040](2026-12-24-ton-dau-ky-tim-kiem-yard.md) | 24/12/2026 | Tồn đầu kỳ: thanh tìm mã vải, NVL; nhập từng cây theo yard | Không có | Chưa | **Chưa làm**, chờ duyệt (chưa merge vào dev) |
-| [CR-041](2026-12-24-cong-no-cuoc-nhap-vai-te.md) | 24/12/2026 | Cước nhập vải ghi nợ bên vận chuyển riêng; nợ NCC vải hiện cả tệ và đồng | Tách nợ cước khỏi nợ NCC vải; tổng nợ, giá vốn không đổi | Chưa | **Chưa làm**, chờ duyệt (chưa merge vào dev) |
+| [CR-038](2026-12-24-nhap-nhieu-ma-vai-cuoc-kg.md) | 24/12/2026 | Nhập một lúc nhiều mã vải của nhiều nhà cung cấp; dòng cước số kg gom xuống cuối, có dòng cước tổng; báo thừa thiếu kg | Cách chia cước tổng vào giá vốn | Rồi | Đã merge vào dev — commit 97c8f35, ngày 24/12/2026 |
+| [CR-039](2026-12-24-vai-theo-yard.md) | 24/12/2026 | Nhập vải theo yard: ô tích "NCC đã nhân quy đổi"; tồn vải hiện cả yard và mét | Tiền vải, giá vốn của phiếu có tích | Rồi | Đã merge vào dev — commit 79ec7c8, 97c8f35, ngày 24/12/2026 |
+| [CR-040](2026-12-24-ton-dau-ky-tim-kiem-yard.md) | 24/12/2026 | Tồn đầu kỳ: thanh tìm mã vải, NVL; nhập từng cây theo yard | Không có | Chưa | Đã merge vào dev — commit 79ec7c8, ngày 24/12/2026; chờ khách soát |
+| [CR-041](2026-12-24-cong-no-cuoc-nhap-vai-te.md) | 24/12/2026 | Cước nhập vải ghi nợ bên vận chuyển riêng; nợ NCC vải hiện cả tệ và đồng | Tách nợ cước khỏi nợ NCC vải; tổng nợ, giá vốn không đổi | Chưa | Đã merge vào dev — commit 28ac6cc, ngày 24/12/2026; chờ khách soát |
 
 ## Còn phải làm (cập nhật 24/12/2026)
 
-Đã code 32/39 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-012, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 và CR-014 (đủ ba phần). Chưa code 7 CR: CR-011, 018, 035, 038, 039, 040, 041 (CR-035 chờ khách chọn gói AI; CR-038 đến CR-041 chờ chủ dự án chốt), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 36/39 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-012, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-041 và CR-014 (đủ ba phần). Chưa code 3 CR: CR-011 (chờ khách chọn), CR-018 (làm sau CR-011), CR-035 (chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 5 | CR-009 cùng CR-031 | Đã code (23/12/2026) |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
-| Chờ chốt | CR-039, CR-041, CR-040, rồi CR-038 | Chưa làm |
+| Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041 | Đã code (24/12/2026), chờ test |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):

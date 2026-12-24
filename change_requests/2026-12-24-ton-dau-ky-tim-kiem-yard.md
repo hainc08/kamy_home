@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 24/12/2026 (khách đánh số "37", ý 2 và 3)
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (không còn câu hỏi, chờ chủ dự án duyệt)
-- Trạng thái dev: Chưa merge vào dev
+- Spec đã chốt: Chưa có câu trả lời riêng của khách; chủ dự án cho làm trước trong lúc chờ khách (24/12/2026)
+- Trạng thái dev: Đã merge vào dev — commit 79ec7c8, ngày 24/12/2026
 - Liên quan: CR-006 B (tồn đầu kỳ), CR-030 (tồn đầu kỳ khi tạo), CR-039 (tồn kho hiện yard và mét)
 
 ## Yêu cầu (nguyên văn)

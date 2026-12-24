@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 24/12/2026 (khách đánh số "37", ý 4 và 5)
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (không còn câu hỏi, chờ chủ dự án duyệt)
-- Trạng thái dev: Chưa merge vào dev
+- Spec đã chốt: Chưa có câu trả lời riêng của khách; chủ dự án cho làm trước trong lúc chờ khách (24/12/2026)
+- Trạng thái dev: Đã merge vào dev — commit 28ac6cc, ngày 24/12/2026
 - Liên quan: CR-014 B (đơn vị vận chuyển), CR-022 (phiếu nhập bằng tệ), CR-038 (nhập nhiều mã vải)
 
 ## Yêu cầu (nguyên văn)
@@ -57,3 +57,8 @@
 3. Sửa tiền cước, hủy phiếu, khôi phục: cả hai công nợ và giá vốn về đúng số.
 4. Nợ 1.000 tệ, trả 400 tệ tỷ giá 3.600: quỹ giảm 1.440.000 đ, còn nợ 600 tệ kèm số đồng tạm tính, ở mọi màn đều cùng số.
 5. Phiếu cũ: mọi số trước và sau cập nhật bằng nhau.
+
+## Đã làm (24/12/2026)
+
+- Kiểm: `test/cuoc.test.mjs`, `test/cuoc-api.test.mjs`, ca giao diện CU-01 đến CU-06 (đủ 5 điều kiện nghiệm thu).
+- Tiền cước đã trả hiện ở Chi phí, vốn với tên "Trả cước nhập vải", chỉ xem; sửa ở phiếu nhập vải, hủy ở màn Đơn vị vận chuyển.

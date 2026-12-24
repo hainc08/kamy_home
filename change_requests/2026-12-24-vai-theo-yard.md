@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 24/12/2026 (khách đánh số "37", ý 1)
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (chờ xác nhận câu hỏi 1)
-- Trạng thái dev: Chưa merge vào dev
+- Spec đã chốt: Khách xác nhận ngày 24/12/2026
+- Trạng thái dev: Đã merge vào dev — commit 79ec7c8 (mục 4, 5: hiện yard và mét), 97c8f35 (mục 1 đến 3: ô tích), ngày 24/12/2026
 - Liên quan: CR-022 (phiếu nhập bằng tệ), CR-038 (nhập nhiều mã vải), CR-040 (tồn đầu kỳ theo yard)
 
 ## Yêu cầu (nguyên văn)
@@ -44,9 +44,9 @@
 | Mã có cả cây nhập theo yard và theo mét | Tổng mét gồm mọi cây; tổng yard chỉ gồm cây nhập theo yard, có ghi rõ | Cây nhập theo mét không có số yard trên tem |
 | Làm ở đâu | Phần Sản xuất quần áo | Khách nêu "bên quần áo"; Bán vải làm sau nếu khách cần |
 
-## Câu hỏi cần chốt
+## Câu hỏi đã trả lời
 
-1. Bảng ví dụ ở mục 3 có đúng ý khách không, tức là khi tích thì giá gõ vào là **giá 1 mét**?
+1. Bảng ví dụ ở mục 3 có đúng ý khách không, tức là khi tích thì giá gõ vào là **giá 1 mét**? Khách trả lời ngày 24/12/2026 (nguyên văn): "đúng nhé , vì có nhiều nhà cc họ đã trừ 0,9144 cho mình, tích vào đồng nghĩa với việc đó, và mục đích để kiểm soát số y đầu vào có số liệu hơn"
 
 ## Ảnh hưởng số liệu
 
@@ -59,3 +59,7 @@ Phiếu mới có tích thì tiền vải, nợ NCC, giá vốn thấp hơn các
 3. Trả tiền ở tỷ giá khác (CR-022) cho phiếu có tích: nợ hết đúng 914,4 tệ, giá vốn tính lại đúng.
 4. Cắt một phần cây 109 y: số yard và mét còn lại cùng giảm; tổng bằng cộng từng cây.
 5. Phiếu cũ: mọi số trước và sau cập nhật bằng nhau.
+
+## Đã làm (24/12/2026)
+
+- Kiểm: ca giao diện YD-, NK-01 (đủ nghiệm thu 1 đến 3), NK-02.
