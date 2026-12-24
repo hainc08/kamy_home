@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 24/12/2026 (khách đánh số 34)
 - Người yêu cầu: khách hàng
 - Spec đã chốt: Rồi (24/12/2026, theo 3 ảnh mẫu; docs/spec/06 mục 6.8, BR-AI-05 đến BR-AI-08)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 45b3254, ngày 24/12/2026
 
 ## Yêu cầu (nguyên văn)
 
@@ -29,7 +29,7 @@ Bổ sung cùng ngày:
 
 ## Đã kiểm
 
-- `test/timnhanh.test.mjs`, ca giao diện `TN-01` đến `TN-09`.
+- `test/timnhanh.test.mjs`, ca giao diện `TN-01` đến `TN-09`. Lượt đầy đủ: server 538/538; giao diện 519/522 đạt, 0 lỗi, 3 ca BCUC chưa kết luận vì máy không có dữ liệu demo.
 
 ## Tự quyết, khách xem lại khi thử
 

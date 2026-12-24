@@ -48,7 +48,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-041](2026-12-24-cong-no-cuoc-nhap-vai-te.md) | 24/12/2026 | Cước nhập vải ghi nợ bên vận chuyển riêng; nợ NCC vải hiện cả tệ và đồng | Tách nợ cước khỏi nợ NCC vải; tổng nợ, giá vốn không đổi | Chưa | Đã merge vào dev — commit 28ac6cc, ngày 24/12/2026; chờ khách soát |
 | [CR-042](2026-12-24-giao-hang-bat-buoc-khach.md) | 24/12/2026 | Nhân viên giao lập phiếu sắp hàng phải chọn khách trong danh bạ; người duyệt chỉ còn xem giá đã điền sẵn, ghi thêm chi phí phát sinh | Chi phí phát sinh shop chịu, trừ lãi | Rồi, 24/12/2026 | Đã merge vào dev — commit 18c19c6, ngày 24/12/2026 |
 | [CR-043](2026-12-24-uy-quyen-chi-nhanh.md) | 24/12/2026 | Tạo tài khoản ngay ở từng chi nhánh, quyền ở chi nhánh tách như cửa hàng chính, màn chi nhánh cùng kiểu cửa hàng chính | Không đổi công thức | Rồi, 24/12/2026 | Đã merge vào dev — commit de19f3e, ngày 24/12/2026 |
-| [CR-044](2026-12-24-tim-nhanh-trong-tro-chuyen.md) | 24/12/2026 | Gõ tên, mã, việc cần làm ở khung trò chuyện thì hiện nút mở thẳng màn đó | Không đổi công thức | Rồi, 24/12/2026 (ảnh mẫu) | Chưa merge vào dev |
+| [CR-044](2026-12-24-tim-nhanh-trong-tro-chuyen.md) | 24/12/2026 | Gõ tên, mã, việc cần làm ở khung trò chuyện thì hiện nút mở thẳng màn đó | Không đổi công thức | Rồi, 24/12/2026 (ảnh mẫu) | Đã merge vào dev — commit 45b3254, ngày 24/12/2026 |
 
 ## Còn phải làm (cập nhật 24/12/2026)
 
@@ -65,7 +65,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ dùng thử | CR-035 | Đã code bằng Cloudflare miễn phí; chờ khóa, thử xong mới chốt gói |
 | Chưa xếp đợt | CR-043 | Đã code (24/12/2026) |
-| Chưa xếp đợt | CR-044 | Đã code (24/12/2026), chờ đẩy dev |
+| Chưa xếp đợt | CR-044 | Đã code (24/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
