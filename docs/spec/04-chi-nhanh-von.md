@@ -46,6 +46,9 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 - BR-CNR-06. Thanh toán: chỉ `bpays` của chi nhánh, lọc theo ngày, tiền vào hay ra, tiền mặt hay chuyển khoản.
 - BR-CNR-07. In tem phiếu chi nhánh ghi tên, địa chỉ, điện thoại chi nhánh.
 - BR-CNR-08. Vai trò Cửa hàng chi nhánh bắt buộc có chi nhánh. Chi nhánh bị xóa thì tài khoản không nhận dữ liệu nào, màn hình báo "Chưa có chi nhánh".
+- BR-CNR-09 (CR-043). Quyền ở chi nhánh như cửa hàng chính, server chặn 403: lập phiếu bán, xuất khác, gửi lại xưởng `s_out`; khách trả `s_ret`; nhập khác `s_in`; kiểm kê `s_count`; sửa phiếu `o_edit` (cả phiếu người khác lập trong chi nhánh); hủy, khôi phục `o_cancel`; thu nợ `k_pay`; xóa khoản thu `y_del`. Khoản thu đi kèm phiếu theo quyền của phiếu. Tạo, sửa, xóa chi nhánh, gán người: chỉ Admin, Chủ shop.
+- BR-CNR-10 (CR-043). Admin, Chủ shop tạo tài khoản ngay ở màn chi nhánh ("+ Tạo tài khoản", chi nhánh chọn sẵn). Chi tiết tài khoản vai trò `branch` chỉ hiện quyền có tác dụng ở chi nhánh; quyền không hiện giữ nguyên khi lưu. Chưa có chi nhánh thì vai trò vẫn hiện kèm lời nhắc tạo chi nhánh trước.
+- BR-CNR-11 (CR-043). Form phiếu chi nhánh chiếm cả trang, có thanh loại phiếu theo quyền và menu chi nhánh; nhân viên chi nhánh không thấy ô chọn chi nhánh. Đang soạn dở mà đổi loại hoặc rời trang thì hỏi trước.
 
 ### 4.1c Chi nhánh nhập hàng nhà cung cấp (CR-009 F, `local/nhapcn.mjs`)
 

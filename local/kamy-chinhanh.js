@@ -17,8 +17,8 @@
   const toast = (...a) => A().toast(...a);
 
   const css = document.createElement("style");
-  css.textContent = `#ov:has(#brw[data-brv=view]){top:var(--cnh,57px);background:var(--bg);align-items:stretch;justify-content:center}
-#ov:has(#brw[data-brv=view]) .shx{max-width:1180px;max-height:none;height:100%;border-radius:0;padding:14px max(4vw,14px) calc(84px + env(safe-area-inset-bottom))}
+  css.textContent = `#ov:has(#brw[data-brv=view],#bsw){top:var(--cnh,57px);background:var(--bg);align-items:stretch;justify-content:center}
+#ov:has(#brw[data-brv=view],#bsw) .shx{max-width:1180px;max-height:none;height:100%;border-radius:0;padding:14px max(4vw,14px) calc(84px + env(safe-area-inset-bottom))}
 #brw[data-brv=view]{display:flex;flex-direction:column}#brw[data-brv=view]>*{order:1;flex:none}#brw[data-brv=view]>[data-cnact]~*{order:5}#brw[data-brv=view]>[data-brhm]{order:6;margin-top:10px}#brw[data-brv=view] h2{margin:0;font-size:20px}
 body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:none!important}body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back+h1{display:block}
 #brw[data-brv=view]>.sbar{order:2;margin-top:8px}#brw[data-brv=view]>.attl{order:2}#brw[data-brv=view]>[data-cnact]{order:3}#brw[data-brv=view]>#brtv{order:4}
@@ -26,15 +26,21 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
 #brw[data-cnt=chat]>.row:last-of-type [data-pdfsh]{display:none}
 .cnhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.cnhd label{display:flex;gap:8px;align-items:center;font-weight:700;min-width:0}.cnhd select{min-height:44px;width:auto;max-width:62vw;font-weight:700}
 #cnwork{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-weight:700;flex-wrap:wrap}#cnwork select{width:auto;min-width:180px;flex:0 1 320px;min-height:44px}
-#brw .cnnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;margin:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.cnnav button{flex:1;min-width:0;border:0;background:none;min-height:62px;font:inherit;font-size:11.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);padding:0 2px;position:relative;cursor:pointer}.cnnav svg{width:22px;height:22px;flex:none}.cnnav button.on{color:var(--ac);font-weight:700}
-#brw [data-cnact]{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#brw [data-cnact] button{border:2px solid var(--hc,var(--line));background:color-mix(in srgb,var(--hc,#64748b) 10%,var(--bg));min-height:48px;padding:8px 12px}#brw [data-cnact] button span{color:var(--hc,var(--ink))}#brw [data-cnact] button{font-weight:700}#brw [data-xlist]{color:var(--hc)}
-#brw [data-bnew=out]{--hc:#e11d48;grid-column:1/-1}#brw [data-bnew=pick]{--hc:#0891b2}#brw [data-bnew=ret]{--hc:#d97706}#brw [data-bnew=in],#brw [data-xlist]{--hc:#059669}#brw [data-bnew=back]{--hc:#9333ea}
+.cnnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;margin:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.cnnav button{flex:1;min-width:0;border:0;background:none;min-height:62px;font:inherit;font-size:11.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);padding:0 2px;position:relative;cursor:pointer}.cnnav svg{width:22px;height:22px;flex:none}.cnnav button.on{color:var(--sc,var(--ac));font-weight:700}
+#brw[data-brv=view],#bsw{--sc:#2563eb;background:color-mix(in srgb,var(--sc) 6%,var(--bg));border-top:6px solid var(--sc);border-radius:16px;padding:12px 10px 16px;margin:0 -4px}#brw[data-cnt=cust]{--sc:#0d9488}#brw:is([data-cnt=slips],[data-cnt=pick]){--sc:#ea580c}#brw[data-cnt=pay]{--sc:#a16207}#brw[data-cnt=cost]{--sc:#4f46e5}#brw[data-cnt=rep]{--sc:#7c3aed}#brw[data-cnt=chat]{--sc:#0284c7}
+#bsw{--sc:#059669}#bsw[data-t=out]{--sc:#e11d48}#bsw[data-t=pick]{--sc:#0891b2}#bsw[data-t=ret]{--sc:#d97706}#bsw[data-t=back]{--sc:#9333ea}#bsw:is([data-t=xout],[data-t=wsh]){--sc:#475569}body:has(#ov.on #bsw) #toast:not(.tbad){bottom:auto;top:calc(var(--cnh,57px) + 8px);pointer-events:none}#bsw>h2{color:var(--sc);font-size:22px}
+#bsw .cntp{display:flex;flex-wrap:wrap!important;overflow:visible;margin:8px 0 4px}#bsw .cntp button{flex:1 0 auto;min-width:30%;white-space:nowrap}@media(min-width:761px){#bsw .cntp button{min-width:0}}#brw [data-cnact] .cnl::after{content:none!important}#bsw .cntp button.on{background:var(--sc);color:#fff}#bsw #bsl>.hint:only-child{border:2px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;font-size:15px}
+#brw [data-cnact]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#brw [data-cnact]:not(:has(button)){display:none}#brw [data-cnact]>.cnh3{background:none;border:0;padding:0;min-height:0;box-shadow:none;grid-column:1/-1;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:4px 2px -2px}
+#brw [data-cnact] button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:6px;min-height:80px;padding:9px 4px 8px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;color:#1e293b;font-weight:700;font-size:13px;line-height:1.25;white-space:normal;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+#brw .cni{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;font-size:19px;font-style:normal;flex:none;background:color-mix(in srgb,var(--hc,#64748b) 14%,#fff)}#brw [data-cnact] button .cnl{font-size:inherit;font-weight:inherit;color:inherit}
+#brw [data-cnact] :is(.w2,.w3){flex-direction:row;justify-content:center;min-height:56px;gap:10px}#brw [data-cnact] .w2{grid-column:span 2}#brw [data-cnact] .w3{grid-column:1/-1}
+#brw [data-cnact] [data-bnew=out]{grid-column:1/-1;flex-direction:row;justify-content:center;min-height:56px;background:#e11d48;border-color:#e11d48;color:#fff;font-size:17px;font-weight:800;gap:10px}#brw [data-bnew=out] .cni{background:rgba(255,255,255,.22)}
+#brw [data-bnew=pick]{--hc:#0891b2}#brw [data-bnew=ret]{--hc:#d97706}#brw :is([data-bnew=in],[data-bnew=xin],[data-bnew=buy],[data-xlist]){--hc:#059669}#brw [data-bnew=back]{--hc:#9333ea}
 .cnq{font-size:15px;margin-top:3px}.cnq b{font-size:18px}.cnq .z{color:var(--mut)}.cnc{padding:0 12px 10px;font-size:14px;color:var(--mut);flex:1}
 .cnb{display:flex;gap:8px;padding:0 12px 12px}.cnb .btn{flex:1;min-height:44px}
 #cnchat{display:flex;flex-direction:column;gap:6px}#cnbox{display:flex;gap:8px;align-items:flex-end;margin-top:10px}#cnbox textarea{flex:1;min-width:0}
-@media(min-width:900px){#ov:has(#brw[data-brv=view]) .shx{padding-bottom:24px;padding-top:0}#brw .cnnav{position:sticky;top:0;bottom:auto;order:0!important;justify-content:center;border-top:0;border-bottom:1px solid var(--line);margin:0 0 12px}.cnnav button{flex:none;flex-direction:row;min-height:50px;padding:0 18px;font-size:15px;gap:6px}#brw [data-cnact]{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#brw [data-bnew=out]{grid-column:auto}}
-@media(max-width:480px){#brw [data-cnact]{grid-template-columns:1fr 1fr}#brw [data-cnact] button span{font-size:14px!important}}`;
+@media(min-width:900px){#ov:has(#brw[data-brv=view],#bsw) .shx{padding-bottom:24px;padding-top:0}.cnnav{position:sticky;top:0;bottom:auto;order:0!important;justify-content:center;border-top:0;border-bottom:1px solid var(--line);margin:0 0 12px}.cnnav button{flex:none;flex-direction:row;min-height:50px;padding:0 18px;font-size:15px;gap:6px}}`;
   document.head.appendChild(css);
 
   /* ---------- phiếu sắp hàng, tin nhắn của chi nhánh: app chỉ giữ của cửa hàng chính, phần có pbr, br để ở đây ---------- */
@@ -69,6 +75,41 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
   function badge() { const e = $("#brw [data-cnbadge]"), n = unread(C().BRC); if (e) { e.hidden = !n; e.textContent = n > 99 ? "99+" : n; } }
   const opts = (cur) => `<option value=""${cur ? "" : " selected"}>Cửa hàng chính</option>${live().map((b) => { const n = unread(b.id); return `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>${h(b.name)}${n ? ` (${n} tin mới)` : ""}</option>`; }).join("")}`;
   const head = (id) => (boss() ? `<div class="cnhd nopdf"><label>Nơi làm việc <select class="in" data-cnsw data-nodirty aria-label="Nơi làm việc">${opts(id)}</select></label></div>` : "");
+  // Nút việc ở trang chủ chi nhánh: ô trắng có biểu tượng, chia hàng như trang chủ cửa hàng chính (CR-043)
+  const LAB = { out: "Bán hàng", pick: "Phiếu sắp hàng", ret: "Khách trả hàng", in: "Nhận từ kho tổng", back: "Trả về kho", wsh: "Gửi lại xưởng", xin: "Nhập khác", xout: "Xuất khác", buy: "Nhập hàng NCC" };
+  const ICO = { out: "🛒", pick: "📋", ret: "↩️", in: "📥", back: "📤", wsh: "🏭", xin: "➕", xout: "➖", buy: "🧾" };
+  function tiles() {
+    const w = $("#brw [data-cnact]"), B = w ? [...w.querySelectorAll("button")] : []; if (!B.length || B.every((b) => $(".cni", b))) return;
+    if (!$(".cnh3", w)) w.insertAdjacentHTML("afterbegin", '<div class="cnh3">Bán hàng, nhập xuất, tồn kho</div>');
+    for (const b of B) { const t = b.dataset.bnew; b.className = ""; b.innerHTML = `<i class="cni" aria-hidden="true">${t ? ICO[t] || "•" : "🚚"}</i><span class="cnl">${t ? LAB[t] || h(b.textContent) : "Phiếu chuyển hàng"}</span>`; }
+    const L = B.filter((b) => b.dataset.bnew !== "out"), r = L.length % 3; if (r) L.at(-1).classList.add(r === 1 ? "w3" : "w2");
+  }
+  // Tạo tài khoản ngay ở chi nhánh (CR-043): chỉ Admin, Chủ shop, bản có đăng nhập
+  function accBtn() {
+    const e = $("#brw [data-bred]"); if (!e || !boss() || !window.kpNewAcc || $("#brw [data-cnacc]")) return;
+    e.insertAdjacentHTML("beforebegin", '<button class="btn s" data-cnacc data-nopin style="margin-left:auto">+ Tạo tài khoản</button>');
+    e.parentElement.style.cssText += ";gap:8px;flex-wrap:wrap";
+  }
+  // Form phiếu chi nhánh: cả trang, có thanh loại phiếu và menu dưới như màn Phiếu của cửa hàng chính (CR-043)
+  function form(BS) {
+    const w = $("#bsw"); if (!w || !BS) return; top(); w.dataset.t = BS.type;
+    if (mine()) { const s = $("[data-bsbr]", w)?.parentElement; if (s) { s.previousElementSibling?.remove(); s.remove(); } } // nhân viên chi nhánh chỉ có một nơi
+    if (!BS.br || BS.from) return;
+    if (!BS.edit) {
+      const T = C().brAct(BS.br).map(([t]) => t);
+      if (T.length > 1 && T.includes(BS.type)) $("h2", w).insertAdjacentHTML("afterend", `<div class="seg cntp nopdf">${T.map((t) => `<button type="button" data-cntp="${t}" data-nopin class="${t === BS.type ? "on" : ""}">${LAB[t] || t}</button>`).join("")}</div>`);
+    }
+    w.insertAdjacentHTML("afterbegin", nav(BS.type === "pick" ? "pick" : "stock"));
+    const e = $("[data-cnbadge]", w), n = unread(BS.br); if (e) { e.hidden = !n; e.textContent = n > 99 ? "99+" : n; }
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("#bsw [data-cntp],#bsw .cnnav button"), BS = b && A().BS; if (!BS) return;
+    e.stopPropagation(); e.preventDefault();
+    const br = BS.br, d = b.dataset; if (d.cntp === BS.type) return;
+    if (!(await A().leaveOk(d.cntp ? "Đổi loại phiếu" : "Chuyển trang"))) return;
+    if (d.cntp) return A().brNew(d.cntp, br);
+    C().BRT = d.brt; C().brView(br);
+  }, true);
   // Ô chọn nơi làm việc ở trang chủ cửa hàng chính: chỉ Admin, Chủ shop
   function work() {
     const v = $("#v-kho"); let w = $("#cnwork");
@@ -233,7 +274,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     const L = base.filter((y) => (!PF.dir || y.dir === PF.dir) && (!PF.m || y.method === PF.m)).sort((a, b) => (b.at || 0) - (a.at || 0)), s = (fn) => money(base.filter(fn).reduce((a, y) => a + (+y.amount || 0), 0));
     const chip = (k, v, l) => `<button data-cnpf="${k}|${v}" class="${PF[k] === v ? "on" : ""}">${l}</button>`;
     return `${C().dateCtl("br")}<div class="kp"><div><b class="money neg">${s((y) => y.dir === "in")}</b><span>khách trả</span></div><div><b class="money">${s((y) => y.dir !== "in")}</b><span>hoàn tiền cho khách</span></div><div><b class="money">${s((y) => y.dir === "in" && y.method === "cash")}</b><span>thu tiền mặt</span></div><div><b class="money">${s((y) => y.dir === "in" && y.method === "transfer")}</b><span>thu chuyển khoản</span></div></div>
-<div class="row nopdf" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${C().canType("out") || R("k_pay") ? '<button class="btn" data-cncol>💵 Thu nợ khách</button>' : ""}<div class="seg">${chip("dir", "", "Tất cả")}${chip("dir", "in", "Tiền vào")}${chip("dir", "out", "Tiền ra")}</div><div class="seg">${chip("m", "", "Mọi hình thức")}${chip("m", "cash", "Tiền mặt")}${chip("m", "transfer", "Chuyển khoản")}</div></div>
+<div class="row nopdf" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${R("k_pay") ? '<button class="btn" data-cncol>💵 Thu nợ khách</button>' : ""}<div class="seg">${chip("dir", "", "Tất cả")}${chip("dir", "in", "Tiền vào")}${chip("dir", "out", "Tiền ra")}</div><div class="seg">${chip("m", "", "Mọi hình thức")}${chip("m", "cash", "Tiền mặt")}${chip("m", "transfer", "Chuyển khoản")}</div></div>
 <div class="hint" style="margin:0 0 6px">${vn(L.length)} lần thanh toán, mới nhất ở trên.</div>${L.slice(0, 300).map((y) => `<div class="pr" ${y.bmove ? `data-bdoc="${h(y.bmove)}"` : y.partner ? `data-bpid="${h(y.partner)}"` : ""} style="width:100%;cursor:pointer;grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${y.dir === "in" ? "Khách trả tiền" : "Hoàn tiền cho khách"} · ${h(y.partner ? PA[y.partner]?.name || "(đã xóa)" : "khách lẻ")}</div><div class="sb">${C().when(y.at)} · ${h(M[y.method] || "")}${y.note ? " · " + h(y.note) : ""}</div></div><b class="money ${y.dir === "in" ? "neg" : ""}">${y.dir === "in" ? "+" : "−"}${money(y.amount)}</b></div>`).join("") || '<div class="hint">Không có lần thanh toán nào trong thời gian này.</div>'}`;
   }
 
@@ -323,7 +364,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     top(); backTo = "";
     const b = $("#brw"); if (b) b.dataset.cnt = t;
     if (t !== "chat") delete w.dataset.cn;
-    badge();
+    badge(); tiles(); accBtn();
     if (t === "stock") w.innerHTML = home(id, q);
     else if (t === "pay") w.innerHTML = payTab(id, q);
     else if (t === "cost") w.innerHTML = costTab(id, q);
@@ -334,6 +375,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
   }
   function click(t, id) {
     const d = t.dataset, go = (p) => { p; return true; };
+    if ("cnacc" in d) return go(window.kpNewAcc({ role: "branch", br: id, done: () => { if (open() && C().BRC === id) C().brView(id, true); } }));
     if (d.cnpk) return go(A().brDoc(d.cnpk));
     if (d.cnsell) return go(A().brNew("out", id, { codes: [d.cnsell] }));
     if (d.cnget) return go(A().brNew("in", id, { codes: [d.cnget] }));
@@ -354,10 +396,10 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     })());
     return false;
   }
-  window.kpCn = { nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
+  window.kpCn = { form, nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
   // Dữ liệu tới trước khi file này chạy: app giữ tạm ở kpCnQ
   for (const [k, L] of Object.entries(window.kpCnQ || {})) k === "picks" ? C().setPK(setPicks(L)) : C().setCM(setChat(L));
-  setInterval(() => { g(work); lost(); }, 1500);
+  setInterval(() => { g(work); g(tiles); lost(); }, 1500);
   // Tài khoản Cửa hàng chi nhánh mà chi nhánh đã bị xóa: server không gửi gì, báo rõ thay vì hiện kho trống.
   function lost() {
     const on = window.KPME?.role === "branch" && !!g(() => A().loaded, false) && !mine(); let e = $("#cnlost");

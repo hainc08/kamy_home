@@ -5,7 +5,7 @@ import { lacks } from "../local/rightcheck.mjs";
 import { RIGHT_KEYS } from "../local/accounts.mjs";
 
 const P = { code: "AO", name: "Áo", price: 10, stock: { a: 1 }, cost: 5 };
-const db = { moves: { m1: { type: "out" }, sx: { type: "in", reason: "prod" } }, mprod: { d1: { op: "in", moveId: "sx" } }, bmoves: {} };
+const db = { moves: { m1: { type: "out" }, sx: { type: "in", reason: "prod" } }, mprod: { d1: { op: "in", moveId: "sx" } }, bmoves: { c1: { type: "out" } } };
 // người có mọi quyền trừ các quyền trong off
 const ok = (off, ...a) => !lacks((k) => !off.includes(k), ...a, db);
 const only = (on, ...a) => !lacks((k) => on.includes(k), ...a, db);
@@ -44,6 +44,17 @@ const CHAN = [
   ["sửa giá thành", ["set", "bom", "x", { wage: 1, mats: [] }, { wage: 2, mats: [] }], ["f_edit"]],
   ["NCC vải", ["set", "msup", "x", undefined, { name: "a" }], ["f_edit"]],
   ["trả NCC vải", ["set", "msupay", "x", undefined, { amount: 1 }], ["i_edit"]],
+  // CR-043: phiếu, khoản thu của chi nhánh theo đúng quyền như cửa hàng chính
+  ["bán ở chi nhánh", ["set", "bmoves", "x", undefined, { type: "out" }], ["s_out"]],
+  ["khách trả ở chi nhánh", ["set", "bmoves", "x", undefined, { type: "ret" }], ["s_ret"]],
+  ["xuất khác ở chi nhánh", ["set", "bmoves", "x", undefined, { type: "xout" }], ["s_out"]],
+  ["sửa phiếu chi nhánh", ["update", "bmoves", "c1", { type: "out", note: "" }, { type: "out", note: "a", hist: [1] }], ["o_edit"]],
+  ["hủy phiếu chi nhánh", ["update", "bmoves", "c1", { type: "out" }, { type: "out", status: "deleted" }], ["o_cancel"]],
+  ["khôi phục phiếu chi nhánh", ["update", "bmoves", "c1", { type: "out", status: "deleted" }, { type: "out", status: "" }], ["o_cancel"]],
+  ["thu nợ ở chi nhánh", ["set", "bpays", "x", undefined, { amount: 1, bmove: "" }], ["k_pay"]],
+  ["thu tiền của phiếu chi nhánh không có thật", ["set", "bpays", "x", undefined, { amount: 1, bmove: "khong" }], ["k_pay"]],
+  ["sửa khoản thu chi nhánh", ["update", "bpays", "y", { amount: 1 }, { amount: 2 }], ["k_pay"]],
+  ["xóa khoản thu chi nhánh", ["update", "bpays", "y", { amount: 1, bmove: "" }, { amount: 1, bmove: "", status: "deleted" }], ["y_del"]],
   ["nhắn bàn giao", ["set", "chat", "x", undefined, { text: "chào" }], ["c_send"]],
 ];
 for (const [ten, a, off] of CHAN) test(`tắt ${off} thì không ${ten} được`, () => {
@@ -65,6 +76,15 @@ test("phần app tự ghi kèm việc chính không đòi thêm quyền", () => 
   assert.equal(only(["s_pickok"], ...sua("picks", { status: "open" }, { status: "done", moveId: "m" })), true, "bán từ phiếu sắp hàng");
   assert.equal(only(["m_edit"], "set", "chat", "x", undefined, { text: "✂️ Phiếu cắt hàng mới" }), true, "tin báo tự động");
   assert.equal(only(["s_pick"], "set", "chat", "x", undefined, { text: "tin tự gõ", pick: "" }), false, "tin tự gõ vẫn cần quyền nhắn");
+});
+test("chi nhánh: khoản thu, phí ghi kèm phiếu đi theo quyền của phiếu (CR-043)", () => {
+  const y = { amount: 1, bmove: "c1" }, x = { ...y, status: "deleted" };
+  assert.equal(only(["s_out"], "set", "bpays", "y", undefined, y), true, "thu tiền ngay trên phiếu bán");
+  assert.equal(only(["s_ret"], "set", "bpays", "y", undefined, { ...y, dir: "out" }), true, "hoàn tiền trên phiếu khách trả");
+  assert.deepEqual([only(["o_edit"], "set", "bpays", "y", undefined, y), only(["o_edit"], "update", "bpays", "y", y, x)], [true, true], "sửa phiếu: bỏ khoản cũ, ghi khoản mới");
+  assert.deepEqual([only(["o_cancel"], "update", "bpays", "y", y, x), only(["o_cancel"], "update", "bpays", "y", x, y)], [true, true], "hủy, khôi phục phiếu");
+  assert.equal(only(["s_out"], "update", "bpays", "y", y, x), false, "chỉ có quyền bán thì không xóa được khoản thu");
+  assert.equal(only(["s_out"], "update", "bmoves", "c1", { type: "out" }, { type: "out", fee: 5, feeM: "cash", feeCap: "c" }), true, "phí chuyển hàng ghi kèm");
 });
 test("không có quyền ghi nào thì không đổi được tồn; dữ liệu cá nhân, nhật ký không cần quyền", () => {
   assert.equal(only(["p_view", "k_view"], "update", "products", "AO", P, { ...P, stock: { a: 9 } }), false);

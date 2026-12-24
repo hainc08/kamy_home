@@ -7,7 +7,8 @@ import { isLoc } from "./vitri.mjs";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const SELL = ["s_in", "s_ret", "s_out", "s_rets"];
 const MOVE = { in: ["s_in"], ret: ["s_ret"], out: ["s_out"], rets: ["s_rets"], adj: ["s_count"] };
-const BRANCH = { out: ["s_out"], ret: ["s_out"], wsh: ["s_out"], xin: ["s_in"], badj: ["s_count"] }; // phiếu của chi nhánh
+const BRANCH = { out: ["s_out"], ret: ["s_ret"], xout: ["s_out"], wsh: ["s_out"], xin: ["s_in"], badj: ["s_count"] }; // phiếu của chi nhánh
+const BR_FEE = new Set(["fee", "feeM", "feeCap", "updatedAt"]); // phí chuyển hàng app ghi thêm ngay sau khi lưu phiếu
 const STOCK = [...SELL, "p_add", "p_edit", "o_edit", "o_cancel", "m_edit", "m_done", "m_pay", "i_edit", "f_edit", "s_count"]; // việc có làm đổi tồn, giá vốn
 const PROD_AUTO = new Set(["stock", "cost", "costPrev", "costLock", "mrates", "cfab", "cdel", "stages", "updatedAt"]); // stages: công đoạn của mã (CR-020)
 const COST = new Set(["cost", "costPrev", "costLock", "cfab", "cdel"]); // giá vốn: chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu (CR-024 mục 7)
@@ -50,7 +51,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "ships": return [add || cut ? ["s_pick"] : ["s_pick", "s_out"]];
     case "cutords": return [["m_edit"]];
     case "mprod": {
-      if (cut) return [["m_edit", ...(Object.values(db.bmoves || {}).some((x) => x.mdoc === id) ? ["s_out"] : [])]];
+      if (cut) return [["m_edit", ...(Object.values(db.bmoves || {}).some((x) => x.mdoc === id) ? ["o_cancel"] : [])]];
       if (add) return [["m_edit", ...(d.br ? ["s_out"] : []), ...(d.moveId ? ["m_done"] : [])]]; // br: chi nhánh gửi lại xưởng
       return [in_(new Set(["lines", "wage", "xwage", "wlog"])) ? ["m_pay", "m_edit"] : ["m_edit"]];
     }
@@ -64,8 +65,13 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "msup": return [["f_edit"], ...(del ? [["d_del"]] : [])];
     case "msupay": return [["i_edit"]];
     case "settings": return id === "app" ? [] : id === "fundopen" ? [["i_view"], ["r_profit"]] : [[id === "stages" ? "m_edit" : id === "openstock" ? "f_edit" : "i_edit"]];
-    case "bmoves": return [BRANCH[d.type] || ["s_out", "s_in"]];
-    case "bpays": return [["s_out", "s_in", "k_pay"]];
+    // Chi nhánh như cửa hàng chính (CR-043): lập theo loại phiếu, sửa cần o_edit, hủy và khôi phục cần o_cancel
+    case "bmoves": return [add || (!cut && in_(BR_FEE)) ? BRANCH[d.type] || ["s_out", "s_in"] : [cut ? "o_cancel" : "o_edit"]];
+    case "bpays": { // như payments: khoản đi kèm phiếu theo quyền của phiếu
+      const slip = !!d.bmove && Object.hasOwn(db.bmoves || {}, d.bmove);
+      if (add) return [["k_pay", ...(slip ? ["s_out", "s_ret", "o_edit"] : [])]];
+      return [cut ? ["y_del", ...(slip ? ["o_edit", "o_cancel"] : [])] : ["k_pay"]];
+    }
     case "bprice": return [["b_price", "p_edit"]]; // giá bán riêng của chi nhánh (CR-008); nơi nào, ai được: giaban.mjs
     case "ksclose": return [["k_pay"]]; // bản chốt sổ ngày, đếm tiền mặt (CR-034)
     case "chat": return [["c_send", ...(/^✂️/.test(d.text) ? ["m_edit"] : /^(📦|🚚)/u.test(d.text) ? ["s_pick"] : [])]]; // app tự báo khi có phiếu mới

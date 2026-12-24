@@ -47,10 +47,11 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-040](2026-12-24-ton-dau-ky-tim-kiem-yard.md) | 24/12/2026 | Tồn đầu kỳ: thanh tìm mã vải, NVL; nhập từng cây theo yard | Không có | Chưa | Đã merge vào dev — commit 79ec7c8, ngày 24/12/2026; chờ khách soát |
 | [CR-041](2026-12-24-cong-no-cuoc-nhap-vai-te.md) | 24/12/2026 | Cước nhập vải ghi nợ bên vận chuyển riêng; nợ NCC vải hiện cả tệ và đồng | Tách nợ cước khỏi nợ NCC vải; tổng nợ, giá vốn không đổi | Chưa | Đã merge vào dev — commit 28ac6cc, ngày 24/12/2026; chờ khách soát |
 | [CR-042](2026-12-24-giao-hang-bat-buoc-khach.md) | 24/12/2026 | Nhân viên giao lập phiếu sắp hàng phải chọn khách trong danh bạ; người duyệt chỉ còn xem giá đã điền sẵn, ghi thêm chi phí phát sinh | Chi phí phát sinh shop chịu, trừ lãi | Rồi, 24/12/2026 | Đã merge vào dev — commit 18c19c6, ngày 24/12/2026 |
+| [CR-043](2026-12-24-uy-quyen-chi-nhanh.md) | 24/12/2026 | Tạo tài khoản ngay ở từng chi nhánh, quyền ở chi nhánh tách như cửa hàng chính, màn chi nhánh cùng kiểu cửa hàng chính | Không đổi công thức | Rồi, 24/12/2026 | Chưa merge vào dev |
 
 ## Còn phải làm (cập nhật 24/12/2026)
 
-Đã code 39/40 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-042 và CR-014 (đủ ba phần). Chưa code 1 CR: CR-035 (chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code 40/41 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-043 và CR-014 (đủ ba phần). Chưa code 1 CR: CR-035 (chờ khách chọn gói AI), làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -62,6 +63,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 5 | CR-009 cùng CR-031 | Đã code (23/12/2026) |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
+| Chưa xếp đợt | CR-043 | Đã code (24/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 

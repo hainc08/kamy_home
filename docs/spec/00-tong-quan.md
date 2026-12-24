@@ -126,7 +126,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 
 Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop có đủ mọi quyền; Admin tắt được từng quyền của Chủ shop, tắt là mất ở cả app và server (CR-023). Admin luôn đủ quyền, không ai tắt được. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
 
-**Mẫu của vai trò Cửa hàng chi nhánh (CR-009):** bán, khách trả, sắp hàng, chuyển phiếu sắp thành phiếu bán, sửa giá bán, khách (xem, sửa, thu tiền), đơn hàng (xem, sửa, hủy), báo cáo và lợi nhuận của chi nhánh, bàn giao, tiện ích. Không có giá vốn, Nhập khác, sản xuất, vải.
+**Mẫu của vai trò Cửa hàng chi nhánh (CR-009, CR-043):** bán, khách trả (`s_ret`), xóa khoản thu (`y_del`), sắp hàng, chuyển phiếu sắp thành phiếu bán, sửa giá bán, khách (xem, sửa, thu tiền), đơn hàng (xem, sửa, hủy), báo cáo và lợi nhuận của chi nhánh, bàn giao, tiện ích. Không có giá vốn, Nhập khác, sản xuất, vải.
 
 **Mẫu của hai vai trò mới:** Quản lý sản xuất có `m_view`, `m_edit`, `m_done`, `m_pay`, `f_edit`, `j_give`, `d_del`; Kế toán có `p_cost`, `m_view`, `m_pay`, `i_view`, `i_edit`, `k_view`, `k_edit`, `k_pay`, `o_view`, `r_view`, `r_profit`, `y_fund`; cả hai có bàn giao và tiện ích (Kế toán không in tem). Bỏ tích, tích thêm từng quyền được.
 

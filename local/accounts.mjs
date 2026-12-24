@@ -20,7 +20,7 @@ const TEMPLATE = {
   shop: RIGHT_KEYS,
   sales: [...COMMON, "p_cost", "k_view"],
   stock: [...COMMON, "p_add", "p_edit", "p_del", "s_in", "s_ret", "m_view", "m_edit", "m_done", "j_give", "s_count", "d_del"],
-  branch: [...COMMON, "o_cancel", "k_view", "k_edit", "k_pay", "r_view", "r_profit"], // CR-009: đủ việc của một shop ở chi nhánh mình
+  branch: [...COMMON, "s_ret", "o_cancel", "y_del", "k_view", "k_edit", "k_pay", "r_view", "r_profit"], // CR-009: đủ việc của một shop ở chi nhánh mình
   prod: ["p_view", "m_view", "m_edit", "m_done", "m_pay", "f_edit", "j_give", "d_del", "c_view", "c_send", "x_pdf", "x_tem", "x_ai"],
   acct: ["p_view", "p_cost", "m_view", "m_pay", "i_view", "i_edit", "k_view", "k_edit", "k_pay", "o_view", "r_view", "r_profit", "y_fund", "c_view", "c_send", "x_pdf", "x_ai"],
 };

@@ -20,6 +20,9 @@
     fab: "Chỉ vào phần Bán vải, không thấy gì ở phần Sản xuất quần áo / bán hàng.",
   };
   const isOwn = () => !!A().isOwn;
+  // Tài khoản Cửa hàng chi nhánh chỉ hiện quyền có tác dụng ở chi nhánh (CR-043). Quyền không hiện thì giữ nguyên khi lưu.
+  const AT_BR = new Set(["s_count", "b_price", "p_cost", "s_in", "s_ret", "b_in", "s_out", "s_pick", "s_pickok", "s_price", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "h_view"]);
+  const BR_LAB = { s_in: "Nhập khác (không qua nhà cung cấp)", b_in: "Nhập hàng nhà cung cấp", b_price: "Đổi giá bán", s_ret: "Nhận khách trả hàng" };
 
   async function api(p, body) {
     let r;
@@ -138,6 +141,7 @@
   const line = (a, b) => `<div style="margin-top:8px;overflow-wrap:anywhere"><span class="hint" style="margin:0">${a}</span><br>${h(b)}</div>`;
 
   // Ô chọn chi nhánh cạnh ô vai trò: chỉ hiện khi chọn vai trò Cửa hàng chi nhánh (CR-009)
+  const NO_BR = "Chưa có chi nhánh nào. Tạo chi nhánh trước: Trang chủ → ô Chi nhánh cửa hàng → + Thêm chi nhánh, rồi quay lại đây.";
   const brSel = (cur) => `<label class="f" data-rbr hidden>Chi nhánh<select class="in" name="rbr"><option value="">Chọn chi nhánh</option>${branches().map((b) => `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>${h(b.name)}</option>`).join("")}</select></label>`;
   const vaiSel = (cur, must) => `<label class="f">Vai trò ở phần Bán vải<select class="in" name="vai">${must ? "" : '<option value="">Không vào Bán vải</option>'}${Object.entries(VROLE).map(([k, n]) => `<option value="${k}"${k === (cur || (must ? "sales" : "")) ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
   function blocks(x) {
@@ -149,12 +153,12 @@
         + (all && br ? `<label class="f">Làm việc ở<select class="in" name="br">${x.role === "branch" ? (cur ? "" : '<option value="">Chọn chi nhánh</option>') : '<option value="">Kho tổng (thấy tất cả)</option>'}${B.map((b) => `<option value="${h(b.id)}"${b.id === cur ? " selected" : ""}>Chi nhánh ${h(b.name)} (chỉ thấy chi nhánh này)</option>`).join("")}</select></label>` : "")
         + okBtn("Lưu thông tin")
       : line("Tài khoản", x.user) + line("Tên hiển thị", x.name) + (x.email ? line("Email", x.email) : ""));
-    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "prod", "acct", ...(B.length || x.role === "branch" ? ["branch"] : []), "cut", "ship", ...(isOwn() && VON ? ["fab"] : [])];
+    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "prod", "acct", "branch", "cut", "ship", ...(isOwn() && VON ? ["fab"] : [])];
     if (x.role && !roles.includes(x.role)) roles.unshift(x.role);
     // Chỉ xem thì khóa mọi ô; sửa được thì khóa ô của quyền mà chính người sửa không có (server cũng chặn).
     const off = (k) => (!all || (!x.rights?.[k] && !A().R(k)) ? " disabled" : "");
     const rights = x.role === "ship" && x.rights ? `<div data-rts><div data-kpr><div><span>Phiếu</span><span data-rn></span></div><div class="kprt"><label><input type="checkbox" data-rt="s_pick"${x.rights.s_pick ? " checked" : ""}${off("s_pick")}>Lập phiếu sắp hàng</label></div></div></div>` // CR-027
-      : LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view" && (k !== "y_draw" || x.role === "shop")); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h(l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
+      : LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view" && (k !== "y_draw" || x.role === "shop") && (x.role !== "branch" || AT_BR.has(k))); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h((x.role === "branch" && BR_LAB[k]) || l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
     out.quyen = "<h3>Vai trò và quyền</h3>" + (all
       ? `<label class="f">Vai trò<select class="in" name="role">${x.role ? "" : '<option value="">Chưa có vai trò</option>'}${roles.map((r) => `<option value="${r}"${r === x.role ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label>${brSel(cur)}<div class="hint" data-rh></div>${rights}${okBtn("Lưu quyền")}`
       : `<p style="margin:6px 0 0"><b>${h(ROLE[x.role] || "")}</b>. ${h(x.role === "admin" ? "Có mọi quyền trong app." : rights ? "Chỉ Admin bật, tắt được quyền của Chủ shop." : HINT[x.role] || "")}</p>${rights}`);
@@ -190,6 +194,7 @@
     f.querySelector("[data-rh]").textContent = (HINT[r] || "Chọn vai trò cho người này.") + (r !== x?.role && r ? " Đổi vai trò thì người này bị đăng xuất và nhận quyền mẫu của vai trò mới." : "");
     if (d) d.hidden = r !== x?.role;
     f.querySelector("[data-rbr]").hidden = !(r === "branch" && x?.role !== "branch");
+    if (r === "branch" && x?.role !== r && !branches().length) f.querySelector("[data-rh]").textContent = NO_BR;
     countUi(f);
     f.querySelector("[data-ok]").textContent = d && !d.hidden ? "Lưu quyền" : "Lưu vai trò";
   }
@@ -219,7 +224,7 @@
       if (!role) throw new Error("Chưa chọn vai trò");
       if (f.kpRole !== x.role) throw new Error(`Vai trò vừa được đổi thành ${ROLE[x.role]} ở máy khác. Quay lại danh sách rồi mở lại để xem quyền mới.`);
       if (role !== x.role) { await api("/api/accounts/update", { uid: x.uid, role, ...(role === "branch" ? { br: f.rbr.value } : {}), ...(role === "fab" && !x.vai ? { vai: "sales" } : {}) }); return `Đã đổi vai trò ${x.user} thành ${ROLE[role]}`; }
-      if (f.querySelector("[data-rt]")) await api("/api/accounts/update", { uid: x.uid, rights: Object.fromEntries([...f.querySelectorAll("[data-rt]")].map((i) => [i.dataset.rt, i.checked])) });
+      if (f.querySelector("[data-rt]")) await api("/api/accounts/update", { uid: x.uid, rights: { ...(x.role === "branch" ? x.rights : {}), ...Object.fromEntries([...f.querySelectorAll("[data-rt]")].map((i) => [i.dataset.rt, i.checked])) } });
       return "Đã lưu quyền cho " + x.user;
     },
     vai: async (x, f) => { await api("/api/accounts/update", { uid: x.uid, vai: f.vai.value }); return f.vai.value ? `${x.user} vào được Bán vải: ${VROLE[f.vai.value]}` : `Đã thôi cho ${x.user} vào Bán vải`; },
@@ -270,14 +275,15 @@
     b.disabled = false;
   }
 
-  // Hộp tạo tài khoản: lỗi hiện ngay trong hộp, không mất chữ đã gõ.
-  function form() {
-    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "prod", "acct", ...(branches().length ? ["branch"] : []), "cut", "ship", ...(isOwn() && VON ? ["fab"] : [])], ov = document.createElement("div");
+  // Hộp tạo tài khoản: lỗi hiện ngay trong hộp, không mất chữ đã gõ. pre: { role, br, done } khi mở từ màn chi nhánh.
+  window.kpNewAcc = (pre) => form(pre);
+  function form(pre = {}) {
+    const roles = [...(isOwn() ? ["shop"] : []), "sales", "stock", "prod", "acct", "branch", "cut", "ship", ...(isOwn() && VON ? ["fab"] : [])], ov = document.createElement("div");
     ov.className = "kpov";
     ov.innerHTML = `<form class="kpbox" role="dialog" aria-modal="true" aria-label="Tạo tài khoản" autocomplete="off"><h2>Tạo tài khoản</h2>
       ${fld("Tài khoản (dùng để đăng nhập)", "user", "", USER_O + ' placeholder="VD: nv_cat"')}<div class="hint" style="margin:2px 0 0">Chữ thường không dấu, số, dấu _ hoặc dấu chấm.</div>
       ${fld("Tên hiển thị", "nm", "", 'maxlength="60" autocomplete="off"')}
-      <label class="f">Vai trò<select class="in" name="role">${roles.map((r) => `<option value="${r}"${r === "sales" ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label>${brSel("")}<div data-rvai hidden>${vaiSel("", true)}</div><div class="hint" data-rh style="margin:2px 0 0"></div>
+      <label class="f">Vai trò<select class="in" name="role">${roles.map((r) => `<option value="${r}"${r === (pre.role || "sales") ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label>${brSel(pre.br || "")}<div data-rvai hidden>${vaiSel("", true)}</div><div class="hint" data-rh style="margin:2px 0 0"></div>
       ${fld("Email <span data-em></span>", "email", "", 'type="email" inputmode="email" maxlength="180" autocomplete="off"')}<div class="hint" style="margin:2px 0 0">Chỉ để liên hệ, không dùng để đăng nhập.</div>
       ${fld("Mật khẩu ban đầu (ít nhất 6 ký tự)", "pw", "", PW_O)}${ERR}
       <div class="row" style="margin-top:14px;gap:8px"><button class="btn" data-nopin>Tạo tài khoản</button><button type="button" class="btn g" data-kpx data-nopin>Đóng</button></div></form>`;
@@ -289,14 +295,14 @@
         const user = f.user.value.trim();
         await api("/api/accounts/create", { user, name: f.nm.value.trim(), role: f.role.value, email: f.email.value.trim(), password: f.pw.value, ...(f.role.value === "branch" ? { br: f.rbr.value } : {}), ...(f.role.value === "fab" ? { vai: f.vai.value } : {}) });
         A().toast(`Đã tạo ${user}. Đưa tài khoản và mật khẩu cho nhân viên.`, 5000);
-        ov.remove(); redraw();
+        ov.remove(); redraw(); pre.done?.();
       } catch (x) { err.textContent = x.message; err.scrollIntoView({ block: "nearest" }); }
       ok.disabled = false;
     };
     ov.querySelector("[data-kpx]").onclick = () => ov.remove();
     const roleUi = () => {
       const r = f.role.value;
-      f.querySelector("[data-rh]").textContent = HINT[r];
+      f.querySelector("[data-rh]").textContent = r === "branch" && !branches().length ? NO_BR : HINT[r];
       f.querySelector("[data-rbr]").hidden = r !== "branch"; f.rbr.required = r === "branch";
       f.querySelector("[data-rvai]").hidden = r !== "fab";
       f.querySelector("[data-em]").textContent = r === "shop" ? "(bắt buộc)" : "(không bắt buộc)";

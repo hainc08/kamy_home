@@ -275,6 +275,7 @@ function canWrite(u, c, id) {
   // app: màn Cài đặt chung, fundopen: tồn quỹ đầu kỳ, chỉ Admin, Chủ shop. expmulti: hạng mục chi phí, bảng lương hay dùng ở form chi phí của cửa hàng chính.
   if (c === "settings") return (id === "openstock" && hasRight(u, "f_edit")) || (id === "stages" && hasRight(u, "m_edit")) || (id === "app" && u.role === "shop") || (id === "fundopen" && u.role === "shop") || (id === "expmulti" && hasRight(u, "i_edit") && (u.role === "shop" || !branchOf(u)));
   if (c === "members") return id === u.uid;
+  if (c === "branches") return u.role === "shop"; // tạo, sửa, xóa chi nhánh, gán người: Admin, Chủ shop (CR-043)
   return true;
 }
 // Người không còn là thành viên (bị xóa khỏi Nhân viên, lời mời bị gỡ): đăng xuất mọi máy, ngắt realtime.
@@ -764,6 +765,14 @@ if (!NO_AUTH) {
     await put("staff", uid, staffDoc(cleanRights(a.role)));
     if (!db.members?.[uid]) await put("members", uid, memberDoc(a));
     console.log(`Tài khoản ${a.user} thiếu hoặc sai dòng quyền, đã đặt lại quyền mẫu của vai trò`);
+  }
+  // CR-043, chạy một lần: trước đây Khách trả, xóa khoản thu ở chi nhánh chỉ cần quyền Bán hàng. Tài khoản Cửa hàng chi nhánh được bật sẵn hai quyền đó để không mất việc.
+  if (!db.meta?.cr043) {
+    for (const [uid, a] of Object.entries(db[ACCOUNTS] || {})) {
+      const st = db.staff?.[uid]; if (a.role !== "branch" || !isObj(st?.rights) || !st.rights.s_out) continue;
+      await put("staff", uid, staffDoc({ ...st.rights, s_ret: true, y_del: true }));
+    }
+    await put("meta", "cr043", { at: Date.now() });
   }
   const n = Object.keys(m.accounts).length;
   if (n) console.log(`Đã đặt tên tài khoản cho ${n} người đăng nhập bằng email trước đây`);
@@ -1800,6 +1809,20 @@ const HTML_FIXES = {
     ["<div><b>${x.inQ}</b><span>nhận từ kho tổng</span></div>", "<div><b>${x.inQ}</b><span>nhập vào (kho tổng, nhà cung cấp)</span></div>"],
     ["function editOrder(id){const m=MV.find(x=>x.id===id);if(!m||m.type==='adj')return;", "function editOrder(id){const m=MV.find(x=>x.id===id);if(!m||m.type==='adj')return;if(m.toBr)return brDoc(id);"],
     ["const m=MV.find(x=>x.id===t.dataset.undo);if(!m)return;", "const m=MV.find(x=>x.id===t.dataset.undo);if(!m)return;if(m.toBr)return brDoc(m.id);"],
+  ],
+  // CR-043: nút ở màn chi nhánh theo đúng quyền như cửa hàng chính (server: rightcheck.mjs); form phiếu chi nhánh có thanh loại phiếu và menu. Đặt sau nhap_chi_nhanh.
+  chi_nhanh_quyen: [
+    ["canType('out')&&['ret','↩️ Khách trả (hoàn trả)']", "canType('ret')&&['ret','↩️ Khách trả (hoàn trả)']"],
+    [":type==='buy'?R('b_in'):brOK()))return toast('Bạn chưa được cấp quyền mục này');", ":type==='buy'?R('b_in'):type==='ret'?canType('ret'):brOK()))return toast('Bạn chưa được cấp quyền mục này');if(pre.edit&&type!=='pick'&&!R('o_edit'))return noPerm();"],
+    ["${can&&!del&&ed?'<button class=\"btn g\" data-bded>", "${can&&!del&&ed&&R('o_edit')?'<button class=\"btn g\" data-bded>"],
+    ["${can?(del?'<button class=\"btn\" data-bdrs>", "${can&&R('o_cancel')?(del?'<button class=\"btn\" data-bdrs>"],
+    ["async function brDel(m){", "async function brDel(m){if(!R('o_cancel'))return noPerm();"],
+    ["async function brRestore(m){", "async function brRestore(m){if(!R('o_cancel'))return noPerm();"],
+    ["${canType('out')?`<div><button class=\"btn g s\" data-bydel=", "${R('y_del')?`<div><button class=\"btn g s\" data-bydel="],
+    ["${canType('out')?'<button class=\"btn\" data-bcol>💵 Thu nợ</button><button", "${R('k_pay')?'<button class=\"btn\" data-bcol>💵 Thu nợ</button>':''}${canType('out')?'<button"],
+    ["function brCollect(id,pid,pre){", "function brCollect(id,pid,pre){if(!R('k_pay'))return noPerm();"],
+    ["catch{}\n bsDrawLines();\n $('#bsq').addEventListener(", "catch{}\n bsDrawLines();if(window.kpCn)kpCn.form(BS);\n $('#bsq').addEventListener("],
+    ["window.KPCNA={get BRT(){return BRT}", "window.KPCNA={brAct:i=>brAct(i),get BRT(){return BRT}"],
   ],
   // CR-018: đối chiếu thừa, thiếu lúc hoàn thiện nhập kho (doichieu.mjs, kamy-doichieu.js). Phiếu mới có dòng thiếu, thừa mang dcw: 1; hàng ghi Mất nằm ở lost của phiếu:
   // không vào kho chờ thanh lý, phần không ai đền là hao hụt (R.lost). Khoản đền của bảng đối chiếu trừ vào đúng mã, màu. vc: giá vốn mỗi cái của hàng tìm thấy lại (= tiền đền đã hoàn).

@@ -116,6 +116,7 @@ erDiagram
 | staff, meta | thành viên | Admin; Chủ shop sửa quyền Member qua `/api/accounts` |
 | settings | thành viên; `expmulti` chỉ người có `i_view` hoặc `i_edit` | Admin; `app` thêm Chủ shop; `fundopen` thêm Chủ shop có `i_view`, `r_profit`; `openstock` thêm người có `f_edit`; `stages` thêm người có `m_edit`; `expmulti` thêm người có `i_edit` không thuộc chi nhánh |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
+| branches | thành viên | Admin, Chủ shop (CR-043) |
 | recons | người có `m_pay` (Admin, Chủ shop luôn thấy) | chỉ server: `POST /api/doichieu`, cần `m_pay` và `m_edit` (`03` §3.3); xóa theo phiếu nhập kho |
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`, `/api/viec/cut`; lưu phiếu cắt mới kèm `catTo`) |
 | delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |
