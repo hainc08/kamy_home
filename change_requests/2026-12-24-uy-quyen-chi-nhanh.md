@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 24/12/2026 (khách đánh số "39"; khác với CR-039)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Rồi (24/12/2026, `docs/spec/04` mục 4.1b, `00` mẫu vai trò, `07` mục 7.4)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit de19f3e, ngày 24/12/2026
 - Liên quan: CR-003 (tài khoản), CR-009 (màn chi nhánh), CR-023, CR-031 (quyền chi tiết)
 
 ## Yêu cầu (nguyên văn)
