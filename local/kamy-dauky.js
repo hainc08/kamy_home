@@ -152,6 +152,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     const k = form.k; form = null;
     if (k === "u") { unit = id; return draw(); }
     if (k === "p") { const p = N.products[id] || A().P[id]; openP(p.code, N.products[id] ? "" : p.code); }
+    else O().q = "";
     draw(); show(cellOf(id));
   }
   function add() {
@@ -166,6 +167,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     const code = codeOf(), u = k === "f" ? "m" : String(v.unit || "").trim().slice(0, 30) || "cái";
     if (k === "p") { N.products[code] = { code, name, price: dg(v.price), cost: dg(v.cost), ...L, stock: {}, kpn: ++seq }; openP(code, ""); }
     else N.mats[code] = { id: code, code, name: name || code, unit: u, buyUnit: u, per: 1, price: dg(v.price), stock: 0, ...(k === "f" ? { fab: true } : {}), ...L, kpn: ++seq };
+    if (k !== "p") O().q = "";
     form = null; A().dirty = true; draw(); show(cellOf(code));
   }
   function drop(c, id) {
@@ -174,8 +176,38 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     else if (c === "mats") { delete o.M[id]; delete o.F[id]; } else delete sx[id];
     draw();
   }
+
+  /* ---------- tìm mã vải, NVL; số yard từng cây vải (CR-040) ---------- */
+  const toks = () => A().norm(O().q || "").split(/\s+/).filter(Boolean);
+  const hit = (L) => { const T = toks(); return T.length ? L.filter((m) => { const s = A().norm(`${m.code} ${m.name || ""}`); return T.every((t) => s.includes(t)); }) : L; };
+  const find = (L, what) => `<input class="in" id="otq" placeholder="🔍 Tìm mã ${what}, tên ${what}" value="${h(O().q)}" autocomplete="off" style="margin:0 0 8px">${hit(L).length ? "" : `<div class="hint">Không có mã ${what} nào khớp.</div>`}`;
+  const YK = 0.9144, vnn = (v, n = 3) => (+v || 0).toLocaleString("vi-VN", { maximumFractionDigits: n, useGrouping: false }), r3 = (v) => Math.round(v * 1000) / 1000;
+  const numOf = (s) => (/^\d+([.,]\d+)?$/.test(s) ? +s.replace(",", ".") : NaN);
+  // Đọc ô số yard: các cây cách nhau bằng dấu cách. Trả { yd, m, bad }.
+  function yards(txt, kt) {
+    const L = String(txt || "").trim().split(/[\s;+]+/).filter(Boolean).map((x) => x.replace(/y$/i, "")), k = String(kt ?? "").trim() === "" ? NaN : numOf(String(kt).trim());
+    const wrong = L.filter((x) => !(numOf(x) > 0 && numOf(x) <= 1e5)), yd = L.filter((x) => !wrong.includes(x)).map((x) => r3(numOf(x))), kOk = k > 0 && k <= 10;
+    return { yd, k, m: kOk ? r3(sum(yd, (v) => r3(v * k))) : 0, bad: !L.length ? "" : wrong.length ? `Số yard “${wrong[0]}” không đúng` : !kOk ? "Nhập số mét của 1 yard" : "" };
+  }
+  const ySum = (r) => { const y = yards(r?.yt, r?.yk); return !r?.yt ? "" : y.bad ? `<b style="color:var(--bad)">${h(y.bad)}</b>` : `<b>${y.yd.length}</b> cây · <b>${vnn(sum(y.yd, (v) => v))} y</b> = <b>${vnn(y.m, 2)} m</b>`; };
+  const yOff = (r) => (r?.yt ? " disabled" : "");
+  const yBox = (id, c, r) => `<div class="kpoy" data-kpoyb><b class="otfc">${h(c || "Chưa rõ màu")}</b><label class="kpoyl"><span>Số yard từng cây, cách nhau bằng dấu cách</span><input class="in" data-kpoyd="${h(id)}" data-c="${h(c)}" value="${h(r?.yt || "")}" placeholder="VD: 109 98,5 102" autocomplete="off"></label><label class="kpoyl kpoyk"><span>1 yard = ? mét</span><input class="in" data-kpoyk="${h(id)}" data-c="${h(c)}" inputmode="decimal" value="${h(r?.yk ?? vnn(YK, 4))}"></label><div class="hint kpoys" data-kpoys>${ySum(r)}</div></div>`;
+  function yIn(t) {
+    const d = t.dataset, id = d.kpoyd || d.kpoyk, B = t.closest("[data-kpoyb]"), o = (O().F[id] ||= {}), r = (o[d.c] ||= { m: 0, n: 0 }), had = !!r.yt;
+    r.yt = B.querySelector("[data-kpoyd]").value.trim(); r.yk = B.querySelector("[data-kpoyk]").value;
+    if (r.yt) { const y = yards(r.yt, r.yk); r.m = y.m; r.n = y.yd.length; } else if (had) { r.m = 0; r.n = 0; }
+    B.querySelector("[data-kpoys]").innerHTML = ySum(r);
+    for (const x of B.nextElementSibling.querySelectorAll("input,button")) { x.disabled = !!r.yt; if (x.dataset.f && (r.yt || had)) x.value = (x.dataset.f === "m" ? vnn(r.m) : r.n) || ""; if (x.value === "0") x.value = ""; }
+    if (!r.m && !r.n && !r.yt && numOf(r.yk.trim()) === YK) delete o[d.c];
+    A().dirty = true; A().otSum();
+  }
+  // Số mét tính ra có thể bằng 0 khi quy đổi sai: vẫn phải báo, không lặng lẽ bỏ qua.
+  const yBad = () => Object.entries(O().F).flatMap(([id, C]) => Object.entries(C).map(([c, r]) => [id, c, yards(r.yt, r.yk).bad]).filter(([, , b]) => r0(id) && b).map(([, c, b]) => `${r0(id).code} ${c || "chưa rõ màu"}: ${b}`));
+  const r0 = (id) => A().MATS[id];
+
   document.addEventListener("input", (e) => {
     const t = e.target, d = t.dataset; if (!t.closest?.("#otw")) return;
+    if (d.kpoyd !== undefined || d.kpoyk !== undefined) { e.stopPropagation(); return yIn(t); }
     if (d.kposx) { const o = ((sx[unit] ||= {})[d.kposx] ||= {}), q = dg(t.value); if (q) o[d.c] = q; else delete o[d.c]; A().dirty = true; return A().otSum(); }
     if (!d.kpof || !form) return;
     if (d.kpof === "cost" || d.kpof === "price") t.value = dg(t.value) ? vnd(dg(t.value)) : "";
@@ -213,22 +245,25 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     for (const [mat, qty] of Object.entries(o.M)) if (M[mat] && qty) { if (qty > 0 && !(+M[mat].price > 0)) zero.add(M[mat].code); R.push({ k: "m", mat, qty }); }
     for (const [mat, C] of Object.entries(o.F)) {
       const m = M[mat]; if (!m) continue;
-      const neg = [], pos = Object.entries(C).filter(([, r]) => r.m > 0).map(([color, r]) => ({ color, m: r.m, n: Math.max(1, r.n || 1) }));
+      const neg = [], yard = new Map(), pos = Object.entries(C).filter(([, r]) => r.m > 0 && !r.yt).map(([color, r]) => ({ color, m: r.m, n: Math.max(1, r.n || 1) }));
+      for (const [color, r] of Object.entries(C)) if (r.yt) { const y = yards(r.yt, r.yk); if (!y.bad) yard.set(y.k, [...(yard.get(y.k) || []), { color, m: y.m, n: y.yd.length, yd: y.yd }]); } // mỗi mức quy đổi một dòng
       for (const [color, r] of Object.entries(C).filter(([, x]) => x.m < 0)) { const x = cutRolls(m, mat, color, -r.m); if (x.err) fail.push(x.err); else neg.push({ color, m: r.m, fr: x.fr }); }
       if (neg.length) R.push({ k: "f", mat, cols: neg });
       if (pos.length) { if (!(+m.price > 0)) zero.add(m.code); R.push({ k: "f", mat, cols: pos }); }
+      for (const [yk, cols] of yard) { if (!(+m.price > 0)) zero.add(m.code); R.push({ k: "f", mat, yk, cols }); }
     }
     each((u, code, L) => { const p = per(code, stOf(u)); if (!p.ok) zero.add(code); R.push({ k: "sx", unit: u, code, lines: L.map(([color, qty]) => ({ color, qty })), per: p.v, ...(p.ok ? {} : { np: 1 }) }); });
     const pick = (x, L) => Object.fromEntries(L.map((k) => [k, x[k]]));
     return {
-      zero: [...zero], fail, body: {
+      zero: [...zero], fail, wrong: yBad(), body: {
         rows: R, products: Object.values(N.products).map((x) => pick(x, ["code", "name", "price", "cost", "colors", "sizes"])),
         mats: Object.values(N.mats).map((x) => pick(x, ["code", "name", "unit", "price", "colors", "fab"])), units: Object.entries(N.units).map(([id, x]) => ({ id, ...pick(x, ["stage", "name", "phone"]) })),
       },
     };
   }
   async function commit(btn) {
-    const { zero, fail, body } = A().otN(build), v = A().otVal(), c = A().otCnt();
+    const { zero, fail, wrong, body } = A().otN(build), v = A().otVal(), c = A().otCnt();
+    if (wrong.length) return toast(`${wrong[0]}. Sửa lại rồi lưu.`, 6000);
     if (fail.length) return toast(`Trừ quá số đang có: ${fail.join(", ")}`, 6000);
     if (!body.rows.length) return toast("Chưa điền số lượng nào");
     const [Y, M, D] = (O().day || A().otDay(A().otFirst())).split("-").map(Number), at = new Date(Y, M - 1, D).getTime();
@@ -275,6 +310,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     toast("Đã xóa mục tồn đầu kỳ", 3000); if ($("#otw")) draw(); g(() => A().renderKho());
   }
   const lab = (r) => `Đang ở ${h(g(() => A().MU[r.unit].name, "(nơi gia công đã xóa)"))}: ${h(r.code)} ${sum(r.lines || [], (l) => +l.qty || 0)} cái`;
+  const labY = (r) => { const L = r.yk > 0 ? (r.cols || []).flatMap((c) => c.yd || []) : []; return L.length ? ` (${L.length} cây, ${vnn(sum(L, (v) => +v || 0))} y)` : ""; };
   // Dòng 0 đ trong lịch sử: đang chờ giá, hoặc lưu từ trước bản này thì có nút cập nhật tay.
   const tag = (r) => (r.adj ? "" : r.np ? '<div class="hint kpo0" style="margin:0">Chưa có đủ giá, có giá sẽ tự cập nhật một lần</div>' : !(+r.val > 0) && priced(r) ? `<button type="button" class="btn g s" data-kpoup="${h(r.id)}" data-nopin style="margin-top:6px">Cập nhật theo giá hiện nay</button>` : "");
   async function again(id, b) {
@@ -288,7 +324,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   }
 
   const st = document.createElement("style");
-  st.textContent = ".kpoc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kpoc .chip{min-height:40px;max-width:100%;overflow-wrap:anywhere}.kpo0{color:#b45309}.kpog{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kpog label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}.kpog small{display:block;color:#64748b;font-weight:400;font-size:12px}.kpog input{width:100%;min-width:0;text-align:center;min-height:40px;padding:2px}.kpof .f{margin-top:8px}.kpof #kpofe[hidden]{display:none}";
+  st.textContent = ".kpoc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kpoc .chip{min-height:40px;max-width:100%;overflow-wrap:anywhere}.kpo0{color:#b45309}.kpog{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kpog label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}.kpog small{display:block;color:#64748b;font-weight:400;font-size:12px}.kpog input{width:100%;min-width:0;text-align:center;min-height:40px;padding:2px}.kpof .f{margin-top:8px}.kpof #kpofe[hidden]{display:none}.kpoy{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 8px;align-items:end;border-top:1px dashed #e2e8f0;padding:8px 0 4px}.kpoy .otfc,.kpoys{grid-column:1/-1}.kpoys{margin:0}.kpoys:empty{display:none}.kpoyl{display:flex;flex-direction:column;gap:3px;min-width:0}.kpoyl span{font-size:12px;color:#64748b}.kpoyl input{width:100%;min-width:0;min-height:40px;padding:2px 8px}.kpoy+.otfr .otfc{font-weight:400;font-size:13px;color:#64748b}.kpoy+.otfr :disabled{opacity:.6}";
   document.head.appendChild(st);
-  window.kpOt = { per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick };
+  window.kpOt = { per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick, find, hit, yBox, yOff, labY };
 })();

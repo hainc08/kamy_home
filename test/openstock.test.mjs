@@ -99,3 +99,11 @@ test("CR-030: xưởng mới kèm ghi chú và hàng đang giữ", () => {
   const db = DB(); run(db, save(db, S([{ k: "sx", unit: "newunit0001", code: "A", lines: [{ color: "Đen", qty: 7 }], per: 100 }], { units: [{ id: "newunit0001", stage: "may", name: "May Ba", phone: "09", note: "gần chợ" }] }), W));
   assert.deepEqual([db.munits.newunit0001.note, holdAt(db, "newunit0001", "A", "Đen")], ["gần chợ", 7]);
 });
+test("CR-040: vải đầu kỳ theo yard: server tự tính mét, giữ số yard từng cây", () => {
+  const mats = [{ code: "V9", name: "Kaki", fab: true, colors: ["Đen"], price: 40000 }], c = { color: "Đen", m: 283.007, n: 1, yd: [109, 98.5, 102] };
+  const db = DB(), rows = run(db, save(db, S([{ k: "f", mat: "V9", yk: 0.9144, cols: [c] }], { mats }), W));
+  assert.deepEqual([rows[0].cols, rows[0].yk, rows[0].val, db.mats.V9.stock], [[{ color: "Đen", m: 283.007, n: 3, yd: [109, 98.5, 102] }], 0.9144, 11320280, 283.007]);
+  const bad = (r) => save(DB(), S([{ k: "f", mat: "V", yk: 0.9144, cols: [c], ...r }]), W).error || "";
+  for (const r of [{ yk: 0 }, { yk: -1 }, { yk: 50 }, { yk: "x" }]) assert.match(bad(r), /quy đổi/);
+  for (const x of [{ m: 300 }, { yd: [] }, { yd: undefined }, { yd: [109, 0, 200.5] }, { yd: ["a"] }]) assert.match(bad({ cols: [{ ...c, ...x }] }), /số yard/);
+});

@@ -49,7 +49,7 @@ const CLIENT_VER = 12; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
-const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CN_JS = path.join(HERE, "kamy-chinhanh.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"), TG_JS = path.join(HERE, "kamy-tygia.js"), TGR_JS = path.join(HERE, "tygia.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
+const BAN_JS = path.join(HERE, "kamy-ban.js"), CHECK_JS = path.join(HERE, "slipcheck.mjs"), TRUNG_JS = path.join(HERE, "kamy-trung.js"), DUP_JS = path.join(HERE, "dupcheck.mjs"), DK_JS = path.join(HERE, "kamy-dauky.js"), GY_JS = path.join(HERE, "kamy-goiy.js"), XOA_JS = path.join(HERE, "kamy-xoa.js"), KS_JS = path.join(HERE, "kamy-ketso.js"), USE_JS = path.join(HERE, "usecheck.mjs"), VC_JS = path.join(HERE, "kamy-vanchuyen.js"), VCR_JS = path.join(HERE, "vanchuyen.mjs"), CHUNG_JS = path.join(HERE, "kamy-chung.js"), SHARE_JS = path.join(HERE, "share.mjs"), VITRI_JS = path.join(HERE, "kamy-vitri.js"), YD_JS = path.join(HERE, "kamy-yard.js"), GIA_JS = path.join(HERE, "kamy-gia.js"), GIAR_JS = path.join(HERE, "giaban.mjs"), TONG_JS = path.join(HERE, "kamy-tong.js"), TONGR_JS = path.join(HERE, "tong.mjs"), CD_JS = path.join(HERE, "kamy-congdoan.js"), CN_JS = path.join(HERE, "kamy-chinhanh.js"), CDR_JS = path.join(HERE, "congdoan.mjs"), TM_JS = path.join(HERE, "kamy-taoma.js"), NN_JS = path.join(HERE, "kamy-nhomnvl.js"), TG_JS = path.join(HERE, "kamy-tygia.js"), TGR_JS = path.join(HERE, "tygia.mjs"); // màn bán, nhập trên điện thoại, phiếu thiếu thông tin (CR-017)
 const XF_JS = path.join(HERE, "kamy-chuyen.js"); // chuyển hàng hai bên xác nhận (CR-004)
 const GH_JS = path.join(HERE, "kamy-giaohang.js"); // đơn giao từ phiếu sắp hàng (CR-012)
 const LOGIN_HTML = path.join(HERE, "login.html"), VIEC_HTML = path.join(HERE, "viec.html");
@@ -1427,6 +1427,47 @@ const HTML_FIXES = {
     ["`<div class=\"hint\">Đang cầm ${mSum(MH[id])} cái.</div>`:''}", "`<div class=\"hint\">Đang cầm ${mSum(MH[id])} cái.</div>`:window.kpMv?kpMv.box(st):''}"],
     ["note:$('#mu-o').value.trim()};try{", "note:$('#mu-o').value.trim()};if(!id&&window.kpMv&&kpMv.unitN()){const r=await kpMv.unit(data,e.target.closest('[data-y]'));if(r)done(r);return}try{"],
   ],
+  // CR-040: tồn đầu kỳ có ô tìm mã vải, NVL; vải nhập từng cây theo yard (local/kamy-dauky.js). Dòng có yk đọc như phiếu nhập theo yard.
+  dau_ky_yard: [
+    ["return `<div class=\"hint\" style=\"margin:0 0 8px\">Điền số lượng đang có sẵn theo <b>đơn vị dùng</b>", "return kpOt.find(L,'NVL')+`<div class=\"hint\" style=\"margin:0 0 8px\">Điền số lượng đang có sẵn theo <b>đơn vị dùng</b>"],
+    ["${L.map(m=>`<div class=\"card otm\"", "${kpOt.hit(L).map(m=>`<div class=\"card otm\""],
+    ["return `<div class=\"hint\" style=\"margin:0 0 8px\">Điền số <b>mét</b> vải đang có sẵn theo từng màu, và số cây (không điền thì tính 1 cây).", "return kpOt.find(L,'vải')+`<div class=\"hint\" style=\"margin:0 0 8px\">Điền <b>số yard từng cây</b> để kho theo dõi theo cây, cả yard và mét. Muốn nhanh thì chỉ điền tổng số <b>mét</b> và số cây (không điền thì tính 1 cây), khi đó kho chỉ theo dõi theo mét."],
+    ["${L.map(m=>{const id=m.id||m.code;const cs=(m.colors&&m.colors.length?m.colors:['']);", "${kpOt.hit(L).map(m=>{const id=m.id||m.code;const cs=(m.colors&&m.colors.length?m.colors:['']);"],
+    ["${cs.map(c=>`<div class=\"otfr\"><span class=\"otfc\">${esc(c||'Chưa rõ màu')}</span>", "${cs.map(c=>`${kpOt.yBox(id,c,o[c])}<div class=\"otfr\"><span class=\"otfc\">Tổng số mét, số cây</span>"],
+    ["placeholder=\"Số mét\"><button type=\"button\" class=\"btn g s\" data-otneg data-nopin style=\"min-width:0;padding:0\">", "placeholder=\"Số mét\"${kpOt.yOff(o[c])}><button type=\"button\" class=\"btn g s\" data-otneg data-nopin${kpOt.yOff(o[c])} style=\"min-width:0;padding:0\">"],
+    ["placeholder=\"Số cây\">", "placeholder=\"Số cây\"${kpOt.yOff(o[c])}>"],
+    ["(r.cols||[]).reduce((a,c)=>a+(+c.m||0),0)*100)/100)} m`;const lab2=", "(r.cols||[]).reduce((a,c)=>a+(+c.m||0),0)*100)/100)} m${kpOt.labY(r)}`;const lab2="],
+    ["rl=Array.isArray(c.rl)&&c.rl.length===n?", "rl=r.yk>0&&Array.isArray(c.yd)&&c.yd.length===n?c.yd.map(Number):Array.isArray(c.rl)&&c.rl.length===n?"],
+    ["fab:{cols,unit:'m',factor:1}", "fab:{cols,unit:r.yk>0?'y':'m',factor:+r.yk||1}"],
+  ],
+  // CR-039 mục 4: tồn vải hiện cả yard và mét (local/kamy-yard.js). Chỉ hiển thị.
+  hien_yard: [
+    ["· còn ${fq(Math.round(o.left*100)/100)} m${o.scrap?' · vụn':''}`;", "· còn ${kpYd.roll(o)}${o.scrap?' · vụn':''}`;"],
+    ["<b class=\"${o.left<0?'neg':''}\">${m2(o.left)} m</b></span></div>", "<b class=\"${o.left<0?'neg':''}\">${kpYd.col(o)}</b></span></div>"],
+    ["<b>còn ${m2(r.left)} m</b>${r.scrap", "<b>còn ${kpYd.roll(r)}</b>${r.scrap"],
+    ["['Còn <b>'+m2(r.left)+' m</b>'+(r.scrap", "['Còn <b>'+kpYd.roll(r)+'</b>'+(r.scrap"],
+    ["<b>${esc(m.code)} ${esc(m.name||'')}</b><span class=\"hint\" style=\"margin:0\">${+m.scrapM>0?", "<div><b>${esc(m.code)} ${esc(m.name||'')}</b><div>Tổng còn <b>${kpYd.mat(m.id,m.stock)}</b></div></div><span class=\"hint\" style=\"margin:0\">${+m.scrapM>0?"],
+    ["<th>Mã vải</th><th>Màu</th><th class=\"r\">Cây nhập</th><th class=\"r\">Mét nhập</th><th class=\"r\">Đã dùng</th><th class=\"r\">Mét còn</th>", "<th>Mã vải</th><th>Màu</th><th class=\"r\">Cây nhập</th><th class=\"r\">Mét nhập</th><th class=\"r\">Đã dùng</th><th class=\"r\">Mét còn</th><th class=\"r\">Yard còn</th>"],
+    ["<td class=\"r n ${fbCls(r.left)}\">${fq(Math.round(r.left*100)/100)}</td>", "<td class=\"r n ${fbCls(r.left)}\">${fq(Math.round(r.left*100)/100)}</td><td class=\"r\">${kpYd.colV(r)}</td>"],
+    ["<th>Tên</th><th>Màu</th><th class=\"r\">Cây nhập</th><th class=\"r\">Mét nhập</th><th class=\"r\">Đã dùng</th><th class=\"r\">Mét còn</th>", "<th>Tên</th><th>Màu</th><th class=\"r\">Cây nhập</th><th class=\"r\">Mét nhập</th><th class=\"r\">Đã dùng</th><th class=\"r\">Mét còn</th><th class=\"r\">Yard còn</th>"],
+    ["<td class=\"r\"><b>${fq(Math.round(r.left*100)/100)}</b></td><td class=\"r\">${fq(r.rl)}</td>", "<td class=\"r\"><b>${fq(Math.round(r.left*100)/100)}</b></td><td class=\"r\">${kpYd.colV(r)}</td><td class=\"r\">${fq(r.rl)}</td>"],
+    ["<tr><td colspan=\"11\">Không có dòng nào.</td></tr>'}</tbody><tfoot><tr><td colspan=\"7\">Tổng ${a.length} dòng</td><td class=\"r\">${fq(Math.round(a.reduce((s,r)=>s+r.left,0)*100)/100)}</td>", "<tr><td colspan=\"12\">Không có dòng nào.</td></tr>'}</tbody><tfoot><tr><td colspan=\"7\">Tổng ${a.length} dòng</td><td class=\"r\">${fq(Math.round(a.reduce((s,r)=>s+r.left,0)*100)/100)}</td><td class=\"r\">${kpYd.sumV(a)}</td>"],
+    ["· còn <b>${fq(Math.round(tl*10)/10)} m</b> ·", "· còn <b>${kpYd.sum(a,tl)}</b> ·"],
+    ["<b>${fq(Math.round(left*10)/10)}</b><span>mét còn</span>", "<b>${fq(Math.round(left*10)/10)}</b><span>mét còn${kpYd.kho(L)}</span>"],
+    ["· còn <b class=\"${(+m.stock||0)<0?'pos':''}\">${fq(Math.round((+m.stock||0)*100)/100)} m</b></div><div class=\"hint\" style=\"margin:2px 0 0\">${cs.map(o=>`${esc(fabColLab(o.color))}: ${fq(o.rl)} cây · ${fq(Math.round(o.left*10)/10)} m`)", "· còn <b class=\"${(+m.stock||0)<0?'pos':''}\">${kpYd.sum(cs,m.stock)}</b></div><div class=\"hint\" style=\"margin:2px 0 0\">${cs.map(o=>`${esc(fabColLab(o.color))}: ${fq(o.rl)} cây · ${kpYd.col(o)}`)"],
+    ["<span>Còn</span><b>${fq(Math.round((+m.stock||0)*100)/100)} m</b><span>Giá trị tồn</span>", "<span>Còn</span><b>${kpYd.sum(cs,m.stock)}</b><span>Giá trị tồn</span>"],
+    ["· còn <b>${fq(Math.round((+m.stock||0)*100)/100)} m</b></div></div><button class=\"btn g s\" data-fabrm=", "· còn <b>${kpYd.sum(cs,m.stock)}</b></div></div><button class=\"btn g s\" data-fabrm="],
+    ["style=\"color:inherit\">${fq(Math.round(o.left*100)/100)} m</b></span></b></div>", "style=\"color:inherit\">${kpYd.col(o)}</b></span></b></div>"],
+    ["font-size:13px;white-space:nowrap\">· ${fq(o.rl)} cây${o.le?", "font-size:13px\">· ${fq(o.rl)} cây${o.le?"],
+    ["<div style=\"font-size:11px;color:#64748b\">còn ${fq(Math.round(r.left*10)/10)} m</div>", "<div style=\"font-size:11px;color:#64748b\">còn ${kpYd.roll(r)}</div>"],
+    ["sổ còn ${fq(Math.round(r.left*100)/100)} m${r.tmp?", "sổ còn ${kpYd.roll(r)}${r.tmp?"],
+    ["yard:r.ma!=null?r.ma:r.q,unit:r.unit,", "yard:r.ma!=null?r.ma:r.q,unit:r.unit,k:r.k,"],
+    ["<td class=\"r\">${fq(r.start)}</td><td class=\"r\"><b>${fq(r.used)}</b></td><td class=\"r\"${rem>0.05?' style=\"color:#c2410c;font-weight:700\"':''}>${fq(rem)}</td>", "<td class=\"r\">${fq(r.start)}${kpYd.part(r,r.start)}</td><td class=\"r\"><b>${fq(r.used)}</b>${kpYd.part(r,r.used)}</td><td class=\"r\"${rem>0.05?' style=\"color:#c2410c;font-weight:700\"':''}>${fq(rem)}${kpYd.part(r,rem)}</td>"],
+    ["'Số cây còn','m đã nhập','m đã dùng','m còn','Giá / m','Giá trị tồn']", "'Số cây còn','m đã nhập','m đã dùng','m còn','yard còn','Giá / m','Giá trị tồn']"],
+    ["o.rl||0,EXN(o.inM),EXN(o.used),EXN(o.left),+m.price||0,", "o.rl||0,EXN(o.inM),EXN(o.used),EXN(o.left),kpYd.colN(o),+m.price||0,"],
+    ["'Ngày nhập','m ban đầu','m đã dùng','m còn','Ghi chú']", "'Ngày nhập','m ban đầu','m đã dùng','m còn','yard còn','Ghi chú']"],
+    ["EXD(o.at),EXN(o.m0),EXN(o.used),EXN(o.left),o.scrap?", "EXD(o.at),EXN(o.m0),EXN(o.used),EXN(o.left),o.unit==='y'&&o.k>0?EXN(o.left/o.k):'',o.scrap?"],
+  ],
   // CR-032: NVL hay dùng lên đầu, khối Đã chọn, nhóm phụ kiện ở bảng tiêu hao NVL (local/kamy-nhomnvl.js); sao lưu bấm tay có thêm nhóm và giá riêng chi nhánh.
   nhom_nvl: [
     [" $('#sh').oninput=e=>{sheetDirty=true;const q=e.target.dataset?.mq;", " if(window.kpNn)kpNn.open();$('#sh').oninput=e=>{sheetDirty=true;const q=e.target.dataset?.mq;"],
@@ -1633,7 +1674,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
@@ -1659,9 +1700,9 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(!u ? fs.readFileSync(LOGIN_HTML) : isWorker(u) ? fs.readFileSync(VIEC_HTML) : appHtml());
     }
-    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
+    if (req.method === "GET" && (p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-yard.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
+      return res.end(fs.readFileSync(p === "/kamy-shim.js" ? SHIM : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-yard.js" ? YD_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });

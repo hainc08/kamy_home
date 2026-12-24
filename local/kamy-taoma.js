@@ -36,7 +36,7 @@
     const c = o.calc(), K = c.K > 0 ? c.K : 0, by = new Map();
     for (const r of o.F.cols) { // cùng một màu ghi hai dòng thì gộp lại
       const color = r.color.trim(), rl = o.rlQ(r); if (!color && !rl.length) continue;
-      const k = A().norm(color), x = by.get(k) || { color, rl: [] }; x.rl.push(...rl.map((v) => r3(v * K))); by.set(k, x);
+      const k = A().norm(color), x = by.get(k) || { color, rl: [], yd: [] }; x.rl.push(...rl.map((v) => r3(v * K))); x.yd.push(...rl.map(r3)); by.set(k, x);
     }
     const L = [...by.values()], has = L.some((x) => x.rl.length);
     if (has && kind === "mua") return "mua";
@@ -52,8 +52,8 @@
     o.F.nf = [];
     const colors = L.map((x) => x.color).filter(Boolean);
     if (has) {
-      const cols = L.filter((x) => x.rl.length).map((x) => ({ color: x.color, m: r3(x.rl.reduce((a, v) => a + v, 0)), n: x.rl.length, rl: x.rl }));
-      if (!(await window.kpOt.quick({ mats: [{ code, name: name || code, fab: true, price, colors, imgs: o.F.imgs }], rows: [{ k: "f", mat: code, cols }] }, () => A().MATS[code]))) return off();
+      const yk = o.F.unit === "y" ? K : 0, cols = L.filter((x) => x.rl.length).map((x) => ({ color: x.color, m: r3(x.rl.reduce((a, v) => a + v, 0)), n: x.rl.length, ...(yk ? { yd: x.yd } : { rl: x.rl }) }));
+      if (!(await window.kpOt.quick({ mats: [{ code, name: name || code, fab: true, price, colors, imgs: o.F.imgs }], rows: [{ k: "f", mat: code, ...(yk ? { yk } : {}), cols }] }, () => A().MATS[code]))) return off();
     } else {
       const doc = { code, name: name || code, unit: "m", buyUnit: "m", per: 1, price, stock: 0, fab: true, imgs: o.F.imgs, colors, minStock: 0, norm: 0, normAuto: false, note: $("#fbnote").value.trim(), at: Date.now(), by: A().me || "" };
       try { await A().db.doc("mats/" + code).set(doc); A().MATS[code] ||= { ...doc, id: code }; } catch (e) { off(); return err("Chưa lưu được: " + o.werr(e)); }

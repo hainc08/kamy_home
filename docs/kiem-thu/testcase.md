@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 458 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 466 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -737,3 +737,18 @@ File `test/ui/z-vitri.mjs`, 6 ca.
 | VT-04 | CR-019 nghiệm thu 5 | Cao | Mất mạng lúc lưu: báo chưa lưu, chữ vừa gõ còn nguyên | Đang mở AO-01 | Ngắt mạng, gõ “Kệ 7”, bấm ra ngoài | Báo chưa lưu được vị trí; ô vẫn ghi “Kệ 7” |
 | VT-05 | CR-019 nghiệm thu 4 | Vừa | Màn rộng 360: ô vị trí nằm dưới ảnh, không che ảnh, không tràn ngang | AO-01 có ảnh, vị trí dài 200 chữ | Mở AO-01 trên màn rộng 360 | Ô vị trí nằm dưới ảnh; trang không cuộn ngang |
 | VT-06 | CR-019 điều 2 (soát lại) | Vừa | Đang gõ dở thì đóng thẻ: vẫn lưu; chữ có dấu cách cuối vẫn nhận cập nhật từ máy khác | Máy A, B cùng mở AO-01 | A gõ “Kệ 8 ” (dấu cách cuối), bấm ra ngoài; B ghi “Kệ 9”; A gõ “Kệ 10” rồi đóng thẻ ngay | A thấy “Kệ 9”; sau khi đóng thẻ, server có “Kệ 10” |
+
+## Tồn vải hiện cả yard và mét (CR-039 mục 4); tồn đầu kỳ: tìm mã vải, NVL, nhập từng cây theo yard (CR-040)
+
+File `test/ui/z-yard.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| YD-01 | CR-039 | Cao | Vải nhập theo yard: từng cây và tổng đều hiện yard, mét | V1 Đen: cây 109 y và 100 y, đã cắt 49,84 m ở cây 109 y | Xem chi tiết mã, Từng cây, Tồn theo màu, Mã vải, bản in | Cây 109 y còn 54,49 y / 49,83 m; tổng 154,49 y / 141,27 m ở mọi màn |
+| YD-02 | CR-039 | Cao | Mã có cả vải theo yard và theo mét: tổng yard chỉ tính cây theo yard | Thêm một lô 50 m nhập theo mét | Xem chi tiết V1 và mã V2 chỉ nhập theo mét | 191,27 m (trong đó 154,49 y); V2 chỉ hiện mét |
+| YD-03 | CR-039 | TB | Màn chọn cây khi cắt và phiếu cắt hiện yard | Như YD-01 | Mở chọn cây lấy ra cắt; xem phần vải của phiếu cắt | Cây hiện 54,49 y / 49,83 m; phiếu có dòng yard dưới số mét; phiếu cũ không có quy đổi thì giữ nguyên |
+| YD-04 | CR-040 | Cao | Tồn đầu kỳ: gõ nhiều cây theo yard, quy đổi sửa được | V1 giá 40.000 | Màu Đen gõ 109 98,5 102; đổi quy đổi 0,9 rồi về 0,9144; Lưu | 3 cây, 309,5 y, 283,01 m; 0,9 ra 278,55 m; lưu xong tồn có đúng 3 cây; Vốn ban đầu +11.320.280 |
+| YD-05 | CR-040 | Cao | Chỉ điền tổng mét thì như cũ; xóa số yard thì mở lại ô mét |  | Gõ yard rồi xóa; điền 120 m, 2 cây; Lưu | Hai cây 60 m, không có yard |
+| YD-06 | CR-040 | Cao | Gõ sai số yard hoặc quy đổi: báo đúng chỗ sai, không lưu |  | Gõ 109 9a 0; rồi 109 với quy đổi trống | Báo đỏ, bấm Lưu không ghi gì |
+| YD-07 | CR-040 | Cao | Tìm mã vải, NVL không dấu; số đã điền vẫn còn | Vải Kaki, Thô đũi; NVL Kẹp tóc, Cúc áo | Điền V1; tìm tho; xóa chữ tìm; sang NVL tìm kep | Lọc đúng mã, số ở V1 còn nguyên và vẫn được lưu |
+| YD-08 | CR-040, CR-030 | TB | Form Tạo mã vải nhập theo yard: tồn đầu kỳ giữ số yard |  | Tạo mã V09 theo yard, Đen 100 và 50 y | Hai cây 100 y, 50 y; 137,16 m |

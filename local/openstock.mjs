@@ -118,13 +118,20 @@ function doSave(db, b, who, now) {
       let q, o, neg;
       if (r.k === "m") { q = r3(num(r.qty)); if (!q || Math.abs(q) > 1e9) bad(`${m.code}: số lượng không đúng`); neg = q < 0; o = { qty: q }; }
       else {
-        const cols = arr(r.cols).map((c) => ({ color: str(c?.color, 60), m: r3(num(c?.m)), n: Math.max(1, Math.round(+c?.n || 1)), fr: c?.fr, ...(c?.rl !== undefined ? { rl: arr(c.rl).map((v) => r3(num(v))), n: Math.max(1, arr(c.rl).length) } : {}) })); neg = cols.some((c) => c.m < 0);
+        // yk: nhập theo yard (CR-040), yd là số yard từng cây như trên tem, một yard bằng yk mét. Mét và số cây server tự tính.
+        const yk = r.yk === undefined ? 0 : num(r.yk);
+        if (r.yk !== undefined && !(yk > 0 && yk <= 10)) bad(`${m.code}: số quy đổi yard ra mét không đúng`);
+        if (yk) for (const c of arr(r.cols)) {
+          const L = arr(c?.yd).map((v) => r3(num(v)));
+          if (!L.length || L.length > 1000 || L.some((v) => !(v > 0 && v <= 1e5)) || Math.abs(sum(L, (v) => r3(v * yk)) - num(c?.m)) > 0.01 * L.length) bad(`${m.code}: số yard các cây vải không khớp số mét`);
+        }
+        const cols = yk ? arr(r.cols).map((c) => { const yd = arr(c.yd).map((v) => r3(num(v))); return { color: str(c.color, 60), m: r3(sum(yd, (v) => r3(v * yk))), n: yd.length, yd }; }) : arr(r.cols).map((c) => ({ color: str(c?.color, 60), m: r3(num(c?.m)), n: Math.max(1, Math.round(+c?.n || 1)), fr: c?.fr, ...(c?.rl !== undefined ? { rl: arr(c.rl).map((v) => r3(num(v))), n: Math.max(1, arr(c.rl).length) } : {}) })); neg = cols.some((c) => c.m < 0);
         if (!cols.length || cols.some((c) => !c.m || Math.abs(c.m) > 1e7 || c.m < 0 !== neg)) bad(`${m.code}: số mét không đúng`);
         // rl: độ dài từng cây (form Tạo mã vải); không có thì app chia đều cho n cây.
         if (cols.some((c) => c.rl && (neg || !c.rl.length || c.rl.length > 1000 || c.rl.some((v) => !(v > 0)) || Math.abs(sum(c.rl, Number) - c.m) > 0.01 * c.rl.length))) bad(`${m.code}: độ dài các cây vải không khớp số mét`);
         // Bớt mét: màn hình chọn sẵn trừ ở cây nào (fr), số phải khớp nhau.
         if (neg && cols.some((c) => !isObj(c.fr) || Object.values(c.fr).some((v) => !(v > 0)) || Math.abs(sum(Object.values(c.fr), Number) + c.m) > 0.01)) bad(`${m.code}: số mét bớt không khớp các cây vải`);
-        o = { cols: cols.map((c) => (neg ? { color: c.color, m: c.m, fr: c.fr } : { color: c.color, m: c.m, n: c.n, ...(c.rl ? { rl: c.rl } : {}) })) }; q = r3(sum(cols, (c) => c.m));
+        o = { cols: cols.map((c) => (neg ? { color: c.color, m: c.m, fr: c.fr } : { color: c.color, m: c.m, n: c.n, ...(c.rl ? { rl: c.rl } : {}), ...(c.yd ? { yd: c.yd } : {}) })), ...(yk ? { yk } : {}) }; q = r3(sum(cols, (c) => c.m));
       }
       if (neg && -q > (+m.stock || 0) + 1e-6) bad(`${m.code} (trừ quá số đang có)`, 409);
       const pr = neg ? lockPrice(old, m, r.mat) : +m.price || 0;
