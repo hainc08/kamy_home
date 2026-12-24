@@ -100,7 +100,7 @@
   }
 
   const st = document.createElement("style");
-  st.textContent = "#fabfw.kpmv0 #fbpw,#fabfw.kpmv0 #fbowe,#fabfw.kpmv0 label[for=fbd],#fabfw.kpmv0 #fbd{display:none}#kpmvk[hidden]{display:none}";
+  st.textContent = "#fabfw.kpmv0 #fbpw,#fabfw.kpmv0 #fbowe,#fabfw.kpmv0 #kpfr,#fabfw.kpmv0 label[for=fbd],#fabfw.kpmv0 #fbd{display:none}#kpmvk[hidden]{display:none}";
   document.head.appendChild(st);
   window.kpMv = { head, pick, upd, vai, nvl, box, unitN, unit };
 })();

@@ -3,7 +3,7 @@
  * rồi ghi vào phiếu nhập, phiếu đã dùng, giá bình quân. Hàm thuần: trả các bản cần ghi, server.mjs ghi trong một lần (writeMany).
  * Chỉ cộng phần chênh so với giá đang ghi trên phiếu, nên chạy lại nhiều lần không đổi gì; phiếu bằng đồng không bao giờ bị đụng tới.
  */
-import { fxOf, matLedger, goodsLedger, lineTotals } from "./tygia.mjs";
+import { fxOf, frtOf, matLedger, carLedger, goodsLedger, lineTotals } from "./tygia.mjs";
 import { follow, firstBuy, otRows } from "./openstock.mjs";
 
 const EPS = 1e-9, num = (v) => (Number.isFinite(+v) ? +v : 0), r6 = (v) => Math.round(v * 1e6) / 1e6;
@@ -19,11 +19,13 @@ export function recalc(db, who, now = Date.now()) {
 
   /* ---- 1. giá thực tế trên phiếu nhập ---- */
   const mm = list(db.matmv), mv = list(db.moves), msp = list(db.msupay), py = list(db.payments);
+  const cl = {}, cap = list(db.capital); // cước bằng tệ nợ bên vận chuyển: tỷ giá thực trả của bên đó (CR-041)
+  const shipRate = (d) => { const z = c041(d); return z ? (cl[z.car] ||= carLedger(z.car, mm, cap)).slips[d.id]?.eff : undefined; }, c041 = (d) => { const z = frtOf(d); return z?.car && z.C ? z : null; };
   const reprice = (c, slips, led, keyOf, fields) => {
     const cache = {};
     for (const d of slips) {
       const x = live(d) && fxOf(d); if (!x) continue;
-      const k = keyOf(d), s = k ? (cache[k] ||= led(k)).slips[d.id] : null, tot = lineTotals(x, s ? s.eff : x.rate, d.lines.map((l) => l.qty));
+      const k = keyOf(d), s = k ? (cache[k] ||= led(k)).slips[d.id] : null, tot = lineTotals(x, s ? s.eff : x.rate, d.lines.map((l) => l.qty), frtOf(d) ? shipRate(d) ?? x.rate : undefined);
       if (d.lines.every((l, i) => Math.abs(num(l.qty) * num(l[fields[0]]) - tot[i]) < 0.6)) continue;
       const { id, ...o } = d; was[c + "/" + id] = o;
       put(c, id, { ...o, fx: x, lines: d.lines.map((l, i) => { if (!(num(l.qty) > 0)) return l; const p = tot[i] / l.qty, n = { ...l }; for (const f of fields) n[f] = p; if (l.bp !== undefined && num(l.bq) > 0) n.bp = tot[i] / l.bq; return n; }) });
@@ -85,4 +87,4 @@ export function recalc(db, who, now = Date.now()) {
   return [...ops.values()];
 }
 // Nhóm dữ liệu làm đổi giá thực tế. Phiếu vải, NVL được app ghi làm nhiều bước (phiếu, rồi tồn), nên chờ ghi xong mới tính.
-export const SLOW = new Set(["matmv", "mats"]), FAST = new Set(["msupay", "payments", "moves", "msup", "partners"]);
+export const SLOW = new Set(["matmv", "mats"]), FAST = new Set(["capital", "msupay", "payments", "moves", "msup", "partners"]);

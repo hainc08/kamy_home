@@ -3,8 +3,11 @@
  * Phí một chuyến là một hay vài khoản chi capital {kind:'exp', trip, car}: phần đã trả paid:true, phần còn nợ paid:false.
  * Dùng đúng quy tắc khoản chi "Chưa thanh toán" app đang có: chi phí tính đủ theo ngày ghi (at); Tồn quỹ chỉ trừ phần đã trả, theo paidAt.
  * Trả nợ trừ vào chuyến cũ nhất trước; trả một phần thì tách khoản đó làm hai (tổng chi phí không đổi). Một lần trả ghi ở carpay.
+ * Cước nhập vải (CR-041): tiền nợ tính từ phiếu matmv có frt (tygia.mjs); tiền đã trả là khoản capital {kind:'frt', car}, chỉ trừ Tồn quỹ,
+ * không vào chi phí vì cước đã nằm trong giá vốn vải. Trả ngay lúc ghi phiếu: khoản fr-<mã phiếu> có mm, đi cùng một lần trả ở carpay.
  * trip: mã phiếu chuyển hàng chi nhánh, hoặc "mv-<mã phiếu bán>" với phí trở hàng cho khách.
  */
+import { frtOf, carLedger, oweOf, r2 } from "./tygia.mjs"; // server.mjs bỏ dòng này khi ghép cho màn hình
 const live = (x) => !!x && typeof x === "object" && x.status !== "deleted";
 const rnd = (n) => Math.round(+n || 0);
 const PAYF = ["paidAt", "paidBy", "paidByName", "carpay"];
@@ -33,7 +36,10 @@ export const tripIds = (db, trip) => caps(db).filter(([, x]) => x.trip === trip)
 // tiền đã ra khỏi quỹ ở ngày đó, xóa đi thì Tồn quỹ ngày cũ (có thể đã kết sổ) tự đổi. Muốn bỏ hẳn thì hủy lần trả trước.
 export const tripDelIds = (db, trip) => caps(db).filter(([, x]) => x.trip === trip && !(x.carpay && live(db.carpay?.[x.carpay]))).map(([id]) => id);
 
-// Công nợ một đơn vị: tổng phí, đã trả, còn nợ, từng chuyến (cũ trước).
+const rows = (o) => Object.entries(o || {}).map(([id, d]) => ({ ...d, id }));
+export const frtLedger = (db, car) => carLedger(car, rows(db.matmv), rows(db.capital));
+
+// Công nợ một đơn vị: tổng phí, đã trả, còn nợ (âm là trả trước), còn nợ bằng tệ, từng chuyến (cũ trước).
 export function carStat(db, car) {
   const T = new Map(); let fee = 0, paid = 0;
   for (const [, x] of caps(db)) {
@@ -44,25 +50,65 @@ export function carStat(db, car) {
     t.fee += a; if (p) t.paid += a; else t.owe += a; t.at = Math.min(t.at, x.at || 0);
     T.set(k, t);
   }
-  return { fee, paid, owe: fee - paid, trips: [...T.values()].sort((a, b) => a.at - b.at) };
+  const L = frtLedger(db, car); let ff = 0;
+  for (const [id, s] of Object.entries(L.slips)) {
+    const d = db.matmv[id], f = s.C * s.eff + s.V, o = rnd(s.cLeft * s.rate + s.vLeft); ff += f;
+    T.set("mm-" + id, { trip: "mm-" + id, mm: id, at: d.at || 0, fee: rnd(f), paid: rnd(f) - o, owe: o, cny: r2(s.C), cnyOwe: r2(s.cLeft), note: "Nhập vải " + (d.lines || []).map((l) => db.mats?.[l.mat]?.code || l.mat).join(", "), cat: "Cước nhập vải", bmove: "", move: "" });
+  }
+  for (const x of Object.values(db.capital || {})) if (live(x) && x.kind === "frt" && x.car === car) paid += rnd(x.amount);
+  fee = rnd(fee + ff);
+  return { fee, paid, owe: fee - paid, cny: oweOf(L).cny, trips: [...T.values()].sort((a, b) => a.at - b.at) };
 }
 
-// Trả nợ một đơn vị. o: { car, amount, method, note, now, who, id (mã lần trả) }.
-export function payOps(db, { car, amount, method, note = "", now, who, id }) {
+// Câu báo lỗi của phần cước trên phiếu nhập vải, "" nếu được.
+export function frtBad(db, d) {
+  const z = frtOf(d); if (!z) return "";
+  return feeBad(db, { fee: rnd(z.C * z.rate + z.V), paid: z.paid, car: z.car });
+}
+// Khoản đã trả ngay lúc ghi phiếu nhập vải đi theo phiếu: thêm, sửa, bỏ. Xóa phiếu thì tiền đã trả cho một đơn vị giữ lại là trả trước
+// (muốn lấy lại thì hủy lần trả đó); không ghi đơn vị thì không biết trả trước cho ai, nên bỏ luôn. Chạy lại không đổi gì.
+export function frtSync(db, id, next, who) {
+  const pid = "fr-" + id, old = db.capital?.[pid], cp = db.carpay?.[pid], z = live(next) ? frtOf(next) : null, ops = [];
+  if (!z && !old && !cp) return ops;
+  if (!live(next) && live(cp)) return ops;
+  if (!z || !z.paid) {
+    if (old) ops.push({ kind: "del", c: "capital", id: pid });
+    if (live(cp)) ops.push({ kind: "del", c: "carpay", id: pid });
+    return ops;
+  }
+  const at = next.at || 0, w = { by: old?.by ?? who.uid, byName: old?.byName ?? who.name }, note = "Trả lúc nhập vải " + (next.lines || []).map((l) => db.mats?.[l.mat]?.code || l.mat).join(", ");
+  const same = (a, b) => !!a && Object.keys(b).every((k) => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+  const c = { kind: "frt", cat: "Cước nhập vải", mm: id, car: z.car, amount: z.paid, method: z.method, note, at, paid: true, paidAt: at, paidBy: w.by, paidByName: w.byName, carpay: z.car ? pid : "", ...w };
+  if (!same(old, c)) ops.push({ kind: "set", c: "capital", id: pid, data: c });
+  const br = db.carriers?.[z.car]?.br, p = { car: z.car, amount: z.paid, method: z.method, note, at, mm: id, parts: [{ id: pid, amt: z.paid }], ...(br ? { br } : {}), ...w };
+  if (z.car ? !live(cp) || !same(cp, p) : cp) ops.push(z.car ? { kind: "set", c: "carpay", id: pid, data: p } : { kind: "del", c: "carpay", id: pid });
+  return ops;
+}
+
+// Trả nợ một đơn vị. o: { car, amount, method, note, now, who, id (mã lần trả) } hoặc { cny, rate } trả cước ghi bằng tệ theo tỷ giá hôm trả.
+export function payOps(db, { car, amount, cny, rate, method, note = "", now, who, id }) {
   const c = db.carriers?.[car];
   if (!live(c)) return { status: 404, error: "Không tìm thấy đơn vị vận chuyển này" };
+  const vn = (n) => n.toLocaleString("vi-VN"), st = carStat(db, car), fx = cny !== undefined;
+  if (fx) {
+    cny = r2(cny); rate = +rate;
+    if (!(cny > 0)) return { status: 400, error: "Nhập số tệ trả" };
+    if (!(rate >= 100 && rate <= 1e6)) return { status: 400, error: "Nhập tỷ giá (đồng cho 1 tệ)" };
+    if (cny > Math.max(0, st.cny) + 0.011) return { status: 409, error: `Đang nợ ${vn(Math.max(0, st.cny))} tệ, không trả quá số đó` };
+    amount = cny * rate;
+  }
   amount = rnd(amount);
   if (!(amount > 0)) return { status: 400, error: "Nhập số tiền trả" };
-  const due = caps(db).filter(([, x]) => x.car === car && x.paid === false).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (a[0] < b[0] ? -1 : 1));
-  const owe = due.reduce((s, [, x]) => s + rnd(x.amount), 0);
-  if (amount > owe) return { status: 409, error: `Đang nợ ${owe.toLocaleString("vi-VN")} đ, không trả quá số đó` };
+  if (!fx && amount > st.owe) return { status: 409, error: `Đang nợ ${vn(Math.max(0, st.owe))} đ, không trả quá số đó` };
   const m = method === "transfer" ? "transfer" : "cash", pay = { paid: true, paidAt: now, method: m, paidBy: who.uid, paidByName: who.name, carpay: id };
+  const due = fx ? [] : [...caps(db).filter(([, x]) => x.car === car && x.paid === false).map(([cid, x]) => ({ cid, x, at: x.at || 0, a: rnd(x.amount) })), ...st.trips.filter((t) => t.mm && t.owe > 0).map((t) => ({ cid: t.trip, at: t.at, a: t.owe }))].sort((a, b) => a.at - b.at || (a.cid < b.cid ? -1 : 1));
   const ops = [], parts = [];
-  let left = amount;
-  for (const [cid, x] of due) {
+  let left = fx ? 0 : amount, frt = fx ? amount : 0;
+  for (const { cid, x, a } of due) {
     if (!left) break;
-    const a = rnd(x.amount), take = Math.min(left, a);
-    if (take === a) { ops.push({ kind: "set", c: "capital", id: cid, data: { ...x, ...pay } }); parts.push({ id: cid, amt: take }); }
+    const take = Math.min(left, a);
+    if (!x) frt += take;
+    else if (take === a) { ops.push({ kind: "set", c: "capital", id: cid, data: { ...x, ...pay } }); parts.push({ id: cid, amt: take }); }
     else {
       const nid = (cid + "-" + id).slice(0, 190);
       ops.push({ kind: "set", c: "capital", id: cid, data: { ...x, amount: a - take } });
@@ -71,7 +117,10 @@ export function payOps(db, { car, amount, method, note = "", now, who, id }) {
     }
     left -= take;
   }
-  ops.push({ kind: "set", c: "carpay", id, data: { car, amount, method: m, note: String(note).slice(0, 300), at: now, by: who.uid, byName: who.name, parts, ...(c.br ? { br: c.br } : {}) } });
+  frt += left; // lẻ vài đồng do làm tròn
+  const cur = fx ? { cny, rate } : {}, nt = String(note).slice(0, 300);
+  if (frt > 0) { const fid = (id + "-fr").slice(0, 190); ops.push({ kind: "set", c: "capital", id: fid, data: { kind: "frt", cat: "Cước nhập vải", car, amount: frt, ...cur, note: nt, at: now, ...pay, by: who.uid, byName: who.name } }); parts.push({ id: fid, amt: frt }); }
+  ops.push({ kind: "set", c: "carpay", id, data: { car, amount, ...cur, method: m, note: nt, at: now, by: who.uid, byName: who.name, parts, ...(c.br ? { br: c.br } : {}) } });
   return { ops };
 }
 
@@ -84,9 +133,12 @@ export function unpayOps(db, id, who, now) {
   for (const { id: cid } of p.parts || []) {
     const x = db.capital?.[cid];
     if (!live(x) || x.carpay !== id) continue;
+    if (x.kind === "frt") { ops.push({ kind: "del", c: "capital", id: cid }); continue; }
     const d = { ...x, paid: false }; for (const k of PAYF) delete d[k];
     ops.push({ kind: "set", c: "capital", id: cid, data: d });
   }
+  const s = p.mm ? db.matmv?.[p.mm] : null; // trả lúc ghi phiếu nhập vải: ô Đã trả trên phiếu cũng về 0
+  if (live(s) && s.frt) ops.push({ kind: "set", c: "matmv", id: p.mm, data: { ...s, frt: { ...s.frt, paid: 0 } }, auto: true });
   ops.push({ kind: "set", c: "carpay", id, data: { ...p, status: "deleted", delAt: now, delBy: who.uid, delByName: who.name } });
   return { ops };
 }

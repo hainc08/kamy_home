@@ -17,7 +17,7 @@ const SCAN = {
   munits: [["unit", "from", "to"], ["mprod", "mpay", "cutords", "cutjobs"]],
   partners: [["partner"], ["moves", "payments", "bmoves", "bpays", "picks", "ships", "transfers", "delis"]],
   branches: [["br", "branch", "pbr"], ["bmoves", "bpays", "transfers", "partners", "delis", "picks", "capital"]],
-  carriers: [["car"], ["capital", "carpay", "ships", "picks", "transfers"]], // đơn vị vận chuyển (CR-014 B)
+  carriers: [["car"], ["capital", "carpay", "ships", "picks", "transfers", "matmv"]], // đơn vị vận chuyển (CR-014 B)
 };
 const live = (d) => !!d && typeof d === "object" && d.status !== "deleted" && d.st !== "cancel"; // st: phiếu chuyển hàng đã hủy (transfer.mjs)
 function refers(v, keys, id, depth = 0) {

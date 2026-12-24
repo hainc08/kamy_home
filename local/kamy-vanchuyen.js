@@ -18,7 +18,7 @@
   const R = (k) => { try { return A().R(k) !== false; } catch { return true; } };
   const here = () => { try { return A().myBr() || ""; } catch { return ""; } };
   const day = (t) => (t ? new Date(t).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
-  const DB = () => ({ carriers: raw("carriers"), capital: raw("capital"), carpay: raw("carpay") });
+  const DB = () => ({ carriers: raw("carriers"), capital: raw("capital"), carpay: raw("carpay"), matmv: raw("matmv"), mats: raw("mats") });
   // Ở chi nhánh chỉ thấy đơn vị của nơi mình; cửa hàng chính thấy mọi đơn vị, có nhãn nơi (CR-014 A, quy tắc chung).
   // Ô chọn: đơn vị của nơi mình và đơn vị dùng chung nơi mình (CR-014 A). all: danh bạ ở cửa hàng chính thấy mọi nơi.
   const useAt = (x, pl) => (window.kpShare ? window.kpShare.usableAt(x, pl || window.kpShare.MAIN, "carriers") : (x.br || "") === (pl || ""));
@@ -129,12 +129,12 @@ ${L.map((x) => `<button class="btn g" data-kpvcto="${esc(x.id)}" style="display:
   function home() {
     const B = Object.entries(A().BRS || {}).filter(([, b]) => b && b.status !== "deleted"), main = !here() && B.length;
     if (KF !== "all" && KF !== "main" && !B.some(([id]) => id === KF)) KF = "all";
-    const L = cars(true).filter((x) => !main || KF === "all" || (x.br || "main") === KF).map((x) => ({ ...x, s: carStat(DB(), x.id) })), T = L.reduce((a, x) => a + x.s.owe, 0);
+    const L = cars(true).filter((x) => !main || KF === "all" || (x.br || "main") === KF).map((x) => ({ ...x, s: carStat(DB(), x.id) })), T = L.reduce((a, x) => a + Math.max(0, x.s.owe), 0);
     const seg = main ? `<div class="seg" id="kpvcf" style="margin:0 0 8px;flex-wrap:wrap">${[["all", "Tất cả"], ["main", "Cửa hàng chính"], ...B.map(([id, b]) => [id, b.name || id])].map(([k, l]) => `<button data-kpvcf="${esc(k)}" class="${KF === k ? "on" : ""}">${esc(l)}</button>`).join("")}</div>` : "";
     const tag = (x) => (main ? ` <span class="hint">· ${esc(x.br ? brName(x.br) : "Cửa hàng chính")}${Array.isArray(x.share) && x.share.length ? " · dùng chung" : ""}</span>` : "");
-    sh(`<h2 style="margin:0 0 4px">🚚 Đơn vị vận chuyển</h2><div class="hint" style="margin:0 0 8px">Phí shop trả cho bên chở hàng. Ghi ở phiếu chuyển hàng sang chi nhánh và phiếu trở hàng cho khách. Chưa trả thì là nợ của đơn vị đó.</div>
+    sh(`<h2 style="margin:0 0 4px">🚚 Đơn vị vận chuyển</h2><div class="hint" style="margin:0 0 8px">Phí shop trả cho bên chở hàng. Ghi ở phiếu chuyển hàng sang chi nhánh, phiếu trở hàng cho khách và phiếu nhập vải. Chưa trả thì là nợ của đơn vị đó.</div>
 ${seg}<div class="tot" style="margin:0 0 8px"><span><b>Tổng đang nợ</b></span><b class="money ibig ${T ? "pos" : ""}" id="kpvctot">${vnd(T)} đ</b></div>
-${L.map((x) => `<button class="btn g" data-kpvcv="${esc(x.id)}" style="display:flex;width:100%;justify-content:space-between;text-align:left;margin:0 0 6px;gap:8px"><span><b>${esc(x.name)}</b>${x.phone ? ` <span class="hint">· ${esc(x.phone)}</span>` : ""}${tag(x)}</span><span class="${x.s.owe ? "pos" : "hint"}">${x.s.owe ? "Nợ " + vnd(x.s.owe) + " đ" : "Hết nợ"}</span></button>`).join("") || '<div class="hint">Chưa có đơn vị nào.</div>'}
+${L.map((x) => `<button class="btn g" data-kpvcv="${esc(x.id)}" style="display:flex;width:100%;justify-content:space-between;text-align:left;margin:0 0 6px;gap:8px"><span><b>${esc(x.name)}</b>${x.phone ? ` <span class="hint">· ${esc(x.phone)}</span>` : ""}${tag(x)}</span><span class="${x.s.owe > 0 ? "pos" : "hint"}" style="text-align:right">${x.s.owe > 0 ? "Nợ " + vnd(x.s.owe) + " đ" : x.s.owe < 0 ? "Trả trước " + vnd(-x.s.owe) + " đ" : "Hết nợ"}${cyT(x.s)}</span></button>`).join("") || '<div class="hint">Chưa có đơn vị nào.</div>'}
 <div class="row" style="gap:6px;margin-top:8px"><button class="btn" data-kpvcadd>+ Thêm đơn vị</button><button class="btn g" data-kpvcclose>Đóng</button></div>`);
   }
   function view(id) {
@@ -143,20 +143,26 @@ ${L.map((x) => `<button class="btn g" data-kpvcv="${esc(x.id)}" style="display:f
     const pay = R("i_edit") && !here();
     sh(`<button class="btn g s" data-kpvchome style="margin-bottom:8px">‹ Đơn vị vận chuyển</button><h2 style="margin:0">🚚 ${esc(x.name)}</h2>
 <div class="hint" style="margin:2px 0 8px">${[x.phone, x.addr, x.note].filter(Boolean).map(esc).join(" · ")}</div>
-<div class="tot"><span>Tổng phí</span><b class="money">${vnd(s.fee)} đ</b><span>Đã trả</span><b class="money">${vnd(s.paid)} đ</b><span><b>Còn nợ</b></span><b class="money ibig ${s.owe ? "pos" : ""}">${vnd(s.owe)} đ</b></div>
-<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${s.owe && pay ? `<button class="btn" data-kpvcpay="${esc(id)}">💵 Thanh toán</button>` : ""}${R("k_edit") ? `<button class="btn g" data-kpvced="${esc(id)}">Sửa</button>` : ""}${R("k_del") && !s.trips.length && !pays.length ? `<button class="btn g" data-kpvcdel="${esc(id)}">Xóa</button>` : ""}</div>
-${s.owe && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem được nợ, cửa hàng chính trả." : "Cần quyền ghi chi phí để trả nợ."}</div>` : ""}
-<h3 style="margin:14px 0 6px">Các chuyến</h3>${s.trips.length ? `<div class="wrapx"><table class="inv-tb"><thead><tr><th>Ngày · nội dung</th><th class="r">Phí</th><th class="r">Đã trả</th><th class="r">Còn nợ</th></tr></thead><tbody>${s.trips.slice().reverse().map((t) => `<tr><td>${day(t.at)} · ${esc(t.note || t.cat)}</td><td class="r">${vnd(t.fee)}</td><td class="r">${vnd(t.paid)}</td><td class="r ${t.owe ? "pos" : ""}">${vnd(t.owe)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="hint">Chưa có chuyến nào.</div>'}
-<h3 style="margin:14px 0 6px">Các lần trả</h3>${pays.length ? pays.map((p) => `<div class="sb" style="padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${day(p.at)} · <b>${vnd(p.amount)} đ</b> · ${p.method === "transfer" ? "chuyển khoản" : "tiền mặt"}${p.byName ? " · 👤 " + esc(p.byName) : ""}${p.note ? " · " + esc(p.note) : ""}${p.status === "deleted" ? " · <b>đã hủy</b>" : ""}</span>${p.status !== "deleted" && pay ? `<button class="btn g s" data-kpvcun="${esc(p.id)}">Hủy</button>` : ""}</div>`).join("") : '<div class="hint">Chưa trả lần nào.</div>'}`);
+<div class="tot"><span>Tổng phí</span><b class="money">${vnd(s.fee)} đ</b><span>Đã trả</span><b class="money">${vnd(s.paid)} đ</b><span><b>${s.owe < 0 ? "Đang trả trước" : "Còn nợ"}</b></span><b class="money ibig ${s.owe > 0 ? "pos" : ""}">${vnd(Math.abs(s.owe))} đ</b></div>${s.cny > 0 ? `<div class="hint" style="margin:4px 0">Trong đó còn nợ <b>${tn(s.cny)} tệ</b>, tạm tính theo tỷ giá trên phiếu.</div>` : ""}
+<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${s.owe > 0 && pay ? `<button class="btn" data-kpvcpay="${esc(id)}">💵 Thanh toán</button>` : ""}${R("k_edit") ? `<button class="btn g" data-kpvced="${esc(id)}">Sửa</button>` : ""}${R("k_del") && !s.trips.length && !pays.length ? `<button class="btn g" data-kpvcdel="${esc(id)}">Xóa</button>` : ""}</div>
+${s.owe > 0 && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem được nợ, cửa hàng chính trả." : "Cần quyền ghi chi phí để trả nợ."}</div>` : ""}
+<h3 style="margin:14px 0 6px">Các chuyến</h3>${s.trips.length ? `<div class="wrapx"><table class="inv-tb"><thead><tr><th>Ngày · nội dung</th><th class="r">Phí</th><th class="r">Đã trả</th><th class="r">Còn nợ</th></tr></thead><tbody>${s.trips.slice().reverse().map((t) => `<tr><td>${day(t.at)} · ${esc(t.note || t.cat)}${t.cny ? ` <span class="hint">· ${tn(t.cny)} tệ${t.cnyOwe ? `, còn ${tn(t.cnyOwe)} tệ` : ""}</span>` : ""}</td><td class="r">${vnd(t.fee)}</td><td class="r">${vnd(t.paid)}</td><td class="r ${t.owe ? "pos" : ""}">${vnd(t.owe)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="hint">Chưa có chuyến nào.</div>'}
+<h3 style="margin:14px 0 6px">Các lần trả</h3>${pays.length ? pays.map((p) => `<div class="sb" style="padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${day(p.at)} · <b>${vnd(p.amount)} đ</b>${p.cny ? ` (${tn(p.cny)} tệ × ${tn(p.rate)})` : ""} · ${p.method === "transfer" ? "chuyển khoản" : "tiền mặt"}${p.byName ? " · 👤 " + esc(p.byName) : ""}${p.note ? " · " + esc(p.note) : ""}${p.status === "deleted" ? " · <b>đã hủy</b>" : ""}</span>${p.status !== "deleted" && pay ? `<button class="btn g s" data-kpvcun="${esc(p.id)}">Hủy</button>` : ""}</div>`).join("") : '<div class="hint">Chưa trả lần nào.</div>'}`);
     $("#sh").dataset.kpvc = id;
   }
-  function payForm(id) {
-    const s = carStat(DB(), id), x = raw("carriers")[id];
-    sh(`<h2 style="margin:0 0 4px">💵 Trả ${esc(x?.name || "")}</h2><div class="hint" style="margin:0 0 8px">Đang nợ <b>${vnd(s.owe)} đ</b>. Tiền trừ vào chuyến cũ nhất trước, trả một phần được.</div>
-<label class="f" for="kpvc-amt">Số tiền trả</label><div class="row" style="gap:6px"><input id="kpvc-amt" class="in" inputmode="numeric" style="max-width:200px" value="${vnd(s.owe)}"><button class="btn g s" data-kpvcall="${s.owe}">Trả hết</button></div>
+  const tn = (v) => (Math.round((+v || 0) * 100) / 100).toLocaleString("vi-VN"), dec = (s) => { const v = parseFloat(String(s ?? "").replace(/\s/g, "").replace(",", ".")); return v > 0 ? v : 0; };
+  const cyT = (s) => (s.cny > 0 ? `<small style="display:block" class="hint">trong đó ${tn(s.cny)} tệ</small>` : "");
+  function payForm(id, vn1) { // đang nợ tệ thì mở sẵn ở tệ (CR-041)
+    const s = carStat(DB(), id), x = raw("carriers")[id], fx = s.cny > 0 && !vn1, rate = fx && window.kpTg ? window.kpTg.lastRate() : 0;
+    const sw = s.cny > 0 ? `<div class="row" style="gap:8px;align-items:center;margin:0 0 6px"><span>Trả bằng</span><div class="seg" style="margin:0"><button data-kpvccur="vnd" class="${fx ? "" : "on"}">Đồng</button><button data-kpvccur="cny" class="${fx ? "on" : ""}">Tệ</button></div></div>` : "";
+    sh(`<h2 style="margin:0 0 4px">💵 Trả ${esc(x?.name || "")}</h2><div class="hint" style="margin:0 0 8px">Đang nợ <b>${vnd(s.owe)} đ</b>. ${s.cny > 0 ? ` Trong đó <b>${tn(s.cny)} tệ</b>.` : ""} Tiền trừ vào chuyến cũ nhất trước, trả một phần được.</div>${sw}
+${fx ? `<div class="row" style="gap:6px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><label class="f" for="kpvc-cny">Số tệ trả</label><input id="kpvc-cny" class="in" inputmode="decimal" style="width:100%" value="${String(s.cny).replace(".", ",")}"></div><div style="flex:1;min-width:0"><label class="f" for="kpvc-rate">Tỷ giá hôm trả (đ/tệ)</label><input id="kpvc-rate" class="in" inputmode="numeric" style="width:100%" value="${rate ? vnd(rate) : ""}"></div></div><div class="hint" style="margin:6px 0">Trừ Tồn quỹ <b id="kpvc-ra"></b></div>` : `<label class="f" for="kpvc-amt">Số tiền trả</label><div class="row" style="gap:6px"><input id="kpvc-amt" class="in" inputmode="numeric" style="max-width:200px" value="${vnd(s.owe)}"><button class="btn g s" data-kpvcall="${s.owe}">Trả hết</button></div>`}
 <div class="seg" id="kpvc-pm" style="margin-top:8px"><button data-m="cash" class="on">Tiền mặt</button><button data-m="transfer">Chuyển khoản</button></div>
 <label class="f" for="kpvc-note">Ghi chú</label><input id="kpvc-note" class="in" style="width:100%">
 <div class="row" style="gap:6px;margin-top:10px"><button class="btn" data-kpvcpaid="${esc(id)}">Lưu lần trả</button><button class="btn g" data-kpvcv="${esc(id)}">Quay lại</button></div>`);
+    const cy = $("#kpvc-cny"), rt = $("#kpvc-rate"), sum = () => { $("#kpvc-ra").textContent = vnd(dec(cy.value) * num(rt.value)) + " đ"; };
+    if (cy) { cy.oninput = sum; rt.oninput = () => { const n = num(rt.value); rt.value = n ? vnd(n) : ""; sum(); }; sum(); }
+    $("#sh").dataset.kpvc = id;
     const i = $("#kpvc-amt"); if (i) i.oninput = () => { const n = num(i.value); i.value = n ? vnd(n) : ""; };
   }
   async function onSheet(e) {
@@ -174,13 +180,15 @@ ${s.owe && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem đư
       return setTimeout(home, 200);
     }
     if (d.kpvcpay) return payForm(d.kpvcpay);
+    if (d.kpvccur) return payForm($("#sh").dataset.kpvc, d.kpvccur === "vnd");
     if (d.kpvcall) { const i = $("#kpvc-amt"); if (i) i.value = vnd(d.kpvcall); return; }
     if (b.closest("#kpvc-pm")) { for (const x of b.parentElement.children) x.classList.toggle("on", x === b); return; }
     if (d.kpvcpaid) {
-      const amount = num($("#kpvc-amt")?.value), method = $("#kpvc-pm .on")?.dataset.m || "cash";
+      const cy = $("#kpvc-cny"), cny = cy ? Math.round(dec(cy.value) * 100) / 100 : 0, rate = num($("#kpvc-rate")?.value), amount = cy ? Math.round(cny * rate) : num($("#kpvc-amt")?.value), method = $("#kpvc-pm .on")?.dataset.m || "cash";
+      if (cy && !cny) return toast("Nhập số tệ trả"); if (cy && !(rate >= 100)) return toast("Nhập tỷ giá (đồng cho 1 tệ)");
       if (!amount) return toast("Nhập số tiền trả");
       b.disabled = true;
-      const ok = await api({ a: "pay", id: newId(), car: d.kpvcpaid, amount, method, note: $("#kpvc-note")?.value || "" });
+      const ok = await api({ a: "pay", id: newId(), car: d.kpvcpaid, amount, ...(cy ? { cny, rate } : {}), method, note: $("#kpvc-note")?.value || "" });
       b.disabled = false;
       if (ok) { toast(`Đã trả ${vnd(amount)} đ`); setTimeout(() => view(d.kpvcpaid), 250); }
       return;
@@ -196,6 +204,49 @@ ${s.owe && !pay ? `<div class="hint">${here() ? "Nhân viên chi nhánh xem đư
   const btn = () => { const add = $("#v-khach #kadd"); if (add && !$("#kpvcbtn")) add.insertAdjacentHTML("beforebegin", '<button class="btn g" id="kpvcbtn">🚚 Đơn vị vận chuyển</button>'); };
   new MutationObserver(btn).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("click", (e) => { if (e.target.closest?.("#kpvcbtn")) { e.stopPropagation(); home(); } }, true);
+
+  /* ---------- cước nhập vải nợ bên vận chuyển riêng (CR-041) ---------- */
+  let memo = {};
+  const led = (car) => { if (!Object.keys(memo).length) setTimeout(() => { memo = {}; }, 0); return (memo["c" + car] ||= frtLedger(DB(), car)); };
+  const eff = (x, z) => led(z.car).slips[x.id]?.eff ?? z.rate;
+  const famt = (x) => { const z = frtOf(x); return z ? (z.C ? z.C * eff(x, z) : 0) + z.V : 0; };
+  const owed = (x, z) => { const s = led(z.car).slips[x.id]; return s ? Math.round(s.cLeft * s.rate + s.vLeft) : 0; };
+  const list = () => { const S = new Set(); for (const d of Object.values(raw("matmv"))) if (live(d) && frtOf(d)?.car) S.add(frtOf(d).car); for (const y of Object.values(raw("capital"))) if (live(y) && y.kind === "frt" && y.car) S.add(y.car); return [...S].map((id) => { const s = carStat(DB(), id); return { id, name: carName(id) || "(đã xóa)", owe: s.owe, cy: cyT(s) }; }).sort((a, b) => b.owe - a.owe); };
+  function frForm(EX, TF, redo) {
+    const f = EX?.frt, z0 = EX ? frtOf(EX) : null, x0 = EX ? { ...EX, frt: { car: "" } } : null, old = !!EX && !f && !!frtOf(x0); // phiếu cũ: cước đang nằm trong nợ NCC
+    const V = { car: f?.car || "", paid: z0 ? z0.paid : 0, m: f?.method || "cash", full: false }, box = () => $("#kpfr");
+    const s0 = z0?.C && z0.car ? led(z0.car).slips[EX.id] : null, on = () => !old || !!V.car;
+    if (TF) TF.se = (rate, e) => (!on() ? e : s0 && s0.C > 0 ? s0.eff + (s0.cLeft / s0.C) * (rate - s0.rate) : rate);
+    const fee = (c) => (TF?.sc === "cny" ? Math.round(TF.ship() * c.rate) : Math.round(c.ship)), paid = (c) => (V.full ? fee(c) : V.paid);
+    V.part = (c) => (c.ship > 0 && on() ? c.ship : 0);
+    V.upd = (c) => {
+      const b = box(); if (!b) return; if (!(c.ship > 0)) { b.innerHTML = ""; return; }
+      if (!$("#kpfr-b")) b.innerHTML = `<div class="fbsec">Bên vận chuyển</div>${old ? '<div class="hint" style="margin:0 0 6px">Cước của phiếu này đang tính chung trong nợ nhà cung cấp. Chọn bên vận chuyển thì tách ra nợ riêng.</div>' : ""}<button type="button" class="btn g" id="kpfr-b" data-kpfrp style="width:100%;text-align:left;justify-content:flex-start"></button><div id="kpfr-w"><label class="f" for="kpfr-pd">Đã trả cước</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="kpfr-pd" class="in" inputmode="numeric" placeholder="0" style="flex:1;min-width:0"><button type="button" class="btn g s" data-kpfr0 style="flex:none">Chưa trả</button><button type="button" class="btn g s" data-kpfrf style="flex:none">Trả đủ</button></div><div class="seg" id="kpfr-m" style="margin-top:8px"><button type="button" data-kpfrm="cash">Tiền mặt</button><button type="button" data-kpfrm="transfer">Chuyển khoản</button></div></div><div class="hint" id="kpfr-st" style="margin:6px 0 0"></div>`;
+      $("#kpfr-b").innerHTML = V.car && carName(V.car) ? `🚚 <b>${esc(carName(V.car))}</b> <span class="hint">· đổi</span>` : '🚚 Chưa chọn <span class="hint">· bấm để chọn, thêm mới</span>';
+      $("#kpfr-w").hidden = !on(); for (const x of document.querySelectorAll("#kpfr-m button")) x.classList.toggle("on", x.dataset.kpfrm === V.m);
+      const i = $("#kpfr-pd"), p = paid(c), F = fee(c), v = p ? vnd(p) : ""; if (i.value !== v && document.activeElement !== i) i.value = v; if (V.full) i.value = v;
+      const cy = TF?.sc === "cny" ? ` (${tn(TF.ship())} tệ × ${tn(c.rate)})` : "";
+      $("#kpfr-st").innerHTML = !on() ? "" : p > F ? '<b style="color:var(--bad)">Số đã trả lớn hơn tiền cước</b>' : `Cước <b>${vnd(F)} đ</b>${cy}: ` + (p >= F ? "đã trả đủ, trừ Tồn quỹ ngay." : `còn nợ <b class="pos">${vnd(F - p)} đ</b>${V.car ? ` với ${esc(carName(V.car))}` : ' · <b style="color:var(--bad)">chọn bên vận chuyển để biết shop nợ ai</b>'}.`) + " Cước vẫn nằm trong giá vốn vải, không ghi thêm vào chi phí.";
+    };
+    V.input = (t) => { if (t.id !== "kpfr-pd") return false; V.full = false; V.paid = num(t.value); t.value = V.paid ? vnd(V.paid) : ""; return true; };
+    V.click = (b) => {
+      const d = b.dataset; if ("kpfrp" in d) { pick(V.car).then((id) => { if (id != null && $("#kpfr")) { V.car = id; redo(); } }); return true; }
+      if ("kpfr0" in d) { V.full = false; V.paid = 0; $("#kpfr-pd").value = ""; } else if ("kpfrf" in d) V.full = true; else if (d.kpfrm) V.m = d.kpfrm; else return false;
+      redo(); return true;
+    };
+    V.bad = (c) => (V.part(c) ? feeBad(DB(), { fee: fee(c), paid: paid(c), car: V.car }) : "");
+    V.put = (c) => (V.part(c) ? { frt: { car: V.car, paid: paid(c), method: V.m } } : f ? { frt: undefined } : {});
+    return V;
+  }
+  window.kpFr = {
+    on: (x) => !!frtOf(x), amt: famt, form: frForm, list,
+    lines: (x) => { const a = famt(x), t = a ? (x.lines || []).reduce((s, l) => s + (+l.qty || 0) * (+l.price || 0), 0) : 0; return t > 0 ? x.lines.map((l) => ({ ...l, price: l.price * (1 - a / t) })) : x.lines; },
+    // Phần cước của Vốn thực tế; đơn vị có cả phí khác còn nợ thì bù trừ trong cùng đơn vị
+    net: () => { let owe = 0, pre = 0; const E = {}; for (const x of Object.values(raw("capital"))) if (live(x) && x.kind === "exp" && x.car && x.paid === false) E[x.car] = (E[x.car] || 0) + (+x.amount || 0); for (const o of list()) { owe += Math.max(0, o.owe) - (E[o.id] || 0); pre += Math.max(0, -o.owe); } return { owe, pre }; },
+    tag: (x) => { const z = frtOf(x); if (!z) return ""; const o = owed(x, z); return ` · ${esc(carName(z.car) || "không ghi bên vận chuyển")}${o ? `, <span class="pos">còn nợ ${vnd(o)} đ</span>` : ", đã trả"}`; },
+    doc: (x) => { const z = frtOf(x); if (!z) return ""; const a = Math.round(famt(x)), o = owed(x, z), s = led(z.car).slips[x.id]; return `<div class="inv-n"><b>Trong tổng tiền có cước ${vnd(a)} đ</b>${z.C ? ` (${tn(z.C)} tệ × ${tn(a / z.C)})` : ""} · Bên vận chuyển: <b>${esc(carName(z.car) || "không ghi")}</b> · ${o ? `đã trả ${vnd(a - o)} đ, <b class="pos">còn nợ ${vnd(o)} đ</b>${s?.cLeft ? ` (${tn(s.cLeft)} tệ)` : ""}` : "đã trả đủ"}</div>`; },
+    delMsg: (x) => { const z = frtOf(x); if (!z) return ""; const p = Math.round(famt(x)) - owed(x, z); return !z.car ? (p ? `<br><br>Cước đã trả <b>${vnd(p)} đ</b> cộng lại vào Tồn quỹ.` : "") : `<br><br>Khoản nợ cước với ${esc(carName(z.car))} của phiếu này cũng hết.${p ? ` Phần đã trả <b>${vnd(p)} đ</b> giữ là tiền trả trước; muốn lấy lại thì hủy lần trả ở màn Đơn vị vận chuyển.` : ""}`; },
+  };
 
   /* ---------- app gọi vào ---------- */
   window.kpVc = {

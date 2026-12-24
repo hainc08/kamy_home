@@ -20,7 +20,7 @@ import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.m
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
-import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps } from "./vanchuyen.mjs";
+import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, frtBad, frtSync } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
@@ -653,7 +653,7 @@ async function carrierApi(req, b, whoNow) {
     if (b.a === "pay") {
       const old = db.carpay?.[b.id];
       if (old) { if (old.by === u.uid) return { ok: true, done: true }; throw new Deny(409, "Lần trả này đã có, tải lại trang"); } // gửi lại do mất mạng
-      const r = payOps(db, { car: b.car, amount: b.amount, method: b.method, note: b.note, now, who, id: b.id });
+      const r = payOps(db, { car: b.car, amount: b.amount, ...(b.cny === undefined ? {} : { cny: b.cny, rate: b.rate }), method: b.method, note: b.note, now, who, id: b.id });
       if (r.error) throw new Deny(r.status, r.error);
       ops = r.ops;
     } else {
@@ -1538,6 +1538,56 @@ const HTML_FIXES = {
     ["unit:+l.unit||0,cost:oc(l)})),by:old.by", "unit:+l.unit||0,cost:C.type==='in'&&C.fx&&'fx' in C.fx?+l.unit||0:oc(l)})),...(C.fx||{}),by:old.by"],
     ["pcost(l.code,l.color,costAt[l.code]):costAt[l.code])})),by:me||''", "pcost(l.code,l.color,costAt[l.code]):costAt[l.code])})),...(C.fx||{}),by:me||''"],
   ],
+  // CR-041: cước nhập vải nợ bên vận chuyển riêng (phiếu có frt, luật ở tygia.mjs, vanchuyen.mjs, màn hình window.kpFr ở kamy-vanchuyen.js); nợ NCC bằng tệ hiện cả tệ và đồng (kpTg.duo). mvSup: phần tiền của nhà cung cấp trên phiếu.
+  cuoc_vai: [
+    ["const bPaid=x=>x.paid!=null?Math.min(+x.paid||0,mvAmt(x)):mvAmt(x);", "const mvSup=x=>mvAmt(x)-(window.kpFr?kpFr.amt(x):0),bPaid=x=>x.paid!=null?Math.min(+x.paid||0,mvSup(x)):mvSup(x);"],
+    ["const own=Math.max(0,Math.round(mvAmt(x)-bPaid(x)));", "const own=Math.max(0,Math.round(mvSup(x)-bPaid(x)));"],
+    ["const d=Math.max(0,Math.round(mvAmt(y)-bPaid(y)))", "const d=Math.max(0,Math.round(mvSup(y)-bPaid(y)))"],
+    ["const up={paid:Math.min(Math.round(mvAmt(x)),", "const up={paid:Math.min(Math.round(mvSup(x)),"],
+    ["x.supId===id){buy+=mvAmt(x);paid+=bPaid(x)}", "x.supId===id){buy+=mvSup(x);paid+=bPaid(x)}"],
+    ["mvAmt(x)-bPaid(x)>0?'Nợ thêm <b class=\"pos\">'+money(mvAmt(x)-bPaid(x))+'</b>':'',when(x.at)])}</div><b class=\"money\">${money(mvAmt(x))}</b></div>`", "mvSup(x)-bPaid(x)>0?'Nợ thêm <b class=\"pos\">'+money(mvSup(x)-bPaid(x))+'</b>':'',window.kpTg?kpTg.gross(x):'',when(x.at)])}</div><b class=\"money\">${money(mvSup(x))}</b></div>`"],
+    ["B.reduce((a,x)=>a+mvAmt(x),0))}</b><span>mua NVL từ NCC trong kỳ</span>", "B.reduce((a,x)=>a+mvSup(x),0))}</b><span>mua NVL từ NCC trong kỳ</span>"],
+    ["const bT=B.reduce((a,x)=>a+mvAmt(x),0)", "const bT=B.reduce((a,x)=>a+mvSup(x),0)"],
+    ["<td class=\"r\"><b>${money(mvAmt(x))}</b></td><td class=\"r\">${money(bPaid(x))}</td>", "<td class=\"r\"><b>${money(mvSup(x))}</b>${window.kpTg&&kpTg.gross(x)?`<br><small>${kpTg.gross(x)}</small>`:''}</td><td class=\"r\">${money(bPaid(x))}</td>"],
+    ["x.supId===id&&x.fab){fb+=mvAmt(x);n++}", "x.supId===id&&x.fab){fb+=mvSup(x);n++}"],
+    ["L.push(dbItem(x.at,mvAmt(x),dbGrp(x.lines,'mat','price')));", "L.push(dbItem(x.at,mvSup(x),dbGrp(window.kpFr?kpFr.lines(x):x.lines,'mat','price')));"],
+    ["<span>Đã thanh toán</span><b>${money(Math.round(mvAmt(x))-buyDue(x))}</b><span>Chưa thanh toán</span>", "<span>${window.kpFr&&kpFr.on(x)?'Đã trả nhà cung cấp':'Đã thanh toán'}</span><b>${money(Math.round(mvSup(x))-buyDue(x))}</b><span>${window.kpFr&&kpFr.on(x)?'Còn nợ nhà cung cấp':'Chưa thanh toán'}</span>"],
+    ["</b></div>${window.kpTg?kpTg.note(x):''}${(x.pays||[]).length?", "</b></div>${window.kpFr?kpFr.doc(x):''}${window.kpTg?kpTg.note(x):''}${(x.pays||[]).length?"],
+    ["+money(f.ship)]:null]),", "+money(f.ship)+(window.kpFr?kpFr.tag(x):'')]:null]),"],
+    ["'trừ lại':'cộng lại'} số trên phiếu.`,'Xóa','Xóa phiếu NVL?')", "'trừ lại':'cộng lại'} số trên phiếu.${window.kpFr?kpFr.delMsg(x):''}`,'Xóa','Xóa phiếu NVL?')"],
+    // tiền trả bên vận chuyển vải: khoản capital kind 'frt', chỉ trừ Tồn quỹ; sửa, hủy ở màn Đơn vị vận chuyển
+    ["const CAPK={", "const CAPK={frt:'Trả cước nhập vải',"],
+    ["const CAPH={", "const CAPH={frt:'Tiền cước đã trả cho bên vận chuyển vải. Cước đã nằm trong giá vốn vải nên không tính vào chi phí. Muốn sửa, hủy thì vào Khách / nhà cung cấp, Đơn vị vận chuyển, hoặc sửa phiếu nhập vải.',"],
+    [".filter(([k])=>k!=='draw'||admin||K==='draw')", ".filter(([k])=>k!=='frt'&&(k!=='draw'||admin||K==='draw'))"],
+    ["MMV.find(y=>y.id===id);if(!x)return;const ed=R('i_edit');", "MMV.find(y=>y.id===id);if(!x)return;const ed=R('i_edit')&&!(k==='c'&&x.kind==='frt');"],
+    ["add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,", "add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':y.kind==='frt'?'Trả cước nhập vải':'Chi đầu tư',y,"],
+    ["r.vc=Math.round(r.vc);r.owe=", "try{const z=window.kpFr?kpFr.net():null;if(z){r.vc+=z.owe;r.pre+=z.pre;r.all+=z.pre}}catch{}r.vc=Math.round(r.vc);r.owe="],
+    // form Nhập vải
+    ["<div class=\"hint\" id=\"fbowe\"></div>\n", "<div class=\"hint\" id=\"fbowe\"></div><div id=\"kpfr\"></div>\n"],
+    ["if(TF)TF.init();\n", "if(TF)TF.init();const FR=window.kpFr?kpFr.form(EX,TF,()=>{sheetDirty=true;owe()}):null;\n"],
+    ["if(NEW)kpMv.upd(calc().Q);const sid=$('#fbsup').value,T_=calc().tot;", "if(NEW)kpMv.upd(calc().Q);const sid=$('#fbsup').value,cc=calc(),T_=cc.tot-(FR?FR.part(cc):0);if(FR)FR.upd(cc);"],
+    ["$('#sh').oninput=$('#sh').onchange=e=>{const t=e.target;if(t.dataset.fr!=null){", "$('#sh').oninput=$('#sh').onchange=e=>{const t=e.target;if(FR&&FR.input(t)){sheetDirty=true;return owe()}if(t.dataset.fr!=null){"],
+    ["  if(TF&&TF.click(b))return owe();", "  if(FR&&FR.click(b))return;if(TF&&TF.click(b))return owe();"],
+    ["T0=Math.round(c.tot),PD=SID?pd(T0):T0;", "T0=Math.round(c.tot),TS=T0-(FR?FR.part(c):0),PD=SID?pd(TS):TS;{const m=FR?FR.bad(c):'';if(m)return ivT(m,5000)}"],
+    ["fab,...(TF?TF.put(c):{})};", "fab,...(TF?TF.put(c):{}),...(FR?FR.put(c):{})};"],
+    // nợ NCC bằng tệ: cả tệ và đồng ở mọi danh sách, bản in, file xuất
+    ["${st.owe>=0?money(st.owe):'Trả dư '+money(-st.owe)}</b>${st.owe>0&&R('i_edit')?", "${st.owe>=0?money(st.owe):'Trả dư '+money(-st.owe)}</b>${window.kpTg?kpTg.duo(s.id):''}${st.owe>0&&R('i_edit')?"],
+    ["<div class=\"bl\">${khBal(st.owe)}</div></div>`}})}", "<div class=\"bl\">${khBal(st.owe)}${window.kpTg?kpTg.duo(s.id):''}</div></div>`}})}"],
+    ["${s.owe>0?'Nợ '+money(s.owe):s.owe<0?'Trả dư '+money(-s.owe):'Hết nợ'}</b></div>`)", "${s.owe>0?'Nợ '+money(s.owe):s.owe<0?'Trả dư '+money(-s.owe):'Hết nợ'}${window.kpTg?kpTg.duo(s.id):''}</b></div>`)"],
+    ["${s.id===v?' selected':''}>${esc(s.name)}${supStat(s.id).owe>0?' · nợ '+money(supStat(s.id).owe):''}</option>`", "${s.id===v?' selected':''}>${esc(s.name)}${supStat(s.id).owe>0?' · nợ '+money(supStat(s.id).owe)+(window.kpTg&&kpTg.duoT(s.id)?' ('+kpTg.duoT(s.id)+')':''):''}</option>`"],
+    ["· đã trả ${money(o.paid)}`,o.owe)).join('')", "· đã trả ${money(o.paid)}${window.kpTg?kpTg.duo(o.s.id):''}`,o.owe)).join('')"],
+    ["${ndBar('sup',id,'dt')}\n", "${ndBar('sup',id,'dt')}${window.kpTg?kpTg.oweTxt('sup',id):''}\n"],
+    ["ph:s.phone||'',v:supStat(s.id).owe})}", "ph:s.phone||'',cy:window.kpTg?kpTg.duo(s.id):'',v:supStat(s.id).owe})}"],
+    ["<b class=\"money ${x.v>0?'dbpos':'dbz'}\">${money(x.v)}</b><span class=\"dbch\">", "<b class=\"money ${x.v>0?'dbpos':'dbz'}\">${money(x.v)}${x.cy||''}</b><span class=\"dbch\">"],
+    ["Math.abs(D.owe),'dbowe'+(D.owe>0?' on':''))}</div>", "Math.abs(D.owe),'dbowe'+(D.owe>0?' on':''))}</div>${(g==='fab'||g==='npl')&&window.kpTg?kpTg.oweTxt('sup',id):''}"],
+    ["'Tổng đã mua','Nợ đầu kỳ','Đã trả','Còn nợ']];for(const [id,s] of Object.entries(MSUP))", "'Tổng đã mua','Nợ đầu kỳ','Đã trả','Còn nợ','Trong đó còn nợ (tệ)']];for(const [id,s] of Object.entries(MSUP))"],
+    ["Math.round(t.paid||0),Math.round(t.owe||0)])}return [{name:'NCC'", "Math.round(t.paid||0),Math.round(t.owe||0),window.kpTg?kpTg.cny(id):0])}return [{name:'NCC'"],
+    // tổng công nợ: thêm bên vận chuyển khi có cước nhập vải tách riêng
+    ["T+=Math.max(0,supStat(id).owe)}catch{}try{if(R('m_pay'))", "T+=Math.max(0,supStat(id).owe)}catch{}try{if(window.kpFr&&INV_FULL&&R('i_view'))for(const o of kpFr.list())T+=Math.max(0,o.owe)}catch{}try{if(R('m_pay'))"],
+    ["const T=sups.reduce((a,o)=>a+pos(o.owe),0)+", "const VCS=window.kpFr&&INV_FULL&&R('i_view')?kpFr.list():[];const T=VCS.reduce((a,o)=>a+pos(o.owe),0)+sups.reduce((a,o)=>a+pos(o.owe),0)+"],
+    [" ${U.map(([st,L])=>`<h3 class=\"stc-${st}\" style=\"margin:14px 0 6px;color:var(--sc)\">", " ${VCS.length?`<h3 style=\"margin:14px 0 6px\">Đơn vị vận chuyển · ${money(VCS.reduce((a,o)=>a+pos(o.owe),0))}</h3>${VCS.map(o=>row('v',o.id,o.name,'cước nhập vải, phí vận chuyển'+o.cy,o.owe)).join('')}`:''}\n ${U.map(([st,L])=>`<h3 class=\"stc-${st}\" style=\"margin:14px 0 6px;color:var(--sc)\">"],
+    ["k==='s'?debtSup(id):k==='p'?", "k==='v'?kpVc.view(id):k==='s'?debtSup(id):k==='p'?"],
+  ],
   // CR-012: đơn giao từ phiếu sắp hàng (local/kamy-giaohang.js, luật giaohang.mjs): người giao chọn lúc lưu, lúc chia phiếu trở hàng; cảnh báo bán vào hàng đang giữ.
   don_giao: [
     ["<label class=\"f\" for=\"sh-n\">Ghi chú</label>", "${window.kpGh&&(SHIP.tp||SHIP.tb)?kpGh.box():''}<label class=\"f\" for=\"sh-n\">Ghi chú</label>"],
@@ -1718,7 +1768,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p === "/kamy-vanchuyen.js") { // công nợ vận chuyển tính như server (CR-014 B)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(`(function () {\n${fs.readFileSync(VCR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(VC_JS, "utf8")}\n})();\n`);
+      return res.end(`(function () {\n${fs.readFileSync(TGR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(VCR_JS, "utf8").replace(/^import .*$/gm, "").replace(/^export /gm, "")}\n${fs.readFileSync(VC_JS, "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-congdoan.js") { // công đoạn riêng của từng mã (CR-020)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1880,6 +1930,8 @@ const server = http.createServer(async (req, res) => {
       if (!u.owner && kind !== "del" && !hasRight(u, "s_price") && !isRestore(c, id, next, db)) { const m = priceBad(db, c, prev, next); if (m) return send(res, 422, { error: m }); } // CR-031
       // Rút tiền ra khỏi gian hàng chỉ Admin, Chủ shop (CR-025)
       if (c === "capital" && [prev, next].some((x) => x?.kind === "draw") && !u.owner && u.role !== "shop") return send(res, 403, { error: "permission-denied" });
+      // Tiền đã trả bên vận chuyển vải (CR-041): chỉ ghi theo phiếu nhập vải hoặc lần trả ở /api/vanchuyen
+      if (c === "capital" && [prev, next].some((x) => x?.kind === "frt") && !(u.owner && bulk === true)) return send(res, 409, { error: "Tiền trả cước nhập vải: sửa ở phiếu nhập vải, hoặc hủy lần trả ở màn Đơn vị vận chuyển" });
       // Phiếu thiếu giá, màu, số lượng không được ghi (CR-017). Phiếu cũ còn thiếu vẫn sửa được phần khác, khôi phục được.
       if (kind !== "del" && !(u.owner && bulk === true) && !sameSlip(prev, next)) {
         const miss = slipMiss(c, next, db.products)[0];
@@ -1897,6 +1949,9 @@ const server = http.createServer(async (req, res) => {
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const fb = c === "msupay" || c === "payments" ? fxPayBad(next) : (c === "matmv" || c === "moves") && JSON.stringify(prev?.fx) !== JSON.stringify(next?.fx) ? fxSlipBad(next) : "";
         if (fb) return send(res, 422, { error: fb });
+        // Cước nhập vải nợ bên vận chuyển (CR-041): còn nợ phải có đơn vị, không trả quá cước
+        const vm = c === "matmv" && ["frt", "fx"].concat("fab").some((k) => JSON.stringify(prev?.[k]) !== JSON.stringify(next?.[k])) ? frtBad(db, next) : "";
+        if (vm) return send(res, 422, { error: vm });
       }
       if (c === "capital" && kind !== "del" && !(u.owner && bulk === true)) { const m = capBad(db, prev, next); if (m) return send(res, 400, { error: m }); } // chi phí thuộc nơi nào (CR-009)
       // Tách tệp theo nơi (CR-014 A): dùng chung chỉ Admin, Chủ shop đổi; phiếu chỉ chọn khách, đơn vị vận chuyển của nơi đó
@@ -1946,7 +2001,7 @@ const server = http.createServer(async (req, res) => {
       if (same) return send(res, 409, { error: same });
       // Tồn đầu kỳ đi theo: sửa, hủy phiếu mua đã cho giá lần đầu; đổi quy đổi đơn vị NVL (CR-006).
       const by = { uid: u.uid, name: displayName(u) }, after = () => { const t = { ...db[c], [id]: next }; if (!next) delete t[id]; return { ...db, [c]: t }; };
-      const opened = () => (u.owner && bulk === true ? [] : c === "mats" ? rescale(db, id, prev, next, by) : (c === "matmv" || c === "moves") && kind !== "update" && prev ? follow(after(), c, id, prev, by) : []);
+      const opened = () => (u.owner && bulk === true ? [] : c === "mats" ? rescale(db, id, prev, next, by) : (c === "matmv" || c === "moves") && kind !== "update" && prev ? follow(after(), c, id, prev, by) : []), freight = () => (c === "matmv" && !(u.owner && bulk === true) ? frtSync(after(), id, next, by) : []);
       const moved = ren ? plan() : { ops: [] };
       if (moved.error) return send(res, moved.status, { error: moved.error });
       const block = (moved.ops.length ? "" : transferBlock(c, id, prev, next)) || (c === "products" && next && prev && !(u.owner && bulk === true) ? dropBlock(db, id, prev, next, ren) : "");
@@ -1969,7 +2024,7 @@ const server = http.createServer(async (req, res) => {
       const r = giao && kind !== "del" ? await xfSerial(() => { const m = giaoOps(); return m.error ? m : writeMany(m.ops, u, act); })
         : moved.ops.length
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
-        : opened().length ? await xfSerial(() => writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...opened()], u, act))
+        : opened().length || freight().length ? await xfSerial(() => writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...opened(), ...freight()], u, act))
         : await writeDoc(kind, c, id, data, origin, u, act);
       if (u.owner && bulk === true) tgTouch(c, u, true);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });

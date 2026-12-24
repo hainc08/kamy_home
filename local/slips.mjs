@@ -40,7 +40,7 @@ export function fromTransfer(id, t) {
 }
 // Phiếu hiện tại (d) còn mở được form sửa của app không.
 const EDIT = {
-  moves: (d) => d.type !== "adj" && d.reason !== "prod" && !d.toBr, bmoves: (d) => ["out", "ret", "xin", "xout"].includes(d.type), payments: () => true, capital: () => true, matmv: (d) => ["buy", "use"].includes(d.type) && !d.fab && !d.fkk,
+  moves: (d) => d.type !== "adj" && d.reason !== "prod" && !d.toBr, bmoves: (d) => ["out", "ret", "xin", "xout"].includes(d.type), payments: () => true, capital: (d) => d.kind !== "frt", matmv: (d) => ["buy", "use"].includes(d.type) && !d.fab && !d.fkk,
   picks: (d) => d.status !== "done", cutords: (d) => d.status === "open", ships: (d) => d.status === "open" && !(d.picks || []).length,
 };
 export function fromAudit(aid, e, db) {

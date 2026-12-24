@@ -11,7 +11,7 @@
   const int = (v) => Math.round(+String(v ?? "").replace(/\D/g, "").slice(0, 15) || 0), dec = (v) => +String(v ?? "").replace(/\s/g, "").replace(",", ".") || 0;
   const vn = (n, d = 2) => (+n || 0).toLocaleString("vi-VN", { maximumFractionDigits: d }), dg = (n) => vn(Math.round(+n || 0)) + " đ", inp = (n) => (n ? String(Math.round(n * 1e4) / 1e4).replace(".", ",") : "");
   const css = document.createElement("style");
-  css.textContent = ".kptg{border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;margin:8px 0}.kptg .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.kptg .f{margin-top:4px}.kptg .seg{margin:0}.kptg .seg.mini button{padding:2px 10px;min-height:0;font-size:13px}.kptgw{color:#c62828;font-weight:700;font-size:13px;margin:4px 0 0}.kptgw:empty{display:none}";
+  css.textContent = ".kptg{border:1px solid #cbd5e1;border-radius:12px;padding:8px 10px;margin:8px 0}.kptg .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.kptg .f{margin-top:4px}.kptg .seg{margin:0}.kptg .seg.mini button{padding:2px 10px;min-height:0;font-size:13px}.kptgw{color:#c62828;font-weight:700;font-size:13px;margin:4px 0 0}.kptgw:empty{display:none}.kptgd{display:block;font-weight:400;font-size:12px;color:var(--mut);white-space:normal}";
   document.head.appendChild(css);
   const seg = (k, v, mini) => `<div class="seg${mini ? " mini" : ""}">${[["vnd", "Đồng"], ["cny", "Tệ"]].map(([x, l]) => `<button type="button" data-${k}="${x}" class="${v === x ? "on" : ""}">${l}</button>`).join("")}</div>`;
 
@@ -43,7 +43,7 @@
 
   /* ---------- form Nhập vải: ô giá, tỷ giá, cước có sẵn của app; thêm chọn đồng hay tệ ---------- */
   function fab(doc) {
-    const f = doc?.fab || {}, x = doc ? fxOf(doc) : null, c = ctl(doc), F = { cur: doc ? (x ? "cny" : "vnd") : "cny", sc: x?.sc || "vnd" };
+    const f = doc?.fab || {}, x = doc ? fxOf(doc) : null, c = ctl(doc), F = { se: null, cur: doc ? (x ? "cny" : "vnd") : "cny", sc: x?.sc || "vnd" };
     const q = (s) => $("#fabfw " + s), lab = () => {
       q("#kptgf").innerHTML = `<span class="hint" style="margin:0">Giá tính bằng</span>${seg("tgf", F.cur, 1)}`; q("#kptgk").innerHTML = F.cur === "cny" ? `<span class="hint" style="margin:0">Cước tính bằng</span>${seg("tgk", F.sc, 1)}` : "";
       q("#kptgy").textContent = F.cur === "cny" ? "tệ" : "đồng"; q("#fby").placeholder = F.cur === "cny" ? "VD: 12,5" : "VD: 45.000"; q("#fbr").closest("div").hidden = F.cur !== "cny"; q("#fbs").placeholder = F.sc === "cny" ? "Cước tệ" : "Cước đ";
@@ -54,9 +54,9 @@
       if (F.cur === "vnd" && doc) q("#fby").value = f.cny ? vn((+f.cny || 0) * (+f.rate || 1)) : "";
       if (F.sc === "cny") { q("#fbs").value = inp(x.ship); q("#fbkp").value = inp(+f.kgp); } lab();
     };
-    const ship = () => (F.sc === "cny" ? dec(q("#fbs").value) : int(q("#fbs").value)); F.kgp = () => (F.sc === "cny" ? dec(q("#fbkp").value) : int(q("#fbkp").value));
+    const ship = () => (F.sc === "cny" ? dec(q("#fbs").value) : int(q("#fbs").value)); F.ship = ship; F.kgp = () => (F.sc === "cny" ? dec(q("#fbkp").value) : int(q("#fbkp").value));
     // Trả { cny, rate, vnd, ship } bằng đồng; rate 1 khi tính bằng đồng.
-    F.calc = (Q) => { const v = F.cur === "vnd", cny = v ? int(q("#fby").value) : dec(q("#fby").value), rate = v ? 1 : int(q("#fbr").value); c.rate = rate; const e = v ? 1 : c.eff(); return { cny, rate, vnd: Math.round(Q * cny * e), ship: Math.round(F.sc === "cny" ? ship() * e : ship()) }; };
+    F.calc = (Q) => { const v = F.cur === "vnd", cny = v ? int(q("#fby").value) : dec(q("#fby").value), rate = v ? 1 : int(q("#fbr").value); c.rate = rate; const e = v ? 1 : c.eff(); return { cny, rate, vnd: Math.round(Q * cny * e), ship: Math.round(F.sc === "cny" ? ship() * (F.se ? F.se(rate, e) : e) : ship()) }; }; // se: cước nợ bên vận chuyển riêng thì theo tỷ giá của bên đó (CR-041)
     F.put = (o) => (F.cur === "cny" && o.rate > 1 && o.cny > 0 ? { fx: { rate: o.rate, ship: ship(), sc: F.sc, cp: [r2(o.Q * o.cny)] } } : doc?.fx ? { fx: undefined } : {});
     F.input = (t) => {
       if (t.id === "fby" && F.cur === "vnd") { const v = int(t.value); t.value = v ? vn(v) : ""; return false; }
@@ -96,10 +96,15 @@
   function note(d) {
     const x = fxOf(d); if (!x || d.type !== "buy" && d.type !== "in") return "";
     const s = slipOf(d), e = s ? s.eff : x.rate, one = d.lines.length === 1 && +d.lines[0].qty > 0 ? +d.lines[0].qty : 0, C = x.cp.reduce((a, v) => a + v, 0), per = (v) => (one ? ` · ${dg(v / one)} một đơn vị` : "");
-    const ship = x.ship ? ` + cước ${x.sc === "cny" ? vn(x.ship) + " tệ" : dg(x.ship)}` : "", now = fxC(x) * e + fxV(x);
-    return `<div class="inv-n kptgn"><b>Giá gốc:</b> ${vn(C)} tệ × ${vn(x.rate)}${ship} = ${dg(base(x))}${per(base(x))}<br><b>Thực tế:</b> ${dg(now)}${per(now)}${s ? (s.cLeft > 0 ? ` · đã trả ${vn(s.C - s.cLeft)} tệ, còn nợ ${vn(s.cLeft)} tệ tạm tính theo ${vn(x.rate)}` : ` · đã trả đủ ${vn(s.C)} tệ, tỷ giá bình quân ${vn(e, 1)}`) : ""}</div>`;
+    const ship = x.ship ? ` + cước ${x.sc === "cny" ? vn(x.ship) + " tệ" : dg(x.ship)}` : "", now = frtOf(d) ? sumOf(d.lines, "price") : fxC(x) * e + fxV(x);
+    return `<div class="inv-n kptgn"><b>Giá gốc:</b> ${vn(C)} tệ × ${vn(x.rate)}${ship} = ${dg(base(x))}${per(base(x))}${frtOf(d) ? " (cước nợ bên vận chuyển riêng)" : ""}<br><b>Thực tế:</b> ${dg(now)}${per(now)}${s ? (s.cLeft > 0 ? ` · đã trả ${vn(s.C - s.cLeft)} tệ, còn nợ ${vn(s.cLeft)} tệ tạm tính theo ${vn(x.rate)}` : ` · đã trả đủ ${vn(s.C)} tệ, tỷ giá bình quân ${vn(e, 1)}`) : ""}</div>`;
   }
-  const oweTxt = (k, id) => { if (!g(() => anyFx(k, id) || oweOf(led(k, id)).cny, 0)) return ""; const o = oweOf(led(k, id)); return `<div class="hint kptgo" style="margin:4px 0">${o.cny > 0 ? `Trong đó còn nợ <b>${vn(o.cny)} tệ</b>, tạm tính theo tỷ giá trên phiếu.` : o.cny < 0 ? `Đang trả trước <b>${vn(-o.cny)} tệ</b>.` : "Đã trả đủ số tệ."}</div>`; };
+  const oweTxt = (k, id) => { if (!g(() => anyFx(k, id) || oweOf(led(k, id)).cny, 0)) return ""; const o = oweOf(led(k, id)); return `<div class="hint kptgo" style="margin:4px 0">${o.cny > 0 ? `Trong đó còn nợ <b>${vn(o.cny)} tệ</b>, tạm tính theo tỷ giá trên phiếu.${k === "sup" && o.vnd > 0 ? ` <b>${duoT(id)}</b> ghi bằng đồng.` : k === "sup" ? ` <b>${duoT(id)}</b>.` : ""}` : o.cny < 0 ? `Đang trả trước <b>${vn(-o.cny)} tệ</b>.` : "Đã trả đủ số tệ."}</div>`; };
+  // Nợ nhà cung cấp vải, NVL có phần tệ (CR-041 B): số tệ kèm số đồng tạm tính, phần ghi bằng đồng, cộng lại đúng số nợ app hiện.
+  const cny = (id) => (g(() => anyFx("sup", id), 0) ? oweOf(led("sup", id)).cny : 0);
+  function duoT(id) { const c = cny(id); if (!c) return ""; if (c < 0) return `trả trước ${vn(-c)} tệ`; const L = led("sup", id), v = Math.round(Object.values(L.slips).reduce((a, s) => a + s.cLeft * s.rate, 0) - L.pre.cny.reduce((a, p) => a + p.cny * p.rate, 0)), o = oweOf(L).vnd; return `${vn(c)} tệ ≈ ${dg(v)}${o > 0 ? ` + ${dg(o)}` : o < 0 ? `, trả trước ${dg(-o)}` : ""}`; }
+  const duo = (id) => { const t = duoT(id); return t ? `<small class="kptgd">${t}</small>` : ""; };
+  const gross = (x) => { const z = fxOf(x); return z ? `${vn(z.cp.reduce((a, v) => a + v, 0))} tệ × ${vn(z.rate)}` : ""; };
   const left = (s) => Math.max(0, Math.round(s.cLeft * s.rate + s.vLeft));
   function due(x) { if (!x?.supId || !anyFx("sup", x.supId)) return null; const s = led("sup", x.supId).slips[x.id]; return s ? left(s) : null; }
   function slips(C) { const ids = new Set(A().MV.filter((m) => m.type === "in" && m.partner && fxOf(m)).map((m) => m.partner)); for (const id of ids) for (const [m, s] of Object.entries(led("pa", id).slips)) if (Object.hasOwn(C, m)) C[m] = left(s); }
@@ -113,5 +118,5 @@
   function warn(o) { if (o.type !== "out" || !o.code || !g(() => A().R("p_cost"), false)) return ""; return `<div class="kptgw" data-kptgw="${h(JSON.stringify([o.code, o.color || "", o.br || ""]))}">${low(o.code, o.color, o.br, +o.unit || 0)}</div>`; }
   document.addEventListener("input", (e) => { const t = e.target.closest?.("input[data-bsp]"); if (!t) return; for (const w of document.querySelectorAll("[data-kptgw]")) { const [c, co, br] = JSON.parse(w.dataset.kptgw); if (br && c === t.dataset.bsp) w.textContent = low(c, co, br, int(t.value)); } });
 
-  window.kpTg = { ctl, fab, pay, txt, note, oweTxt, due, slips, warn, is: (x) => !!fxOf(x), stash: null };
+  window.kpTg = { cny, duo, duoT, gross, lastRate: () => g(lastRate, 0), ctl, fab, pay, txt, note, oweTxt, due, slips, warn, is: (x) => !!fxOf(x), stash: null };
 })();

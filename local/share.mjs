@@ -59,6 +59,7 @@ export function placeBlock(db, c, prev, next) {
   };
   if (c === "moves") return chk("partner", MAIN, "partners");
   if (c === "bmoves") return next.br ? chk("partner", next.br, "partners") : "";
+  if (c === "matmv") { const id = next.frt?.car, p = id ? db.carriers?.[id] : null; return !liveDoc(p) || prev?.frt?.car === id || usableAt(p, MAIN, "carriers") ? "" : `${p.name || id} không dùng ở ${placeName(db, MAIN)}. Admin, Chủ shop bật "Dùng chung" cho nơi này trước`; } // cước nhập vải (CR-041)
   if (c === "ships") return chk("tp", MAIN, "partners") || chk("partner", MAIN, "partners") || chk("car", MAIN, "carriers");
   if (c === "picks") return (next.br ? "" : chk("partner", next.pbr || MAIN, "partners")) || chk("car", MAIN, "carriers");
   return "";

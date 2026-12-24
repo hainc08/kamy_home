@@ -24,9 +24,16 @@ export function fxOf(d) {
 }
 export const fxC = (x) => x.cp.reduce((a, v) => a + v, 0) + (x.sc === "cny" ? x.ship : 0); // tổng tệ phải trả
 export const fxV = (x) => (x.sc === "cny" ? 0 : x.ship);                                      // phần ghi bằng đồng (cước)
-// Tiền đồng của từng dòng ở một tỷ giá; cước chia theo tiền hàng, chưa có giá thì chia theo số lượng.
-export function lineTotals(x, rate, qtys) {
-  const S = x.cp.reduce((a, v) => a + v, 0), Q = (qtys || []).reduce((a, v) => a + tgN(v), 0), ship = x.sc === "cny" ? x.ship * rate : x.ship;
+// Cước nhập vải nợ bên vận chuyển riêng (CR-041): phiếu có frt { car, paid, method }. Số cước lấy từ fx (tệ) hoặc fab.ship (đồng).
+// Phiếu không có frt (phiếu cũ): cước nằm trong nợ nhà cung cấp như trước. C: tệ, V: đồng, rate: tỷ giá trên phiếu.
+export function frtOf(d) {
+  if (!d || d.type !== "buy" || !d.frt || typeof d.frt !== "object") return null;
+  const x = fxOf(d), C = x && x.sc === "cny" ? x.ship : 0, V = C ? 0 : x ? (x.sc === "cny" ? 0 : x.ship) : Math.max(0, tgN(d.fab?.ship));
+  return C > 0 || V > 0 ? { car: String(d.frt.car || ""), paid: Math.max(0, Math.round(tgN(d.frt.paid))), method: d.frt.method === "transfer" ? "transfer" : "cash", C, V, rate: x ? x.rate : 1 } : null;
+}
+// Tiền đồng của từng dòng ở một tỷ giá (cước bằng tệ có tỷ giá thực trả riêng thì đưa vào shipRate); cước chia theo tiền hàng, chưa có giá thì chia theo số lượng.
+export function lineTotals(x, rate, qtys, shipRate = rate) {
+  const S = x.cp.reduce((a, v) => a + v, 0), Q = (qtys || []).reduce((a, v) => a + tgN(v), 0), ship = x.sc === "cny" ? x.ship * shipRate : x.ship;
   return x.cp.map((v, i) => v * rate + ship * (S > 0 ? v / S : Q > 0 ? tgN(qtys[i]) / Q : 1 / x.cp.length));
 }
 
@@ -66,7 +73,7 @@ export function ledger(ev) {
 }
 const pay = (y) => { const c = tgN(y.cny), a = tgN(y.amount); return c > 0 && a > 0 ? { cny: c, rate: a / c } : { vnd: a }; };
 const sumOf = (L, f) => (L || []).reduce((a, l) => a + tgN(l.qty) * tgN(l[f]), 0);
-const slipEv = (d, id, f) => { const x = fxOf(d); return { at: d.at, id, slip: x ? { C: fxC(x), rate: x.rate, V: fxV(x) } : { C: 0, rate: 1, V: Math.max(0, sumOf(d.lines, f)) } }; };
+const slipEv = (d, id, f) => { const x = fxOf(d), z = frtOf(d); return { at: d.at, id, slip: x ? { C: fxC(x) - (z ? z.C : 0), rate: x.rate, V: fxV(x) - (z ? z.V : 0) } : { C: 0, rate: 1, V: Math.max(0, sumOf(d.lines, f) - (z ? z.V : 0)) } }; };
 const opening = (nd) => { const v = Math.round(tgN(nd)); return v > 0 ? [{ at: 0, id: "", slip: { C: 0, rate: 1, V: v } }] : v < 0 ? [{ at: 0, id: "", pay: { vnd: -v } }] : []; };
 
 // Nhà cung cấp vải, NVL. slips: [phiếu matmv có id], pays: [msupay có id], nd: nợ đầu kỳ.
@@ -75,13 +82,20 @@ export function matLedger(sup, slips, pays, nd) {
   for (const x of slips) {
     if (!x || x.status === "deleted") continue;
     if (x.type === "buy" && x.supId === sup) {
-      ev.push(slipEv(x, x.id, "price")); const fx = fxOf(x), ps = Array.isArray(x.pays) ? x.pays : [];
-      const all = fx ? fxC(fx) * fx.rate + fxV(fx) : sumOf(x.lines, "price"), pd = x.paid == null ? all : tgN(x.paid), first = pd - ps.reduce((a, p) => a + tgN(p.amount), 0);
+      const e = slipEv(x, x.id, "price"); ev.push(e); const ps = Array.isArray(x.pays) ? x.pays : [];
+      const all = e.slip.C * e.slip.rate + e.slip.V, pd = x.paid == null ? all : tgN(x.paid), first = pd - ps.reduce((a, p) => a + tgN(p.amount), 0);
       if (first > 0) ev.push({ at: x.at, id: x.id, pay: { vnd: first }, to: x.id });
       ps.forEach((p, i) => ev.push({ at: Math.max(tgN(p.at), tgN(x.at)), id: x.id + "#" + i, pay: pay(p), to: x.id }));
     } else if (x.xr?.kind === "ret" && x.xr.sup === sup) ev.push({ at: x.at, id: x.id, pay: { vnd: tgN(x.xr.amount) } });
   }
   for (const p of pays) if (p && p.sup === sup && p.status !== "deleted") ev.push({ at: p.at, id: p.id, pay: pay(p) });
+  return ledger(ev);
+}
+// Cước nhập vải của một bên vận chuyển. slips: [matmv có id], caps: [capital có id]; khoản kind "frt" là tiền đã trả, mm: trả ngay lúc ghi phiếu đó.
+export function carLedger(car, slips, caps) {
+  const ev = [];
+  for (const d of slips) { const z = d && d.status !== "deleted" ? frtOf(d) : null; if (z && z.car === car) ev.push({ at: d.at, id: d.id, slip: { C: z.C, V: z.V, rate: z.rate } }); }
+  for (const y of caps) if (y && y.kind === "frt" && y.car === car && y.status !== "deleted") ev.push({ at: y.paidAt || y.at, id: y.id, pay: pay(y), ...(y.mm ? { to: y.mm } : {}) });
   return ledger(ev);
 }
 // Nhà cung cấp hàng hóa. slips: [moves có id], pays: [payments có id], nd: nợ đầu kỳ (dương là shop nợ).
