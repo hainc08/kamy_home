@@ -20,7 +20,7 @@ import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.m
 import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
-import { feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, frtBad, frtSync } from "./vanchuyen.mjs";
+import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, frtBad, frtSync } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
@@ -30,7 +30,7 @@ import { costReady, costAll, costOf } from "./giavon.mjs";
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
 import { lotOps } from "./nhapvai.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
-import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
+import { khoList, pickAct, myPicks, canPick, imgOk, customers, places } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
 import { slipMiss, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
@@ -662,11 +662,10 @@ async function carrierApi(req, b, whoNow) {
     if (!sell) throw new Deny(403, "Bạn chưa được cấp quyền bán hàng");
     const k = typeof b.pick === "string" ? db.picks?.[b.pick] : null, m = typeof b.move === "string" ? db.moves?.[b.move] : null;
     if (!k || !m || m.status === "deleted" || (k.moveId || k.move) !== b.move) throw new Deny(404, "Không tìm thấy phiếu bán làm từ phiếu sắp hàng này");
-    const fee = Math.round(+k.fee || 0), trip = "mv-" + b.move;
-    if (!fee || k.br || tripIds(db, trip).length) return { ok: true, done: true };
-    const paid = k.feePd === undefined ? fee : Math.round(+k.feePd || 0);
-    must(feeBad(db, { fee, paid, car: k.car || "" }));
-    ops = feeOps(trip, trip.slice(0, 190), { fee, paid, method: k.feeM, car: k.car || "", at: m.at || now, cat: "Vận chuyển trở hàng", note: "Phí vận chuyển trở hàng cho " + (db.partners?.[m.partner]?.name || "khách"), ref: { move: b.move, pick: b.pick }, who });
+    const x = exOf(k, b.ex), trip = "mv-" + b.move; // ex: chi phí phát sinh người duyệt ghi lúc xác nhận (CR-042), thay phí ghi sẵn trên phiếu
+    if (!x.fee || k.br || tripIds(db, trip).length) return { ok: true, done: true };
+    must(feeBad(db, x));
+    ops = feeOps(trip, trip.slice(0, 190), { ...x, at: m.at || now, cat: "Vận chuyển trở hàng", note: exNote(x, db.partners?.[m.partner]?.name), ref: { move: b.move, pick: b.pick }, who });
   } else if (b.a === "unfee") {
     if (!sell && !has("o_cancel")) throw new Deny(403, "Bạn chưa được cấp quyền hủy phiếu");
     const m = typeof b.move === "string" ? db.moves?.[b.move] : null;
@@ -1376,7 +1375,7 @@ const HTML_FIXES = {
     ["try{if(SHIP&&k)SHIP.fee=+k.fee||0}catch{}", "try{if(SHIP&&k){SHIP.fee=+k.fee||0;SHIP.car=k.car||'';SHIP.feePd=k.feePd===undefined?+k.fee||0:+k.feePd||0;SHIP.feeM=k.feeM||'cash'}}catch{}"],
     // phiếu sắp hàng từ phiếu trở hàng mang theo phí (phiếu cũ chưa có feePd: coi như đã trả, như trước)
     ["fee:k.br?(+k.fee||0):0,reason:'store'", "fee:+k.fee||0,car:k.car||'',feePd:k.feePd===undefined?(+k.fee||0):+k.feePd||0,feeM:k.feeM||'cash',reason:'store'"],
-    ["BS.pick=k.id;if(+k.fee>0&&!+BS.fee){BS.fee=+k.fee;", "BS.pick=k.id;if(+k.fee>0&&!+BS.fee){BS.fee=+k.fee;BS.car=k.car||'';BS.feePd=k.feePd===undefined?+k.fee:+k.feePd||0;"],
+    ["BS.pick=k.id;if(+k.fee>0&&!+BS.fee){BS.fee=+k.fee;", "BS.pick=k.id;BS.pickV=+k.editedAt||+k.at||0;if(+k.fee>0&&!+BS.fee){BS.fee=+k.fee;BS.car=k.car||'';BS.feePd=k.feePd===undefined?+k.fee:+k.feePd||0;"],
     // phiếu bán làm từ phiếu sắp hàng có phí: ghi phí; hủy phiếu bán: xóa phí, báo trước phần đã trả cộng lại Tồn quỹ
     ["doneAt:Date.now(),doneBy:me||'',doneByName:myNm()})}catch(err){toast('Đã bán xong, nhưng chưa đánh dấu được phiếu sắp hàng", "doneAt:Date.now(),doneBy:me||'',doneByName:myNm()});window.kpVc&&kpVc.fee(id,mv)}catch(err){toast('Đã bán xong, nhưng chưa đánh dấu được phiếu sắp hàng"],
     ["await db.doc('moves/'+m.id).delete();try{const q=await db.collection('picks').get();", "await db.doc('moves/'+m.id).delete();try{window.kpVc&&await kpVc.unfee(m.id)}catch{}try{const q=await db.collection('picks').get();"],
@@ -1668,6 +1667,11 @@ const HTML_FIXES = {
     ["<span>hàng đang chuyển giữa kho tổng và chi nhánh</span>", "<span>${kpXf.name('hàng đang chuyển giữa kho tổng và chi nhánh')}</span>"],
     ["<br>🚚 Đang chuyển: ${money(kt)}", "<br>${kpXf.name('🚚 Đang chuyển')}: ${money(kt)}"],
   ],
+  // CR-042: ô chi phí phát sinh (shop chịu) lúc duyệt phiếu sắp hàng thành phiếu bán; nhớ phiên bản phiếu để báo khi người lập vừa sửa
+  chi_phi_phat_sinh: [
+    ["  <label class=\"f\" for=\"ct-n\">Ghi chú</label><input id=\"ct-n\"", "  ${C.pick&&!C.edit&&C.type==='out'&&window.kpVc?kpVc.exBox(C,PK.find(x=>x.id===C.pick),C.pick):''}<label class=\"f\" for=\"ct-n\">Ghi chú</label><input id=\"ct-n\""],
+    ["if(type==='out')PICK_SRC=k.id;else PICK_EDIT=k.id;", "if(type==='out'){PICK_SRC=k.id;window.kpPkV={id:k.id,v:+k.editedAt||+k.at||0}}else PICK_EDIT=k.id;"],
+  ],
   // CR-031: thêm quyền tách từ quyền cũ; tài khoản chưa có khóa mới thì theo quyền cũ (bảng y hệt SPLIT ở accounts.mjs).
   quyen_tach: [
     ["['p_edit','Sửa mã'],", "['p_edit','Sửa mã'],['s_count','Kiểm kê, sửa số tồn'],"],
@@ -1901,7 +1905,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && p === "/api/viec") {
         const day = url.searchParams.get("day") || "";
         const L = u.role === "cut" ? cutList(db, u.uid) : shipList(db, u.uid, /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : vnDay());
-        const pk = u.role === "ship" ? { giao: deliList(db, u.uid, L.day), pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db) } : {}) } : {};
+        const pk = u.role === "ship" ? { giao: deliList(db, u.uid, L.day), pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db), places: places(db) } : {}) } : {};
         return send(res, 200, { name: u.name, role: u.role, ...L, ...pk });
       }
       // CR-027: Nhân viên giao tìm mã, xem tồn và vị trí (không giá), lập, sửa, hủy phiếu sắp hàng của mình

@@ -75,7 +75,7 @@ async function load() {
   if (k !== seq) return;
   if (D?.picks && b.picks) { // phiếu của mình vừa được duyệt hoặc bị hủy ở máy khác
     const was = new Map(D.picks.map((x) => [x.id, x.st]));
-    for (const x of b.picks) if (was.get(x.id) === "open" && x.st !== "open") { if (x.st === "cancel" && x.byName === b.name) continue; ping.push(x.st === "done" ? `Phiếu sắp hàng ${x.no} đã thành phiếu bán.` : `Phiếu sắp hàng ${x.no} đã bị hủy${x.byName ? " bởi " + x.byName : ""}.`); }
+    for (const x of b.picks) if (was.get(x.id) === "open" && x.st !== "open") { if (x.st === "cancel" && x.byName === b.name) continue; ping.push(x.st === "done" ? `Phiếu sắp hàng ${x.no} ${x.br ? "đã được chuyển hàng sang chi nhánh" : "đã thành phiếu bán"}.` : `Phiếu sắp hàng ${x.no} đã bị hủy${x.byName ? " bởi " + x.byName : ""}.`); }
   }
   if (F?.id && !b.picks?.some((x) => x.id === F.id && x.st === "open")) { F = null; msg = "Phiếu đang sửa vừa được chuyển thành phiếu bán hoặc bị hủy ở máy khác."; }
   if (G) { const x = b.giao?.find((y) => y.id === G.id && y.st === "todo"); if (!x) { G = null; msg = "Đơn đang mở vừa được shop đổi hoặc giao cho người khác."; } else if (x.v !== G.v) { moDon(x); msg = "Shop vừa sửa phiếu này, xem lại số lượng."; } }
@@ -210,7 +210,7 @@ const conLai = (x, c, z) => { const s = x.main || {}; return (+s[c + "__" + z] |
 const maOf = (code) => K?.items.find((x) => x.code === code);
 const soDong = (F) => Object.entries(F.L).flatMap(([code, o]) => Object.entries(o).map(([k, v]) => { const i = k.indexOf("__"); return { code, color: k.slice(0, i), size: k.slice(i + 2), s: String(v).replace(/[.\s]/g, "") }; })).filter((l) => l.s !== "" && !/^0+$/.test(l.s));
 function moPhieu(x) {
-  F = { id: x?.id || "", v: x?.v, no: x?.no || "", reason: x?.reason || "store", partner: x?.partner || "", note: x?.note || "", L: {}, pq: "" };
+  F = { id: x?.id || "", v: x?.v, no: x?.no || "", reason: x?.reason || "store", partner: x?.partner || "", br: x?.br || "", note: x?.note || "", L: {}, pq: "", kq: "", kd: false };
   for (const l of x?.lines || []) { const o = (F.L[l.code] ||= {}), k = l.color + "__" + l.size; o[k] = String((+o[k] || 0) + l.qty); }
   msg = ""; tab = "pk";
   if (!K) loadKho();
@@ -225,10 +225,9 @@ function oMa(code) {
   <div class="wrap"><table class="mx gr"><thead><tr><th>Màu</th>${Z.map((z) => `<th>${z ? h(z) : "SL"}</th>`).join("")}</tr></thead><tbody>${C.map((c) => `<tr><td>${h(c || "—")}</td>${Z.map((z) => { const k = c + "__" + z, v = o[k] ?? "", co = conLai(x, c, z); return `<td class="${+v > co ? "ov" : ""}"><input inputmode="numeric" data-k="${h(JSON.stringify(["n", code, k]))}" value="${h(v)}" aria-label="Số ${h(code)} ${h(c)} ${h(z)}"><small>còn ${n(co)}</small></td>`; }).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 }
 function phieuForm() {
-  const C = D.customers || [];
-  return `<div class="card"><div class="hd"><span>${F.id ? "Sửa phiếu sắp hàng " + h(F.no) : "Phiếu sắp hàng mới"}</span></div><p class="sub" style="margin:4px 0 0">Không điền giá. Người duyệt điền giá khi chuyển thành phiếu bán; lúc đó kho mới bị trừ.</p>
-  <label class="f">Kênh bán</label><div class="seg">${[["store", "🏪 Cửa hàng"], ["online", "📱 Online"]].map(([k, l]) => `<button data-a="kenh" data-v="${k}" class="${F.reason === k ? "on" : ""}" aria-pressed="${F.reason === k}">${l}</button>`).join("")}</div>
-  <label class="f" for="pkc">Khách (không bắt buộc)</label><select class="q" id="pkc" data-k="pc"><option value="">Khách lẻ, chưa biết</option>${C.map((c) => `<option value="${h(c.id)}"${c.id === F.partner ? " selected" : ""}>${h(c.name)}${c.phone ? " · " + h(c.phone) : ""}</option>`).join("")}${F.partner && !C.some((c) => c.id === F.partner) ? `<option value="${h(F.partner)}" selected>(khách không còn chọn được)</option>` : ""}</select>
+  return `<div class="card"><div class="hd"><span>${F.id ? "Sửa phiếu sắp hàng " + h(F.no) : "Phiếu sắp hàng mới"}</span></div><p class="sub" style="margin:4px 0 0">Không điền giá. ${F.br ? "Người duyệt chuyển hàng sang chi nhánh" : "Người duyệt xem lại giá rồi chuyển thành phiếu bán"}; lúc đó kho mới bị trừ.</p>
+  <label class="f" for="pkc">Khách hoặc chi nhánh nhận hàng (bắt buộc)</label>${noiChon()}
+  ${F.br ? "" : `<label class="f">Kênh bán</label><div class="seg">${[["store", "🏪 Cửa hàng"], ["online", "📱 Online"]].map(([k, l]) => `<button data-a="kenh" data-v="${k}" class="${F.reason === k ? "on" : ""}" aria-pressed="${F.reason === k}">${l}</button>`).join("")}</div>`}
   <label class="f">Hàng</label>${Object.keys(F.L).map(oMa).join("") || '<p class="sub">Chưa có mã nào. Tìm mã ở ô dưới để thêm.</p>'}
   <input class="q" type="search" data-k="pq" value="${h(F.pq)}" placeholder="Tìm mã để thêm vào phiếu" aria-label="Tìm mã để thêm" autocomplete="off">
 <div id="pr">${phRes()}</div>
@@ -236,6 +235,18 @@ function phieuForm() {
 <div id="psum">${phSum()}</div>
   ${msg ? `<p class="e" role="alert">${h(msg)}</p>` : ""}
   <div class="act">${btn("save", "", F.id ? "Lưu thay đổi" : "Lưu phiếu sắp hàng", 1)}${btn("fx", "", "Thôi")}</div></div>`;
+}
+// Nơi nhận (CR-042): khách của cửa hàng chính, hoặc một chi nhánh. Tìm không dấu theo tên, số điện thoại.
+const noiCua = (F) => (F.br ? (D.places || []).find((x) => x.id === F.br) : F.partner ? (D.customers || []).find((x) => x.id === F.partner) : null);
+function noiChon() {
+  const x = noiCua(F);
+  if (x && !F.kd) return `<div class="hd card" style="margin:0" data-noi="${h(x.id)}"><span>${F.br ? "🏬 " : "👤 "}${h(x.name)}${x.phone ? ` <span class="sub">${h(x.phone)}</span>` : ""}</span><button data-a="khd">Đổi</button></div>`;
+  return `${(F.br || F.partner) && !x ? '<p class="e">Nơi nhận của phiếu này không còn chọn được, chọn lại.</p>' : ""}<input class="q" type="search" id="pkc" data-k="kq" value="${h(F.kq)}" placeholder="Tìm tên, số điện thoại khách, hoặc chi nhánh" autocomplete="off"><div id="kqr">${noiRes()}</div>`;
+}
+function noiRes() {
+  const t = bo(F.kq).split(/\s+/).filter(Boolean), so = F.kq.replace(/[\s.]/g, ""), P = (D.places || []).map((x) => ({ ...x, br: 1 })), hop = (x) => t.every((w) => bo(`${x.name} ${x.br ? "chi nhanh" : ""}`).includes(w)) || (/^\d{3,}$/.test(so) && String(x.phone || "").replace(/\D/g, "").includes(so));
+  const L = [...P, ...(D.customers || [])].filter(hop), M = L.slice(0, 8);
+  return M.map((x) => `<button class="card pd" data-a="kh" data-v="${h(x.id)}"${x.br ? " data-br=\"1\"" : ""}><span style="flex:1"><b>${x.br ? "🏬 " : ""}${h(x.name)}</b> <span class="sub">${x.br ? "Chi nhánh" : h(x.phone || "")}</span></span></button>`).join("") + (L.length > M.length ? `<p class="sub">Còn ${n(L.length - M.length)} kết quả, gõ thêm để thu hẹp.</p>` : "") || '<p class="sub">Không thấy. Khách chưa có trong danh bạ thì báo cửa hàng chính tạo trước.</p>';
 }
 function phRes() {
   if (!K) return '<p class="sub">Đang tải danh sách mã hàng…</p>';
@@ -245,15 +256,15 @@ function phRes() {
 function phSum() {
   const dong = soDong(F), qua = dong.filter((l) => { const x = maOf(l.code); return x && +l.s > conLai(x, l.color, l.size); });
   return (dong.length ? `<p class="sub">${n(dong.reduce((a, l) => a + (+l.s || 0), 0))} sản phẩm, ${new Set(dong.map((l) => l.code)).size} mã.</p>` : "")
-    + (qua.length ? `<div class="note">Cửa hàng chính không đủ cho ${qua.map((l) => h(`${l.code} ${l.color} ${l.size}`.trim())).join(", ")}. Vẫn lưu được, người duyệt kiểm lại khi chuyển thành phiếu bán.</div>` : "");
+    + (qua.length ? `<div class="note">Cửa hàng chính không đủ cho ${qua.map((l) => h(`${l.code} ${l.color} ${l.size}`.trim())).join(", ")}. Vẫn lưu được, người duyệt kiểm lại.</div>` : "");
 }
-const ST_PK = { open: "Chờ duyệt", done: "Đã thành phiếu bán", cancel: "Đã hủy" };
+const ST_PK = { open: "Chờ duyệt", done: "Đã thành phiếu bán", cancel: "Đã hủy" }, tenSt = (x) => (x.st === "done" && x.br ? "Đã chuyển hàng" : ST_PK[x.st]);
 function pkCard(x) {
   const sum = x.lines.reduce((a, l) => a + l.qty, 0);
-  return `<div class="card" data-pk="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no || "")}</span><span class="tag ${x.st}">${ST_PK[x.st]}</span></div>
-  <div class="sub">${gio(x.at)} · ${x.reason === "online" ? "Online" : "Cửa hàng"} · ${h(x.partnerName || "Khách lẻ")} · ${n(sum)} cái</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
+  return `<div class="card" data-pk="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no || "")}</span><span class="tag ${x.st}">${tenSt(x)}</span></div>
+  <div class="sub">${gio(x.at)} · ${x.br ? "Chuyển chi nhánh" : x.reason === "online" ? "Online" : "Cửa hàng"} · ${h(x.partnerName || "Khách lẻ")} · ${n(sum)} cái</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
   ${x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br><span class="sub">${h([l.color, l.size].filter(Boolean).join(" · "))}</span></span><b>×${n(l.qty)}</b></div>`).join("")}
-  ${x.st === "done" ? `<div class="sub">Chuyển thành phiếu bán lúc ${gio(x.doneAt)}${x.doneByName ? " bởi " + h(x.doneByName) : ""}</div>` : x.st === "cancel" ? `<div class="sub">Hủy lúc ${gio(x.cancelAt)}${x.byName ? " bởi " + h(x.byName) : ""}</div>` : ""}
+  ${x.st === "done" ? `<div class="sub">${x.br ? "Chuyển hàng sang chi nhánh" : "Chuyển thành phiếu bán"} lúc ${gio(x.doneAt)}${x.doneByName ? " bởi " + h(x.doneByName) : ""}</div>` : x.st === "cancel" ? `<div class="sub">Hủy lúc ${gio(x.cancelAt)}${x.byName ? " bởi " + h(x.byName) : ""}</div>` : ""}
   ${x.giao ? `<div class="sub">Đã giao cho ${h(x.giao)} đi giao, xem ở mục Đơn giao</div>` : x.st === "open" && D.pick ? `<div class="act">${btn("pked", x.id, "Sửa")}${btn("pkdel", x.id, "Hủy phiếu")}</div>` : ""}</div>`;
 }
 function pkTab() {
@@ -264,10 +275,11 @@ function pkTab() {
 }
 async function luuPhieu() {
   const dong = soDong(F);
+  if (!noiCua(F) || F.kd) { msg = "Chọn khách nhận hàng, hoặc chi nhánh nhận hàng"; draw(); return $("#pkc")?.focus(); }
   if (dong.some((l) => !/^\d{1,6}$/.test(l.s))) { msg = "Số lượng chỉ nhập số nguyên, ví dụ 3"; return draw(); }
   if (!dong.length) { msg = "Nhập số lượng cho ít nhất một màu, size"; return draw(); }
-  const body = { a: F.id ? "edit" : "new", id: F.id || undefined, v: F.id ? F.v : undefined, reason: F.reason, partner: F.partner, note: F.note, lines: dong.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: +l.s })) };
-  if (await gui(body, F.id ? "Lưu thay đổi phiếu sắp hàng" : "Lưu phiếu sắp hàng")) { ping.push(F.id ? "Đã lưu thay đổi phiếu sắp hàng." : "Đã lưu phiếu sắp hàng. Chờ người duyệt chuyển thành phiếu bán."); F = null; msg = ""; await load(); }
+  const body = { a: F.id ? "edit" : "new", id: F.id || undefined, v: F.id ? F.v : undefined, reason: F.reason, partner: F.br ? "" : F.partner, br: F.br || undefined, note: F.note, lines: dong.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: +l.s })) };
+  if (await gui(body, F.id ? "Lưu thay đổi phiếu sắp hàng" : "Lưu phiếu sắp hàng")) { ping.push(F.id ? "Đã lưu thay đổi phiếu sắp hàng." : "Đã lưu phiếu sắp hàng. Chờ người duyệt."); F = null; msg = ""; await load(); }
   draw();
 }
 async function gui(body, nut, url = "/api/viec/pick") {
@@ -307,6 +319,7 @@ document.addEventListener("input", (e) => {
   else if (G && k?.startsWith('["g"')) { const x = D.giao.find((y) => y.id === G.id), o = JSON.parse(k)[1], l = x?.lines.find((y) => oG(y) === o); G.L[o] = v; if (l) { e.target.closest("td").className = lopG(l); $("#gsum").innerHTML = tongG(x); } }
   else if (G && k === "gother") G.other = v;
   else if (F && k === "pq") { F.pq = v; if (!e.isComposing) $("#pr").innerHTML = phRes(); }
+  else if (F && k === "kq") { F.kq = v; if (!e.isComposing) $("#kqr").innerHTML = noiRes(); }
   else if (F && k === "note") F.note = v;
   else if (F && k?.startsWith('["n"')) {
     const [, code, key] = JSON.parse(k), x = maOf(code), i = key.indexOf("__");
@@ -320,9 +333,8 @@ document.addEventListener("focusout", () => setTimeout(() => { if (late && !hold
 document.addEventListener("change", (e) => {
   if (e.target.id === "d") { day = e.target.value === homNay() ? "" : e.target.value; load(); }
   if (G && e.target.id === "gwhy") { G.why = e.target.value; msg = ""; e.target.blur(); draw(); }
-  if (F && e.target.dataset.k === "pc") F.partner = e.target.value;
 });
-const SHIP_A = new Set(["kenh", "add", "rm", "save", "fx", "pknew", "pked", "pkdel", "ping"]);
+const SHIP_A = new Set(["kh", "khd", "kenh", "add", "rm", "save", "fx", "pknew", "pked", "pkdel", "ping"]);
 async function shipClick(a, b) {
   const { v, code, id } = b.dataset;
   if (a === "ping") { ping = []; return draw(); }
@@ -335,6 +347,8 @@ async function shipClick(a, b) {
     return draw();
   }
   if (!F) return;
+  if (a === "kh") { const br = b.dataset.br; F.br = br ? v : ""; F.partner = br ? "" : v; F.kd = false; F.kq = ""; msg = ""; }
+  if (a === "khd") { F.kd = true; draw(); return $("#pkc")?.focus(); }
   if (a === "kenh") F.reason = v;
   if (a === "add") { F.L[code] ||= {}; F.pq = ""; }
   if (a === "rm") delete F.L[code];

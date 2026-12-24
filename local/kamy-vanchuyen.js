@@ -81,6 +81,43 @@ ${fee.id === "sh-fee" ? '<div class="seg" id="kpvc-m" style="margin-top:8px"><bu
     const T2 = target(); if (T2) { T2.car = id; status(); }
   }, true);
 
+  /* ---------- chi phí phát sinh lúc duyệt phiếu sắp hàng (CR-042): shop chịu, ghi vào chi phí như phí vận chuyển ---------- */
+  let EX = null; // { pick, o }: o.ex = { fee, paid, car, method, what } của phiếu đang duyệt
+  const exBad = () => (EX && $("#kpex") && EX.o.ex.fee > 0 ? feeBad(DB(), EX.o.ex) : "");
+  function exSt() {
+    const x = EX?.o.ex, st = $("#kpex-st"); if (!x || !st) return;
+    $("#kpex-b").innerHTML = x.car && carName(x.car) ? `🚚 <b>${esc(carName(x.car))}</b> <span class="hint">· đổi</span>` : '🚚 Chưa chọn đơn vị nhận tiền <span class="hint">· bấm để chọn</span>';
+    $("#kpex-w").hidden = !x.fee;
+    for (const b of document.querySelectorAll("#kpex-m button")) b.classList.toggle("on", b.dataset.kpexm === x.method);
+    st.innerHTML = !x.fee ? "Không có thì để trống. Shop chịu, không cộng vào tiền khách nợ." : `Ghi <b>${vnd(x.fee)} đ</b> vào chi phí của shop, không cộng vào tiền khách nợ. ` + (x.paid > x.fee ? '<b style="color:var(--bad)">Số đã trả lớn hơn chi phí.</b>' : x.paid === x.fee ? "Đã trả đủ: trừ Tồn quỹ ngay." : `Còn nợ <b class="pos">${vnd(x.fee - x.paid)} đ</b>${x.car ? ` với ${esc(carName(x.car))}` : ' · <b style="color:var(--bad)">chọn đơn vị để biết shop nợ ai</b>'}.`);
+  }
+  // o: nơi giữ số đang nhập (phiếu bán đang soạn, đơn giao đang mở); k: phiếu sắp hàng
+  function exBox(o, k, pick) {
+    if (!o.ex) { const { what, ...x } = exOf(k, null); o.ex = { ...x, what: "", all: x.paid === x.fee }; }
+    EX = { pick, o }; const x = o.ex; setTimeout(exSt, 0);
+    return `<div id="kpex"><label class="f" for="kpex-f">Chi phí phát sinh, vận chuyển (nếu có)</label><div class="row" style="gap:8px;flex-wrap:wrap"><input id="kpex-f" class="in" inputmode="numeric" style="flex:1 1 120px;min-width:0" value="${x.fee ? vnd(x.fee) : ""}" placeholder="Số tiền"><input id="kpex-n" class="in" maxlength="200" style="flex:2 1 170px;min-width:0" value="${esc(x.what)}" placeholder="Nội dung, VD: bốc xếp"></div>
+<div id="kpex-w"${x.fee ? "" : " hidden"}><label class="f" for="kpex-pd">Đã trả</label><div class="row" style="gap:6px"><input id="kpex-pd" class="in" inputmode="numeric" style="max-width:160px" value="${x.paid ? vnd(x.paid) : ""}" placeholder="0"><button type="button" class="btn g s" data-kpex0 data-nopin>Chưa trả</button><button type="button" class="btn g s" data-kpexf data-nopin>Trả đủ</button></div>
+<div class="seg" id="kpex-m" style="margin-top:8px"><button type="button" data-kpexm="cash" data-nopin>Tiền mặt</button><button type="button" data-kpexm="transfer" data-nopin>Chuyển khoản</button></div>
+<button type="button" class="btn g" id="kpex-b" data-kpexp data-nopin style="width:100%;text-align:left;justify-content:flex-start;margin-top:8px"></button></div><div class="hint" id="kpex-st" style="margin:4px 2px"></div></div>`;
+  }
+  document.addEventListener("input", (e) => {
+    const t = e.target, x = EX?.o.ex; if (!x || !t.closest?.("#kpex")) return;
+    if (t.id === "kpex-n") { x.what = t.value; return; }
+    const n = num(t.value); t.value = n ? vnd(n) : "";
+    if (t.id === "kpex-f") { x.fee = n; if (x.all) { x.paid = n; $("#kpex-pd").value = t.value; } } // mặc định đã trả đủ, như khoản chi thường
+    if (t.id === "kpex-pd") { x.paid = n; x.all = false; }
+    exSt();
+  });
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest?.('#kpex button,#sh [data-ok],#sh [data-gha="confirm"]'); if (!t || !EX) return;
+    const stop = () => { e.stopPropagation(); e.preventDefault(); };
+    if (!t.closest("#kpex")) { const m = exBad(); if (m) { stop(); toast(m, 5000); } return; }
+    stop(); const x = EX.o.ex, d = t.dataset;
+    if ("kpex0" in d) { x.paid = 0; x.all = false; } else if ("kpexf" in d) { x.paid = x.fee; x.all = true; } else if (d.kpexm) x.method = d.kpexm;
+    else if ("kpexp" in d) { const id = await pick(x.car); if (id != null) x.car = id; }
+    const i = $("#kpex-pd"); if (i) i.value = x.paid ? vnd(x.paid) : ""; exSt();
+  }, true);
+
   /* ---------- chọn đơn vị (lớp phủ riêng, không đụng bảng của app) ---------- */
   function pick(cur) {
     return new Promise((res) => {
@@ -256,7 +293,8 @@ ${fx ? `<div class="row" style="gap:6px;flex-wrap:nowrap"><div style="flex:1;min
     // Trường lưu kèm phiếu trở hàng (HTML_FIXES.van_chuyen)
     fields: (S) => (+S?.fee > 0 ? { car: S.car || "", feePd: +S.feePd || 0, feeM: S.feeM || "cash" } : { car: "", feePd: 0 }),
     // Phiếu bán vừa làm từ phiếu sắp hàng có phí: ghi phí
-    fee: async (pick, move) => { const k = (A().PK || []).find((x) => x.id === pick) || raw("picks")[pick]; if (!k || !(+k.fee > 0) || k.br) return; await api({ a: "fee", pick, move }); },
+    fee: async (pick, move) => { const k = (A().PK || []).find((x) => x.id === pick) || raw("picks")[pick]; const ex = EX?.pick === pick ? EX.o.ex : null; EX = null; if (!k || k.br || !(+(ex || k).fee > 0)) return; if (!(await api({ a: "fee", pick, move, ...(ex ? { ex } : {}) }))) setTimeout(() => toast(`Đã bán xong nhưng CHƯA ghi được chi phí ${vnd((ex || k).fee)} đ. Vào Chi phí ghi lại khoản này.`, 12000), 300); },
+    exBox,
     unfee: async (move) => { if (Object.values(raw("capital")).some((x) => x?.trip === "mv-" + move)) await api({ a: "unfee", move }); },
     // Câu báo trước khi hủy phiếu có phí: phần đã trả cộng lại vào Tồn quỹ
     backMsg: (trip) => {

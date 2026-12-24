@@ -23,6 +23,13 @@ export function feeBad(db, { fee, paid, car }) {
   return "";
 }
 
+// Phí của phiếu bán làm từ phiếu sắp hàng: ghi sẵn trên phiếu (k), hoặc chi phí phát sinh người duyệt ghi lúc xác nhận (ex, CR-042).
+export function exOf(k, ex) {
+  const e = ex && typeof ex === "object" ? ex : null, fee = rnd(e ? e.fee : k?.fee);
+  return { fee, paid: rnd(e ? e.paid : k?.feePd === undefined ? fee : k.feePd), car: String((e ? e.car : k?.car) || ""), method: (e ? e.method : k?.feeM) === "transfer" ? "transfer" : "cash", what: e ? String(e.what || "").replace(/\s+/g, " ").trim().slice(0, 200) : "" };
+}
+export const exNote = (x, name) => (x.what ? `${x.what} · giao hàng cho ` : "Phí vận chuyển trở hàng cho ") + (name || "khách");
+
 // Ghi phí của một chuyến. id: phần đầu mã khoản chi (phiếu cũ dùng <id>-phi, giữ nguyên).
 export function feeOps(trip, id, { fee, paid, method, car, at, cat, note = "", ref = {}, who }) {
   fee = rnd(fee); const pd = Math.min(fee, rnd(paid)), ops = [];

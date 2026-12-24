@@ -206,7 +206,7 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 | open | done | s_out | Lưu phiếu bán từ pick; mã đã xóa bị bỏ qua và báo |
 | open/done | (xóa) | người tạo hoặc o_cancel; Nhân viên giao chỉ hủy phiếu của mình khi còn open | Ghi log kind `pick` |
 
-Phiếu còn open: trang chủ của Admin, Chủ shop và người có `s_out` (không thuộc chi nhánh) hiện thanh "Có N phiếu sắp hàng chờ duyệt", bấm vào mở danh sách Chờ chuyển (CR-027). Phiếu Nhân viên giao lập không có giá: người chuyển thành phiếu bán chọn khách, điền giá, sửa lần cuối rồi lưu; lúc đó mới trừ kho, ghi công nợ theo giá vừa điền.
+Phiếu còn open: trang chủ của Admin, Chủ shop và người có `s_out` (không thuộc chi nhánh) hiện thanh "Có N phiếu sắp hàng chờ duyệt", bấm vào mở danh sách Chờ chuyển (CR-027). Phiếu Nhân viên giao lập không có giá: khách đã có sẵn, giá tự điền theo CR-008, người duyệt xem lại, sửa giá nếu cần, ghi được chi phí phát sinh (shop chịu, vào chi phí như phí vận chuyển, không cộng nợ khách; CR-042) rồi lưu; lúc đó mới trừ kho, ghi công nợ theo giá vừa điền.
 
 Phiếu đã giao cho Nhân viên giao (CR-012) đi theo luồng đơn giao ở `03` §3.8: không đếm ở thanh trên, trong phiếu có ô "Người giao hàng" để chọn, đổi, bỏ. Đơn đang chờ xác nhận cuối hoặc đang xin hủy thì phiếu bị khóa (server 409 khi sửa, xóa, bán), chỉ còn nút "Mở đơn giao". Trong lúc chờ giao, mã hàng hiện "Đang giữ cho phiếu: N", kho chưa trừ; bán vượt số còn lại sau khi giữ thì app hỏi lại.
 

@@ -44,20 +44,24 @@ export function khoList(db, u) {
 export const customers = (db) => Object.entries(db.partners || {}).filter(([, p]) => p?.kind === "customer" && usableAt(p, MAIN, "partners"))
   .map(([id, p]) => ({ id, name: String(p.name || ""), phone: String(p.phone || "") })).sort((a, b) => a.name.localeCompare(b.name, "vi"));
 
+// Chi nhánh nhận hàng chọn được trên phiếu (CR-042): Nhân viên giao chở cho khách của cửa hàng chính hoặc chở sang chi nhánh, không thấy khách riêng của chi nhánh.
+export const places = (db) => branchesOf(db);
+
 // Số phiếu giống app (onoN): thứ tự theo thời gian trong cả nhóm.
 function numbers(docs) {
   const m = new Map();
   Object.entries(docs || {}).filter(([, d]) => !d.pbr).sort((a, b) => (+a[1].at || 0) - (+b[1].at || 0) || a[0].localeCompare(b[0])).forEach(([id], i) => m.set(id, "#" + (i + 1)));
   return m;
 }
+const toName = (db, d) => (d.br ? "🏬 " + (own(db.branches, d.br)?.name || "Chi nhánh") : String(own(db.partners, d.partner)?.name || ""));
 const nameOf = (db, code) => String(own(db.products, String(code))?.name || "");
 const lineView = (db, L) => (L || []).map((l) => ({ code: String(l.code || ""), name: nameOf(db, l.code), color: String(l.color || ""), size: String(l.size || ""), qty: Math.max(0, Math.round(+l.qty || 0)) }));
 
 // Phiếu sắp hàng của người này: open (chờ duyệt), done (đã thành phiếu bán), cancel (đã hủy, trong KEEP_DAYS ngày). Không gửi giá.
 export function myPicks(db, uid, now = Date.now()) {
   const no = numbers(db.picks), out = [];
-  const view = (id, d) => ({ id, v: +d.editedAt || +d.at || 0, reason: d.reason === "online" ? "online" : "store", partner: String(d.partner || ""), partnerName: String(own(db.partners, d.partner)?.name || ""), note: String(d.note || ""), at: +d.at || 0, lines: lineView(db, d.lines) });
-  for (const [id, d] of Object.entries(db.picks || {})) if (d?.by === uid && !d.br) out.push({ ...view(id, d), no: no.get(id), st: d.status === "done" ? "done" : "open", ...(liveDeli(db, id) ? { giao: liveDeli(db, id).toName } : {}), ...(d.status === "done" ? { doneAt: +d.doneAt || 0, doneByName: String(d.doneByName || "") } : {}) });
+  const view = (id, d) => ({ id, v: +d.editedAt || +d.at || 0, reason: d.reason === "online" ? "online" : "store", partner: String(d.partner || ""), partnerName: toName(db, d), ...(d.br ? { br: String(d.br) } : {}), note: String(d.note || ""), at: +d.at || 0, lines: lineView(db, d.lines) });
+  for (const [id, d] of Object.entries(db.picks || {})) if (d?.by === uid) out.push({ ...view(id, d), no: no.get(id), st: d.status === "done" ? "done" : "open", ...(liveDeli(db, id) ? { giao: liveDeli(db, id).toName } : {}), ...(d.status === "done" ? { doneAt: +d.doneAt || 0, doneByName: String(d.doneByName || "") } : {}) });
   const seen = new Set();
   for (const g of Object.values(db.logs || {}).sort((a, b) => (+b.at || 0) - (+a.at || 0))) {
     const d = g?.kind === "pick" && g.data;
@@ -71,11 +75,13 @@ export function myPicks(db, uid, now = Date.now()) {
 
 // Kênh, khách, dòng hàng, ghi chú của phiếu gửi lên. Dòng trùng mã, màu, size thì cộng lại.
 function clean(db, b) {
-  if (!REASONS.includes(b.reason)) return bad(400, "Chọn kênh bán: cửa hàng hoặc online");
-  const partner = typeof b.partner === "string" ? b.partner : "";
-  if (partner) {
+  const br = typeof b.br === "string" ? b.br : "", partner = !br && typeof b.partner === "string" ? b.partner : "", reason = br ? "store" : b.reason;
+  if (!REASONS.includes(reason)) return bad(400, "Chọn kênh bán: cửa hàng hoặc online");
+  if (br) { if (!live(own(db.branches, br))) return bad(400, "Chi nhánh này không còn, chọn lại nơi nhận"); }
+  else if (!partner) return bad(400, "Chọn khách nhận hàng, hoặc chi nhánh nhận hàng"); // CR-042
+  else {
     const p = own(db.partners, partner);
-    if (!p || p.kind !== "customer" || p.status === "deleted") return bad(400, "Chọn khách trong danh bạ, hoặc để trống");
+    if (!p || p.kind !== "customer" || p.status === "deleted") return bad(400, "Khách này không còn trong danh bạ, chọn lại");
     if (!usableAt(p, MAIN, "partners")) return bad(400, `${p.name || "Khách này"} không dùng ở cửa hàng chính`);
   }
   if (!Array.isArray(b.lines) || !b.lines.length || b.lines.length > 300) return bad(400, "Phiếu cần ít nhất một dòng hàng");
@@ -91,7 +97,7 @@ function clean(db, b) {
     const k = JSON.stringify([code, color, size]), x = M.get(k);
     if (x) x.qty += l.qty; else M.set(k, { code, color, size, qty: l.qty });
   }
-  return { partner, reason: b.reason, lines: [...M.values()], note: String(b.note ?? "").replace(/\s+/g, " ").trim().slice(0, 300) };
+  return { partner, br, reason, lines: [...M.values()], note: String(b.note ?? "").replace(/\s+/g, " ").trim().slice(0, 300) };
 }
 
 // a: new | edit | cancel. Trả { ops } để ghi một lần (writeMany), hoặc { status, error }.
@@ -108,14 +114,14 @@ export function pickAct(db, u, b, now = Date.now(), newId = "") {
   }
   const no = (d) => numbers({ ...db.picks, [id]: d }).get(id);
   if (b.a === "cancel") {
-    const name = own(db.partners, cur.partner)?.name || "Khách lẻ";
+    const name = toName(db, cur) || "Khách lẻ";
     return { ops: [{ kind: "del", c: "picks", id }, { kind: "set", c: "logs", id: newId, data: { kind: "pick", title: "Phiếu sắp hàng " + no(cur), detail: `${name} · ${sumQ(cur.lines || [])} sản phẩm · người lập tự hủy`, data: JSON.parse(JSON.stringify({ ...cur, id })), by: u.uid, byName: u.name, at: now } }] };
   }
   const v = clean(db, b);
   if (v.error) return v;
   if (b.a === "edit") return { ops: [{ kind: "set", c: "picks", id, data: { ...cur, ...v, editedAt: now, editedBy: u.uid, editedByName: u.name } }] };
   const data = { ...v, status: "open", by: u.uid, byName: u.name, at: now };
-  const nC = new Set(v.lines.map((l) => l.code)).size, name = own(db.partners, v.partner)?.name || "Khách lẻ";
-  const text = `📦 Phiếu sắp hàng mới ${no(data)}: ${name} · ${sumQ(v.lines)} sản phẩm (${nC} mã).${v.note ? " Ghi chú: " + v.note + "." : ""} Người xuất kho mở Nhập / Xuất › Phiếu sắp hàng để chuyển thành phiếu bán.`;
+  const nC = new Set(v.lines.map((l) => l.code)).size, name = toName(db, v);
+  const text = `📦 Phiếu sắp hàng mới ${no(data)}: ${name} · ${sumQ(v.lines)} sản phẩm (${nC} mã).${v.note ? " Ghi chú: " + v.note + "." : ""} Người xuất kho mở Nhập / Xuất › Phiếu sắp hàng để ${v.br ? "chuyển hàng sang chi nhánh" : "chuyển thành phiếu bán"}.`;
   return { id, ops: [{ kind: "set", c: "picks", id, data }, { kind: "set", c: "chat", id: newId + "c", data: { text: text.slice(0, 2000), by: u.uid, name: u.name, role: "staff", pick: id, at: now } }] };
 }

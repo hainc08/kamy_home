@@ -134,7 +134,7 @@ ${d.x?.reason ? `<div class="note" style="margin-top:10px">Lý do hủy: <b>${h(
 <div class="wrapx" style="margin-top:10px"><table class="inv-tb kpgt"><thead><tr><th>Màu · size</th><th class="r">Cần</th><th class="r">Thực</th>${ed ? '<th class="r">Giá</th><th class="r">Thành tiền</th>' : ""}</tr></thead><tbody>${rows}</tbody></table></div>
 <div class="tot" style="margin-top:8px"><span>Số lượng</span><b>Cần ${vn(sum(L, "need"))}${d.st === "todo" || d.st === "x" ? "" : ` · Thực tế ${vn(sum(L))}`}</b>${ed ? `<span>Tiền hàng</span><b class="money" id="kpgh-tt">${vn(tong())} đ</b>` : ""}</div>
 ${ed ? `<label class="f" for="kpgh-pd">Khách trả${d.partner ? "" : " (khách lẻ phải trả đủ)"}</label><div class="row" style="gap:8px;flex-wrap:wrap"><input id="kpgh-pd" class="in" inputmode="numeric" style="flex:1 1 140px" value="${vn(S.paid)}"><button class="btn g" data-gha="full" data-nopin>Trả đủ</button></div><div class="seg" id="kpgh-m" style="margin-top:8px">${[["cash", "Tiền mặt"], ["transfer", "Chuyển khoản"]].map(([v, t]) => `<button data-ghm="${v}" data-nopin class="${S.method === v ? "on" : ""}">${t}</button>`).join("")}</div><div class="hint" id="kpgh-no" style="margin-top:6px"></div>` : ""}
-${k?.note ? `<div class="hint" style="margin-top:6px">Ghi chú: ${h(k.note)}</div>` : ""}${ed && +k?.fee > 0 ? `<div class="hint">Phí vận chuyển ${vn(k.fee)} đ ghi cùng lúc với đơn bán.</div>` : ""}
+${k?.note ? `<div class="hint" style="margin-top:6px">Ghi chú: ${h(k.note)}</div>` : ""}${ed && window.kpVc ? window.kpVc.exBox(S, k, id) : ""}
 <div class="kpxb">${B.join("")}<button class="btn g" data-ghx data-nopin>Đóng</button></div>
 <h3 style="margin:16px 0 6px">Nhật ký đơn</h3>${(d.hist || []).slice().reverse().map((x) => `<div class="sb" style="padding:6px 0;border-top:1px solid var(--line)">${when(x.at)} · 👤 ${h(x.byName || "")} · <b>${h(x.act)}</b>${x.txt ? " · " + h(x.txt) : ""}</div>`).join("")}</div>`);
     const sh = document.getElementById("sh"), $ = (q) => sh.querySelector(q);
@@ -167,7 +167,7 @@ ${k?.note ? `<div class="hint" style="margin-top:6px">Ghi chú: ${h(k.note)}</di
       if (!d.partner && S.paid !== tong) return toast(`Khách lẻ phải trả đủ ${vn(tong)} đ.`, 4500);
       const canh = L.filter((l) => +l.qty && S.U[cell(l)] < g(() => A().pcost(l.code, l.color), 0) && g(() => A().R("p_cost"), false)); // chỉ nhắc, vẫn cho bán
       if (!(await A().ask(`Đơn <b>${vn(sum(L))}</b> cái cho <b>${h(kh(d))}</b>, tiền hàng <b>${vn(tong)} đ</b>, khách trả <b>${vn(S.paid)} đ</b>${tong > S.paid ? `, nợ thêm <b>${vn(tong - S.paid)} đ</b>` : ""}.${canh.length ? `<br><b style="color:var(--bad)">Bán dưới giá vốn: ${canh.map((l) => h(ten(l))).join(", ")}</b>` : ""}`, "Xác nhận", "Xác nhận cuối?"))) return;
-      Object.assign(b, { units: S.U, paid: S.paid, method: S.method });
+      Object.assign(b, { units: S.U, paid: S.paid, method: S.method, ...(S.ex ? { ex: S.ex } : {}) });
     }
     if (a === "back") { const r = await askWhy("Trả lại cho người giao", "Trả lại"); if (!r) return; Object.assign(b, r); }
     if (a === "cancel") {
@@ -221,9 +221,23 @@ ${G[tab].map((d) => { const k = pickOf(d.id), L = d.st === "todo" ? k.lines : d.
     for (const k of picks()) { const d = k.id !== bo && live(k.id); if (d && d.st !== "wait") for (const l of k.lines || []) if (l.code === code) o[key(l)] = (o[key(l)] || 0) + (+l.qty || 0); }
     return o;
   }
+  // Phiếu sắp hàng bị sửa, hủy ở máy khác trong lúc đang duyệt: không cho bán theo số cũ (CR-042). v: phiên bản lúc mở.
+  function doi(id, v) {
+    const k = pickOf(id); let m = "";
+    if (!k) m = "Phiếu sắp hàng này vừa bị hủy ở máy khác. Đóng lại, không bán theo phiếu này.";
+    else if (k.status === "done") m = "Phiếu sắp hàng này vừa được duyệt ở máy khác. Đóng lại để khỏi bán hai lần.";
+    else if (v !== undefined && v !== (+k.editedAt || +k.at || 0)) m = `${k.editedByName || "Người lập"} vừa sửa phiếu sắp hàng này. Mở lại phiếu để lấy số mới rồi duyệt.`;
+    if (m) toast(m, 8000);
+    return !!m;
+  }
+  document.addEventListener("click", (e) => {
+    const S = e.target.closest?.("#sh [data-bsok]") && g(() => A().BS, null);
+    if (S?.pick && S.pickV !== undefined && !S.edit && doi(S.pick, S.pickV)) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
   async function saleOk(C, R) {
     if (C.edit) return true;
     if (C.pick && live(C.pick) && D[C.pick].st !== "todo") { toast("Phiếu sắp hàng này người giao vừa xử lý. Mở đơn giao để xác nhận.", 6000); return false; }
+    if (C.pick && doi(C.pick, window.kpPkV?.id === C.pick ? window.kpPkV.v : undefined)) return false;
     const need = {}, H = {};
     for (const r of R) if (+r.qty > 0) need[cell(r)] = { r, q: (need[cell(r)]?.q || 0) + +r.qty };
     const L = Object.values(need).map(({ r, q }) => { const G = (H[r.code] ||= giu(r.code, C.pick)), have = +g(() => A().P[r.code].stock[key(r)], 0) || 0; return { r, q, have, giu: G[key(r)] || 0 }; }).filter((x) => x.giu && x.q <= x.have && x.q > x.have - x.giu);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, login, call as call0, mkAcc, seedUsers, newPw, tmpDir, setPin } from "./helpers.mjs";
-import { khoList, pickAct, myPicks, canPick, imgOk } from "../local/viecpick.mjs";
+import { khoList, pickAct, myPicks, canPick, imgOk, places } from "../local/viecpick.mjs";
 
 const P = (o = {}) => ({ code: "AO1", name: "Áo một", colors: ["Đen", "Trắng"], sizes: ["S", "M"], cost: 55555, price: 99999, stock: { "Đen__S": 3, "Trắng__M": 0 }, images: ["img1"], loc_main: "Kệ 3", loc_b1: "Tủ kính", ...o });
 const DB = () => ({
@@ -43,30 +43,34 @@ test("quyền lập phiếu sắp hàng và ảnh được xem", () => {
 });
 
 test("tạo phiếu: kiểm kênh, khách, mã, màu, size, số; không giá", () => {
-  const db = DB(), mk = (b, u = G1) => pickAct(db, u, { a: "new", reason: "online", lines: L1, ...b }, 1000, "pk1");
+  const db = DB(), mk = (b, u = G1) => pickAct(db, u, { a: "new", reason: "online", partner: "k1", lines: L1, ...b }, 1000, "pk1");
   const r = mk({ partner: "k1", note: " giao chiều ", lines: [...L1, { code: "AO1", color: "Đen", size: "S", qty: 1, unit: 5 }] });
   assert.equal(r.error, undefined);
   const d = r.ops[0];
   assert.deepEqual([d.kind, d.c, d.id], ["set", "picks", "pk1"]);
-  assert.deepEqual(d.data, { partner: "k1", reason: "online", lines: [{ code: "AO1", color: "Đen", size: "S", qty: 3 }], note: "giao chiều", status: "open", by: "g1", byName: "Giao 1", at: 1000 });
+  assert.deepEqual(d.data, { partner: "k1", br: "", reason: "online", lines: [{ code: "AO1", color: "Đen", size: "S", qty: 3 }], note: "giao chiều", status: "open", by: "g1", byName: "Giao 1", at: 1000 });
   const ch = r.ops[1];
   assert.equal(ch.c, "chat");
   assert.equal(ch.data.pick, "pk1");
   assert.match(ch.data.text, /Phiếu sắp hàng mới #1: Chị Lan · 3 sản phẩm \(1 mã\)\. Ghi chú: giao chiều\./);
   assert.equal(mk({}, G2).status, 403);
   for (const [b, re] of [
-    [{ reason: "x" }, /kênh bán/], [{ partner: "k2" }, /không dùng ở cửa hàng chính/], [{ partner: "s1" }, /Chọn khách/],
+    [{ reason: "x" }, /kênh bán/], [{ partner: "k2" }, /không dùng ở cửa hàng chính/], [{ partner: "s1" }, /không còn trong danh bạ/], [{ partner: "" }, /Chọn khách nhận hàng/], [{ br: "b2" }, /Chi nhánh này không còn/], [{ br: "zz" }, /Chi nhánh này không còn/],
     [{ lines: [] }, /ít nhất một/], [{ lines: [{ ...L1[0], code: "ZZ" }] }, /ZZ không còn/], [{ lines: [{ ...L1[0], code: "QU1" }] }, /dừng kinh doanh/],
     [{ lines: [{ ...L1[0], color: "Đỏ" }] }, /màu Đỏ/], [{ lines: [{ ...L1[0], size: "XL" }] }, /size XL/], [{ lines: [{ ...L1[0], qty: 0 }] }, /Số lượng/], [{ lines: [{ ...L1[0], qty: 1.5 }] }, /Số lượng/],
   ]) { const x = mk(b); assert.equal(x.status, 400, JSON.stringify(b)); assert.match(x.error, re); }
-  assert.equal(mk({ partner: "" }).error, undefined);
+  // CR-042: chở sang chi nhánh thì ghi br, không ghi khách, không hỏi kênh bán
+  const x = mk({ br: "b1", partner: "k1", reason: undefined });
+  assert.deepEqual([x.ops[0].data.br, x.ops[0].data.partner, x.ops[0].data.reason], ["b1", "", "store"]);
+  assert.match(x.ops[1].data.text, /🏬 Q1 · 2 sản phẩm .*chuyển hàng sang chi nhánh/);
+  assert.deepEqual(places(db), [{ id: "b1", name: "Q1" }]);
 });
 
 test("sửa, hủy: chỉ phiếu của mình khi còn chờ duyệt; hủy để lại nhật ký", () => {
   const db = DB();
   db.picks = { pk1: { partner: "", reason: "store", lines: L1, note: "", status: "open", by: "g1", byName: "Giao 1", at: 5 }, pk2: { ...L1, lines: L1, status: "open", by: "x" }, pk3: { lines: L1, status: "done", by: "g1", moveId: "m9", at: 6 } };
-  const e = pickAct(db, G1, { a: "edit", id: "pk1", reason: "online", lines: [{ ...L1[0], qty: 5 }], note: "" }, 2000);
-  assert.deepEqual(e.ops[0].data, { ...db.picks.pk1, reason: "online", lines: [{ ...L1[0], qty: 5 }], editedAt: 2000, editedBy: "g1", editedByName: "Giao 1" });
+  const e = pickAct(db, G1, { a: "edit", id: "pk1", reason: "online", partner: "k1", lines: [{ ...L1[0], qty: 5 }], note: "" }, 2000);
+  assert.deepEqual(e.ops[0].data, { ...db.picks.pk1, partner: "k1", br: "", reason: "online", lines: [{ ...L1[0], qty: 5 }], editedAt: 2000, editedBy: "g1", editedByName: "Giao 1" });
   assert.equal(e.ops.length, 1);
   assert.equal(pickAct(db, G1, { a: "edit", id: "pk2", reason: "store", lines: L1 }).status, 403);
   assert.equal(pickAct(db, G1, { a: "edit", id: "pk3", reason: "store", lines: L1 }).status, 409);
@@ -131,8 +135,10 @@ test("server: lập, sửa, hủy phiếu sắp hàng của mình; tắt quyền
   assert.equal(v.pick, true);
   assert.deepEqual(v.customers.map((x) => x.id), ["k1"]);
   assert.equal((await go("giao2", { a: "edit", id, reason: "store", lines: L1 })).status, 403);
-  assert.equal((await go("giao1", { a: "edit", id, reason: "online", lines: L1 })).status, 200);
+  assert.equal((await go("giao1", { a: "edit", id, reason: "online", partner: "k1", lines: L1 })).status, 200);
   assert.equal(all("picks")[id].reason, "online");
+  assert.equal((await go("giao1", { a: "new", reason: "store", lines: L1 })).status, 400); // CR-042: bắt buộc có khách
+  assert.deepEqual(v.places, [{ id: "b1", name: "Q1" }]);
   assert.equal((await go("giao1", { a: "cancel", id })).status, 200);
   assert.equal(all("picks")[id], undefined);
   v = (await call(A.giao1.cookie, "/api/viec")).body;
@@ -153,7 +159,7 @@ test("soát lại: sửa, hủy từ bản cũ bị chặn; danh sách có phiê
   eq(myPicks(db, "g1")[0].v, 7);
   assert.equal(pickAct(db, G1, { a: "edit", id: "pk1", v: 5, reason: "store", lines: L1 }).status, 409);
   assert.equal(pickAct(db, G1, { a: "cancel", id: "pk1", v: 5 }).status, 409);
-  assert.equal(pickAct(db, G1, { a: "edit", id: "pk1", v: 7, reason: "store", lines: L1 }).error, undefined);
+  assert.equal(pickAct(db, G1, { a: "edit", id: "pk1", v: 7, reason: "store", partner: "k1", lines: L1 }).error, undefined);
 });
 const eq = assert.equal;
 

@@ -23,7 +23,7 @@ async function soan(a, cells, o = {}) {
   await a.run(async (cells, o) => {
     await T.sel('[data-a="pknew"]');
     if (o.online) await T.sel('[data-a="kenh"][data-v="online"]');
-    if (o.k) { const s = T.q('[data-k="pc"]'); s.value = o.k; s.dispatchEvent(new Event("change", { bubbles: true })); }
+    if (!o.khong) await T.sel(`[data-a="kh"][data-v="${o.k || "k1"}"]`); // CR-042: khách bắt buộc
     T.set(await T.until(() => T.q('[data-k="pq"]'), 4000, "ô tìm mã"), "ao 01");
     await T.sel('[data-a="add"][data-code="AO-01"]');
     for (const [c, z, v] of cells) T.set(await T.until(() => T.q(`[data-k='${JSON.stringify(["n", "AO-01", c + "__" + z])}']`), 3000, "ô " + c + z), String(v));
@@ -67,7 +67,7 @@ tc("SG-02", "CR-027 điều 2, 3", "Cao", "Lập phiếu sắp hàng không giá
 
 tc("SG-03", "CR-027 điều 4, 5, 6", "Cao", "Người có quyền chuyển thành phiếu bán; trang việc báo “đã thành phiếu bán”, phiếu không sửa, hủy được nữa", { ...O, given: "Nhân viên giao đã lập phiếu sắp hàng AO-01 Đen S 2", steps: "Chủ shop đánh dấu phiếu đã chuyển thành phiếu bán; xem trang việc; gọi thẳng API sửa phiếu", expect: "Trang việc hiện câu báo và nhãn Đã thành phiếu bán, không còn nút Sửa, Hủy; server trả 409" }, async ({ s, page }) => {
   const t = await team(s), a = await viec(page, t.g.cookie);
-  const r = await s.post("/api/viec/pick", { a: "new", reason: "store", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 2 }] }, t.g.cookie);
+  const r = await s.post("/api/viec/pick", { a: "new", reason: "store", partner: "k1", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 2 }] }, t.g.cookie);
   eq(r.status, 200, "lập phiếu");
   await tab(a, "pk");
   await a.run(() => T.until(() => T.q('[data-a="pked"]'), 4000, "nút Sửa"));
@@ -76,12 +76,12 @@ tc("SG-03", "CR-027 điều 4, 5, 6", "Cao", "Người có quyền chuyển thà
   const x = await a.run(async () => { await T.until(() => /Đã thành phiếu bán/.test(T.text("main")), 5000, "nhãn mới"); return [T.text(".ping"), !!T.q('[data-a="pked"]'), !!T.q('[data-a="pkdel"]')]; });
   has(x[0], /đã thành phiếu bán/, "câu báo");
   eq(x.slice(1), [false, false], "nút Sửa, Hủy");
-  eq((await s.post("/api/viec/pick", { a: "edit", id: r.body.id, reason: "store", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, t.g.cookie)).status, 409, "server chặn sửa");
+  eq((await s.post("/api/viec/pick", { a: "edit", id: r.body.id, reason: "store", partner: "k1", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, t.g.cookie)).status, 409, "server chặn sửa");
 });
 
 tc("SG-04", "CR-027 điều 6", "Cao", "Khi còn chờ duyệt, người lập sửa hoặc hủy được phiếu của mình; app cập nhật ngay", { ...O, given: "Nhân viên giao đã lập phiếu AO-01 Đen S 2", steps: "Bấm Sửa → đổi thành 5 → Lưu thay đổi; bấm Hủy phiếu → đồng ý", expect: "App thấy số 5 rồi phiếu biến mất; trang việc ghi Đã hủy; nhật ký hủy, xóa có phiếu này" }, async ({ s, page }) => {
   const t = await team(s), a = await viec(page, t.g.cookie), p = await page({ cookie: t.own });
-  const id = (await s.post("/api/viec/pick", { a: "new", reason: "store", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 2 }] }, t.g.cookie)).body.id;
+  const id = (await s.post("/api/viec/pick", { a: "new", reason: "store", partner: "k1", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 2 }] }, t.g.cookie)).body.id;
   await tab(a, "pk");
   await a.run(async () => {
     await T.sel('[data-a="pked"]');
@@ -100,7 +100,7 @@ tc("SG-05", "CR-027 điều 7", "Cao", "Quyền “Lập phiếu sắp hàng” 
   eq(on, true, "mặc định bật");
   const a = await viec(page, t.g.cookie);
   eq(await a.run(async () => { await T.sel('[data-tab="kho"]'); await T.sl(300); return [!!T.q('[data-tab="pk"]'), !!T.q('[data-a="pknew"]')]; }), [false, false], "tab, nút phiếu");
-  eq((await s.post("/api/viec/pick", { a: "new", reason: "store", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, t.g.cookie)).status, 403, "server chặn");
+  eq((await s.post("/api/viec/pick", { a: "new", reason: "store", partner: "k1", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, t.g.cookie)).status, 403, "server chặn");
 });
 
 tc("SG-06", "CR-027 (bố cục)", "Vừa", "Điện thoại 360: phần tìm mã và form phiếu sắp hàng không tràn ngang, ô số đủ to để bấm", { ...O, given: "Màn rộng 360", steps: "Mở Tìm mã, xem AO-01; mở + Phiếu sắp hàng, thêm AO-01", expect: "Không cuộn ngang trang; ô số cao ít nhất 40px" }, async ({ s, page }) => {
@@ -115,14 +115,14 @@ tc("SG-06", "CR-027 (bố cục)", "Vừa", "Điện thoại 360: phần tìm m�
   yes((await a.run(() => T.q(".gr input").getBoundingClientRect().height)) >= 40, "ô số nhỏ");
 });
 
-tc("SG-07", "CR-027 (soát lại)", "Cao", "Đang gõ tìm mã, đang chọn khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên", { ...O, given: "Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn", steps: "Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã", expect: "Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra" }, async ({ s, page }) => {
+tc("SG-07", "CR-027 (soát lại)", "Cao", "Đang gõ tìm mã, đang tìm khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên", { ...O, given: "Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn", steps: "Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã", expect: "Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra" }, async ({ s, page }) => {
   const t = await team(s), a = await viec(page, t.g.cookie);
   await tab(a, "pk");
   await soan(a, [["Đen", "S", 1]], { k: "k1" });
-  await a.run(() => { window.__sel = T.q('[data-k="pc"]'); __sel.focus(); });
+  await a.run(async () => { await T.sel('[data-a="khd"]'); window.__sel = T.q('[data-k="kq"]'); __sel.focus(); T.set(__sel, "khach"); });
   await s.post("/api/update", { c: "products", id: "AO-01", data: { stock: { "Đen__S": 7, "Đen__M": 20 } }, bulk: true }, t.own);
   await a.run(() => T.sl(2500));
-  eq(await a.run(() => [document.contains(__sel), __sel.value]), [true, "k1"], "ô chọn khách");
+  eq(await a.run(() => [document.contains(__sel), __sel.value]), [true, "khach"], "ô tìm khách");
   const r = await a.run(async () => { const i = T.q('[data-k="pq"]'); i.focus(); T.set(i, "ao"); await T.sl(100); const same = document.contains(i) && document.activeElement === i; i.blur(); await T.until(() => /còn 7/.test(T.text(".gr")), 4000, "số còn mới sau khi rời ô"); return [same, !!T.q('[data-a="add"][data-code="AO-01"]')]; });
   eq(r, [true, true], "ô tìm không bị dựng lại, có kết quả");
 });

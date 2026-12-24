@@ -6,7 +6,7 @@
  * hold: hàng đã rời kho, chưa thành đơn bán ("Đang giao khách"), chỉ có khi st = wait. Không ghi giá, tiền vào đây: cả app đọc được nhóm này.
  */
 import { step as xfStep, stockOps } from "./transfer.mjs";
-import { feeOps } from "./vanchuyen.mjs";
+import { exOf, exNote, feeBad, feeOps } from "./vanchuyen.mjs";
 import { slipMiss, missText, walkInText } from "./slipcheck.mjs";
 import { vnDay } from "./jobs.mjs";
 
@@ -195,8 +195,9 @@ function confirm(db, b, d, k, who, ids, now) {
   const ops = [set("moves", ids.move, m)];
   if (paid > 0) ops.push(set("payments", ids.pay, { partner, amount: paid, method: b.method === "transfer" ? "transfer" : "cash", dir: "in", move: ids.move, note: "", by: who.uid, byName: who.name, at: now }));
   ops.push(set("picks", b.id, { ...k, status: "done", moveId: ids.move, doneAt: now, doneBy: who.uid, doneByName: who.name }));
-  const fee = Math.round(+k.fee || 0), trip = "mv-" + ids.move; // phí trở hàng của chuyến, như /api/vanchuyen a: fee
-  if (fee) ops.push(...feeOps(trip, trip.slice(0, 190), { fee, paid: k.feePd === undefined ? fee : Math.round(+k.feePd || 0), method: k.feeM, car: k.car || "", at: now, cat: "Vận chuyển trở hàng", note: "Phí vận chuyển trở hàng cho " + (own(db.partners, partner)?.name || "khách"), ref: { move: ids.move, pick: b.id }, who }));
+  const x = exOf(k, b.ex), trip = "mv-" + ids.move, xb = x.fee ? feeBad(db, x) : ""; // phí trở hàng của chuyến, như /api/vanchuyen a: fee
+  if (xb) return bad(400, xb);
+  if (x.fee) ops.push(...feeOps(trip, trip.slice(0, 190), { ...x, at: now, cat: "Vận chuyển trở hàng", note: exNote(x, own(db.partners, partner)?.name), ref: { move: ids.move, pick: b.id }, who }));
   const doc = { ...d, st: "done", hold: [], endAt: now, moveId: ids.move, hist: H(d, who, "Xác nhận cuối, thành đơn bán", `${sum(lines)} cái`, now) };
   return { ops: [...ops, set("delis", b.id, doc)], doc };
 }

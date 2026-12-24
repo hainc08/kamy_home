@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 484 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 490 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -633,6 +633,19 @@ File `test/ui/z-giaodien.mjs`, 5 ca.
 | GD-04 | CR-037 | Cao | Admin cho một người vào Bán vải ở màn Nhân viên; tạo tài khoản Chỉ Bán vải; bên Bán vải chỉ sửa quyền | Admin ở màn Nhân viên | Chọn vai trò ở khối Phần Bán vải rồi lưu; tạo tài khoản Chỉ Bán vải; sang mục Tài khoản của Bán vải | Lưu đúng; danh sách ghi vai trò Bán vải; bên Bán vải không có nút tạo, khóa, đặt mật khẩu |
 | GD-05 | CR-037 | Cao | Số liệu Bán vải chạy trong Kamyhome bằng đúng bản Kamy vải gốc; bên Kamyhome không đổi | Bộ dữ liệu mẫu của Kamy vải nạp vào phần Bán vải | Mở Bán vải ở cửa hàng chính rồi chi nhánh; so với bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương khớp từng số; dữ liệu Kamyhome giữ nguyên |
 
+## CR-042: Nhân viên giao phải chọn khách hoặc chi nhánh nhận hàng; người duyệt chỉ còn xem giá, ghi được chi phí phát sinh (shop chịu)
+
+File `test/ui/z-khachgiao.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| KG-01 | CR-042 nghiệm thu 1, 2, 5 | Cao | Chưa chọn khách thì không gửi được phiếu; tìm khách không dấu và theo số điện thoại; không thấy khách riêng của chi nhánh | Có Chị Hoà (0912345678) ở cửa hàng chính, Hoà chi nhánh là khách riêng của Quận 1 | Lập phiếu không chọn khách, Lưu; gõ “hoa”; gõ “2345”; chọn Chị Hoà, Lưu | Lần đầu báo chọn khách; “hoa” chỉ ra Chị Hoà; số điện thoại cũng ra; phiếu lưu đúng khách; dữ liệu trang việc không có giá, công nợ |
+| KG-02 | CR-042 nghiệm thu 3; câu 2 | Cao | Người duyệt thấy sẵn khách và giá gần nhất, ghi chi phí phát sinh 30.000: vào chi phí shop, không cộng nợ khách | Chị Hoà từng mua AO-01 giá 150.000; phiếu sắp hàng 2 cái | Chuyển thành phiếu bán → Tiếp tục → chi phí 30.000 “bốc xếp” → xác nhận | Khách, giá 150.000 điền sẵn; đơn 300.000, khách nợ 300.000; chi phí +30.000, Tồn quỹ −30.000 |
+| KG-03 | CR-042 câu 2 | Cao | Chi phí phát sinh chưa trả thì phải chọn đơn vị nhận tiền, ghi nợ đơn vị đó | Phiếu sắp hàng của Chị Hoà | Duyệt, chi phí 40.000, Chưa trả, Tiếp; chọn Xe Tùng rồi xác nhận | Lần đầu báo chọn đơn vị; sau đó nợ Xe Tùng 40.000, Tồn quỹ không đổi |
+| KG-04 | CR-042 câu 1 | Cao | Chở sang chi nhánh: chọn chi nhánh làm nơi nhận, người duyệt chuyển hàng như phiếu chuyển chi nhánh | Chi nhánh Quận 1 | Nhân viên giao tìm “quan 1”, chọn, 2 cái, Lưu; chủ shop bấm Chuyển hàng sang chi nhánh, lưu | Phiếu ghi chi nhánh, không hỏi kênh bán; thành phiếu chuyển 2 cái chờ chi nhánh nhận; trang việc ghi Đã chuyển hàng |
+| KG-05 | CR-042, CR-027 (việc nhỏ) | Cao | Nhân viên giao sửa phiếu đúng lúc người duyệt đang mở: báo và không bán theo số cũ | Chủ shop đang duyệt phiếu 2 cái | Nhân viên giao sửa thành 5 cái; chủ shop bấm xác nhận | Báo “vừa sửa phiếu sắp hàng này”, không có đơn bán, kho không đổi |
+| KG-06 | CR-042 câu 2, CR-012 | Cao | Đơn đã giao cho người đi giao: lúc xác nhận cuối cũng ghi được chi phí phát sinh | Phiếu của Chị Hoà giao cho Bạn giao1, đã giao xong 2 cái | Chủ shop mở đơn giao, chi phí 25.000, Xác nhận | Đơn bán 300.000 và một khoản chi 25.000 đã trả |
+
 ## CR-039: ô tích NCC đã nhân quy đổi. CR-038: nhập một lúc nhiều mã vải, năm ô khổ × gam/m², cước tổng
 
 File `test/ui/z-nhapvai.mjs`, 7 ca.
@@ -701,7 +714,7 @@ File `test/ui/z-sapgiao.mjs`, 7 ca.
 | SG-04 | CR-027 điều 6 | Cao | Khi còn chờ duyệt, người lập sửa hoặc hủy được phiếu của mình; app cập nhật ngay | Nhân viên giao đã lập phiếu AO-01 Đen S 2 | Bấm Sửa → đổi thành 5 → Lưu thay đổi; bấm Hủy phiếu → đồng ý | App thấy số 5 rồi phiếu biến mất; trang việc ghi Đã hủy; nhật ký hủy, xóa có phiếu này |
 | SG-05 | CR-027 điều 7 | Cao | Quyền “Lập phiếu sắp hàng” của Nhân viên giao ở màn Nhân viên: mặc định bật, tắt thì trang việc ẩn nút, server chặn | Tài khoản giao1 mới tạo | Admin mở giao1 → bỏ tích Lập phiếu sắp hàng → Lưu quyền | Lúc đầu ô được tích; sau khi tắt, trang việc không còn nút + Phiếu sắp hàng, gọi API bị 403 |
 | SG-06 | CR-027 (bố cục) | Vừa | Điện thoại 360: phần tìm mã và form phiếu sắp hàng không tràn ngang, ô số đủ to để bấm | Màn rộng 360 | Mở Tìm mã, xem AO-01; mở + Phiếu sắp hàng, thêm AO-01 | Không cuộn ngang trang; ô số cao ít nhất 40px |
-| SG-07 | CR-027 (soát lại) | Cao | Đang gõ tìm mã, đang chọn khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên | Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn | Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã | Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra |
+| SG-07 | CR-027 (soát lại) | Cao | Đang gõ tìm mã, đang tìm khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên | Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn | Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã | Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra |
 
 ## Tạo mã vải không cần nhập lô (CR-026), tồn đầu kỳ ngay ở form tạo mã vải, NVL, xưởng (CR-030)
 

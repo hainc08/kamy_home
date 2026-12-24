@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 24/12/2026 (khách đánh số "38"; khác với CR-038)
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (sẽ sửa `docs/spec/03` mục 3.8, `01` mục 1.6 khi làm)
-- Trạng thái dev: Chưa merge vào dev; chưa code, chờ chủ dự án chốt và trả lời hai câu ở cuối file
+- Spec đã chốt: Rồi (24/12/2026, `docs/spec/03` mục 3.8, `01` mục 1.6)
+- Trạng thái dev: Chưa merge vào dev; khách đã trả lời hai câu
 - Liên quan: CR-027 (phiếu sắp hàng của Nhân viên giao; CR này **thay** điểm "khách không bắt buộc"), CR-008 (giá tự điền theo khách), CR-014 (khách theo từng nơi, phí vận chuyển), CR-033 (khách lẻ)
 
 ## Yêu cầu (nguyên văn)
@@ -20,9 +20,9 @@
 
 1. Ô Khách thành bắt buộc. Bỏ lựa chọn "Khách lẻ, chưa biết". Chưa chọn khách thì không gửi được phiếu, báo đúng ô thiếu. Server cũng từ chối phiếu không có khách.
 2. Ô chọn khách tìm được theo tên không dấu và số điện thoại, như ô khách ở phiếu bán. Chỉ chọn khách đã có trong danh bạ, không gõ tên tự do.
-3. Danh sách gồm khách của cửa hàng chính và của chi nhánh, có nhãn ghi nơi (cách xử lý khách chi nhánh: câu hỏi 1).
+3. Danh sách gồm khách của cửa hàng chính và các chi nhánh (chi nhánh là nơi nhận hàng). Không có khách riêng của chi nhánh (câu trả lời 1).
 4. Người duyệt mở phiếu: khách, kênh bán, hàng, số lượng, giá đã điền sẵn. Khách đã từng mua mã đó thì giá là giá gần nhất. Người duyệt xem lại rồi xác nhận, hoặc sửa giá.
-5. Chi phí phát sinh, nếu có, ghi ngay lúc duyệt (câu hỏi 2).
+5. Chi phí phát sinh, nếu có, ghi ngay lúc duyệt; shop chịu, vào chi phí như phí vận chuyển (câu trả lời 2).
 
 ## Đã tự chốt, không hỏi khách
 
@@ -34,7 +34,22 @@
 | Nhân viên giao thấy gì của khách | Tên, số điện thoại, nơi. Không thấy công nợ, giá | Giữ nguyên tắc CR-027 |
 | Phiếu sắp hàng lập trong app chính | Giữ như hiện nay | Khách chỉ nói phần Nhân viên giao |
 
-## Câu hỏi cần khách chốt (ảnh hưởng tiền, công nợ)
+## Khách trả lời (24/12/2026, nguyên văn)
+
+> 1. Nhân viên giao này là nhân viên giao đi chi nhánh và giao trực tiếp đi các cửa hàng không liên quan đến khách của chi nhánh, nên không kết nối khách của chi nhanh vào mục nhân viên giao này,
+> 2 chi phí phát sinh chủ shop chịu , ghi vào chi phi như chi phí vận chuyện hiện nay
+
+Cách hiểu: ô nơi nhận có khách của cửa hàng chính và có các chi nhánh. Chọn chi nhánh thì phiếu thành phiếu chuyển hàng sang chi nhánh, không có giá, không hỏi kênh bán.
+
+## Đã đổi
+
+- Trang việc: ô "Khách hoặc chi nhánh nhận hàng (bắt buộc)", tìm theo tên không dấu, số điện thoại; thiếu thì không gửi được, server trả 400.
+- Lúc duyệt thành phiếu bán, và lúc xác nhận cuối đơn giao: ô "Chi phí phát sinh, vận chuyển" gồm số tiền, nội dung, đã trả, hình thức, đơn vị nhận tiền. Để trống phần đã trả thì hiểu là trả đủ; còn nợ thì phải chọn đơn vị. Phí ghi sẵn từ phiếu trở hàng hiện ở chính ô này, sửa được. Hủy phiếu bán thì khoản chi bị xóa như phí vận chuyển.
+- Phiếu vừa bị sửa, hủy hoặc duyệt ở máy khác trong lúc đang duyệt: báo rõ và không cho bán theo số cũ (việc nhỏ còn lại của CR-027).
+- File: `local/viec.html`, `viecpick.mjs`, `vanchuyen.mjs` (`exOf`), `giaohang.mjs`, `kamy-vanchuyen.js` (`kpVc.exBox`), `kamy-giaohang.js`, HTML_FIXES `chi_phi_phat_sinh`.
+- Kiểm bằng: `test/viecpick.test.mjs`, KG-01..06, SG-01..07.
+
+## Câu hỏi đã gửi khách (ảnh hưởng tiền, công nợ)
 
 1. Nhân viên giao chọn khách riêng của một chi nhánh thì phiếu thuộc nơi nào?
    - Cách A (đề xuất): thuộc chi nhánh đó. Chi nhánh duyệt, trừ kho chi nhánh, công nợ ghi ở chi nhánh. Khớp quy tắc tách riêng từng nơi ở CR-014.

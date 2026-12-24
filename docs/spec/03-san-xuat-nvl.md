@@ -197,12 +197,12 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 Trang của Nhân viên giao có ba tab: **Đơn giao** (như trên), **Tìm mã**, **Sắp hàng** (CR-027).
 
 - **Tìm mã:** ô tìm như trang chủ (mã, tên, màu, không cần gõ dấu). Bấm vào mã: ảnh, số còn theo màu × size ở cửa hàng chính, từng chi nhánh, hàng đang chuyển, và vị trí để hàng của mọi nơi (CR-019). Chỉ xem, không có ô nhập, không có giá vốn, giá bán. Số còn tính như app: chi nhánh theo phiếu chi nhánh (`branchStock`), đang chuyển theo phiếu chuyển chưa xong (`inTransit`, `local/transfer.mjs`).
-- **Sắp hàng:** nút "+ Phiếu sắp hàng" khi có quyền "Lập phiếu sắp hàng". Chọn kênh (Cửa hàng, Online), khách nếu biết (chỉ khách dùng được ở cửa hàng chính, không bắt buộc), tìm mã rồi điền số theo màu × size, ghi chú. Không có ô giá. Mỗi ô ghi "còn N" ở cửa hàng chính; vượt thì cảnh báo, vẫn lưu được. Danh sách phiếu của chính mình: Chờ duyệt (sửa, hủy được), Đã thành phiếu bán, Đã hủy (hiện 30 ngày). Phiếu đổi trạng thái ở máy khác thì trang hiện câu báo.
+- **Sắp hàng:** nút "+ Phiếu sắp hàng" khi có quyền "Lập phiếu sắp hàng". Chọn kênh (Cửa hàng, Online), khách của cửa hàng chính hoặc một chi nhánh nhận hàng (bắt buộc, CR-042; không có khách riêng của chi nhánh; chọn chi nhánh thì phiếu ghi `br`, không hỏi kênh), tìm mã rồi điền số theo màu × size, ghi chú. Không có ô giá. Mỗi ô ghi "còn N" ở cửa hàng chính; vượt thì cảnh báo, vẫn lưu được. Danh sách phiếu của chính mình: Chờ duyệt (sửa, hủy được), Đã thành phiếu bán, Đã hủy (hiện 30 ngày). Phiếu đổi trạng thái ở máy khác thì trang hiện câu báo.
 
 | Mã | Quy tắc |
 | --- | --- |
 | BR-GV-07 | Nhân viên giao chỉ đọc bản rút gọn mã hàng qua `GET /api/viec/kho` và ảnh đang gắn với mã hàng (`/_blob/`); ảnh khác, API khác 403 |
-| BR-GV-08 | Phiếu sắp hàng chỉ ghi qua `POST /api/viec/pick` (`local/viecpick.mjs`): tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt (người khác 403, đã thành phiếu bán 409). Server kiểm kênh, khách, mã (còn, chưa dừng kinh doanh), màu, size, số nguyên dương; bỏ mọi trường giá |
+| BR-GV-08 | Phiếu sắp hàng chỉ ghi qua `POST /api/viec/pick` (`local/viecpick.mjs`): tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt (người khác 403, đã thành phiếu bán 409). Server kiểm kênh, nơi nhận (thiếu thì 400), mã (còn, chưa dừng kinh doanh), màu, size, số nguyên dương; bỏ mọi trường giá |
 | BR-GV-09 | Tạo phiếu: ghi tin "📦 Phiếu sắp hàng mới …" vào Bàn giao như app. Hủy: xóa phiếu và ghi một dòng nhật ký hủy, xóa (`logs` kind `pick`), chủ khôi phục được như phiếu app xóa |
 | BR-GV-10 | Quyền "Lập phiếu sắp hàng" (`accounts.pick`, mặc định bật) bật, tắt ở màn Nhân viên. Người sửa chỉ bật được khi chính mình có `s_pick` |
 
