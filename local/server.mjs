@@ -28,6 +28,7 @@ import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad } from "./chiphi.mjs";
 import { costReady, costAll, costOf } from "./giavon.mjs";
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
+import { lotOps } from "./nhapvai.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
@@ -45,7 +46,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 12; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 13; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -585,6 +586,29 @@ async function transferApi(req, b, whoNow) {
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
     return { ok: true, st: r.doc.st, doc: atBr ? see(db, atBr, u.uid, "transfers", b.id, r.doc, seesCost(u)) : r.doc };
   });
+}
+/* ---------- nhập một lúc nhiều mã vải (CR-038, nhapvai.mjs): kiểm từng phiếu như /api/set, ghi cả lô một lần ---------- */
+async function fabLotApi(req, b, whoNow) {
+  const u = whoNow(), by = { uid: u.uid, name: displayName(u) }, r = lotOps(db, b, by);
+  if (r.error) throw new Deny(r.status, r.error);
+  if (r.done) return { ok: true, done: true };
+  const has = (k) => hasRight(u, k), T = { ...db, mats: { ...db.mats }, matmv: { ...db.matmv } }, ops = [];
+  for (const x of r.items) {
+    const no = (st, m) => { throw new Deny(st, `${x.code}: ${m}`); };
+    for (const [c, id, prev, next] of [["mats", x.mid, x.was, x.mat], ["matmv", x.id, undefined, x.doc]]) {
+      if (brUser(u) || !canWrite(u, c, id) || (!u.owner && lacks(has, "set", c, id, prev, next, db))) throw new Deny(403, "permission-denied");
+      const same = dupBlock(T, "set", c, id, prev, next); if (same) no(409, same);
+      T[c][id] = next; ops.push({ kind: "set", c, id, data: next, auto: c === "mats" && !!prev });
+    }
+    const miss = slipMiss("matmv", x.doc, db.products)[0]; if (miss) no(422, "Phiếu chưa đủ thông tin. " + missText(miss));
+    if (supBlock("matmv", undefined, x.doc)) no(422, supText());
+    const m = (x.doc.fx ? fxSlipBad(x.doc) : "") || frtBad(T, x.doc); if (m) no(422, m);
+    const pb = placeBlock(T, "matmv", undefined, x.doc); if (pb) no(409, pb);
+  }
+  for (const x of r.items) ops.push(...frtSync(T, x.id, x.doc, by));
+  const act = withTicket(req, b.act, false, "matmv"), w = await writeMany(ops, u, act);
+  if (w.error) throw new Deny(w.status, w.error);
+  return { ok: true };
 }
 /* ---------- chi nhánh nhập hàng nhà cung cấp (CR-009, nhapcn.mjs) ---------- */
 async function buyApi(req, b, whoNow) {
@@ -1588,6 +1612,33 @@ const HTML_FIXES = {
     [" ${U.map(([st,L])=>`<h3 class=\"stc-${st}\" style=\"margin:14px 0 6px;color:var(--sc)\">", " ${VCS.length?`<h3 style=\"margin:14px 0 6px\">Đơn vị vận chuyển · ${money(VCS.reduce((a,o)=>a+pos(o.owe),0))}</h3>${VCS.map(o=>row('v',o.id,o.name,'cước nhập vải, phí vận chuyển'+o.cy,o.owe)).join('')}`:''}\n ${U.map(([st,L])=>`<h3 class=\"stc-${st}\" style=\"margin:14px 0 6px;color:var(--sc)\">"],
     ["k==='s'?debtSup(id):k==='p'?", "k==='v'?kpVc.view(id):k==='s'?debtSup(id):k==='p'?"],
   ],
+  // CR-039: ô tích "NCC đã nhân quy đổi" ở form Nhập vải (fab.nk): giá gõ vào là giá 1 mét, tiền vải = số mét × giá. QB: số lượng nhân với giá.
+  ncc_nhan: [
+    ["<input class=\"in\" id=\"fbk\" inputmode=\"decimal\" value=\"${esc(f0.factor!=null?String(f0.factor).replace('.',','):(last['k_'+F.unit]||defF(F.unit)))}\">", "<div class=\"row\" style=\"gap:10px;align-items:center;flex-wrap:nowrap\"><input class=\"in\" id=\"fbk\" inputmode=\"decimal\" value=\"${esc(f0.factor!=null?String(f0.factor).replace('.',','):(last['k_'+F.unit]||defF(F.unit)))}\" style=\"flex:1;min-width:0\"><label id=\"fbnkw\" style=\"flex:1.3;min-width:0;display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600;cursor:pointer\"><input type=\"checkbox\" id=\"fbnk\"${f0.nk?' checked':''} style=\"width:20px;height:20px;flex:none\"><span>NCC đã nhân quy đổi</span></label></div><div class=\"hint\" id=\"fbnkh\" style=\"margin:4px 0 0\"></div>"],
+    ["<label class=\"f\" for=\"fby\">Giá 1 <span class=\"fbul\">${F.unit}</span>", "<label class=\"f\" for=\"fby\">Giá 1 <span class=\"fbul\" id=\"fbyu\">${F.unit}</span>"],
+    ["const calc=()=>{const K=k();", "const NK=()=>F.unit==='y'&&$('#fbnk').checked;const calc=()=>{const K=k();"],
+    ["const Mt=Math.round(Q*K*1000)/1000,tg=TF?TF.calc(Q):null,", "const Mt=Math.round(Q*K*1000)/1000,nk=NK(),QB=nk?Mt:Q,tg=TF?TF.calc(QB):null,"],
+    ["vnd=tg?tg.vnd:Math.round(Q*cny*rate),", "vnd=tg?tg.vnd:Math.round(QB*cny*rate),"],
+    ["$('#fbv').title=vnd&&cny&&rate>1?`${fq(Q)} × ", "$('#fbyu').textContent=nk?'m':F.unit;$('#fbnkw').style.visibility=F.unit==='y'?'':'hidden';$('#fbnkh').textContent=F.unit!=='y'?'':nk?'Giá gõ vào là giá 1 mét, tiền vải = số mét × giá.':'Không tích: tiền vải = số yard × giá 1 yard.';$('#fbv').title=vnd&&cny&&rate>1?`${fq(QB)} × "],
+    ["return{Q,RL,Mt,cny,rate,vnd,ship,tot,ppm,K}};", "return{Q,QB,nk,RL,Mt,cny,rate,vnd,ship,tot,ppm,K}};"],
+    ["const fab={unit:F.unit,factor:c.K,cny:c.cny,", "const fab={unit:F.unit,factor:c.K,...(c.nk?{nk:1}:{}),cny:c.cny,"],
+    ["fq(f.cny)+' NDT × '+fq(f.rate)]", "fq(f.cny)+' NDT'+(f.nk?' / m (NCC đã nhân quy đổi)':'')+' × '+fq(f.rate)]"],
+  ],
+  // CR-038: năm ô khổ × gam/m² và nhập một lúc nhiều mã vải (local/kamy-nhapvai.js, luật local/nhapvai.mjs, ghi qua POST /api/nhapvai). take: form đã kiểm xong một mã, chưa ghi.
+  nhap_nhieu_vai: [
+    ["${NEW?kpMv.head():''}\n", "${NEW?kpMv.head():''}<div id=\"kpnvt\"></div>\n"],
+    [" <label class=\"f\">Cước: số kg × giá 1 kg</label><div class=\"row\"", " <div class=\"kpnvck\"><label class=\"f\">Cước: số kg × giá 1 kg</label><div class=\"row\""],
+    ["<div class=\"row\" id=\"kptgk\" style=\"gap:8px;align-items:center;margin-top:6px\"></div>\n", "<div class=\"row\" id=\"kptgk\" style=\"gap:8px;align-items:center;margin-top:6px\"></div></div>${window.kpNv?kpNv.box(EX,m):''}\n"],
+    [" <div class=\"row\" style=\"margin-top:14px\"><button class=\"btn\" data-fbok ", " <div id=\"kpnvm\"></div><div class=\"row\" style=\"margin-top:14px\"><button class=\"btn\" data-fbok "],
+    ["if(FR)FR.upd(cc);", "if(FR)FR.upd(cc);if(window.kpNv)kpNv.upd(cc);"],
+    [" imgDraw();rows();owe();\n {const AT=[]", " imgDraw();rows();owe();if(window.kpNv)kpNv.reg({F,TF,FR,owe,EX,NEW,form:i=>fabForm(i||null),hub:()=>fabHub('ton')});\n {const AT=[]"],
+    ["  if(!('fbok' in d))return;if(NEW&&", "  if(!('fbok' in d))return;if(!EX&&window.kpNv&&kpNv.go())return;if(NEW&&"],
+    ["cols:cols.map(r=>({...r,m:Math.round(r.q*c.K*1000)/1000}))};\n", "cols:cols.map(r=>({...r,m:Math.round(r.q*c.K*1000)/1000})),...(window.kpNv?kpNv.put(c,EX):{})};\n"],
+    ["  b.disabled=true;b.textContent='Đang lưu…';\n  try{for(const f of F.nf)", "  if(window.kpNv&&kpNv.take({code,name,cols,up:async f=>assets?assets.upload(await shrink(f)):null,doc:{type:'buy',lines:ls,at:dateAt($('#fbd').value),...extra}}))return;\n  b.disabled=true;b.textContent='Đang lưu…';\n  try{for(const f of F.nf)"],
+    ["const up={imgs:F.imgs,colors,...(name?{name}:{})};await db.doc('mats/'+fid)", "const up={imgs:F.imgs,colors,...(name?{name}:{}),...(window.kpNv?kpNv.mat():{})};await db.doc('mats/'+fid)"],
+    ["fab:true,imgs:F.imgs,colors,minStock:0,norm:0,normAuto:false,note:'',", "fab:true,imgs:F.imgs,colors,...(window.kpNv?kpNv.mat():{}),minStock:0,norm:0,normAuto:false,note:'',"],
+    ["${window.kpFr?kpFr.doc(x):''}", "${window.kpFr?kpFr.doc(x):''}${window.kpNv?kpNv.doc(x):''}"],
+  ],
   // CR-012: đơn giao từ phiếu sắp hàng (local/kamy-giaohang.js, luật giaohang.mjs): người giao chọn lúc lưu, lúc chia phiếu trở hàng; cảnh báo bán vào hàng đang giữ.
   don_giao: [
     ["<label class=\"f\" for=\"sh-n\">Ghi chú</label>", "${window.kpGh&&(SHIP.tp||SHIP.tb)?kpGh.box():''}<label class=\"f\" for=\"sh-n\">Ghi chú</label>"],
@@ -1724,7 +1775,7 @@ function appHtml() {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n' + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, '<script src="/kamy-shim.js"></script>\n<script>');
 }
@@ -1765,6 +1816,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-chung.js") { // khách, đơn vị vận chuyển dùng chung nhiều nơi, cùng luật với server (CR-014 A)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(SHARE_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpShare = { MAIN, homeOf, usableAt };\n${fs.readFileSync(CHUNG_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-nhapvai.js") { // chia cước, số kg tính như server (CR-038)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(`(function () {\n${fs.readFileSync(path.join(HERE, "nhapvai.mjs"), "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(path.join(HERE, "kamy-nhapvai.js"), "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-vanchuyen.js") { // công nợ vận chuyển tính như server (CR-014 B)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -2039,6 +2094,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/transfer") {
       const b = await jsonBody(req, 5e6);
       return send(res, 200, await xfSerial(() => transferApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (req.method === "POST" && p === "/api/nhapvai") {
+      const b = await jsonBody(req, 5e6);
+      return send(res, 200, await xfSerial(() => fabLotApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (p === "/api/nhapcn") {
       if (!hasRight(u, "b_in")) return send(res, 403, { error: "Bạn chưa được cấp quyền nhập hàng nhà cung cấp" });

@@ -57,7 +57,7 @@ function newMat(x, who, now) {
   // Form tạo mã (CR-030) gửi thêm quy đổi, mức báo, định mức chung, ghi chú, ảnh; màn Nhập tồn đầu kỳ không gửi thì lấy mặc định.
   const opt = (k, d, what, ok = (n) => n >= 0) => { if (x[k] === undefined) return d; const n = num(x[k]); if (!ok(n) || n > 1e9) bad(`${what} không đúng`); return n; };
   const o = { code, name: str(x.name) || code, unit, buyUnit: fab ? unit : str(x.buyUnit, 30) || unit, per: fab ? 1 : opt("per", 1, "Số quy đổi", (n) => n > 0), price: Math.round(p * 100) / 100, stock: 0, minStock: opt("minStock", 0, "Mức báo sắp hết"), note: str(x.note, 500), at: now, by: who.uid };
-  return [code, fab ? { ...o, fab: true, imgs: arr(x.imgs).filter((i) => typeof i === "string" && /^[\w./-]{1,120}$/.test(i) && !i.includes("..")).slice(0, 20), colors: names(x.colors, "màu"), norm: 0, normAuto: false } : { ...o, norm: opt("norm", 1, "Định mức"), normAuto: x.normAuto === undefined ? true : x.normAuto === true }];
+  return [code, fab ? { ...o, fab: true, imgs: arr(x.imgs).filter((i) => typeof i === "string" && /^[\w./-]{1,120}$/.test(i) && !i.includes("..")).slice(0, 20), colors: names(x.colors, "màu"), norm: 0, normAuto: false, ...(num(x.fw) > 0 && num(x.fw) <= 10 ? { fw: num(x.fw) } : {}), ...(num(x.gsm) > 0 && num(x.gsm) <= 5000 ? { gsm: num(x.gsm) } : {}) } : { ...o, norm: opt("norm", 1, "Định mức"), normAuto: x.normAuto === undefined ? true : x.normAuto === true }];
 }
 function newUnit(x, who, now) {
   const id = str(x?.id, 40), name = str(x?.name, 80), stage = str(x?.stage, 40); if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !name || !stage) bad("Xưởng chưa đủ thông tin");

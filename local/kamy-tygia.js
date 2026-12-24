@@ -57,7 +57,7 @@
     const ship = () => (F.sc === "cny" ? dec(q("#fbs").value) : int(q("#fbs").value)); F.ship = ship; F.kgp = () => (F.sc === "cny" ? dec(q("#fbkp").value) : int(q("#fbkp").value));
     // Trả { cny, rate, vnd, ship } bằng đồng; rate 1 khi tính bằng đồng.
     F.calc = (Q) => { const v = F.cur === "vnd", cny = v ? int(q("#fby").value) : dec(q("#fby").value), rate = v ? 1 : int(q("#fbr").value); c.rate = rate; const e = v ? 1 : c.eff(); return { cny, rate, vnd: Math.round(Q * cny * e), ship: Math.round(F.sc === "cny" ? ship() * (F.se ? F.se(rate, e) : e) : ship()) }; }; // se: cước nợ bên vận chuyển riêng thì theo tỷ giá của bên đó (CR-041)
-    F.put = (o) => (F.cur === "cny" && o.rate > 1 && o.cny > 0 ? { fx: { rate: o.rate, ship: ship(), sc: F.sc, cp: [r2(o.Q * o.cny)] } } : doc?.fx ? { fx: undefined } : {});
+    F.put = (o) => (F.cur === "cny" && o.rate > 1 && o.cny > 0 ? { fx: { rate: o.rate, ship: ship(), sc: F.sc, cp: [r2((o.QB ?? o.Q) * o.cny)] } } : doc?.fx ? { fx: undefined } : {});
     F.input = (t) => {
       if (t.id === "fby" && F.cur === "vnd") { const v = int(t.value); t.value = v ? vn(v) : ""; return false; }
       if (F.sc !== "cny" || !["fbkg", "fbkp", "fbs"].includes(t.id)) return false;

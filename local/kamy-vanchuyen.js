@@ -239,7 +239,7 @@ ${fx ? `<div class="row" style="gap:6px;flex-wrap:nowrap"><div style="flex:1;min
     return V;
   }
   window.kpFr = {
-    on: (x) => !!frtOf(x), amt: famt, form: frForm, list,
+    on: (x) => !!frtOf(x), amt: famt, form: frForm, list, pick, name: (id) => carName(id),
     lines: (x) => { const a = famt(x), t = a ? (x.lines || []).reduce((s, l) => s + (+l.qty || 0) * (+l.price || 0), 0) : 0; return t > 0 ? x.lines.map((l) => ({ ...l, price: l.price * (1 - a / t) })) : x.lines; },
     // Phần cước của Vốn thực tế; đơn vị có cả phí khác còn nợ thì bù trừ trong cùng đơn vị
     net: () => { let owe = 0, pre = 0; const E = {}; for (const x of Object.values(raw("capital"))) if (live(x) && x.kind === "exp" && x.car && x.paid === false) E[x.car] = (E[x.car] || 0) + (+x.amount || 0); for (const o of list()) { owe += Math.max(0, o.owe) - (E[o.id] || 0); pre += Math.max(0, -o.owe); } return { owe, pre }; },

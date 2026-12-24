@@ -44,7 +44,7 @@
     if (has && L.some((x) => x.rl.some((v) => !(v > 0)))) return err("Nhập ô quy đổi ra mét chính phẩm");
     if (L.some((x) => x.color.includes("__") || x.color.includes("|") || x.color.length > 60)) return err("Tên màu có ký tự lạ hoặc quá dài");
     // Chưa có số lượng thì cước chưa chia được, giá một mét chỉ tính từ giá tệ.
-    const price = has ? pr2(c.ppm) : K ? pr2((c.cny * c.rate) / K) : 0, b = o.b;
+    const price = has ? pr2(c.ppm) : c.nk ? pr2(c.cny * c.rate) : K ? pr2((c.cny * c.rate) / K) : 0, b = o.b;
     if (has && !(price > 0) && !(await A().ask("Chưa có giá, giá trị tồn đầu kỳ của mã này là 0 đ. Có giá lần đầu sẽ tự cập nhật. Vẫn lưu?", "Vẫn lưu", "Thiếu giá"))) return "";
     b.disabled = true; b.textContent = "Đang lưu…";
     const off = () => { b.disabled = false; b.textContent = "Tạo mã vải"; return ""; };
@@ -53,9 +53,9 @@
     const colors = L.map((x) => x.color).filter(Boolean);
     if (has) {
       const yk = o.F.unit === "y" ? K : 0, cols = L.filter((x) => x.rl.length).map((x) => ({ color: x.color, m: r3(x.rl.reduce((a, v) => a + v, 0)), n: x.rl.length, ...(yk ? { yd: x.yd } : { rl: x.rl }) }));
-      if (!(await window.kpOt.quick({ mats: [{ code, name: name || code, fab: true, price, colors, imgs: o.F.imgs }], rows: [{ k: "f", mat: code, ...(yk ? { yk } : {}), cols }] }, () => A().MATS[code]))) return off();
+      if (!(await window.kpOt.quick({ mats: [{ code, name: name || code, fab: true, price, colors, imgs: o.F.imgs, ...window.kpNv.mat() }], rows: [{ k: "f", mat: code, ...(yk ? { yk } : {}), cols }] }, () => A().MATS[code]))) return off();
     } else {
-      const doc = { code, name: name || code, unit: "m", buyUnit: "m", per: 1, price, stock: 0, fab: true, imgs: o.F.imgs, colors, minStock: 0, norm: 0, normAuto: false, note: $("#fbnote").value.trim(), at: Date.now(), by: A().me || "" };
+      const doc = { code, name: name || code, unit: "m", buyUnit: "m", per: 1, price, stock: 0, fab: true, imgs: o.F.imgs, colors, ...window.kpNv.mat(), minStock: 0, norm: 0, normAuto: false, note: $("#fbnote").value.trim(), at: Date.now(), by: A().me || "" };
       try { await A().db.doc("mats/" + code).set(doc); A().MATS[code] ||= { ...doc, id: code }; } catch (e) { off(); return err("Chưa lưu được: " + o.werr(e)); }
     }
     A().dirty = false; toast(has ? `Đã tạo mã vải ${code}, tồn đầu kỳ ${c.Mt.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} m` : `Đã tạo mã vải ${code}`, 4000); o.go(code);
@@ -102,5 +102,5 @@
   const st = document.createElement("style");
   st.textContent = "#fabfw.kpmv0 #fbpw,#fabfw.kpmv0 #fbowe,#fabfw.kpmv0 #kpfr,#fabfw.kpmv0 label[for=fbd],#fabfw.kpmv0 #fbd{display:none}#kpmvk[hidden]{display:none}";
   document.head.appendChild(st);
-  window.kpMv = { head, pick, upd, vai, nvl, box, unitN, unit };
+  window.kpMv = { mua: () => { kind = "mua"; hand = true; }, head, pick, upd, vai, nvl, box, unitN, unit };
 })();

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 466 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 479 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -134,7 +134,7 @@ File `test/ui/e-nvl.mjs`, 13 ca.
 | NVL-07 | BR-NCCV-02 | Vừa | Trả NCC NVL nhiều hơn nợ phải hỏi lại | Nợ NCC Chỉ 300.000 | Trả 500.000 | Có câu hỏi xác nhận trả vượt; đồng ý thì thành trả trước 200.000 |
 | NVL-08 | BR-NVL-04 Trả lại NCC | Vừa | Trả lại NVL cho NCC giảm nợ và giảm tồn | Đã mua 10 cuộn chưa trả 300.000; tồn 10 | Xuất → Trả lại NCC → 4 cuộn giá 30.000 | Tồn 6, nợ 180.000 |
 | NVL-09 | Định mức, 5.6 Giá thành | Cao | Giá thành = định mức NVL + công + khác | Chỉ 20.000/cuộn | Định mức AO-01: 0,5 cuộn chỉ; công cắt 5.000, may 15.000; khác 2.000 | Giá thành 32.000 |
-| VAI-01 | BR-VAI-01 | Cao | Nhập vải theo cây (yard, tệ, cước) | Có NCC Vải | Nhập vải V01 màu Đen, 2 cây 100 y và 50 y; giá 10 tệ/y, tỷ giá 3.500, cước 100 kg × 5.000 | Tồn 137,16 m; tiền 5.250.000 + 500.000; giá/m = 41.922 |
+| VAI-01 | BR-VAI-01 | Cao | Nhập vải theo cây (yard, tệ, cước) | Có NCC Vải | Nhập vải V01 màu Đen, 2 cây 100 y và 50 y; giá 10 tệ/y, tỷ giá 3.500, cước 100 kg × 5.000 trả đủ ngay | Tồn 137,16 m; tiền 5.250.000 + 500.000; giá/m = 41.922 |
 | VAI-02 | BR-VAI-03 | Vừa | Kiểm kê vải: thiếu thì trừ tồn và ghi lý do | Vải nhập qua giao diện 2 cây 60 m và 40 m | Kiểm kê vải → cây 60 còn 55 → lý do Hao hụt → Lưu | Tồn 95 m, có phiếu hao hụt 5 m |
 | NVL-10 | BR-NVL-04 Bán lại | Vừa | Không cho tạo trùng mã NVL | Đã có mã CHI | Tạo mã CHI lần nữa | Báo mã đã có |
 | NVL-11 | Yêu cầu 20, NFR-04 | Cao | Khôi phục phiếu mua NVL: nợ và tồn quỹ không bị tính hai lần | Mua 10 cuộn 300.000 chưa trả, đã xóa phiếu | Khôi phục ở mục Phiếu đã hủy, xóa | Nợ NCC 300.000, một phiếu, tồn về 20 |
@@ -578,6 +578,19 @@ File `test/ui/z-congdoan.mjs`, 4 ca.
 | CGD-03 | CR-020 nghiệm thu 3, quy tắc 4 | Cao | Đang cầm hàng ở công đoạn đã bỏ tích thì vẫn hiện; mã chưa khai, chưa từng sản xuất thì hiện đủ | AO-01 chỉ tích May nhưng In Thêu A đang cầm 20 | Hàng cắt giao đi → thêm AO-01 | Vẫn hiện In, thêu |
 | CGD-04 | CR-020 quy tắc 1, 4 | Vừa | Form mã hàng có hàng ô công đoạn; mã cũ chưa khai gợi ý theo công đoạn đã qua; bỏ tích thì ẩn ô giá, lưu thì nhớ | AO-01 chưa khai, đã từng giao nhà may | Sửa mã AO-01 → xem hàng Công đoạn của mã này → bỏ tích Giặt → Lưu | Chỉ May được tích sẵn; ô giá giặt ẩn; mã lưu công đoạn May |
 
+## CR-041: cước nhập vải nợ bên vận chuyển riêng; nợ nhà cung cấp vải bằng tệ hiện cả tệ và đồng
+
+File `test/ui/z-cuoc.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CU-01 | CR-041 nghiệm thu 1, 2 | Cao | Nhập vải 3.500.000, cước 500.000: hai khoản nợ riêng; trả cước 200.000 chỉ trừ nợ bên vận chuyển | NCC Vải, Xe Tùng, Xe Hải | Nhập V1 100 m × 35.000, cước 500.000; lưu khi chưa chọn bên vận chuyển; chọn Xe Tùng, lưu; trả Xe Tùng 200.000; hủy lần trả | Lần đầu báo chọn, không có phiếu; nợ NCC 3.500.000, Xe Tùng 500.000, giá vốn lô 4.000.000, chi phí 0; trả xong quỹ −200.000, Xe Tùng 300.000; hủy thì về cũ |
+| CU-02 | CR-041 nghiệm thu 3 | Cao | Sửa cước, xóa phiếu, khôi phục: hai công nợ, giá vốn về đúng số | Phiếu vải 3.500.000, cước 500.000, trả ngay 200.000 cho Xe Tùng | Sửa cước thành 700.000; xóa phiếu; khôi phục | Sửa: nợ Xe Tùng 500.000, NCC không đổi, giá 42.000; xóa: NCC 0, trả trước Xe Tùng 200.000; khôi phục về như trước khi xóa |
+| CU-03 | CR-041 nghiệm thu 4 | Cao | Nợ 1.000 tệ, trả 400 tệ × 3.600: quỹ giảm 1.440.000, mọi màn cùng ghi còn 600 tệ |  | Nhập V1 100 m × 10 tệ × 3.500, cước 500.000 nợ Xe Tùng; trả NCC 400 tệ × 3.600; xem các màn công nợ | Ô trả mở sẵn ở tệ; quỹ −1.440.000; nợ 600 tệ ≈ 2.100.000 đ ở danh sách, chi tiết, công nợ, bảng nợ, file xuất; giá vốn 40.400 |
+| CU-04 | CR-041 cước bằng tệ | Cao | Cước 100 tệ nợ Xe Tùng: hiện tệ và đồng, trả theo tỷ giá hôm trả, giá vốn theo tiền thực trả |  | Nhập V1 100 m × 10 tệ × 3.500, cước 100 tệ; trả Xe Tùng 40 tệ × 3.600; mở sửa phiếu, lưu | Nợ NCC 3.500.000, Xe Tùng 350.000 (100 tệ); trả xong quỹ −144.000, còn 60 tệ, giá 38.540; sửa không lệch |
+| CU-05 | CR-041 nghiệm thu 5 | Cao | Phiếu cũ giữ cước trong nợ NCC; sửa phiếu và chọn bên vận chuyển thì mới tách | Phiếu cũ 4.000.000 gồm cước 500.000 | Xem số; mở sửa, lưu không chọn; mở sửa, chọn Xe Hải, lưu | Nợ NCC 4.000.000 tới khi chọn Xe Hải; rồi 3.500.000 và 500.000 |
+| CU-06 | CR-041 trả đủ ngay | TB | Trả đủ cước lúc nhập, không chọn bên vận chuyển: quỹ trừ ngay, không vào chi phí, không sửa thẳng được khoản tiền |  | Nhập vải cước 500.000 bấm Trả đủ cước; mở khoản tiền ở Chi phí, vốn | Quỹ −500.000, chi phí 0, nợ NCC 3.500.000; khoản tiền không có nút Sửa, Xóa |
+
 ## Đơn giao từ phiếu sắp hàng: người giao chốt số thực tế, cửa hàng xác nhận cuối (CR-012)
 
 File `test/ui/z-dongiao.mjs`, 10 ca.
@@ -619,6 +632,20 @@ File `test/ui/z-giaodien.mjs`, 5 ca.
 | GD-03 | CR-037 | Cao | Người không được vào Bán vải không thấy dòng Giao diện; người chỉ có Bán vải mở app là vào thẳng, không có nút chuyển | Một Bán hàng, một Chỉ Bán vải | Mỗi người mở app | Đúng phần, không có nút chuyển |
 | GD-04 | CR-037 | Cao | Admin cho một người vào Bán vải ở màn Nhân viên; tạo tài khoản Chỉ Bán vải; bên Bán vải chỉ sửa quyền | Admin ở màn Nhân viên | Chọn vai trò ở khối Phần Bán vải rồi lưu; tạo tài khoản Chỉ Bán vải; sang mục Tài khoản của Bán vải | Lưu đúng; danh sách ghi vai trò Bán vải; bên Bán vải không có nút tạo, khóa, đặt mật khẩu |
 | GD-05 | CR-037 | Cao | Số liệu Bán vải chạy trong Kamyhome bằng đúng bản Kamy vải gốc; bên Kamyhome không đổi | Bộ dữ liệu mẫu của Kamy vải nạp vào phần Bán vải | Mở Bán vải ở cửa hàng chính rồi chi nhánh; so với bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương khớp từng số; dữ liệu Kamyhome giữ nguyên |
+
+## CR-039: ô tích NCC đã nhân quy đổi. CR-038: nhập một lúc nhiều mã vải, năm ô khổ × gam/m², cước tổng
+
+File `test/ui/z-nhapvai.mjs`, 7 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NK-01 | CR-039 nghiệm thu 1, 2, 3 | Cao | Tích NCC đã nhân quy đổi: 100 yard × 10 tệ ra 914,4 tệ; bỏ tích về 1.000 tệ; trả hết đúng 914,4 tệ | V1, quy đổi 0,9144, tỷ giá 3.500 | Nhập 100 yard giá 10 tệ; tích, bỏ tích, tích lại; lưu; mở sửa, lưu; trả 914,4 tệ × 3.600 | 3.500.000 đ ↔ 3.200.400 đ, giá 1 m 38.276 ↔ 35.000; sửa không đổi; trả xong hết nợ, giá 36.000 |
+| NK-02 | CR-039 | TB | Giá bằng đồng có tích; đơn vị mét không có ô tích |  | 100 yard × 35.000 đ, tích; đổi sang mét | 3.200.400 đ; đổi sang mét thì ô tích ẩn, tính 3.500.000 đ |
+| NV5-01 | CR-038 mục 5 | Cao | Năm ô khổ × gam/m²: ra kg/m, tiền cước 1 m, thừa thiếu kg; không đổi tiền; lưu theo mã | V1 100 m | Khổ 1,5, 250 g/m², 40 kg × 20.000; lưu; mở phiếu; nhập thêm V1 | 0,375 kg/m; 7.500 đ/m; tính ra 37,5 kg, thừa 2,5 kg; cước vẫn 800.000; phiếu có dòng kiểm kg; lần sau điền sẵn |
+| NV5-02 | CR-038 nghiệm thu 1, 2 | Cao | Ba mã của hai nhà cung cấp lưu một lần; dòng cước chuyển xuống cuối kèm tên mã, số giữ nguyên | V1, V2 đã có | Nhập V1 (NCC A, cước 40 kg × 20.000), thêm V2 (NCC B), thêm mã mới (NCC A); cước V2 10 kg; chọn Xe Tùng, trả 300.000; lưu | Nợ A 3.500.000 + 1.000.000, B 2.000.000, Xe Tùng 700.000; tồn đúng; không ghi chi phí |
+| NV5-03 | CR-038 nghiệm thu 3, 4 | Cao | Cước tổng: dòng từng mã ẩn, chia đủ từng đồng; xóa dòng tổng thì số cũ hiện lại |  | V1 100 m, V2 100 m đủ khổ, gam; V3 100 m thiếu; gõ tổng 100 kg × 10.001; xóa; gõ lại; bổ sung V3; lưu | Thiếu V3 thì chia theo mét và nhắc; đủ thì chia theo kg và báo thừa thiếu; tổng ba phiếu đúng 1.000.100 |
+| NV5-04 | CR-038 nghiệm thu 5 | Cao | Một mã lỗi thì không phiếu nào được lưu, chữ đã gõ còn nguyên; trùng mã thì báo; bỏ mã về lại một mã |  | V1 đủ, V2 thiếu nhà cung cấp; lưu; mã mới gõ trùng V1; bỏ các mã thừa; lưu một mã | Mở đúng mã lỗi; không có phiếu; sau khi bỏ, dòng cước về lại trong mã và lưu được |
+| NV5-05 | CR-038, CR-022 | Cao | Cả lô giá tệ, cước tổng bằng tệ; bắt đầu từ Tạo mã vải | Tỷ giá 3.500 | Tạo mã vải mới 100 m × 10 tệ, NCC A; thêm V2 300 m × 10 tệ, NCC B; cước tính bằng tệ, tổng 100 tệ, Xe Tùng; lưu | Nợ A 3.500.000, B 10.500.000, Xe Tùng 350.000 (100 tệ); chia 25 và 75 tệ |
 
 ## Bảng tiêu hao NVL: hay dùng lên đầu, khối Đã chọn, nhóm phụ kiện (CR-032)
 
@@ -704,7 +731,7 @@ File `test/ui/z-tygia.mjs`, 7 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| NT-01 | CR-022 | Cao | Nhập vải bằng tệ, trả hai lần: 40.000 → 40.400 → 40.700, hết nợ, đúng quỹ; xóa lần trả thì về như cũ | Có NCC Tệ | Nhập V1 100 m, 10 tệ, tỷ giá 3.500, cước 500.000; trả 400 tệ × 3.600, 600 tệ × 3.550, rồi 500.000 đ; xóa lần trả 600 tệ | Giá đúng từng bước; quỹ giảm 4.070.000; hết nợ; xóa thì giá 40.400, nợ 2.100.000 |
+| NT-01 | CR-022 | Cao | Nhập vải bằng tệ, trả hai lần: 40.000 → 40.400 → 40.700, hết nợ, đúng quỹ; xóa lần trả thì về như cũ | Có NCC Tệ | Nhập V1 100 m, 10 tệ, tỷ giá 3.500, cước 500.000 trả đủ ngay; trả 400 tệ × 3.600, 600 tệ × 3.550; xóa lần trả 600 tệ | Giá đúng từng bước; quỹ giảm 4.070.000; hết nợ; xóa thì giá 40.400, nợ 2.100.000 |
 | NT-02 | CR-022 | Cao | Mua NVL bằng tệ, cước bằng tệ; sửa phiếu đã trả một phần vẫn đúng |  | CUC 200 cái × 5 tệ, tỷ giá 3.500, cước 100 tệ; trả 1.100 tệ × 3.600; mở sửa, đổi ghi chú, lưu | 19.250 → 19.800 một cái; sửa xong giá, nợ không đổi |
 | NT-03 | CR-022 | Cao | Nhập hàng bằng tệ, đã bán một phần: lãi ngày bán đổi, tồn đổi, vốn không mất đồng nào | Nhập 100 AO-01 giá 40.000 (1.000 tệ × 3.500, cước 500.000), hôm sau bán 40 giá 90.000 | NCC Một: Trả tiền NCC 1.000 tệ × 3.570 | Giá vốn 40.700; lãi giảm 28.000; giá trị tồn tăng 42.000; chênh lệch vốn chỉ giảm 28.000 |
 | NT-04 | CR-022 | Cao | Lập phiếu nhập hàng bằng tệ trên màn hình; phiếu đồng không có gì đổi |  | Phiếu nhập AO-01 Đen S 100, chọn Tệ, 10 tệ, tỷ giá 3.500, cước 500.000; lưu; rồi một phiếu đồng 30.000 | Lưu fx, giá 40.000, nợ 4.000.000; phiếu đồng không có fx |
