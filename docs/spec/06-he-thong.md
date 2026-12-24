@@ -120,6 +120,10 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - BR-AI-02. Mức model: `quick` khi không đính kèm, `default` khi có ảnh/file.
 - BR-AI-03. Bản web: gọi qua `/api/ai` ở server (Cloudflare Workers AI, `local/ai.mjs`, CR-035) khi có `CF_ACCOUNT_ID`, `CF_AI_TOKEN`, người dùng có `x_ai`; giới hạn 200 lượt mỗi ngày cả shop, 20 lượt mỗi phút một người; hết lượt miễn phí thì nghỉ tới 7 giờ sáng hôm sau; không có khóa → ẩn nút AI, app dùng tay đủ; lỗi/bận → đường dự phòng "chép lệnh sang ChatGPT, Gemini…".
 - BR-AI-04. Chưa bật AI (CR-002): lệnh ghim và nút đính kèm vẫn hiện với người có `x_ai`. Chữ gõ tay chạy bằng phần tìm có sẵn. Gửi file hoặc lệnh app không tự xử lý được thì mở bảng "Nhờ app AI khác đọc giúp" (chép lệnh, ảnh sang ChatGPT, Gemini rồi dán kết quả về, kiểm tra trước khi lưu). Lệnh ghim lưu theo từng máy.
+- BR-AI-05 (CR-044). **Tìm nhanh, không dùng AI.** Gõ hoặc nói ở tab "Hỏi AI" (Tiện ích) thì ngay dưới ô gõ hiện nút mở thẳng màn: biểu tượng, tên, loại ("Mã vải", "Mở màn"…). Khớp tên, mã, số điện thoại của mã hàng, khách, NCC, xưởng, vải, NVL, NCC vải và NVL, chi nhánh, đơn vị vận chuyển, nhân viên (Admin, Chủ shop); số phiếu ("đơn 12", "#12"); và tên các màn, việc cần làm. Có chữ "công nợ", "nợ", "tiền công" thì nút mở phần công nợ của người đó.
+- BR-AI-06 (CR-044). Bấm gửi ở "Hỏi AI": khớp thì trả lời ngay bằng nút, không gọi AI; hỏi cách làm thì khi AI bật để AI trả lời, khi AI tắt hiện nút "Đi tới làm" theo Hướng dẫn. Không khớp gì và AI tắt thì chỉ cách gõ.
+- BR-AI-07 (CR-044). Bàn giao (cửa hàng chính và chi nhánh): nút hiện phía trên ô khi đang gõ và nằm dưới tin đã gửi (3 nút, còn lại ở "Xem thêm"). Nút tính theo quyền của **người đang xem**, không lưu trong tin. Tin viết dở không mất khi bấm nút.
+- BR-AI-08 (CR-044). Chỉ hiện mục người dùng có quyền xem, kiểm lại lúc bấm; tài khoản chi nhánh chỉ có dữ liệu, ô việc và menu của chi nhánh mình. Tên một chữ trùng chữ thường ("mai", "lan") trong câu dài phải viết hoa hoặc đứng sau "khách", "chị", "nhà may"… mới ra nút.
 - Giọng nói: Web Speech API vi-VN ở nút 🎤.
 
 ## 6.9 Lịch sử chỉnh sửa (CR-005, CR-010)

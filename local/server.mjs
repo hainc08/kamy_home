@@ -1871,6 +1871,14 @@ const HTML_FIXES = {
     [" m/sp ≈ ${money(p*b.price)}/sp`", " m/sp${window.KPCUT?'':' ≈ '+money(p*b.price)+'/sp'}`"],
     [" · tiền vải ≈ <b>${money(Math.round((nr?b.t:b.need)*b.price))}</b></div></div>`", "${window.KPCUT?'':` · tiền vải ≈ <b>${money(Math.round((nr?b.t:b.need)*b.price))}</b>`}</div></div>`"],
   ],
+  // CR-044: nút mở thẳng màn hình khi gõ tên, mã, việc cần làm ở Hỏi AI và Bàn giao (kamy-timnhanh.js, luật ở timnhanh.mjs)
+  tim_nhanh: [
+    ["window.salAI=salAI;", "window.salAI=salAI;window.KPTN={get pv(){return pv},get full(){return full},get MV(){return MV},get CO(){return CO},get PK(){return PK},get BM(){return BM},show:v=>show(v),setType:t=>setType(t),viewOk:v=>viewOk(v),canType:t=>canType(t),hgoUpd:()=>hgoUpd(),fabCan:()=>fabCan(),brOK:()=>brOK(),brAct:i=>brAct(i),exGo:(r,n)=>exGo(r,n),dbList:x=>dbList(x),debtUnit:i=>debtUnit(i),mUnitView:i=>mUnitView(i),supView:i=>supView(i),matView:i=>matView(i),fabView:i=>fabView(i),fabHub:t=>fabHub(t),fabForm:i=>fabForm(i),fabCount:()=>fabCount(),fabXOut:()=>fabXOut(),openPartner:(i,t)=>openPartner(i,t),brPartner:(b,i)=>brPartner(b,i),viewOrder:i=>viewOrder(i),viewPick:k=>viewPick(k),salAI:r=>salAI(r),openSettings:()=>openSettings(),openGuide:()=>openGuide(),ntHist:()=>ntHist(),renderChat:()=>renderChat()};"],
+    ["if(!sample)return toast('AI chưa sẵn sàng trên máy này. Mở ❓", "{const z=t&&!AT.length&&window.kpTn?kpTn.send(t,!!sample&&!sample.off):null;if(z){i.value='';CH.push({r:'user',t,at:Date.now()},{r:'assistant',t:z.t,kt:z.kt,go:z.go,at:Date.now()});chSave();chatRender();me_el();return}}if(!sample)return toast('AI chưa sẵn sàng trên máy này. Mở ❓"],
+    ["tourBtns(m.go):''}<button class=\"md\" data-cdel", "tourBtns(m.go):''}${m.r!=='user'&&m.kt&&window.kpTn?kpTn.btns(m.kt):''}<button class=\"md\" data-cdel"],
+    [">Mở phiếu sắp hàng</button>`:''}<div class=\"cf\">", ">Mở phiếu sắp hàng</button>`:window.kpTn?kpTn.msg(m.text):''}<div class=\"cf\">"],
+    ["placeholder='Hỏi cách dùng phần mềm…'", "placeholder='Gõ tên, mã, việc cần làm…'"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -1887,7 +1895,7 @@ function appHtml(cut = null) {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n' + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, () => (cut ? `<script>window.KPCUT=${JSON.stringify(cut).replace(/</g, "\\u003c")}</script>\n` : "") + '<script src="/kamy-shim.js"></script>\n<script>');
 }
@@ -1923,6 +1931,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && (p === "/kamy-cat.js" || p === "/kamy-shim.js" || p === "/kamy-giaohang.js" || p === "/kamy-patch.js" || p === "/kamy-chuyen.js" || p === "/kamy-phieu.js" || p === "/kamy-dauky.js" || p === "/kamy-goiy.js" || p === "/kamy-ketso.js" || p === "/kamy-vitri.js" || p === "/kamy-yard.js" || p === "/kamy-taoma.js" || p === "/kamy-nhomnvl.js" || p === "/kamy-tai-khoan.js")) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(fs.readFileSync(p === "/kamy-cat.js" ? CAT_JS : p === "/kamy-shim.js" ? SHIM : p === "/kamy-giaohang.js" ? GH_JS : p === "/kamy-patch.js" ? PATCH : p === "/kamy-chuyen.js" ? XF_JS : p === "/kamy-phieu.js" ? PH_JS : p === "/kamy-dauky.js" ? DK_JS : p === "/kamy-goiy.js" ? GY_JS : p === "/kamy-ketso.js" ? KS_JS : p === "/kamy-vitri.js" ? VITRI_JS : p === "/kamy-yard.js" ? YD_JS : p === "/kamy-taoma.js" ? TM_JS : p === "/kamy-nhomnvl.js" ? NN_JS : ACC_JS));
+    }
+    if (req.method === "GET" && p === "/kamy-timnhanh.js") { // luật khớp tên dùng chung với test
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n"use strict";\n${fs.readFileSync(path.join(HERE, "timnhanh.mjs"), "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(path.join(HERE, "kamy-timnhanh.js"), "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-ban.js") { // luật phiếu đủ thông tin dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 513 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 522 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -779,6 +779,22 @@ File `test/ui/z-taoma.mjs`, 6 ca.
 | TM-04 | CR-026, CR-006 A | Cao | Mã vải trùng bị khóa; form Nhập vải vẫn nhập thêm được mã cũ | Đã có V1 | Tạo mã vải gõ v1; mở + Nhập vải gõ V1 | Tạo mã: báo đã có, khóa nút. Nhập vải: không khóa |
 | TM-05 | CR-030 | Cao | Tạo NVL có tồn đầu kỳ: tính vào Vốn ban đầu, giữ quy đổi |  | CUC: 1 hộp = 100 cái, 50.000/hộp, tồn đầu kỳ 3 hộp, báo khi còn 50 | Tồn 300 cái giá 500; Vốn ban đầu +150.000, chênh lệch vốn không đổi |
 | TM-06 | CR-030 | Cao | Thêm xưởng kèm hàng đang giữ | AO-01 có định mức | Thêm nhà may Xưởng Hòa, AO-01 Đen 40; thêm Xưởng Bình không có hàng | Xưởng Hòa giữ 40, giá trị 65.000 một cái, không nợ công; Xưởng Bình tạo như cũ |
+
+## Tìm nhanh trong khung trò chuyện (CR-044, docs/spec/06 mục 6.8)
+
+File `test/ui/z-timnhanh.mjs`, 9 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TN-01 | CR-044 | Cao | Hỏi AI: gõ Lương, Nvl, Vải hiện nút ngay dưới ô gõ như ảnh mẫu, bấm là vào đúng màn | Hai mã vải, AI chưa bật | Gõ lần lượt ba chữ, bấm nút | Nút đúng tên, nằm dưới ô gõ, không tràn màn; bấm mở đúng màn |
+| TN-02 | CR-044 | Cao | Gõ tên dữ liệu đã tạo: công nợ nhà may, khách, NCC, mã hàng, NVL, chi nhánh, nhân viên đều có nút và mở đúng | Shop đủ các loại dữ liệu, có nhân viên tên Nguyễn An | Gõ từng câu, bấm nút đầu | Mở đúng người, đúng mã |
+| TN-03 | CR-044 | Cao | Mỗi màn trong danh sách đều mở được, không lỗi (phần 1/3) | Admin | Gõ tên từng màn rồi bấm | Mỗi nút mở ra một màn hoặc một bảng, không báo lỗi |
+| TN-08 | CR-044 | Cao | Mỗi màn trong danh sách đều mở được, không lỗi (phần 2/3) | Admin | Gõ tên từng màn rồi bấm | Mỗi nút mở ra một màn hoặc một bảng, không báo lỗi |
+| TN-09 | CR-044 | Cao | Mỗi màn trong danh sách đều mở được, không lỗi (phần 3/3) | Admin | Gõ tên từng màn rồi bấm | Mỗi nút mở ra một màn hoặc một bảng, không báo lỗi |
+| TN-04 | CR-044 | Cao | Nhân viên chỉ thấy nút trong quyền của mình | Nhân viên chỉ có quyền bán hàng, xem khách, bàn giao | Gõ lương, nvl, vải, nhà may hòa, chi phí, nhân viên, báo cáo; gõ khách chính | Không ra mục ngoài quyền; khách và bán hàng thì ra |
+| TN-05 | CR-044 | Cao | Bấm gửi ở Hỏi AI khi AI tắt: có câu trả lời kèm nút; hỏi cách làm thì có nút chỉ đường; không khớp thì chỉ cách gõ | AI chưa bật | Gửi ba câu; tải lại trang | Mỗi câu một trả lời; nút còn sau khi tải lại và vẫn bấm được |
+| TN-06 | CR-044 | Cao | Bàn giao: gõ thì hiện nút phía trên ô, gửi rồi nút nằm dưới tin; người xem khác quyền thấy khác nhau; tin viết dở không mất | Admin và nhân viên chỉ xem khách, bàn giao | Admin nhắn câu có khách, nhà may, mã hàng; nhân viên mở Bàn giao | Admin thấy ba nút, nhân viên không thấy nhà may; tin thường không có nút |
+| TN-07 | CR-044 | Cao | Tài khoản chi nhánh: chỉ ra dữ liệu và màn của chi nhánh mình, cả ở Hỏi AI lẫn Bàn giao | Cửa hàng chi nhánh Q1 | Gõ khách q1, khách q2, nhà may hòa, vải, bán hàng, báo cáo, AO-01 | Chỉ khách Q1 và màn chi nhánh; bấm mở đúng trong màn chi nhánh |
 
 ## Tìm mã thì hiện đủ số hàng đang ở từng khâu sản xuất, Tổng thực tế, Chờ cắt để riêng (CR-007)
 
