@@ -23,6 +23,11 @@ test("đã khôi phục: theo restoredAt, phiếu đang có lại, hoặc đã b
   assert.deepEqual([fromLog("x", x, db).back, fromLog("y", db.logs.y, db).back], ["", "khoiphuc"]);
   assert.equal(fromLog("x", log("pick", { id: "k" }), { picks: { k: {} } }).back, "");
 });
+test("CR-029: xưởng đã xóa khôi phục được", () => {
+  const x = log("munit", { id: "m9", stage: "may", name: "Xưởng 9" });
+  assert.deepEqual(pick(fromLog("x", x, {}), K), { tab: "xoa", c: "munits", id: "m9", back: "khoiphuc", done: 0 });
+  assert.equal(fromLog("x", x, { munits: { m9: {} } }).back, "");
+});
 test("loại không khôi phục được", () => {
   for (const [k, d] of [["prod", { id: "x", op: "done" }], ["reset", null], ["branch", { id: "b" }], ["pay", null], ["bmove", { id: "mat", type: "out" }]]) assert.equal(fromLog("x", log(k, d), {}).back, "", k);
   assert.equal(fromLog("x", log("bmove", { id: "b", type: "in" }), { bmoves: { b: { status: "deleted" } } }).back, "laplai");

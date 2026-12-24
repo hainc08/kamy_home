@@ -103,7 +103,7 @@ Commit baff846.
 - Chỉ Admin, Chủ shop gán nhân viên vào chi nhánh.
 - Phí chuyển hàng vẫn ghi đã trả. Đổi sang chưa thanh toán làm ở CR-014.
 
-Chưa làm: nút Xuất PDF trên phiếu chuyển; mất mạng lúc gửi rồi sửa nội dung và gửi lại thì có thể thành hai phiếu (nhìn thấy trong danh sách, hủy phiếu thừa được).
+Đã làm thêm (24/12/2026): nút Xuất PDF trên phiếu chuyển (cần quyền `x_pdf`); mất mạng lúc gửi rồi sửa nội dung và gửi lại thì app báo phiếu trước đã tới nơi và hỏi có gửi thêm không, không tự thành hai phiếu.
 
 ## Ngoài phạm vi
 

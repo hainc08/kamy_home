@@ -113,7 +113,7 @@ erDiagram
 | --- | --- | --- |
 | mọi nhóm (mặc định) | thành viên (Admin, Chủ shop, Bán hàng, Thủ kho đang hoạt động) | thành viên |
 | staff, meta | thành viên | Admin; Chủ shop sửa quyền Member qua `/api/accounts` |
-| settings | thành viên | Admin; riêng `openstock` thêm người có `f_edit` |
+| settings | thành viên | Admin; `app` thêm Chủ shop; `openstock` thêm người có `f_edit`; `stages` thêm người có `m_edit`; `expmulti` thêm người có `i_edit` không thuộc chi nhánh |
 | accounts | không gửi; `/api/accounts` cho Admin, Chủ shop | chỉ server |
 | cutjobs, shipjobs | thành viên | chỉ server (`/api/job/assign`, `/api/viec/act`) |
 | delis | thành viên | chỉ server: `POST /api/giao`, `POST /api/viec/giao`, hoặc trường `giao` gửi kèm khi ghi `picks`, `ships` (`03` §3.8); Admin ghi thẳng khi sao lưu, khôi phục |

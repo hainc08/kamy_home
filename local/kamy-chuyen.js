@@ -55,6 +55,7 @@
     } catch { return { status: 0 }; }
   }
   // Trả true nếu đã ghi. Lỗi thì báo bằng câu của server, không đổi gì trên màn.
+  let lost = false; // lần gửi vừa rồi không nhận được trả lời: có thể server đã ghi
   async function send(b) {
     const act = () => (window.kpAct ? window.kpAct() : {});
     let r = await post({ ...b, act: act() });
@@ -63,6 +64,8 @@
       if (!(await window.kpPinGate("hủy phiếu chuyển hàng"))) return false;
       r = await post({ ...b, act: act() });
     }
+    lost = r.status === 0 || r.status >= 500;
+    if (r.status === 200 && r.sent) return r;
     if (r.status === 200) {
       if (b.a === "cancel" && window.kpTicket) window.kpTicket.used = Date.now();
       if (r.doc) XF[b.id] = r.doc;
@@ -100,8 +103,8 @@
   }
 
   /* ---------- chi tiết một phiếu ---------- */
-  function docHTML(t, id) {
-    const w = me(), br = isBr(w, t), edit = t.st === "wait_br" && br, [lab, tone] = label(t), thay = w.boss ? " thay chi nhánh" : "";
+  function docHTML(t, id, print) { // print: bản xuất PDF, không có ô nhập số nhận
+    const w = me(), br = isBr(w, t), edit = !print && t.st === "wait_br" && br, [lab, tone] = label(t), thay = w.boss ? " thay chi nhánh" : "";
     const got = new Map((t.recv || []).map((l) => [full(l), l.qty])), show = edit || !!t.recv, P = g(() => A().P, {}) || {};
     let last = "";
     const rows = t.lines.map((l, i) => {
@@ -125,7 +128,7 @@ ${wait ? `<div class="note" style="margin-top:10px">${wait}</div>` : ""}${edit ?
 <div class="wrapx" style="margin-top:10px"><table class="inv-tb"><thead><tr><th>Mã · màu · size</th><th class="r">Gửi</th>${show ? '<th class="r">Nhận</th>' : ""}</tr></thead><tbody>${rows}</tbody></table></div>
 <div class="tot" style="margin-top:8px"><span>Tổng</span><b data-xtot>${tot(t, t.recv)}</b>${t.fee ? `<span>Phí chuyển hàng (${t.feeM === "transfer" ? "chuyển khoản" : "tiền mặt"})${window.kpVc ? window.kpVc.feeTxt(t) : ""}</span><b class="money">${(+t.fee).toLocaleString("vi-VN")} đ</b>` : ""}</div>
 ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
-<div class="kpxb">${B.join("")}<button class="btn g" data-xclose data-nopin>Đóng</button></div>
+<div class="kpxb">${B.join("")}${g(() => A().R("x_pdf"), false) ? '<button class="btn g" data-xpdf data-nopin>Xuất PDF</button>' : ""}<button class="btn g" data-xclose data-nopin>Đóng</button></div>
 <h3 style="margin:16px 0 6px">Nhật ký phiếu</h3>${(t.hist || []).slice().reverse().map((x) => `<div class="sb" style="padding:6px 0;border-top:1px solid var(--line)">${when(x.at)} · 👤 ${h(x.byName || "")} · <b>${h(x.act)}</b>${x.thay ? " (làm thay chi nhánh)" : ""}${x.txt ? " · " + h(x.txt) : ""}</div>`).join("")}</div>`;
   }
   const tot = (t, recv) => `Gửi ${sum(t.lines)}${recv ? ` · Nhận ${sum(recv)}` : ""} cái`;
@@ -146,6 +149,7 @@ ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
       const b = e.target.closest("button"); if (!b) return;
       if ("xclose" in b.dataset) return A().close();
       if ("xback" in b.dataset) return list(from || {});
+      if ("xpdf" in b.dataset) return A().exportPdf(docHTML(t, id, true), "Phiếu chuyển hàng " + g(() => A().ono(id), ""), title(t));
       if (b.dataset.xa) await act(id, t, b.dataset.xa, b);
     };
     return true;
@@ -270,8 +274,14 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash", ...(BS.type === "in" && +BS.fee > 0 ? { car: BS.car || "", feePd: +BS.feePd || 0 } : {}) }; // CR-014 B: đơn vị vận chuyển, số đã trả
       const k = JSON.stringify(b); // gửi lại đúng phiếu đó do mất mạng thì giữ mã cũ, server không trừ kho lần hai
       if (BS.kpKey !== k) { BS.kpKey = k; BS.kpId = newId(); }
-      const id = BS.kpId;
-      if (!(await send({ ...b, id }))) return null;
+      const id = BS.kpId, was = (BS.kpLost || []).filter((x) => x !== id);
+      let r = await send({ ...b, id, ...(was.length ? { was } : {}) });
+      if (r && r.sent) { // sửa nội dung sau khi mất mạng, mà phiếu trước đã tới nơi
+        if (!(await A().ask(`Phiếu gửi lúc mất mạng <b>đã tới nơi</b> (${r.qty} cái), kho đã trừ. Phiếu đang soạn khác phiếu đó. Gửi thêm phiếu này thì thành <b>hai phiếu</b>.`, "Gửi thêm phiếu này", "Đã có một phiếu vừa gửi"))) { toast("Chưa gửi phiếu đang soạn. Phiếu đã tới nơi nằm ở Phiếu chuyển hàng, mục đang chờ.", 7000); return null; }
+        BS.kpLost = []; r = await send({ ...b, id });
+      }
+      if (!r && lost) BS.kpLost = [...was, id];
+      if (!r) return null;
       toast(BS.type === "in" ? `Đã gửi ${sum(L)} cái, chờ ${brN(BS.br)} duyệt` : `Đã gửi ${sum(L)} cái về kho tổng, chờ kho tổng nhận`, 4000);
       return id;
     },

@@ -86,6 +86,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 - BR-ADJ-01. Trước khi ghi đọc lại tồn ở server; tổng màu đổi → "Tồn màu X vừa thay đổi ở máy khác. Mở lại Sửa số tồn rồi làm lại."
 - BR-ADJ-02. Ghi `moves {type:'adj', lines[{qty: mới − cũ, unit:0, cost}], note:'Chia lại size'|''}`; không đổi giá vốn.
+- BR-ADJ-03. Kiểm kê sửa ô đang âm (CR-001) thì hỏi lý do: **Sai tồn đầu kỳ** (ghi thành phiếu đầu kỳ, cộng Vốn ban đầu) hoặc **Hao hụt, mất, thừa** (vào hao hụt). Tồn đang âm vẫn lưu được phiếu làm tồn tăng (nhập, khách trả).
 
 ## 1.4 Phiếu nhập / xuất
 

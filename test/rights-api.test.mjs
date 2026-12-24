@@ -133,3 +133,14 @@ test("CR-024 mục 7 (soát): bản ghi quyền đời cũ thiếu khóa thì b�
   assert.equal(await ghi(own, "staff", cu.uid, { ...rec("staff")[cu.uid], rights: { p_view: true, s_in: true, s_out: true } }), 200);
   assert.deepEqual([await ghi(cu.cookie, "munits", "xcu", { stage: "may", name: "Xưởng đời cũ" }), await ghi(cu.cookie, "picks", "kcu", { status: "open", lines: [], at: 1 }), await ghi(cu.cookie, "mpay", "pcu", { unit: "xcu", amount: 1, method: "cash", at: 1 })], [200, 200, 403]);
 });
+test("CR-003: Chủ shop lưu được Cài đặt chung, danh mục chi phí, công đoạn; nhân viên thường thì không", async () => {
+  await tat();
+  const luu = (ck) => Promise.all(["app", "expmulti", "stages", "fundopen", "la"].map((id) => ghi(ck, "settings", id, { at: 1 })));
+  assert.deepEqual(await luu(cs.cookie), [200, 200, 200, 403, 403]); // tồn quỹ đầu kỳ vẫn chỉ Admin
+  assert.deepEqual(await luu(nv.cookie), [403, 403, 403, 403, 403]);
+  await tat("i_edit", "m_edit");
+  assert.deepEqual((await luu(cs.cookie)).slice(0, 3), [200, 403, 403], "tắt quyền chi phí, sản xuất thì chỉ còn Cài đặt chung");
+  await tat();
+  const kt = await mkAcc(s.base, own, { user: "ktcaidat", role: "acct" });
+  assert.deepEqual((await luu(kt.cookie)).slice(0, 2), [403, 200], "Kế toán lưu danh mục chi phí, không sửa Cài đặt chung");
+});

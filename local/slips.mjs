@@ -10,7 +10,7 @@ import { opOf } from "./audit-view.mjs";
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 // Phiếu mà lần người dùng sửa được giữ nguyên cả bản trước khi sửa (trường was trong dòng lịch sử).
 export const SLIPS = new Set(["moves", "bmoves", "payments", "bpays", "capital", "matmv", "picks", "cutords", "ships", "mprod", "mpay", "msupay"]);
-const KIND = { move: "moves", pay: "payments", product: "products", partner: "partners", chat: "chat", pick: "picks", prod: "mprod", mpay: "mpay", bmove: "bmoves", branch: "branches", bpay: "bpays", cutord: "cutords", ship: "ships", capital: "capital", msup: "msup", msupay: "msupay", bom: "bom", mat: "mats", matmv: "matmv" };
+const KIND = { move: "moves", pay: "payments", product: "products", partner: "partners", chat: "chat", pick: "picks", prod: "mprod", mpay: "mpay", bmove: "bmoves", branch: "branches", bpay: "bpays", cutord: "cutords", ship: "ships", capital: "capital", msup: "msup", msupay: "msupay", bom: "bom", mat: "mats", matmv: "matmv", munit: "munits" };
 const SOFT = new Set(["bmove", "bpay", "cutord", "ship"]); // xóa mềm: bản ghi còn, status = deleted
 const isXf = (c, d) => c === "bmoves" && (d?.type === "in" || d?.type === "back"); // phiếu chuyển hàng hai bên: transfer.mjs lo
 const brOf = (d) => String(d?.br || d?.toBr || d?.pbr || d?.branch || "");

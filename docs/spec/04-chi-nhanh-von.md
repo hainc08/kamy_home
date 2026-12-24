@@ -78,6 +78,8 @@ Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST 
 - BR-CH-04. Hủy: một bên xin kèm lý do (mật mã theo `06` §6.3), bên kia đồng ý mới hủy. Không đồng ý thì phiếu về trạng thái trước đó. Hủy phiếu đã hoàn tất thì trả tồn như cũ và xóa khoản phí; tồn chi nhánh sẽ âm ở mã nào thì hộp hỏi báo trước.
 - BR-CH-05. Bên kho tổng: Admin, Chủ shop, hoặc người có quyền `t_ok` và không thuộc chi nhánh nào. Lập phiếu gửi đi chỉ cần `s_out` hoặc `s_in`; người lập được xin hủy phiếu của mình. Bên chi nhánh: nhân viên đúng chi nhánh có `s_out` hoặc `s_in`; Admin, Chủ shop làm thay, nhật ký phiếu ghi "xác nhận thay".
 - BR-CH-06. Hai máy bấm cùng lúc: máy sau nhận 409 "Phiếu này vừa được xử lý ở máy khác", tồn không đổi thêm. Gửi lại do mất mạng không tạo phiếu thứ hai.
+- BR-CH-06a. Mất mạng lúc gửi rồi sửa nội dung và gửi lại: nếu phiếu trước đã tới nơi thì app báo số cái của phiếu đó và hỏi "Gửi thêm phiếu này" hay không; không tự thành hai phiếu.
+- BR-CH-06b. Phiếu chuyển hàng có nút Xuất PDF (quyền `x_pdf`), kèm nhật ký phiếu.
 - BR-CH-07. Mã đang chuyển vẫn sửa được thông tin, gồm đổi mã, tên màu, tên size: phiếu chưa xong đổi theo trong cùng một lần ghi và ghi vào nhật ký phiếu. Chỉ không được xóa mã, màu, size có trong phiếu chưa xong, và không xóa chi nhánh đó.
 - BR-CH-08. Ngày của phiếu trong báo cáo, và của khoản phí chuyển hàng, là ngày lập phiếu. Xác nhận muộn thì số của ngày lập phiếu đổi theo; nhật ký phiếu vẫn ghi giờ thật của từng bước.
 - BR-CH-09. Áp dụng cho mọi đường tạo phiếu: màn Chi nhánh, Phiếu xuất, phiếu sắp hàng, phiếu trở hàng. Phiếu có trước CR-004 coi như hoàn tất.

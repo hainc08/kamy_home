@@ -101,6 +101,14 @@ test("lập phiếu sai", () => {
   bad(db, () => gui(db, 1, { lines: L(1, { size: "XXL" }) }), 400); bad(db, () => gui(db, 1, { lines: L(1, { code: "constructor" }) }), 400); bad(db, () => gui(db, 1, { fee: -5 }), 400);
   bad(db, () => do_(db, "accept", BOSS, { id: "khongco", recv: L(1) }), 404); bad(db, () => do_(db, "bay", BOSS), 400);
 });
+test("sửa nội dung sau khi mất mạng: phiếu trước đã tới nơi thì báo lại, không lập thêm; phiếu đã hủy hoặc của người khác thì bỏ qua", () => {
+  const db = mk(); gui(db); const id = Object.keys(db.transfers)[0], who = { uid: db.transfers[id].by, name: "A", boss: true, sell: true, tOk: true, branch: "" };
+  const b = { a: "create", id: "moi", type: "in", br: db.transfers[id].br, lines: [{ ...db.transfers[id].lines[0], qty: 2 }], was: ["khong-co", id] };
+  const r = step(db, b, who); assert.equal(r.sent, id); assert.equal(r.ops, undefined); assert.equal(r.qty, db.transfers[id].lines.reduce((a, l) => a + l.qty, 0));
+  assert.ok(step(db, { ...b, was: undefined }, who).ops.length, "không gửi was thì lập phiếu như thường");
+  assert.ok(step(db, b, { ...who, uid: "nguoikhac" }).ops.length, "phiếu của người khác");
+  db.transfers[id].st = "cancel"; assert.ok(step(db, b, who).ops.length, "phiếu trước đã hủy");
+});
 test("gửi lại cùng một phiếu do mất mạng: không trừ kho lần hai", () => { const db = mk(); gui(db); ok(gui(db)); assert.equal(kho(db), 10); bad(db, () => gui(db, 1, {}, BOSS), 409); });
 test("hủy phiếu trả hàng tốt có từ trước còn z0: trừ đúng ô size, không đụng ô SL tổng", () => {
   const db = mk({ bmoves: { t1: { br: "b1", type: "back", dest: "good", by: "kho", at: 5, lines: L(10, { z0: 4 }) } } }); db.products.A.stock["Đen__"] = 4;

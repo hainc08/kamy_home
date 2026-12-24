@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 479 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 484 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -751,6 +751,18 @@ File `test/ui/z-vanchuyen.mjs`, 6 ca.
 | VC-04 | CR-014 B mục Công nợ điều 4, 8 | Cao | Không trả quá số nợ; hủy một lần trả cần mật mã và lý do | Nợ Xe Tùng 200.000 | Thanh toán 300.000; rồi trả 120.000; rồi bấm Hủy lần trả đó | 300.000 bị từ chối, nợ vẫn 200.000; trả 120.000 còn 80.000; hủy xong nợ lại 200.000, Tồn quỹ như ban đầu |
 | VC-05 | CR-014 B điều 2, 4; C | Vừa | Phiếu trở hàng cho khách có ô phí shop trả và đơn vị vận chuyển; tên đơn vị vận chuyển trùng thì không lưu | Có Xe Tùng, khách Khách Một | Thêm đơn vị “xe  tùng”; thêm “Xe Tùng 2”. Lập phiếu trở hàng cho Khách Một, phí 30.000, chọn Xe Tùng, lưu | “xe  tùng” báo trùng, nút Lưu khóa; “Xe Tùng 2” lưu được. Phiếu trở hàng lưu phí 30.000, Xe Tùng, chưa trả |
 | VC-06 | CR-014 B điều 7 | Cao | Phiếu sắp hàng có phí trở hàng thành phiếu bán: phí vào chi phí, còn nợ Xe Tùng | Phiếu sắp hàng 2 cái cho Khách Một, phí 30.000 Xe Tùng chưa trả | Mở phiếu sắp hàng → chuyển thành phiếu bán → lưu | Có khoản chi 30.000 Vận chuyển trở hàng, chưa trả; nợ Xe Tùng 30.000; công nợ khách chỉ có tiền hàng |
+
+## Việc nhỏ còn lại của CR-001, CR-003, CR-004, CR-029 (24/12/2026)
+
+File `test/ui/z-viecnho.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| VN-01 | CR-003 | Cao | Chủ shop đổi tên cửa hàng trong Cài đặt và lưu được | Tài khoản Chủ shop | Cài đặt → tên cửa hàng → Lưu cài đặt | Báo Đã lưu cài đặt; server có tên mới |
+| VN-02 | CR-029 | Cao | Xóa xưởng rồi khôi phục được, đủ thông tin | Xưởng May chưa có phiếu | Xóa xưởng → Phiếu đã hủy, xóa, sửa → Đã xóa → Khôi phục | Xưởng có lại đúng mã, tên, số điện thoại, ghi chú |
+| VN-03 | CR-029 | Cao | Xóa rồi khôi phục mã NVL, mã vải, NCC vải NVL | Mã KHUY, vải V9, NCC Khuy chưa phát sinh | Xóa từng thứ rồi khôi phục | Cả ba có lại y như cũ |
+| VN-04 | CR-004 | Cao | Mất mạng lúc gửi rồi sửa số: báo phiếu trước đã tới nơi, không thành hai phiếu | Server nhận phiếu 10 cái nhưng trả lời bị mất | Sửa thành 4 cái, gửi lại; quay lại, rồi gửi lần nữa và chọn Gửi thêm | Lần đầu vẫn một phiếu, kho 10; chọn Gửi thêm thì hai phiếu, kho 6 |
+| VN-05 | CR-004, CR-001 | Vừa | Xuất PDF phiếu chuyển hàng và lịch sử chỉnh sửa | Một phiếu chuyển 10 cái; mã AO-01 vừa đổi tên | Mở phiếu → Xuất PDF; mở Lịch sử chỉnh sửa → Xuất PDF | Có hai file PDF; mở lịch sử còn nguyên |
 
 ## Ô vị trí để hàng trên mã hàng, mỗi nơi một ô, sửa không cần mật mã (CR-019)
 

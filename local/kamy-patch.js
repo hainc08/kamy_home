@@ -413,7 +413,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
 <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><input type="date" data-kpfrom aria-label="Từ ngày" style="flex:1;min-width:130px"><span>đến</span><input type="date" data-kpto aria-label="Đến ngày" style="flex:1;min-width:130px"></div>
 <div class="kpchips"><button data-kpop="" data-nopin>Tất cả</button><button data-kpop="edit" data-nopin>Chỉnh sửa</button><button data-kpop="del" data-nopin>Hủy, xóa</button><button data-kpop="res" data-nopin>Khôi phục</button></div>
 <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><select data-kpwho aria-label="Người thực hiện" style="flex:1;min-width:150px"></select><select data-kpbr aria-label="Nơi" style="flex:1;min-width:150px"></select><input data-kpq placeholder="Tìm: mã hàng, tên khách, lý do…" style="flex:2;min-width:180px" value="${h(S.q)}"><button class="btn g s" data-kpre data-nopin>Tải lại</button></div>
-<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><label class="kpck"><input type="checkbox" data-kpadd> Hiện cả tạo mới</label>${canWipe() ? '<span><button class="btn g s" data-kpsave data-nopin>Tải lịch sử về máy</button> <button class="btn g s" data-kpwipe data-nopin>🗑 Xóa tất cả</button></span>' : ""}</div>
+<div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><label class="kpck"><input type="checkbox" data-kpadd> Hiện cả tạo mới</label>${g(() => A().R("x_pdf"), false) ? '<button class="btn g s" data-kppdf data-nopin>Xuất PDF</button>' : ""}${canWipe() ? '<span><button class="btn g s" data-kpsave data-nopin>Tải lịch sử về máy</button> <button class="btn g s" data-kpwipe data-nopin>🗑 Xóa tất cả</button></span>' : ""}</div>
 <p class="kpsum"></p></div><div class="kplist"></div></div>`;
     w.addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -426,6 +426,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       if (b.dataset.kpdel) return delGroup(S.groups[b.dataset.kpdel]);
       if ("kpwipe" in b.dataset) return wipeAll();
       if ("kpsave" in b.dataset) return saveAll(b);
+      if ("kppdf" in b.dataset) return pdf(w);
       if (b.dataset.kpmore) { S.open[b.dataset.kpmore] = 1; return draw(); }
     });
     w.querySelector("[data-kpbr]").onchange = (e) => { S.br = e.target.value; load(); };
@@ -437,6 +438,23 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     load();
   }
   window.kpOpenHistory = openHistory;
+  // Xuất PDF đúng phần đang xem (bộ lọc, chữ tìm). Trình duyệt vẽ cả tờ vào một ảnh nên giới hạn số thao tác.
+  const PDF_MAX = 200;
+  function pdf(w) {
+    const box = w.querySelector(".kplist").cloneNode(true), G = [...box.querySelectorAll(".kpg")];
+    if (!G.length) return tell("Chưa có dòng nào để xuất.");
+    G.slice(PDF_MAX).forEach((x) => x.remove());
+    box.querySelectorAll(".kpday").forEach((x) => { if (!x.nextElementSibling?.classList.contains("kpg")) x.remove(); });
+    box.querySelectorAll("button").forEach((x) => x.remove());
+    // CSS của màn lịch sử gắn theo #kph, tờ PDF nằm ngoài nên mang theo phần cần thiết.
+    const css = document.createElement("style");
+    css.textContent = ".pdfdoc .kpday{margin:14px 0 6px;font-weight:700}.pdfdoc .kpg{border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:0 0 6px}.pdfdoc .kpgh{display:flex;gap:10px;flex-wrap:wrap}.pdfdoc .kpwho{font-weight:700}.pdfdoc .kpl{margin-top:4px}.pdfdoc .kptag{margin-right:6px;font-weight:700}.pdfdoc .kpold{text-decoration:line-through;color:#666}";
+    box.prepend(css);
+    const d = (s) => s.split("-").reverse().join("/"), pick = (s) => { const e = w.querySelector(s); return e.value && !e.hidden ? e.selectedOptions[0].textContent : ""; };
+    const day = S.days > 0 ? (S.days === 1 ? "Hôm nay" : S.days + " ngày gần đây") : S.days < 0 ? [S.from && "từ " + d(S.from), S.to && "đến " + d(S.to)].filter(Boolean).join(" ") : "Tất cả các ngày";
+    const sub = [day, S.op && w.querySelector(`[data-kpop="${S.op}"]`).textContent, pick("[data-kpwho]"), pick("[data-kpbr]"), S.q.trim() && "Tìm: " + S.q.trim(), G.length > PDF_MAX ? `${PDF_MAX} thao tác mới nhất trong ${vnd(G.length)} thao tác` : `${G.length} thao tác`, S.next && G.length <= PDF_MAX && "còn phần cũ hơn chưa tải"].filter(Boolean).join(" · ");
+    return A().exportPdf(box, "Lịch sử chỉnh sửa", sub);
+  }
 
   /* Xóa lịch sử (CR-010): chỉ Admin, Chủ shop; server kiểm lại và ghi dấu vết không xóa được. */
   const canWipe = () => !!(g(() => A().isOwn, false) || g(() => A().admin, false));

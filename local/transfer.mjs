@@ -106,6 +106,9 @@ export function step(db, b, who, now = Date.now()) {
     const old = own(db.transfers, id);
     if (old?.by === who.uid) return { ops: [], doc: old }; // gửi lại do mất mạng
     if (old || own(db.bmoves, id)) return bad(409, "Phiếu này đã có, tải lại trang");
+    // was: các mã phiếu máy này gửi trước đó mà không nhận được trả lời. Có mã đã tới nơi thì hỏi lại, không lập thêm phiếu.
+    const sent = (Array.isArray(b.was) ? b.was.slice(0, 20) : []).find((i) => { const t = own(db.transfers, i); return t?.by === who.uid && t.st !== "cancel"; });
+    if (sent) return { sent, qty: sum(db.transfers[sent].lines) };
     if (b.type !== "in" && b.type !== "back") return bad(400, "invalid-argument");
     const br = own(db.branches, b.br), lines = clean(b.lines), fee = b.type === "in" ? +b.fee || 0 : 0;
     if (!br || br.status === "deleted") return bad(400, "Chọn chi nhánh đang hoạt động");

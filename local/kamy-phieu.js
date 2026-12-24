@@ -19,7 +19,7 @@
   const TAB = { huy: "Đã hủy", xoa: "Đã xóa", sua: "Đã sửa" };
   const KIND = {
     moves: "Phiếu kho, bán hàng", transfers: "Phiếu chuyển hàng", bmoves: "Phiếu chi nhánh", payments: "Thu chi", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng", cutords: "Phiếu cắt hàng", ships: "Phiếu trở hàng",
-    mprod: "Phiếu sản xuất", mpay: "Trả tiền công", matmv: "Phiếu NVL", msupay: "Trả tiền NCC NVL", capital: "Vốn, chi phí", products: "Mã hàng", partners: "Khách, NCC", mats: "Nguyên vật liệu", msup: "NCC nguyên vật liệu", bom: "Định mức", branches: "Chi nhánh", chat: "Tin nhắn",
+    mprod: "Phiếu sản xuất", mpay: "Trả tiền công", matmv: "Phiếu NVL", msupay: "Trả tiền NCC NVL", capital: "Vốn, chi phí", products: "Mã hàng", partners: "Khách, NCC", mats: "Nguyên vật liệu", msup: "NCC nguyên vật liệu", munits: "Xưởng, nhà gia công", bom: "Định mức", branches: "Chi nhánh", chat: "Tin nhắn",
   };
   const SLIP = ["moves", "bmoves", "payments", "bpays", "picks", "cutords", "ships", "mprod", "mpay", "matmv", "msupay", "capital"];
   const KINDS = { huy: ["moves", "transfers"], xoa: Object.keys(KIND).filter((k) => k !== "moves" && k !== "transfers"), sua: SLIP };

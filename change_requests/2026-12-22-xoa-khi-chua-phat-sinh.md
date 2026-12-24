@@ -52,5 +52,5 @@ Sửa một lỗ hổng: hiện xóa mã NVL còn tồn làm giá trị kho, V�
 - Màn chi tiết vải có nút "Xóa mã vải".
 - Mã hàng chưa có hàng, chưa có phiếu: nút Dừng kinh doanh hỏi "Xóa hẳn mã này?"; đã có thì vẫn chỉ dừng kinh doanh (CR-016).
 - Xóa cần mật mã và lý do, ghi Lịch sử chỉnh sửa; xóa mã hàng ghi vào nhật ký xóa như trước.
-- Khôi phục: khách và mã hàng đã xóa khôi phục được ở màn "Phiếu đã hủy, xóa" như trước. Chưa làm: khôi phục mã NVL, vải, NCC vải NVL, xưởng (app gốc chưa có; các mã này chỉ xóa được khi trống nên không mất số liệu).
-- Kiểm bằng: `test/usecheck.test.mjs`, XO-01..05.
+- Khôi phục: khách và mã hàng đã xóa khôi phục được ở màn "Phiếu đã hủy, xóa" như trước. Mã NVL, vải, NCC vải NVL cũng khôi phục được (app gốc có sẵn, ghi chú trước đây ghi sai). Xưởng khôi phục được từ 24/12/2026: lúc xóa có ghi nhật ký; xưởng xóa trước đó không có nhật ký nên không lấy lại được.
+- Kiểm bằng: `test/usecheck.test.mjs`, XO-01..05, VN-02, VN-03.

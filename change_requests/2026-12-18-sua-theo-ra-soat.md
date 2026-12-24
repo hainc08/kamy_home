@@ -3,8 +3,8 @@
 - Ngày yêu cầu: 18/12/2026
 - Người yêu cầu: chủ dự án (trả lời báo cáo rà soát luồng và kiểm thử tích hợp)
 - Commit demo: 47e585f
-- Spec đã chốt: Chưa (chờ duyệt bản đối chiếu với báo cáo của khách, nhóm E)
-- Trạng thái dev: Đã merge vào dev — commit c0c059e, ngày 19/12/2026; đã lên trang dev. Còn cập nhật spec và việc nhỏ ở cuối file
+- Spec đã chốt: Rồi (24/12/2026, `docs/spec/01` BR-ADJ-03, `06` §6.9)
+- Trạng thái dev: Đã merge vào dev — commit c0c059e, ngày 19/12/2026; đã lên trang dev. Việc nhỏ ở cuối file
 
 ## Yêu cầu (nguyên văn)
 
@@ -34,6 +34,6 @@
 ## Còn lại / ghi chú
 
 - Phân quyền chặt hơn ở server (câu 3): tạm hoãn theo yêu cầu.
-- Màn Lịch sử thay đổi chưa có xuất PDF (quy ước giao diện của khách); lọc từ ngày đến ngày mới có trên dev.
+- Màn Lịch sử chỉnh sửa có nút Xuất PDF từ 24/12/2026 (đúng phần đang lọc, tối đa 200 thao tác mỗi file, cần quyền `x_pdf`); lọc từ ngày đến ngày mới có trên dev.
 - Hỏi lý do khi sửa tồn: bản mới của khách hỏi ở mọi lần sửa; cần gộp khi nhận bản mới.
 - Runbook mục 4, 5, 6 đã sửa theo khi đưa sang dev.

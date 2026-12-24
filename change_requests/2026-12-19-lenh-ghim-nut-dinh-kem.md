@@ -3,8 +3,8 @@
 - Ngày yêu cầu: 19/12/2026
 - Người yêu cầu: chủ dự án
 - Commit demo: 5f14d8a
-- Spec đã chốt: Chưa
-- Trạng thái dev: Đã merge vào dev — commit f29f121, ngày 19/12/2026; đã lên trang dev. Còn cập nhật spec
+- Spec đã chốt: Rồi (24/12/2026, `docs/spec/06` BR-AI-04)
+- Trạng thái dev: Đã merge vào dev — commit f29f121, ngày 19/12/2026; đã lên trang dev
 
 ## Yêu cầu (nguyên văn)
 

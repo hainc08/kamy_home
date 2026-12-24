@@ -168,6 +168,7 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 ### 3.7a Xóa khi chưa phát sinh (CR-029)
 
 - Mã NVL, mã vải, NCC vải NVL, xưởng, khách, NCC hàng, mã hàng: xóa được khi tồn bằng 0 và không còn phiếu nào chưa hủy, chưa xóa dùng tới (luật `local/usecheck.mjs`). Chưa đủ thì nút Xóa báo lý do ("Còn tồn 12 cuộn", "Có 3 phiếu NVL, vải đang dùng tới"), server cũng trả 409.
+- Khôi phục: mã NVL, mã vải, NCC vải NVL, xưởng, khách, mã hàng đã xóa đều khôi phục được ở "Phiếu đã hủy, xóa, sửa" (`06` §6.10), chỉ Admin, Chủ shop. Xưởng thuộc công đoạn đã bị xóa thì không khôi phục được.
 - Màn chi tiết vải có nút "Xóa mã vải". Mã hàng chưa có hàng, chưa có phiếu (tạo nhầm) thì nút Dừng kinh doanh hỏi xóa hẳn; đã có thì giữ CR-016.
 - Xóa cần mật mã và lý do, ghi Lịch sử chỉnh sửa.
 - Phiếu sau bị xóa, hủy (CR-024 mục 5): xóa phiếu sản xuất có dòng cắt thì phiếu cắt về Chờ cắt; hủy phiếu bán thì phiếu sắp hàng mở lại; xóa phiếu sắp hàng đã chia vào trở hàng thì trở hàng trả lại số đã chia. App hỏi rõ trước khi làm.

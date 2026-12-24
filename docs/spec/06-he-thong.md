@@ -98,7 +98,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 
 ## 6.7 Cài đặt
 
-- `settings/app` (chủ): `names` (đổi tên 12 nhãn: tab phiếu, công đoạn, tiêu đề hóa đơn), `shop {name, addr, phone, logo}`, `theme` (8 màu, mặc định #d81b60), `hide {views[], types[]}` (ẩn phieu, khach, don, tien, baocao, chat và các tab phiếu; giữ ≥ 1), `def {method, colors[], sizes[]}`.
+- `settings/app` (Admin, Chủ shop ghi): `names` (đổi tên 12 nhãn: tab phiếu, công đoạn, tiêu đề hóa đơn), `shop {name, addr, phone, logo}`, `theme` (8 màu, mặc định #d81b60), `hide {views[], types[]}` (ẩn phieu, khach, don, tien, baocao, chat và các tab phiếu; giữ ≥ 1), `def {method, colors[], sizes[]}`.
 - Theo từng máy: ngôn ngữ vi/en/zh; cỡ chữ Nhỏ 0,9 / Vừa 1 / To 1,12 / Rất to 1,25.
 - Đa ngôn ngữ: từ điển có sẵn; phần thiếu "Dịch nốt bằng AI" → `settings/i18n_{lang}`.
 - localStorage (theo máy): bản nháp, cài đặt máy, cache đầu kỳ, câu hỏi AI gần nhất (30), chuông, mốc đã đọc, đếm sai PIN, khổ tem. Nhạc người dùng trong IndexedDB.
@@ -119,6 +119,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - BR-AI-01. AI chỉ điền sẵn; mọi ghi dữ liệu do người dùng bấm lưu. Lệnh sửa/xóa qua PIN.
 - BR-AI-02. Mức model: `quick` khi không đính kèm, `default` khi có ảnh/file.
 - BR-AI-03. Bản web: gọi qua `/api/ai` ở server khi có `ANTHROPIC_API_KEY`; không có khóa → ẩn nút AI, app dùng tay đủ; lỗi/bận → đường dự phòng "chép lệnh sang ChatGPT, Gemini…".
+- BR-AI-04. Chưa bật AI (CR-002): lệnh ghim và nút đính kèm vẫn hiện với người có `x_ai`. Chữ gõ tay chạy bằng phần tìm có sẵn. Gửi file hoặc lệnh app không tự xử lý được thì mở bảng "Nhờ app AI khác đọc giúp" (chép lệnh, ảnh sang ChatGPT, Gemini rồi dán kết quả về, kiểm tra trước khi lưu). Lệnh ghim lưu theo từng máy.
 - Giọng nói: Web Speech API vi-VN ở nút 🎤.
 
 ## 6.9 Lịch sử chỉnh sửa (CR-005, CR-010)
@@ -131,6 +132,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - BR-LS-02. Xóa một mục: mật mã và lý do; xóa cả cụm của thao tác đó, gồm dòng đang ẩn.
 - BR-LS-03. Xóa tất cả: mật khẩu bảo mật, server kiểm, sai 5 lần khóa 5 phút. Không theo bộ lọc. Có nút tải lịch sử về máy (JSON) trước khi xóa.
 - BR-LS-04. Mỗi lần xóa ghi một dòng: ai, lúc nào, bao nhiêu dòng, lý do. Dòng này không xóa được.
+- BR-LS-05. Xuất PDF (quyền `x_pdf`): đúng phần đang lọc và đang tìm, tối đa 200 thao tác mới nhất mỗi file, đầu tờ ghi bộ lọc và số thao tác.
 - Không đụng tới Nhật ký hủy xóa (§6.5) và không nằm trong sao lưu. Xóa lịch sử thì thẻ Đã sửa (§6.10) của thời gian đó cũng mất, màn xóa có báo.
 
 ## 6.10 Phiếu đã hủy, xóa, sửa (CR-015)

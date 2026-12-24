@@ -37,7 +37,7 @@ Thiết kế: `docs/superpowers/specs/2026-12-19-phan-quyen-tai-khoan-design.md`
 
 - Sai mật khẩu 5 lần thì khóa tên đó 15 phút (BR-AU-02): người ngoài biết tên tài khoản có thể cố tình nhập sai để Admin không vào được. Đổi quy tắc cần chủ dự án duyệt.
 - Server chưa chặn từng quyền chi tiết của Bán hàng, Thủ kho (NV-02, NV-05, NV-06): mới ẩn trên màn hình.
-- Chủ shop không lưu được Cài đặt, gồm công đoạn sản xuất và danh mục chi phí (spec 7.4).
+- Đã làm (24/12/2026): Chủ shop lưu được màn Cài đặt chung; công đoạn sản xuất cần quyền `m_edit`; danh mục chi phí, bảng lương hay dùng cần quyền `i_edit` (Kế toán cũng lưu được). Tồn quỹ đầu kỳ vẫn chỉ Admin ghi.
 - Xóa tài khoản mà database lỗi đúng bước cuối thì tên và email bị giữ lại, chưa tạo lại được.
 - Tải lại hoặc đóng trang lúc đang sửa dở ở màn chi tiết thì mất phần chưa lưu, không hỏi.
 - Chưa làm: gửi báo cáo hằng ngày qua email.

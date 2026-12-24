@@ -6,8 +6,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 | Mã | Ngày | Nội dung | Commit demo | Spec đã chốt | Trạng thái dev |
 | --- | --- | --- | --- | --- | --- |
-| [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Chưa | Đã merge vào dev — c0c059e, 19/12/2026 |
-| [CR-002](2026-12-19-lenh-ghim-nut-dinh-kem.md) | 19/12/2026 | Khôi phục lệnh ghim và nút đính kèm ảnh, file ở các ô tìm kiếm | 5f14d8a | Chưa | Đã merge vào dev — f29f121, 19/12/2026 |
+| [CR-001](2026-12-18-sua-theo-ra-soat.md) | 18/12/2026 | Tồn âm cho nhập + lý do kiểm kê, quyền tồn đầu kỳ, quản lý nhân viên, chặn nhân viên đã xóa, lịch sử thay đổi | 47e585f | Rồi | Đã merge vào dev — c0c059e, 19/12/2026 |
+| [CR-002](2026-12-19-lenh-ghim-nut-dinh-kem.md) | 19/12/2026 | Khôi phục lệnh ghim và nút đính kèm ảnh, file ở các ô tìm kiếm | 5f14d8a | Rồi | Đã merge vào dev — f29f121, 19/12/2026 |
 | [CR-003](2026-12-19-phan-quyen-tai-khoan.md) | 19/12/2026 | Đăng nhập bằng tài khoản, 3 cấp Admin, Chủ shop, Member; giao việc cắt, giao hàng; trang việc; màn Nhân viên danh sách → chi tiết | Không có (làm thẳng trên dev) | Rồi, 19/12/2026 | Đã merge vào dev — 7756277, 19/12/2026 (chờ test) |
 | [CR-004](2026-12-19-chuyen-hang-hai-ben-xac-nhan.md) | 19/12/2026 | Chuyển hàng sang chi nhánh phải được chi nhánh và kho tổng xác nhận, hủy phiếu có lý do và bên kia đồng ý | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 005ed92, 20/12/2026 (chờ test) |
 | [CR-005](2026-12-19-mat-ma-ly-do-lich-su-chinh-sua.md) | 19/12/2026 | Sửa, hủy, xóa phải nhập mật mã và lý do; màn Lịch sử chỉnh sửa dưới mục Chi nhánh | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
@@ -67,9 +67,6 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 
-- CR-001, CR-002: chưa cập nhật vào `docs/spec/`.
-- CR-001: màn lịch sử chưa xuất được PDF.
-- CR-003: Chủ shop chưa lưu được Cài đặt (công đoạn sản xuất, danh mục chi phí).
 - CR-003: quy tắc khóa 15 phút khi sai mật khẩu 5 lần, chờ chủ dự án quyết.
 - CR-003: chưa gửi báo cáo hằng ngày qua email.
 

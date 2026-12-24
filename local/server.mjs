@@ -269,7 +269,8 @@ function canWrite(u, c, id) {
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
   // Tồn đầu kỳ: Admin hoặc người được ủy quyền "Ghi vốn, chi phí, NVL". Cài đặt khác: chỉ Admin.
-  if (c === "settings") return (id === "openstock" && hasRight(u, "f_edit")) || (id === "stages" && hasRight(u, "m_edit"));
+  // app: màn Cài đặt chung, chỉ Admin, Chủ shop. expmulti: hạng mục chi phí, bảng lương hay dùng ở form chi phí của cửa hàng chính.
+  if (c === "settings") return (id === "openstock" && hasRight(u, "f_edit")) || (id === "stages" && hasRight(u, "m_edit")) || (id === "app" && u.role === "shop") || (id === "expmulti" && hasRight(u, "i_edit") && (u.role === "shop" || !branchOf(u)));
   if (c === "members") return id === u.uid;
   return true;
 }
@@ -582,6 +583,7 @@ async function transferApi(req, b, whoNow) {
     const atBr = brUser(u);
     if (atBr && b.a === "create") b = { ...b, lines: costLines(db, b.lines) };
     const r = xfStep(db, { ...b, reason }, who);
+    if (r.sent) return { sent: r.sent, qty: r.qty };
     if (r.error) throw new Deny(r.status, r.error);
     if (r.ops.length) { const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error); }
     return { ok: true, st: r.doc.st, doc: atBr ? see(db, atBr, u.uid, "transfers", b.id, r.doc, seesCost(u)) : r.doc };
@@ -969,7 +971,7 @@ const HTML_FIXES = {
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
      "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),paInG:(k,b)=>paInG(k,b),openPartner:i=>openPartner(i),openProduct:c=>openProduct(c),supForm:i=>supForm(i),mUnitForm:(i,s)=>mUnitForm(i,s),balance:i=>balance(i)," +
      // CR-006 B (kamy-dauky.js), gợi ý mã (kamy-goiy.js)
-     "get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),get PRD(){return PRD},renderProd:()=>renderProd(),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+     "exportPdf:(...a)=>exportPdf(...a),get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),get PRD(){return PRD},renderProd:()=>renderProd(),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
   ],
   // Mã trùng, tên trùng (CR-006 A, CR-014 C, kamy-trung.js): ô tên mang theo loại và nơi, "Dùng người này" trả luôn người đang có.
   // Thêm khách từ chi nhánh thì truyền chi nhánh ngay lúc tạo, không tạo thành khách xưởng rồi mới chuyển.
@@ -1293,6 +1295,15 @@ const HTML_FIXES = {
     ["if('fvmat' in d)return matView(id);", "if('fvmat' in d)return matView(id);if('fvdel' in d){if(window.kpXoa&&kpXoa.no('mats',id))return;matView(id);return setTimeout(()=>{const x=$('#sh [data-md]');if(x)x.click()},0)}"],
     ["$('#fdel').onclick=()=>R('p_del')?delProduct(editing):toast('Bạn chưa được cấp quyền xóa mã');", "$('#fdel').onclick=()=>R('p_del')?delProduct(editing):toast('Bạn chưa được cấp quyền xóa mã');window.kpLogDel=logDel;"],
   ],
+  // CR-029: xóa xưởng, nhà gia công cũng ghi Nhật ký hủy xóa và khôi phục được như NVL, NCC.
+  khoi_phuc_xuong: [
+    ["try{await db.doc('munits/'+id).delete();delete MU[id];renderProd();toast('Đã xóa')}", "try{await db.doc('munits/'+id).delete();delete MU[id];logDel('munit',(STG[st]||'Xưởng')+' · '+x.name,[x.phone,x.note].filter(Boolean).join(' · '),{...x,id});renderProd();toast('Đã xóa')}"],
+    ["{const XK=['capital','msup',", "{const XK=['munit','capital','msup',"],
+    ["const L0={capital:'Xóa chi phí, vốn',", "const L0={munit:'Xóa xưởng, nhà gia công',capital:'Xóa chi phí, vốn',"],
+    ["else if(k==='msup'){if(MSUP[d.id])", "else if(k==='munit'){if(MU[d.id])return toast('Xưởng này đang có rồi');if(!STG[d.stage])return toast('Công đoạn của xưởng này không còn nên không khôi phục được.',5000);await db.doc('munits/'+d.id).set(noId(d));MU[d.id]=noId(d);try{renderProd()}catch{}}\n    else if(k==='msup'){if(MSUP[d.id])"],
+  ],
+  // CR-003: Chủ shop sửa được màn Cài đặt chung như Admin (server: canWrite settings/app).
+  cai_dat_chu_shop: [["function openSettings(){const own=isOwn,", "function openSettings(){const own=isOwn||!!(window.kpBoss&&kpBoss()),"]],
   // Soát cuối CR-024: chi tiết Tồn quỹ có dòng bán thanh lý (khớp tổng); hủy đơn mở lại phiếu sắp hàng thì nhớ đơn cũ (was) để Cần kiểm tra báo khi đơn được khôi phục
   soat_cr024: [
     ["add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,-(+y.amount||0))}}catch{}", "add(y.kind==='exp'?'Chi phí hoạt động':y.kind==='draw'?'Rút tiền':'Chi đầu tư',y,-(+y.amount||0))}}catch{}try{for(const d of MP)if(ok(d)&&d.op==='dmg'&&d.kind!=='gift'&&+d.total>0)add('Bán thanh lý hàng hỏng',d,+d.total)}catch{}"],
