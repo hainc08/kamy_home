@@ -161,6 +161,25 @@ Mật mã thao tác (PIN) và mật khẩu bảo mật trong app do Admin tự �
 
 Admin của bản cũ thành Chủ shop bên Bán vải (Admin chỉ có ở `OWNER_EMAILS`). Mật khẩu cũ dùng tiếp được, trừ tài khoản gộp thì dùng mật khẩu Kamyhome.
 
+## 6c. AI bằng Cloudflare (CR-035)
+
+Bật:
+
+1. Tạo tài khoản ở dash.cloudflare.com, dùng gói miễn phí, không đăng ký gói trả phí: khi đó hết lượt chỉ báo lỗi, không bị tính tiền.
+2. Vào **Workers AI** → **Use REST API** → **Create a Workers AI API Token**. Chép khóa. Cùng trang đó, chép **Account ID** (32 ký tự).
+3. Trên máy: điền `CF_ACCOUNT_ID=` và `CF_AI_TOKEN=` vào `local/.env`. Trên Hostinger: thêm hai biến môi trường cùng tên. Không gửi khóa qua chat, email, không đưa lên git.
+4. Khởi động lại server. Thử bằng dữ liệu giả: `node test/ui/ai-thu.mjs`.
+
+Tắt: xóa một trong hai biến rồi khởi động lại. Lộ khóa: vào Cloudflare xóa khóa đó, tạo khóa mới.
+
+Log có dòng `AI: ...` cho từng lượt (thời gian, lượt đã dùng trong ngày). Số lượt đếm lại từ 0 khi server khởi động lại; hạn mức 10.000 đơn vị mỗi ngày do Cloudflare tự chặn.
+
+| Log | Nghĩa |
+| --- | --- |
+| `Cloudflare trả 429 mã 3036` | Hết lượt miễn phí, 7 giờ sáng mai có lại |
+| `Cloudflare trả 429 mã 3040` | Cloudflare đang bận, thử lại sau |
+| `Cloudflare trả 401` hoặc `403` | Khóa sai, hết hạn hoặc thiếu quyền Workers AI |
+
 ## 7. Theo dõi và sự cố
 
 - **UptimeRobot** (hoặc tương đương): kiểm `https://<domain>/healthz` mỗi 5 phút, báo về email/Zalo IT khi không trả 200.

@@ -3,7 +3,7 @@
  * db: giống Firestore (collection/doc/add/set{merge}/update/get/delete/orderBy/onSnapshot/acquire),
  *     đồng bộ qua /api/events. merge/update trộn ở server để hai máy không ghi đè nhau.
  * user: người đang đăng nhập (màn đăng nhập là login.html, server phục vụ khi chưa có phiên).
- * sample (AI): tắt (trả null). sample_tay: thay thế khi AI tắt, app chỉ nhận nó khi nhóm HTML_FIXES
+ * sample (AI, CR-035): gọi POST /api/ai khi server có khóa Cloudflare; chưa có thì trả null. sample_tay: thay thế khi AI tắt, app chỉ nhận nó khi nhóm HTML_FIXES
  *     ai_tat_van_hien khớp; mọi lần gọi báo 'rate_limited' để app mở bảng "Nhờ app AI khác".
  */
 (function () {
@@ -333,11 +333,53 @@
   };
   const sampleTay = Object.assign(() => aiOff(), { json: () => aiOff(), limits: async () => ({ images: true }) });
 
+  // AI qua server (CR-035). Lỗi có code như trên claude.ai để app tự mở bảng "Nhờ app AI khác"; text là câu báo cho người dùng.
+  const b64 = (blob) => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(err("bad_image")); f.readAsDataURL(blob); });
+  async function aiImg(blob) { // Cloudflare chỉ nhận ảnh thường, cỡ vừa phải
+    if (typeof blob === "string") return blob;
+    if (/^image\/(jpeg|png|webp)$/.test(blob.type) && blob.size < 2e6) return b64(blob);
+    const bm = await createImageBitmap(blob), k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement("canvas");
+    c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.85);
+  }
+  async function aiCall(body, onText, signal) {
+    const lost = () => Object.assign(err("unavailable"), { text: "Không gọi được AI. Kiểm tra mạng rồi thử lại." });
+    let r; try { r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal }); } catch (e) { throw e.name === "AbortError" ? e : lost(); }
+    if (r.status === 403) throw Object.assign(err("not_allowed"), { text: "Bạn chưa được cấp quyền dùng AI." });
+    if (r.status === 413 || r.status === 400) throw Object.assign(err("too_large"), { text: "Tài liệu quá lớn hoặc ảnh không đọc được. Gửi ít hơn rồi thử lại." });
+    if (!r.ok || !r.body) throw lost();
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", last = null;
+    const line = (s) => { if (!s.trim()) return; const x = JSON.parse(s); if ("t" in x) onText?.({ text: x.t }); else last = x; };
+    try { for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const L = buf.split("\n"); buf = L.pop(); L.forEach(line); } line(buf); } catch (e) { throw e.name === "AbortError" ? e : lost(); }
+    if (!last) throw lost();
+    if (last.error) throw Object.assign(err(last.error), { text: last.text });
+    return last;
+  }
+  const aiMsgs = (m) => (typeof m === "string" ? [{ role: "user", content: m }] : m.map((x) => ({ role: x.role === "assistant" ? "assistant" : "user", content: String(x.content ?? "") })));
+  async function aiChat(input, { onText, tools = [], images = [], signal } = {}) {
+    const messages = aiMsgs(input), imgs = await Promise.all([...images].map(aiImg));
+    const T = tools.map((t) => ({ name: t.name, description: t.description, parameters: t.inputSchema }));
+    for (let i = 0; ; i++) {
+      const r = await aiCall({ messages, images: imgs, tools: i < 4 ? T : [] }, onText, signal);
+      if (!r.calls?.length || i >= 4) { if (T.length && r.text) onText?.({ text: r.text }); return { text: r.text }; }
+      messages.push({ role: "assistant", content: r.text || "", tool_calls: r.calls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: c.arguments } })) });
+      for (const c of r.calls) {
+        let v; try { const t = tools.find((x) => x.name === c.name); v = t ? await t.execute(JSON.parse(c.arguments || "{}")) : "Không có công cụ này"; } catch { v = "Công cụ bị lỗi"; }
+        messages.push({ role: "tool", tool_call_id: c.id, content: typeof v === "string" ? v : JSON.stringify(v ?? null) });
+      }
+    }
+  }
+  const sample = Object.assign(aiChat, {
+    json: async (prompt, { images = [], signal } = {}) => (await aiCall({ messages: aiMsgs(prompt), images: await Promise.all([...images].map(aiImg)), json: true }, null, signal)).json,
+    limits: async () => ({ images: true }),
+  });
+
   const services = { db, user, sample: null, sample_tay: CUT ? null : sampleTay, assets: CUT ? null : assets, downloads, dictation: makeDictation() };
   ready.then(connect);
   window.claude = {
     use: async (name) => {
       if (name === "db" || name === "user" || name === "assets") await ready;
+      if (name === "sample") return (await ready).ai && !CUT ? sample : null;
       return services[name] ?? null;
     },
   };

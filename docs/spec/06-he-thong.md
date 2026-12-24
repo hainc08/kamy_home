@@ -118,7 +118,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 
 - BR-AI-01. AI chỉ điền sẵn; mọi ghi dữ liệu do người dùng bấm lưu. Lệnh sửa/xóa qua PIN.
 - BR-AI-02. Mức model: `quick` khi không đính kèm, `default` khi có ảnh/file.
-- BR-AI-03. Bản web: gọi qua `/api/ai` ở server khi có `ANTHROPIC_API_KEY`; không có khóa → ẩn nút AI, app dùng tay đủ; lỗi/bận → đường dự phòng "chép lệnh sang ChatGPT, Gemini…".
+- BR-AI-03. Bản web: gọi qua `/api/ai` ở server (Cloudflare Workers AI, `local/ai.mjs`, CR-035) khi có `CF_ACCOUNT_ID`, `CF_AI_TOKEN`, người dùng có `x_ai`; giới hạn 200 lượt mỗi ngày cả shop, 20 lượt mỗi phút một người; hết lượt miễn phí thì nghỉ tới 7 giờ sáng hôm sau; không có khóa → ẩn nút AI, app dùng tay đủ; lỗi/bận → đường dự phòng "chép lệnh sang ChatGPT, Gemini…".
 - BR-AI-04. Chưa bật AI (CR-002): lệnh ghim và nút đính kèm vẫn hiện với người có `x_ai`. Chữ gõ tay chạy bằng phần tìm có sẵn. Gửi file hoặc lệnh app không tự xử lý được thì mở bảng "Nhờ app AI khác đọc giúp" (chép lệnh, ảnh sang ChatGPT, Gemini rồi dán kết quả về, kiểm tra trước khi lưu). Lệnh ghim lưu theo từng máy.
 - Giọng nói: Web Speech API vi-VN ở nút 🎤.
 

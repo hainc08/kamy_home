@@ -43,6 +43,7 @@ import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { fxPayBad, fxSlipBad } from "./tygia.mjs";
 import { recalc, SLOW, FAST } from "./tygialo.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
+import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -233,6 +234,10 @@ const vai = moVai(vaiConfig(process.env, DATA), {
   who: (req) => vaiAcc(whoAny(req)), get: (uid) => vaiAcc(userByKey(keyOfUid(uid))), sid: (req) => sidOf(req),
   list: () => Object.keys(users).map((k) => vaiAcc(userByKey(k))).filter(Boolean), home: (uid) => isMember(userByKey(keyOfUid(uid))),
 });
+/* ---------- AI (CR-035, ai.mjs): khóa Cloudflare chỉ ở server ---------- */
+const AI_CFG = aiConfig(process.env), ai = makeAi(AI_CFG);
+if (AI_CFG.half && !AI_CFG.on) console.error("AI chưa bật: CF_ACCOUNT_ID phải đủ 32 ký tự và phải có CF_AI_TOKEN.");
+const canAi = (u) => ai.on && isMember(u) && !isWorker(u) && hasRight(u, "x_ai");
 // Quyền chi tiết của nhân viên: staff/{uid}.rights. Lời mời (invites) của bản cũ không còn cấp quyền.
 // Admin luôn đủ quyền. Chủ shop theo quyền Admin đặt (CR-023); bản ghi từ trước chưa có rv thì đủ quyền.
 // Bản ghi đời cũ thiếu khóa thì bù như rightsOf của app: s_pick theo s_out, m_view/m_edit/m_done theo s_in, m_pay theo k_pay.
@@ -1810,6 +1815,8 @@ const HTML_FIXES = {
     ["function editOrder(id){const m=MV.find(x=>x.id===id);if(!m||m.type==='adj')return;", "function editOrder(id){const m=MV.find(x=>x.id===id);if(!m||m.type==='adj')return;if(m.toBr)return brDoc(id);"],
     ["const m=MV.find(x=>x.id===t.dataset.undo);if(!m)return;", "const m=MV.find(x=>x.id===t.dataset.undo);if(!m)return;if(m.toBr)return brDoc(m.id);"],
   ],
+  // CR-035: lệnh AI "thêm nhân viên…" tìm ô nhập của màn Nhân viên cũ; màn mới (kamy-tai-khoan.js) không có ô đó.
+  ai_nhan_vien: [["if(!await nav('nhanvien'))return;await renderStaff();\n", "if(!await nav('nhanvien'))return;await renderStaff();if(!$('#ivE'))return toast('Tạo tài khoản, đổi vai trò, khóa tài khoản ngay ở màn Nhân viên này.',5000);\n"]],
   // CR-043: nút ở màn chi nhánh theo đúng quyền như cửa hàng chính (server: rightcheck.mjs); form phiếu chi nhánh có thanh loại phiếu và menu. Đặt sau nhap_chi_nhanh.
   chi_nhanh_quyen: [
     ["canType('out')&&['ret','↩️ Khách trả (hoàn trả)']", "canType('ret')&&['ret','↩️ Khách trả (hoàn trả)']"],
@@ -2072,7 +2079,7 @@ const server = http.createServer(async (req, res) => {
     if (u && isWorker(u) && (p.startsWith("/api/") || (p.startsWith("/_blob/") && !shipImg()))) return send(res, 403, { error: "permission-denied" });
     if (p === "/api/me") {
       if (!u) return whoAny(req) ? send(res, 403, { error: "permission-denied" }) : send(res, 401, { error: "login" });
-      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH, guard: GUARD, vai: vai.state !== "off" && u.vai ? 1 : 0 });
+      return send(res, 200, { uid: u.uid, user: u.user, email: u.email, name: u.name, owner: u.owner, role: u.role, member: isMember(u), demo: NO_AUTH, guard: GUARD, ai: ai.on && isMember(u) && !isWorker(u) ? 1 : 0, vai: vai.state !== "off" && u.vai ? 1 : 0 });
     }
     if (!u && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return whoAny(req) ? send(res, 403, { error: "permission-denied" }) : send(res, 401, { error: "session_expired" });
 
@@ -2332,6 +2339,21 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { items, next, people });
     }
     // Mục phiếu đã hủy, xóa, sửa (CR-015). ?tab=huy|xoa|sua, from=&to= (ms, lúc hủy/xóa/sửa), kind=<nhóm,nhóm>, br=<mã>|main, limit=, before=<next>
+    // AI (CR-035): không ghi dữ liệu nào, chỉ trả lời. JSON thì trả một lần; trò chuyện thì trả dần từng dòng {t}, dòng cuối {text, calls} hoặc {error}.
+    if (req.method === "POST" && p === "/api/ai") {
+      if (!canAi(u)) return send(res, 403, { error: "permission-denied" });
+      const b = await jsonBody(req, 25e6).catch(() => null), q = aiCheck(b);
+      still(); if (!canAi(u)) return send(res, 403, { error: "permission-denied" });
+      if (typeof q === "string") return send(res, q === "too_large" ? 413 : 400, { error: q });
+      const off = new AbortController(); res.on("close", () => { if (!res.writableFinished) off.abort(); });
+      const out = (x) => {
+        if (off.signal.aborted) return;
+        if (!res.headersSent) res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" });
+        res.write(JSON.stringify(x) + "\n");
+      };
+      try { out(await ai.run(q, { uid: u.uid, signal: off.signal, onText: q.json ? null : (t) => out({ t }) })); } catch (e) { if (!e.ai) throw e; out({ error: e.ai.code, text: e.ai.text }); }
+      return res.end();
+    }
     if (req.method === "GET" && (p === "/api/slips" || p === "/api/slips/one")) {
       if (!canHistory(u)) return send(res, 403, { error: "permission-denied" });
       const viewer = viewerOf(u), all = viewer.boss, qs = url.searchParams;

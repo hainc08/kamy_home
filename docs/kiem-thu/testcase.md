@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 508 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 513 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -555,6 +555,18 @@ File `test/ui/y-khachle.mjs`, 6 ca.
 | KL-04 | CR-033 | Vừa | Khách có tên không trả: vẫn lưu, ghi nợ | Có Khách Một | Phiếu bán chọn Khách Một 2 × 200.000, không trả → Lưu | Lưu được, Khách Một nợ 400.000 |
 | KL-05 | CR-033 | Vừa | Phiếu khách lẻ cũ còn thiếu tiền vẫn sửa được ghi chú; chi nhánh bán khách lẻ trả thiếu bị chặn | Phiếu bán khách lẻ cũ 1 × 200.000 chưa trả; Q1 có hàng | Sửa ghi chú phiếu cũ → Lưu; Q1 bán khách lẻ 1 × 150.000 trả 100.000 | Phiếu cũ lưu ghi chú mới; phiếu chi nhánh không lưu, báo phải trả đủ 150.000 đ |
 | KL-06 | CR-033 | Cao | Sửa phiếu khách lẻ đã trả đủ, đổi tiền trả về 0: không lưu được | Phiếu bán khách lẻ 2 × 200.000 đã trả 400.000 | Sửa phiếu, tiền khách trả 0; rồi điền lại 400.000 và sửa ghi chú → Lưu | Tiền trả 0 thì nút Lưu khóa, báo phải trả đủ 400.000 đ; trả đủ thì lưu được, tiền thu vẫn 400.000 |
+
+## AI bằng Cloudflare (CR-035), Cloudflare giả ở test/ai-gia.mjs. Trả lời theo câu người dùng gõ.
+
+File `test/ui/z-ai.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| AI-02 | CR-035 | Cao | Gõ lệnh bán hàng: AI điền phiếu, chưa lưu; người dùng xem lại rồi mới lưu | Đã bật AI | Gõ “ban cho khach mot ao-01 den s 2” ở trang chủ | Mở phiếu kiểm tra có đủ khách, mã, số; kho chưa trừ tới khi lưu |
+| AI-03 | CR-035 | Cao | Hết lượt miễn phí: không treo, mở bảng Nhờ app AI khác, chuyện khác vẫn làm được | Cloudflare báo hết 10.000 đơn vị | Gõ một lệnh | Có bảng Nhờ app AI khác, không có phiếu nào được ghi |
+| AI-04 | CR-035 | Cao | Gửi ảnh phiếu: ảnh tới AI, phiếu nhập được điền sẵn | Một ảnh PNG đính kèm ở ô tìm | Đính kèm ảnh, gõ “nhap theo anh phieu” rồi gửi | AI nhận đúng một ảnh; phiếu nhập có 7 cái, chưa lưu |
+| AI-05 | CR-035 | Vừa | Trò chuyện: chữ hiện dần; công cụ trong mục Nghe nhạc chạy được | Đã bật AI | Gọi trò chuyện; hỏi “nhac nhe” | Trả lời đủ câu; công cụ mở nhạc được gọi |
+| AI-06 | CR-035 | Vừa | Lệnh “thêm nhân viên” mở màn Nhân viên và chỉ chỗ làm, không lỗi | Đã bật AI | Gõ “them nhan vien a” | Màn Nhân viên và lời nhắc |
 
 ## Tách tệp khách, đơn vị vận chuyển theo nơi; dùng chung do Admin, Chủ shop tích (CR-014 phần A)
 

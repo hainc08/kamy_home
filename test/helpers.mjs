@@ -20,7 +20,7 @@ export async function startServer({ env = {}, dir = tmpDir(), port } = {}, lan =
   const base = `http://127.0.0.1:${port}`;
   const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(KAMY_|MYSQL_|VAI_|DB_|OWNER_EMAILS)/.test(k)));
   const srv = spawn(process.execPath, [path.join(ROOT, "local", "server.mjs")], {
-    env: { ...clean, KAMY_DB: "file", KAMY_DATA_DIR: dir, PORT: String(port), HOST: "127.0.0.1", ...env }, stdio: "pipe",
+    env: { ...clean, CF_ACCOUNT_ID: "", CF_AI_TOKEN: "", KAMY_DB: "file", KAMY_DATA_DIR: dir, PORT: String(port), HOST: "127.0.0.1", ...env }, stdio: "pipe",
   });
   let out = ""; srv.stdout.on("data", (d) => (out += d)); srv.stderr.on("data", (d) => (out += d));
   // Chỉ nhận khi chính server này báo đang nghe: cổng vừa nhả có thể đã vào tay tiến trình khác, server đó cũng trả lời /healthz.
