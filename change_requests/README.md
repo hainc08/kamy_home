@@ -16,13 +16,13 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-008](2026-12-19-tao-ma-tiep-nho-gia-khach.md) | 19/12/2026 | Hỏi tạo mã mới tiếp; nhớ giá bán theo từng khách; giá lẻ, giá buôn riêng cho xưởng và từng chi nhánh | Không có | Có | **Đã merge vào dev — commit 6bc3d05, ngày 23/12/2026** |
 | [CR-009](2026-12-19-chi-nhanh-nhu-cua-hang-chinh.md) | 19/12/2026 | Chi nhánh có giao diện như cửa hàng chính; chi phí, lương, báo cáo từng chi nhánh chỉ chủ shop xem; nhập hàng NCC theo ủy quyền; server chỉ gửi dữ liệu của chi nhánh đó | Không có | Rồi | Đã merge vào dev — commit 6f5bd32, 7cbac2f, c824c81, 1909323, ngày 23/12/2026 |
 | [CR-010](2026-12-19-xoa-lich-su-thay-doi.md) | 19/12/2026 | Xóa từng mục hoặc xóa tất cả trong Lịch sử thay đổi, Admin và Chủ shop, có mật khẩu bảo mật | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 4276f6c, 20/12/2026 (chờ test) |
-| [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Vải trừ ngay khi người cắt bấm xong | Rồi, 24/12/2026 | Đã code, chưa merge vào dev |
+| [CR-011](2026-12-20-nguoi-cat-hoan-thanh-phieu.md) | 20/12/2026 | Lưu phiếu cắt phải chọn người cắt; người cắt điền đủ định mức, size, cây vải và tự hoàn thành phiếu, không cần Thủ kho xác nhận | Vải trừ ngay khi người cắt bấm xong | Rồi, 24/12/2026 | Đã merge vào dev — commit a942020, ngày 24/12/2026 |
 | [CR-012](2026-12-20-nguoi-giao-hoan-thanh-don.md) | 20/12/2026 | Phiếu trở hàng hiện ngay ở máy người giao; người giao chốt số thực tế hoặc hủy có lý do; chủ shop xác nhận cuối thành đơn bán | Không có | Có | **Đã merge vào dev — commit 058c3f9, ngày 23/12/2026** |
 | [CR-014](2026-12-20-tach-tep-khach-chan-trung-ten.md) | 20/12/2026 | Tách riêng tệp khách, NCC, đơn vị vận chuyển của từng nơi, có khách dùng chung; công nợ từng đơn vị vận chuyển; không cho trùng tên | Không có | Chưa | Phần C đã merge vào dev — commit 5c47cb9, ngày 21/12/2026 (chờ test); phần B đã merge vào dev — commit 9f77cb4, ngày 22/12/2026 (Sau khi trả hết nợ giảm đúng bằng nợ vận chuyển); phần A đã merge vào dev — commit c7325ee, ngày 23/12/2026 |
 | [CR-015](2026-12-20-muc-phieu-huy-xoa-sua-trong-cai-dat.md) | 20/12/2026 | Mục "Phiếu đã hủy, xóa, sửa" trong Cài đặt: gom một chỗ, tra theo ngày, khôi phục hoặc mở sửa lại | Không có | Cách làm, 20/12/2026 | Đã merge vào dev — commit 6b15e3e, ngày 20/12/2026 (chờ test) |
 | [CR-016](2026-12-20-khong-doi-xoa-ma-dung-kinh-doanh.md) | 20/12/2026 | Còn hàng thì không đổi mã; không xóa mã, chỉ dừng kinh doanh; không xóa màu, size còn hàng | Không có | Rồi, 20/12/2026 | Đã merge vào dev — 5815db0, 20/12/2026 (chờ test) |
 | [CR-017](2026-12-21-ban-nhap-nhanh-chan-phieu-thieu.md) | 21/12/2026 | Màn bán, nhập thấy hết màu và size trên điện thoại; phiếu thiếu giá, màu, số lượng không xác nhận được, có danh sách phiếu còn thiếu | Không có | Rồi | Đã merge vào dev — commit 10c77f3, ngày 21/12/2026 (chờ test) |
-| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Rồi, 24/12/2026 | Đã code, chưa merge vào dev |
+| [CR-018](2026-12-21-doi-chieu-thua-thieu-san-xuat.md) | 21/12/2026 | Đối chiếu thừa, thiếu khi nhập kho: chọn nhà gia công hoặc thợ cắt làm mất, hỏng, thừa để bù số lượng và công nợ; danh sách chung ở công nợ | Không có | Rồi, 24/12/2026 | Đã merge vào dev — commit 0226dff, ngày 24/12/2026 |
 | [CR-019](2026-12-21-vi-tri-de-hang.md) | 21/12/2026 | Ô ghi vị trí để hàng trên ảnh mã hàng, mỗi nơi một vị trí, sửa không cần mật mã | Không có | Có | Đã merge vào dev — commit e3aacda, ngày 23/12/2026 |
 | [CR-020](2026-12-21-an-cong-doan-khong-dung.md) | 21/12/2026 | Mỗi mã hàng chỉ hiện công đoạn của mã đó, công đoạn khác ẩn sau một nút | Không có | Có | **Đã merge vào dev — commit cc45c9c, ngày 23/12/2026** |
 | [CR-021](2026-12-21-bat-buoc-ncc-tra-truoc-vao-von.md) | 21/12/2026 | Nhập vải, NVL, hàng hóa phải ghi nhà cung cấp; tiền trả dư, trả trước tính vào Vốn thực tế | Đổi Vốn thực tế (Sau khi trả hết nợ) bằng đúng số đang trả dư | Rồi | Đã merge vào dev — commit e4981fd, ngày 22/12/2026 |
@@ -46,7 +46,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-039](2026-12-24-vai-theo-yard.md) | 24/12/2026 | Nhập vải theo yard: ô tích "NCC đã nhân quy đổi"; tồn vải hiện cả yard và mét | Tiền vải, giá vốn của phiếu có tích | Rồi | Đã merge vào dev — commit 79ec7c8, 97c8f35, ngày 24/12/2026 |
 | [CR-040](2026-12-24-ton-dau-ky-tim-kiem-yard.md) | 24/12/2026 | Tồn đầu kỳ: thanh tìm mã vải, NVL; nhập từng cây theo yard | Không có | Chưa | Đã merge vào dev — commit 79ec7c8, ngày 24/12/2026; chờ khách soát |
 | [CR-041](2026-12-24-cong-no-cuoc-nhap-vai-te.md) | 24/12/2026 | Cước nhập vải ghi nợ bên vận chuyển riêng; nợ NCC vải hiện cả tệ và đồng | Tách nợ cước khỏi nợ NCC vải; tổng nợ, giá vốn không đổi | Chưa | Đã merge vào dev — commit 28ac6cc, ngày 24/12/2026; chờ khách soát |
-| [CR-042](2026-12-24-giao-hang-bat-buoc-khach.md) | 24/12/2026 | Nhân viên giao lập phiếu sắp hàng phải chọn khách trong danh bạ; người duyệt chỉ còn xem giá đã điền sẵn, ghi thêm chi phí phát sinh | Chi phí phát sinh shop chịu, trừ lãi | Rồi, 24/12/2026 | Đã code, chưa merge vào dev |
+| [CR-042](2026-12-24-giao-hang-bat-buoc-khach.md) | 24/12/2026 | Nhân viên giao lập phiếu sắp hàng phải chọn khách trong danh bạ; người duyệt chỉ còn xem giá đã điền sẵn, ghi thêm chi phí phát sinh | Chi phí phát sinh shop chịu, trừ lãi | Rồi, 24/12/2026 | Đã merge vào dev — commit 18c19c6, ngày 24/12/2026 |
 
 ## Còn phải làm (cập nhật 24/12/2026)
 
@@ -62,7 +62,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | 5 | CR-009 cùng CR-031 | Đã code (23/12/2026) |
 | Chưa xếp đợt | CR-026 cùng CR-030; CR-032 | Đã code |
 | Chờ khách | CR-035 (chọn gói AI) | Chưa làm |
-| Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã code (24/12/2026), chờ test |
+| Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):

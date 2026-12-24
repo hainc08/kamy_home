@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 20/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, 24/12/2026 (`docs/spec/03` mục 3.4 BR-CO-05, mục 3.8 BR-GV-07 đến 14; `07` mục 7.4). Thiết kế: `docs/superpowers/specs/2026-12-24-nguoi-cat-hoan-thanh-phieu-design.md`
-- Trạng thái dev: Đã code, chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit a942020, ngày 24/12/2026
 - Liên quan: CR-003 (giao việc cắt, trang việc; CR này **thay** bước Thủ kho xác nhận), CR-005 (mật mã khi sửa, xóa), CR-007 (số chờ cắt, đã cắt chưa giao)
 
 ## Yêu cầu (nguyên văn)

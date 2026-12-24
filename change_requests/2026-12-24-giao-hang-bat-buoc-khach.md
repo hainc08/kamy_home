@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 24/12/2026 (khách đánh số "38"; khác với CR-038)
 - Người yêu cầu: khách hàng, qua chủ dự án
 - Spec đã chốt: Rồi (24/12/2026, `docs/spec/03` mục 3.8, `01` mục 1.6)
-- Trạng thái dev: Chưa merge vào dev; khách đã trả lời hai câu
+- Trạng thái dev: Đã merge vào dev — commit 18c19c6, ngày 24/12/2026
 - Liên quan: CR-027 (phiếu sắp hàng của Nhân viên giao; CR này **thay** điểm "khách không bắt buộc"), CR-008 (giá tự điền theo khách), CR-014 (khách theo từng nơi, phí vận chuyển), CR-033 (khách lẻ)
 
 ## Yêu cầu (nguyên văn)

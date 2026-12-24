@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 21/12/2026 (phần sau của yêu cầu khách đánh số "16"; số này không phải CR-016 của dự án)
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, `docs/spec/03` mục 3.3, `docs/spec/07`
-- Trạng thái dev: Chưa merge vào dev. Đã code 24/12/2026, chủ dự án đã duyệt nội dung 21/12/2026
+- Trạng thái dev: Đã merge vào dev — commit 0226dff, ngày 24/12/2026
 - Liên quan: CR-017 (phần đầu của cùng yêu cầu), CR-011 (người cắt), CR-006 (tồn đầu kỳ ở các công đoạn), CR-007 (số hàng ở từng công đoạn), CR-005 (mật mã, lý do)
 
 ## Yêu cầu (nguyên văn)
