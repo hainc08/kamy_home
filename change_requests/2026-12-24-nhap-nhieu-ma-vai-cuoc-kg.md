@@ -2,9 +2,9 @@
 
 - Ngày yêu cầu: 24/12/2026
 - Người yêu cầu: khách hàng, qua chủ dự án
-- Spec đã chốt: Chưa (chờ trả lời 4 câu hỏi bên dưới)
+- Spec đã chốt: Chưa (chờ trả lời 2 câu hỏi bên dưới)
 - Trạng thái dev: Chưa merge vào dev
-- Liên quan: CR-021 (bắt buộc nhà cung cấp), CR-022 (phiếu nhập bằng tệ), CR-026 (tạo mã vải), CR-014 B (đơn vị vận chuyển), CR-037 (phần Bán vải)
+- Liên quan: CR-021 (bắt buộc nhà cung cấp), CR-022 (phiếu nhập bằng tệ), CR-026 (tạo mã vải), CR-014 B (đơn vị vận chuyển), CR-037 (phần Bán vải), CR-041 (công nợ bên vận chuyển)
 
 ## Yêu cầu (nguyên văn)
 
@@ -56,19 +56,19 @@ Cước tổng của các mã gộp với nhau
 | Gõ cùng một mã hai lần trong lô | Báo và không cho lưu; nhiều màu thì thêm màu trong cùng mã | Theo luật chống trùng mã đang có |
 | Sửa, hủy sau khi lưu | Làm từng phiếu, cước đã chia cho các phiếu khác không đổi | Không tự ý đổi giá vốn của phiếu khác |
 | Nhà cung cấp, tỷ giá, giá 1 kg của mã thêm sau | Điền sẵn theo mã liền trên, sửa được | Đỡ gõ lại |
+| Làm ở đâu | Phần Sản xuất quần áo; Bán vải làm sau nếu khách cần | Yêu cầu bổ sung cùng ngày nêu "nhập vải của bên quần áo" |
+| Cước ghi nợ cho ai | Bên vận chuyển, một bên cho cả lô, theo CR-041 | Khách bổ sung cùng ngày |
 | Chênh kg | Chỉ hiển thị và lưu cùng phiếu, không tự trừ công nợ, không đổi tồn mét | Kho và công nợ đang tính theo mét |
 
 ## Câu hỏi cần chốt
 
 1. **Đoạn đầu của yêu cầu này là gì, và thừa thiếu kg tính theo cách nào?** Đề xuất: khi tạo mã khai *khổ vải (m)* và *định lượng (gam trên 1 m²)*; số kg tính ra = số mét × khổ × định lượng ÷ 1000. Cách khác: khai thẳng *1 mét nặng bao nhiêu gam*.
-2. **Làm ở phần nào:** Sản xuất quần áo (vải mua về may), Bán vải, hay cả hai? Đề xuất: cả hai, làm phần Sản xuất quần áo trước.
-3. **Dùng dòng cước tổng thì chia tiền cước vào giá vốn từng mã thế nào?** Đề xuất: chia theo số kg tính ra của từng mã; có mã thiếu thông tin thì cả lô chia theo số mét.
-4. **Tiền cước ghi nợ cho ai khi lô có nhiều nhà cung cấp?** Đề xuất: thêm ô chọn đơn vị vận chuyển cho cả lô. Để trống thì cước của mã nào cộng vào nợ nhà cung cấp của mã đó, như hiện nay.
+2. **Dùng dòng cước tổng thì chia tiền cước vào giá vốn từng mã thế nào?** Đề xuất: chia theo số kg tính ra của từng mã; có mã thiếu thông tin thì cả lô chia theo số mét.
 
 ## Ảnh hưởng số liệu
 
 - Công thức tồn, giá vốn, công nợ của phiếu một mã giữ nguyên.
-- Mới: cách chia cước tổng vào giá vốn (câu 3) và nơi ghi nợ cước (câu 4).
+- Mới: cách chia cước tổng vào giá vốn (câu 2). Nơi ghi nợ cước theo CR-041.
 
 ## Nghiệm thu
 
