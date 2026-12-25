@@ -106,6 +106,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-CO-01. Tạo: lines[{code, color, qty}] (qty 0 được — nháp), note "Ghi chú cho người cắt", fabs/fper/fcol (vải và tiêu hao/1 sp; app nhớ thành định mức mã), hist. "Chưa chọn màu cần cắt…". Gửi tin Bàn giao "✂️ Phiếu cắt hàng mới…". Không trừ NVL.
 - BR-CO-02. Báo đã cắt → `mprod` stage cat op in, `to:'CUT'`; cutords {status:'done', doneAt, doneBy, cut[], mdoc}; trừ vải/NVL theo cây (`froll`, `fcol`); lưu số dư vải `fbal`; hỏi xử lý vải thừa: cộng vào tồn / đổi, bán / ghi hao hụt.
 - BR-CO-05 (CR-011). Hộp lưu phiếu cắt **mới** có ô **Người cắt** trên ô ghi chú, bắt buộc chọn: một tài khoản Nhân viên cắt (kèm số phiếu đang chờ) hoặc "Tôi tự cắt". Phiếu và việc giao ghi cùng một lần ở server; người không hợp lệ thì phiếu cũng không lưu. Lưu xong về màn Bàn giao. Bản không đăng nhập không có ô này.
+- BR-CO-06 (CR-049). Chi tiết mã có mục "✂️ Phiếu chờ cắt" cạnh phần sản xuất: danh sách phiếu chờ cắt của mã (số, người cắt), bấm vào mở phiếu để giao người cắt, và nút "＋ Lập phiếu cắt mã này" (cần `m_edit`).
 - BR-CO-03. Kho CUT = Σ dòng to=CUT − Σ dòng from=CUT. "Giao hết": chọn một nơi nhận, điền toàn bộ số còn. Xóa một lần giao → hàng về lại nháp.
 - BR-CO-04. Hàng ở kho cắt nháp và số trên phiếu Chờ cắt hiện ở thẻ mã, chi tiết mã (CR-007, `docs/spec/01` BR-SP-13 đến 15).
 
@@ -159,6 +160,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-VAI-06 (CR-039 mục 4). Vải nhập theo yard: mọi màn tồn hiện cả hai số, ví dụ "54,49 y / 49,83 m"; mã có cả cây yard lẫn cây mét thì hiện tổng mét, kèm phần yard. Tồn kho và giá vẫn tính bằng mét.
 - BR-VAI-07 (CR-040). Tồn đầu kỳ vải: tìm theo mã, tên (không cần dấu); mỗi màu gõ số yard từng cây cách nhau dấu cách và quy đổi (mặc định 0,9144, từ trên 0 đến 10) thì app tự tính tổng mét, số cây và kho theo dõi từng cây theo yard. Chỉ gõ tổng mét thì theo dõi bằng mét như trước.
 - BR-VAI-08 (CR-039). Nhập theo yard có ô tích "NCC đã nhân quy đổi", mặc định không tích. Không tích: tiền vải = số yard × giá 1 yard. Tích: giá gõ vào là giá 1 mét, tiền vải = số mét sau quy đổi × giá. Ví dụ 100 yard, quy đổi 0,9144, 10 tệ: 1.000 tệ hoặc 914,4 tệ. Phiếu cũ coi như không tích.
+- BR-VAI-12 (CR-046). Mã vải chưa phát sinh số lượng: sửa được mã, màu, khổ, gam/m², giá ở "Sửa mã vải". Đã có số lượng thì chỉ sửa được các ô cũ; đang nằm trong định mức của mã hàng thì khóa ô mã.
 - BR-VAI-09 (CR-041). Phiếu nhập vải có cước: tiền vải nợ nhà cung cấp, tiền cước nợ bên vận chuyển, trả bên nào chỉ trừ nợ bên đó. Còn nợ cước thì phải chọn bên vận chuyển; trả đủ ngay thì không bắt buộc. Giá vốn vải vẫn gồm cước, cước không ghi vào chi phí. Phiếu cũ giữ cước trong nợ nhà cung cấp cho tới khi sửa phiếu và chọn bên vận chuyển. Xóa phiếu đã trả cước: tiền đã trả giữ là trả trước cho bên vận chuyển.
 - BR-VAI-10 (CR-038). Nhập một lúc nhiều mã vải, mỗi mã một nhà cung cấp riêng; lưu một lần, mỗi mã ra một phiếu; một mã lỗi thì không phiếu nào được lưu. Từ hai mã, dòng cước của mọi mã chuyển xuống cuối; gõ dòng cước tổng thì các dòng từng mã ẩn, tiền tổng chia vào giá vốn theo số kg tính ra, có mã thiếu khổ hoặc gam/m² thì cả lô chia theo số mét, cộng lại đúng bằng số đã gõ. Cả lô một bên vận chuyển.
 - BR-VAI-11 (CR-038). Khổ vải (m) × gam/m² ÷ 1000 = số kg của 1 mét. Khổ, gam/m², số kg tính ra và thừa thiếu chỉ để đối chiếu với bên vận chuyển, không bắt buộc, không đổi tiền; ghi thành chữ trên phiếu nhập.
@@ -184,6 +186,14 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 - Màn chi tiết vải có nút "Xóa mã vải". Mã hàng chưa có hàng, chưa có phiếu (tạo nhầm) thì nút Dừng kinh doanh hỏi xóa hẳn; đã có thì giữ CR-016.
 - Xóa cần mật mã và lý do, ghi Lịch sử chỉnh sửa.
 - Phiếu sau bị xóa, hủy (CR-024 mục 5): xóa phiếu sản xuất có dòng cắt thì phiếu cắt về Chờ cắt; hủy phiếu bán thì phiếu sắp hàng mở lại; xóa phiếu sắp hàng đã chia vào trở hàng thì trở hàng trả lại số đã chia. App hỏi rõ trước khi làm.
+
+**Vải khai lúc tạo mã (CR-045).** Form tạo, sửa mã: dòng "Vải, định mức / cái" ở khung giá chung và ô vải ở cột Cắt của từng màu; bấm vào chọn mã vải đã có, gõ số mét cho 1 cái, thêm được vải phụ. Cần quyền `f_edit`.
+
+- BR-GT-10. Vải chính riêng của một màu thay vải chính chung ở màu đó; vải phụ chung và riêng cộng thêm.
+- BR-GT-11. Tiền vải 1 cái = trung bình các màu đã khai (Σ mét × giá hiện tại của vải). Giá vốn = vải + NVL + tiền công; khâu chưa có phiếu trả hàng thì lấy giá gia công khai ở mã. Tạo mã kèm số tồn thì hàng tồn mang giá vốn này.
+- BR-GT-12. Có phiếu cắt thật thì bỏ vải khai, lấy bình quân vải thực tế của mọi lần cắt (cách tính cũ). Lô nhập kho từ hoàn thiện chỉ tính tiền công thật của lô.
+- BR-GT-13. Khai vải không trừ kho vải. Màn cắt tự chọn đúng vải của từng màu và tự điền định mức; một vải ở nhiều màu có định mức khác nhau thì điền số trung bình.
+- Lưu ở `bom.vkh = {main:[{f, q, p?}], cols:{màu:[…]}}` (`p: 1` là vải phụ). Luật ở `local/vaima.mjs`.
 
 ## 3.8 Giao việc cắt, giao hàng và trang việc (CR-003)
 
@@ -212,6 +222,8 @@ Bấm phiếu thì mở **màn cắt hàng** (`/viec/cat?id=`), chính là màn 
 | BR-GV-12 | Vải, định mức hoặc phiếu vừa đổi ở máy khác thì server từ chối (409), số đang điền còn nguyên, xem lại rồi bấm lại. Shop sửa phiếu lúc đang điền: hiện phiếu mới, giữ số người cắt đã gõ |
 | BR-GV-13 | Số điền dở giữ trên máy đó, mở lại điền tiếp. Shop đã sửa phiếu sau đó thì bỏ |
 | BR-GV-14 | Xong rồi người cắt chỉ xem lại (mục "Đã cắt xong", 30 phiếu gần nhất). Ghi sai: Thủ kho, Chủ shop, Admin xóa phiếu báo cắt (mật mã, lý do), vải hoàn lại, phiếu về Chờ cắt cho đúng người đó |
+| BR-GV-15 | Tự cắt (CR-049): người cắt bấm "Cắt hàng trực tiếp", chọn mã, màu rồi làm tiếp trên màn cắt như phiếu được giao; phiếu ghi `self: 1`. Chưa cắt thì bỏ phiếu được. Quyền `accounts.selfcut`, mặc định bật, tắt ở chi tiết tài khoản; server chặn 403 |
+| BR-GV-16 | Phiếu đã xong mặc định ẩn ở trang việc của người cắt và người giao, bấm "Hiện phiếu đã xong" để xem; máy nhớ lựa chọn (CR-048) |
 
 Phiếu "đã báo xong" theo cách cũ (trước CR-011) thành Đang làm, số đã báo được điền sẵn.
 

@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   // Tăng cùng CLIENT_VER ở server.mjs khi trang mở từ trước không được ghi tiếp: server từ chối lần ghi đầu, trang tự tải lại khi không có form mở.
-  const VER = 13;
+  const VER = 14;
   const CUT = window.KPCUT; // trang cắt hàng của Nhân viên cắt (CR-011): dữ liệu đã lọc, lần ghi chỉ nằm trên máy, kamy-cat.js gửi cả gói
   const ORIGIN = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
@@ -191,6 +191,8 @@
     await loadedP;
     if (kind !== "del" && !isObj(data)) throw err("invalid-argument", "Dữ liệu ghi phải là object");
     if (CUT) return CUT.write(kind, c, id, data);
+    const idBad = (c === "products" || c === "mats") && !Object.hasOwn(cache[c] || {}, id) && window.kpDup?.codeBad?.(id); // CR-046: mã sai định dạng thì nói rõ, đừng để app báo mất mạng
+    if (idBad) throw Object.assign(err("invalid-argument", idBad), { kpMsg: "Chưa lưu được: " + idBad + "." });
     const t = (cache[c] ||= {});
     const prev = t[id];
     if (kind === "update" && prev === undefined) throw err("not-found", "Không tìm thấy bản ghi " + c + "/" + id);

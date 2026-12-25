@@ -33,7 +33,7 @@ export function cutList(db, uid) {
       r.qty += numOf(l.qty);
       rows.set(k, r);
     }
-    return { id, no: no.get(id), at: +d.at || 0, note: String(d.note || ""), st: j.st === "todo" ? "todo" : "doing", lines: [...rows.values()] };
+    return { id, no: no.get(id), at: +d.at || 0, note: String(d.note || ""), ...(d.self && d.by === uid ? { self: 1 } : {}), st: j.st === "todo" ? "todo" : "doing", lines: [...rows.values()] };
   }).sort((a, b) => (b.st === "doing") - (a.st === "doing") || a.at - b.at);
   const doing = items.filter((x) => x.st === "doing").length;
   // Phiếu mình đã cắt xong (CR-011), mới nhất trước

@@ -56,10 +56,20 @@
     return giu + `<div class="hint kptg" style="margin:2px 0 0">🧵 ${h(L.text)}${L.warn ? ` <b style="color:#c2410c;white-space:nowrap">⚠ ${L.warn} đã cắt chưa giao</b>` : ""}</div>`;
   }
 
+  // Phiếu chờ cắt của mã (CR-049): xem, giao người cắt (mở phiếu), lập phiếu mới cho đúng mã này.
+  function cho(code, t) {
+    const add = g(() => A().R("m_edit") && !A().P[code].stop, false), L = t.waitRows;
+    if (!L.length && !add) return "";
+    return `<div id="kpcho"><h3 style="margin:14px 0 6px">✂️ Phiếu chờ cắt${L.length ? ` (${L.length})` : ""}</h3>`
+      + (L.map((r) => `<button class="btn g" data-kptco="${h(r.id)}" style="display:block;width:100%;height:auto;text-align:left;white-space:normal;margin:0 0 6px;padding:8px 12px"><b>Chờ cắt ${h(num(r.id))}: ${r.q ? r.q.toLocaleString("vi-VN") + " cái" : "chưa ghi số"}</b> · ${r.who ? h(r.who) + " · " + r.st : '<span style="color:#c2410c">chưa giao người cắt, bấm để giao</span>'}${r.cos.length ? `<br><span class="hint" style="margin:0">${r.cos.map(([c, q]) => h(c) + " " + q.toLocaleString("vi-VN")).join(" · ")}</span>` : ""}</button>`).join("") || '<div class="hint" style="margin:0 0 6px">Chưa có phiếu nào chờ cắt.</div>')
+      + (add ? `<button class="btn g s" data-kptnew="${h(code)}">＋ Lập phiếu cắt mã này</button>` : "") + "</div>";
+  }
+
   function table(code) {
     if (!can()) return "";
     const t = g(() => data(code), null);
-    if (!t || !(t.wip || t.wait || t.tr || t.dg || t.brT)) return "";
+    if (!t) return "";
+    if (!(t.wip || t.waitRows.length || t.tr || t.dg || t.brT)) return cho(code, t);
     const row = (a, q, o = {}) => `<tr${o.cls ? ` class="${o.cls}"` : ""}><td${o.sub ? ' style="padding-left:18px"' : ""}>${a}</td><td class="r"${red(q)}><b>${q.toLocaleString("vi-VN")}</b></td></tr>`;
     const R = [row("Kho chính", t.main)];
     if (t.brs.length) { R.push(row("Chi nhánh", t.brT)); for (const b of t.brs) R.push(row(h(b.name), b.n, { sub: 1 })); }
@@ -75,7 +85,6 @@
     const co = (id, txt) => `<button class="btn g s" data-kptco="${h(id)}" style="margin:3px 6px 0 0">${txt}</button>`;
     const links = [
       ...t.cutRows.map((r) => co(r.id, `✂️ Phiếu cắt ${h(num(r.id))}: phiếu ${r.q} · đã cắt ${r.cut} · chưa giao ${r.left}`)),
-      ...t.waitRows.map((r) => co(r.id, `⏳ Chờ cắt ${h(num(r.id))}: ${r.q} cái${r.who ? " · " + h(r.who) : ""} · ${r.st}`)),
     ];
     const C = t.colors.map((r) => `<tr><td>${r.kind === "wait" ? "Chờ cắt " + h(num(r.id)) : r.kind === "cut" ? '<span style="color:#c2410c">Đã cắt, chưa giao</span>' : h([stName(r.st), r.name].filter(Boolean).join(" · "))}</td><td>${h(r.co)}</td><td class="r"${red(r.q)}><b>${r.q}</b></td></tr>`);
     return `<div id="kptong"><h3 style="margin:14px 0 6px">Hàng đang ở đâu · Tổng thực tế ${t.total.toLocaleString("vi-VN")}</h3>`
@@ -83,10 +92,12 @@
       + (t.cut ? `<div class="hint" style="color:#c2410c">⚠ Còn ${t.cut} cái đã cắt chưa giao đi đâu.</div>` : "")
       + (links.length ? `<div>${links.join("")}</div>` : "")
       + (C.length ? `<h3 style="margin:12px 0 6px">Theo màu</h3><div class="wrapx"><table class="mx"><thead><tr><th>Nơi đang cầm</th><th>Màu</th><th>SL</th></tr></thead><tbody>${C.join("")}</tbody></table></div>` : "")
-      + `</div>`;
+      + `</div>` + cho(code, t);
   }
 
   document.addEventListener("click", (e) => {
+    const w = e.target.closest?.("[data-kptnew]");
+    if (w) { e.stopPropagation(); return g(() => A().coNew(w.dataset.kptnew)); }
     const b = e.target.closest?.("[data-kptco]");
     if (!b) return;
     e.stopPropagation();

@@ -133,7 +133,7 @@ const step = (ck, b) => call(S.base, ck, "/api/giao", b);
 test("API: lưu phiếu kèm người giao là máy người giao có đơn; hoàn thành rồi xác nhận cuối", async () => {
   await mkPick("k1"); assert.equal(S.all("picks").k1.giao, undefined);
   assert.equal((await viec(S.g1, "k1")).lines[0].need, 10); assert.equal(await viec(S.g2, "k1"), undefined);
-  assert.doesNotMatch(JSON.stringify((await call(S.base, S.g1.cookie, "/api/viec")).body.giao), /500|unit|cost/);
+  assert.doesNotMatch(JSON.stringify((await call(S.base, S.g1.cookie, "/api/viec")).body.giao), /:500\b|unit|cost/);
   const s0 = S.stock();
   assert.equal((await done("k1", 8, S.g2)).status, 403); assert.equal((await done("k1", 8)).status, 200); assert.equal(S.stock(), s0 - 8);
   assert.equal((await done("k1", 8, S.g1, { v: 1 })).status, 409); assert.equal(S.stock(), s0 - 8);

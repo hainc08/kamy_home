@@ -29,7 +29,7 @@ tc("KHO-02", "US-SP-01, CR-006 A", "Cao", "Không cho tạo trùng mã", { given
   has(r.t, "Mã AO-01 đã có", "câu báo"); eq([r.off, s.all("products")["AO-01"].name, s.list("products").length], [true, "Hàng AO-01", 1], "nút khóa, mã cũ");
 });
 tc("KHO-03", "BR-SP-01", "Vừa", "Chặn mã có ký tự lạ và mã không có màu", { given: "Form tạo mã", steps: "Lưu mã “ÁO/1”; lưu mã A02 không có màu", expect: "Báo lỗi mã; báo “Cần ít nhất 1 màu”; không lưu gì" }, async ({ s, p, page }) => {
-  has((await newCode(p, { code: "ÁO/1", colors: ["Đen"] })).t, /Mã chỉ gồm chữ không dấu/, "báo mã sai");
+  await newCode(p, { code: "ÁO/1", colors: ["Đen"] }); has(await p.run(() => T.text("#v-them .kpdup")), /không dùng được: Á {1,2}\//, "báo mã sai"); eq(await p.run(() => document.querySelector("#fsave").disabled), true, "nút Lưu"); // CR-046: báo ngay dưới ô
   has((await newCode(await page(), { code: "A02" })).t, /Cần ít nhất 1 màu/, "báo thiếu màu"); eq(s.list("products").length, 0, "số mã");
 });
 tc("KHO-04", "US-SP-02, BR-SP-03, CR-016", "Cao", "Mã hết hàng thì đổi được mã, phiếu cũ đổi theo", { given: "AO-01 tồn 0 mọi nơi, có 3 phiếu", steps: "Sửa AO-01 → đổi thành AO-99 → Lưu → đồng ý", expect: "Còn AO-99, không còn AO-01, 3 phiếu hiện AO-99", seed: { ...base({}), moves: { a: move("in", [["Đen", "S", 5, 100000]]), b: move("out", [["Đen", "S", 4, 200000]]), c: move("out", [["Đen", "S", 1, 200000]]) } } }, async ({ s, p }) => {

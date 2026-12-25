@@ -40,7 +40,7 @@ CREATE TABLE docs (
 | ships | tự sinh | lines, note, partner, br, fee, status, dist, picks[], hist | →partners, branches, picks | 03 §3.5 |
 | mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, note | | 03 §3.6 |
 | matmv | tự sinh | type, lines[{mat, qty, price}], supplier, supId, method, paid, pays[], prod, bycode, auto, loss, fle, fkk, xr, note, fx{rate, ship, sc, cp[]} | →mats, msup, mprod | 03 §3.6 |
-| bom | mã hàng | mats[{mat, qty}], cmats{}, wage, other, lock | →products, mats | 03 §3.6 |
+| bom | mã hàng | mats[{mat, qty}], cmats{}, vkh{main[], cols{}} (CR-045), wage, other, lock | →products, mats | 03 §3.6 |
 | msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |
 | msupay | tự sinh | sup, supName, amount, cny, rate, method, note, at | →msup | 03 §3.6 |
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
@@ -171,6 +171,6 @@ Phần app tự ghi kèm (bán trừ tồn, thu tiền trên phiếu bán, may t
 
 **Vé thao tác:** sửa, hủy, xóa, khôi phục phải kèm vé lấy từ `POST /api/pin/ticket` (mật mã + lý do), thiếu thì 428 (`06` §6.3). Áp dụng cho mọi người, kể cả Admin, và cả khi xóa tài khoản. Bản chạy không đăng nhập (`KAMY_AUTH=none`) không chặn, trừ khi đặt `KAMY_GUARD=on` (dùng để kiểm thử).
 
-Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, `POST /api/viec/act` và đăng xuất. Nhân viên cắt thêm trang `/viec/cat`, `GET` và `POST /api/viec/cut` (chỉ phiếu của mình, dữ liệu không giá, CR-011); cả hai xem được ảnh mã hàng. Mọi API khác trả 403.
+Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, `POST /api/viec/act` và đăng xuất. Nhân viên cắt thêm trang `/viec/cat`, `GET` và `POST /api/viec/cut` (chỉ phiếu của mình, dữ liệu không giá, CR-011), `GET` và `POST /api/viec/tucat` (tự lập phiếu cắt, CR-049); Nhân viên giao thêm `POST /api/viec/loc` (CR-048); cả hai xem được ảnh mã hàng. Mọi API khác trả 403.
 
 **Phần Bán vải (CR-037):** database MySQL riêng (`VAI_MYSQL_*`), bảng theo `vai/server/db/`; ảnh, sao lưu hằng ngày ở `KAMY_DATA_DIR/vai`. Không đổi bảng nào của Kamyhome. `accounts` thêm trường `vai` (vai trò bên Bán vải, trống là không được vào). Quyền chi tiết bên vải ở nhóm `staff` trong database Bán vải, server tự đồng bộ theo tài khoản Kamyhome. Bảng tài khoản, phiên của Kamy vải gốc không dùng.

@@ -131,7 +131,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     const c = form.k === "p" ? "products" : "mats", code = codeOf(); if (!code) return { msg: "" };
     const x = D.codeTaken(S, c, code), d = x && S[c][x.id];
     if (x) return { msg: `Mã ${d?.code || x.id} đã có${d?.name ? ` (${d.name})` : ""}. Đổi mã khác để tạo mới.`, ...(c === "mats" && !!d?.fab !== (form.k === "f") ? {} : { use: x.id, name: "Dùng mã đang có" }) };
-    if (form.k === "p" ? !/^[A-Z0-9][A-Z0-9_.\-]{0,39}$/.test(code) : /[\/#?]/.test(code) || code.length > 40) return { msg: "Mã chỉ gồm chữ không dấu, số, dấu - hoặc _." };
+    if (form.k === "p" ? !/^[A-Z0-9][A-Z0-9_.\-]{0,39}$/.test(code) : !!window.kpDup?.codeBad(code)) return { msg: "Mã chỉ gồm chữ không dấu, số, dấu - hoặc _." };
     return null;
   }
   const errH = () => { const b = bad(); return b?.msg ? `<b>${h(b.msg)}</b>${b.use ? `<button type="button" data-kpouse="${h(b.use)}" data-nopin>${b.name}</button>` : ""}` : ""; };

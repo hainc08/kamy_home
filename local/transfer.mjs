@@ -8,6 +8,7 @@
  */
 import { feeBad, feeOps, tripDelIds } from "./vanchuyen.mjs";
 import { MAIN, usableAt } from "./share.mjs";
+import { cellName, cells, mainGet, mapGet, plan, requant } from "./sltong.mjs";
 
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
 const bad = (status, error) => ({ status, error });
@@ -66,7 +67,7 @@ export function branchStock(db, br) {
   for (const m of Object.values(db.bmoves || {})) {
     if (m.status === "deleted" || m.br !== br) continue;
     const s = ["in", "xin", "badj"].includes(m.type) || (m.type === "ret" && m.restock !== false) ? 1 : ["out", "back", "wsh", "xout"].includes(m.type) ? -1 : 0;
-    if (s) for (const l of m.lines || []) { const q = +l.qty || 0, z = s < 0 ? Math.min(Math.max(q, 0), Math.max(0, +l.z0 || 0)) : 0; add(full(l), s * (q - z)); if (z) add(full({ ...l, size: "" }), s * z); }
+    if (s) for (const l of m.lines || []) { const q = +l.qty || 0, z = Math.min(Math.max(q, 0), Math.max(0, +(s < 0 ? l.z0 : l.z1) || 0)); add(full(l), s * (q - z)); if (z) add(full({ ...l, size: "" }), s * z); }
   }
   return o;
 }
@@ -77,7 +78,7 @@ export function stockOps(db, list, now) {
   const D = new Map();
   const add = (l, size, v) => { if (v) { const k = full({ ...l, size }); const o = D.get(k) || { l: { ...l, size }, v: 0 }; o.v += v; D.set(k, o); } };
   for (const [l, v] of list) {
-    const q = Math.abs(v), z = Math.min(q, Math.max(0, +l.z0 || 0)); // z0: phiếu cũ lấy một phần từ ô SL tổng
+    const q = Math.abs(v), z = Math.min(q, Math.max(0, +l.z0 || 0)); // z0: phần tính vào ô SL tổng (sltong.mjs)
     add(l, l.size, Math.sign(v) * (q - z)); add(l, "", Math.sign(v) * z);
   }
   const next = {}, short = [];
@@ -122,14 +123,15 @@ export function step(db, b, who, now = Date.now()) {
     const fb = fee ? feeBad(db, { fee, paid: feePd, car }) : "";
     if (fb) return bad(400, fb);
     if (car && !usableAt(db.carriers?.[car], b.type === "in" ? MAIN : b.br, "carriers")) return bad(400, `${db.carriers[car].name || car} không dùng ở nơi lập phiếu này. Admin, Chủ shop bật "Dùng chung" trước`); // CR-014 A
+    const S = branchStock(db, b.br), sent0 = plan(db.products, lines, "z0", b.type === "in" ? mainGet(db) : mapGet(S)); // CR-047
     const t = {
-      br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines, recv: null, hold: b.type === "in" ? lines : [],
+      br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines: sent0, recv: null, hold: b.type === "in" ? sent0 : [],
       note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", ...(fee ? { feePd, ...(car ? { car } : {}) } : {}), by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
     };
-    if (b.type === "in") { const r = stockOps(db, lines.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
-    const S = branchStock(db, b.br), short = lines.filter((l) => (S.get(full(l)) || 0) < l.qty);
-    if (short.length) return bad(409, "Chi nhánh không đủ: " + short.map((l) => name(l, S.get(full(l)) || 0)).join(", "));
-    const m = { br: b.br, type: "back", partner: "", lines, restock: null, dest: t.dest, unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist: t.hist, xf: 1 };
+    if (b.type === "in") { const r = stockOps(db, sent0.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
+    const short = [...cells(sent0, "z0")].filter(([k, q]) => (S.get(k) || 0) < q);
+    if (short.length) return bad(409, "Chi nhánh không đủ: " + short.map(([k]) => `${cellName(k)} (còn ${S.get(k) || 0})`).join(", "));
+    const m = { br: b.br, type: "back", partner: "", lines: sent0, restock: null, dest: t.dest, unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist: t.hist, xf: 1 };
     return { ops: [set("bmoves", id, m), set("transfers", id, t)], doc: t };
   }
 
@@ -153,7 +155,7 @@ export function step(db, b, who, now = Date.now()) {
     if (!got || got.some((l) => !sent.has(full(l)))) return bad(400, "Số nhận không hợp lệ, tải lại phiếu rồi nhập lại");
     if (!sum(got)) return bad(400, "Không nhận cái nào thì bấm Hủy phiếu");
     const Q = new Map(got.map((l) => [full(l), l.qty])), held = new Map(t.hold.map((l) => [full(l), l.qty]));
-    const recv = t.lines.map((l) => ({ ...l, qty: Q.get(full(l)) || 0 })), hold = t.lines.map((l) => ({ ...l, qty: Math.max(l.qty, Q.get(full(l)) || 0) }));
+    const recv = t.lines.map((l) => requant(l, Q.get(full(l)) || 0)), hold = t.lines.map((l) => requant(l, Math.max(l.qty, Q.get(full(l)) || 0)));
     const r = stockOps(db, hold.map((l) => [l, (held.get(full(l)) || 0) - l.qty]), now);
     if (r.error) return r;
     const same = recv.every((l, i) => l.qty === t.lines[i].qty);
@@ -164,10 +166,11 @@ export function step(db, b, who, now = Date.now()) {
     const hist = H(t, "Kho tổng xác nhận");
     if (t.type === "back") {
       if (!m) return bad(404, "Không tìm thấy phiếu trả hàng");
-      const r = stockOps(db, t.dest === "good" ? t.lines.map((l) => [l, l.qty]) : [], now), { xf, ...rest } = m;
-      return r.error ? r : done({ st: "done", hist }, [...r.ops, set("bmoves", id, { ...rest, hist })]);
+      const good = t.dest === "good", put1 = (L) => (good ? plan(db.products, L, "z1", mainGet(db)) : L), lines = put1(t.lines);
+      const r = stockOps(db, good ? lines.map((l) => [{ ...l, z0: l.z1 }, l.qty]) : [], now), { xf, ...rest } = m;
+      return r.error ? r : done({ st: "done", lines, hist }, [...r.ops, set("bmoves", id, { ...rest, lines: put1(m.lines), hist })]);
     }
-    const lines = t.recv.filter((l) => l.qty), got = new Map(lines.map((l) => [full(l), l.qty]));
+    const lines = plan(db.products, t.recv.filter((l) => l.qty), "z1", mapGet(branchStock(db, t.br))), got = new Map(lines.map((l) => [full(l), l.qty]));
     const r = stockOps(db, t.hold.map((l) => [l, l.qty - (got.get(full(l)) || 0)]), now);
     if (r.error) return r;
     const cap = t.fee > 0 ? id.slice(0, 190) + "-phi" : "", car = t.car || "", feePd = t.feePd ?? t.fee;
@@ -199,7 +202,7 @@ export function step(db, b, who, now = Date.now()) {
   if (!(byBr ? isBr : mainSide)) return no;
   if (b.a === "refuse") return done({ st: t.x.prev, x: null, hist: H(t, side + " không đồng ý hủy", reason, thay) });
   const hist = H(t, side + " đồng ý hủy", "", thay), wasDone = t.x.prev === "done";
-  const back = t.type === "in" ? (wasDone ? m?.lines || [] : t.hold).map((l) => [l, +l.qty || 0]) : wasDone && t.dest === "good" ? t.lines.map((l) => [{ ...l, z0: 0 }, -(+l.qty || 0)]) : []; // app cũ cộng phiếu trả vào đúng ô size, không chia theo z0
+  const back = t.type === "in" ? (wasDone ? m?.lines || [] : t.hold).map((l) => [l, +l.qty || 0]) : wasDone && t.dest === "good" ? t.lines.map((l) => [{ ...l, z0: l.z1 || 0 }, -(+l.qty || 0)]) : []; // kho chính nhận vào đâu (z1) thì trừ lại ở đó; phiếu cũ không có z1 là đúng ô size
   const r = stockOps(db, back, now);
   if (r.error) return r;
   const ops = [...r.ops];

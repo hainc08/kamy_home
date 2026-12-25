@@ -30,7 +30,9 @@
   function look(F, i) { // null: không trùng
     const v = i.value;
     if (F.code) {
-      const code = F.key(v), x = D.codeTaken(db(), F.code, code, F.except?.()); if (!x) return null;
+      const code = F.key(v), bad = code === F.except?.() ? "" : D.codeBad(code); if (bad) { const s = D.codeFix(code); return { msg: bad, view: "", sug: s ? [s] : [], use: [] }; }
+      if (F.off?.()) return null;
+      const x = D.codeTaken(db(), F.code, code, F.except?.()); if (!x) return null;
       return { msg: codeMsg(db()[F.code][x.id]?.code || x.id, x), view: F.code === "products" ? x.id : "", sug: [], use: [] };
     }
     const d = F.of(i); d.doc.name = v; const all = D.namesLike(db(), d.c, d.doc, d.except || undefined); if (!all.length) return null;
@@ -41,7 +43,7 @@
   function check(F) {
     const i = document.getElementById(F.id); if (!i) return; const b = $(F.btn); if (!b) return;
     if (+i.dataset.kpgo > Date.now()) return; // đang lưu: bản vừa tạo đã vào bộ nhớ, đừng báo trùng với chính nó
-    const r = i.disabled || i.hidden || F.off?.() || !i.value.trim() ? null : look(F, i), at = i.parentElement.classList.contains("row") ? i.parentElement : i;
+    const r = i.disabled || i.hidden || (!F.code && F.off?.()) || !i.value.trim() ? null : look(F, i), at = i.parentElement.classList.contains("row") ? i.parentElement : i;
     let e = at.nextElementSibling?.classList.contains("kpdup") ? at.nextElementSibling : null;
     if (!r) { e?.remove(); if (b.dataset.kpdup) { delete b.dataset.kpdup; b.disabled = false; } return; }
     const html = `<b>${h(r.msg)}</b>${r.view ? `<button type="button" data-kpview="${h(r.view)}" data-nopin>Xem mã ${h(r.view)}</button>` : ""}${r.sug.map((s) => `<button type="button" data-kpsug="${h(s)}" data-nopin>${h(s)}</button>`).join("")}${r.use.slice(0, 3).map((x) => `<button type="button" data-kpuse="${h(x.id)}" data-nopin>Dùng người này: ${h(who(x))}</button>`).join("")}`;

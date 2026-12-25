@@ -5,6 +5,7 @@
  * Lô hàng đi thẳng vào chi nhánh: rcBuild1 được vá ở HTML_FIXES nhap_chi_nhanh.
  */
 import { branchStock } from "./transfer.mjs";
+import { cellName, cells, plan } from "./sltong.mjs";
 
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined), bad = (status, error) => ({ status, error });
 const full = (l) => l.code + "|" + l.color + "__" + l.size, nm = (l) => [l.code, l.color, l.size && "size " + l.size].filter(Boolean).join(" ");
@@ -25,8 +26,8 @@ function clean(L) {
 }
 // Bớt hàng khỏi chi nhánh: chuỗi các dòng không đủ, rỗng là đủ.
 function lack(db, br, before, after) {
-  const S = branchStock(db, br), N = new Map(after.map((l) => [full(l), l.qty])), out = [];
-  for (const l of before) { const cut = l.qty - (N.get(full(l)) || 0), have = S.get(full(l)) || 0; if (cut > 0 && have < cut) out.push(`${nm(l)} (còn ${have})`); }
+  const S = branchStock(db, br), N = cells(after, "z1"), out = [];
+  for (const [k, q] of cells(before, "z1")) { const cut = q - (N.get(k) || 0), have = S.get(k) || 0; if (cut > 0 && have < cut) out.push(`${cellName(k)} (còn ${have})`); }
   return out.join(", ");
 }
 
@@ -54,11 +55,14 @@ export function step(db, b, who, now = Date.now()) {
       kind: "move", title: `Nhập hàng nhà cung cấp ở ${own(db.branches, br)?.name || "chi nhánh"} · ${own(db.partners, mv.partner)?.name || old.supName || ""}`, detail: old.lines.map((l) => `${nm(l)} × ${l.qty}`).join(", ").slice(0, 1000),
       data: { move: { ...mv, id }, pays: pays.map(([i, y]) => ({ ...y, id: i })) }, by: who.uid, byName: who.name, at: now, ...(b.reason ? { why: b.reason } : {}) })] : [])] };
   }
-  const B = own(db.branches, br), S = own(db.partners, b.sup), lines = clean(b.lines);
+  const B = own(db.branches, br), S = own(db.partners, b.sup); let lines = clean(b.lines);
   if (!B || B.status === "deleted") return bad(400, "Chọn chi nhánh đang hoạt động");
   if (typeof lines === "string") return bad(400, lines);
   if (!S || S.kind === "customer") return bad(422, "Chọn nhà cung cấp");
   for (const l of lines) { const p = own(db.products, l.code), was = old?.lines.some((o) => full(o) === full(l)); if (!was && (!p || !(p.colors || []).includes(l.color) || (l.size !== "" && !(p.sizes || []).includes(l.size)))) return bad(400, `Không còn ${nm(l)}, tải lại trang`); }
+  // CR-047: màu của chi nhánh đang ở SL tổng thì cộng vào SL tổng. Xét tồn khi chưa có phiếu này.
+  const have = branchStock(db, br), mine = cells(old?.lines, "z1");
+  lines = plan(db.products, lines, "z1", (code, k) => (have.get(code + "|" + k) || 0) - (mine.get(code + "|" + k) || 0), old?.lines);
   const total = lines.reduce((a, l) => a + l.qty * l.unit, 0), paid = Math.round(+b.paid || 0);
   if (!(paid >= 0 && paid <= total)) return bad(400, "Số tiền trả phải từ 0 đến tổng tiền hàng");
   if (old) { const s = lack(db, br, old.lines, lines); if (s) return bad(409, "Không sửa được: hàng của phiếu đã bán hoặc xuất đi. " + s); }

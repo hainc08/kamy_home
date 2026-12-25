@@ -5,6 +5,7 @@
  * Lúc todo dòng hàng đọc từ phiếu sắp hàng; từ wait, x phiếu sắp hàng bị khóa. lines: [{code,color,size,need,qty}] số cần giao, số thực tế.
  * hold: hàng đã rời kho, chưa thành đơn bán ("Đang giao khách"), chỉ có khi st = wait. Không ghi giá, tiền vào đây: cả app đọc được nhóm này.
  */
+import { mainGet, md, plan } from "./sltong.mjs";
 import { step as xfStep, stockOps } from "./transfer.mjs";
 import { exOf, exNote, feeBad, feeOps } from "./vanchuyen.mjs";
 import { slipMiss, missText, walkInText } from "./slipcheck.mjs";
@@ -87,6 +88,7 @@ export function shipSplit(db, id, ship, uid, who, pickId, now = Date.now()) {
 }
 
 /* ---------- trang việc của người giao: không giá, không tiền ---------- */
+const haveOf = (p, l) => { const g = (k) => p?.stock?.[k], t = l.size && md(g, p?.sizes, l.color) === "t"; return +g(l.color + "__" + (t ? "" : l.size)) || 0; }; // màu ở SL tổng: số còn là SL tổng
 export function deliList(db, uid, day = vnDay()) {
   const no = numbers(db.picks), out = [];
   for (const [id, d] of Object.entries(db.delis || {})) {
@@ -98,7 +100,7 @@ export function deliList(db, uid, day = vnDay()) {
     out.push({
       id, no: d.no || no.get(id) || "", v: +k.editedAt || +k.at || 0, at: +d.at || 0, st: d.st, br: b ? 1 : 0, note: String(k.note || ""),
       name: b ? String(b.name || "Chi nhánh") : String(p.name || "Khách lẻ"), phone: String((b || p).phone || ""), address: String((b ? b.addr : p.address) || ""),
-      lines: L.map((l) => { const pr = own(db.products, l.code); return { code: l.code, name: String(pr?.name || ""), color: l.color, size: l.size, need: num(l.need), qty: num(l.qty), ...(d.st === "todo" ? { have: +pr?.stock?.[l.color + "__" + l.size] || 0 } : {}) }; }),
+      lines: L.map((l) => { const pr = own(db.products, l.code); return { code: l.code, name: String(pr?.name || ""), color: l.color, size: l.size, need: num(l.need), qty: num(l.qty), ...(d.st === "todo" ? { have: haveOf(pr, l) } : {}) }; }),
       ...(d.x?.reason ? { why: d.x.reason } : {}), ...(d.st === "todo" && d.back ? { back: d.back } : {}), ...(end ? { endAt: at } : {}),
     });
   }
@@ -134,9 +136,10 @@ export function deliWork(db, u, b, newId, now = Date.now()) {
   for (const l of real) { const p = own(db.products, l.code); if (!p || !(p.colors || []).includes(l.color) || (l.size && !(p.sizes || []).includes(l.size))) return bad(409, `Không còn ${l.code} ${l.color} ${l.size} trong kho, báo shop sửa phiếu`); }
   const txt = sum(real) === sum(need) ? `${sum(real)} cái` : `${sum(need)} → ${sum(real)} cái`, hist = H(d, who, "Người giao hoàn thành", txt, now);
   if (!k.br) {
-    const r = stockOps(db, real.map((l) => [l, -l.qty]), now);
+    const real0 = plan(db.products, real, "z0", mainGet(db)); // CR-047
+    const r = stockOps(db, real0.map((l) => [l, -l.qty]), now);
     if (r.error) return r;
-    const doc = { ...base, st: "wait", lines, hold: real, x: null, doneAt: now, hist };
+    const doc = { ...base, st: "wait", lines, hold: real0, x: null, doneAt: now, hist };
     return { ops: [...r.ops, set("delis", id, doc)], doc };
   }
   // Đi chi nhánh: thành phiếu chuyển hàng theo số thực tế, chi nhánh duyệt rồi kho tổng xác nhận như CR-004. Không cần xác nhận thêm lần nữa.
@@ -184,7 +187,7 @@ export function deliStep(db, b, who, ids, now = Date.now()) {
   return { ops, doc };
 }
 function confirm(db, b, d, k, who, ids, now) {
-  const U = b.units && typeof b.units === "object" ? b.units : {}, lines = (d.hold || []).map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty, unit: Math.round(+own(U, cell(l)) || 0), cost: costOf(db, l) }));
+  const U = b.units && typeof b.units === "object" ? b.units : {}, lines = (d.hold || []).map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty, ...(l.z0 > 0 ? { z0: l.z0 } : {}), unit: Math.round(+own(U, cell(l)) || 0), cost: costOf(db, l) }));
   if (lines.some((l) => !(l.unit >= 0 && l.unit <= 1e10))) return bad(400, "Giá bán không hợp lệ");
   const total = lines.reduce((a, l) => a + l.qty * l.unit, 0), paid = Math.round(+b.paid || 0), partner = k.partner || "";
   if (!(paid >= 0 && paid <= 1e13)) return bad(400, "Số khách trả không hợp lệ");

@@ -34,7 +34,7 @@ export function tongOf(o) {
     const L = mine(c), q = L.reduce((a, l) => a + (+l.qty || 0), 0);
     if (!L.length) continue;
     const j = o.jobs?.[c.id];
-    waitRows.push({ id: c.id, q, who: j?.toName || "", st: j?.st === "doing" ? "đang cắt" : j?.st === "reported" ? "đã báo cắt" : "chưa làm", at: +c.at || 0 });
+    waitRows.push({ id: c.id, q, who: j?.toName || "", st: j?.st === "doing" ? "đang cắt" : j?.st === "reported" ? "đã báo cắt" : "chưa làm", at: +c.at || 0, cos: L.filter((l) => +l.qty).map((l) => [l.color, +l.qty]) });
     for (const l of L) if (+l.qty) colors.push({ kind: "wait", name: "Chờ cắt", id: c.id, co: l.color, q: +l.qty });
   }
   waitRows.sort((a, b) => a.at - b.at);

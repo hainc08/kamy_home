@@ -5,6 +5,7 @@
  * Hàng ở xưởng là phiếu mprod op "ot": không phải giao hàng, không tiền công; mỗi dòng mang giá trị ov để giá vốn đi theo hàng.
  * np = 1: lúc lưu chưa có giá, chờ áp giá một lần.
  */
+import { codeBad } from "./dupcheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -52,7 +53,7 @@ function newProduct(x, who, now) {
   return [code, { code, name: str(x.name), price: price(x.price), cost: price(x.cost), minStock: 0, colors: names(x.colors, "màu"), sizes: names(x.sizes, "size"), imageId: null, images: [], updatedAt: now, stock: {}, createdAt: now, by: who.uid }];
 }
 function newMat(x, who, now) {
-  const code = str(x?.code, 40).toUpperCase(); if (!code || /[\/#?]/.test(code)) bad("Mã nguyên liệu không đúng");
+  const code = str(x?.code, 40).toUpperCase(); if (!code) bad("Mã nguyên liệu không đúng"); if (codeBad(code)) bad(codeBad(code));
   const fab = !!x.fab, unit = fab ? "m" : str(x.unit, 30) || "cái", p = num(x.price ?? 0); if (!(p >= 0) || p > 1e12) bad("Giá không đúng");
   // Form tạo mã (CR-030) gửi thêm quy đổi, mức báo, định mức chung, ghi chú, ảnh; màn Nhập tồn đầu kỳ không gửi thì lấy mặc định.
   const opt = (k, d, what, ok = (n) => n >= 0) => { if (x[k] === undefined) return d; const n = num(x[k]); if (!ok(n) || n > 1e9) bad(`${what} không đúng`); return n; };

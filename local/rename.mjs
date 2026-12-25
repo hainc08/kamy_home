@@ -33,7 +33,7 @@ export function renameSlips(db, to, ren) {
   const ot = own(db.settings, "openstock"); if (ot) put("settings", "openstock", ot);
   const b = own(db.bom, from), moved = to !== from;
   if (b && !(moved && own(db.bom, to))) {
-    const n = isObj(b.cmats) ? { ...b, cmats: keys(b.cmats, color) } : b;
+    const n = { ...b, ...(isObj(b.cmats) ? { cmats: keys(b.cmats, color) } : {}), ...(isObj(b.vkh?.cols) ? { vkh: { ...b.vkh, cols: keys(b.vkh.cols, color) } } : {}) };
     if (moved || JSON.stringify(n) !== JSON.stringify(b)) ops.push({ kind: "set", c: "bom", id: to, data: n, auto: true });
     if (moved) ops.push({ kind: "del", c: "bom", id: from });
   }

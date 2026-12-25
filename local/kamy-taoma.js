@@ -31,7 +31,7 @@
   async function vai(o) {
     const err = (s) => { toast(s, 5000); return ""; };
     const code = $("#fbc").value.trim().toUpperCase(), name = $("#fbn").value.trim();
-    if (!code) return err("Nhập mã vải"); if (/[\/#?]/.test(code) || code.length > 40) return err("Mã không được có / # ? và không dài quá 40 ký tự");
+    if (!code) return err("Nhập mã vải"); { const x = window.kpDup.codeBad(code); if (x) return err(x); }
     if (window.kpDup.codeTaken({ mats: A().MATS }, "mats", code)) return err(`Mã ${code} đã có. Đổi mã khác để tạo mới.`);
     const c = o.calc(), K = c.K > 0 ? c.K : 0, by = new Map();
     for (const r of o.F.cols) { // cùng một màu ghi hai dòng thì gộp lại
@@ -60,6 +60,39 @@
     }
     A().dirty = false; toast(has ? `Đã tạo mã vải ${code}, tồn đầu kỳ ${c.Mt.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} m` : `Đã tạo mã vải ${code}`, 4000); o.go(code);
     return "";
+  }
+
+  /* ---------- sửa mã vải chưa có số lượng: đủ ô như lúc tạo (CR-046) ---------- */
+  const raw = (c) => g(() => window.kpRaw(c), {}) || {}, vn = (n) => (+n > 0 ? String(n).replace(".", ",") : "");
+  const dec = (s) => { const t = String(s || "").trim().replace(/\s/g, ""); return t ? Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t) : 0; };
+  // Mã hàng đang khai vải này trong định mức hoặc màu vải: đổi mã vải thì các chỗ đó mất vải.
+  const inBom = (id) => { const has = (v) => JSON.stringify(v || "").includes(JSON.stringify(id)); return [...new Set([...Object.entries(raw("bom")).filter(([, b]) => has(b)).map(([c]) => c), ...Object.entries(raw("products")).filter(([, p]) => has(p.cfab)).map(([c]) => c)])]; };
+  const free = (id) => !g(() => window.kpXoa.why("mats", id), [""]).length;
+  function full(id) {
+    const m = A().MATS[id]; if (!m) return "";
+    if (!free(id)) return `<div class="hint" id="kpff0" style="margin:0 0 8px">Mã này đã có số lượng hoặc có phiếu nên chỉ sửa được các ô dưới đây. Số mét, giá sửa ở từng lần nhập.</div>`;
+    const B = inBom(id), money = g(() => A().R("p_cost"), true);
+    return `<div id="kpff"><label class="f" for="fic">Mã vải</label><input class="in" id="fic" data-id="${h(id)}" value="${h(m.code || id)}" ${B.length ? "disabled" : ""} autocomplete="off">${B.length ? `<div class="hint">Đang có trong định mức của ${h(B.slice(0, 5).join(", "))}${B.length > 5 ? "…" : ""} nên giữ mã.</div>` : ""}
+<label class="f" for="ficol">Các màu, cách nhau dấu phẩy</label><input class="in" id="ficol" value="${h((m.colors || []).join(", "))}" autocomplete="off">
+<div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><label class="f" for="fifw">Khổ (m)</label><input class="in" id="fifw" inputmode="decimal" value="${vn(m.fw)}"></div><div style="flex:1;min-width:0"><label class="f" for="figsm">Gam/m²</label><input class="in" id="figsm" inputmode="decimal" value="${vn(m.gsm)}"></div>${money ? `<div style="flex:1;min-width:0"><label class="f" for="fipr">Giá mỗi mét (đ)</label><input class="in" id="fipr" inputmode="decimal" value="${vn(m.price)}"></div>` : ""}</div></div>`;
+  }
+  // Bấm Lưu ở form sửa. up: các ô app tự đọc. Trả mã sau khi sửa đã lưu xong, "" nếu dừng (đã báo), null để app lưu như cũ.
+  async function fullSave(id, up, werr) {
+    if (!$("#kpff")) return null;
+    const m = A().MATS[id], err = (s) => { toast(s, 6000); return ""; };
+    if (!m || !free(id)) return err("Mã này vừa có số lượng hoặc có phiếu ở máy khác. Đóng lại rồi mở lại để sửa");
+    const code = $("#fic").value.trim().toUpperCase(), colors = $("#ficol").value.split(",").map((s) => s.trim()).filter(Boolean), fw = dec($("#fifw").value), gsm = dec($("#figsm").value), price = $("#fipr") ? dec($("#fipr").value.trim().replace(/^\d{1,3}(\.\d{3})+$/, (s) => s.replace(/\./g, ""))) : +m.price || 0;
+    if (!code) return err("Nhập mã vải"); const x = code === id ? "" : window.kpDup.codeBad(code); if (x) return err(x);
+    if (new Set(colors.map((c) => A().norm(c))).size < colors.length) return err("Có hai màu trùng tên");
+    if (colors.some((c) => c.includes("__") || c.includes("|") || c.length > 60)) return err("Tên màu có ký tự lạ hoặc quá dài");
+    if (!(fw >= 0 && fw <= 10)) return err("Khổ vải tính bằng mét, từ 0 đến 10"); if (!(gsm >= 0 && gsm <= 5000)) return err("Gam/m² không đúng"); if (!(price >= 0 && price <= 1e9)) return err("Giá không đúng");
+    const doc = { ...m, ...up, name: up.name === (m.code || id) ? code : up.name, colors, fw, gsm, price: pr2(price) }; delete doc.id;
+    if (code === id) { const o = { ...up, colors, fw, gsm, price: doc.price }; try { await A().db.doc("mats/" + id).update(o); } catch (e) { return err(werr(e)); } Object.assign(A().MATS[id] || {}, o); return id; }
+    if (window.kpDup.codeTaken({ mats: A().MATS }, "mats", code, id)) return err(`Mã ${code} đã có. Đổi mã khác để lưu.`);
+    // Đổi mã: ghi mã mới trước rồi mới bỏ mã cũ, để mất mạng giữa chừng không mất mã. Server chặn bỏ mã cũ nếu vừa phát sinh, khi đó gỡ mã mới.
+    try { await A().db.doc("mats/" + code).set({ ...doc, code }); } catch (e) { return err(werr(e)); }
+    try { await A().db.doc("mats/" + id).delete(); } catch (e) { await A().db.doc("mats/" + code).delete().catch(() => {}); return err(werr(e)); }
+    delete A().MATS[id]; A().MATS[code] ||= { ...doc, code, id: code }; return code;
   }
 
   /* ---------- NVL ---------- */
@@ -102,5 +135,5 @@
   const st = document.createElement("style");
   st.textContent = "#fabfw.kpmv0 #fbpw,#fabfw.kpmv0 #fbowe,#fabfw.kpmv0 #kpfr,#fabfw.kpmv0 label[for=fbd],#fabfw.kpmv0 #fbd{display:none}#kpmvk[hidden]{display:none}";
   document.head.appendChild(st);
-  window.kpMv = { mua: () => { kind = "mua"; hand = true; }, head, pick, upd, vai, nvl, box, unitN, unit };
+  window.kpMv = { full, fullSave, mua: () => { kind = "mua"; hand = true; }, head, pick, upd, vai, nvl, box, unitN, unit };
 })();

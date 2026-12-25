@@ -15,19 +15,21 @@
   /* ---------- bảng màu × size ---------- */
   const M = ":is(#plines,#bsl) table.mx";
   const css = document.createElement("style");
-  css.textContent = `.kbt{display:none}
+  css.textContent = `.kbt{display:none}.stp>button,.mxa{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 @media (max-width:640px){
 :is(#plines,#bsl) .wrapx{overflow:visible!important}
 ${M},${M} thead,${M} tbody{display:block;width:100%!important}
-${M} tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:2px 3px;padding:3px 0 4px;border-top:1px solid var(--line)}
+${M} tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 8px;padding:6px 0 8px;border-top:1px solid var(--line)}
 ${M} tr>*{display:block;border:0!important;padding:0!important;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal;text-align:center}
 ${M} tr>:first-child{grid-column:1/-1;position:static!important;box-shadow:none!important;display:flex;align-items:center;gap:8px;text-align:left;font-size:15px}
 ${M} thead th:not(:first-child),${M}.zout .zhid{display:none!important}
 ${M} .mxr{display:inline-flex;gap:8px;align-items:center}${M} .mxr>span{max-width:none!important;white-space:normal!important;font-size:15px}
 ${M} .mxa{min-width:32px!important;min-height:26px!important}
-${M} td[data-sz]::before{content:attr(data-sz);display:block;font-size:12px;font-weight:700;line-height:14px;overflow-wrap:anywhere}
-${M} td.zoff::before{opacity:.35}${M} tr.zemp td.zoff{display:none}${M} .stp{display:block}${M} .stp>button{display:none}
-${M} input{width:100%!important;height:34px!important;box-sizing:border-box;font-size:16px!important}
+${M} tr>td[data-sz]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'z h' 's s';align-items:baseline;gap:0 4px}
+${M} td[data-sz]::before{content:attr(data-sz);grid-area:z;font-size:13px;font-weight:700;line-height:16px;white-space:nowrap}
+${M} td[data-sz]>small{grid-area:h;text-align:right;overflow-wrap:anywhere}${M} td[data-sz]>.stp,${M} td[data-sz]>input{grid-area:s}
+${M} tr>td.zoff{display:none!important}${M} .stp{display:flex!important;width:100%;gap:2px}${M} .stp>button{flex:0 0 30px;width:30px!important;min-width:30px!important;height:38px!important;min-height:0!important;padding:0!important;font-size:20px!important;border-radius:8px!important}
+${M} input{width:100%!important;flex:1 1 0;min-width:0!important;height:38px!important;padding:0 2px!important;box-sizing:border-box;font-size:16px!important}
 ${M} td small{font-size:10.5px!important;line-height:12px}
 ${M} input.kbf{background:var(--acs);font-weight:700}
 .kbt{display:inline;margin-left:auto;font-size:14px;font-weight:700;color:var(--ac)}

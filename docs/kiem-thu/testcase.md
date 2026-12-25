@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 522 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 547 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -277,7 +277,7 @@ File `test/ui/l-taikhoan.mjs`, 25 ca.
 | TK-16 | CR-023 | Vừa | Chi tiết Chủ shop ở 360 px không tràn ngang | Admin mở Chủ shop trên điện thoại | Đo bề ngang | Không tràn, ô bấm cao từ 44 px |
 | TK-07 | Chi tiết tài khoản | Cao | Đang sửa dở mà quay lại thì hỏi; nút Back của điện thoại về danh sách | Đang ở chi tiết một người | Sửa tên; bấm ‹ Danh sách → Hủy; bấm Back → đồng ý; mở lại, bấm Back khi chưa sửa; mở lại, sửa dở, bấm sang Kho | Hủy thì còn nguyên chữ; đồng ý thì về danh sách, vẫn ở màn Nhân viên; chưa sửa thì không hỏi |
 | TK-08 | Chi tiết tài khoản | Cao | Máy khác đổi dữ liệu: phần đang nhập dở giữ nguyên, phần khác cập nhật | Admin đang gõ tên ở chi tiết | Chủ shop đổi quyền của người đó ở máy khác; người đó bị xóa | Tên đang gõ còn nguyên, ô quyền đổi theo; bị xóa thì về danh sách và báo |
-| TK-09 | Chi tiết tài khoản | Cao | Lưu thông tin, đổi vai trò, gán chi nhánh ngay trong chi tiết | Admin, có chi nhánh Q1 | Đặt trùng tài khoản; sửa đúng và gán Q1; đổi vai trò sang Nhân viên cắt | Trùng thì báo tại khối, giữ chữ; lưu được; đổi vai trò thì quyền chi tiết thay bằng câu mô tả |
+| TK-09 | Chi tiết tài khoản | Cao | Lưu thông tin, đổi vai trò, gán chi nhánh ngay trong chi tiết | Admin, có chi nhánh Q1 | Đặt trùng tài khoản; sửa đúng và gán Q1; đổi vai trò sang Nhân viên cắt | Trùng thì báo tại khối, giữ chữ; lưu được; đổi vai trò thì quyền chi tiết thay bằng câu mô tả và một ô Tự cắt hàng (CR-048) |
 | TK-12 | Chi tiết tài khoản | Vừa | Rời màn giữa chừng không để lại mật khẩu đã gõ; tải lại trang rồi Back vẫn về danh sách | Đang gõ mật khẩu mới ở chi tiết | Sang Kho → Bỏ thay đổi; tải lại trang khi đang ở chi tiết, mở một người rồi bấm Back | Không còn ô mật khẩu trong trang; Back về danh sách ngay lần đầu |
 | TK-13 | Chi tiết tài khoản | Vừa | Vai trò vừa đổi ở máy khác thì không ghi đè bằng phần đang sửa dở | Admin đang tích quyền cho một Bán hàng | Máy khác đổi người đó thành Thủ kho; bấm Lưu quyền | Báo vai trò vừa đổi, vẫn là Thủ kho |
 | TK-10 | Chi tiết tài khoản | Vừa | Bố cục danh sách và chi tiết ở 360 px | Nhân viên tên dài | Mở danh sách, chi tiết | Không tràn ngang; nút, ô tích cao ít nhất 44 px; một cột |
@@ -379,13 +379,13 @@ File `test/ui/p-ban.mjs`, 28 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| BAN-01 | CR-017 A | Cao | Mã 6 màu × 6 size nằm gọn một màn hình | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô thấy cùng lúc, không vuốt ngang |
+| BAN-01 | CR-017 A, CR-047 | Cao | Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô, mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc |
 | BAN-02360in | CR-017 A | Cao | Mã 10 size, màn 360, nhập: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-02360out | CR-017 A | Cao | Mã 10 size, màn 360, bán: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-02390in | CR-017 A | Cao | Mã 10 size, màn 390, nhập: đủ size, xuống dòng | Điện thoại rộng 390 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-03 | CR-017 A | Cao | Điện thoại và máy tính lưu ra phiếu giống nhau | Cùng số liệu | Bán ở 390 rồi ở 1440 | Dòng hàng giống từng dòng |
 | BAN-04 | CR-017 A | TB | Nút ◀ ▶ và tổng của màu, của mã | Mã 3 màu × 6 size | Bấm ▶ ở Đen, gõ 5 ở Trắng M | Đen 6 cái, cả mã 11 cái, nút không đè ô |
-| BAN-05 | CR-017 A | Cao | Màu để ở SL tổng, màu đã chia size, vượt tồn | Đen SL tổng 5; Trắng S 12 | Nhập, rồi bán Trắng S 15 | Khóa ô đúng, viền đỏ, ghi vượt 3 |
+| BAN-05 | CR-017 A | Cao | Màu để ở SL tổng, màu đã chia size, vượt tồn | Đen SL tổng 5; Trắng S 12 | Nhập, rồi bán Trắng S 15 | Màu ở SL tổng mở cả size lẫn SL tổng; màu đã chia size khóa ô SL tổng; viền đỏ, ghi vượt 3 |
 | BAN-06 | CR-017 A | Cao | Phiếu chi nhánh không vuốt ngang | Mã 3 màu × 10 size | Chi nhánh bán; chuyển hàng cho chi nhánh | Đủ size, không vuốt ngang |
 | BAN-07 | CR-017 A | TB | Xoay ngang điện thoại giữa chừng | Đã điền 3 ô | Xoay ngang rồi xoay dọc | Số còn nguyên |
 | BAN-08 | CR-017 A | TB | Máy tính giữ như cũ | Màn 1440 | Mở bán hàng | Bảng một dòng mỗi màu, còn nút −, + |
@@ -767,6 +767,35 @@ File `test/ui/z-sapgiao.mjs`, 7 ca.
 | SG-06 | CR-027 (bố cục) | Vừa | Điện thoại 360: phần tìm mã và form phiếu sắp hàng không tràn ngang, ô số đủ to để bấm | Màn rộng 360 | Mở Tìm mã, xem AO-01; mở + Phiếu sắp hàng, thêm AO-01 | Không cuộn ngang trang; ô số cao ít nhất 40px |
 | SG-07 | CR-027 (soát lại) | Cao | Đang gõ tìm mã, đang tìm khách mà số tồn đổi ở máy khác: ô đang dùng không bị thay, khách vừa chọn còn nguyên | Nhân viên giao đang soạn phiếu, vừa chọn Khách Một, ô chọn khách còn đang được chọn | Chủ shop đổi số tồn AO-01; nhân viên gõ tiếp ở ô Tìm mã | Ô chọn khách vẫn là ô cũ, vẫn ghi Khách Một; gõ “ao” ra kết quả mà ô tìm không bị dựng lại; rời ô thì số còn mới hiện ra |
 
+## CR-047: màn bán, nhập luôn hiện đủ màu, size; màu ở SL tổng thì bán, nhập theo size, kho tính vào SL tổng. CR-046: duyệt phiếu sắp hàng giữ đủ số
+
+File `test/ui/z-sltong.mjs`, 10 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SLT-01 | CR-047, BR-PH-05 | Cao | Bán theo size khi màu còn ở SL tổng | Đen SL tổng 30 | Bán Đen S 3, M 2; khách trả lại S 1 | Phiếu ghi đúng size, SL tổng còn 25; khách trả thì 26 |
+| SLT-02 | CR-047 | Cao | Nhập theo size: màu ở SL tổng cộng vào tổng, màu đã chia size cộng đúng size | Đen SL tổng 30, Trắng S 12 | Nhập Đen M 5, Trắng M 4 | Đen SL tổng 35; Trắng S 12, M 4 |
+| SLT-03out | CR-047 | Cao | Màn bán: đủ màu, đủ size, nút − + bấm được, vừa điện thoại 360 | Đen SL tổng 30; Trắng S 12; Be hết hàng | Mở màn bán, bấm + ở Đen S hai lần, − một lần | Mọi size hiện và mở; ô Đen S là 1 |
+| SLT-03in | CR-047 | Cao | Màn nhập: đủ màu, đủ size, nút − + bấm được, vừa điện thoại 360 | Đen SL tổng 30; Trắng S 12; Be hết hàng | Mở màn nhập, bấm + ở Đen S hai lần, − một lần | Mọi size hiện và mở; ô Đen S là 1 |
+| SLT-04 | CR-046 | Cao | Duyệt phiếu sắp hàng: số nhân viên điền còn nguyên | Đen SL tổng 30, phiếu sắp Đen S 2, M 3, Trắng S 4 | Mở phiếu, Chuyển thành phiếu bán, lưu | Ô có sẵn 2, 3, 4; lưu xong SL tổng 25, Trắng S 8 |
+| SLT-05 | CR-046 | Cao | Phiếu sắp theo SL tổng, sau đó màu đã chia size: không mất số, báo rõ | Phiếu sắp Đen SL tổng 5, kho Đen S 10 | Chuyển thành phiếu bán | Số 5 còn ở ô SL tổng, sửa được; màn kiểm tra báo đã chia size |
+| SLT-06 | CR-047 | Cao | Bán vượt SL tổng: báo số còn của SL tổng | Đen SL tổng 30 | Bán S 20, M 15 | Viền đỏ, ghi vượt 5; lưu thì SL tổng −5 |
+| SLT-07 | CR-047 | Cao | Chi nhánh bán, khách trả theo size khi màu ở SL tổng | Q1 Đen SL tổng 8 | Bán Đen M 3, khách trả Đen S 1 | SL tổng còn 5 rồi 6; đủ size trên màn |
+| SLT-08 | CR-047, CR-004 | Cao | Chuyển sang chi nhánh theo size, mỗi nơi tính theo cách đang để | Kho Đen SL tổng 30, Q1 Đen S 2 | Chuyển Đen S 10, hai bên xác nhận | Kho SL tổng 20, Q1 Đen S 12 |
+| SLT-09 | CR-046 | Cao | Máy khác bán cùng mã: ô đang gõ không mất con trỏ, màn không nhảy | Đang gõ số ở màn bán | Máy khác bán Trắng S 2 | Con trỏ, số đang gõ giữ nguyên; số còn thành 10 |
+
+## CR-046: mã sai định dạng báo đúng ký tự sai; mã vải chưa có số lượng sửa được đủ ô như lúc tạo
+
+File `test/ui/z-suavai.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SVM-01 | CR-046 | Cao | Tạo mã vải có dấu, khoảng trắng: chỉ rõ ký tự sai, gợi ý mã đúng |  | Màn Vải, + Tạo mã vải, gõ VẢI ĐỎ; bấm gợi ý; Tạo mã vải | Báo khoảng trắng, Ả, Đ, Ỏ và khóa nút; gợi ý VAI-DO; lưu được; không báo mất mạng |
+| SVM-02 | CR-046 | Cao | Mã hàng có dấu cũng báo đúng nguyên nhân |  | Form tạo mã, gõ ÁO/1 | Báo Á và /, gợi ý AO-1 |
+| SVM-03 | CR-046 | Cao | Mã vải chưa có số lượng: sửa mã, màu, khổ, gam, giá | V1 tồn 0, chưa có phiếu | Sửa mã vải: V1 → V9, màu Đen, Be, khổ 1,5, gam 200, giá 45.500; Lưu | Có V9 đúng số, V1 hết; tên giữ nguyên |
+| SVM-04 | CR-046 | Cao | Mã vải đã có số lượng, hoặc nằm trong định mức | V2 còn 10 m; V3 nằm trong định mức AO-01 | Mở Sửa mã vải của V2, V3; sửa màu V3 | V2 chỉ có các ô cũ và lời giải thích; V3 khóa ô mã, đổi màu lưu được, định mức giữ nguyên |
+| SVM-05 | CR-046 | TB | Đổi sang mã đã có hoặc mã sai định dạng thì không lưu |  | V1 → V2; V1 → V Ả | Báo đúng lý do, dữ liệu giữ nguyên |
+
 ## Tạo mã vải không cần nhập lô (CR-026), tồn đầu kỳ ngay ở form tạo mã vải, NVL, xưởng (CR-030)
 
 File `test/ui/z-taoma.mjs`, 6 ca.
@@ -819,6 +848,18 @@ File `test/ui/z-tygia.mjs`, 7 ca.
 | NT-06 | CR-022 | Cao | Phiếu vải tệ cũ: trả tệ rồi sửa ghi chú không lệch giá, vải đã dùng không bị tính hai lần | Phiếu vải cũ 100 m × 10 tệ, đã dùng 40 m | Trả 400 tệ × 3.600; mở sửa phiếu, đổi ghi chú, lưu | Giá lô, giá 40 m đã dùng, bình quân đều 40.400; giá gốc giữ nguyên |
 | NT-07 | CR-022 | TB | Nhập vải bằng đồng, và vải có cước bằng tệ |  | V1 100 m giá 45.000 đồng; lần nữa 100 m × 10 tệ × 3.500, cước 50 kg × 2 tệ | Phiếu đồng 4.500.000, không có fx; phiếu tệ 3.850.000, cước 100 tệ |
 
+## CR-045: chọn vải và định mức ngay ở form tạo mã, mã mới có đủ giá vốn
+
+File `test/ui/z-vaima.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| VM-01 | CR-045 | Cao | Tạo mã có vải chung, vải phụ, vải riêng của màu: giá vốn đủ vải, NVL, công; hàng tồn mang đúng giá vốn | Vải VA 40.000, VB 50.000, LOT 10.000 đ/m; cúc 500 đ | Tạo A01 màu Đen, Trắng; vải chung VA 1,3 + LOT 0,5; màu Trắng VB 1,2; cúc 4; cắt 3.000, may 20.000; tồn 10; Lưu | Vải 61.000 + NVL 2.000 + công 23.000 = 86.000; phiếu tồn đầu, giá vốn mã đều 86.000, không trừ kho vải |
+| VM-02 | CR-045 | Cao | Sửa mã: đổi định mức thì giá vốn đổi theo; bỏ hết vải thì mở lại ô giá vốn | A1 đã khai vải, giá vốn 86.000 | Sửa mã, vải chung VA 1,3 → 2; Lưu. Sửa tiếp, bỏ hết vải; Lưu | Trung bình các màu tính lại: 100.000; bỏ vải thì còn NVL |
+| VM-03 | CR-045 | Cao | Màn cắt tự chọn vải, tự điền định mức đã khai | A1 đã khai vải, chưa cắt lần nào | Cắt hàng, thêm mã A1 | Đủ ba vải; định mức VA 1,3, VB 1,2, LOT 0,5 |
+| VM-04 | CR-045 | Cao | Đã có phiếu cắt thật thì giá vốn lấy vải thực tế, không cộng vải khai lúc tạo mã | A1 khai vải 61.000; một phiếu cắt 100 cái dùng 150 m VA | Xem giá thành A1 | Vải thực tế 60.000, tổng 85.000; lưu lại giá thành không mất vải đã khai |
+| VM-05 | CR-045 | TB | Thiếu định mức, chỉ có vải phụ thì báo; người không có quyền giá thành không thấy ô vải |  | Chọn VA không gõ mét, Xong; đổi VA thành vải phụ, Xong | Báo rõ thiếu gì, hộp còn mở |
+
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 
 File `test/ui/z-vanchuyen.mjs`, 6 ca.
@@ -844,6 +885,18 @@ File `test/ui/z-viecnho.mjs`, 6 ca.
 | VN-04 | CR-004 | Cao | Mất mạng lúc gửi rồi sửa số: báo phiếu trước đã tới nơi, không thành hai phiếu | Server nhận phiếu 10 cái nhưng trả lời bị mất | Sửa thành 4 cái, gửi lại; quay lại, rồi gửi lần nữa và chọn Gửi thêm | Lần đầu vẫn một phiếu, kho 10; chọn Gửi thêm thì hai phiếu, kho 6 |
 | VN-05 | CR-004, CR-001 | Vừa | Xuất PDF phiếu chuyển hàng và lịch sử chỉnh sửa | Một phiếu chuyển 10 cái; mã AO-01 vừa đổi tên | Mở phiếu → Xuất PDF; mở Lịch sử chỉnh sửa → Xuất PDF | Có hai file PDF; mở lịch sử còn nguyên |
 | VN-06 | CR-003 | Cao | Chủ shop nhập, sửa được tồn quỹ đầu kỳ; Kế toán chỉ xem; máy nhân viên bán hàng không giữ bảng lương | Tài khoản Chủ shop, Kế toán, Bán hàng; đã lưu bảng lương | Chủ shop: Tồn quỹ → nhập đầu kỳ 5.000.000 tiền mặt, 7.000.000 tài khoản → Lưu; Kế toán mở Tồn quỹ; Bán hàng mở app khi máy còn bản chép bảng lương cũ | Server lưu đúng, Tồn quỹ 12.000.000; Kế toán không có nút nhập, sửa, gọi thẳng server bị từ chối; máy Bán hàng xóa bản chép bảng lương |
+
+## CR-048: người giao ghi vị trí, ẩn phiếu đã xong. CR-049: người cắt tự cắt, phiếu chờ cắt ở chi tiết mã
+
+File `test/ui/z-viectu.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| VT-20 | CR-048 | Cao | Nhân viên giao ghi vị trí để hàng của cửa hàng chính, không hỏi mật mã | AO-01 chưa ghi vị trí | Tìm mã AO-01, Ghi vị trí: Kệ 5 tầng 2, Lưu | Mã hàng có loc_main, không trường nào khác đổi; hiện ngay trên trang |
+| VT-21 | CR-048 | Cao | Trang người giao chỉ hiện phiếu chưa xong, có nút bật tắt, nhớ theo máy | Hai phiếu sắp hàng: một chờ duyệt, một đã thành phiếu bán | Mở Sắp hàng; bấm Hiện phiếu đã xong; tải lại trang | Đầu tiên chỉ có phiếu chờ; bấm thì đủ hai; tải lại vẫn đủ hai |
+| NG-20 | CR-049 | Cao | Người cắt tự cắt hàng trực tiếp, xong là hoàn thành phiếu và trừ vải | Người cắt không có phiếu nào được giao | Cắt hàng trực tiếp, chọn AO-01 màu Đen, Bắt đầu cắt; chọn vải V1 1,2 m, điền 50, xác nhận | Phiếu cắt Đã cắt 50 cái, vải trừ 60 m, không thấy giá |
+| NG-21 | CR-049 | Vừa | Người cắt bỏ phiếu tự lập; phiếu đã xong chỉ hiện khi bật | Người cắt có một phiếu đã cắt xong | Tự lập phiếu rồi Bỏ phiếu | Phiếu về Đã xóa, không trừ vải; phiếu đã xong ẩn, bấm thì hiện |
+| NG-22 | CR-049 | Cao | Xem mã hàng có mục Phiếu chờ cắt: mở để giao, lập phiếu mới cho mã đó | Phiếu k1 chưa giao ai | Mở AO-01; bấm phiếu chờ cắt; mở lại AO-01, bấm Lập phiếu cắt mã này | Phiếu hiện chưa giao người cắt; mở ra có ô chọn người cắt; màn tạo phiếu đã có sẵn AO-01 |
 
 ## Ô vị trí để hàng trên mã hàng, mỗi nơi một ô, sửa không cần mật mã (CR-019)
 

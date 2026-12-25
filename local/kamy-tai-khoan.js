@@ -16,7 +16,7 @@
     sales: "Bán hàng, trả hàng, sắp hàng, xem đơn và khách.", stock: "Nhập, xuất kho, sửa mã hàng, sản xuất, giao việc cắt và giao hàng.",
     prod: "Vải, NVL, phiếu cắt, xưởng, công đoạn, tiền công, giao việc. Không thấy bán hàng, thu chi, lãi.", acct: "Thu chi, công nợ, chi phí, tiền công, tồn quỹ, kết sổ, báo cáo. Không sửa kho, không lập hay sửa phiếu.",
     branch: "Một cửa hàng chi nhánh đầy đủ: bán, khách trả, sắp hàng, đơn hàng, khách và công nợ, thu tiền, báo cáo của chi nhánh đó. Chỉ xem số tồn của cửa hàng chính.",
-    cut: "Chỉ thấy phiếu cắt được giao cho mình.", ship: "Chỉ thấy đơn được giao cho mình đi giao; tìm mã xem số còn, vị trí để hàng; lập phiếu sắp hàng không giá nếu được bật quyền.",
+    cut: "Thấy phiếu cắt được giao cho mình; tự cắt hàng nếu được bật quyền.", ship: "Chỉ thấy đơn được giao cho mình đi giao; tìm mã xem số còn, ghi vị trí để hàng của cửa hàng chính; lập phiếu sắp hàng không giá nếu được bật quyền.",
     fab: "Chỉ vào phần Bán vải, không thấy gì ở phần Sản xuất quần áo / bán hàng.",
   };
   const isOwn = () => !!A().isOwn;
@@ -158,6 +158,7 @@
     // Chỉ xem thì khóa mọi ô; sửa được thì khóa ô của quyền mà chính người sửa không có (server cũng chặn).
     const off = (k) => (!all || (!x.rights?.[k] && !A().R(k)) ? " disabled" : "");
     const rights = x.role === "ship" && x.rights ? `<div data-rts><div data-kpr><div><span>Phiếu</span><span data-rn></span></div><div class="kprt"><label><input type="checkbox" data-rt="s_pick"${x.rights.s_pick ? " checked" : ""}${off("s_pick")}>Lập phiếu sắp hàng</label></div></div></div>` // CR-027
+      : x.role === "cut" && x.rights ? `<div data-rts><div data-kpr><div><span>Cắt hàng</span><span data-rn></span></div><div class="kprt"><label><input type="checkbox" data-rt="m_edit"${x.rights.m_edit ? " checked" : ""}${off("m_edit")}>Tự cắt hàng, không cần shop giao phiếu</label></div></div></div>` // CR-049
       : LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view" && (k !== "y_draw" || x.role === "shop") && (x.role !== "branch" || AT_BR.has(k))); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h((x.role === "branch" && BR_LAB[k]) || l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
     out.quyen = "<h3>Vai trò và quyền</h3>" + (all
       ? `<label class="f">Vai trò<select class="in" name="role">${x.role ? "" : '<option value="">Chưa có vai trò</option>'}${roles.map((r) => `<option value="${r}"${r === x.role ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label>${brSel(cur)}<div class="hint" data-rh></div>${rights}${okBtn("Lưu quyền")}`

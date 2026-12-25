@@ -7,6 +7,16 @@ export const codeKey = (s) => String(s ?? "").trim().toLowerCase();
 // Bỏ dấu, hoa thường, khoảng trắng thừa: "Chị Hoa", "chị hoà", "CHI  HOA" là một. App cũng tìm người theo tên như vậy.
 export const nameKey = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim();
 
+/* Mã hàng, mã vải, mã NVL là khóa của bản ghi: server chỉ nhận các ký tự này (okName ở store.mjs). CR-046.
+   Trả câu báo chỉ rõ ký tự sai, "" nếu dùng được. codeFix: mã gần nhất dùng được. */
+export function codeBad(code) {
+  const s = String(code ?? ""); if (!s) return "";
+  const x = [...new Set([...s.normalize("NFC")].filter((c) => !/[A-Za-z0-9_\-@.+]/.test(c)))].map((c) => (/\s/.test(c) ? "khoảng trắng" : c));
+  if (x.length) return `Mã “${s}” có ký tự không dùng được: ${[...new Set(x)].slice(0, 8).join("  ")}. Mã chỉ gồm chữ không dấu, số và các dấu - _ . +`;
+  return s.length > 40 ? "Mã dài quá 40 ký tự" : s === "." || s === ".." || s in {} ? `Mã “${s}” không dùng được, đặt mã khác` : "";
+}
+export const codeFix = (code) => String(code ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").trim().replace(/[^A-Za-z0-9_\-@.+]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
 export function codeTaken(db, c, code, except) {
   const k = codeKey(code); if (!k) return null;
   for (const [id, d] of Object.entries(db[c] || {})) if (id !== except && codeKey(d?.code || id) === k) return { id, name: d?.name || "" };

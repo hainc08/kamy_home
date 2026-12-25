@@ -30,7 +30,7 @@ export function cutSnap(db, u, id) {
       ...(x.fab ? { fab: { ...pick(x.fab, ["factor", "unit"]), cols: (x.fab.cols || []).map((c) => pick(c, COL)) } } : {}),
     } : undefined),
     // lp -1: app luôn thấy khác nên luôn ghi định mức, server điền giá rồi mới xét có đổi không
-    bom: map(db.bom, (b) => ({ lock: b.lock !== false, mats: (b.mats || []).map((x) => ({ ...pick(x, ["mat", "qty", "def"]), ...(fab(x.mat) ? { lp: -1 } : {}) })) })),
+    bom: map(db.bom, (b) => ({ lock: b.lock !== false, ...(b.vkh ? { vkh: b.vkh } : {}), mats: (b.mats || []).map((x) => ({ ...pick(x, ["mat", "qty", "def"]), ...(fab(x.mat) ? { lp: -1 } : {}) })) })),
     matskip: map(db.matskip, () => ({})),
     matgroups: map(db.matgroups, (g) => pick(g, ["name", "mats", "at"])),
     cutords: { [id]: { ...pick(k, ["note", "status", "at", "by", "byName", "fabs", "fper", "fcol", "froll", "frrem", "flost", "fccol", "cfab", "editedAt"]), ...(w.j.cut ? {} : pick(k, ["csz"])), lines, hist: [] } },

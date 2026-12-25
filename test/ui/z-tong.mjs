@@ -21,7 +21,7 @@ tc("TG-01", "CR-007 quy tắc 1–8", "Cao", "Thẻ mã và chi tiết mã hiệ
     const card = await T.until(() => T.q("#list .kptg"), 5000, "dòng gọn trên thẻ");
     __ev("openProduct('AO-01')"); const t = await T.until(() => T.q("#sh #kptong"), 4000, "bảng chi tiết");
     const rows = [...t.querySelectorAll("table")[1].querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((td) => td.textContent.trim()));
-    return { card: card.textContent, det: t.textContent, rows, btn: [...t.querySelectorAll("[data-kptco]")].map((b) => b.textContent) };
+    return { card: card.textContent, det: t.textContent, rows, btn: [...document.querySelectorAll("#sh [data-kptco]")].map((b) => b.textContent) };
   });
   has(r.card, /Kho 30 · Đang làm 48 · Chờ cắt 70 · Tổng thực tế 78/, "dòng gọn");
   has(r.card, /28 đã cắt chưa giao/, "nhắc chưa giao");
@@ -31,7 +31,7 @@ tc("TG-01", "CR-007 quy tắc 1–8", "Cao", "Thẻ mã và chi tiết mã hiệ
   has(r.det, /Chờ cắt \(chưa tính\)70/, "chờ cắt");
   yes(!/999/.test(r.det), "phiếu đã xóa không tính");
   has(r.btn.join("|"), /phiếu 50 · đã cắt 48 · chưa giao 28/, "số trên phiếu và số đã cắt");
-  has(r.btn.join("|"), /Chờ cắt .*: 70 cái · chưa làm/, "phiếu chờ cắt");
+  has(r.btn.join("|"), /Chờ cắt .*: 70 cái · /, "phiếu chờ cắt");
   const wip = r.rows.filter((x) => !/^Chờ cắt/.test(x[0])).reduce((a, x) => a + +x[2], 0);
   eq([wip, r.rows.filter((x) => /^Chờ cắt/.test(x[0])).reduce((a, x) => a + +x[2], 0)], [48, 70], "bảng theo màu cộng bằng thẻ");
 });

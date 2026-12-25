@@ -41,6 +41,7 @@ button.p{background:#d81b60;border-color:#d81b60;color:#fff}button:disabled{opac
 .wrap{overflow-x:auto}.loc{background:#eef6ff;border-radius:10px;padding:6px 10px;margin:6px 0;white-space:pre-wrap}
 .seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:#d81b60;border-color:#d81b60;color:#fff}
 .gr input{width:64px;min-height:42px;font:inherit;text-align:right;padding:0 6px;border:1px solid #cfc8c2;border-radius:8px}.gr td{vertical-align:top}.gr small{display:block;color:#5f5f5f;font-size:12px}.gr .ov input{border-color:#b45309;background:#fff8e1}
+.mau{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mau button{min-height:44px;font-weight:600}.mau .on{background:#161616;border-color:#161616;color:#fff}
 label.f{display:block;font-weight:700;margin:12px 0 4px}select.q,textarea.q{padding:8px 12px}textarea.q{min-height:70px}
 .tag.open{background:#fff0d6;color:#8a4b00}.tag.cancel{background:#fde2e2;color:#9b1c1c}
 .card.off{background:#faf8f6}.act .p[data-a=gdone],.act .p[data-a=gcancel]{flex:1 0 100%}.gh td{vertical-align:middle}.gh input{width:84px;min-height:46px;font:inherit;font-size:18px;text-align:right;padding:0 8px;border:1px solid #cfc8c2;border-radius:10px}.gh{width:100%}.gh .ov input{border-color:#b00020;background:#fde2e2}.gh .df input{border-color:#b45309;background:#fff8e1}.tag.wait,.tag.x,.tag.todo{background:#fff0d6;color:#8a4b00}
@@ -60,10 +61,17 @@ const homNay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10
 let D = null, day = "", msg = "", busy = false, seq = 0;
 // Nhân viên giao (CR-027): tab đang mở, bản rút gọn mã hàng, ô tìm, mã đang xem, phiếu đang soạn, các câu báo phiếu đổi trạng thái
 let G = null; // đơn giao đang mở (CR-012): { id, v, L: {ô: số đang gõ}, why, k: đang chọn lý do hủy }
+// Phiếu đã xong: mặc định ẩn, nhớ theo máy (CR-048, CR-049). Phiếu vừa xong ngay trên trang này thì vẫn để đó tới khi tải lại trang.
+let xem = false; try { xem = localStorage.getItem("kpviec:xong") === "1"; } catch {}
+const vua = new Set(), xongRoi = (x) => x.st === "done" || x.st === "cancel";
+const loc1 = (L) => L.filter((x) => xem || !xongRoi(x) || vua.has(x.id));
+const nutXong = (L) => { const k = L.filter((x) => xongRoi(x) && !vua.has(x.id)).length; return k ? `<div class="act"><button data-a="xem" aria-pressed="${xem}">${xem ? "Ẩn" : "Hiện"} phiếu đã xong (${n(k)})</button></div>` : ""; };
+let S = null, CM = null; // tự cắt hàng (CR-049): { id, q, L: {mã: Set màu}, note }, danh sách mã
+let VT = null; // vị trí đang sửa (CR-048): { code, v, was }
 let tab = "giao", K = null, kSeq = 0, kTimer = 0, q = "", open1 = "", F = null, ping = [], late = false;
 // Đang ở trong một ô nhập của trang: danh sách tự cập nhật thì chờ rời ô mới vẽ lại (không mất chữ đang gõ, khách vừa chọn)
 const holding = () => { const a = document.activeElement; return !!(a && a.dataset?.k !== undefined && a.closest("#m")); };
-const drawBg = () => { if (D?.role === "ship" && holding()) late = true; else draw(); }; // vẽ khi rời ô (focusout)
+const drawBg = () => { if (holding()) late = true; else draw(); }; // vẽ khi rời ô (focusout)
 
 async function load() {
   const k = ++seq;
@@ -79,6 +87,7 @@ async function load() {
   }
   if (F?.id && !b.picks?.some((x) => x.id === F.id && x.st === "open")) { F = null; msg = "Phiếu đang sửa vừa được chuyển thành phiếu bán hoặc bị hủy ở máy khác."; }
   if (G) { const x = b.giao?.find((y) => y.id === G.id && y.st === "todo"); if (!x) { G = null; msg = "Đơn đang mở vừa được shop đổi hoặc giao cho người khác."; } else if (x.v !== G.v) { moDon(x); msg = "Shop vừa sửa phiếu này, xem lại số lượng."; } }
+  if (D) for (const k of ["items", "giao", "picks"]) { const was = new Map((D[k] || []).map((x) => [x.id, x])); for (const x of b[k] || []) if (was.has(x.id) && !xongRoi(was.get(x.id)) && xongRoi(x)) vua.add(x.id); }
   D = b; $("#off").hidden = true;
   drawBg();
 }
@@ -98,15 +107,49 @@ const btn = (a, id, t, p) => `<button data-a="${a}" data-id="${h(id)}" class="${
 const ten = (l) => `${h(l.code)}${l.name && l.name !== l.code ? ` <span class="sub">${h(l.name)}</span>` : ""}`;
 
 // Phiếu chờ cắt mở màn cắt hàng ở /viec/cat; phiếu đã cắt xong chỉ xem (CR-011)
-const cutLines = (x) => x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}</span><b>${n(l.qty)}</b></div>`).join("");
+const cutLines = (x) => x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}</span><b>${l.qty || !x.self ? n(l.qty) : "—"}</b></div>`).join("");
 const cutSum = (x) => n(x.lines.reduce((a, l) => a + l.qty, 0));
 function cutCard(x) {
   return `<div class="card" data-card="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no)}</span><span class="tag ${x.st}">${{ todo: "Chưa làm", doing: "Đang làm" }[x.st]}</span></div>
-  <div class="sub">${gio(x.at)} · ${cutSum(x)} cái</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
+  <div class="sub">${gio(x.at)} · ${x.self ? "Tự cắt" : cutSum(x) + " cái"}</div>${x.note ? `<div class="note">Ghi chú: ${h(x.note)}</div>` : ""}
   ${cutLines(x)}
-  <div class="act">${btn("cat", x.id, x.st === "doing" ? "Làm tiếp" : "Mở phiếu, bắt đầu cắt", 1)}</div></div>`;
+  <div class="act">${btn("cat", x.id, x.st === "doing" ? "Làm tiếp" : "Mở phiếu, bắt đầu cắt", 1)}${x.self ? btn("bo", x.id, "Bỏ phiếu") : ""}</div></div>`;
 }
 const cutDone = (x) => `<div class="card off" data-done="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no)}</span><span class="tag done">Đã cắt</span></div><div class="sub">${gio(x.doneAt)} · ${cutSum(x)} cái</div>${cutLines(x)}</div>`;
+// Tự cắt hàng (CR-049): chọn mã, màu; số lượng, vải điền ở màn cắt
+const cmTim = () => { const t = bo(S.q).split(/\s+/).filter(Boolean); return !CM || !t.length ? [] : CM.filter((x) => { const v = bo([x.code, x.name, ...x.colors].join(" ")); return t.every((w) => v.includes(w)); }).slice(0, 8); };
+const tcRes = () => (!CM ? '<p class="sub">Đang tải danh sách mã hàng…</p>' : cmTim().map((x) => `<button class="card pd" data-a="tcadd" data-code="${h(x.code)}">${anh(x)}<span style="flex:1"><b>${h(x.code)}</b> <span class="sub">${h(x.name)}</span><br><span class="sub">${h(x.colors.join(", "))}${S.L[x.code] ? " · đã chọn" : ""}</span></span><span>＋</span></button>`).join("") || (S.q.trim() ? '<p class="sub">Không thấy mã nào.</p>' : ""));
+function tuCat() {
+  return `<div class="card" data-tucat><div class="hd"><span>Cắt hàng trực tiếp</span></div><p class="sub" style="margin:4px 0 0">Chọn mã và màu sẽ cắt. Bước sau chọn vải, điền số đã cắt rồi bấm xác nhận là hoàn thành phiếu.</p>
+  ${Object.keys(S.L).map((c) => { const x = CM?.find((y) => y.code === c); return x ? `<div class="card"><div class="hd"><span>${h(c)}${x.name && x.name !== c ? ` <span class="sub">${h(x.name)}</span>` : ""}</span><button data-a="tcrm" data-code="${h(c)}" aria-label="Bỏ mã ${h(c)}">Bỏ</button></div><div class="mau">${x.colors.map((m) => `<button data-a="tcm" data-code="${h(c)}" data-v="${h(m)}" class="${S.L[c].has(m) ? "on" : ""}" aria-pressed="${S.L[c].has(m)}">${S.L[c].has(m) ? "✓ " : ""}${h(m)}</button>`).join("")}</div></div>` : ""; }).join("")}
+  <label class="f" for="tcq">Tìm mã để cắt</label><input class="q" type="search" id="tcq" data-k="tcq" value="${h(S.q)}" placeholder="Mã, tên hoặc màu" autocomplete="off"><div id="tcr">${tcRes()}</div>
+  <label class="f" for="tcn">Ghi chú</label><input class="q" id="tcn" data-k="tcn" maxlength="300" value="${h(S.note)}">
+  ${msg ? `<p class="e" role="alert">${h(msg)}</p>` : ""}<div class="act">${btn("tcok", "", "Bắt đầu cắt", 1)}${btn("tcx", "", "Thôi")}</div></div>`;
+}
+async function tcClick(a, b) {
+  const { code, v, id } = b.dataset; msg = "";
+  if (a === "tc") {
+    S = { id: Array.from(crypto.getRandomValues(new Uint8Array(20)), (x) => (x % 36).toString(36)).join(""), q: "", L: {}, note: "" }; draw(); $("#tcq")?.focus();
+    try { const r = await fetch("/api/viec/tucat", { cache: "no-store" }); if (r.ok) CM = (await r.json()).items; else msg = "Chưa tải được danh sách mã, thử lại sau"; } catch { msg = "Mất mạng, chưa tải được danh sách mã"; }
+    return draw();
+  }
+  if (a === "bo") {
+    const x = D.items.find((y) => y.id === id); if (!x || !confirm(`Bỏ phiếu cắt ${x.no}? Phiếu này chưa trừ vải.`)) return;
+    if (await gui({ a: "drop", id }, "Bỏ phiếu tự cắt", "/api/viec/tucat")) { try { localStorage.removeItem("kpcat:" + id); } catch {} ping.push(`Đã bỏ phiếu cắt ${x.no}.`); await load(); }
+    return draw();
+  }
+  if (!S) return;
+  if (a === "tcx") S = null;
+  if (a === "tcadd") { const x = CM.find((y) => y.code === code); if (x) S.L[code] ||= new Set(x.colors); S.q = ""; }
+  if (a === "tcrm") delete S.L[code];
+  if (a === "tcm") { const s = S.L[code]; if (s.has(v)) s.delete(v); else s.add(v); }
+  if (a === "tcok") {
+    const lines = Object.entries(S.L).flatMap(([c, s]) => [...s].map((color) => ({ code: c, color })));
+    if (!lines.length) msg = "Chọn mã và ít nhất một màu để cắt";
+    else if (await gui({ a: "new", id: S.id, lines, note: S.note }, "Bắt đầu cắt", "/api/viec/tucat")) return location.assign("/viec/cat?id=" + S.id);
+  }
+  draw();
+}
 function shipCard(x) {
   const tel = x.phone.replace(/[^\d+]/g, "");
   return `<div class="card" data-card="${h(x.id)}"><div class="hd"><span>Đơn ${h(x.no)}</span><span class="tag ${x.st}">${x.st === "done" ? "Đã giao" : "Chưa giao"}</span></div>
@@ -186,13 +229,26 @@ function bang(x, o) {
   const zt = (z) => (z ? h(z) : x.sizes.length ? "Chưa chia size" : "SL");
   return `<div class="wrap"><table class="mx"><thead><tr><th>Màu</th>${Z.map((z) => `<th>${zt(z)}</th>`).join("")}</tr></thead><tbody>${C.map((c) => `<tr><td>${h(c || "—")}</td>${Z.map((z) => { const v = +o[c + "__" + z] || 0; return `<td class="${v ? "" : "z"}">${v ? n(v) : "·"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+const vtDong = ([k, v]) => `<div class="loc">📍 <b>${h(noi(k))}:</b> ${h(v)}</div>`;
+async function vtClick(a) {
+  const x = maOf(open1); msg = "";
+  if (a === "vtx" || !x) VT = null;
+  if (a === "vt" && x) { VT = { code: x.code, v: x.loc.main || "", was: x.loc.main || "" }; draw(); return $("#vt")?.focus(); }
+  if (a === "vtok" && VT) {
+    const p = VT;
+    if (await gui({ code: p.code, v: p.v, was: p.was }, "Lưu vị trí để hàng", "/api/viec/loc")) { x.loc = { ...x.loc, main: p.v.trim() }; if (!x.loc.main) delete x.loc.main; VT = null; loadKho(); }
+    else { const m = msg; await loadKho(); msg = m; const y = maOf(p.code); if (VT && y) VT.was = y.loc.main || ""; }
+  }
+  draw();
+}
 function chiTiet(x) {
   const P = [["main", "🏪 Cửa hàng chính", x.main], ...K.branches.map((b) => [b.id, "🏬 " + b.name, x.br[b.id] || {}]), ["go", "🚚 Đang chuyển", x.go]];
   const L = Object.entries(x.loc).filter(([k]) => noi(k));
   return `<div class="card" data-detail="${h(x.code)}">${anh(x, 1)}<div class="hd" style="margin-top:6px"><span>${h(x.code)}</span>${x.stop ? '<span class="tag">Dừng kinh doanh</span>' : ""}</div>${x.name && x.name !== x.code ? `<div class="sub">${h(x.name)}</div>` : ""}
-  ${L.length ? L.map(([k, v]) => `<div class="loc">📍 <b>${h(noi(k))}:</b> ${h(v)}</div>`).join("") : '<div class="sub" style="margin:6px 0">Chưa ghi vị trí để hàng.</div>'}
+  ${VT?.code === x.code ? `<label class="f" for="vt">📍 Vị trí để hàng ở cửa hàng chính</label><textarea class="q" id="vt" data-k="vt" maxlength="200" placeholder="VD: Kệ 3, tầng 2">${h(VT.v)}</textarea>${msg ? `<p class="e" role="alert">${h(msg)}</p>` : ""}<div class="act">${btn("vtok", "", "Lưu vị trí", 1)}${btn("vtx", "", "Thôi")}</div>${L.filter(([k]) => k !== "main").map(vtDong).join("")}`
+    : (L.map(vtDong).join("") || '<div class="sub" style="margin:6px 0">Chưa ghi vị trí để hàng.</div>') + `<div class="act" style="margin:6px 0">${btn("vt", "", x.loc.main ? "Sửa vị trí ở cửa hàng chính" : "＋ Ghi vị trí ở cửa hàng chính")}</div>`}
   ${P.filter(([k, , o]) => k === "main" || tong(o)).map(([, t, o]) => `<div style="font-weight:700;margin-top:8px">${t}: ${n(tong(o))} cái</div>${tong(o) ? bang(x, o) : ""}`).join("")}
-  <p class="sub" style="margin:6px 0 0">Chỉ xem. Số còn ở cửa hàng chính đã trừ hàng đã bán, chưa trừ phiếu sắp hàng đang chờ.</p></div>`;
+  <p class="sub" style="margin:6px 0 0">Số còn ở cửa hàng chính đã trừ hàng đã bán, chưa trừ phiếu sắp hàng đang chờ.</p></div>`;
 }
 const dongMa = (x) => `<button class="card pd" data-pd="${h(x.code)}" aria-expanded="${open1 === x.code}">${anh(x)}<span style="flex:1"><b>${h(x.code)}</b>${x.name && x.name !== x.code ? ` <span class="sub">${h(x.name)}</span>` : ""}<br><span class="sub">Cửa hàng chính ${n(tong(x.main))}${K.branches.map((b) => (tong(x.br[b.id]) ? ` · ${h(b.name)} ${n(tong(x.br[b.id]))}` : "")).join("")}${tong(x.go) ? ` · đang chuyển ${n(tong(x.go))}` : ""}</span>${x.loc.main ? `<br><span class="sub">📍 ${h(x.loc.main.split("\n")[0])}</span>` : ""}</span><span aria-hidden="true">${open1 === x.code ? "▾" : "›"}</span></button>${open1 === x.code ? chiTiet(x) : ""}`;
 function khoTab() {
@@ -266,7 +322,7 @@ function pkTab() {
   if (F) return phieuForm();
   const L = D.picks || [];
   return (D.pick ? `<div class="act" style="margin:0 0 6px">${btn("pknew", "", "＋ Phiếu sắp hàng", 1)}</div>` : '<p class="note">Bạn chưa được cấp quyền lập phiếu sắp hàng. Hỏi chủ shop nếu cần.</p>')
-    + (msg ? `<p class="e" role="alert">${h(msg)}</p>` : "") + (L.map(pkCard).join("") || '<p class="empty">Chưa có phiếu sắp hàng nào.</p>');
+    + (msg ? `<p class="e" role="alert">${h(msg)}</p>` : "") + (loc1(L).map(pkCard).join("") || `<p class="empty">${L.length ? "Không có phiếu nào đang chờ duyệt." : "Chưa có phiếu sắp hàng nào."}</p>`) + nutXong(L);
 }
 async function luuPhieu() {
   const dong = soDong(F);
@@ -299,17 +355,20 @@ function draw() {
   const pings = ping.map((t) => `<div class="ping" role="status"><span>${h(t)}</span></div>`).join("") + (ping.length ? `<div class="act" style="margin:-4px 0 10px">${btn("ping", "", "Đã xem")}</div>` : "");
   const tabs = cut ? pings : pings + `<div class="tabs" role="tablist">${[["giao", "🚚 Đơn giao"], ["kho", "🔍 Tìm mã"], ...(pkOn ? [["pk", `📋 Sắp hàng${nOpen ? ` (${nOpen})` : ""}`]] : [])].map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${tab === k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
   $("#m").innerHTML = cut
-    ? tabs + stat([["Tổng cần làm", c.total], ["Đang làm", c.doing, "ok"], ["Chưa làm", c.todo, "wait"]]) + top + (D.items.map(cutCard).join("") || '<p class="empty">Không có phiếu nào cần cắt.</p>')
-      + (D.done.length ? `<h2>Đã cắt xong (${n(D.done.length)})</h2>` + D.done.map(cutDone).join("") : "")
+    ? tabs + stat([["Tổng cần làm", c.total], ["Đang làm", c.doing, "ok"], ["Chưa làm", c.todo, "wait"]]) + top + (S ? tuCat() : D.self ? `<div class="act">${btn("tc", "", "✂️ Cắt hàng trực tiếp", 1)}</div>` : "") + (D.items.map(cutCard).join("") || '<p class="empty">Không có phiếu nào cần cắt.</p>')
+      + (xem && D.done.length ? `<h2>Đã cắt xong (${n(D.done.length)})</h2>` + D.done.map(cutDone).join("") : "") + nutXong(D.done.map((x) => ({ id: x.id, st: "done" })))
     : tabs + (tab === "kho" ? khoTab() : tab === "pk" ? pkTab() : `<div class="day"><label for="d">Ngày giao</label><input type="date" id="d" value="${h(D.day)}" max="${homNay()}">${D.day !== homNay() ? `<button data-a="today">Hôm nay</button>` : ""}</div>`
-      + stat([["Tổng số đơn", c.total + dg.length], ["Chưa giao", c.todo + dg.filter((x) => x.st === "todo").length, "wait"], ["Đã giao", c.done + dg.filter((x) => x.st === "wait" || x.st === "done").length, "ok"]]) + (G ? "" : top) + (dg.map(donCard).join("") + D.items.map(shipCard).join("") || '<p class="empty">Không có đơn nào.</p>'));
+      + stat([["Tổng số đơn", c.total + dg.length], ["Chưa giao", c.todo + dg.filter((x) => x.st === "todo").length, "wait"], ["Đã giao", c.done + dg.filter((x) => x.st === "wait" || x.st === "done").length, "ok"]]) + (G ? "" : top) + (loc1(dg).map(donCard).join("") + loc1(D.items).map(shipCard).join("") || `<p class="empty">${dg.length + D.items.length ? "Không còn đơn nào chưa xong." : "Không có đơn nào."}</p>`) + nutXong([...dg, ...D.items]));
   if (fk !== undefined) { const i = document.querySelector(`[data-k="${CSS.escape(fk)}"]`); if (i) { i.focus(); if (i.setSelectionRange && i.type !== "select-one") try { i.setSelectionRange(i.value.length, i.value.length); } catch {} } }
 }
 document.addEventListener("input", (e) => {
   const k = e.target.dataset.k, v = e.target.value;
   // Chỉ vẽ lại phần kết quả, không đụng ô đang gõ (gõ dấu tiếng Việt không bị cắt ngang)
-  if (k === "q") { q = v; open1 = ""; if (!e.isComposing) $("#kr").innerHTML = khoRes(); }
+  if (k === "q") { q = v; open1 = ""; VT = null; if (!e.isComposing) $("#kr").innerHTML = khoRes(); }
   else if (G && k?.startsWith('["g"')) { const x = D.giao.find((y) => y.id === G.id), o = JSON.parse(k)[1], l = x?.lines.find((y) => oG(y) === o); G.L[o] = v; if (l) { e.target.closest("td").className = lopG(l); $("#gsum").innerHTML = tongG(x); } }
+  else if (VT && k === "vt") VT.v = v;
+  else if (S && k === "tcq") { S.q = v; if (!e.isComposing) $("#tcr").innerHTML = tcRes(); }
+  else if (S && k === "tcn") S.note = v;
   else if (G && k === "gother") G.other = v;
   else if (F && k === "pq") { F.pq = v; if (!e.isComposing) $("#pr").innerHTML = phRes(); }
   else if (F && k === "kq") { F.kq = v; if (!e.isComposing) $("#kqr").innerHTML = noiRes(); }
@@ -352,9 +411,12 @@ async function shipClick(a, b) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button[data-tab]"), pd = e.target.closest("button[data-pd]");
   if (t) { tab = t.dataset.tab; msg = ""; if (tab !== "giao" && !K) loadKho(); return draw(); }
-  if (pd) { open1 = open1 === pd.dataset.pd ? "" : pd.dataset.pd; draw(); return document.querySelector(`[data-pd="${CSS.escape(pd.dataset.pd)}"]`)?.focus(); }
+  if (pd) { VT = null; msg = ""; open1 = open1 === pd.dataset.pd ? "" : pd.dataset.pd; draw(); return document.querySelector(`[data-pd="${CSS.escape(pd.dataset.pd)}"]`)?.focus(); }
   const b = e.target.closest("button[data-a]");
   if (!b || b.disabled) return;
+  if (/^(tc|tcx|tcadd|tcrm|tcm|tcok|bo)$/.test(b.dataset.a)) return tcClick(b.dataset.a, b);
+  if (/^vt/.test(b.dataset.a)) return vtClick(b.dataset.a);
+  if (b.dataset.a === "xem") { xem = !xem; try { localStorage.setItem("kpviec:xong", xem ? "1" : "0"); } catch {} return draw(); }
   if (/^g(open|x|k|nok|done|cancel)$/.test(b.dataset.a)) return donClick(b.dataset.a, b.dataset.id);
   if (SHIP_A.has(b.dataset.a)) return shipClick(b.dataset.a, b);
   const { a, id } = b.dataset;

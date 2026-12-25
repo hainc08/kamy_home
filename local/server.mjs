@@ -30,6 +30,7 @@ import { costReady, costAll, costOf } from "./giavon.mjs";
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
 import { lotOps } from "./nhapvai.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
+import { locSet, canSelfCut, cutCodes, selfCut } from "./viectu.mjs";
 import { cutSnap, cutDone, cutTo, CAT_COLLS, job as catJob } from "./catvai.mjs";
 import { dcSave, dcDrop, dcBlock } from "./doichieu.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers, places } from "./viecpick.mjs";
@@ -49,7 +50,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 13; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 14; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -799,7 +800,7 @@ function accountList(u) {
   for (const [uid, n] of Object.entries(deliJobs(db))) jobs[uid] = (jobs[uid] || 0) + n; // đơn giao từ phiếu sắp hàng (CR-012)
   return Object.keys(users).map((k) => userByKey(k)).filter((x) => db[ACCOUNTS]?.[x.uid]).map((x) => ({
     uid: x.uid, user: x.user, name: x.name, role: x.role, locked: x.locked, vai: x.vai, seenAt: +db.members?.[x.uid]?.seenAt || 0, jobs: jobs[x.uid] || 0,
-    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: fillRights(db.staff[x.uid].rights || {}, x.role) } : {}),
+    email: x.owner && !u.owner ? "" : x.email, can: canEditAcc(u, x), ...(x.role === "ship" && !x.owner ? { rights: { s_pick: db[ACCOUNTS][x.uid].pick !== false } } : x.role === "cut" && !x.owner ? { rights: { m_edit: db[ACCOUNTS][x.uid].selfcut !== false } } : db.staff?.[x.uid] && !x.owner ? { rights: fillRights(db.staff[x.uid].rights || {}, x.role) } : {}),
   }));
 }
 function mustEmail(email, uid) {
@@ -858,7 +859,7 @@ async function accountApi(op, b, u, req) {
         await write("set", "staff", uid, staffDoc(rights));
       }
       if (role === "branch") await putBranch(uid, b.br, write);
-      await write("set", ACCOUNTS, uid, role === "ship" && !hasRight(u, "s_pick") ? { ...a, pick: false } : a); // không cấp quyền mà người tạo đang bị tắt
+      await write("set", ACCOUNTS, uid, role === "ship" && !hasRight(u, "s_pick") ? { ...a, pick: false } : role === "cut" && !hasRight(u, "m_edit") ? { ...a, selfcut: false } : a); // không cấp quyền mà người tạo đang bị tắt
     } catch (e) {
       delete users[key];
       await store.delUser(key).catch(() => {});
@@ -899,8 +900,15 @@ async function accountApi(op, b, u, req) {
       must(!!b.rights.s_pick && cur.pick === false && !hasRight(u, "s_pick") && "Chỉ cấp được quyền mà bạn đang có", 403);
       a.pick = !!b.rights.s_pick;
     }
+    // Nhân viên cắt chỉ có một quyền: Tự cắt hàng (CR-049), lưu ở accounts.selfcut, mặc định bật
+    const cutR = a.role === "cut" && !newRole && isObj(b.rights) && Object.keys(b.rights).every((k) => k === "m_edit");
+    if (cutR && b.rights.m_edit !== undefined) {
+      must(!!b.rights.m_edit && cur.selfcut === false && !hasRight(u, "m_edit") && "Chỉ cấp được quyền mà bạn đang có", 403);
+      a.selfcut = !!b.rights.m_edit;
+    }
+    if (newRole) { delete a.selfcut; if (a.role === "cut" && !hasRight(u, "m_edit")) a.selfcut = false; }
     if (newRole) { delete a.pick; if (a.role === "ship" && !hasRight(u, "s_pick")) a.pick = false; }
-    must(b.rights !== undefined && !shipR && (!isObj(b.rights) || worker) && "Vai trò này không có quyền chi tiết");
+    must(b.rights !== undefined && !shipR && !cutR && (!isObj(b.rights) || worker) && "Vai trò này không có quyền chi tiết");
     const old = db.staff?.[uid], rights = !x.owner && !worker && (newRole || b.rights || !old) ? cleanRights(a.role, b.rights) : null;
     if (rights) {
       if (!b.rights) for (const k of RIGHT_KEYS) if (k !== "p_view" && k !== "a_staff" && !hasRight(u, k)) rights[k] = false;
@@ -1006,7 +1014,7 @@ const HTML_FIXES = {
      "get MV(){return MV},get PY(){return PY},get BM(){return BM},get BPY(){return BPY},get CO(){return CO},get SH(){return SH},get MATS(){return MATS},get MSUP(){return MSUP},get BRTY(){return BRTY},get BS(){return BS},ono:i=>ono(i),slH:(k,a)=>slH(k,a),slLoad:()=>slLoad(),brLoad:()=>brLoad(),leaveOk:l=>leaveOk(l)," +
      "restoreLog:x=>restoreLog(x),brRestore:m=>brRestore(m),bPaidOf:m=>bPaidOf(m),openConfirm:o=>openConfirm(o),brNew:(t,b,p)=>brNew(t,b,p),brDraw:()=>brDraw(),viewOrder:i=>viewOrder(i),brDoc:i=>brDoc(i),viewPay:i=>viewPay(i),capForm:(k,p)=>capForm(k,p),matMove:(t,p)=>matMove(t,p),loadPick:(k,t)=>loadPick(k,t),coEdit:k=>coEdit(k),shEdit:k=>shEdit(k),paInG:(k,b)=>paInG(k,b),openPartner:i=>openPartner(i),openProduct:c=>openProduct(c),supForm:i=>supForm(i),mUnitForm:(i,s)=>mUnitForm(i,s),balance:i=>balance(i)," +
      // CR-006 B (kamy-dauky.js), gợi ý mã (kamy-goiy.js)
-     "exportPdf:(...a)=>exportPdf(...a),get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),get PRD(){return PRD},renderProd:()=>renderProd(),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
+     "exportPdf:(...a)=>exportPdf(...a),coNew:async c=>{await coEdit(null);if(PRD.cord&&!PRD.cord.id)mAdd(c)},get BOM(){return BOM},get loaded(){return loaded},get STG(){return STG},get OTS(){return OTS},set dirty(v){sheetDirty=v},penPer:(c,s)=>penPer(c,s),bomMats:(c,b)=>bomMats(c,b),fabCostOf:c=>fabCostOf(c),fabRolls:i=>fabRolls(i),fabCols:i=>fabCols(i),SFLOW:()=>SFLOW(),mUnits:s=>mUnits(s),otDraw:()=>otDraw(),otProds:()=>otProds(),otSum:()=>otSum(),otVal:()=>otVal(),otCnt:()=>otCnt(),otSumH:(v,c,t)=>otSumH(v,c,t),otDay:a=>otDay(a),money:v=>money(v),renderKho:()=>renderKho(),invSoon:()=>invSoon(),newSz:()=>newSz(),isCmd:t=>isCmd(t),norm:t=>norm(t),imgUrl:p=>imgsOf(p).length?imgUrl(p):'',coView:i=>coView(i),get PRD(){return PRD},renderProd:()=>renderProd(),editId:c=>c==='picks'?PICK_EDIT:c==='cutords'?PRD.cord&&PRD.cord.id:SHIP&&SHIP.id};"],
   ],
   // Mã trùng, tên trùng (CR-006 A, CR-014 C, kamy-trung.js): ô tên mang theo loại và nơi, "Dùng người này" trả luôn người đang có.
   // Thêm khách từ chi nhánh thì truyền chi nhánh ngay lúc tạo, không tạo thành khách xưởng rồi mới chuyển.
@@ -1450,7 +1458,7 @@ const HTML_FIXES = {
   ],
   // CR-008 A: tạo mã mới xong hỏi tạo tiếp (local/kamy-gia.js); chọn Có thì giữ giá, màu, size, giá gia công, NVL; mã, tên, ảnh, tồn ban đầu để trống. Bảng định mức không tự bật
   tao_ma_tiep: [
-    ["resetForm();$('#q').value=code;navRet();try{renderKho()}catch{}", "const KG=isNew&&window.kpGia?{...kpGia.snap(),colors:fColors(),sizes:[...fSizes],rc:Object.fromEntries(fCol.filter(c=>c.name.trim()).map(c=>[c.name.trim(),Object.fromEntries(SORD.map(st=>[st,FRGV[st+'|'+frK(c)]||'']))]))}:null;resetForm();if(KG){kpGia.again(code,{bom:INV_FULL&&R('i_edit')}).then(a=>{if(a==='more'){fCol=KG.colors.map(n=>({orig:null,name:n}));colorList();fSz=KG.sizes.map(n=>({orig:null,name:n}));sizeChips();kpGia.fill(KG);for(const c of fCol)for(const st of SORD){const v=KG.rc[c.name]?.[st];if(v)FRGV[st+'|'+frK(c)]=v}try{fRateGiat()}catch{}fDirty=false;setTimeout(()=>{try{$('#fcode').focus()}catch{}},60)}else{$('#q').value='';navRet();try{renderKho()}catch{}if(a==='bom')setTimeout(()=>{try{bomEdit(code)}catch{}},350)}})}else{$('#q').value=code;navRet();try{renderKho()}catch{}}"],
+    ["resetForm();$('#q').value=code;navRet();try{renderKho()}catch{}", "const KG=isNew&&window.kpGia?{...kpGia.snap(),colors:fColors(),sizes:[...fSizes],rc:Object.fromEntries(fCol.filter(c=>c.name.trim()).map(c=>[c.name.trim(),Object.fromEntries(SORD.map(st=>[st,FRGV[st+'|'+frK(c)]||'']))])),vk:window.kpVk?kpVk.snap():null}:null;resetForm();if(KG){kpGia.again(code,{bom:INV_FULL&&R('i_edit')}).then(a=>{if(a==='more'){fCol=KG.colors.map(n=>({orig:null,name:n}));colorList();fSz=KG.sizes.map(n=>({orig:null,name:n}));sizeChips();kpGia.fill(KG);if(KG.vk)kpVk.fill(KG.vk);for(const c of fCol)for(const st of SORD){const v=KG.rc[c.name]?.[st];if(v)FRGV[st+'|'+frK(c)]=v}try{fRateGiat()}catch{}fDirty=false;setTimeout(()=>{try{$('#fcode').focus()}catch{}},60)}else{$('#q').value='';navRet();try{renderKho()}catch{}if(a==='bom')setTimeout(()=>{try{bomEdit(code)}catch{}},350)}})}else{$('#q').value=code;navRet();try{renderKho()}catch{}}"],
     ["if(isNew&&INV_FULL&&R('i_edit'))setTimeout(()=>{try{bomEdit(code)}catch{}},350);", "if(isNew&&!KG&&INV_FULL&&R('i_edit'))setTimeout(()=>{try{bomEdit(code)}catch{}},350);"],
   ],
   // CR-008 B, D: giá tự điền theo khách và tệp khách (local/giaban.mjs), dòng nguồn giá dưới ô giá, giá buôn trên mã hàng, quyền đổi giá chi nhánh b_price
@@ -1879,6 +1887,66 @@ const HTML_FIXES = {
     [">Mở phiếu sắp hàng</button>`:''}<div class=\"cf\">", ">Mở phiếu sắp hàng</button>`:window.kpTn?kpTn.msg(m.text):''}<div class=\"cf\">"],
     ["placeholder='Hỏi cách dùng phần mềm…'", "placeholder='Gõ tên, mã, việc cần làm…'"],
   ],
+  // CR-046: sửa mã vải chưa có số lượng đủ ô như lúc tạo; mã sai định dạng không báo nhầm là mất mạng
+  sua_ma_vai: [
+    ["Sửa mã vải ${esc(m.code)}</h2><label class=\"f\" for=\"fin\">", "Sửa mã vải ${esc(m.code)}</h2>${window.kpMv?kpMv.full(id):''}<label class=\"f\" for=\"fin\">"],
+    ["scrapM:qtyIn($('#fisc').value)||0};await db.doc('mats/'+id).update(up);", "scrapM:qtyIn($('#fisc').value)||0};if(window.kpMv){const r=await kpMv.fullSave(id,up,writeErr);if(r===''){b.disabled=false;b.textContent='Lưu';return}if(r){sheetDirty=false;toast('Đã lưu mã vải');try{renderInv()}catch{}return fabView(r)}}await db.doc('mats/'+id).update(up);"],
+  ],
+  huong_dan_sl_tong: [
+    ["Màu đang ở SL tổng thì các ô size bị khóa (xám). Màu đã chia size thì ô SL tổng bị khóa. Màu chưa có hàng: gõ bên nào thì bên kia khóa lại.", "Màn bán, nhập hàng luôn hiện đủ các ô size để gõ. Màu chưa chia size thì số gõ vào size nào cũng trừ, cộng ở SL tổng. Màu đã chia size thì trừ, cộng đúng size đó."],
+    ["steps(['Gõ số lượng vào ô <b>SL tổng</b> của màu đó (VD bán 30 cái 7615 Đen).','Các ô size của màu đó bị khóa, không ghi theo size được.','Một phiếu cũng không được ghi cùng lúc cả size và SL tổng cho cùng một màu.'])", "steps(['Gõ số lượng vào từng size như bình thường (VD bán 7615 Đen: M 10, L 20), hoặc gõ vào ô <b>SL tổng</b> nếu không cần ghi size.','Phiếu và hóa đơn ghi đúng size đã gõ, còn kho trừ hết ở ô <b>SL tổng</b>.','Sau này muốn quản lý theo size thì vào <b>Sửa số tồn</b> chia ra từng size.'])"],
+    ["chỉ hiện ô đang có hàng cho dễ nhìn: màu chưa chia size chỉ hiện ô <b>SL tổng</b>, màu đã chia size chỉ hiện các size còn số. Size hết hàng được ẩn, màu hết sạch ghi <b>hết hàng</b>. Màn nhập hàng vẫn hiện đủ ô.", "luôn hiện đủ mọi màu, mọi size, mỗi ô có nút − và +. Màu chưa chia size có thêm ô <b>SL tổng</b>, số còn ghi ở ô đó."],
+    ["Màu chưa chia size: gõ vào cột <b>SL tổng</b>, các ô size bị khóa. Màu đã chia size thì ô SL tổng bị khóa (xem mục Số lượng tổng).", "Màu chưa chia size vẫn gõ theo size được, kho trừ ở <b>SL tổng</b> (xem mục Số lượng tổng)."],
+  ],
+  bao_sai_dinh_dang: [
+    [":'Chưa lưu được do mạng chập chờn hoặc lỗi tạm thời.", ":c==='invalid-argument'?'Chưa lưu được: có ô ghi sai định dạng (mã, tên có ký tự lạ, hoặc số không đúng). Xem lại các ô vừa điền rồi lưu lại.':'Chưa lưu được do mạng chập chờn hoặc lỗi tạm thời."],
+  ],
+  // CR-047: màn bán, nhập luôn hiện đủ màu, size. Màu đang ở SL tổng thì ghi theo size, kho trừ, cộng vào SL tổng:
+  // z0 ở nơi lập phiếu, z1 ở nơi nhận hàng (khách trả ở chi nhánh). Luật giống local/sltong.mjs của server. Đặt cuối.
+  sl_tong: [
+    ["function zClr(L){for(const l of L||[])if('z0' in l)l.z0=undefined,Reflect.deleteProperty(l,'z0');return L}", "function zClr(L){for(const l of L||[])for(const f of ['z0','z1'])if(f in l)Reflect.deleteProperty(l,f);return L}\nfunction zMd(code,color,have){const p=P[code];if(!p)return 's';for(const z of p.sizes||[])if(+have(code,K(color,z)))return 's';return +have(code,K(color,''))?'t':''}\nfunction zPut(L,f,have,was){for(const l of L||[]){if(!l.size||!(+l.qty>0))continue;const m=zMd(l.code,l.color,have);if(m==='t'||(!m&&(was||[]).some(o=>o.code===l.code&&o.color===l.color&&+o[f]>0)))l[f]=+l.qty}return L}\nfunction zShort(L,src,old){const C={},H={},add=(o,l,q)=>{const z=Math.min(q,Math.max(0,+l.z0||0));for(const [s,v] of [[l.size,q-z],['',z]])if(v){const k=JSON.stringify([l.code,l.color,s]);o[k]=(o[k]||0)+v}};for(const l of L)add(C,l,+l.qty||0);if(old&&brSg(old)<0)for(const l of old.lines||[])add(H,l,+l.qty||0);const out=[];for(const [k,q] of Object.entries(C)){const [c,co,s]=JSON.parse(k),h=(+(src[c]||{})[K(co,s)]||0)+(H[k]||0);if(q>h)out.push(`${c} ${co} ${szL(s)} còn ${h}, ghi ${q}`)}return out}"],
+    ["function zPlanCore(L,have){", "function zPlanCore(L,have,was){"],
+    [" /* 16/12: không còn tự lấy từ SL tổng; mỗi màu chỉ ở ô tổng HOẶC ở size (z0 chỉ còn trên phiếu cũ) */\n return L}", " return zPut(L,'z0',have,was)}"],
+    ["function zPlan(L,type,old){if(!(type==='out'||type==='rets'))return zClr(L);", "function zPlan(L,type,old){"],
+    ["(+(P[c]?.stock||{})[k]||0)+(off[c+'|'+k]||0))}\n/* ô nhập trên phiếu", "(+(P[c]?.stock||{})[k]||0)+(off[c+'|'+k]||0),old?.lines)}\n/* ô nhập trên phiếu"],
+    ["(+(src[c]||{})[k]||0)+(off[c+'|'+k]||0))}else zClr(L)}catch{}return L}}", "(+(src[c]||{})[k]||0)+(off[c+'|'+k]||0),old?.lines)}else{zClr(L);if(t==='ret'&&BS.br){const S=brStock(BS.br),old=BS.edit?BM.find(m=>m.id===BS.edit):null,off={};if(old&&brSg(old)>0)for(const l of old.lines||[]){const q=+l.qty||0,z=Math.min(q,Math.max(0,+l.z1||0));for(const [s,v] of [[l.size,q-z],['',z]]){const k=l.code+'|'+K(l.color,s);off[k]=(off[k]||0)+v}}zPut(L,'z1',(c,k)=>(+(S[c]||{})[k]||0)-(off[c+'|'+k]||0),old?.lines)}}}catch{}return L}}"],
+    ["z=s<0?Math.min(Math.max(q,0),Math.max(0,+l.z0||0)):0;const k=K(l.color,l.size);c[k]=(c[k]||0)+s*(q-z);", "z=Math.min(Math.max(q,0),Math.max(0,+(s<0?l.z0:l.z1)||0));const k=K(l.color,l.size);c[k]=(c[k]||0)+s*(q-z);"],
+    // kiểm tồn: dòng tính vào SL tổng thì so với SL tổng
+    ["const have=(+(p.stock||{})[K(r.color,r.size)]||0)+(off[k]||0);\n", "const zs=z0&&z0>=r.qty?'':r.size,kz=r.code+'|'+K(r.color,zs),have=(+(p.stock||{})[K(r.color,zs)]||0)+(off[kz]||0);\n"],
+    ["if(type==='out'&&need[k]>have)return `⚠ Vượt tồn: ${r.code} ${r.color} ${szL(r.size)} còn ${have}, bán ${need[k]} → kho sẽ âm ${need[k]-have}`;", "if(type==='out'&&need[kz]>have)return `⚠ Vượt tồn: ${r.code} ${r.color} ${szL(zs)} còn ${have}, bán ${need[kz]} → kho sẽ âm ${need[kz]-have}`;"],
+    ["if(type==='rets'&&need[k]>have)return `Chỉ còn ${Math.max(0,have)} cái ${r.color} ${szL(r.size)}`;", "if(type==='rets'&&need[kz]>have)return `Chỉ còn ${Math.max(0,have)} cái ${r.color} ${szL(zs)}`;"],
+    ["if(old&&dn>0&&have+need[k]<0)", "if(old&&dn>0&&have+need[kz]<0)"],
+    ["for(const l of L){const k=K(l.color,l.size);let have=+(src[l.code]||{})[k]||0;if(old)for(const o of old.lines||[])if(o.code===l.code&&o.color===l.color&&o.size===l.size)have+=(+o.qty||0)*(-brSg(old));const need=l.size===''?L.filter(x=>x.code===l.code&&x.color===l.color).reduce((a,x)=>a+(x.size===''?x.qty:Math.max(0,+x.z0||0)),0):L.filter(x=>x.code===l.code&&x.color===l.color&&x.size===l.size).reduce((a,x)=>a+x.qty-Math.max(0,+x.z0||0),0);if(need>have&&!short.some(s=>s.startsWith(l.code+' '+l.color+' '+szL(l.size))))short.push(`${l.code} ${l.color} ${szL(l.size)} còn ${have}, ghi ${need}`)}}\n", "short.push(...zShort(L,src,old))}\n"],
+    // bảng nhập số
+    ["markOver=function(){const on=PT==='out'||PT==='pick'||PT==='rets';const rows=new Set($$('#plines input[data-have]').map(i=>i.closest('tr')));\n for(const tr of rows){if(!tr)continue;const ins=[...tr.querySelectorAll('input[data-have]')];let B=0;\n  for(const i of ins){const h=+i.dataset.have||0,v=+i.value||0;let o=false,tk=0;if(on){if('tz' in i.dataset)o=v>h;else{const sh=Math.max(0,v-Math.max(0,h));tk=Math.min(sh,Math.max(0,B));B-=tk;o=sh-tk>0}}\n   i.classList.toggle('over',o);const sm=i.closest('td')?.querySelector('small');if(sm)sm.textContent=o?`còn ${h} ⚠ vượt ${v-h-tk}`:tk?`còn ${h} · lấy ${tk} từ SL tổng`:`còn ${h}`}}};\n", "function zRows(sel,on){for(const tr of new Set($$(sel).map(i=>i.closest('tr')))){if(!tr)continue;const ins=[...tr.querySelectorAll('input')],tz=ins.find(i=>'tz' in i.dataset),sz=ins.filter(i=>i!==tz),hs=sz.some(i=>zHave(i)),ht=tz?zHave(tz):0,t=!hs&&!!ht,sum=ins.reduce((a,i)=>a+(+i.value||0),0);for(const i of ins){const v=+i.value||0,h=t?ht:zHave(i),n=t?sum:v,o=on&&v>0&&n>h;i.classList.toggle('over',o);const sm=i.closest('td')?.querySelector('small'),s=t&&i!==tz?(o?'⚠ vượt':'tính ở tổng'):on&&n>h?`còn ${h}, vượt ${n-h}`:`còn ${h}`;if(sm&&sm.textContent!==s)sm.textContent=s}}}\nmarkOver=function(){zRows('#plines input[data-have]',PT==='out'||PT==='pick'||PT==='rets')};\n"],
+    ["bsOver=function(){if(!BS)return;const on=BS.type!=='ret'&&BS.type!=='xin';const rows=new Set($$('#bsl input[data-bq]').map(i=>i.closest('tr')));\n for(const tr of rows){if(!tr)continue;const ins=[...tr.querySelectorAll('input[data-bq]')];const H=i=>{const sm=i.closest('td')?.querySelector('small');if(!sm)return 0;if(sm.dataset.h==null)sm.dataset.h=(sm.textContent.match(/-?\\d+/)||['0'])[0];return +sm.dataset.h||0};\n  let B=0;\n  for(const i of ins){const h=H(i),v=+i.value||0;let o=false,tk=0;if(on){if('tz' in i.dataset)o=v>h;else{const sh=Math.max(0,v-Math.max(0,h));tk=Math.min(sh,Math.max(0,B));B-=tk;o=sh-tk>0}}\n   i.classList.toggle('over',o);const sm=i.closest('td')?.querySelector('small');if(sm)sm.textContent=o?`còn ${h} ⚠ vượt ${v-h-tk}`:tk?`còn ${h} · lấy ${tk} từ SL tổng`:`còn ${h}`}}};\n", "bsOver=function(){if(BS)zRows('#bsl input[data-bq]',['out','in','back','wsh','xout','pick'].includes(BS.type))};\n"],
+    ["function zMixErr(lines,stOf){", "function zMixErr(lines,stOf,strict){"],
+    ["if(x.S&&x.T)return{", "if(x.S&&x.T&&(strict||m!=='t'))return{"],
+    ["if(m==='t'&&x.S)return{", "if(strict&&m==='t'&&x.S)return{"],
+    ["zMixErr(KL,c=>P[c]?.stock||{})", "zMixErr(KL,c=>P[c]?.stock||{},1)"],
+    ["const e=zMixErr(L,c=>P[c]?.stock||{});if(e)return toast(e.t,8000)}", "const e=zMixErr(L,c=>P[c]?.stock||{},1);if(e)return toast(e.t,8000)}"],
+    ["const e=zMixErr(L,c=>bs[c]||{});if(e)return toast(brName(br)", "const e=zMixErr(L,c=>bs[c]||{},1);if(e)return toast(brName(br)"],
+    // không xóa, không khóa số đã điền sẵn (duyệt phiếu sắp hàng bị mất số)
+    ["const L=(arr,on,msg)=>{for(const i of arr){if(on&&i.value&&!(hS&&hT)){", "const F=box.matches('#plines tr,#bsl tr');if(F){for(const [a,on,msg] of [[sz,m==='t'&&!hT,'Màu này đang ghi ở SL tổng'],[tz,m==='s','Màu này đã chia size']])for(const i of a){const off=on&&!(+i.value>0);if(i.disabled!==off)i.disabled=off;i.classList.toggle('zlk',off);i.title=off?msg:''}box.classList.toggle('zmix',hS&&hT);return}\n const L=(arr,on,msg)=>{for(const i of arr){if(on&&i.value&&!(hS&&hT)){"],
+    ["['out','in','back','wsh','xout'].includes(BS.type))o.push(bl);return o}", "['out','in','back','wsh','xout','pick'].includes(BS.type))o.push(bl);return o}"],
+    ["const show=!i.classList.contains('zlk')&&(h!==0||v>0);", "const dash=x=>x&&(x.dataset.s==='—'||/__—$/.test(x.dataset.k||'')),noz=[...tr.querySelectorAll('input')].some(dash);const show='tz' in i.dataset?noz||(!i.classList.contains('zlk')&&(h!==0||v>0)):!dash(i)||h!==0||v>0;"],
+    // tồn đổi ở máy khác thì chỉ cập nhật số còn, không vẽ lại ô đang gõ
+    [" $('#plines').innerHTML=PL.filter(c=>P[c]).map(c=>{", " const sig=PT+JSON.stringify(PL.filter(c=>P[c]).map(c=>{const p=P[c];return[c,p.name,p.colors,p.sizes,p.imageId,p.images]}));if(PL.length&&$('#plines').kpSig===sig&&$('#plines .card')){$$('#plines input[data-have]').forEach(i=>{i.dataset.have=+(P[i.dataset.code]?.stock||{})[K(i.dataset.c,i.dataset.s)]||0});$$('#plines .card').forEach(x=>{const p=P[x.querySelector('[data-rm]')?.dataset.rm],e=x.querySelector('.hint');if(p&&e)e.textContent=`${p.name||''} · còn ${total(p)}`});$('#psave').disabled=false;markOver();return zLkSoon()}$('#plines').kpSig=sig;\n $('#plines').innerHTML=PL.filter(c=>P[c]).map(c=>{"],
+  ],
+  // CR-045: chọn vải, định mức ngay ở form tạo mã (local/kamy-vaima.js, luật local/vaima.mjs). Vải khai lưu ở bom.vkh, chỉ tính vào giá vốn khi mã chưa có phiếu cắt thật.
+  vai_tao_ma: [
+    ["FR0=JSON.stringify(fRateRead());if(window.kpCd)kpCd.form(code)}", "FR0=JSON.stringify(fRateRead());if(window.kpCd)kpCd.form(code);try{window.kpVk&&kpVk.draw(code,{inv:INV_FULL,cols:()=>fCol.filter(c=>c.name.trim()).map(c=>({k:frK(c),name:c.name.trim(),orig:c.orig})),redraw:()=>fRateGiat(),rates:()=>fRateRead(),mats:()=>fMatRead(),cost:(c,b)=>costOf(c,b),touch:()=>{fDirty=true}})}catch{}}"],
+    ["return `<td><input class=\"in${frDiff(v,cm[st])?' frdiff':''}\"", "return `<td>${st==='cat'&&window.kpVk?kpVk.cell(k):''}<input class=\"in${frDiff(v,cm[st])?' frdiff':''}\""],
+    ["const FM=(()=>{try{return fMatRead()}catch{return null}})();", "const FM=(()=>{try{return fMatRead()}catch{return null}})();const FVK=(()=>{try{return window.kpVk?kpVk.take():null}catch{return null}})();"],
+    ["try{await fMatSave(code,FMold,FM)}catch(err){toast('Chưa lưu được nguyên vật liệu: '+writeErr(err),5000)}", "try{await fMatSave(code,FMold,FM)}catch(err){toast('Chưa lưu được nguyên vật liệu: '+writeErr(err),5000)}\n  try{if(FVK)await kpVk.save(code,FVK,FMold)}catch(err){toast('Chưa lưu được vải của mã: '+writeErr(err),5000)}"],
+    ["r.ft=fc?Math.round(fc.v):0;r.fab=fc;r.total=Math.round(r.mt+r.wt+r.ot+r.ft);return r}}", "r.ft=fc?Math.round(fc.v):0;r.fab=fc;r.total=Math.round(r.mt+r.wt+r.ot+r.ft);return r}}\n{const _kc=costOf;costOf=function(code,b){const r=_kc.apply(this,arguments);return window.kpVk?kpVk.cost(code,b,r,SORD):r}}"],
+    ["return x?qtyIn(x.qty):0}\nfunction fabPerOf", "return (b.some(y=>y.mat===f)?0:window.kpVk?.per(code,f))||(x?qtyIn(x.qty):0)}\nfunction fabPerOf"],
+    ["return c?Math.max(0,(c.total||0)-(c.ft||0)):0}catch{return 0}}", "return c?Math.max(0,(c.total||0)-(c.ft||0)-(c.kh||0)):0}catch{return 0}}"],
+    ["const X={mats:(b0?.mats||[])", "const X={kpw:1,mats:(b0?.mats||[])"],
+    ["const doc={mats,wage:w,other:numIn(X.other)", "const doc={...(b0?.vkh?{vkh:b0.vkh}:{}),mats,wage:w,other:numIn(X.other)"],
+    ["<span>Nguyên vật liệu</span><b class=\"money\">${money(c.mt)}</b>", "${c.kh?`<span>Vải (định mức lúc tạo mã)</span><b class=\"money\">${money(c.kh)}</b>`:''}<span>Nguyên vật liệu</span><b class=\"money\">${money(c.mt-(c.kh||0))}</b>"],
+    ["'NVL <b>'+money(c.mt)+'</b>'", "c.kh?'Vải <b>'+money(c.kh)+'</b>':'','NVL <b>'+money(c.mt-(c.kh||0))+'</b>'"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -1895,7 +1963,7 @@ function appHtml(cut = null) {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, () => (cut ? `<script>window.KPCUT=${JSON.stringify(cut).replace(/</g, "\\u003c")}</script>\n` : "") + '<script src="/kamy-shim.js"></script>\n<script>');
 }
@@ -1942,7 +2010,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && p === "/kamy-trung.js") { // luật trùng mã, trùng tên dùng chung một bản với server
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(`(function () {\n${fs.readFileSync(DUP_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpDup = { codeKey, nameKey, codeTaken, namesLike, nameTaken, suggestNames };\n})();\n` + fs.readFileSync(TRUNG_JS, "utf8"));
+      return res.end(`(function () {\n${fs.readFileSync(DUP_JS, "utf8").replace(/^export /gm, "")}\nwindow.kpDup = { codeKey, nameKey, codeTaken, namesLike, nameTaken, suggestNames, codeBad, codeFix };\n})();\n` + fs.readFileSync(TRUNG_JS, "utf8"));
     }
     if (req.method === "GET" && p === "/kamy-chung.js") { // khách, đơn vị vận chuyển dùng chung nhiều nơi, cùng luật với server (CR-014 A)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -1975,6 +2043,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/kamy-tygia.js") { // phiếu nhập bằng tệ, trả nhà cung cấp bằng tệ (CR-022)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(`(function () {\n${fs.readFileSync(TGR_JS, "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(TG_JS, "utf8")}\n})();\n`);
+    }
+    if (req.method === "GET" && p === "/kamy-vaima.js") { // vải và định mức lúc tạo mã (CR-045)
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(`(function () {\n${fs.readFileSync(path.join(HERE, "vaima.mjs"), "utf8").replace(/^export /gm, "")}\n${fs.readFileSync(path.join(HERE, "kamy-vaima.js"), "utf8")}\n})();\n`);
     }
     if (req.method === "GET" && p === "/kamy-gia.js") { // giá tự điền theo khách, giá lẻ, giá buôn (CR-008)
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
@@ -2025,13 +2097,37 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && p === "/api/viec") {
         const day = url.searchParams.get("day") || "";
         const L = u.role === "cut" ? cutList(db, u.uid) : shipList(db, u.uid, /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : vnDay());
-        const pk = u.role === "ship" ? { giao: deliList(db, u.uid, L.day), pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db), places: places(db) } : {}) } : {};
+        const pk = u.role === "ship" ? { giao: deliList(db, u.uid, L.day), pick: canPick(db, u), picks: myPicks(db, u.uid), ...(canPick(db, u) ? { customers: customers(db), places: places(db) } : {}) } : { self: canSelfCut(db, u) };
         return send(res, 200, { name: u.name, role: u.role, ...L, ...pk });
       }
       // CR-027: Nhân viên giao tìm mã, xem tồn và vị trí (không giá), lập, sửa, hủy phiếu sắp hàng của mình
       if (req.method === "GET" && p === "/api/viec/kho") {
         if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
         return send(res, 200, khoList(db, u));
+      }
+      // CR-048: người giao đo, ghi lại vị trí để hàng của cửa hàng chính; không mật mã, không sửa được trường khác
+      if (req.method === "POST" && p === "/api/viec/loc") {
+        if (u.role !== "ship") return send(res, 403, { error: "permission-denied" });
+        const b = await jsonBody(req, 1e5);
+        still();
+        const r = locSet(db, isObj(b) ? b : {});
+        if (r.error) return send(res, r.status, { error: r.error });
+        const w = await writeDoc("update", "products", b.code, { ...r.data, updatedAt: Date.now() }, "", u, isObj(b.act) ? b.act : {});
+        return w.status === 200 ? send(res, 200, { ok: true }) : send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
+      }
+      // CR-049: người cắt tự lập phiếu cắt cho mình, hoặc bỏ phiếu tự lập chưa cắt
+      if (p === "/api/viec/tucat") {
+        if (u.role !== "cut") return send(res, 403, { error: "permission-denied" });
+        if (req.method === "GET") return canSelfCut(db, u) ? send(res, 200, { items: cutCodes(db) }) : send(res, 403, { error: "permission-denied" });
+        const b = await jsonBody(req, 1e6);
+        const r = await xfSerial(async () => {
+          still();
+          const x = selfCut(db, u, isObj(b) ? b : {});
+          if (x.error || !x.ops.length) return x;
+          const w = await writeMany(x.ops, u, isObj(b.act) ? b.act : {});
+          return w.status === 200 ? {} : { status: w.status, error: "Chưa lưu được, thử lại sau" };
+        });
+        return r.error ? send(res, r.status, { error: r.error }) : send(res, 200, { ok: true, id: b.id });
       }
       // CR-012: người giao hoàn thành (kho trừ theo số thực tế) hoặc xin hủy đơn
       if (req.method === "POST" && p === "/api/viec/giao") {

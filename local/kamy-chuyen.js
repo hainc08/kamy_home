@@ -92,7 +92,8 @@
   // Hủy phiếu chuyển đã hoàn tất mà chi nhánh đã bán bớt: báo trước mã nào sẽ âm. Trả false nếu người dùng quay lại.
   async function okNeg(t, yes) {
     const S = g(() => A().brStock(t.br), {}) || {}, sumOf = new Map();
-    if (t.type === "in") for (const l of t.lines || []) sumOf.set(full(l), { l, n: (sumOf.get(full(l))?.n || 0) + (+l.qty || 0) });
+    const M = g(() => A().BM.find((m) => m.id === t.id)) || t; // z1: phần đã cộng vào SL tổng của chi nhánh (CR-047)
+    if (t.type === "in") for (const l0 of M.lines || []) { const l = +l0.z1 > 0 ? { ...l0, size: "" } : l0; sumOf.set(full(l), { l, n: (sumOf.get(full(l))?.n || 0) + (+l.qty || 0) }); }
     const neg = [...sumOf.values()].map(({ l, n }) => ({ l, n, have: +(S[l.code] || {})[key(l)] || 0 })).filter((x) => x.have - x.n < 0);
     return !neg.length || A().ask(`Chi nhánh đã bán bớt hàng của phiếu này. Hủy phiếu thì <b style="color:var(--bad)">Tồn chi nhánh sẽ âm: ${neg.map(({ l, have }) => h(`${l.code} ${l.color} ${l.size} (còn ${have})`)).join(", ")}</b>.`, yes, "Hủy phiếu đã hoàn tất?");
   }

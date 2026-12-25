@@ -60,7 +60,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "capital": return [d.kind === "draw" ? ["y_draw"] : ["i_edit", ...(d.bmove && Object.hasOwn(db.bmoves || {}, d.bmove) ? ["s_out"] : [])]]; // bmove: phí chuyển hàng chi nhánh
     case "mats": return [!add && !del && in_(MAT_AUTO) ? ["f_edit", "m_edit", "m_done"] : ["f_edit"], ...(del ? [["d_del"]] : [])];
     case "matmv": return [d.type !== "buy" && (d.auto || d.prod || d.fle) ? ["f_edit", "m_edit", "m_done"] : ["f_edit"]];
-    case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "at", "by"])) ? ["f_edit", "m_edit"] : ["f_edit"]];
+    case "bom": return [!add && !del && in_(new Set(["mats", "cmats", "vkh", "at", "by"])) ? ["f_edit", "m_edit"] : ["f_edit"]];
     case "matgroups": return [["f_edit"]]; // nhóm phụ kiện (CR-032)
     case "msup": return [["f_edit"], ...(del ? [["d_del"]] : [])];
     case "msupay": return [["i_edit"]];

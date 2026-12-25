@@ -62,6 +62,8 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 **Vị trí để hàng (CR-019):** ô chữ tự do ngay dưới ảnh (mã chưa có ảnh: dưới dòng giá), chưa ghi thì hiện chữ mờ "Ghi vị trí". Mỗi nơi một ô, lưu ở trường `loc_<nơi>` của mã hàng (`loc_main` cửa hàng chính, `loc_<id chi nhánh>`).
 - BR-SP-10. Bấm vào là gõ, bấm ra ngoài là lưu; tối đa 200 ký tự, được xuống dòng. Không hỏi mật mã, lý do, xác nhận; không cần quyền sửa mã. Lịch sử chỉnh sửa vẫn ghi ngầm.
 - BR-SP-11. Nhân viên chi nhánh thấy và sửa ô của chi nhánh mình; mọi người còn lại thấy ô cửa hàng chính. Server từ chối (403) nhân viên sửa ô của nơi khác; Admin, Chủ shop sửa được mọi ô (`local/vitri.mjs`).
+- BR-SP-16 (CR-048). Nhân viên giao ghi, sửa vị trí ở cửa hàng chính ngay trong tab Tìm mã của trang việc, không hỏi mật mã; vị trí của chi nhánh chỉ xem. Hai máy cùng sửa thì máy sau được báo và thấy chữ mới nhất. Server chỉ nhận ô `loc_main` (`POST /api/viec/loc`).
+- BR-SP-17 (CR-046). Mã hàng, mã vải, mã NVL sai định dạng thì báo đúng ký tự sai ngay dưới ô, kèm nút dùng mã gợi ý (VẢI ĐỎ → VAI-DO); không báo mất mạng. Dài tối đa 40 ký tự.
 - BR-SP-12. Máy khác sửa thì ô tự cập nhật; máy đang gõ dở hoặc vừa lưu lỗi (mất mạng) giữ chữ của mình, báo "Chưa lưu được vị trí", bấm ra ngoài lần nữa là lưu lại. Đổi mã hàng thì vị trí đi theo mã mới.
 - US-SP-10. Given cửa hàng chính ghi "Kệ 3" cho mã A, When nhân viên Q1 mở mã A, Then ô trống; ghi "Tủ kính" thì cửa hàng chính vẫn thấy "Kệ 3".
 
@@ -139,8 +141,9 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 - BR-PH-02. Không lưu phiếu tổng SL = 0.
 - BR-PH-03. **Bán vượt tồn: cảnh báo, cho phép** — "⚠ Vượt tồn: … còn H, bán N → kho sẽ âm D"; khi xác nhận hỏi "Bán vượt số lượng tồn kho … Kho sẽ bị âm. Vẫn bán?" (Q2).
 - BR-PH-04. **Trả NCC vượt tồn: chặn** — "Chỉ còn N cái <màu> <size>".
-- BR-PH-05. SL tổng và size một chỗ (từ 16/12/2026): mỗi mã + màu hoặc ở SL tổng hoặc chia size; một phiếu không ghi cả hai cho cùng màu. Lỗi: "X màu: một phiếu chỉ ghi theo size hoặc chỉ ghi ở ô SL tổng, không ghi cả hai." · "…chưa chia size (đang để ở SL tổng). Ghi vào ô SL tổng, hoặc vào Sửa số tồn chia size trước." · "…đã chia size. Ghi số lượng vào từng size, không dùng ô SL tổng." Màn nhập khóa ô theo chế độ; màn bán chỉ hiện ô đang có hàng.
-- BR-PH-06. Phiếu cũ có `z0` (phần lấy từ SL tổng): đọc thành (qty − z0) ở ô size + z0 ở ô SL tổng. Phiếu mới không sinh `z0`.
+- BR-PH-05 (sửa ở CR-047). Phiếu bán, nhập, trả, sắp hàng, chuyển, trở hàng ở cửa hàng chính và chi nhánh **luôn hiện đủ mọi ô màu × size**, ghi đúng size. Màu đã chia size thì trừ, cộng đúng size đó. Màu còn để ở SL tổng (kể cả đang âm) thì phiếu vẫn ghi size nhưng tồn trừ, cộng hết vào SL tổng. Màu chưa có hàng thì tính theo size. Ô SL tổng chỉ hiện khi màu đang để ở SL tổng. Muốn chia size: Sửa số tồn. Sửa số tồn, Kiểm kê, nhập kho từ sản xuất và tồn đầu kỳ giữ luật cũ: mỗi màu ở SL tổng hoặc chia size, không cả hai (`local/sltong.mjs`).
+- BR-PH-06 (sửa ở CR-047). Dòng phiếu ghi `z0` = số đã trừ, cộng vào SL tổng ở nơi lập phiếu, `z1` = ở nơi nhận (phiếu chuyển). Hủy, sửa phiếu trả lại đúng chỗ đã trừ. Dòng không có `z0`, `z1` đọc như phiếu cũ.
+- BR-PH-19 (CR-047). Ô số lượng có nút −, + ở mọi phiếu bán, nhập, sắp hàng. Tồn đổi ở máy khác chỉ cập nhật số còn, không vẽ lại ô đang gõ. Mở phiếu sắp hàng của nhân viên để duyệt thì số đã điền giữ nguyên. Vượt tồn ghi "còn H, vượt N".
 - BR-PH-07. Biến động tồn: in +1 · out −1 · rets −1 · ret +1 nếu restock, 0 nếu không · adj +1 (qty mang dấu).
 - BR-PH-08. Tiền phiếu `amt = Σ qty × unit`; `out` + `reason=other` tính 0 đ.
 - BR-PH-09. Giá vốn bình quân gia quyền (chỉ dòng `in` có unit > 0, qty > 0), áp khi tạo, sửa (trừ cũ cộng mới), hủy (dấu −):

@@ -239,8 +239,9 @@ ${G[tab].map((d) => { const k = pickOf(d.id), L = d.st === "todo" ? k.lines : d.
     if (C.pick && live(C.pick) && D[C.pick].st !== "todo") { toast("Phiếu sắp hàng này người giao vừa xử lý. Mở đơn giao để xác nhận.", 6000); return false; }
     if (C.pick && doi(C.pick, window.kpPkV?.id === C.pick ? window.kpPkV.v : undefined)) return false;
     const need = {}, H = {};
-    for (const r of R) if (+r.qty > 0) need[cell(r)] = { r, q: (need[cell(r)]?.q || 0) + +r.qty };
-    const L = Object.values(need).map(({ r, q }) => { const G = (H[r.code] ||= giu(r.code, C.pick)), have = +g(() => A().P[r.code].stock[key(r)], 0) || 0; return { r, q, have, giu: G[key(r)] || 0 }; }).filter((x) => x.giu && x.q <= x.have && x.q > x.have - x.giu);
+    const tong = (r) => (r.size && +r.z0 > 0 ? { ...r, size: "" } : r); // màu ở SL tổng: so theo SL tổng (CR-047)
+    for (const r0 of R) { const r = tong(r0); if (+r.qty > 0) need[cell(r)] = { r, q: (need[cell(r)]?.q || 0) + +r.qty }; }
+    const L = Object.values(need).map(({ r, q }) => { const G = (H[r.code] ||= giu(r.code, C.pick)), have = +g(() => A().P[r.code].stock[key(r)], 0) || 0; return { r, q, have, giu: r.size ? G[key(r)] || 0 : Object.entries(G).reduce((a, [k, v]) => a + (k.startsWith(r.color + "__") ? v : 0), 0) }; }).filter((x) => x.giu && x.q <= x.have && x.q > x.have - x.giu);
     return !L.length || !!(await A().ask(`<b>Hàng đang giữ cho đơn giao:</b><br>${L.map((x) => `${h(ten(x.r))}: còn ${vn(x.have)}, giữ ${vn(x.giu)}, bán ${vn(x.q)}`).join("<br>")}<br><br>Bán thì người giao có thể thiếu hàng. Vẫn bán?`, "Vẫn bán", "Bán vào hàng đang giữ"));
   }
 

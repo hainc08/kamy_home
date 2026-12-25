@@ -87,10 +87,10 @@ test("tắt xem giá vốn: lịch sử không kèm giá vốn, vẫn thấy dò
   assert.equal((await call(own, "/api/set", { c: "products", id: "AO", data: { ...rec("products").AO, cost: 777, name: "Áo mới" }, act: { tk } })).status, 200);
   await tat("p_cost");
   const it = JSON.stringify((await call(cs.cookie, "/api/audit")).body);
-  assert.equal(/\D777\D/.test(it), false); assert.equal(it.includes("Áo mới"), true); // \D777\D: số 777 đứng riêng, không khớp nhầm mốc giờ, mã ngẫu nhiên
+  assert.equal(/[^0-9a-z]777[^0-9a-z]/i.test(it), false); assert.equal(it.includes("Áo mới"), true); // số 777 đứng riêng, không khớp nhầm mốc giờ, mã ngẫu nhiên
  assert.equal(it.includes('"c":"accounts"'), true);
   await tat();
-  assert.equal(/\D777\D/.test(JSON.stringify((await call(cs.cookie, "/api/audit")).body)), true);
+  assert.equal(/[^0-9a-z]777[^0-9a-z]/i.test(JSON.stringify((await call(cs.cookie, "/api/audit")).body)), true);
 });
 test("Chủ shop có từ trước (bản ghi quyền cũ thiếu khóa): khởi động lại nhận đủ quyền; đã đặt quyền thì giữ nguyên", async () => {
   await call(own, "/api/accounts/update", { uid: cs2.uid, rights: all(["r_profit"]) });

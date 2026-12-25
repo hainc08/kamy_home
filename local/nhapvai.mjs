@@ -26,7 +26,7 @@ export function lotOps(db, b, who, now = Date.now()) {
   const seen = new Set(), out = [];
   for (const x of L) {
     const code = S(x.code, 41).toUpperCase(), d = x.doc, l = Array.isArray(d?.lines) && d.lines.length === 1 ? d.lines[0] : null;
-    if (!code || code.length > 40 || /[\/#?]/.test(code)) return bad("Mã vải không đúng");
+    if (!code || code.length > 40 || !/^[A-Z0-9_\-@.+]+$/.test(code)) return bad(`Mã vải “${code}” có ký tự không dùng được, chỉ gồm chữ không dấu, số và các dấu - _ . +`);
     if (seen.has(nm(code))) return bad(`Mã ${code} ghi hai lần trong lô, gộp lại thành một mã`);
     seen.add(nm(code));
     const [mid, was] = Object.entries(db.mats || {}).find(([id, m]) => m && (id === code || nm(String(m.code || id)) === nm(code))) || [code];
