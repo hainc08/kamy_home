@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 25/12/2026
 - Người yêu cầu: khách hàng (yêu cầu 50)
 - Spec đã chốt: Rồi (25/12/2026, `03` §3.6, BR-VAI-13 đến 15)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit `c2cc7d5`, ngày 25/12/2026
 
 ## Yêu cầu (nguyên văn)
 
