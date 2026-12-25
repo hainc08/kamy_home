@@ -39,7 +39,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 | in | Giao hàng cho xưởng ("Báo cắt hàng" / "Giao in, thêu" / "Giao hàng cho nhà may" / "Nhập hàng vào giặt" / "Nhập thêm vào hoàn thiện") | '' hoặc CUT | id xưởng (nhiều nơi) | m_edit |
 | move | Xưởng trả / chuyển tiếp | id xưởng | id xưởng, LOSS, EXTRA | m_edit |
 | done | Hoàn thiện xuất về kho (bảng màu × size) | id xưởng ht | KHO | m_edit + m_done |
-| ot | Hàng đang ở xưởng lúc bắt đầu dùng app (CR-006 B, mục 4.4). Dòng mang `ov` = giá trị cả dòng; không tiền công, không trừ vải, không tính vào hàng giao trong kỳ | '' | id xưởng | i_edit + m_edit, chỉ qua `/api/openstock` |
+| ot | Hàng đang ở xưởng lúc bắt đầu dùng app (CR-006 B, mục 4.4). Dòng mang `ov` = giá trị cả dòng; không tiền công, không trừ vải, không tính vào hàng giao trong kỳ | '' | id xưởng | f_edit + m_edit, chỉ qua `/api/openstock` |
 | dmg | Bán thanh lý / từ thiện hàng hỏng | — | — | s_out hoặc m_edit |
 
 **Trường:** op, stage, from, lines[{code, color, size?, qty, to, rate?, rc?, wage?}], note, wage, extra[], wlog (≤ 30), xwage, moveId, br, cfab, fbal, csz; dmg thêm kind sell/gift, total, partner. Giá gia công/cái (`rate`) chỉ hiện khi có m_pay và công đoạn ≠ cat; "+ Thêm giá theo màu" (`rc:1`).
@@ -72,7 +72,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 **Hàng hỏng, thanh lý, từ thiện**
 
 - BR-SX-11. Hàng hỏng chờ xử lý = Σ LOSS từ xưởng ht + Σ chi nhánh trả về `dest:'dmg'` − Σ phiếu dmg. LOSS ở công đoạn khác chỉ là hao hụt. LOSS ở ht không tính hao hụt lúc báo hỏng (khách trả lời 22/12/2026, CR-024): vào kho hàng hỏng với giá vốn lô trừ tiền đền, lỗ lãi tính lúc thanh lý; LOSS công đoạn khác giữ cách cũ (giá trị trừ tiền đền tính hao hụt ngay).
-- BR-SX-12. Màn thanh lý: "Người mua / nơi nhận (không bắt buộc)", Ghi chú, nút "Bán hàng hỏng" / "Từ thiện 0 đồng". Lỗi "{mã màu}: số lượng nhiều hơn số hàng hỏng còn", "Điền số lượng cần bán/từ thiện". `total` vào doanh thu, **không vào tồn quỹ** (Q3).
+- BR-SX-12. Màn thanh lý: "Người mua / nơi nhận (không bắt buộc)", Ghi chú, nút "Bán hàng hỏng" / "Từ thiện 0 đồng". Lỗi "{mã màu}: số lượng nhiều hơn số hàng hỏng còn", "Điền số lượng cần bán/từ thiện". `total` vào doanh thu và Tồn quỹ (tiền mặt); giá vốn hàng hỏng lấy ra trừ vào lãi lúc thanh lý (Q3, CR-024; `05` §5.5).
 - "Bán thanh lý hàng trong kho chính phẩm": mở phiếu bán ghi chú "Bán thanh lý", cho giá dưới giá vốn.
 
 **Theo dõi xưởng (chỉ xem):** mỗi xưởng số đang giữ, số mã, bảng màu × SL, PDF; sổ chi tiết từng xưởng (lần nhận, lần trả, thừa/thiếu/hỏng, đền); công nợ theo sổ = công + nợ đầu kỳ − đã trả (không gồm đền) − đền = `mOwe`.
@@ -99,7 +99,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 | Trạng thái | Nhãn | Từ → đến | Ai |
 | --- | --- | --- | --- |
-| open | Chờ cắt | (mới) → open | m_edit |
+| open | Chờ cắt | (mới) → open | m_edit; Nhân viên cắt tự lập khi được phép (CR-049, `self: 1`) |
 | done | Đã cắt | open → done khi Báo đã cắt | m_edit, hoặc Nhân viên cắt được giao phiếu (CR-011) |
 | deleted | Đã xóa | bất kỳ → deleted (xóa mềm, giữ `prev`); khôi phục về `prev` | m_edit + PIN |
 
@@ -143,12 +143,12 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-NVL-01. Đổi `per`: quy đổi lại tồn, định mức các mã dùng NVL đó, và phiếu cũ với hệ số per_mới / per_cũ.
 - BR-NVL-02. **Mua** (`matmv type:'buy'`): dòng NVL, SL (đv mua), giá (đv mua) → lưu qty = SL × per, price = giá ÷ per. Phải chọn NCC (CR-021): chưa chọn thì báo "Chưa chọn nhà cung cấp. Mua lẻ thì tạo một nhà cung cấp, ví dụ "Mua lẻ chợ".", server trả 422; ô "Hoặc ghi nơi mua lẻ" chỉ còn hiện khi sửa phiếu cũ chưa có NCC; "Đã trả ngay (mặc định chưa thanh toán)", nút Chưa trả / Trả đủ. Lỗi "Chưa có dòng nào đủ NVL và số lượng"; hỏi "Thiếu đơn giá".
 - BR-NVL-03. Giá bình quân: `price = (tồn0 × giá0 + tiền mua) / (tồn0 + SL mua)`; tồn0 ≤ 0 → tiền mua / SL. Lưu `lastPrice`, `pricePrev`.
-- BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (vào lãi lỗ, không vào tồn quỹ — Q3).
+- BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (tính lãi lỗ, tiền thu không vào Tồn quỹ — [LỆCH-10], Q15).
 - BR-NVL-05. **Tự trừ theo định mức** khi giao cat/theu/may hoặc báo cắt: cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
 - BR-NVL-05b. **NVL theo màu trong giá thành** (CR-053): giá thành cộng trung bình tiền `cmats` của các màu, cả khi mã đã có phiếu cắt thật (lúc đó vải lấy theo thực tế). Lưu màn Giá thành giữ nguyên `cmats`. Người cắt tự báo cũng trừ kho phần `cmats`. Đổi quy đổi đơn vị của NVL thì `cmats` tính lại cùng `mats`.
 
 - BR-NVL-06 (CR-030). Ô "Tồn đầu kỳ" ở form tạo mã NVL lưu qua `/api/openstock`: tính vào Vốn ban đầu, hiện ở màn Nhập tồn đầu kỳ. Trước CR-030 ô này ghi thẳng vào tồn, làm chênh lệch vốn tăng giả.
-- BR-SX-11 (CR-030). Form thêm xưởng, nơi gia công có phần "Hàng đang ở đây lúc bắt đầu dùng app": chọn mã, điền số theo màu; giá trị mỗi cái tính như màn Nhập tồn đầu kỳ. Cần `i_edit` và `m_edit`.
+- BR-SX-13 (CR-030). Form thêm xưởng, nơi gia công có phần "Hàng đang ở đây lúc bắt đầu dùng app": chọn mã, điền số theo màu; giá trị mỗi cái tính như màn Nhập tồn đầu kỳ. Cần `f_edit` và `m_edit`.
 
 **Vải**
 
@@ -157,7 +157,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-TG-02. Trả NCC chọn đồng hoặc tệ. Trả tệ: nhập số tệ, tỷ giá hôm trả; Tồn quỹ trừ số tệ × tỷ giá. Trừ phiếu cũ nhất trước. Trả đồng thì trừ nợ đồng (cước, phiếu đồng, nợ đầu kỳ) trước, còn lại trừ phần tệ theo tỷ giá trên phiếu. Trả trước bằng tệ giữ tỷ giá lúc trả cho phiếu sau. Trả đủ số tệ là hết nợ phần tệ.
 - BR-TG-03. Giá thực tế của lô = (phần đã trả × tỷ giá đã trả + phần chưa trả × tỷ giá trên phiếu + cước) ÷ số lượng. Mỗi lần trả, sửa, xóa phiếu hoặc lần trả, server tính lại cả lô: phiếu nhập, phiếu đã dùng, giá bình quân, giá vốn mã, tồn đầu kỳ lấy giá từ phiếu đó. Lãi đổi ở ngày bán, không có dòng chênh lệch tỷ giá. Phiếu đồng không đổi số nào.
 - BR-TG-04. Không sửa được số tiền của lần trả bằng tệ: xóa rồi ghi lại. "Trả ngay" trên phiếu nhập là tiền đồng, theo tỷ giá trên phiếu.
-- BR-VAI-05 (CR-026). Màn Vải có nút "+ Tạo mã vải": form như Nhập vải, số cây và số mét để trống được. Để trống: chỉ tạo mã, tồn 0, không phiếu, không nợ (giá tệ × tỷ giá ÷ quy đổi, nếu có điền, ghi làm giá tạm; lần mua đầu thay hẳn). Có số: chọn "Tồn đầu kỳ" (mặc định khi chưa chọn NCC, không ghi nợ, mục 4.4) hoặc "Hàng mua" (mặc định khi đã chọn NCC, ra phiếu nhập như BR-VAI-01). Mã trùng thì khóa nút lưu. Quyền `i_edit`.
+- BR-VAI-05 (CR-026). Màn Vải có nút "+ Tạo mã vải": form như Nhập vải, số cây và số mét để trống được. Để trống: chỉ tạo mã, tồn 0, không phiếu, không nợ (giá tệ × tỷ giá ÷ quy đổi, nếu có điền, ghi làm giá tạm; lần mua đầu thay hẳn). Có số: chọn "Tồn đầu kỳ" (mặc định khi chưa chọn NCC, không ghi nợ, mục 4.4) hoặc "Hàng mua" (mặc định khi đã chọn NCC, ra phiếu nhập như BR-VAI-01). Mã trùng thì khóa nút lưu. Quyền `f_edit`.
 - BR-VAI-06 (CR-039 mục 4). Vải nhập theo yard: mọi màn tồn hiện cả hai số, ví dụ "54,49 y / 49,83 m"; mã có cả cây yard lẫn cây mét thì hiện tổng mét, kèm phần yard. Tồn kho và giá vẫn tính bằng mét.
 - BR-VAI-07 (CR-040). Tồn đầu kỳ vải: tìm theo mã, tên (không cần dấu); mỗi màu gõ số yard từng cây cách nhau dấu cách và quy đổi (mặc định 0,9144, từ trên 0 đến 10) thì app tự tính tổng mét, số cây và kho theo dõi từng cây theo yard. Chỉ gõ tổng mét thì theo dõi bằng mét như trước.
 - BR-VAI-08 (CR-039). Nhập theo yard có ô tích "NCC đã nhân quy đổi", mặc định không tích. Không tích: tiền vải = số yard × giá 1 yard. Tích: giá gõ vào là giá 1 mét, tiền vải = số mét sau quy đổi × giá. Ví dụ 100 yard, quy đổi 0,9144, 10 tệ: 1.000 tệ hoặc 914,4 tệ. Phiếu cũ coi như không tích.
@@ -171,7 +171,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 **Định mức (`bom`, khóa = mã hàng):** mats[{mat, qty}], cmats {màu: [{mat, qty}]}, wage, other, lock. **matskip** (khóa = mã hàng): mã không dùng NVL.
 
-- Bảng "Tiêu hao nguyên vật liệu" của một mã (CR-032): NVL xếp theo số mã hàng đang dùng, nhiều trước, kèm "dùng ở N mã"; NVL đã tích dồn lên khối "Đã chọn (N)" ở đầu. Hàng nút **nhóm phụ kiện** (`matgroups` {name, mats[], at, by}): bấm một nhóm thì tích sẵn NVL của nhóm, bấm nhóm nữa thì cộng thêm; nhóm không nhớ số lượng, để trống là theo định mức chung. Tạo, sửa, xóa nhóm cần `i_edit` (server 403), không hỏi mật mã; xóa nhóm không đổi định mức đã lưu.
+- Bảng "Tiêu hao nguyên vật liệu" của một mã (CR-032): NVL xếp theo số mã hàng đang dùng, nhiều trước, kèm "dùng ở N mã"; NVL đã tích dồn lên khối "Đã chọn (N)" ở đầu. Hàng nút **nhóm phụ kiện** (`matgroups` {name, mats[], at, by}): bấm một nhóm thì tích sẵn NVL của nhóm, bấm nhóm nữa thì cộng thêm; nhóm không nhớ số lượng, để trống là theo định mức chung. Tạo, sửa, xóa nhóm cần `f_edit` (server 403), không hỏi mật mã; xóa nhóm không đổi định mức đã lưu.
 
 **NCC vải/NVL (`msup`) và công nợ**
 
@@ -188,11 +188,11 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 - Xóa cần mật mã và lý do, ghi Lịch sử chỉnh sửa.
 - Phiếu sau bị xóa, hủy (CR-024 mục 5): xóa phiếu sản xuất có dòng cắt thì phiếu cắt về Chờ cắt; hủy phiếu bán thì phiếu sắp hàng mở lại; xóa phiếu sắp hàng đã chia vào trở hàng thì trở hàng trả lại số đã chia. App hỏi rõ trước khi làm.
 
+### 3.7b Vải khai lúc tạo mã, định mức lúc cắt (CR-045, CR-056)
+
 **Vải khai lúc tạo mã (CR-045).** Form tạo, sửa mã: dòng "Vải, định mức / cái" ở khung giá chung và ô vải ở cột Cắt của từng màu; bấm vào chọn mã vải đã có, gõ số mét cho 1 cái, thêm được vải phụ. Cần quyền `f_edit`.
 
-**Vải và định mức lúc cắt (CR-056).** Màn cắt tự chọn vải từng màu theo lần cắt gần nhất (`products.cfab`), chưa có thì theo vải khai lúc tạo mã (`bom.vkh`). Lập phiếu: định mức điền sẵn số dự tính. Báo đã cắt: ô định mức để trống, số cũ ghi bên cạnh; mọi vải đang dùng ở màu có số lượng phải có định mức mới xác nhận được, thiếu thì server trả 422.
-
-
+- **Vải và định mức lúc cắt (CR-056).** Màn cắt tự chọn vải từng màu theo lần cắt gần nhất (`products.cfab`), chưa có thì theo vải khai lúc tạo mã (`bom.vkh`). Lập phiếu: định mức điền sẵn số dự tính. Báo đã cắt: ô định mức để trống, số cũ ghi bên cạnh; mọi vải đang dùng ở màu có số lượng phải có định mức mới xác nhận được, thiếu thì server trả 422.
 - BR-GT-10. Vải chính riêng của một màu thay vải chính chung ở màu đó; vải phụ chung và riêng cộng thêm.
 - BR-GT-11. Tiền vải 1 cái = trung bình các màu đã khai (Σ mét × giá hiện tại của vải). Giá vốn = vải + NVL + tiền công; khâu chưa có phiếu trả hàng thì lấy giá gia công khai ở mã. Tạo mã kèm số tồn thì hàng tồn mang giá vốn này.
 - BR-GT-12. Có phiếu cắt thật thì bỏ vải khai, lấy bình quân vải thực tế của mọi lần cắt (cách tính cũ). Lô nhập kho từ hoàn thiện chỉ tính tiền công thật của lô.
@@ -205,7 +205,7 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-GV-01 | Admin, Chủ shop, Thủ kho chọn, đổi, bỏ người. Vai trò khác chỉ xem được ai đang làm |
+| BR-GV-01 | Người có quyền `j_give` (mẫu: Chủ shop, Thủ kho, Quản lý sản xuất) chọn, đổi, bỏ người. Vai trò khác chỉ xem được ai đang làm |
 | BR-GV-02 | Phiếu cắt phải đang chờ cắt; đơn phải là phiếu bán, không phải xuất khác. Người nhận phải đúng vai trò và không bị khóa |
 | BR-GV-03 | Đổi người: người mới bắt đầu từ "Chưa làm", tiến độ cũ bỏ. App hỏi lại nếu người cũ đã bắt đầu |
 | BR-GV-04 | Đơn đã giao xong thì không đổi người được, người giao phải Hoàn tác trước |
@@ -235,15 +235,15 @@ Phiếu "đã báo xong" theo cách cũ (trước CR-011) thành Đang làm, s�
 
 Trang của Nhân viên giao có ba tab: **Đơn giao** (như trên), **Tìm mã**, **Sắp hàng** (CR-027).
 
-- **Tìm mã:** ô tìm như trang chủ (mã, tên, màu, không cần gõ dấu). Bấm vào mã: ảnh, số còn theo màu × size ở cửa hàng chính, từng chi nhánh, hàng đang chuyển, và vị trí để hàng của mọi nơi (CR-019). Chỉ xem, không có ô nhập, không có giá vốn, giá bán. Số còn tính như app: chi nhánh theo phiếu chi nhánh (`branchStock`), đang chuyển theo phiếu chuyển chưa xong (`inTransit`, `local/transfer.mjs`).
+- **Tìm mã:** ô tìm như trang chủ (mã, tên, màu, không cần gõ dấu). Bấm vào mã: ảnh, số còn theo màu × size ở cửa hàng chính, từng chi nhánh, hàng đang chuyển, và vị trí để hàng của mọi nơi (CR-019); vị trí ở cửa hàng chính ghi, sửa được tại chỗ (CR-048, BR-SP-16). Còn lại chỉ xem, không có giá vốn, giá bán. Số còn tính như app: chi nhánh theo phiếu chi nhánh (`branchStock`), đang chuyển theo phiếu chuyển chưa xong (`inTransit`, `local/transfer.mjs`).
 - **Sắp hàng:** nút "+ Phiếu sắp hàng" khi có quyền "Lập phiếu sắp hàng". Chọn kênh (Cửa hàng, Online), khách của cửa hàng chính hoặc một chi nhánh nhận hàng (bắt buộc, CR-042; không có khách riêng của chi nhánh; chọn chi nhánh thì phiếu ghi `br`, không hỏi kênh), tìm mã rồi điền số theo màu × size, ghi chú. Không có ô giá. Mỗi ô ghi "còn N" ở cửa hàng chính; vượt thì cảnh báo, vẫn lưu được. Danh sách phiếu của chính mình: Chờ duyệt (sửa, hủy được), Đã thành phiếu bán, Đã hủy (hiện 30 ngày). Phiếu đổi trạng thái ở máy khác thì trang hiện câu báo.
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-GV-07 | Nhân viên giao chỉ đọc bản rút gọn mã hàng qua `GET /api/viec/kho` và ảnh đang gắn với mã hàng (`/_blob/`); ảnh khác, API khác 403 |
-| BR-GV-08 | Phiếu sắp hàng chỉ ghi qua `POST /api/viec/pick` (`local/viecpick.mjs`): tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt (người khác 403, đã thành phiếu bán 409). Server kiểm kênh, nơi nhận (thiếu thì 400), mã (còn, chưa dừng kinh doanh), màu, size, số nguyên dương; bỏ mọi trường giá |
-| BR-GV-09 | Tạo phiếu: ghi tin "📦 Phiếu sắp hàng mới …" vào Bàn giao như app. Hủy: xóa phiếu và ghi một dòng nhật ký hủy, xóa (`logs` kind `pick`), chủ khôi phục được như phiếu app xóa |
-| BR-GV-10 | Quyền "Lập phiếu sắp hàng" (`accounts.pick`, mặc định bật) bật, tắt ở màn Nhân viên. Người sửa chỉ bật được khi chính mình có `s_pick` |
+| BR-GV-17 | Nhân viên giao chỉ đọc bản rút gọn mã hàng qua `GET /api/viec/kho` và ảnh đang gắn với mã hàng (`/_blob/`); ảnh khác, API khác 403 |
+| BR-GV-18 | Phiếu sắp hàng chỉ ghi qua `POST /api/viec/pick` (`local/viecpick.mjs`): tạo; sửa, hủy phiếu của chính mình khi còn chờ duyệt (người khác 403, đã thành phiếu bán 409). Server kiểm kênh, nơi nhận (thiếu thì 400), mã (còn, chưa dừng kinh doanh), màu, size, số nguyên dương; bỏ mọi trường giá |
+| BR-GV-19 | Tạo phiếu: ghi tin "📦 Phiếu sắp hàng mới …" vào Bàn giao như app. Hủy: xóa phiếu và ghi một dòng nhật ký hủy, xóa (`logs` kind `pick`), chủ khôi phục được như phiếu app xóa |
+| BR-GV-20 | Quyền "Lập phiếu sắp hàng" (`accounts.pick`, mặc định bật) bật, tắt ở màn Nhân viên. Người sửa chỉ bật được khi chính mình có `s_pick` |
 
 **Đơn giao từ phiếu sắp hàng (CR-012).** Nhóm `delis`, id là id phiếu sắp hàng; luật `local/giaohang.mjs`, màn hình `local/kamy-giaohang.js`. Không ghi giá, tiền vào nhóm này.
 
@@ -267,6 +267,6 @@ Trang của Nhân viên giao có ba tab: **Đơn giao** (như trên), **Tìm mã
 
 US-GH-01. Given phiếu trở hàng 10 cái cho Lan đã giao cho Tuấn, When Tuấn hoàn thành 8, Then kho giảm 8, Đang giao khách 8, doanh thu và nợ của Lan chưa đổi. US-GH-02. Given đơn trên, When Chủ shop xác nhận giá 180.000, khách trả 0, Then có một đơn bán 8 cái, Lan nợ thêm 1.440.000.
 
-Hai trang này không nạp app; server chỉ gửi đúng các trường trên, không giá, vốn, công nợ. Tự cập nhật khi có thay đổi. Mọi API khác trả 403.
+Hai trang này không nạp app (riêng màn cắt hàng `/viec/cat` là chính app, chỉ nhận dữ liệu không giá); server chỉ gửi đúng các trường trên, không giá, vốn, công nợ. Tự cập nhật khi có thay đổi. Mọi API khác trả 403.
 
 US-GV-01. Given phiếu #12 chờ cắt, When Thủ kho chọn nv_cat, Then trang của nv_cat hiện phiếu #12 ở Chưa làm mà không cần tải lại. US-GV-02. Given nv_cat và nv_cat_2 mỗi người một phiếu, When nv_cat gọi thẳng API với phiếu của nv_cat_2, Then 403. US-GV-03. Given 3 đơn chưa giao, When bấm Đã giao một đơn, Then ba số là 3, 2, 1; tồn và công nợ không đổi. US-GV-04. Given AO-01 còn 30 ở cửa hàng chính, 3 ở Q1, When Nhân viên giao tìm "ao 01", Then thấy 30, Q1 3 và vị trí để hàng, không thấy giá. US-GV-05. Given Nhân viên giao lưu phiếu sắp hàng Đen S 12 khi chỉ còn 10, Then được cảnh báo, phiếu vẫn lưu, kho không đổi, trang chủ của chủ shop hiện "Có 1 phiếu sắp hàng chờ duyệt".

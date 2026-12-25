@@ -16,10 +16,10 @@
 
 - BR-KH-01. "+ Thêm mới" hỏi trước "Thêm mới vào nhóm nào?": Khách xưởng · từng chi nhánh · NCC hàng · NCC vải · NCC NPL · Đơn vị gia công (chọn tiếp công đoạn).
 - BR-KH-02. Ô chọn khách/NCC ở mỗi màn chỉ hiện đúng nhóm của màn đó (bán kho tổng → khách xưởng; bán chi nhánh → khách chi nhánh đó; nhập hàng → NCC hàng; nhập vải → NCC vải; NVL → NCC NPL; gia công → xưởng của công đoạn).
-- BR-KH-05. Tách tệp theo nơi (CR-014 A, `local/share.mjs`): khách, đơn vị vận chuyển thuộc nơi tạo (`partners.branch`, `carriers.br`; trống là cửa hàng chính). Ô chọn, ô tìm ở một nơi chỉ hiện người của nơi đó và người có `share` chứa nơi đó (`main` là cửa hàng chính). Bán cho khách không tự làm khách thành dùng chung. Server chặn (409) phiếu bán (`moves`), phiếu chi nhánh (`bmoves`), phiếu trở hàng, sắp hàng (`ships`, `picks`), phiếu chuyển hàng chọn người không dùng ở nơi đó; không xét phiếu cũ không đổi người, khôi phục, nạp hàng loạt của Admin. NCC chưa chia theo nơi (làm ở CR-009).
+- BR-KH-05. Tách tệp theo nơi (CR-014 A, `local/share.mjs`): khách, đơn vị vận chuyển thuộc nơi tạo (`partners.branch`, `carriers.br`; trống là cửa hàng chính). Ô chọn, ô tìm ở một nơi chỉ hiện người của nơi đó và người có `share` chứa nơi đó (`main` là cửa hàng chính). Bán cho khách không tự làm khách thành dùng chung. Server chặn (409) phiếu bán (`moves`), phiếu chi nhánh (`bmoves`), phiếu trở hàng, sắp hàng (`ships`, `picks`), phiếu chuyển hàng chọn người không dùng ở nơi đó; không xét phiếu cũ không đổi người, khôi phục, nạp hàng loạt của Admin. NCC không chia theo nơi: danh bạ chung của shop, người của chi nhánh chỉ thấy tên khi có quyền nhập hàng (`04` §4.1c).
 - BR-KH-06. Đổi nơi tạo (`branch`, `br`) của người đã có chỉ Admin, Chủ shop (server 403); khách đang dùng chung không bị app tự gán sang chi nhánh khi chọn ở phiếu chi nhánh. Dùng chung: thẻ khách, thẻ khách chi nhánh, thẻ đơn vị vận chuyển có dòng "📍 Dùng ở: …" và nút "Dùng chung" (chỉ Admin, Chủ shop; server 403 người khác). Tích những nơi được dùng; nơi tạo luôn dùng. Đổi cần mật mã và lý do. Không bỏ tích nơi khách còn công nợ ở nơi đó (báo số nợ). Công nợ, lịch sử mua vẫn tính riêng từng nơi.
 - BR-KH-07. Dữ liệu cũ: lúc server khởi động, khách chưa có trường `share` mà đã có phiếu bán, thanh toán ở cửa hàng chính, phiếu sắp hàng, phiếu trở hàng ở cửa hàng chính, hoặc phiếu, thanh toán chưa hủy ở chi nhánh khác nơi tạo thì được đánh dấu dùng chung đúng những nơi đó (như app tự hiện trước đây). Dữ liệu nạp lại từ bản cũ thì lần khởi động sau tự làm.
-- BR-KH-08. Danh bạ cửa hàng chính: ô "khách cả shop đang nợ" bằng khách xưởng đang nợ cộng khách chi nhánh đang nợ. Danh bạ đơn vị vận chuyển có bộ lọc Tất cả / Cửa hàng chính / từng chi nhánh (theo nơi tạo), có nhãn nơi và "dùng chung"; tổng đang nợ theo bộ lọc. Nợ vận chuyển vẫn là nợ của cửa hàng chính tới CR-009.
+- BR-KH-08. Danh bạ cửa hàng chính: ô "khách cả shop đang nợ" bằng khách xưởng đang nợ cộng khách chi nhánh đang nợ. Danh bạ đơn vị vận chuyển có bộ lọc Tất cả / Cửa hàng chính / từng chi nhánh (theo nơi tạo), có nhãn nơi và "dùng chung"; tổng đang nợ theo bộ lọc. Nợ vận chuyển là nợ chung của shop; chi phí thì tính cho từng nơi (`04` §4.2a).
 
 **Trường (`partners`)**
 
@@ -32,6 +32,7 @@
 | bank | Số tài khoản, ngân hàng | string ≤ 120 | — | |
 | note | Ghi chú | string ≤ 500 | — | |
 | branch | — | id chi nhánh | — | Gán khi thêm khách chi nhánh |
+| ctype | Loại khách | "w" khách buôn, còn lại khách lẻ | — | CR-008 (`01` §1.4); đổi cần `k_edit`, mật mã, lý do |
 | share | Dùng chung | mảng `main` / id chi nhánh | — | Chỉ Admin, Chủ shop đổi (BR-KH-06) |
 | nd, ndBr, ndAt, ndNote, ndH | Nợ đầu kỳ | xem 2.2 | — | |
 | createdAt | | epoch ms | hệ thống | |

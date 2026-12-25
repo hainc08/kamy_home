@@ -13,7 +13,7 @@
 | BR-AU-05 | Admin = email trong `OWNER_EMAILS`. Admin đầu tiên, hoặc Admin quên mật khẩu: IT chạy `node local/reset-password.mjs <email>` | — |
 | BR-AU-06 | Đăng xuất: Cài đặt → Đăng xuất (hoặc `/logout`), xóa phiên trên máy đó | — |
 | BR-AU-07 | Member, Chủ shop không tự đổi mật khẩu | — |
-| BR-AU-08 | Bản demo `KAMY_AUTH=none`: không đăng nhập, mọi người là chủ "Demo". Cấm dùng cho bản thật | — |
+| BR-AU-08 | `KAMY_AUTH=none`: không đăng nhập, mọi người là chủ "Demo". Chỉ để thử trên máy; bản demo trên mạng đã bỏ từ 19/12/2026; bản chạy thật có dòng này thì server không khởi động | — |
 
 ## 6.2 Nhân viên và tài khoản (Admin, Chủ shop)
 
@@ -35,10 +35,13 @@
 
 **Màn Nhân viên** (chỉ Admin, Chủ shop thấy mục này; Member gọi thẳng API bị 403):
 
-- **Danh sách:** nút "+ Tạo tài khoản"; mỗi người một dòng (tên hiển thị, tài khoản, vai trò, nhãn "Đã khóa"), nhóm theo Admin, Chủ shop, Thủ kho, Bán hàng, Nhân viên cắt, Nhân viên giao, nhóm trống thì ẩn. Không có nút sửa, khóa, xóa trên dòng. Bấm vào dòng thì mở chi tiết.
-- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; có ở Chủ shop, Thủ kho, Bán hàng; Nhân viên giao có một ô "Lập phiếu sắp hàng", CR-027; nhóm Kho, mã hàng có ô "Đổi giá bán ở chi nhánh" `b_price`, CR-008, mặc định bật cho Bán hàng, Thủ kho, tài khoản cũ theo quyền bán hàng; Admin, Nhân viên cắt chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
+- **Danh sách:** nút "+ Tạo tài khoản"; mỗi người một dòng (tên hiển thị, tài khoản, vai trò, nhãn "Đã khóa"), nhóm theo vai trò (`00` §3.1), nhóm trống thì ẩn. Không có nút sửa, khóa, xóa trên dòng. Bấm vào dòng thì mở chi tiết.
+- **Chi tiết (cả màn hình):** đầu màn có tên, tài khoản, vai trò, trạng thái, lần mở app gần nhất, số việc chưa xong. Bốn khối, mỗi khối lưu riêng: *Thông tin* (tài khoản, tên, email, chi nhánh với Bán hàng và Thủ kho); *Vai trò và quyền* (hiện sẵn quyền đang gán theo nhóm, mỗi nhóm ghi số quyền đang bật; có ở mọi vai trò Member làm việc trong app; Nhân viên giao có một ô "Lập phiếu sắp hàng", CR-027; Nhân viên cắt có một ô cho phép tự lập phiếu cắt, CR-049; nhóm Kho, mã hàng có ô "Đổi giá bán ở chi nhánh" `b_price`, CR-008, mặc định bật cho Bán hàng, Thủ kho, tài khoản cũ theo quyền bán hàng; Admin chỉ có câu mô tả); *Mật khẩu* (nhập mật khẩu mới); *Khóa và xóa* (hỏi lại trước khi làm).
 - Lưu xong ở lại chi tiết. Lỗi hiện trong khối, giữ chữ đã gõ. Dữ liệu từ máy khác tới chỉ vẽ lại khối không sửa dở. Đang sửa dở mà quay lại hoặc sang mục khác: hỏi "Bỏ thay đổi chưa lưu?". Nút Back của điện thoại về danh sách.
-- Bản demo không đăng nhập giữ màn cũ.
+- Khi quyền bị tắt thì nút tương ứng ẩn ngay trên máy đang mở, bật lại thì hiện ngay.
+- BR-TK-14 (CR-054). Đang sửa dở hoặc đang gõ hộp Tạo tài khoản mà đóng, tải lại trang: trình duyệt hỏi trước; app không tự tải lại trang lúc đó.
+- BR-TK-15 (CR-054). Xóa tài khoản hỏng giữa chừng: tài khoản chỉ bị khóa, quyền còn nguyên, bấm Xóa lại là xong; không để lại tài khoản ẩn giữ tên đăng nhập.
+- Bản không đăng nhập giữ màn cũ.
 
 **Tài khoản cũ (đăng nhập bằng email):** lúc server khởi động bản mới, mỗi người được đặt tài khoản = phần trước @ (trùng thì thêm số, Admin được giữ tên trước), giữ nguyên mật khẩu, quyền, lịch sử. Quyền trong lời mời cũ được chuyển sang tài khoản, lời mời bị bỏ. Người đã bị xóa khỏi shop: tài khoản ở trạng thái khóa.
 
@@ -84,17 +87,17 @@ Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.1
 
 | Chức năng | Quy tắc |
 | --- | --- |
-| Nội dung sao lưu | 22 nhóm: transfers, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
+| Nội dung sao lưu | 29 nhóm (`BK_COLS`): transfers, recons, delis, ksclose, carriers, carpay, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays, bprice, matgroups + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
 | Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu. Ngoài ra server tự sao lưu lúc 02:00 mỗi ngày, giữ 14 bản |
 | Loại | auto, manual, before-reset, before-restore, before-thu |
-| Khôi phục | Sao lưu before-restore → xóa sạch 22 nhóm → ghi lại từ bản chọn |
-| Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 22 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
+| Khôi phục | Sao lưu before-restore → xóa sạch 29 nhóm → ghi lại từ bản chọn |
+| Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 29 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
 | Xóa để thử (CR-050) | Chỉ Admin, cần mật khẩu bảo mật, tự tạo bản before-thu. **Xóa tồn kho** theo nơi hoặc tất cả: số tồn về 0, không tính lỗ, danh mục, phiếu, công nợ giữ nguyên. **Xóa dữ liệu báo cáo**: xóa phiếu, thu chi, công nợ; số tồn thành tồn đầu kỳ mới. Tự ẩn ở production (`KAMY_XOA_THU`) |
 | Xuất Excel | Sheet: Thông tin, Mã hàng, Tồn kho theo màu, Phiếu nhập xuất (có cột Giá vốn FIFO), Thu chi, Khách - NCC, Nhân viên, Bàn giao, Nhật ký hủy xóa, sheet ẩn "Du lieu goc" |
-| Tải toàn bộ dữ liệu (JSON) | `{v:1, kind:'full-export', app, at, by, link, cols, counts, missing, skipped:['secure','pin'], note, assets[{id, url, refs}]}`; gồm 22 nhóm + settings, staff, members, invites, logs, notifs, proofs, reads, nreads, backups, meta |
+| Tải toàn bộ dữ liệu (JSON) | `{v:1, kind:'full-export', app, at, by, link, cols, counts, missing, skipped:['secure','pin'], note, assets[{id, url, refs}]}`; gồm 29 nhóm + settings, staff, members, invites, logs, notifs, proofs, reads, nreads, backups, meta |
 | Nạp dữ liệu cũ (mới) | `node local/import-json.mjs <file>`: ghi `cols` vào bảng `docs` giữ nguyên id, bỏ `secure`, `pin`; in bảng so sánh với `counts`; thứ tự nạp theo spec IT mục 6 |
 
-US-BK-01. Given có dữ liệu, When chủ bấm Xóa toàn bộ và nhập đúng mật khẩu, Then có bản before-reset, 21 nhóm rỗng, nhân viên và cài đặt còn nguyên.
+US-BK-01. Given có dữ liệu, When chủ bấm Xóa toàn bộ và nhập đúng mật khẩu, Then có bản before-reset, 29 nhóm rỗng, nhân viên và cài đặt còn nguyên.
 US-BK-02. Given file xuất của prototype có `counts.products = 120`, When chạy công cụ nạp, Then bảng `docs` có 120 bản ghi coll=products và công cụ in "khớp".
 
 ## 6.7 Cài đặt
@@ -103,7 +106,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - Theo từng máy: ngôn ngữ vi/en/zh; cỡ chữ Nhỏ 0,9 / Vừa 1 / To 1,12 / Rất to 1,25.
 - Đa ngôn ngữ: từ điển có sẵn; phần thiếu "Dịch nốt bằng AI" → `settings/i18n_{lang}`.
 - localStorage (theo máy): bản nháp, cài đặt máy, cache đầu kỳ, câu hỏi AI gần nhất (30), chuông, mốc đã đọc, đếm sai PIN, khổ tem. Nhạc người dùng trong IndexedDB.
-
+- **Ẩn các mục không dùng:** ô có dấu ☑ là mục **đang ẩn**, áp cho cả shop, kể cả Admin.
 - **Mục Nguyên vật liệu / chi phí / lương công nhân (CR-058):** không ẩn được ở "Ẩn các mục không dùng"; dấu ẩn đã lưu từ trước bị bỏ qua. Người bị tắt quyền "Xem vốn, chi phí, giá thành" vẫn không thấy. Shop đang lưu tên cũ "Nguyên vật liệu / chi phí" thì hiện tên mới; tên tự đặt khác giữ nguyên. Ở trang chủ, nút này và nút Nhập tồn đầu kỳ trải hết hàng, nền màu đậm.
 
 ## 6.8 Trợ lý AI (x_ai)
@@ -147,19 +150,31 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - **Mở:** nút "🗂 Phiếu đã hủy, xóa, sửa" đầu màn Cài đặt; màn Nhân viên (thay Nhật ký hủy, xóa cũ); cuối màn chi nhánh với người của chi nhánh.
 - **Ba thẻ:** Đã hủy (phiếu kho, phiếu chuyển hàng) · Đã xóa (mọi loại còn lại) · Đã sửa (mỗi lần người dùng sửa một phiếu là một dòng; phần app tự cập nhật không tính).
 - **Lọc:** ngày hủy, xóa, sửa (Hôm nay, 7 ngày, 30 ngày, Tất cả, từ ngày đến ngày), loại phiếu, nơi, gõ chữ không dấu, kể cả mã hàng. Mỗi dòng có ngày phiếu, người làm, giờ, lý do, số cái, số tiền.
-- BR-PH-01. Ai xem: như Lịch sử chỉnh sửa (§6.9), server lọc. Khôi phục, sửa lại, lập lại: chỉ Admin, Chủ shop; server từ chối người khác (403), kể cả khi có mật mã.
-- BR-PH-02. Khôi phục: mật mã, lý do; tồn, công nợ, quỹ tính lại như app. Kho không đủ hoặc mã đã xóa thì báo, không đổi gì. Khôi phục rồi thì dòng ghi "Đã khôi phục", không bấm lại được. Không khôi phục ở đây: chi nhánh đã xóa, phiếu hoàn thiện về kho, lần xóa toàn bộ dữ liệu.
-- BR-PH-03. Đã sửa: hiện bản trước khi sửa cạnh bản hiện tại, tô dòng khác nhau. "Sửa lại theo bản cũ" mở form sửa của app với số cũ; chưa lưu thì không đổi gì; giữ mã phiếu, ngày, số tiền đã trả hiện tại. Mã, màu, size, khách không còn thì bỏ và báo tên.
-- BR-PH-04. Phiếu chuyển hàng đã hủy: "Lập lại phiếu" mở form điền sẵn, lưu thành phiếu mới, hai bên xác nhận từ đầu.
-- BR-PH-05. Server lưu đủ bản trước khi sửa trong dòng lịch sử (`audit.was`, tối đa 200.000 ký tự). Lần sửa trước khi có bản này chỉ xem được ở Lịch sử chỉnh sửa.
-- BR-PH-06. Lý do hủy, xóa trong `logs.why` do server ghi từ hộp mật mã. `logs` chỉ gửi xuống máy Admin, Chủ shop; nhân viên chỉ thêm được dòng mới.
+- BR-PHX-01. Ai xem: như Lịch sử chỉnh sửa (§6.9), server lọc. Khôi phục, sửa lại, lập lại: chỉ Admin, Chủ shop; server từ chối người khác (403), kể cả khi có mật mã.
+- BR-PHX-02. Khôi phục: mật mã, lý do; tồn, công nợ, quỹ tính lại như app. Kho không đủ hoặc mã đã xóa thì báo, không đổi gì. Khôi phục rồi thì dòng ghi "Đã khôi phục", không bấm lại được. Không khôi phục ở đây: chi nhánh đã xóa, phiếu hoàn thiện về kho, lần xóa toàn bộ dữ liệu.
+- BR-PHX-03. Đã sửa: hiện bản trước khi sửa cạnh bản hiện tại, tô dòng khác nhau. "Sửa lại theo bản cũ" mở form sửa của app với số cũ; chưa lưu thì không đổi gì; giữ mã phiếu, ngày, số tiền đã trả hiện tại. Mã, màu, size, khách không còn thì bỏ và báo tên.
+- BR-PHX-04. Phiếu chuyển hàng đã hủy: "Lập lại phiếu" mở form điền sẵn, lưu thành phiếu mới, hai bên xác nhận từ đầu.
+- BR-PHX-05. Server lưu đủ bản trước khi sửa trong dòng lịch sử (`audit.was`, tối đa 200.000 ký tự). Lần sửa trước khi có bản này chỉ xem được ở Lịch sử chỉnh sửa.
+- BR-PHX-06. Lý do hủy, xóa trong `logs.why` do server ghi từ hộp mật mã. `logs` chỉ gửi xuống máy Admin, Chủ shop; nhân viên chỉ thêm được dòng mới.
 - API: `GET /api/slips`, `GET /api/slips/one` (`local/slips.mjs`); màn hình ở `local/kamy-phieu.js`.
 
 ## 6.11 Khác
 
-- Trang chủ: Khu vực sản xuất, chi phí · Nhập NVL · Bán thanh lý · Kết sổ cuối ngày · Chi nhánh · Nhập tồn đầu kỳ.
+- Trang chủ, mỗi nút theo quyền: bán, nhập, trả hàng, sắp hàng · Hàng đang sản xuất · Nhập NVL · **Nguyên vật liệu / chi phí / lương công nhân** · **Nhập tồn đầu kỳ** (hai nút này trải hết hàng, CR-058) · Bán thanh lý · Chi nhánh · Kết sổ cuối ngày · Tổng quan kinh doanh · Lịch sử chỉnh sửa; ô Nơi làm việc (CR-009). Khi có việc chờ thì hiện thanh báo: phiếu sắp hàng chờ duyệt, đơn giao chờ xác nhận, đơn chuyển chi nhánh, phiếu thiếu thông tin, khoản chờ đối chiếu.
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.
 - ❓ Hướng dẫn: nội dung tĩnh + chỉ đường từng bước.
+
+## 6.11b Tốc độ mở app và cập nhật (CR-057)
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-TD-01 | Quyền của tài khoản có ngay lúc mở app; nút không hiện rồi mất, không mất rồi hiện. Người không có quyền không thấy nút lóe lên |
+| BR-TD-02 | Server giữ sẵn trang và mã giao diện, tệp đổi thì dựng lại; máy chỉ tải lại mã giao diện khi có bản mới |
+| BR-TD-03 | Dữ liệu lần đầu tải nén qua `GET /api/snapshot`, song song lúc mở app. Mất mạng rồi nối lại thì chỉ nhận phần đã lỡ; lỡ quá nhiều hoặc server vừa khởi động lại thì tải lại đủ |
+| BR-TD-04 | Tài khoản chi nhánh, trang việc tải theo cách cũ vì dữ liệu được lọc riêng |
+| BR-TD-05 | Đổi quyền, vai trò, chi nhánh của một người thì máy đang mở của người đó nhận lại dữ liệu đúng quyền mới |
+
+Số đo tham khảo (500 mã, 10.000 phiếu, giả lập mạng chậm, điện thoại yếu): mở lần đầu 3,6 giây, mở lại 2,6–3,0 giây.
 
 ## 6.12 Hai giao diện: Sản xuất quần áo / bán hàng và Bán vải (CR-037)
 

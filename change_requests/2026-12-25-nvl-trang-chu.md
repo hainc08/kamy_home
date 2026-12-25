@@ -19,7 +19,7 @@ Dựng lại trên máy, có hai việc làm nút mất hẳn mà nút Nhập NV
 1. Mục bị tích ẩn ở Cài đặt › Ẩn các mục không dùng. Dấu ☑ ở đó nghĩa là đang ẩn, áp cho cả shop, dễ tích nhầm.
 2. Tài khoản bị tắt quyền "Xem vốn, chi phí, giá thành".
 
-Chưa đăng nhập được trang dev nên chưa xác nhận shop đang vướng việc nào.
+Đã rõ (25/12/2026): người dùng xác nhận đúng việc 1, mục bị tắt trong Cài đặt.
 
 ## Đã đổi
 

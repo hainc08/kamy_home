@@ -23,6 +23,10 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | sizes | Size | string[] | ≥ 1 | Không trùng |
 | images, imageId | Ảnh | string[] (id ảnh) | — | Ảnh đầu là ảnh chính; thu nhỏ ≤ 1600 px |
 | stock | — | map `"Màu__Size": số` | — | `"Màu__"` (size rỗng) = SL tổng chưa chia size |
+| stages | Công đoạn của mã | string[] | — | CR-020; chưa có trường là chưa khai (`03` §3.1) |
+| stop | Dừng kinh doanh | {at, by, byName} | — | CR-016, BR-SP-04 |
+| loc_<nơi> | Vị trí để hàng | string ≤ 200 | — | CR-019; `loc_main` là cửa hàng chính |
+| cfab, cdel | — | | hệ thống | Vải của lần cắt gần nhất, theo màu (CR-056) |
 | mrates | Giá gia công | {may, ht, giat:{màu: giá}, col, <stage>} | — | Giá công mặc định theo công đoạn; giặt theo màu |
 | createdAt, updatedAt | — | epoch ms | ✔ | |
 
@@ -94,7 +98,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 **Luồng**
 
-1. Màn Phiếu: chọn loại, chọn mã, điền ma trận SL. Trên điện thoại (≤ 640) mỗi màu là một cụm, các ô size xuống dòng cho đủ, không vuốt ngang, có tổng của màu và của mã (CR-017); áp dụng cả phiếu chi nhánh. Chưa có ô nào → "Chưa điền số lượng nào".
+1. Màn Phiếu: chọn loại, chọn mã, điền ma trận SL. Trên điện thoại xếp theo BR-PH-23, có tổng của màu và của mã; áp dụng cả phiếu chi nhánh. Chưa có ô nào → "Chưa điền số lượng nào".
 2. Sheet "Kiểm tra trước khi lưu": khách/NCC, dòng hàng, đơn giá, thành tiền, trả ngay, hình thức, ghi chú.
 3. "Tiếp: xem biên lai" → biên lai (nợ trước, nợ sau) → "Xác nhận" → lưu.
 4. Bán (không phải xuất khác) → mở màn in tem. Phiếu đến từ phiếu sắp hàng → đánh dấu pick xong.
@@ -157,8 +161,8 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
   - Giá 0 được: `reason` init, prod; kiểm kê; phiếu chuyển nội bộ chi nhánh; thanh lý, cho hàng hỏng; "Xuất khác" (bắt buộc ghi chú).
   - Phiếu cũ còn thiếu: sửa phần khác được, đổi dòng hàng thì phải điền đủ; vẫn khôi phục được sau khi hủy.
 - BR-PH-18. **Phiếu còn thiếu thông tin** (Cài đặt, và thanh báo ở trang chủ): Admin, Chủ shop xem các phiếu đã lưu còn thiếu giá, màu, số lượng, lọc theo ngày phiếu, mở để sửa. App không tự điền giá.
-- BR-PH-19. **Bảng chọn số lượng trên điện thoại** (CR-052, thay cách xếp của CR-017): cột trái là tên màu, mỗi size một cột, + và − trên ô nhập. Hơn 5 cột thì size xuống dòng, không bao giờ vuốt ngang.
-- BR-PH-20. **Giá bán chung cạnh mã** (CR-052) ở màn chọn số lượng, cửa hàng chính và chi nhánh. Tự điền theo CR-008: giá đã bán cho khách đó tại nơi này, rồi giá niêm yết theo loại khách; chưa có giá niêm yết thì giá bán gần nhất của mã tại nơi này. Sửa giá chung thì áp cho mọi dòng của mã; giá sửa riêng từng màu ở bước sau được giữ cho tới khi gõ lại giá chung. Ở chi nhánh, giá riêng của màu thắng giá chung. Không có `s_price` thì chỉ xem.
+- BR-PH-23. **Bảng chọn số lượng trên điện thoại** (CR-052, thay cách xếp của CR-017): cột trái là tên màu, mỗi size một cột, + và − trên ô nhập. Hơn 5 cột thì size xuống dòng, không bao giờ vuốt ngang.
+- BR-PH-24. **Giá bán chung cạnh mã** (CR-052) ở màn chọn số lượng, cửa hàng chính và chi nhánh. Tự điền theo CR-008: giá đã bán cho khách đó tại nơi này, rồi giá niêm yết theo loại khách; chưa có giá niêm yết thì giá bán gần nhất của mã tại nơi này. Sửa giá chung thì áp cho mọi dòng của mã; giá sửa riêng từng màu ở bước sau được giữ cho tới khi gõ lại giá chung. Ở chi nhánh, giá riêng của màu thắng giá chung. Không có `s_price` thì chỉ xem.
 - BR-PH-22. **Sửa giá trong chi nhánh** (CR-055): mở mã hàng trong chi nhánh chỉ có nút Sửa giá bán (giá lẻ, giá buôn riêng, nhóm `bprice`), cần quyền Đổi giá bán ở chi nhánh đó. Ô điền sẵn giá đang áp; lưu đúng giá mặc định thì chi nhánh theo giá cửa hàng chính. Không hiện giá vốn, màu, size.
 
 **User story**
@@ -189,8 +193,8 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 | Sửa phiếu | type ≠ adj; `canType(type)`; `o_edit`; là chủ hoặc người tạo; PIN. Phiếu `reason='prod'` bị chặn: "Phiếu này đến từ Hàng đang sản xuất, không sửa ở đây được…" | Tồn: trừ phần cũ, cộng phần mới; giá vốn tính lại; giữ `at`, `by`, thêm `editedAt/editedBy`. Nếu tổng tiền, hình thức, người hoặc chiều tiền đổi: xóa mọi thanh toán gắn phiếu, tạo 1 thanh toán mới. Báo "Đã sửa phiếu. Kho và công nợ đã tính lại theo số mới." |
 | Hủy phiếu | `o_cancel`; PIN; hỏi "Hủy phiếu …? Số lượng sẽ được hoàn lại kho, khoản tiền đi kèm và công nợ của phiếu cũng bị xóa." | Đảo tồn và giá vốn (không cho âm; thiếu → "Không hủy được đơn này… kho không còn đủ để trừ lại"); xóa thanh toán gắn phiếu; xóa phiếu; ghi `logs {kind:'move', data:{move, pays}}` |
 
-- US-PH-06. Given phiếu bán 3 cái đã thu 600.000, When sửa thành 2 cái giá 200.000 trả 400.000, Then tồn cộng lại 1, chỉ còn 1 thanh toán 400.000.
-- US-PH-07. Given phiếu nhập 10 cái đã bán hết 8, When hủy phiếu nhập, Then báo không hủy được và không đổi gì.
+- US-PH-08. Given phiếu bán 3 cái đã thu 600.000, When sửa thành 2 cái giá 200.000 trả 400.000, Then tồn cộng lại 1, chỉ còn 1 thanh toán 400.000.
+- US-PH-09. Given phiếu nhập 10 cái đã bán hết 8, When hủy phiếu nhập, Then báo không hủy được và không đổi gì.
 
 ## 1.6 Phiếu sắp hàng (`picks`)
 
@@ -204,12 +208,13 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 | status | open / done | |
 | moveId, doneAt, doneBy | | Khi bán xong |
 | ship, br | | Khi tạo từ phiếu trở hàng; `br` → nút "Chuyển hàng sang chi nhánh" |
+| pbr, bmove | | Phiếu do chi nhánh lập (`pbr`), xong thì ghi phiếu bán chi nhánh (`bmove`); không lẫn vào danh sách cửa hàng chính (`04` §4.1b) |
 
 | Từ | Đến | Ai | Điều kiện |
 | --- | --- | --- | --- |
 | (mới) | open | s_pick; Nhân viên giao có quyền "Lập phiếu sắp hàng" (trang việc, không giá, CR-027) | Kho thiếu chỉ cảnh báo "kho hiện không đủ… Vẫn lưu được". Gửi tin vào Bàn giao |
 | open | open (sửa) | người tạo, chủ hoặc s_out | Giữ đơn giá cũ |
-| open | done | s_out | Lưu phiếu bán từ pick; mã đã xóa bị bỏ qua và báo |
+| open | done | s_pickok (CR-031) | Lưu phiếu bán từ pick; mã đã xóa bị bỏ qua và báo. Hủy phiếu bán thì phiếu sắp hàng mở lại (CR-024) |
 | open/done | (xóa) | người tạo hoặc o_cancel; Nhân viên giao chỉ hủy phiếu của mình khi còn open | Ghi log kind `pick` |
 
 Phiếu còn open: trang chủ của Admin, Chủ shop và người có `s_out` (không thuộc chi nhánh) hiện thanh "Có N phiếu sắp hàng chờ duyệt", bấm vào mở danh sách Chờ chuyển (CR-027). Phiếu Nhân viên giao lập không có giá: khách đã có sẵn, giá tự điền theo CR-008, người duyệt xem lại, sửa giá nếu cần, ghi được chi phí phát sinh (shop chịu, vào chi phí như phí vận chuyển, không cộng nợ khách; CR-042) rồi lưu; lúc đó mới trừ kho, ghi công nợ theo giá vừa điền.

@@ -1,6 +1,6 @@
 # Kamyhome — Đặc tả yêu cầu phần mềm (SRS)
 
-Phiên bản: 1.0 | Ngày: 18/12/2026 | Vai trò soạn: BA dự án
+Phiên bản: 2.0 | Cập nhật: 25/12/2026, khớp bản trên trang dev (CR-001 đến CR-058) | Bản đầu: 18/12/2026
 Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm trên Claude), spec IT `docs/data/kamyhome-spec-trien-khai.md`, thiết kế `docs/superpowers/specs/2026-12-18-kamyhome-local-hostinger-design.md`.
 
 ## Bộ tài liệu
@@ -16,7 +16,7 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | `06-he-thong.md` | Nhân viên và quyền, mật mã, bàn giao, nhật ký, sao lưu, cài đặt, AI |
 | `07-du-lieu.md` | Mô hình dữ liệu, ERD, lưu trữ MySQL |
 
-**Nguyên tắc đọc:** hành vi của prototype là chuẩn nghiệm thu. Chỗ nào prototype có vẻ sai được ghi là **[LỆCH]** và đưa vào Câu hỏi còn mở; người làm giữ nguyên hành vi prototype cho tới khi khách chốt. Mã US, BR, NFR là định danh để viết test và ticket.
+**Nguyên tắc đọc:** hành vi của prototype là chuẩn nghiệm thu, trừ những chỗ khách đã yêu cầu đổi (ghi kèm mã CR; bảng tra ở §14). Chỗ nào prototype có vẻ sai được ghi là **[LỆCH]** và đưa vào Câu hỏi còn mở; người làm giữ nguyên hành vi prototype cho tới khi khách chốt. Mã US, BR, NFR là định danh để viết test và ticket.
 
 ## 0. Giả định
 
@@ -27,7 +27,7 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | G3 | Ngôn ngữ chính tiếng Việt; tiếng Anh, tiếng Trung là bản dịch giao diện. | — |
 | G4 | Không xuất hóa đơn GTGT, không tính thuế trong app; "hóa đơn" là phiếu bán in K80/K58. | Nếu cần HĐĐT phải thêm module thuế (xem §8). |
 | G5 | Lương nhân viên chỉ ở mức "ghi khoản chi lương" (lương tháng − ngày nghỉ); không BHXH, thuế TNCN, chấm công. | Nếu cần bảng lương đầy đủ là dự án con riêng. |
-| G6 | Đợt 1 giữ kiến trúc prototype: toàn bộ dữ liệu tải về trình duyệt, nghiệp vụ tính ở trình duyệt, server lưu tài liệu JSON (hướng A). | Phân quyền chi tiết chỉ kiểm ở trình duyệt (rủi ro R1). |
+| G6 | Đợt 1 giữ kiến trúc prototype: toàn bộ dữ liệu tải về trình duyệt, nghiệp vụ tính ở trình duyệt, server lưu tài liệu JSON (hướng A). | Quyền ghi kiểm ở server; quyền xem của nhân viên cửa hàng chính phần lớn vẫn chỉ ẩn trên màn hình (R1). |
 | G7 | Tên trường giữ nguyên camelCase của prototype (`minStock`, `costLock`…) thay vì snake_case, để dữ liệu khách xuất ra nạp thẳng được. | Đổi tên = phải viết lớp chuyển đổi. |
 | G8 | Tiền VND số nguyên; số lượng được phép lẻ tới 3 chữ số thập phân (vải theo m, NVL). | — |
 | G9 | Múi giờ Asia/Ho_Chi_Minh; thời gian lưu epoch ms; hiển thị dd/MM/yyyy. | — |
@@ -45,15 +45,17 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | M2 | Số liệu giống hệt prototype | Với cùng dữ liệu nhập vào: số mã, tổng tồn, công nợ từng khách, tồn quỹ, lãi lỗ 1 tháng mẫu khớp 100% |
 | M3 | Chuyển hết dữ liệu cũ | `counts` trong file xuất = số bản ghi nhập vào, từng nhóm |
 | M4 | Nhiều máy dùng đồng thời | Thay đổi ở máy A hiện ở máy B ≤ 2 giây (mạng 4G); 2 máy bán cùng mã không làm sai tồn |
-| M5 | Nhân viên đăng nhập không cần tài khoản Claude | Đăng nhập email + mật khẩu |
+| M5 | Nhân viên đăng nhập không cần tài khoản Claude | Đăng nhập bằng tài khoản + mật khẩu do Admin, Chủ shop cấp |
 
 ## 2. Phạm vi
 
 **Có làm (đợt 1 — giữ nguyên chức năng prototype):** Kho và mã hàng · Phiếu nhập/xuất/trả · Phiếu sắp hàng · Đơn hàng và in · Khách/NCC và công nợ · Thanh toán và chứng từ · Sản xuất theo công đoạn · Phiếu cắt, trở hàng · Vải và NVL · Chi nhánh · Chi phí, đầu tư, vốn, chi lương · Đầu kỳ · Báo cáo · Nhân viên và phân quyền · Mật mã thao tác · Bàn giao (chat, thông báo) · Nhật ký hủy xóa · Sao lưu/khôi phục · Cài đặt, đa ngôn ngữ · Trợ lý AI · Tiện ích nghe nhạc.
 
-**Có làm (đợt 1 — phần mới thay claude.ai):** đăng nhập email/mật khẩu · server Node.js + MySQL · đồng bộ thời gian thực · lưu ảnh · AI qua server · công cụ nạp dữ liệu cũ · deploy Hostinger.
+**Có làm (đợt 1 — phần mới thay claude.ai):** đăng nhập bằng tài khoản, mật khẩu · server Node.js + MySQL · đồng bộ thời gian thực · lưu ảnh · AI qua server · công cụ nạp dữ liệu cũ · deploy Hostinger.
 
-**Không làm đợt này:** viết lại giao diện · chuyển nghiệp vụ lên server · kiểm từng quyền chi tiết của Bán hàng, Thủ kho ở server (Chủ shop đã kiểm từ CR-023) · hóa đơn điện tử, thuế · bảng lương/BHXH · app di động gốc · đa doanh nghiệp · tải hàng loạt ảnh cũ từ claude.ai · sửa các điểm [LỆCH] khi khách chưa chốt.
+**Có làm (theo yêu cầu khách, CR-001 đến CR-058):** giao việc và trang riêng cho Nhân viên cắt, Nhân viên giao · chuyển hàng hai bên xác nhận · chi nhánh như cửa hàng riêng · giá lẻ, giá buôn, nhớ giá theo khách · nhập bằng tệ · đơn vị vận chuyển và cước · đối chiếu thừa, thiếu · mật mã và lý do, lịch sử chỉnh sửa · kiểm quyền ở server · phần Bán vải. Bảng tra ở §14.
+
+**Không làm đợt này:** viết lại giao diện · chuyển nghiệp vụ tính tồn, công nợ, báo cáo lên server · hóa đơn điện tử, thuế · bảng lương/BHXH · app di động gốc · đa doanh nghiệp · tải hàng loạt ảnh cũ từ claude.ai · sửa các điểm [LỆCH] khi khách chưa chốt.
 
 ## 3. Vai trò và phân quyền
 
@@ -62,7 +64,7 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | Vai trò | Khóa | Ai tạo | Phạm vi |
 | --- | --- | --- | --- |
 | Admin | email trong `OWNER_EMAILS` | IT, bằng lệnh `reset-password.mjs` | Toàn quyền + việc riêng (§3.3) |
-| Chủ shop | `shop` | Admin | 30 quyền của Quản lý, tạo và quản lý tài khoản Member, giao việc, xem lịch sử thay đổi. Không đụng tài khoản Admin, Chủ shop khác; không làm việc ở §3.3 |
+| Chủ shop | `shop` | Admin | Đủ quyền ở §3.2 (Admin tắt được từng quyền), tạo và quản lý tài khoản Member, giao việc, xem lịch sử thay đổi. Không đụng tài khoản Admin, Chủ shop khác; không làm việc ở §3.3 |
 | Bán hàng | `sales` | Admin, Chủ shop | Theo quyền được tích (§3.2) |
 | Cửa hàng chi nhánh | `branch` | Admin, Chủ shop | Vào thẳng màn chi nhánh được chọn (bắt buộc chọn khi tạo); chỉ dữ liệu chi nhánh đó và số tồn cửa hàng chính (`04` §4.1b) |
 | Thủ kho | `stock` | Admin, Chủ shop | Theo quyền được tích (§3.2), cộng giao việc cắt và giao hàng |
@@ -76,59 +78,58 @@ Bảy vai trò từ Bán hàng đến Nhân viên giao gọi chung là Member. V
 
 ### 3.2 Quyền chi tiết và vai trò mẫu
 
-Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
+Bảng dưới là quyền **mẫu** lúc tạo tài khoản, lấy từ `TEMPLATE` ở `local/accounts.mjs`; sau đó tích thêm, bỏ bớt từng quyền được. ✔ có, — không. Nhân viên cắt, Nhân viên giao không dùng bảng này.
 
-| Nhóm | Khóa | Nhãn | Chỉ xem | Bán hàng | Thủ kho | Sắp hàng | Quản lý |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Kho | p_view | Xem kho (luôn bật) | ✔ | ✔ | ✔ | ✔ | ✔ |
-| | p_add | Thêm mã | — | — | ✔ | — | ✔ |
-| | p_edit | Sửa mã | — | — | ✔ | — | ✔ |
-| | p_del | Dừng kinh doanh mã (CR-016; prototype: Xóa mã) | — | — | ✔ | — | ✔ |
-| | p_cost | Xem giá vốn | — | ✔ | — | — | ✔ |
-| Nhập | s_in | Nhập hàng | — | — | ✔ | — | ✔ |
-| | s_ret | Nhận khách trả | — | — | ✔ | — | ✔ |
-| Bán | s_out | Bán hàng | — | ✔ | ✔ | — | ✔ |
-| | s_rets | Trả hàng NCC | — | ✔ | ✔ | — | ✔ |
-| | s_pick | Tạo phiếu sắp hàng | — | ✔ | ✔ | ✔ | ✔ |
-| Sản xuất | m_view | Xem khu vực sản xuất | — | — | ✔ | — | ✔ |
-| | m_edit | Ghi phiếu may, giặt, hoàn thiện | — | — | ✔ | — | ✔ |
-| | m_done | Nhập hàng hoàn thiện về kho | — | — | ✔ | — | ✔ |
-| | m_pay | Tiền công xưởng (xem, trả) | — | — | — | — | ✔ |
-| Chi phí | i_view | Xem vốn, chi phí, giá thành | — | — | — | — | ✔ |
-| | i_edit | Ghi vốn, chi phí, lương, trả NCC vải, NVL | — | — | — | — | ✔ |
-| Khách/NCC | k_view | Xem | — | ✔ | — | — | ✔ |
-| | k_edit | Thêm, sửa | — | — | — | — | ✔ |
-| | k_del | Xóa | — | — | — | — | ✔ |
-| | k_pay | Thu, chi tiền | — | — | — | — | ✔ |
-| Đơn hàng | o_view | Xem đơn | — | ✔ | ✔ | — | ✔ |
-| | o_edit | Sửa phiếu | ✔ | ✔ | ✔ | ✔ | ✔ |
-| | o_cancel | Hủy phiếu | — | — | — | — | ✔ |
-| | y_del | Xóa khoản thu chi | — | — | — | — | ✔ |
-| Báo cáo | r_view | Xem báo cáo | — | — | — | — | ✔ |
-| | r_profit | Xem lợi nhuận | — | — | — | — | ✔ |
-| Bàn giao | c_view | Xem | ✔ | ✔ | ✔ | ✔ | ✔ |
-| | c_send | Nhắn | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Tiện ích | x_pdf | Xuất PDF | ✔ | ✔ | ✔ | ✔ | ✔ |
-| | x_tem | In tem | ✔ | ✔ | ✔ | ✔ | ✔ |
-| | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Chi nhánh | t_ok | Xác nhận chuyển hàng, đơn giao (`04` §4.1a) | — | — | — | — | — |
-| Chi nhánh | b_in | Chi nhánh nhập hàng nhà cung cấp (`04` §4.1c); chỉ có tác dụng với người thuộc một chi nhánh và Admin, Chủ shop | — | — | — | — | — |
-| Tách ra ở CR-031 | f_edit | Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ | — | — | — | — | ✔ |
-| | j_give | Giao việc cắt, giao hàng | — | — | ✔ | — | ✔ |
-| | s_count | Kiểm kê, sửa số tồn | — | — | ✔ | — | ✔ |
-| | s_price | Sửa giá bán trên phiếu | — | ✔ | ✔ | — | ✔ |
-| | s_pickok | Chuyển phiếu sắp hàng thành phiếu bán | — | ✔ | ✔ | — | ✔ |
-| | y_fund | Xem Tồn quỹ, Kết sổ | — | — | — | — | ✔ |
-| | y_draw | Rút tiền (chỉ Chủ shop) | — | — | — | — | ✔ |
-| | d_del | Xóa xưởng, vải, NVL, NCC vải chưa phát sinh | — | — | ✔ | — | ✔ |
-| Quản trị | a_staff | Quản lý nhân viên | — | — | — | — | — |
-| | h_view | Xem lịch sử chỉnh sửa, phiếu đã hủy, xóa, sửa (`06` §6.9, §6.10) | — | — | — | — | — |
+| Nhóm | Khóa | Nhãn | Chủ shop | Bán hàng | Thủ kho | Quản lý sản xuất | Kế toán | Cửa hàng chi nhánh |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Kho | p_view | Xem kho (luôn bật) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+|  | p_add | Thêm mã | ✔ | — | ✔ | — | — | — |
+|  | p_edit | Sửa mã | ✔ | — | ✔ | — | — | — |
+|  | p_del | Dừng kinh doanh mã (CR-016; prototype: Xóa mã) | ✔ | — | ✔ | — | — | — |
+|  | p_cost | Xem giá vốn | ✔ | ✔ | — | — | ✔ | — |
+| Nhập | s_in | Nhập hàng | ✔ | — | ✔ | — | — | — |
+|  | s_ret | Nhận khách trả | ✔ | — | ✔ | — | — | ✔ |
+| Bán | s_out | Bán hàng | ✔ | ✔ | ✔ | — | — | ✔ |
+|  | s_rets | Trả hàng NCC | ✔ | ✔ | ✔ | — | — | ✔ |
+|  | s_pick | Tạo phiếu sắp hàng | ✔ | ✔ | ✔ | — | — | ✔ |
+| Sản xuất | m_view | Xem khu vực sản xuất | ✔ | — | ✔ | ✔ | ✔ | — |
+|  | m_edit | Ghi phiếu may, giặt, hoàn thiện | ✔ | — | ✔ | ✔ | — | — |
+|  | m_done | Nhập hàng hoàn thiện về kho | ✔ | — | ✔ | ✔ | — | — |
+|  | m_pay | Tiền công xưởng (xem, trả) | ✔ | — | — | ✔ | ✔ | — |
+| Chi phí | i_view | Xem vốn, chi phí, giá thành | ✔ | — | — | — | ✔ | — |
+|  | i_edit | Ghi vốn, chi phí, lương, trả NCC vải, NVL | ✔ | — | — | — | ✔ | — |
+| Khách/NCC | k_view | Xem | ✔ | ✔ | — | — | ✔ | ✔ |
+|  | k_edit | Thêm, sửa | ✔ | — | — | — | ✔ | ✔ |
+|  | k_del | Xóa | ✔ | — | — | — | — | — |
+|  | k_pay | Thu, chi tiền | ✔ | — | — | — | ✔ | ✔ |
+| Đơn hàng | o_view | Xem đơn | ✔ | ✔ | ✔ | — | ✔ | ✔ |
+|  | o_edit | Sửa phiếu | ✔ | ✔ | ✔ | — | — | ✔ |
+|  | o_cancel | Hủy phiếu | ✔ | — | — | — | — | ✔ |
+|  | y_del | Xóa khoản thu chi | ✔ | — | — | — | — | ✔ |
+| Báo cáo | r_view | Xem báo cáo | ✔ | — | — | — | ✔ | ✔ |
+|  | r_profit | Xem lợi nhuận | ✔ | — | — | — | ✔ | ✔ |
+| Bàn giao | c_view | Xem | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+|  | c_send | Nhắn | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Tiện ích | x_pdf | Xuất PDF | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+|  | x_tem | In tem | ✔ | ✔ | ✔ | ✔ | — | ✔ |
+|  | x_ai | Dùng AI | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| Chi nhánh | t_ok | Xác nhận chuyển hàng, đơn giao (`04` §4.1a) | ✔ | — | — | — | — | — |
+| Chi nhánh | b_price | Đổi giá bán ở chi nhánh (`01` BR-PH-20) | ✔ | ✔ | ✔ | — | — | ✔ |
+| Chi nhánh | b_in | Chi nhánh nhập hàng nhà cung cấp (`04` §4.1c); chỉ có tác dụng với người thuộc một chi nhánh và Admin, Chủ shop | ✔ | — | — | — | — | — |
+| Tách ra ở CR-031 | f_edit | Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ | ✔ | — | — | ✔ | — | — |
+|  | j_give | Giao việc cắt, giao hàng | ✔ | — | ✔ | ✔ | — | — |
+|  | s_count | Kiểm kê, sửa số tồn | ✔ | — | ✔ | — | — | — |
+|  | s_price | Sửa giá bán trên phiếu | ✔ | ✔ | ✔ | — | — | ✔ |
+|  | s_pickok | Chuyển phiếu sắp hàng thành phiếu bán | ✔ | ✔ | ✔ | — | — | ✔ |
+|  | y_fund | Xem Tồn quỹ, Kết sổ | ✔ | — | — | — | ✔ | — |
+|  | y_draw | Rút tiền (chỉ Chủ shop) | ✔ | — | — | — | — | — |
+|  | d_del | Xóa xưởng, vải, NVL, NCC vải chưa phát sinh | ✔ | — | ✔ | ✔ | — | — |
+| Quản trị | a_staff | Quản lý nhân viên | ✔ | — | — | — | — | — |
+|  | h_view | Xem lịch sử chỉnh sửa, phiếu đã hủy, xóa, sửa (`06` §6.9, §6.10) | ✔ | — | — | — | — | — |
 
-Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, Bán hàng và Thủ kho chỉnh thêm từng quyền được. Chủ shop có đủ mọi quyền; Admin tắt được từng quyền của Chủ shop, tắt là mất ở cả app và server (CR-023). Admin luôn đủ quyền, không ai tắt được. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
+Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai trò đó, rồi chỉnh thêm từng quyền được. Chủ shop có đủ mọi quyền; Admin tắt được từng quyền của Chủ shop, tắt là mất ở cả app và server (CR-023). Admin luôn đủ quyền, không ai tắt được. `a_staff` đi theo vai trò Chủ shop, không tích tay được. Nhân viên cắt, Nhân viên giao không dùng bảng quyền này (`03` §3.8). Form tạo tài khoản mặc định chọn "Bán hàng".
 
 **Mẫu của vai trò Cửa hàng chi nhánh (CR-009, CR-043):** bán, khách trả (`s_ret`), xóa khoản thu (`y_del`), sắp hàng, chuyển phiếu sắp thành phiếu bán, sửa giá bán, khách (xem, sửa, thu tiền), đơn hàng (xem, sửa, hủy), báo cáo và lợi nhuận của chi nhánh, bàn giao, tiện ích. Không có giá vốn, Nhập khác, sản xuất, vải.
-
-**Mẫu của hai vai trò mới:** Quản lý sản xuất có `m_view`, `m_edit`, `m_done`, `m_pay`, `f_edit`, `j_give`, `d_del`; Kế toán có `p_cost`, `m_view`, `m_pay`, `i_view`, `i_edit`, `k_view`, `k_edit`, `k_pay`, `o_view`, `r_view`, `r_profit`, `y_fund`; cả hai có bàn giao và tiện ích (Kế toán không in tem). Bỏ tích, tích thêm từng quyền được.
 
 **Tài khoản có trước CR-031** chưa có khóa mới thì theo quyền cũ (`SPLIT` ở `local/accounts.mjs`): `f_edit` theo `i_edit`; `s_count` theo `p_edit`; `s_price` theo `s_out`; `s_pickok` theo `s_out` hoặc `s_in`; `y_fund` theo `r_view`; `d_del` theo `i_edit` hoặc `m_edit`; `j_give` theo vai trò Chủ shop, Thủ kho; `y_draw` là Chủ shop có `i_edit`. Không ai mất hay thêm việc.
 
@@ -138,11 +139,13 @@ Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai
 
 (Trong các file đặc tả khác, "chủ", "chủ shop làm được" ở các việc dưới đây nghĩa là Admin.)
 
-Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xóa tồn kho, xóa dữ liệu báo cáo để thử (CR-050) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu, bật tắt từng quyền của tài khoản Chủ shop.
+Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xóa tồn kho, xóa dữ liệu báo cáo để thử (CR-050) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Tạo, sửa, đặt lại mật khẩu, bật tắt từng quyền của tài khoản Chủ shop · Đặt vai trò ở phần Bán vải (CR-037).
+
+Cài đặt chung (`settings/app`: tên mục, tên shop, màu, ẩn mục) thì cả Admin và Chủ shop sửa được. Rút tiền, tồn quỹ đầu kỳ: Admin, Chủ shop.
 
 ### 3.4 Phạm vi dữ liệu
 
-- Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình và số tồn cửa hàng chính (BR-SYS-01). Server lọc, không chỉ ẩn trên màn hình (`07` §7.4, CR-009).
+- Nhân viên chi nhánh chỉ thấy tồn, khách, phiếu, thu chi của chi nhánh mình và số tồn cửa hàng chính (`04` §4.1b). Server lọc, không chỉ ẩn trên màn hình (`07` §7.4, CR-009).
 - Sửa phiếu: chỉ chủ hoặc chính người tạo (BR-PH-10). Xóa phiếu sản xuất/khoản trả: người tạo hoặc Toàn quyền.
 - **Server kiểm:** đăng nhập; ba cấp Admin, Chủ shop, Member (§3.1); tài khoản và giao việc chỉ qua API riêng; Nhân viên cắt, Nhân viên giao chỉ đọc, ghi việc của mình; `pin`, `backups`, `secure`, tồn quỹ đầu kỳ chỉ Admin ghi; phần còn lại của `settings` theo bảng ở `07` §7.4. Bảng đầy đủ ở `07` §7.4. Với Chủ shop, server kiểm từng quyền ghi (`07` §7.4). Từ CR-024 mục 7, server kiểm từng quyền ghi cho cả Bán hàng, Thủ kho như Chủ shop (`local/rightcheck.mjs`); giá vốn mã chỉ đổi khi nhập hàng, sửa mã, sản xuất, giá thành, hủy phiếu; lưu công đoạn cần `m_edit`. Nhân viên không lập phiếu nào thì server không gửi thu chi (thiếu `k_view`), vốn (thiếu `i_view`), giá vốn (thiếu `p_cost`); người lập phiếu vẫn nhận giá vốn vì app tính giá vốn dòng phiếu trên máy. Rút tiền chỉ Admin, Chủ shop. Sửa, hủy, xóa thiếu mật mã và lý do thì server từ chối (`06` §6.3).
 - **Xóa lịch sử chỉnh sửa:** Admin và Chủ shop (`06` §6.9).
@@ -174,14 +177,14 @@ flowchart LR
 
 | Bước | Dữ liệu chép sang | Thay đổi | Ai | Khi hủy/sửa ngược |
 | --- | --- | --- | --- | --- |
-| Mua vải/NVL | dòng NVL, giá → `matmv buy` | tồn NVL tăng, giá NVL bình quân lại, nợ NCC vải tăng | i_edit | xóa phiếu: hoàn tồn, giá |
-| Báo cắt | mã, màu, SL → `mprod in` stage cat, `to=CUT` | trừ vải/NVL theo định mức; `cutords.status=done` | m_edit | xóa phiếu xưởng → hoàn NVL (`matAutoUndo`) |
+| Mua vải/NVL | dòng NVL, giá → `matmv buy` | tồn NVL tăng, giá NVL bình quân lại, nợ NCC vải tăng | f_edit | xóa phiếu: hoàn tồn, giá |
+| Báo cắt | mã, màu, SL → `mprod in` stage cat, `to=CUT` | trừ vải/NVL theo định mức; `cutords.status=done` | m_edit; Nhân viên cắt với phiếu của mình | xóa phiếu xưởng → hoàn NVL (`matAutoUndo`) |
 | Giao/chuyển xưởng | mã, màu, SL, nơi nhận, giá công | số đang giữ của xưởng; tiền công khi xưởng trả | m_edit (+m_pay cho giá) | xóa bị chặn nếu hàng đã chuyển tiếp |
 | Hoàn thiện về kho | màu × size → `moves in reason=prod` | tồn kho tăng, giá vốn | m_done | xóa phiếu done: trừ lại kho, xóa moves đi kèm |
-| Sắp hàng → Bán | dòng hàng, khách, đơn giá → màn bán | pick `done`, `moveId` | s_out | sửa phiếu bán không mở lại pick |
+| Sắp hàng → Bán | dòng hàng, khách, đơn giá → màn bán | pick `done`, `moveId` | s_pickok | hủy phiếu bán thì phiếu sắp hàng mở lại (CR-024) |
 | Bán | dòng hàng, đơn giá, khách | tồn giảm, công nợ khách tăng; trả ngay → `payments` | s_out | hủy: hoàn tồn, xóa thanh toán đi kèm, ghi log |
 | Thu tiền | số tiền, hình thức | công nợ giảm, tồn quỹ tăng | k_pay | xóa (y_del): ghi log |
-| Chuyển chi nhánh | dòng hàng, phí | kho tổng giảm, tồn CN tăng, phí → chi phí | s_out/s_in + m_view | xóa mềm, đảo kho, xóa chi phí phí |
+| Chuyển chi nhánh | dòng hàng, phí | kho tổng giảm lúc gửi, tồn CN tăng khi hai bên xác nhận, phí → chi phí của chi nhánh | gửi: s_out hoặc s_in; xác nhận: `04` §4.1a | một bên xin hủy, bên kia đồng ý; đảo kho, xóa khoản phí |
 
 Không có nhân viên phụ trách khách và không có hoa hồng trong prototype (Đề xuất mở rộng E4).
 
@@ -193,18 +196,18 @@ Xem `07-du-lieu.md`.
 
 | Mã | Yêu cầu | Tiêu chí kiểm |
 | --- | --- | --- |
-| NFR-01 Xác thực | Email + mật khẩu ≥ 6 ký tự, băm scrypt có salt; phiên cookie HttpOnly, SameSite=Lax, Secure khi HTTPS, hạn 180 ngày; đăng xuất xóa phiên ở server | Cookie không đọc được từ JS; sai mật khẩu trả 401 |
-| NFR-02 Đăng ký | Trên mạng bật `KAMY_SIGNUP=invite`: chỉ email chủ hoặc email đã có lời mời tạo được tài khoản | Email lạ đăng ký → 403 "Email này chưa được chủ cửa hàng mời" |
-| NFR-03 Mật mã thao tác | PBKDF2-SHA256 150.000 vòng; 4–12 chữ số; sai 5 lần khóa 5 phút trên máy đó; đúng thì miễn 30 giây | Xem `06-he-thong.md` |
+| NFR-01 Xác thực | Tài khoản + mật khẩu ≥ 6 ký tự; sai 5 lần khóa 15 phút; băm scrypt có salt; phiên cookie HttpOnly, SameSite=Lax, Secure khi HTTPS, hạn 180 ngày; đăng xuất xóa phiên ở server | Cookie không đọc được từ JS; sai mật khẩu trả 401 |
+| NFR-02 Tạo tài khoản | Không ai tự đăng ký; chỉ Admin, Chủ shop tạo. Bản chạy thật bắt buộc `KAMY_ENV=production`, `KAMY_SIGNUP=invite`, `OWNER_EMAILS`, `KAMY_DB=mysql`, `KAMY_DATA_DIR`; thiếu thì server không khởi động | Bỏ một biến → server báo lỗi cấu hình và dừng |
+| NFR-03 Mật mã thao tác | PBKDF2-SHA256 150.000 vòng; 4–12 chữ số; server kiểm; sai 5 lần khóa 5 phút theo tài khoản; đúng thì 5 phút sau không hỏi lại mật mã, lý do vẫn ghi mỗi lần | Xem `06-he-thong.md` |
 | NFR-04 Nhật ký | Mọi xóa (trừ xóa mềm) ghi bản sao vào `logs` (ai, khi nào, dữ liệu); sửa phiếu ghi `editedAt/editedBy`, nhiều loại có `hist` | Xóa một phiếu → có 1 dòng log khôi phục được |
 | NFR-05 Sao lưu trong app | Bản tự động mỗi ngày khi chủ mở app; bản tay; bản trước xóa toàn bộ / trước khôi phục | — |
-| NFR-06 Sao lưu server | `mysqldump` hằng ngày, giữ 14 bản; thư mục ảnh sao lưu hằng tuần. RPO ≤ 24 giờ, RTO ≤ 4 giờ | Khôi phục thử thành công trên máy local |
+| NFR-06 Sao lưu server | Server tự sao lưu 02:00 mỗi ngày ra file nén, giữ 14 bản; thư mục ảnh sao lưu hằng tuần. RPO ≤ 24 giờ, RTO ≤ 4 giờ | Khôi phục thử thành công trên máy local |
 | NFR-07 Đồng thời | Ghi tồn kho có khóa ngắn theo mã (TTL 3 giây, thử 10 lần); update/merge làm ở server; ghi DB tuần tự; máy vừa ghi vẫn hiện ngay số máy khác gửi tới; hai máy cùng sửa một mã hoặc một khách thì ô người lưu sau không đổi giữ số mới của máy kia (CR-024) | 2 máy cùng bán 1 mã 10 lần → tồn đúng |
-| NFR-08 Thời gian thực | Thay đổi đẩy qua SSE; mất kết nối tự nối lại trong 3 giây; hết phiên thì tải lại về form đăng nhập | M4 |
+| NFR-08 Thời gian thực | Thay đổi đẩy qua SSE; mất kết nối tự nối lại trong 3 giây và chỉ tải phần đã lỡ (`06` §6.11b); hết phiên thì tải lại về form đăng nhập | M4 |
 | NFR-09 Hiệu năng | Mở app (dữ liệu 50.000 bản ghi) ≤ 5 giây trên 4G; lưu một phiếu ≤ 1 giây; mở Báo cáo 30 ngày ≤ 3 giây trên điện thoại tầm trung | Đo bằng Chrome DevTools, throttling "Fast 4G" |
 | NFR-10 Thiết bị | Màn hình 360–1920 px; Chrome Android ≥ 120, Safari iOS ≥ 16, Chrome/Edge máy tính. ≥ 900 px menu lên trên | Checklist mục 8 spec IT |
 | NFR-11 Ảnh | Ảnh thu nhỏ ≤ 1600 px, JPEG 0,85 trước khi tải; tối đa 30 MB/lần; chỉ thành viên xem được `/_blob/` | — |
-| NFR-12 Riêng tư | Không index (`KAMY_NOINDEX=1`, robots Disallow) cho bản demo; khóa API AI chỉ ở server | Xem nguồn trang không có khóa |
+| NFR-12 Riêng tư | Không index (`KAMY_NOINDEX=1`, robots Disallow) cho trang dev; khóa API AI chỉ ở server | Xem nguồn trang không có khóa |
 | NFR-13 Bản nháp | Tự lưu nháp phiếu/form mỗi 1,5 giây trên máy, hết hạn 14 ngày | Tải lại trang → hỏi "Tiếp tục" |
 
 ## 8. Đặc thù Việt Nam
@@ -222,19 +225,21 @@ Xem `05-bao-cao.md`.
 
 ## 10. Lộ trình
 
+Tình trạng 25/12/2026: MVP-1 xong; MVP-3 đã chạy ở trang dev, chưa dựng bản thật; MVP-2 có công cụ nạp, chưa chuyển dữ liệu thật; MVP-4 có mã, chờ khóa.
+
 | Giai đoạn | Nội dung | Tiêu chí hoàn thành |
 | --- | --- | --- |
 | MVP-1 Local | Server + shim + MySQL Docker; đăng nhập; mọi màn chạy; AI tắt | Vòng thử ở thiết kế §"Kiểm tra xong" đạt; `index.html` không đổi |
 | MVP-2 Dữ liệu | Công cụ nạp file JSON; đối chiếu số với prototype trên bản sao dữ liệu thật | M2, M3 đạt |
-| MVP-3 Hostinger | Deploy, domain, HTTPS, biến môi trường, sao lưu server, bản demo cho khách | M1, M4, M5 đạt; NFR-06 chạy |
-| MVP-4 AI | `/api/ai` gọi Claude API; bật lại các nút AI | 8 điểm dùng AI ở `06-he-thong.md` chạy |
-| GĐ2 | Sửa các [LỆCH] khách chốt; kiểm quyền ở server; chuyển tồn kho/công nợ lên server; đổi link claude.ai cứng | Theo ticket riêng |
+| MVP-3 Hostinger | Deploy, domain, HTTPS, biến môi trường, sao lưu server | M1, M4, M5 đạt; NFR-06 chạy |
+| MVP-4 AI | `/api/ai` gọi Cloudflare Workers AI (CR-035); bật lại các nút AI | 8 điểm dùng AI ở `06-he-thong.md` chạy |
+| GĐ2 | Chuyển tính tồn kho, công nợ, báo cáo lên server; đổi link claude.ai cứng | Theo ticket riêng |
 
 ## 11. Rủi ro
 
 | # | Rủi ro | Khả năng | Tác động | Giảm thiểu |
 | --- | --- | --- | --- | --- |
-| R1 | Nhân viên gọi API trực tiếp vượt quyền (quyền chỉ kiểm ở trình duyệt) | Thấp (nhân viên nội bộ) | Cao | Bật `KAMY_SIGNUP=invite`; log ghi `by`; GĐ2 kiểm quyền server |
+| R1 | Nhân viên cửa hàng chính rành kỹ thuật **xem** được số ngoài quyền (quyền ghi đã chặn ở server) | Thấp (nhân viên nội bộ) | Trung bình | Server đã bỏ thu chi, vốn, giá vốn với người không lập phiếu, và lọc hẳn với người chi nhánh, người cắt, người giao |
 | R2 | Dữ liệu lớn làm app chậm vì nạp toàn bộ vào trình duyệt | Trung bình sau 1–2 năm | Trung bình | Theo dõi kích thước; GĐ2 phân trang |
 | R3 | Số liệu lệch prototype do shim khác ngữ nghĩa Firestore (merge, update, thứ tự) | Trung bình | Cao | Test đối chiếu M2 trên dữ liệu thật trước khi chuyển |
 | R4 | Ảnh cũ trên claude.ai không lấy được | Cao | Trung bình | Khách tải ảnh khi còn truy cập claude.ai; ô trống cho ảnh thiếu |
@@ -259,14 +264,78 @@ Xem `05-bao-cao.md`.
 | Q11 | Tên miền chính thức? (Bản demo không đăng nhập đã bỏ từ 19/12/2026) | Chủ shop / PM |
 | Q12 | AI trên bản web đã làm (CR-035, Cloudflare). Còn chờ: dùng thử rồi chốt gói | Chủ dự án |
 | Q13 | Danh sách email chủ shop và nhân viên để tạo tài khoản khi chuyển. | Chủ shop |
+| Q15 [LỆCH-10] | Tiền bán lại vải, NVL đang tính vào lãi nhưng không cộng vào Tồn quỹ (như app gốc). Có cộng vào Tồn quỹ như bán thanh lý không? | Chủ shop |
 | Q14 | Ảnh trên claude.ai: khách có thể tự tải về (khi còn quyền) để đưa lên web mới không? | Chủ shop + IT |
 
 ## 13. Đề xuất mở rộng (để khách quyết định)
 
-- E1. Kiểm 31 quyền ở server và chuyển tính tồn kho, công nợ, tồn quỹ lên server (hướng B).
+- E1. Lọc dữ liệu theo quyền xem cho mọi nhân viên cửa hàng chính và chuyển tính tồn kho, công nợ, tồn quỹ lên server (hướng B).
 - E2. Bảng lương đầy đủ (chấm công, BHXH, thuế TNCN) — cần tư vấn kế toán.
 - E3. Kết nối hóa đơn điện tử cho đơn bán cho doanh nghiệp.
 - E4. Nhân viên phụ trách khách và hoa hồng bán hàng.
 - E5. Nhắc nợ qua Zalo OA/ZNS.
 - E6. Cài như app (PWA) có biểu tượng trên màn hình chính, dùng được khi mất mạng ngắn.
 - E7. Tuổi nợ (0–30, 31–60, 61–90, > 90 ngày) và hạn mức công nợ khách.
+
+## 14. Bảng tra yêu cầu thay đổi (CR) → đặc tả
+
+File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/`. CR-028 gộp vào CR-011; không có CR-013.
+
+| CR | Nội dung | Nằm ở |
+| --- | --- | --- |
+| CR-001 | Tồn âm, lý do kiểm kê, lịch sử | `01` §1.3, `06` §6.9 |
+| CR-002 | Lệnh ghim, nút đính kèm | `06` BR-AI-04 |
+| CR-003 | Tài khoản, vai trò, trang việc | `00` §3, `06` §6.1–6.2, `03` §3.8 |
+| CR-004 | Chuyển hàng hai bên | `04` §4.1a |
+| CR-005 | Mật mã và lý do, lịch sử | `06` §6.3, §6.9 |
+| CR-006 | Mã trùng, tồn đầu kỳ, gợi ý mã | `01` BR-SP-00, §1.2; `04` §4.4 |
+| CR-007 | Tổng thực tế một mã | `01` BR-SP-13 đến 15 |
+| CR-008 | Tạo mã tiếp, nhớ giá, giá lẻ và giá buôn | `01` BR-SP-06, §1.4 |
+| CR-009 | Chi nhánh như cửa hàng riêng | `04` §4.1b, §4.1c, §4.2a; `07` §7.4 |
+| CR-010 | Xóa lịch sử | `06` §6.9 |
+| CR-011 | Người cắt tự hoàn thành phiếu (gồm CR-028) | `03` §3.4, §3.8 |
+| CR-012 | Đơn giao | `03` BR-GH-01 đến 07 |
+| CR-014 | Tách tệp khách, đơn vị vận chuyển, trùng tên | `02` BR-KH-04 đến 08, `05` §5.5 |
+| CR-015 | Phiếu đã hủy, xóa, sửa | `06` §6.10 |
+| CR-016 | Dừng kinh doanh mã | `01` BR-SP-02 đến 04 |
+| CR-017 | Phiếu đủ thông tin | `01` BR-PH-17, 18 |
+| CR-018 | Đối chiếu thừa, thiếu | `03` §3.3 |
+| CR-019 | Vị trí để hàng | `01` BR-SP-10 đến 12 |
+| CR-020 | Công đoạn từng mã | `03` BR-CD-06 đến 09 |
+| CR-021 | Bắt buộc NCC, tiền trả trước | `01` §1.4, `05` §5.5 |
+| CR-022 | Nhập bằng tệ | `03` BR-TG-01 đến 04 |
+| CR-023 | Bật tắt quyền Chủ shop | `06` BR-TK-04, 11 đến 13 |
+| CR-024 | Kiểm thử tổng thể | `05` §5.5, `03` §3.7a |
+| CR-025 | Rút tiền | `04` §4.2, `05` §5.5 |
+| CR-026 | Tạo mã vải | `03` BR-VAI-05 |
+| CR-027 | Người giao lập phiếu sắp hàng | `03` BR-GV-17 đến 20 |
+| CR-029 | Xóa khi chưa phát sinh | `03` §3.7a |
+| CR-030 | Tồn đầu kỳ khi tạo | `03` BR-NVL-06, BR-SX-13 |
+| CR-031 | Vai trò mới, tách quyền | `00` §3.2 |
+| CR-032 | Nhóm phụ kiện | `03` §3.6 |
+| CR-033 | Khách lẻ trả đủ | `01` §1.4 |
+| CR-034 | Kết sổ đếm tiền | `05` §5.6 |
+| CR-035 | AI | `06` §6.8 |
+| CR-036 | Tự bù quỹ | `05` §5.5 |
+| CR-037 | Phần Bán vải | `06` §6.12, `07` §7.4 |
+| CR-038 | Nhập nhiều mã vải | `03` BR-VAI-10, 11 |
+| CR-039 | Vải theo yard | `03` BR-VAI-06, 08 |
+| CR-040 | Tồn đầu kỳ vải theo yard | `03` BR-VAI-07 |
+| CR-041 | Cước nhập vải | `03` BR-VAI-09, `05` §5.5 |
+| CR-042 | Người giao phải chọn khách, chi phí phát sinh | `01` §1.6, `03` §3.8 |
+| CR-043 | Quyền ở chi nhánh | `04` BR-CNR-09 đến 11 |
+| CR-044 | Tìm nhanh | `06` BR-AI-05 đến 08 |
+| CR-045 | Vải lúc tạo mã | `03` §3.7b, BR-GT-10 đến 13 |
+| CR-046 | Mã sai định dạng, sửa mã vải | `01` BR-SP-17, `03` BR-VAI-12 |
+| CR-047 | Đủ ô size, SL tổng | `01` BR-PH-05, 06, 19 |
+| CR-048 | Người giao ghi vị trí, ẩn phiếu xong | `01` BR-SP-16, `03` BR-GV-16 |
+| CR-049 | Người cắt tự cắt | `03` BR-GV-15, BR-CO-06 |
+| CR-050 | Xóa để thử | `06` §6.6 |
+| CR-051 | Tồn đầu kỳ từ Excel | `04` BR-DK-10, 11 |
+| CR-052 | Giá chung, bảng size | `01` BR-PH-23, 24 |
+| CR-053 | NVL theo màu | `03` BR-NVL-05b |
+| CR-054 | Việc nhỏ | `06` BR-TK-14, 15; `04` BR-DK-12 |
+| CR-055 | Sửa giá trong chi nhánh | `01` BR-PH-22 |
+| CR-056 | Định mức lúc cắt | `03` §3.7b |
+| CR-057 | Mở nhanh | `06` §6.11b |
+| CR-058 | Mục Nguyên vật liệu / chi phí / lương công nhân | `06` §6.7 |

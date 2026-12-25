@@ -25,12 +25,12 @@ Lỗi chặn: "Không lưu được: vượt tồn {kho tổng | chi nhánh} (�
 
 **Trường `bmoves`:** br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf.
 
-- BR-CNH-01. Quyền chung: `canType('out')` hoặc `canType('in')`; phiếu wsh cần thêm m_view. Phiếu in, back đi theo quyền ở §4.1a.
+- BR-CNH-01. Quyền theo từng loại phiếu, server chặn (BR-CNR-09). Nút Gửi lại xưởng (wsh) cần thêm `m_view`. Phiếu in, back đi theo quyền ở §4.1a.
 - BR-CNH-02. Thanh toán (`bpays {br, partner, amount, method, dir, bmove, note, status}`): bán cho khách lẻ mặc định trả đủ; khách có tên mặc định trả 0. dir = in khi bán, out khi khách trả.
 - BR-CNH-03. Công nợ khách chi nhánh: `brBal = ndBr-nợ đầu kỳ + Σ tiền bán − Σ tiền khách trả − thu + chi`.
 - BR-CNH-04. Phí chuyển hàng (chỉ loại in, TM/CK) → `capital {kind:'exp', cat:'Chuyển hàng chi nhánh', paid:true, bmove}`; ghi lúc hoàn tất, mã `<mã phiếu>-phi`; hủy phiếu thì xóa khoản chi. Chuyển hàng không tính doanh thu.
 - BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`. Không áp dụng cho in, back: hai loại này hủy theo §4.1a, đã hủy thì không khôi phục, lập phiếu mới. Phiếu `wsh` mà xưởng đã chuyển hàng đi thì không xóa được; phiếu sản xuất đi kèm chỉ xóa qua phiếu chi nhánh (CR-024).
-- BR-CNH-06. Nhân viên chi nhánh bị khóa trong chi nhánh của mình, chỉ chọn khách chi nhánh đó; không làm in/wsh: "Chuyển hàng từ kho tổng và gửi lại xưởng do kho tổng làm".
+- BR-CNH-06. Nhân viên chi nhánh bị khóa trong chi nhánh của mình, chỉ chọn khách chi nhánh đó; không lập phiếu nhận hàng từ kho tổng (kho tổng gửi, chi nhánh xác nhận). Mẫu vai trò Cửa hàng chi nhánh không có `m_view` nên không thấy nút Gửi lại xưởng.
 
 US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, B xác nhận đủ và kho tổng xác nhận cuối, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.
 US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Then chỉ thấy B, không thấy nút nhận hàng từ kho tổng.
@@ -87,7 +87,7 @@ Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST 
 - BR-CH-08. Ngày của phiếu trong báo cáo, và của khoản phí chuyển hàng, là ngày lập phiếu. Xác nhận muộn thì số của ngày lập phiếu đổi theo; nhật ký phiếu vẫn ghi giờ thật của từng bước.
 - BR-CH-09. Áp dụng cho mọi đường tạo phiếu: màn Chi nhánh, Phiếu xuất, phiếu sắp hàng, phiếu trở hàng. Phiếu có trước CR-004 coi như hoàn tất.
 - BR-CH-10. Phiếu trả hàng về kho tổng chỉ nhân viên bán của chi nhánh đó, Chủ shop, Admin lập được; Chủ shop, Admin lập thì nhật ký phiếu ghi làm thay chi nhánh. Nhân viên cửa hàng chính, Thủ kho bị server từ chối và không thấy nút.
-- BR-CH-10. "Hàng đang chuyển" là hàng của shop: hiện ở chi tiết mã và tính vào Vốn thực tế, Tổng tài sản, Tiền vốn trong kho (`05` §5.5).
+- BR-CH-12. "Hàng đang chuyển" là hàng của shop: hiện ở chi tiết mã và tính vào Vốn thực tế, Tổng tài sản, Tiền vốn trong kho (`05` §5.5).
 - BR-CH-11. Chỉ Admin, Chủ shop gán hoặc bỏ nhân viên của chi nhánh (server chặn), vì việc này quyết định ai được xác nhận bên nào.
 
 **Màn hình.** Trong chi nhánh: thanh đỏ "Có N đơn mới cần duyệt", thanh phiếu kho tổng xin hủy. Trang chủ: thanh cam "Có N đơn từ chi nhánh chờ xác nhận (… xác nhận, … xin hủy)". Nút "Phiếu chuyển hàng" mở danh sách Cần xử lý, Đang chờ bên kia, Đã xong. Chi tiết phiếu có cột Gửi, Nhận (dòng lệch tô màu) và nhật ký phiếu. Hết việc thì thanh tự mất, máy bên kia thấy ngay.
@@ -96,6 +96,8 @@ US-CH-01. Given kho tổng 20, When gửi 10 sang B, Then kho tổng 10, đang c
 
 ## 4.2 Chi phí, đầu tư, vốn (`capital`, i_edit)
 
+Mở ở trang chủ, nút **Nguyên vật liệu / chi phí / lương công nhân** (cần `i_view`, CR-058; `06` §6.7).
+
 | kind | Nhãn | Hạng mục mặc định | Tồn quỹ |
 | --- | --- | --- | --- |
 | cap | Góp vốn | Vốn ban đầu, Góp thêm vốn, Bổ sung vốn | Cộng (luôn coi như đã trả) |
@@ -103,7 +105,7 @@ US-CH-01. Given kho tổng 20, When gửi 10 sang B, Then kho tổng 10, đang c
 | exp | Chi phí hoạt động | Mặt bằng; Lương nhân viên; Điện, nước, mạng; Vận chuyển; Quảng cáo; Bao bì; Khác | Trừ khi đã trả |
 | draw | Rút tiền (CR-025) | Chi tiêu cá nhân, gia đình; Chủ lấy lãi; Việc chung ngoài shop; Trả nợ riêng; Đầu tư riêng; Cho mượn; Khác | Trừ ngay (luôn coi như đã trả). Không phải chi phí, không trừ lãi. Chỉ Admin, Chủ shop ghi (server 403); mở từ nút Rút tiền ở Tồn quỹ hoặc Vốn và chi phí; sửa, xóa cần mật mã và lý do |
 
-Trường: kind, cat, amount ("Nhập số tiền"), method, paid (mặc định "Chưa thanh toán"), pays, note, at; lương thêm emp, salBase, offDays, workDays; bổ sung vốn thêm vb:true; phí chi nhánh thêm bmove.
+Trường: kind, cat, amount ("Nhập số tiền"), method, paid (mặc định "Chưa thanh toán"), pays, note, at; lương thêm emp, salBase, offDays, workDays; bổ sung vốn thêm vb:true; phí chi nhánh thêm bmove. Hai loại do server ghi, không nhập ở form này: phí vận chuyển (`exp` có `trip`, `car`, CR-014) và trả cước nhập vải (`kind:'frt'`, chỉ trừ Tồn quỹ, không phải chi phí, CR-041); xem `05` §5.5.
 
 ### 4.2a Chi phí, lương của từng nơi (CR-009, `local/chiphi.mjs`)
 
@@ -138,11 +140,11 @@ Không có BHXH, thuế TNCN, chấm công (G5).
 
 | k | Loại | Trường dòng | Hệ quả | Quyền |
 | --- | --- | --- | --- | --- |
-| p | Hàng kho chính | code, lines[{code, color, size, qty, unit=cost, cost}], mv, at, val | Tạo `moves {type:'in', reason:'init', note:'Tồn đầu kỳ'}`, cộng tồn | s_in |
-| b | Hàng chi nhánh | br, lines, bm | Tạo `bmoves type 'xin'` | s_in |
-| m | NVL | mat, qty, price, adj? | Cộng tồn NVL | i_edit |
-| f | Vải | mat, cols[{color, m, n cây, fr}], price, adj? | Dựng phiếu mua ảo `ot_` để có tồn theo cây | i_edit |
-| sx | Hàng đang ở xưởng (CR-006 B) | unit, code, lines[{code, color, qty, cost}], mp | Tạo `mprod` op `ot`: xưởng giữ đủ số, giá trị đi theo hàng vào giá vốn | i_edit + m_edit |
+| p | Hàng kho chính | code, lines[{code, color, size, qty, unit=cost, cost}], mv, at, val | Tạo `moves {type:'in', reason:'init', note:'Tồn đầu kỳ'}`, cộng tồn | f_edit + s_in |
+| b | Hàng chi nhánh | br, lines, bm | Tạo `bmoves type 'xin'` | f_edit + s_in; nhân viên chi nhánh chỉ cần f_edit (BR-DK-11) |
+| m | NVL | mat, qty, price, adj? | Cộng tồn NVL | f_edit |
+| f | Vải | mat, cols[{color, m, n cây, fr}], price, adj? | Dựng phiếu mua ảo `ot_` để có tồn theo cây | f_edit |
+| sx | Hàng đang ở xưởng (CR-006 B) | unit, code, lines[{code, color, qty, cost}], mp | Tạo `mprod` op `ot`: xưởng giữ đủ số, giá trị đi theo hàng vào giá vốn | f_edit + m_edit |
 
 - BR-DK-00. Lưu và xóa đi qua `POST /api/openstock` (`local/openstock.mjs`): mọi bản ghi cùng một lần hoặc không gì cả; bấm lại sau khi mất mạng không cộng hai lần. Mã hàng, NVL, vải, nơi gia công tạo ngay trong màn chỉ được lưu cùng lúc với số lượng.
 - BR-DK-01. Mọi dòng có `val` = giá trị chốt lúc lưu (giá vốn theo màu hoặc giá NVL) và by, byName, ed.
