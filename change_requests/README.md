@@ -62,10 +62,11 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-055](2026-12-25-sua-gia-chi-nhanh.md) | 25/12/2026 | Ở chi nhánh, sửa mã hàng chỉ còn sửa giá bán, giá mặc định điền sẵn | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
 | [CR-056](2026-12-25-dinh-muc-cat.md) | 25/12/2026 | Màn cắt tự có vải lần gần nhất; định mức thợ cắt phải điền mới xác nhận được | Không đổi công thức; định mức là số thợ cắt vừa gõ | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
 | [CR-057](2026-12-25-mo-nhanh.md) | 25/12/2026 | Mục Nguyên vật liệu, chi phí không biến mất; mở app và cập nhật nhanh hơn | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
+| [CR-058](2026-12-25-nvl-trang-chu.md) | 25/12/2026 | Trả mục Nguyên vật liệu / chi phí về trang chủ, thêm lương công nhân vào tên, làm nổi bật cùng nút Nhập tồn đầu kỳ | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
-Đã code đủ 55/55 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-057 và CR-014 (đủ ba phần). CR-035 đã code, chờ dùng thử rồi chốt gói AI, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code đủ 56/56 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-058 và CR-014 (đủ ba phần). CR-035 đã code, chờ dùng thử rồi chốt gói AI, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -80,7 +81,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-043 | Đã code (24/12/2026) |
 | Chưa xếp đợt | CR-044 | Đã code (24/12/2026) |
 | Chưa xếp đợt | CR-045 đến CR-049 | Đã code (25/12/2026) |
-| Chưa xếp đợt | CR-050, CR-051, CR-052, CR-053, CR-054, CR-055, CR-056, CR-057 | Đã code (25/12/2026) |
+| Chưa xếp đợt | CR-050, CR-051, CR-052, CR-053, CR-054, CR-055, CR-056, CR-057, CR-058 | Đã code (25/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 

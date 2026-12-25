@@ -104,6 +104,8 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - Đa ngôn ngữ: từ điển có sẵn; phần thiếu "Dịch nốt bằng AI" → `settings/i18n_{lang}`.
 - localStorage (theo máy): bản nháp, cài đặt máy, cache đầu kỳ, câu hỏi AI gần nhất (30), chuông, mốc đã đọc, đếm sai PIN, khổ tem. Nhạc người dùng trong IndexedDB.
 
+- **Mục Nguyên vật liệu / chi phí / lương công nhân (CR-058):** không ẩn được ở "Ẩn các mục không dùng"; dấu ẩn đã lưu từ trước bị bỏ qua. Người bị tắt quyền "Xem vốn, chi phí, giá thành" vẫn không thấy. Shop đang lưu tên cũ "Nguyên vật liệu / chi phí" thì hiện tên mới; tên tự đặt khác giữ nguyên. Ở trang chủ, nút này và nút Nhập tồn đầu kỳ trải hết hàng, nền màu đậm.
+
 ## 6.8 Trợ lý AI (x_ai)
 
 | # | Điểm dùng | Đầu ra |

@@ -25,3 +25,17 @@ tc("MN-07", "Yêu cầu 47, NFR-06", "Cao", "Server khởi động lại (cập 
   await p.run(() => T.until(() => __ev("!!P['AO-01']"))); await s.restart(); const d = s.all("products")["AO-01"]; const r = await s.post("/api/set", { c: "products", id: "AO-01", data: { ...d, stock: { "Đen__S": 7 } }, bulk: true }); eq(r.status, 200, "ghi");
   await p.run(() => T.until(() => __ev("P['AO-01'].stock['Đen__S']") === 7, 12000)); yes(true, "");
 });
+tc("MN-08", "CR-058", "Cao", "Mục Nguyên vật liệu / chi phí từng bị tích ẩn trong Cài đặt: vẫn hiện ở trang chủ, đúng chỗ cũ", { ...ON, raw: true, given: "Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí và Trả hàng NCC", steps: "Mở app, xem trang chủ; mở Cài đặt, bấm Lưu", expect: "Nút nằm sau Nhập NVL, trước Nhập tồn đầu kỳ; Trả hàng NCC vẫn ẩn; danh sách ẩn không còn mục này" }, async ({ s, page }) => {
+  const { own } = await shop(s, null); await s.post("/api/set", { c: "settings", id: "app", data: { hide: { views: [], types: ["inv", "rets"] } }, bulk: true }, own);
+  const p = await page({ cookie: own }), xem = () => p.run(async () => { await T.sl(1200); const L = [...document.querySelectorAll("#hgo > .btn")].filter(T.vis).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((b) => b.id || b.dataset.ht); const i = L.indexOf("ginv"); return [L.slice(i - 1, i + 2), L.includes("rets")]; });
+  eq(await xem(), [["gnvl", "ginv", "gopen"], false], "trang chủ");
+  const c = await p.run(async () => { __ev("openSettings()"); await T.until(() => T.q("#setw [data-ht]")); const L = [...document.querySelectorAll("#setw [data-ht]")].map((b) => b.dataset.ht); await T.sel("#setw [data-setok]"); await T.asks(2, 800); await T.sl(900); return L; });
+  eq(c, ["in", "out", "ret", "rets", "pick", "prod"], "ô ẩn trong Cài đặt"); eq(s.all("settings").app.hide.types, ["rets"], "đã lưu"); eq(await xem(), [["gnvl", "ginv", "gopen"], false], "sau khi lưu");
+});
+tc("MN-09", "CR-058", "Cao", "Nút Nguyên vật liệu / chi phí / lương công nhân và Nhập tồn đầu kỳ nổi bật ở trang chủ", { ...ON, raw: true, given: "Admin; Cài đặt đang lưu tên cũ của mục", steps: "Mở trang chủ, bấm nút", expect: "Tên mới; hai nút trải hết hàng, nền đậm chữ trắng, không tràn ngang; tiêu đề màn cũng là tên mới", vp: 360 }, async ({ s, page }) => {
+  const { own } = await shop(s, null); await s.post("/api/set", { c: "settings", id: "app", data: { names: { inv: "Nguyên vật liệu / chi phí" } }, bulk: true }, own);
+  const p = await page({ cookie: own }), ten = "Nguyên vật liệu / chi phí / lương công nhân";
+  const r = await p.run(async () => { await T.sl(1500); const w = T.q("#hgo").getBoundingClientRect().width; return ["ginv", "gopen"].map((id) => { const b = T.q("#" + id), c = getComputedStyle(b), t = b.querySelector(".hgt"); return [T.n(t), c.color, c.backgroundImage !== "none", Math.abs(b.getBoundingClientRect().width - w) < 2, t.scrollHeight <= t.clientHeight + 1]; }).concat([[document.documentElement.scrollWidth <= innerWidth]]); });
+  eq(r, [[ten, "rgb(255, 255, 255)", true, true, true], ["Nhập tồn đầu kỳ (hàng, chi nhánh, xưởng, NVL, vải)", "rgb(255, 255, 255)", true, true, true], [true]], "hai nút");
+  eq(await p.run(async () => { T.q("#ginv").click(); await T.sl(700); return T.n(T.q("#v-phieu > h2")); }), ten, "tiêu đề màn");
+});

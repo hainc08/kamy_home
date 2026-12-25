@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 578 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 580 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -718,7 +718,7 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 
 ## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
 
-File `test/ui/z-monhanh.mjs`, 7 ca.
+File `test/ui/z-monhanh.mjs`, 9 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -729,6 +729,8 @@ File `test/ui/z-monhanh.mjs`, 7 ca.
 | MN-05 | Yêu cầu 47 | Cao | Đang mở mà được cấp hoặc bị tắt quyền: nút đổi theo ngay | Quản lý sản xuất đang mở app | Admin bật rồi tắt quyền Xem chi phí | Nút hiện rồi mất, không cần tải lại |
 | MN-06 | Yêu cầu 47, NFR-07 | Cao | Mất mạng đúng lúc server vừa lưu xong: màn hình tự lấy lại đúng số trên máy chủ | Đang mở app | Thêm khách, server đã lưu nhưng câu trả lời bị mất | Trong 3 giây màn hình có khách đó như trên máy chủ |
 | MN-07 | Yêu cầu 47, NFR-06 | Cao | Server khởi động lại (cập nhật bản mới): máy đang mở tự nối lại và nhận số mới | App đang mở | Khởi động lại server, máy khác sửa tồn thành 7 | App thành 7, không cần tải lại |
+| MN-08 | CR-058 | Cao | Mục Nguyên vật liệu / chi phí từng bị tích ẩn trong Cài đặt: vẫn hiện ở trang chủ, đúng chỗ cũ | Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí và Trả hàng NCC | Mở app, xem trang chủ; mở Cài đặt, bấm Lưu | Nút nằm sau Nhập NVL, trước Nhập tồn đầu kỳ; Trả hàng NCC vẫn ẩn; danh sách ẩn không còn mục này |
+| MN-09 | CR-058 | Cao | Nút Nguyên vật liệu / chi phí / lương công nhân và Nhập tồn đầu kỳ nổi bật ở trang chủ | Admin; Cài đặt đang lưu tên cũ của mục | Mở trang chủ, bấm nút | Tên mới; hai nút trải hết hàng, nền đậm chữ trắng, không tràn ngang; tiêu đề màn cũng là tên mới |
 
 ## Nhân viên cắt tự hoàn thành phiếu cắt, vải trừ ngay (CR-011)
 

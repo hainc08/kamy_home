@@ -2068,6 +2068,24 @@ const HTML_FIXES = {
     ["const a=(rem[co]||[]).filter(x=>MATS[x.f]);if(a.length)", "let a=(rem[co]||[]).filter(x=>MATS[x.f]);if(!a.length)a=(window.kpVk?.fab(c,co)||[]).filter(x=>MATS[x.f]);if(a.length)"],
     ["if(cfAny())cfSync();else cfLegacy();renderProd()}", "if(cfAny())cfSync();else cfLegacy();if(!PRD.cord){let ch=false;for(const c of PRD.codes)for(const co of fsCols(c)){const kk=cfK(c,co);if((PRD.cfab[kk]||[]).length)continue;let a=(P[c]?.cfab?.[co]||[]).filter(x=>MATS[x.f]);if(!a.length)a=(window.kpVk?.fab(c,co)||[]).filter(x=>MATS[x.f]);if(a.length){PRD.cfab[kk]=cfClone(a);ch=true}}if(ch)cfSync()}renderProd()}"],
   ],
+  // CR-058: mục Nguyên vật liệu / chi phí không cho ẩn trong Cài đặt nữa, dấu ẩn đã lưu cũng bỏ qua (khách tích nhầm nên mất khỏi trang chủ). Ai thấy mục này chỉ còn theo quyền i_view.
+  nvl_khong_an: [
+    ["for(const t of h.types||[])css+=", "for(const t of (h.types||[]).filter(x=>x!=='inv'))css+="],
+    ["types:[...(S0.hide?.types||[])]}", "types:(S0.hide?.types||[]).filter(x=>x!=='inv')}"],
+    ["['in','out','ret','rets','pick','prod','inv'].map(k=>`<button class=\"chip", "['in','out','ret','rets','pick','prod'].map(k=>`<button class=\"chip"],
+    ["if(!a.includes(d.ht)&&a.length>=6)", "if(!a.includes(d.ht)&&a.length>=5)"],
+  ],
+  // CR-058: tên mới của mục và hai nút nổi bật ở trang chủ. Tên cũ đã lưu trong Cài đặt cũng đổi theo; tên shop tự đặt khác thì giữ.
+  nvl_noi_bat: [
+    ["let INVLAB='Nguyên vật liệu / chi phí';", "let INVLAB='Nguyên vật liệu / chi phí / lương công nhân';"],
+    ["INVLAB=n.inv||NM0.inv;", "INVLAB=n.inv&&n.inv!=='Nguyên vật liệu / chi phí'?n.inv:NM0.inv;"],
+    ["Thêm ở mục Nguyên vật liệu / chi phí.", "Thêm ở mục Nguyên vật liệu / chi phí / lương công nhân."],
+    ["(trong Nguyên vật liệu / chi phí)", "(trong Nguyên vật liệu / chi phí / lương công nhân)"],
+    ["Vào <b>Nguyên vật liệu / chi phí</b>", "Vào <b>Nguyên vật liệu / chi phí / lương công nhân</b>"],
+    ["(Nguyên vật liệu / chi phí) bấm", "(Nguyên vật liệu / chi phí / lương công nhân) bấm"],
+    [".filter(vis).map(s=>w.querySelector(':scope>'+s));L.forEach", ".filter(s=>s!=='#ginv'&&vis(s)).map(s=>w.querySelector(':scope>'+s));L.forEach"],
+    ["#hgo>.btn:active{transform:scale(.97)}", "#hgo>#ginv,#hgo>#gopen{grid-column:1/-1!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:12px;min-height:64px!important;padding:9px 12px!important;border:0!important;color:#fff!important;font-size:16px!important;font-weight:800!important}\n#hgo>#ginv{background:linear-gradient(135deg,#7c3aed,#4f46e5)!important;box-shadow:0 4px 12px rgba(79,70,229,.3)}#hgo>#gopen{background:linear-gradient(135deg,#0f766e,#0e7490)!important;box-shadow:0 4px 12px rgba(15,118,110,.3)}\n#hgo>#ginv[hidden],#hgo>#gopen[hidden]{display:none!important}#hgo>#ginv .hgi,#hgo>#gopen .hgi{background:rgba(255,255,255,.92)}\n#hgo>.btn:active{transform:scale(.97)}"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
