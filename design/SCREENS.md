@@ -1,7 +1,7 @@
 # Danh mục màn hình Kamyhome
 
 Khảo sát ngày 25/12/2026 trên nhánh `dev` (commit `a3aed3f`): đọc mã và mở app thật với dữ liệu giả, ở 375px và 1440px.
-**Mockup đã dựng: 291 màn. Trạng thái duyệt từng màn ghi ở mục 6.** Đường dẫn `index.html:656` nghĩa là file và số dòng.
+**Mockup đã dựng: 292 màn. Trạng thái duyệt từng màn ghi ở mục 6.** Đường dẫn `index.html:656` nghĩa là file và số dòng.
 
 ## 1. Công nghệ giao diện
 
@@ -311,6 +311,7 @@ Ghi vào cột Trạng thái: `Đạt`, `Sửa: …` hoặc `Bỏ`. Mã màn tr�
 | B27 | [Trò chuyện AI, tìm nhanh](mockups/hoi-ai.html) | Chờ duyệt |
 | B28 | [Bàn giao](mockups/ban-giao.html) | Chờ duyệt |
 | B29 | [Nhân viên](mockups/nhan-vien.html) | Chờ duyệt |
+| B30 | [Trang chủ có đủ module (đề xuất)](mockups/trang-chu.html) | Chờ duyệt, so với B1 |
 
 ### C. Hàng, phiếu bán nhập
 

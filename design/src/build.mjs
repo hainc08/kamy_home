@@ -1,3 +1,4 @@
+import { trangChu } from "./trang-chu.mjs";
 import { than as thanMan } from "./man.mjs";
 import fs from "node:fs";
 import { trang, ic, so, tien, lenh, noi } from "./khung.mjs";
@@ -17,6 +18,7 @@ const noi3 = (h) => h.replace(/<(button|a)((?: [^>]*)?)>((?:(?!<\/\1>)[\s\S])*)<
   const d = DEN[t] || (/class="ma-tt"/.test(a) || /^<b>[A-Z]{2}-\d+/.test(ruot) ? "chi-tiet-ma" : /chon-k/.test(a) ? "chon-khach" : /sản phẩm · \d+ dòng/.test(t) ? "chi-tiet-phieu-sap" : ""); if (!d) return m;
   return `<a${a.replace(/ href="#"| type="button"/g, "")} href="${d}.html">${ruot}</a>`; }).replace(/(<td class="ten"><a) href="#"/g, '$1 href="chi-tiet-don.html"');
 
+ghi("trang-chu.html", trangChu());
 /* ---------- 01 Kho ---------- */
 {
   const CD = [["scissors", "Cắt hàng", 0], ["palette", "In thêu", 0], ["shirt", "Nhà may", 90], ["droplets", "Giặt", 90], ["sparkles", "Hoàn thiện", 0]];

@@ -276,6 +276,12 @@
   "ma": "B29"
  },
  {
+  "nhom": "B",
+  "slug": "trang-chu",
+  "ten": "Trang chủ có đủ module (đề xuất)",
+  "ma": "B30"
+ },
+ {
   "nhom": "C",
   "slug": "chi-tiet-ma",
   "ten": "Chi tiết mã hàng",

@@ -17,6 +17,7 @@ export function dungTatCa(ghi) {
       L.push({ nhom, slug, ten: ml || ten });
     }
   }
+  L.push({ nhom: "B", slug: "trang-chu", ten: "Trang chủ có đủ module (đề xuất)" });
   const dem = {}; L.sort((a, b) => (a.nhom < b.nhom ? -1 : a.nhom > b.nhom ? 1 : 0)); for (const x of L) x.ma = x.nhom + (dem[x.nhom] = (dem[x.nhom] || 0) + 1);
   const co = new Set(L.map((x) => x.slug)), hong = [...DUNG].filter((x) => !co.has(x)); if (hong.length) console.log("LINK HỎNG:", hong.join(", "));
   fs.writeFileSync(new URL("./ds-man.json", import.meta.url), JSON.stringify(L, null, 1));

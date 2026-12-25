@@ -19,6 +19,9 @@ const KAMY = {
   },
   menu: ["kho", "phieu", "sx", "don", "khach", "tien", "bc", "so", "bg", "nv"],
 };
+// Phương án có Trang chủ riêng: chỉ màn trang-chu dùng, chờ duyệt rồi mới áp cho mọi màn.
+const KAMY2 = { ...KAMY, them: ["khach", ...KAMY.them], menu: ["home", ...KAMY.menu], chinh: { ...KAMY.chinh, home: ["house", "Trang chủ", "trang-chu"], kho: ["warehouse", "Kho", "01-kho"] },
+  day: [["home", "house", "Trang chủ", "trang-chu"], ["kho", "warehouse", "Kho", "01-kho"], KAMY.day[2], KAMY.day[1], KAMY.day[4]] };
 const VAI = {
   ten: "Kamy vải", them: ["thuchi", "bg", "bc", "tk"],
   dau: [["user-cog", "Tài khoản của bạn", "vai-tai-khoan-toi", 0], ["grid-2x2", "Ứng dụng nhanh", "vai-ung-dung", 1], ["music", "Nghe nhạc, trò chuyện AI", "vai-tro-chuyen", 1], ["circle-help", "Hướng dẫn sử dụng", "vai-huong-dan", 1], ["settings", "Thông tin cửa hàng", "vai-cai-dat", 0]],
@@ -41,7 +44,7 @@ export const dauFile = (ten, css = "") => `<!DOCTYPE html>
 <title>${ten} – kamyhome</title><link rel="stylesheet" href="app.css">${css ? `<style>${css}</style>` : ""}${MAU}</head>`;
 
 export function trang({ ten, on, lui, css = "", than, app = "kamy", hop = "", cha }) {
-  const A = app === "vai" ? VAI : KAMY, trongPhieu = A.nhom.phieu[2].some(([k]) => k === on), onDay = trongPhieu && on !== "ton" ? "phieu" : on;
+  const A = app === "vai" ? VAI : on === "home" ? KAMY2 : KAMY, trongPhieu = A.nhom.phieu[2].some(([k]) => k === on), onDay = trongPhieu && on !== "ton" ? "phieu" : on;
   const c = (k) => di(k, A.chinh[k][0], A.chinh[k][1], A.chinh[k][2], A.chinh[k][3], on);
   const nh = ([t, i, L, mo]) => `<details${mo || L.some(([k]) => k === on) ? " open" : ""}><summary>${ic(i)}<span>${t}</span>${ic("chevron-down").replace('class="ic"', 'class="ic xoay"')}</summary>${L.map(([k, , n, h, d]) => di(k, "", n, h, d, on)).join("")}</details>`;
   const nut = ([i, t, h, pc]) => `<a class="nut vuong tron${pc ? " pc" : ""}" href="${lk(h)}" aria-label="${t}" title="${t}">${ic(i)}</a>`;

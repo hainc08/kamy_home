@@ -21,4 +21,4 @@ export const DON = [
   ["08:40 19/12/26", "Sửa số tồn", "", -2, null, 0],
   ["16:20 18/12/26", "Bán / Xuất", "Shop Mẹ Bắp – Quần áo trẻ em và đồ bộ mặc nhà", 118, 18762000, 0],
 ];
-export const KHOAN = { khachNo: 20154000, shopNo: 761480000, von: 1986987000 };
+export const KHOAN = { khachNo: 20154000, shopNo: 12980000, von: 196987000 };
