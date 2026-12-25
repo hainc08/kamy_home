@@ -45,7 +45,7 @@ CREATE TABLE docs (
 | msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |
 | msupay | tự sinh | sup, supName, amount, cny, rate, method, note, at | →msup | 03 §3.6 |
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
-| capital | tự sinh | kind (cap, inv, exp, draw, frt), cat, amount, br (nơi chịu chi phí), trip, car (phí vận chuyển), method, paid, pays, note, at, emp, salBase, offDays, workDays, vb, bmove | bmove→bmoves | 04 §4.2 |
+| capital | tự sinh | kind (cap, inv, exp, draw, frt), cat, amount, br (nơi chịu chi phí), trip, car (phí vận chuyển), method, paid, pays, note, at, emp, salBase, offDays, workDays, adv (khoản ứng lương), advs (số ứng đã trừ), vb, bmove | bmove→bmoves | 04 §4.2 |
 | branches | tự sinh | name, phone, addr, note, staff[], emails[], status, hist | | 04 §4.1 |
 | bmoves | tự sinh | br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf, buy, sup, supName, sPaid, payM (phiếu nhập NCC) | →branches, partners, mprod | 04 §4.1 |
 | transfers | tự sinh, xong thì trùng mã `bmoves` | br, type `in`/`back`, dest, st, lines, recv, hold, note, fee, feeM, by, byName, at, x{side, prev, by, byName, at, reason}, hist[] | →branches, products, bmoves | 04 §4.1a |

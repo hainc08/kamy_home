@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 585 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 597 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -880,6 +880,19 @@ File `test/ui/z-taoma.mjs`, 6 ca.
 | TM-05 | CR-030 | Cao | Tạo NVL có tồn đầu kỳ: tính vào Vốn ban đầu, giữ quy đổi |  | CUC: 1 hộp = 100 cái, 50.000/hộp, tồn đầu kỳ 3 hộp, báo khi còn 50 | Tồn 300 cái giá 500; Vốn ban đầu +150.000, chênh lệch vốn không đổi |
 | TM-06 | CR-030 | Cao | Thêm xưởng kèm hàng đang giữ | AO-01 có định mức | Thêm nhà may Xưởng Hòa, AO-01 Đen 40; thêm Xưởng Bình không có hàng | Xưởng Hòa giữ 40, giá trị 65.000 một cái, không nợ công; Xưởng Bình tạo như cũ |
 
+## CR-060: mục Theo dõi vải ở cuối trang chủ, trang chi tiết mã vải
+
+File `test/ui/z-theovai.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TV-01 | CR-060 | Cao | Cuối trang chủ có mục Theo dõi vải: tổng số, từng mã, màu sắp hết tô đỏ | V1 còn 100 m (Đen 80, Be 20; báo hết ≤ 25), V2 hết, V3 còn 60 m | Mở trang chủ, xem cuối trang | 3 mã, 160 m, giá trị 9.400.000 đ, 1 màu sắp hết; nằm dưới Chi tiết hàng tồn kho; không tràn ngang |
+| TV-02 | CR-060 | Cao | Tìm, lọc, sắp xếp mã vải | Như TV-01 | Gõ lua; lọc Hết, Sắp hết; xếp Tồn nhiều | Đúng mã; ô tìm không mất con trỏ khi đang gõ |
+| TV-03 | CR-060 | Cao | Bấm vào mã: đủ thẻ Tồn, Nhập, Đã dùng, Mã hàng, Chờ cắt | V1 nhập 130 m, cắt AO-01 20 cái hết 28 m, kiểm kê thiếu 2 m; phiếu chờ cắt 60 cái × 1,5 m | Bấm V1, xem từng thẻ | Số khớp phiếu; chờ cắt cần 90 m, màu Đen thiếu 10 m |
+| TV-04 | CR-060 | Cao | Nút nhanh ở chi tiết mã vải mở đúng màn, đúng mã vải; quay lại giữ thẻ đang xem | — | V3: Nhập thêm, Kiểm kê, Trả NCC hoặc bán | Mỗi nút mở đúng màn với V3 |
+| TV-05 | CR-060 | Cao | Vừa nhập, vừa dùng vải thì mục tự cập nhật; bản in có đủ mọi thẻ | Đang ở trang chủ | Máy khác ghi thêm 1 lần nhập 40 m cho V2 | Thẻ V2 tự lên 40 m |
+| TV-06 | CR-060 | Cao | Người không xem được nguyên vật liệu thì không thấy mục này | Tắt quyền xem NVL | Mở trang chủ | Không có mục Theo dõi vải |
+
 ## Tìm nhanh trong khung trò chuyện (CR-044, docs/spec/06 mục 6.8)
 
 File `test/ui/z-timnhanh.mjs`, 9 ca.
@@ -918,6 +931,19 @@ File `test/ui/z-tygia.mjs`, 7 ca.
 | NT-05 | CR-022 | Cao | Bán thấp hơn giá vốn: cảnh báo đỏ, vẫn bán được | AO-01 giá vốn 40.000 | Phiếu bán 30.000 rồi đổi 50.000; bỏ quyền xem giá vốn | 30.000 có cảnh báo; 50.000 không; không có quyền thì không thấy |
 | NT-06 | CR-022 | Cao | Phiếu vải tệ cũ: trả tệ rồi sửa ghi chú không lệch giá, vải đã dùng không bị tính hai lần | Phiếu vải cũ 100 m × 10 tệ, đã dùng 40 m | Trả 400 tệ × 3.600; mở sửa phiếu, đổi ghi chú, lưu | Giá lô, giá 40 m đã dùng, bình quân đều 40.400; giá gốc giữ nguyên |
 | NT-07 | CR-022 | TB | Nhập vải bằng đồng, và vải có cước bằng tệ |  | V1 100 m giá 45.000 đồng; lần nữa 100 m × 10 tệ × 3.500, cước 50 kg × 2 tệ | Phiếu đồng 4.500.000, không có fx; phiếu tệ 3.850.000, cước 100 tệ |
+
+## CR-061: ứng lương trong bảng lương nhân viên
+
+File `test/ui/z-ungluong.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| UL-01 | CR-061 | Cao | Ứng lương hai lần: bấm Xác nhận là lưu ngay, ô trống lại, ghi chú dưới tên, số còn lại trừ đi | Lan lương 7.800.000 | Mở bảng lương, ứng 500.000 rồi 1.000.000 | Hai khoản chi đã trả; dưới tên Lan có tổng và từng lần; còn 6.300.000; Hoa không đổi |
+| UL-02 | CR-061 | Cao | Trả lương cuối tháng: chỉ chi phần còn lại, tổng chi phí lương không tính hai lần, kỳ sau không trừ nữa | Lan đã ứng 1.500.000 | Mở bảng lương, bỏ lương Hoa, Lưu; mở lại | Khoản lương 6.300.000, tổng chi 7.800.000; mở lại không còn ghi chú ứng, còn lại 7.800.000 |
+| UL-03 | CR-061 | Cao | Ứng nhiều hơn lương: số còn lại đỏ, có dấu trừ; phần âm tự chuyển sang kỳ sau | Lan lương 7.800.000, đã ứng 8.100.000 | Mở bảng lương, Lưu, mở lại | Hiện -300.000 đ màu đỏ; không chi thêm; kỳ sau còn trừ 300.000 |
+| UL-04 | CR-061 | Cao | Ứng bằng chuyển khoản, ngày khác: lưu đúng cách trả và ngày; thiếu tiền hoặc tên thì báo | — | Bấm Xác nhận khi trống; thêm người chưa tên rồi ứng; chọn Chuyển khoản, ngày hôm qua rồi ứng | Hai lần đầu báo lỗi, không lưu; lần sau lưu đúng |
+| UL-05 | CR-061 | Cao | Khoản ứng đã trừ vào lương thì không xóa được; chưa trừ thì xóa được và lương về đủ | Lan đã trừ, Hoa chưa trừ | Xóa từng khoản ứng | Của Lan bị chặn có lý do; của Hoa xóa được |
+| UL-06 | CR-061, CR-009 | Trung bình | Ứng lương của chi nhánh tách riêng cửa hàng chính; bỏ người khỏi bảng thì vẫn nhắc khoản chưa trừ | Lan ứng 400.000 ở Gò Vấp; Tú đã nghỉ, còn 90.000 chưa trừ | Mở bảng lương cửa hàng chính | Lan ở cửa hàng chính không bị trừ; có dòng nhắc Tú |
 
 ## CR-045: chọn vải và định mức ngay ở form tạo mã, mã mới có đủ giá vốn
 

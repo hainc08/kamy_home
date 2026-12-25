@@ -1,6 +1,6 @@
 # Kamyhome — Đặc tả yêu cầu phần mềm (SRS)
 
-Phiên bản: 2.0 | Cập nhật: 25/12/2026, khớp bản trên trang dev (CR-001 đến CR-059) | Bản đầu: 18/12/2026
+Phiên bản: 2.0 | Cập nhật: 25/12/2026, khớp bản trên trang dev (CR-001 đến CR-061) | Bản đầu: 18/12/2026
 Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm trên Claude), spec IT `docs/data/kamyhome-spec-trien-khai.md`, thiết kế `docs/superpowers/specs/2026-12-18-kamyhome-local-hostinger-design.md`.
 
 ## Bộ tài liệu
@@ -53,7 +53,7 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 
 **Có làm (đợt 1 — phần mới thay claude.ai):** đăng nhập bằng tài khoản, mật khẩu · server Node.js + MySQL · đồng bộ thời gian thực · lưu ảnh · AI qua server · công cụ nạp dữ liệu cũ · deploy Hostinger.
 
-**Có làm (theo yêu cầu khách, CR-001 đến CR-059):** giao việc và trang riêng cho Nhân viên cắt, Nhân viên giao · chuyển hàng hai bên xác nhận · chi nhánh như cửa hàng riêng · giá lẻ, giá buôn, nhớ giá theo khách · nhập bằng tệ · đơn vị vận chuyển và cước · đối chiếu thừa, thiếu · mật mã và lý do, lịch sử chỉnh sửa · kiểm quyền ở server · phần Bán vải. Bảng tra ở §14.
+**Có làm (theo yêu cầu khách, CR-001 đến CR-061):** giao việc và trang riêng cho Nhân viên cắt, Nhân viên giao · chuyển hàng hai bên xác nhận · chi nhánh như cửa hàng riêng · giá lẻ, giá buôn, nhớ giá theo khách · nhập bằng tệ · đơn vị vận chuyển và cước · đối chiếu thừa, thiếu · mật mã và lý do, lịch sử chỉnh sửa · kiểm quyền ở server · phần Bán vải. Bảng tra ở §14.
 
 **Không làm đợt này:** viết lại giao diện · chuyển nghiệp vụ tính tồn, công nợ, báo cáo lên server · hóa đơn điện tử, thuế · bảng lương/BHXH · app di động gốc · đa doanh nghiệp · tải hàng loạt ảnh cũ từ claude.ai · sửa các điểm [LỆCH] khi khách chưa chốt.
 
@@ -340,3 +340,5 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-057 | Mở nhanh | `06` §6.11b |
 | CR-058 | Mục Nguyên vật liệu / chi phí / lương công nhân | `06` §6.7 |
 | CR-059 | Màn chờ lúc mở app | `06` BR-TD-06 đến 08 |
+| CR-060 | Theo dõi vải ở trang chủ | `03` BR-VAI-13 đến 15 |
+| CR-061 | Ứng lương nhân viên | `04` BR-LG-04 đến 08 |

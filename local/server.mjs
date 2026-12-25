@@ -30,6 +30,7 @@ import { locBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
+import { advBad } from "./ungluong.mjs";
 import { costReady, costAll, costOf, fabAll } from "./giavon.mjs";
 import { xtOn, view as xtView, clear as xtClear, reset as xtReset } from "./xoathu.mjs";
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
@@ -416,7 +417,7 @@ function hideOf(u) {
   if (w) return u.role === "prod" ? { sal, capital: !h("i_view"), payments: !h("k_view") && !h("k_pay"), bpays: !h("k_view") && !h("k_pay"), carpay: !h("i_view"), ksclose: !h("k_view") } : sal ? { sal } : null;
   return { sal, capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), recons: !h("m_pay"), msupay: !h("i_view"), carpay: !h("i_view"), ksclose: !h("k_view"), cost: !h("p_cost") };
 }
-const SAL_F = ["emp", "salBase", "offDays", "workDays"];
+const SAL_F = ["emp", "salBase", "offDays", "workDays", "adv", "advs"];
 function viewOf(H, c, d, id) {
   if (!H) return d;
   if (H[c] === true || (H.sal && c === "settings" && id === "expmulti")) return undefined;
@@ -2091,6 +2092,33 @@ const HTML_FIXES = {
     [".filter(vis).map(s=>w.querySelector(':scope>'+s));L.forEach", ".filter(s=>s!=='#ginv'&&vis(s)).map(s=>w.querySelector(':scope>'+s));L.forEach"],
     ["#hgo>.btn:active{transform:scale(.97)}", "#hgo>#ginv,#hgo>#gopen{grid-column:1/-1!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:12px;min-height:64px!important;padding:9px 12px!important;border:0!important;color:#fff!important;font-size:16px!important;font-weight:800!important}\n#hgo>#ginv{background:linear-gradient(135deg,#7c3aed,#4f46e5)!important;box-shadow:0 4px 12px rgba(79,70,229,.3)}#hgo>#gopen{background:linear-gradient(135deg,#0f766e,#0e7490)!important;box-shadow:0 4px 12px rgba(15,118,110,.3)}\n#hgo>#ginv[hidden],#hgo>#gopen[hidden]{display:none!important}#hgo>#ginv .hgi,#hgo>#gopen .hgi{background:rgba(255,255,255,.92)}\n#hgo>.btn:active{transform:scale(.97)}"],
   ],
+  // CR-061: ứng lương trong bảng lương (local/ungluong.mjs, kamy-ungluong.js); đặt cuối vì nối sau chi_phi_noi
+  ung_luong: [
+    ["const exRecalc=()=>EXS.emps.forEach(e=>e.amt=exPay(e));", "const exRecalc=()=>{EXS.emps.forEach(e=>e.amt=exPay(e));window.kpUl?.calc(EXS)};"],
+    ["const exSal=()=>EXS.emps.reduce((t,e)=>t+(+e.amt||0),0);", "const exSal=()=>EXS.emps.reduce((t,e)=>t+Math.max(0,+(e.net??e.amt)||0),0);\nwindow.KPULA={get EXS(){return EXS},get EXM(){return EXM},get CAPS(){return CAPS},set CAPS(v){CAPS=v},get db(){return db},get me(){return me},get dirty(){return sheetDirty},set dirty(v){sheetDirty=v},money,numIn,dateAt,ivT:m=>ivT(m),myNm:()=>myNm(),toast:(...a)=>toast(...a),writeErr:e=>writeErr(e),exRecalc:()=>exRecalc(),exDraw:()=>exDraw(),exTotUpd:()=>exTotUpd(),persist:()=>exmPersist(),renderInv:()=>renderInv()};"],
+    ["lương 1 ngày = lương tháng ÷ ${esc(EXS.wd)}</div>${EXS.emps.map(", "lương 1 ngày = lương tháng ÷ ${esc(EXS.wd)}</div>${window.kpUl?.head(EXS)||''}${EXS.emps.map("],
+    ["aria-label=\"Bỏ nhân viên\">✕</button></div>\n", "aria-label=\"Bỏ nhân viên\">✕</button></div>${window.kpUl?.note(e)||''}\n"],
+    ["<b data-exer=\"${j}\">${money(e.amt||0)}</b></div></div></div>`)", "<b data-exer=\"${j}\"${e.net<0?' class=\"kpam\"':''}>${money(e.net??e.amt??0)}</b></div></div>${window.kpUl?.box(e,j)||''}</div>`)"],
+    ["<div class=\"hint\" style=\"margin:4px 0 0\">Còn lại = lương tháng − ngày nghỉ × (lương tháng ÷ ngày công). ", "<div class=\"hint\" style=\"margin:4px 0 0\">Còn lại = lương tháng − ngày nghỉ × (lương tháng ÷ ngày công) − tiền đã ứng. Ứng quá lương thì phần âm tự trừ vào kỳ sau. "],
+    ["if(x)x.textContent=money(e.amt||0)});sheetDirty=true;exTotUpd();return}", "if(x)window.kpUl?kpUl.rem(x,e):x.textContent=money(e.amt||0)});sheetDirty=true;exTotUpd();return}"],
+    ["L.push({cat:EXSAL,amount:+x.amt,emp:String(x.name).trim(),", "L.push({cat:EXSAL,amount:+x.amt,...(window.kpUl?kpUl.pay(x):{}),emp:String(x.name).trim(),"],
+    ["ngày)`:'')+(note?' · '+note:''))", "ngày)`:'')+(x.ung?`, đã ứng ${(+x.ung).toLocaleString('vi-VN')} đ`:'')+(note?' · '+note:''))"],
+    ["...(PD?{paidAt:now,paidBy:me||'',paidByName:myNm()}:{}),...(x.emp?{emp:x.emp,", "...(PD?{paidAt:now,paidBy:me||'',paidByName:myNm()}:{}),...(x.advs?{advs:x.advs,...(x.amount>0?{}:{paid:true})}:{}),...(x.emp?{emp:x.emp,"],
+    ["${x.kind==='exp'&&window.kpCn?kpCn.docPlace(x):''}<span>Số tiền</span>", "${x.kind==='exp'&&window.kpCn?kpCn.docPlace(x):''}${window.kpUl?kpUl.doc(x):''}<span>Số tiền</span>"],
+    ["ngày nghỉ mỗi lần gõ lại.',", "ngày nghỉ mỗi lần gõ lại.','Nhân viên ứng lương: gõ số tiền vào ô <b>Ứng lương</b>, bấm <b>Xác nhận</b> là lưu ngay. Các lần ứng hiện nhỏ dưới tên, tự trừ vào số Còn lại; ứng quá lương thì số hiện đỏ và trừ tiếp vào kỳ sau.',"],
+  ],
+  // CR-060: Theo dõi vải ở trang chủ, trang chi tiết mã vải chia thẻ (local/theovai.mjs, kamy-theovai.js); đặt sau tim_nhanh, hien_yard
+  theo_vai: [
+    ["window.salAI=salAI;window.KPTN=", "window.KPTVA={get BOM(){return BOM},get MP(){return MP},money,when:t=>when(t),kvl:r=>kvl(r),fabCan:()=>fabCan(),fabL:()=>fabL(),fabCols:i=>fabCols(i),fabLow:()=>fabLow(),fabTh:(m,s)=>fabTh(m,s),buyDue:x=>buyDue(x),fabView:i=>fabView(i),fabHub:t=>fabHub(t)};\n{const _k=renderKho,_t=renderTon,_i=renderInv,g=f=>function(){const r=f.apply(this,arguments);try{window.kpTv?.touch()}catch{}return r};renderKho=g(_k);renderTon=g(_t);renderInv=g(_i)}\nwindow.salAI=salAI;window.KPTN="],
+    ["sheet(`<div id=\"fabvw\"><h2", "sheet(`<div id=\"fabvw\" data-t=\"${window.kpTv?kpTv.tabs(id,0,0,0)&&kpTv.cur(id):''}\"><h2"],
+    ["<div class=\"tot\"><span>Giá 1 m (bình quân)</span><b class=\"money\">${money(m.price)}</b><span>Còn</span><b>${kpYd.sum(cs,m.stock)}</b><span>Giá trị tồn</span><b class=\"money\">${money(Math.max(0,+m.stock||0)*(+m.price||0))}</b></div>\n <h3 style=\"margin:14px 0 8px\">Tồn theo màu</h3>${cs.length?fabColCards(cs):'<div class=\"hint\">Chưa nhập.</div>'}\n", "${window.kpTv?kpTv.kpi(m,cs)+kpTv.tabs(id,cs.length,B.length,fabUses(id).length):`<div class=\"tot\"><span>Giá 1 m (bình quân)</span><b class=\"money\">${money(m.price)}</b><span>Còn</span><b>${kpYd.sum(cs,m.stock)}</b><span>Giá trị tồn</span><b class=\"money\">${money(Math.max(0,+m.stock||0)*(+m.price||0))}</b></div>`}\n <div data-tvs=\"ton\"><h3 style=\"margin:14px 0 8px\">Tồn theo màu</h3>${cs.length?fabColCards(cs):'<div class=\"hint\">Chưa nhập.</div>'}</div>\n"],
+    [" ${used.length?`<h3 style=\"margin:14px 0 4px\">Mã hàng đang dùng vải này</h3>", " ${window.kpTv?`<div data-tvs=\"ma\">${kpTv.codes(id)}</div><div data-tvs=\"cho\">${kpTv.waits(id)}</div>`:used.length?`<h3 style=\"margin:14px 0 4px\">Mã hàng đang dùng vải này</h3>"],
+    ["<h3 style=\"margin:14px 0 8px\">Các lần nhập vải</h3>${B.map(x=>fabBuyCard(x,id,ed)).join('')||'<div class=\"hint\">Chưa có.</div>'}\n", "<div data-tvs=\"nhap\"><h3 style=\"margin:14px 0 8px\">Các lần nhập vải</h3>${window.kpTv?.buys(id,B)||''}${B.map(x=>fabBuyCard(x,id,ed)).join('')||'<div class=\"hint\">Chưa có.</div>'}</div>\n"],
+    ["<h3 style=\"margin:14px 0 8px\">Đã dùng khi cắt</h3>${U.map(x=>fabUseCard(x,id)).join('')||'<div class=\"hint\">Chưa dùng.</div>'}</div>", "<div data-tvs=\"dung\"><h3 style=\"margin:14px 0 8px\">Đã dùng</h3>${window.kpTv?.uses(id,fabUses(id).length)||''}${U.map(x=>fabUseCard(x,id)).join('')||'<div class=\"hint\">Chưa dùng.</div>'}</div></div>"],
+    ["+ Nhập thêm vải này</button><button class=\"btn g\" data-fvinfo>", "+ Nhập thêm vải này</button><button class=\"btn g\" data-fvkk>Kiểm kê</button><button class=\"btn g\" data-fvxo>Trả NCC, bán vải</button><button class=\"btn g\" data-fvinfo>"],
+    ["if('fvadd' in d)return fabForm(id);", "if('fvadd' in d)return fabForm(id);if('fvkk' in d)return fabCount(id);if('fvxo' in d)return fabXOut(id);"],
+    [" return icard(when(x.at),'',m2(l.qty)+' m'", " return icard(when(x.at),window.kpTv?kpTv.loai(x):'',m2(l.qty)+' m'"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2133,6 +2161,8 @@ const SCRIPT = {
   "/kamy-vaima.js": () => `(function () {\n${rd(path.join(HERE, "vaima.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-vaima.js"))}\n})();\n`, // vải và định mức lúc tạo mã (CR-045)
   "/kamy-gia.js": () => `(function () {\n${rd(GIAR_JS).replace(/^export /gm, "")}\n${rd(GIA_JS)}\n})();\n`, // giá tự điền theo khách, giá lẻ, giá buôn (CR-008)
   "/kamy-tonexcel.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "tonexcel.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-tonexcel.js"))}\n})();\n`, // luật đọc bảng Excel dùng chung với test (CR-051)
+  "/kamy-ungluong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "ungluong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-ungluong.js"))}\n})();\n`, // ứng lương, cùng luật với server (CR-061)
+  "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
@@ -2144,7 +2174,7 @@ function buildHtml(cut) {
   for (const pairs of Object.values(HTML_FIXES))
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
     .replace("</head><body>", () => "</head><body>" + MAN_CHO) // sau bước trên: script của màn chờ không phải chỗ chèn shim
@@ -2407,6 +2437,7 @@ const server = http.createServer(async (req, res) => {
         if (vm) return send(res, 422, { error: vm });
       }
       if (c === "capital" && kind !== "del" && !(u.owner && bulk === true)) { const m = capBad(db, prev, next); if (m) return send(res, 400, { error: m }); } // chi phí thuộc nơi nào (CR-009)
+      if (c === "capital" && !(u.owner && bulk === true)) { const m = advBad(db, id, prev, next); if (m) return send(res, 409, { error: m }); } // ứng lương (CR-061)
       // Tách tệp theo nơi (CR-014 A): dùng chung chỉ Admin, Chủ shop đổi; phiếu chỉ chọn khách, đơn vị vận chuyển của nơi đó
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const sb = shareBad(db, c, prev, next, canManageStaff(u));

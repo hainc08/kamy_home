@@ -25,5 +25,5 @@ export function costSum(db, list, br, f, t) {
 }
 const nm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\s+/g, " ").trim();
 const ym = (t) => { const d = new Date(+t || 0); return d.getFullYear() * 12 + d.getMonth(); };
-// Người đã có khoản lương trong cùng tháng, ở bất kỳ nơi nào
-export const salDups = (list, names, at) => list.filter((x) => liveC(x) && x.kind === "exp" && x.cat === SAL && x.emp && ym(x.at) === ym(at) && names.some((n) => nm(n) === nm(x.emp)));
+// Người đã có khoản lương trong cùng tháng, ở bất kỳ nơi nào; khoản ứng (CR-061) không phải khoản lương
+export const salDups = (list, names, at) => list.filter((x) => liveC(x) && x.kind === "exp" && x.cat === SAL && x.emp && !x.adv && ym(x.at) === ym(at) && names.some((n) => nm(n) === nm(x.emp)));

@@ -160,6 +160,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 
 ## 6.11 Khác
 
+- Cuối trang chủ: Chi tiết hàng tồn kho, rồi Theo dõi vải (CR-060, `03` BR-VAI-13).
 - Trang chủ, mỗi nút theo quyền: bán, nhập, trả hàng, sắp hàng · Hàng đang sản xuất · Nhập NVL · **Nguyên vật liệu / chi phí / lương công nhân** · **Nhập tồn đầu kỳ** (hai nút này trải hết hàng, CR-058) · Bán thanh lý · Chi nhánh · Kết sổ cuối ngày · Tổng quan kinh doanh · Lịch sử chỉnh sửa; ô Nơi làm việc (CR-009). Khi có việc chờ thì hiện thanh báo: phiếu sắp hàng chờ duyệt, đơn giao chờ xác nhận, đơn chuyển chi nhánh, phiếu thiếu thông tin, khoản chờ đối chiếu.
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.
 - ❓ Hướng dẫn: nội dung tĩnh + chỉ đường từng bước.

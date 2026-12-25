@@ -125,9 +125,16 @@ US-CPN-01. Given chi nhánh B, C, When Chủ shop ghi tiền điện 500.000 cho
 - BR-LG-01. Mẫu lưu ở `settings/expmulti {cats, emps[{name, base, last, br}], wd}`; wd = ngày công/tháng, mặc định 26.
 - BR-LG-02. Thực nhận = max(0, round(lương tháng − ngày nghỉ × lương tháng ÷ wd)).
 - BR-LG-03. Mỗi nhân viên ghi một `capital {kind:'exp', cat:'Lương nhân viên', emp, salBase, offDays, workDays}`; mỗi hạng mục khác có tiền thành một khoản riêng.
+- BR-LG-04 (CR-061). **Ứng lương**: mỗi nhân viên có ô Ứng lương, bấm Xác nhận là lưu ngay một `capital {kind:'exp', cat:'Lương nhân viên', emp, adv:1, paid:true}` theo Hình thức, Ngày của form; Tồn quỹ giảm ngay. Dưới tên hiện tổng đã ứng, từng ngày, từng số.
+- BR-LG-05 (CR-061). Còn lại = thực nhận (BR-LG-02) − mọi khoản ứng chưa trừ của người đó ở đúng nơi (cửa hàng chính hoặc chi nhánh), không cắt theo tháng. Âm thì hiện đỏ, có dấu "-".
+- BR-LG-06 (CR-061). Lưu lương: khoản lương ghi số còn lại (không dưới 0) và `advs {id khoản ứng: số đã trừ}`, cũ trước. Ứng quá lương: khoản lương 0 đ, phần chưa trừ để kỳ sau. Tổng chi phí lương = khoản ứng + khoản lương, không tính hai lần.
+- BR-LG-07 (CR-061). Server chặn (409): khoản ứng thiếu tên hoặc số tiền; trừ quá số đã ứng, kể cả khi hai máy cùng lưu; trừ của người khác, nơi khác; xóa, giảm, đổi tên khoản ứng đã trừ (xóa khoản lương trước). Luật ở `local/ungluong.mjs`.
+- BR-LG-08 (CR-061). `adv`, `advs` không gửi cho người không xem được chi phí, như BR-LG-00. Khoản ứng không tính là trùng lương trong tháng.
 - Lỗi: "Có dòng lương chưa ghi tên nhân viên", "Điền số tiền vào ít nhất một hạng mục".
 
 US-LG-01. Given nhân viên lương 7.800.000, wd 26, When nghỉ 2 ngày, Then khoản lương = 7.200.000.
+
+US-LG-02 (CR-061). Given Lan lương 7.800.000 đã ứng 500.000 và 1.000.000, When lưu lương, Then khoản lương = 6.300.000, tổng chi phí lương của Lan = 7.800.000. Given đã ứng 8.100.000, Then Còn lại hiện -300.000 đ màu đỏ và kỳ sau trừ tiếp 300.000.
 
 Không có BHXH, thuế TNCN, chấm công (G5).
 

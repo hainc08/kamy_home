@@ -41,7 +41,7 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
     case "picks": return d.pbr === br ? d : undefined; // pbr: phiếu sắp hàng của chi nhánh. picks.br là phiếu cửa hàng chính sắp để chuyển sang chi nhánh
     case "capital": { // chi phí của chi nhánh, chỉ người được xem lãi; không gửi tên, lương tháng của từng người
       if (!rep || d.kind !== "exp" || capBr(db, d) !== br) return undefined;
-      const x = omit(d, ["emp", "salBase", "offDays", "workDays", "car", "trip", "carpay", "splitOf"]);
+      const x = omit(d, ["emp", "salBase", "offDays", "workDays", "adv", "advs", "car", "trip", "carpay", "splitOf"]);
       return { ...x, br, ...(d.cat === SAL ? { note: "" } : {}) };
     }
     case "partners":
