@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 25/12/2026 (lỗi có sẵn trong app gốc, phát hiện lúc soát CR-045)
 - Người yêu cầu: chủ dự án
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 33181a3, ngày 25/12/2026
 
 ## Yêu cầu (nguyên văn)
 

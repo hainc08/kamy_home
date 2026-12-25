@@ -57,7 +57,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-050](2026-12-25-xoa-ton-xoa-bao-cao.md) | 25/12/2026 | Xóa tồn kho theo từng nơi, xóa dữ liệu báo cáo (chỉ để thử, tự ẩn khi chạy thật) | Đưa tồn hoặc báo cáo về 0 khi Admin bấm; không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
 | [CR-051](2026-12-25-nhap-ton-excel.md) | 25/12/2026 | Nhập tồn đầu kỳ hàng quần áo từ Excel; chi nhánh có khu nhập tồn đầu kỳ riêng | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
 | [CR-052](2026-12-25-gia-chung-man-ban.md) | 25/12/2026 | Bảng bán theo cột size, ô giá chung cạnh mã, giá riêng từng màu ở chi nhánh | Giá tự điền cho mã chưa có giá niêm yết | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
-| [CR-053](2026-12-25-nvl-theo-mau-gia-von.md) | 25/12/2026 | NVL khai riêng theo màu vẫn tính vào giá vốn khi mã đã cắt, không mất khi lưu Giá thành | Giá vốn mã đã cắt có khai NVL theo màu tăng đúng phần thiếu | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-053](2026-12-25-nvl-theo-mau-gia-von.md) | 25/12/2026 | NVL khai riêng theo màu vẫn tính vào giá vốn khi mã đã cắt, không mất khi lưu Giá thành | Giá vốn mã đã cắt có khai NVL theo màu tăng đúng phần thiếu | Rồi, 25/12/2026 | Đã merge vào dev — commit 33181a3, ngày 25/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
