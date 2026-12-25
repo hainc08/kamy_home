@@ -1,12 +1,12 @@
 === dang-nhap|Đăng nhập||tron
 html <div class="logo">kamyhome</div><h1>Đăng nhập</h1>
 o1 Tài khoản=huong;;Mật khẩu=matkhau123
-nut [*Đăng nhập>01-kho]
+nut [*Đăng nhập>trang-chu]
 p Quên mật khẩu? Liên hệ quản trị để được đặt lại.
 === dang-nhap-loi|Đăng nhập: báo lỗi||tron
 html <div class="logo">kamyhome</div><h1>Đăng nhập</h1>
 o1 Tài khoản=huong;;Mật khẩu=sai!!Sai tài khoản hoặc mật khẩu. Kiểm tra lại rồi thử lần nữa.
-nut [*Đăng nhập>01-kho]
+nut [*Đăng nhập>trang-chu]
 p Quên mật khẩu? Liên hệ quản trị để được đặt lại.
 === man-cho|Màn chờ lúc mở app||tron
 html <div class="logo">kamyhome</div><h1>Đang mở kamyhome…</h1><div class="cho"></div><div class="cho" style="width:75%"></div><div class="cho" style="width:50%"></div>
@@ -29,7 +29,7 @@ ky Tất cả
 === 404|Không tìm thấy trang||tron||404 (đề xuất, app chưa có)
 html <div class="logo">kamyhome</div><h1>Không tìm thấy trang này</h1>
 P Đường dẫn sai hoặc trang đã được chuyển đi.
-nut [*Về trang Kho>01-kho]
+nut [*Về Trang chủ>trang-chu]
 === trang-thai|Trạng thái mẫu: đang tải, trống, lỗi|don|man||Mẫu đang tải, trống, lỗi
 # Đang tải
 html <div aria-label="Đang tải"><div class="cho"></div><div class="cho" style="width:80%"></div><div class="cho" style="width:60%"></div></div>

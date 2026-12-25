@@ -625,7 +625,7 @@ chan [Danh sách>vai-tai-khoan][*Lưu quyền>vai-tai-khoan]
 kv Đang đăng nhập=chu|Vai trò=Admin
 chon Giao diện (máy này): Sản xuất quần áo / bán hàng|Bán vải*
 p Hai phần tách riêng: kho, khách, thu chi, báo cáo không dùng chung.
-nut [Chuyển sang Sản xuất, bán hàng>01-kho]
+nut [Chuyển sang Sản xuất, bán hàng>trang-chu]
 chan [Quay lại>vai-kho][Đăng xuất>dang-nhap]
 === vai-cai-dat|Thông tin cửa hàng|cd|man|vai-kho|Cài đặt Bán vải
 dau [Mã dừng kinh doanh>vai-ma-dung][Mục cần rà soát>vai-ra-soat][*Lưu]

@@ -134,9 +134,9 @@ select.o{appearance:none;-webkit-appearance:none;padding-right:36px;text-overflo
   .day,.tam{display:none!important}
   .dau-trang{display:flex;align-items:center;gap:var(--k3);margin-bottom:var(--k4)}
   .dau-trang h1{flex:1;font-size:var(--fs-5);font-weight:700;line-height:1.3;letter-spacing:-.01em}
-  .so-lieu{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--vien)}
+  .so-lieu{display:grid;grid-template-columns:repeat(3,1fr) auto;border-bottom:1px solid var(--vien)}
   .so-lieu a{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:0;border:0;padding:var(--k3) var(--k4)}
-  .so-lieu a{border-left:1px solid var(--vien)}.so-lieu a:nth-child(3n+1){border-left:0;padding-left:0}
+  .so-lieu a{border-left:1px solid var(--vien)}.so-lieu a:nth-child(4n+1){border-left:0;padding-left:0}
   .so-lieu b{font-size:26px;line-height:1.35}
   .bao{display:grid;grid-template-columns:1fr 1fr}.bao a+a{border-top:0;border-left:1px solid #e2c27f}
   .dinh{bottom:0;margin-inline:0;padding-inline:0;justify-content:flex-start}.dinh .chinh{flex:none}
@@ -247,3 +247,5 @@ div.sl{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-bottom:1p
 .b2 td .o+small{margin-top:4px}
 @media(max-width:639px){.b2.nhieu td .o-kem{max-width:68%}.b2.nhieu td .o-kem .o{max-width:none}}
 @media(min-width:640px) and (max-width:1023px){.b2 td .o-kem{flex-direction:column}.b2 td .o-kem .o{min-width:0}.b2 td .o{padding-inline:8px}.b2:has(.o-kem) th{white-space:normal;padding-inline:2px}.b2:has(.o-kem) td .o{min-width:0;width:100%}.b2 tr:has(.o-kem) td{padding-inline:2px}.b2 tr:has(.o-kem) td .nut{padding-inline:8px}.b2 tr:has(.o-kem) td{font-size:14px}.b2 tr:has(.o-kem) td .tt{padding-inline:4px}}
+
+@media(min-width:640px){.b2 td>.nut+.nut{margin-left:8px}}

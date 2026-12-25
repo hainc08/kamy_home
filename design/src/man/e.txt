@@ -223,7 +223,7 @@ chan [Hủy>tao-cong-doan][*Lưu vị trí>tao-cong-doan]
 P Công đoạn đã chọn sẽ giao hàng được cho nhau, không bị ràng buộc theo thứ tự.
 tich [ ] Cắt hàng;;[ ] In thêu;;[x] Nhà may;;[ ] Giặt
 chan [Hủy>tao-cong-doan][*Lưu>tao-cong-doan]
-=== ton-vai|Vải|vai|man|01-kho|Tồn vải (danh sách)
+=== ton-vai|Vải|vai|man|trang-chu|Tồn vải (danh sách)
 dau [Kiểm kê vải>kiem-ke-vai][Trả NCC / bán vải>tra-ban-vai][Báo cáo cắt vải>bao-cao-cat-vai][+ Tạo mã vải>nhap-vai][*+ Nhập vải>nhap-vai]
 tab Mã vải*|Tồn theo màu|Từng cây|Tiền vải / mã
 lenh Tìm mã vải hoặc hỏi AI|Tìm bằng AI

@@ -1,4 +1,4 @@
-=== chi-nhanh|Chi nhánh cửa hàng|cn|man|01-kho|Danh sách chi nhánh
+=== chi-nhanh|Chi nhánh cửa hàng|cn|man|trang-chu|Danh sách chi nhánh
 dau [Phiếu chuyển hàng>phieu-chuyen][Công nợ khách (tất cả)>cong-no-chi-nhanh][Xuất PDF][+ Thêm chi nhánh>sua-chi-nhanh][*i:truck Chuyển hàng đi chi nhánh>lap-phieu-chi-nhanh]
 p Mỗi chi nhánh là một cửa hàng riêng: hàng tồn, bán hàng, khách trả, trả về kho, gửi lại xưởng, khách và công nợ.
 ky Tháng này

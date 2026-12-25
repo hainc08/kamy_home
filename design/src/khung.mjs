@@ -7,21 +7,18 @@ export const tien = (n) => `<span class="so">${so(n)} đ</span>`;
 const f = (s) => s + ".html";
 // [khóa, icon, chữ, file, số đếm]
 const KAMY = {
-  ten: "kamyhome", them: ["tien", "bc", "bg", "nv"],
+  ten: "kamyhome", them: ["khach", "tien", "bc", "bg", "nv"],
   dau: [["map-pin", "Chỉ đường từng bước", "chi-duong", 0], ["circle-help", "Hướng dẫn sử dụng", "huong-dan", 1], ["music", "Tiện ích, nghe nhạc", "tien-ich", 1], ["settings", "Cài đặt", "cai-dat", 0]],
   noi: ["Cửa hàng chính", "Chi nhánh Gò Vấp", "Chi nhánh Biên Hòa"],
-  day: [["kho", "house", "Kho", "01-kho"], ["don", "receipt", "Đơn hàng", "02-don-hang"], ["phieu", "plus", "Lập phiếu", "#lap-phieu"], ["khach", "users", "Khách", "khach-xuong"], ["them", "menu", "Thêm", "#them"]],
-  chinh: { kho: ["house", "Kho", "01-kho"], don: ["receipt", "Đơn hàng", "02-don-hang"], khach: ["users", "Khách, nhà cung cấp", "khach-xuong"], tien: ["banknote", "Thu chi", "thu-chi"], bc: ["chart-column", "Báo cáo", "bao-cao"], bg: ["message-square", "Bàn giao", "ban-giao", 1], nv: ["user-cog", "Nhân viên", "nhan-vien"] },
+  day: [["home", "house", "Trang chủ", "trang-chu"], ["kho", "warehouse", "Kho", "01-kho"], ["phieu", "plus", "Lập phiếu", "#lap-phieu"], ["don", "receipt", "Đơn hàng", "02-don-hang"], ["them", "menu", "Thêm", "#them"]],
+  chinh: { home: ["house", "Trang chủ", "trang-chu"], kho: ["warehouse", "Kho", "01-kho"], don: ["receipt", "Đơn hàng", "02-don-hang"], khach: ["users", "Khách, nhà cung cấp", "khach-xuong"], tien: ["banknote", "Thu chi", "thu-chi"], bc: ["chart-column", "Báo cáo", "bao-cao"], bg: ["message-square", "Bàn giao", "ban-giao", 1], nv: ["user-cog", "Nhân viên", "nhan-vien"] },
   nhom: {
     phieu: ["Bán, nhập hàng", "shopping-cart", [["ban", "shopping-cart", "Bán / Xuất", "03-ban-xuat"], ["nhap", "package-plus", "Nhập hàng", "nhap-hang"], ["sap", "clipboard-list", "Phiếu sắp hàng", "phieu-sap-hang", 2], ["ret", "undo-2", "Khách trả hàng", "khach-tra-hang"], ["rets", "corner-up-left", "Trả hàng NCC", "tra-hang-ncc"], ["tl", "tag", "Bán thanh lý", "ban-thanh-ly"], ["ton", "package", "Chi tiết hàng tồn kho", "01-kho#ton"]], 1],
     sx: ["Sản xuất, vải, NVL", "factory", [["sx", "factory", "Khu vực sản xuất", "sx-tong-quan"], ["nvl", "layers", "Nhập NVL", "mua-nvl"], ["vai", "ruler", "Nhập vải · tồn vải", "ton-vai"], ["cp", "wallet", "Nguyên vật liệu / chi phí / lương công nhân", "chi-phi-tong-quan"]]],
     so: ["Chi nhánh, sổ sách", "store", [["tq", "chart-column", "Tổng quan kinh doanh", "chi-phi-tong-quan"], ["ks", "book-open", "Kết sổ cuối ngày", "ket-so"], ["cn", "store", "Chi nhánh cửa hàng", "chi-nhanh"], ["dk", "inbox", "Nhập tồn đầu kỳ", "ton-dau-ky-hang"], ["ls", "history", "Lịch sử chỉnh sửa", "lich-su-chinh-sua"]]],
   },
-  menu: ["kho", "phieu", "sx", "don", "khach", "tien", "bc", "so", "bg", "nv"],
+  menu: ["home", "kho", "phieu", "sx", "don", "khach", "tien", "bc", "so", "bg", "nv"],
 };
-// Phương án có Trang chủ riêng: chỉ màn trang-chu dùng, chờ duyệt rồi mới áp cho mọi màn.
-const KAMY2 = { ...KAMY, them: ["khach", ...KAMY.them], menu: ["home", ...KAMY.menu], chinh: { ...KAMY.chinh, home: ["house", "Trang chủ", "trang-chu"], kho: ["warehouse", "Kho", "01-kho"] },
-  day: [["home", "house", "Trang chủ", "trang-chu"], ["kho", "warehouse", "Kho", "01-kho"], KAMY.day[2], KAMY.day[1], KAMY.day[4]] };
 const VAI = {
   ten: "Kamy vải", them: ["thuchi", "bg", "bc", "tk"],
   dau: [["user-cog", "Tài khoản của bạn", "vai-tai-khoan-toi", 0], ["grid-2x2", "Ứng dụng nhanh", "vai-ung-dung", 1], ["music", "Nghe nhạc, trò chuyện AI", "vai-tro-chuyen", 1], ["circle-help", "Hướng dẫn sử dụng", "vai-huong-dan", 1], ["settings", "Thông tin cửa hàng", "vai-cai-dat", 0]],
@@ -44,7 +41,7 @@ export const dauFile = (ten, css = "") => `<!DOCTYPE html>
 <title>${ten} – kamyhome</title><link rel="stylesheet" href="app.css">${css ? `<style>${css}</style>` : ""}${MAU}</head>`;
 
 export function trang({ ten, on, lui, css = "", than, app = "kamy", hop = "", cha }) {
-  const A = app === "vai" ? VAI : on === "home" ? KAMY2 : KAMY, trongPhieu = A.nhom.phieu[2].some(([k]) => k === on), onDay = trongPhieu && on !== "ton" ? "phieu" : on;
+  const A = app === "vai" ? VAI : KAMY, trongPhieu = A.nhom.phieu[2].some(([k]) => k === on), onDay = trongPhieu && on !== "ton" ? "phieu" : on;
   const c = (k) => di(k, A.chinh[k][0], A.chinh[k][1], A.chinh[k][2], A.chinh[k][3], on);
   const nh = ([t, i, L, mo]) => `<details${mo || L.some(([k]) => k === on) ? " open" : ""}><summary>${ic(i)}<span>${t}</span>${ic("chevron-down").replace('class="ic"', 'class="ic xoay"')}</summary>${L.map(([k, , n, h, d]) => di(k, "", n, h, d, on)).join("")}</details>`;
   const nut = ([i, t, h, pc]) => `<a class="nut vuong tron${pc ? " pc" : ""}" href="${lk(h)}" aria-label="${t}" title="${t}">${ic(i)}</a>`;

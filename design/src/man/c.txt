@@ -77,7 +77,7 @@ chan [Quay lại>kiem-ke-hang][*Lưu>01-kho]
 === da-tao-ma|Bạn có muốn tạo mã mới tiếp không?|kho|hop nho|tao-ma|Đã tạo mã, tạo tiếp?
 p+ Đã tạo mã AT-2602.
 P Chọn Có: giữ giá, màu, size, giá gia công, nguyên vật liệu; để trống mã, tên, ảnh, số tồn ban đầu.
-chan [Không, về trang chủ>01-kho][*Có, tạo tiếp>tao-ma]
+chan [Không, về Trang chủ>trang-chu][*Có, tạo tiếp>tao-ma]
 === trung-ten|Tên đang trùng|khach|hop|khach-xuong|Trùng mã, trùng tên
 P Bấm vào từng người rồi sửa tên cho khác nhau, thêm số điện thoại hoặc địa chỉ vào tên. Sổ và công nợ của mỗi người vẫn riêng.
 - Chị Hạnh|Khách xưởng · 0912 774 380|0 đ|t:Chưa có công nợ>sua-khach
@@ -189,7 +189,7 @@ o1 Người giao hàng=▾Chưa giao cho ai/Lê Tuấn Giao~~Giao rồi thì ng�
 anh Ảnh phiếu, hóa đơn
 nut [Sửa>phieu-sap-hang][Xuất PDF][-Xóa>hoi-chac-chan]
 chan [*Chuyển thành phiếu bán>kiem-tra-phieu]
-=== phieu-thieu|Phiếu còn thiếu thông tin|kho|hop|01-kho
+=== phieu-thieu|Phiếu còn thiếu thông tin|home|hop|trang-chu
 P Phiếu đã lưu mà chưa có giá, màu, số lượng hoặc nhà cung cấp nên tiền và công nợ chưa tính đủ. Bấm vào phiếu rồi bấm Sửa để điền.
 o Từ ngày=(dd/mm/yyyy);;Đến ngày=(dd/mm/yyyy)
 - Nhập vải #1 · Không ghi tên|Ngày phiếu 10/12/2026 · Nguyễn Thị Thanh Hương||c:Chưa chọn nhà cung cấp>phieu-nhap-vai
@@ -208,7 +208,7 @@ kv Ngày phiếu=23/12/2026 15:12|Khách, NCC=Chị Hạnh Biên Hòa|Hình th�
 b Hàng|Trước khi sửa>|Hiện tại>
 | AT-2601 Đen L × 160.000|20|0
 chan [Sửa lại theo bản cũ>03-ban-xuat][Lập lại phiếu>03-ban-xuat][*Khôi phục>mat-ma-ly-do]
-=== ban-thanh-ly|Bán thanh lý|tl|hop|01-kho
+=== ban-thanh-ly|Bán thanh lý|tl|hop|trang-chu
 dau [Xuất PDF]
 p Bán thanh lý được để giá thấp hơn giá vốn.
 nut [*i:tag Bán thanh lý hàng trong kho chính phẩm>03-ban-xuat]

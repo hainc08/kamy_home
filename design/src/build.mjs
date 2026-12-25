@@ -21,7 +21,6 @@ const noi3 = (h) => h.replace(/<(button|a)((?: [^>]*)?)>((?:(?!<\/\1>)[\s\S])*)<
 ghi("trang-chu.html", trangChu());
 /* ---------- 01 Kho ---------- */
 {
-  const CD = [["scissors", "Cắt hàng", 0], ["palette", "In thêu", 0], ["shirt", "Nhà may", 90], ["droplets", "Giặt", 90], ["sparkles", "Hoàn thiện", 0]];
   const viec = [["Giao hàng đi", ["Báo cắt hàng", "Giao in, thêu", "Giao hàng bên may"]], ["Nhận hàng về", ["Hàng cắt giao đi", "In, thêu trả hàng", "Nhà may trả hàng", "Giặt trả hàng", "Hoàn thiện xuất về kho"]]];
   const the = (p, i) => {
     const t = tong(p), tt = t === 0 ? `<span class="tt loi">Hết hàng</span>` : t <= 50 ? `<span class="tt canh">Sắp hết</span>` : "";
@@ -37,13 +36,9 @@ ghi("trang-chu.html", trangChu());
 <div class="dau-trang"><h1>Kho</h1><button class="nut">${ic("file-down")}Xuất PDF</button><button class="nut">${ic("plus")}Tạo mã</button><a class="nut chinh" href="03-ban-xuat.html">${ic("shopping-cart")}Bán / Xuất</a></div>
 <div class="mb noi-mb">${noi.replace(/noi"/g, 'noi-mb"')}</div>
 ${lenh("Gõ mã hàng hoặc lệnh", "q")}
-<div class="ghim"><a class="nut chu" href="#">${ic("pin")}<span>Tạo mã theo ảnh: 2 màu đậm, nhạt · size S, M, L · chèn ảnh vào đúng mã</span></a><a class="nut chu" href="#">Chỉnh lệnh ghim</a><a class="nut chu" href="#">Ví dụ lệnh AI</a></div>
 <div class="nhanh mb"><a class="nut chinh" href="03-ban-xuat.html">${ic("shopping-cart")}Bán / Xuất</a><button class="nut">${ic("package-plus")}Nhập hàng</button><button class="nut">${ic("plus")}Tạo mã</button></div>
-<div class="bao"><a href="#">${ic("triangle-alert")}<span>2 phiếu còn thiếu giá hoặc thông tin</span>${ic("chevron-right")}</a><a href="#">${ic("clipboard-list")}<span>2 phiếu sắp hàng chờ duyệt</span>${ic("chevron-right")}</a></div>
-<section class="khoi"><div class="tieu"><h2>Tổng quan</h2></div><div class="so-lieu">
-${[["Mã hàng", so(MA.length)], ["Sản phẩm trong kho (chính phẩm)", so(sum(tong))], ["Ở 2 chi nhánh", so(sum((p) => p.cn))], ["Khách đang nợ (kho tổng, chi nhánh)", tien(KHOAN.khachNo)], ["Shop đang nợ (NCC, tiền công)", tien(KHOAN.shopNo)], ["Tiền vốn trong kho, chi nhánh", tien(KHOAN.von)]].map(([t, v]) => `<a href="#"><span class="t">${t}</span><b class="so">${v}</b></a>`).join("")}</div></section>
-<section class="khoi"><div class="tieu"><h2>Đang sản xuất 180 cái</h2><button class="nut chu">${ic("plus")}Tạo công đoạn</button></div><ul class="cd">
-${CD.map(([i, t, n]) => `<li><a class="cd-ten" href="#">${ic(i)}<span>${t}</span></a><span class="cd-so"><b class="so">${n}</b> cái</span><a class="nut chu" href="#" aria-label="Theo dõi ${t}">Theo dõi</a>${t === "Cắt hàng" ? `<a class="cd-phu canh" href="#">120 cái đã cắt chờ giao · 1 mã</a>` : ""}</li>`).join("")}</ul></section>
+<section class="khoi"><div class="tieu"><h2>Hàng đang có</h2></div><div class="so-lieu">
+${[["Mã hàng", so(MA.length)], ["Sản phẩm trong kho (chính phẩm)", so(sum(tong))], ["Ở 2 chi nhánh", so(sum((p) => p.cn))], ["Tiền vốn trong kho, chi nhánh", tien(KHOAN.von)]].map(([t, v]) => `<a href="#"><span class="t">${t}</span><b class="so">${v}</b></a>`).join("")}</div></section>
 <section class="khoi"><div class="tieu"><h2>Mã hàng</h2><a class="nut chu" href="#">Xem mã sắp hết, gợi ý nhập</a></div>
 <nav class="tab pc" aria-label="Lọc mã hàng">${loc.map(([t, n, d]) => `<a href="#"${d ? ' class="dang" aria-current="true"' : ""}>${t} <span class="so">${n}</span></a>`).join("")}</nav>
 <div class="mb"><label class="an" for="loc">Lọc mã hàng</label><select class="o" id="loc">${loc.map(([t, n]) => `<option>${t} (${n})</option>`).join("")}</select></div>
@@ -54,9 +49,7 @@ ${lenh("Tìm mã, màu, size, hoặc hỏi AI", "tq", "Tìm bằng AI")}
 <ul class="ds-ton">${dong.map((d) => `<li><a href="#"><b>${d.p.code}</b> <span>${d.c}</span></a><span class="cac-size">${d.p.size.map((z, j) => `<span><i>${z}</i> <b${o(d.L[j])}>${so(d.L[j])}</b></span>`).join("")}</span><b class="so tong">${so(d.t)}</b></li>`).join("")}</ul></section>`;
   const css = `
 .noi-mb{margin-bottom:12px}
-.ghim{display:flex;flex-wrap:wrap;gap:0 12px;margin:4px -8px 0}.ghim .nut{font-size:14px;justify-content:flex-start}.ghim .nut:first-child{flex:1 1 100%;text-align:left}.ghim .nut:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nhanh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.nhanh .chinh{grid-column:1/-1;min-height:48px}
-.cd{border-top:1px solid var(--vien)}.cd li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:0 8px;border-bottom:1px solid var(--vien);min-height:52px}.cd-ten{display:flex;align-items:center;gap:12px;min-height:44px}.cd-ten .ic{color:var(--chu-2)}.cd-so b{font-weight:600}.cd-phu{grid-column:1/-1;display:flex;align-items:center;min-height:44px;padding-left:32px;margin-top:-8px;font-size:14px}
 .ds-ma{border-top:1px solid var(--vien);margin-top:12px}
 .ma{padding:16px 0;border-bottom:1px solid var(--vien);display:grid;gap:12px}
 .ma-tt{display:flex;gap:12px}.ma-tt>span:last-child{flex:1}.ma-tt b{font-weight:600}.ma-tt .tt{margin-left:8px}.ma-ten{display:block;line-height:1.4;overflow-wrap:anywhere}.ma-tt .phu{display:block}
@@ -65,9 +58,9 @@ ${lenh("Tìm mã, màu, size, hoặc hỏi AI", "tq", "Tìm bằng AI")}
 .ma-nut .xo[open]>div{left:50%;right:auto;transform:translateX(-50%)}
 .loc-ton{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0}
 .ds-ton{border-top:1px solid var(--vien)}.ds-ton li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:4px 0 10px;border-bottom:1px solid var(--vien)}.ds-ton a{display:flex;align-items:center;gap:8px;min-height:44px}.ds-ton b{font-weight:600}.ds-ton .tong{align-self:center;grid-column:2;grid-row:1}.cac-size{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;font-variant-numeric:tabular-nums}.cac-size i{font-style:normal;color:var(--chu-2)}.cac-size b{font-weight:500}.cac-size .het{color:var(--loi);font-weight:600}.cac-size .it{color:var(--canh);font-weight:600}
-@media(min-width:640px) and (max-width:1023px){.so-lieu,.cd{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.ma{grid-template-columns:1fr 1fr;gap:12px 24px}.ma-bang{grid-column:2;grid-row:1/3}.ma-nut{grid-column:1/-1;display:flex}.ma-nut>*{flex:1}}
+@media(min-width:640px) and (max-width:1023px){.so-lieu{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.ma{grid-template-columns:1fr 1fr;gap:12px 24px}.ma-bang{grid-column:2;grid-row:1/3}.ma-nut{grid-column:1/-1;display:flex}.ma-nut>*{flex:1}}
 @media(min-width:1024px){
-.ghim .nut:first-child{flex:0 1 auto;max-width:560px}.cd{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--vien)}.cd li{display:grid;grid-template-columns:1fr auto;align-content:start;border-bottom:0;padding:4px 16px 8px}.cd li+li{border-left:1px solid var(--vien)}.cd li:first-child{padding-left:0}.cd-ten{grid-column:1/-1}.cd li .nut.chu{margin-right:-8px}.cd-phu{padding:0;margin:0}
+
 .ds-ma{border-top:0;margin-top:0}
 .ma{grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1.15fr);gap:12px 32px;align-items:start}.ma-nut{grid-column:1/3;grid-row:2;display:flex;flex-wrap:wrap;padding-left:68px}.ma-nut .nut{width:auto;padding-inline:14px}.ma-bang{grid-row:1/3;grid-column:3}
 .ds-ton li{grid-template-columns:240px 1fr 90px;align-items:center;padding:0;min-height:48px}.ds-ton .tong{grid-column:3;text-align:right}.cac-size{grid-column:2;grid-row:1;gap:4px 0}.cac-size>span{width:104px}}`;
@@ -127,7 +120,7 @@ ${["AT-2601", "QS-1140"].map((k) => luoiMa(k, { chon: CHON[k], gia: "Giá bán c
 <div class="mb"><label class="an" for="ps">Lọc phiếu sắp hàng</label><select class="o" id="ps"><option>Chờ chuyển (2)</option><option>Đã chuyển thành phiếu bán</option><option>Tất cả</option></select></div>
 <ul class="sap">${SAP.map(([k, n, d, g]) => `<li><a href="#"><span><b>${k}</b><span class="phu">${n} sản phẩm · ${d} dòng · Nguyễn Thị Thanh Hương · ${g}</span></span><span class="tt canh">Chờ chuyển</span></a></li>`).join("")}</ul></section>`;
   const css = "";
-  ghi("03-ban-xuat.html", noi3(trang({ ten: "Bán / Xuất", on: "ban", lui: "01-kho.html", css, than })));
+  ghi("03-ban-xuat.html", noi3(trang({ ten: "Bán / Xuất", on: "ban", lui: "trang-chu.html", css, than })));
 }
 
 dungTatCa(ghi);

@@ -282,7 +282,7 @@ Ghi vào cột Trạng thái: `Đạt`, `Sửa: …` hoặc `Bỏ`. Mã màn tr�
 
 | Mã | Màn | Trạng thái |
 | --- | --- | --- |
-| B1 | [Kho (trang chủ)](mockups/01-kho.html) | Chờ duyệt |
+| B1 | [Kho](mockups/01-kho.html) | Chờ duyệt |
 | B2 | [Đơn hàng](mockups/02-don-hang.html) | Chờ duyệt |
 | B3 | [Bán / Xuất](mockups/03-ban-xuat.html) | Chờ duyệt |
 | B4 | [Nhập hàng](mockups/nhap-hang.html) | Chờ duyệt |
@@ -311,7 +311,7 @@ Ghi vào cột Trạng thái: `Đạt`, `Sửa: …` hoặc `Bỏ`. Mã màn tr�
 | B27 | [Trò chuyện AI, tìm nhanh](mockups/hoi-ai.html) | Chờ duyệt |
 | B28 | [Bàn giao](mockups/ban-giao.html) | Chờ duyệt |
 | B29 | [Nhân viên](mockups/nhan-vien.html) | Chờ duyệt |
-| B30 | [Trang chủ có đủ module (đề xuất)](mockups/trang-chu.html) | Chờ duyệt, so với B1 |
+| B30 | [Trang chủ](mockups/trang-chu.html) | Đã chọn 25/12/2026, áp cho cả bộ |
 
 ### C. Hàng, phiếu bán nhập
 

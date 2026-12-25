@@ -63,7 +63,9 @@ Ba độ đậm: 400, 500, 600. Số trong cột dùng chữ số đều bề r�
 
 Nội dung rộng tối đa 1.240px. Không cuộn ngang toàn trang từ 320 đến 1920px.
 
-**Menu điện thoại:** Kho, Đơn hàng, Lập phiếu, Khách, Thêm. "Lập phiếu" mở 6 loại phiếu và Chi tiết hàng tồn kho; "Thêm" chứa phần còn lại, chia nhóm. Hiện nay 16 nút này nằm trên trang chủ. Người không có quyền thì mục đó ẩn, thanh dưới lấy mục kế tiếp người đó được dùng để không trống ô.
+**Trang chủ:** việc cần xử lý, bốn số chính, lưới mọi module chia sáu nhóm (người dùng chọn ngày 25/12/2026). Người không có quyền thì ô đó ẩn, nhóm hết ô thì ẩn cả nhóm. Màn Kho chỉ còn hàng, tồn và Theo dõi vải.
+
+**Menu điện thoại:** Trang chủ, Kho, Lập phiếu, Đơn hàng, Thêm. "Lập phiếu" mở 6 loại phiếu và Chi tiết hàng tồn kho; "Thêm" chứa Khách và phần còn lại, chia nhóm. Người không có quyền thì mục đó ẩn, thanh dưới lấy mục kế tiếp người đó được dùng. Phần Bán vải giữ menu riêng.
 
 ## 6. Quy tắc từng thành phần
 
@@ -104,11 +106,12 @@ Không bỏ chức năng nào ở 3 màn mẫu, nhưng một số thứ nằm ch
 
 | Hiện nay | Trong mockup |
 | --- | --- |
-| 16 nút nhóm ở trang chủ | Menu trái (máy tính), Lập phiếu và Thêm (điện thoại) |
+| 16 nút nhóm ở trang chủ | Lưới module ở Trang chủ, kèm menu trái (máy tính), Lập phiếu và Thêm (điện thoại) |
+| Danh sách mã, chi tiết tồn, Theo dõi vải ở trang chủ | Màn Kho |
+| Nút Tạo công đoạn, số từng công đoạn ở trang chủ | Khu vực sản xuất: Tổng quan |
 | Thanh tab Nhập, Bán, Trả… trên điện thoại | Ô chọn Loại phiếu |
 | 4 ô "đã hết hàng, dưới 50, dưới 100, sắp hết" | Bộ lọc của danh sách Mã hàng |
 | 8 nút sản xuất trên mỗi mã | Nút "Sản xuất" mở ra |
-| 5 nút công đoạn và 5 ô theo dõi | Gộp một dòng mỗi công đoạn: bấm tên để vào, bấm Theo dõi để xem |
 
 ## 10. Xem, sửa và đo lại
 

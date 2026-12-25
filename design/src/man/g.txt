@@ -1,4 +1,4 @@
-=== cai-dat|Cài đặt|cd|man|01-kho
+=== cai-dat|Cài đặt|cd|man|trang-chu
 dau [Phiếu đã hủy, xóa, sửa>phieu-da-huy][Phiếu còn thiếu thông tin>phieu-thieu][*Lưu cài đặt]
 {
 # Cần kiểm tra
@@ -107,7 +107,7 @@ nut [*Lưu quyền]
 === tao-tai-khoan|Tạo tài khoản|nv|hop|nhan-vien
 o1 Tài khoản (dùng để đăng nhập)=(Ví dụ: kho2)~~Chữ thường không dấu, số, dấu _ hoặc dấu chấm.;;Tên hiển thị=;;Vai trò=▾Bán hàng/Chủ shop/Thủ kho/Quản lý sản xuất/Kế toán/Cửa hàng chi nhánh/Nhân viên cắt/Nhân viên giao~~Bán hàng, trả hàng, sắp hàng, xem đơn và khách.;;Email (không bắt buộc)=~~Chỉ để liên hệ, không dùng để đăng nhập.;;Mật khẩu ban đầu (ít nhất 6 ký tự)=
 chan [Đóng>nhan-vien][*Tạo tài khoản>chi-tiet-nhan-vien]
-=== tai-khoan-toi|Tài khoản|nv|hop nho|01-kho|Tài khoản của tôi
+=== tai-khoan-toi|Tài khoản|nv|hop nho|trang-chu|Tài khoản của tôi
 kv Đang đăng nhập=chu|Vai trò=Admin
 p Muốn đổi mật khẩu, liên hệ quản trị để được đặt lại.
 chon Giao diện (máy này): Sản xuất quần áo / bán hàng*|Bán vải
@@ -130,7 +130,7 @@ chan [Hủy>cai-dat][*Lưu mật mã>cai-dat]
 o1 Mật khẩu hiện tại=;;Mật khẩu mới (ít nhất 6 ký tự)=;;Nhập lại mật khẩu mới=
 p Mật khẩu được mã hóa một chiều trước khi lưu, không ai đọc được, kể cả phần mềm.
 chan [Hủy>cai-dat][*Lưu mật khẩu>cai-dat]
-=== lich-su-chinh-sua|Lịch sử chỉnh sửa|ls|hop rong|01-kho
+=== lich-su-chinh-sua|Lịch sử chỉnh sửa|ls|hop rong|trang-chu
 dau [Tải lại][Tải lịch sử về máy][Xuất PDF][-Xóa tất cả>xoa-lich-su]
 p Mọi lần sửa, hủy, xóa, khôi phục: ai làm, lúc nào, lý do, số cũ → số mới.
 ky 7 ngày: Hôm nay|7 ngày|30 ngày|Tất cả
@@ -164,11 +164,11 @@ tab Tất cả*|Cắt hàng|Trở hàng|Phiếu sắp hàng
 - i:scissors Tạo phiếu cắt #2|QJ-5528 240 cái · Nguyễn Thị Thanh Hương · 08:31 25/12/26||c:Mới>chi-tiet-phieu-cat
 - i:clipboard-list Tạo phiếu sắp hàng #2|Chị Lan – Shop thời trang Lan Anh · 12:35 25/12/26||c:Mới>chi-tiet-phieu-sap
 - i:truck Tạo phiếu trở hàng #1|40 sản phẩm · 11:31 25/12/26>chi-tiet-phieu-tro
-=== quyen-doi|Quyền của bạn vừa thay đổi|kho|hop nho|01-kho|Báo quyền vừa đổi
+=== quyen-doi|Quyền của bạn vừa thay đổi|home|hop nho|trang-chu|Báo quyền vừa đổi
 P Chủ shop vừa đổi quyền của tài khoản này. Tải lại để dùng quyền mới.
 p! Bạn đang có phiếu bán chưa lưu. Phiếu vẫn được giữ trên máy sau khi tải lại.
-chan [*Tải lại>01-kho]
-=== huong-dan|Hướng dẫn sử dụng|hd|man|01-kho
+chan [*Tải lại>trang-chu]
+=== huong-dan|Hướng dẫn sử dụng|hd|man|trang-chu
 dau [Mở tất cả][Xuất PDF][*Mở trò chuyện với AI>hoi-ai]
 {
 # Chỉ đường từng bước
@@ -221,7 +221,7 @@ lenh Gõ mã, tên hoặc lệnh
 p Bảng số lượng hiện sau khi chọn mã.
 ## 4. Bấm Tiếp tục
 ## 5. Kiểm tra giá, tiền khách trả rồi lưu
-=== lenh-ghim|Lệnh ghim|kho|hop|01-kho|Chỉnh lệnh ghim
+=== lenh-ghim|Lệnh ghim|home|hop|trang-chu|Chỉnh lệnh ghim
 p Lệnh ghim hiện ngay dưới ô tìm kiếm. Bấm vào là lệnh được điền sẵn vào ô. Lệnh có chữ "ảnh" sẽ mở chọn ảnh trước.
 o1 Lệnh 1=Tạo cho tôi mã này với size S, M, L, 2 màu đậm, nhạt
 tich [ ] Bấm là gửi AI luôn
@@ -230,21 +230,21 @@ o1 Lệnh 2=(Ví dụ: báo cáo bán hàng hôm nay, xuất PDF)
 tich [x] Bấm là gửi AI luôn
 nut [Lên trên][Xuống dưới][-Bỏ lệnh]
 nut [+ Thêm lệnh ghim][~Về mặc định]
-chan [Hủy>01-kho][*Lưu lệnh ghim>01-kho]
-=== vi-du-lenh|Ví dụ lệnh AI|kho|hop|01-kho
+chan [Hủy>trang-chu][*Lưu lệnh ghim>trang-chu]
+=== vi-du-lenh|Ví dụ lệnh AI|home|hop|trang-chu
 P Tìm: gõ A01 hoặc tên. Lệnh cho AI:
 - nhập từ xưởng Minh A01 đỏ M 5 giá 90k|Nhập hàng>nhap-hang
 - bán cho chị Lan A01 đen S 2, khách chuyển khoản 300k|Bán hàng>03-ban-xuat
 - chị Lan trả lại A01 đỏ M 1 do lỗi|Khách trả hàng>khach-tra-hang
 p Sai mã, màu, size hay tên khách sẽ báo lỗi để sửa trước khi lưu.
-=== ai-khac|Nhờ app AI khác|kho|hop|01-kho
+=== ai-khac|Nhờ app AI khác|home|hop|trang-chu
 P Lệnh vừa gõ chưa được xử lý. Có thể thử lại sau ít phút, hoặc nhờ một app AI khác.
 o1 Lệnh cần nhờ AI (sửa được)=¶bán cho chị Lan AT-2601 đen M 2
 nut [Chép lệnh][ChatGPT][Gemini][Lưu ảnh vào máy]
 o1 Dán kết quả từ AI khác=¶Dán câu trả lời vào đây[Dán từ bộ nhớ]
 ## Xem trước
 - Bán cho Chị Lan – Shop thời trang Lan Anh|AT-2601 Đen M, 2 cái|314.000 đ
-chan [Đóng>01-kho][Xem trước][*Làm theo>kiem-tra-phieu]
+chan [Đóng>trang-chu][Xem trước][*Làm theo>kiem-tra-phieu]
 === may-tinh|Máy tính|nhac|hop nho|tien-ich
 o1 Phép tính=#157.000 × 26;;Kết quả=#4.082.000
 html <div class="phim">
@@ -253,8 +253,8 @@ html <button class="nut">C</button><button class="nut">±</button><button class=
 P Hủy phiếu bán / xuất #3 của **Chị Lan – Shop thời trang Lan Anh**? Số lượng sẽ được hoàn lại kho, khoản tiền đi kèm và công nợ của phiếu cũng bị xóa.
 p! Khách đã trả riêng 471.000 đ. Sau khi hủy, khách sẽ dư số này: shop đang giữ tiền của khách.
 chan [Không>chi-tiet-don][-Hủy phiếu>mat-ma-ly-do]
-=== ban-nhap|Có bản nháp chưa lưu|kho|hop nho|01-kho|Mở lại bản nháp
+=== ban-nhap|Có bản nháp chưa lưu|home|hop nho|trang-chu|Mở lại bản nháp
 P Lần trước (14:56 25/12/26) bạn đang làm dở, chưa lưu:
 - i:shopping-cart Bán / Xuất|1 mã, 5 cái
 p Bấm Tiếp tục để mở lại đúng chỗ đang làm. Bấm Hủy để bỏ bản nháp này.
-chan [Hủy>01-kho][*Tiếp tục>03-ban-xuat]
+chan [Hủy>trang-chu][*Tiếp tục>03-ban-xuat]

@@ -83,7 +83,7 @@ kv Tổng tiền hàng=24.825.000 đ|Đã trả=−10.000.000 đ|*Khách còn n�
 - Bán / Xuất|14:31 23/12/26 · 75 sản phẩm|24.825.000 đ>chi-tiet-don
 - Khách trả tiền|14:31 24/12/26 · Tiền mặt|−10.000.000 đ>lan-thanh-toan
 chan [Danh sách>khach-dang-no][*Thu tiền khách>thu-tien]
-=== shop-dang-no|Shop đang nợ|khach|hop|01-kho|Shop đang nợ (NCC, tiền công)
+=== shop-dang-no|Shop đang nợ|khach|hop|trang-chu|Shop đang nợ (NCC, tiền công)
 so *Tổng shop đang nợ=12.980.000 đ|NCC hàng=11.000.000 đ|NCC vải, NVL=0 đ|Tiền công gia công=1.980.000 đ|Đơn vị vận chuyển=0 đ
 o1 Tìm=(Gõ tên hoặc số điện thoại)
 tich [ ] Hiện cả người hết nợ
@@ -315,7 +315,7 @@ chan [Quay lại>chi-tiet-van-chuyen][*Lưu lần trả>chi-tiet-van-chuyen]
 === them-van-chuyen|Thêm đơn vị vận chuyển|khach|hop|don-vi-van-chuyen
 o1 Tên đơn vị vận chuyển=(Ví dụ: Xe Tùng, Viettel Post);;Số điện thoại=;;Địa chỉ=;;Ghi chú=¶Ghi chú
 chan [Quay lại>don-vi-van-chuyen][*Lưu>don-vi-van-chuyen]
-=== ton-dau-ky-hang|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: hàng thành phẩm
+=== ton-dau-ky-hang|Nhập tồn đầu kỳ|dk|hop rong|trang-chu|Tồn đầu kỳ: hàng thành phẩm
 dau [i:download Tải file mẫu][Nhập tồn từ Excel>ton-tu-excel]
 p Hàng và nguyên liệu đã có sẵn trước khi dùng app. Không tạo nợ nhà cung cấp, không trừ Tồn quỹ, không tính vào lãi lỗ.
 tab Hàng thành phẩm*>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
@@ -333,8 +333,8 @@ xep DM-0893 · Đầm maxi voan hoa nhí tay phồng dáng dài phối bèo châ
 p Bấm để điền số lượng.
 /xep
 kv Đã điền=140 cái|*Giá trị theo giá vốn=12.880.000 đ
-chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
-=== ton-dau-ky-chi-nhanh|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: hàng ở chi nhánh
+chan [Đóng>trang-chu][*Lưu tồn đầu kỳ>trang-chu]
+=== ton-dau-ky-chi-nhanh|Nhập tồn đầu kỳ|dk|hop rong|trang-chu|Tồn đầu kỳ: hàng ở chi nhánh
 dau [i:download Tải file mẫu][Nhập tồn từ Excel>ton-tu-excel]
 tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh*>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
 o Chi nhánh=▾Chi nhánh Gò Vấp/Chi nhánh Biên Hòa;;Ngày tồn đầu kỳ=25/11/2026;;^Tìm=(Mã hàng, tên hàng)
@@ -345,16 +345,16 @@ b= Màu|S|M|L|SL tổng
 | Hồng|<0>|<0>|<0>|<0>
 /xep
 kv Đã điền=12 cái
-chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
-=== ton-dau-ky-nvl|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: nguyên vật liệu
+chan [Đóng>trang-chu][*Lưu tồn đầu kỳ>trang-chu]
+=== ton-dau-ky-nvl|Nhập tồn đầu kỳ|dk|hop rong|trang-chu|Tồn đầu kỳ: nguyên vật liệu
 tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu*>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
 o Tìm=(Mã NVL, tên)[+ Tạo mã NVL>tao-nvl];;Ngày tồn đầu kỳ=25/11/2026
 b Nguyên vật liệu|Đang còn>|Số lượng có sẵn>|Đơn giá (đ)>
 | CUC-15//Cúc nhựa 15 ly|80 cái|<#0>|<#350>
 | DK-20//Dây kéo 20 cm|1.500 cái|<#1.500>|<#2.200>
 kv *Giá trị=3.300.000 đ
-chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
-=== ton-dau-ky-vai|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: vải
+chan [Đóng>trang-chu][*Lưu tồn đầu kỳ>trang-chu]
+=== ton-dau-ky-vai|Nhập tồn đầu kỳ|dk|hop rong|trang-chu|Tồn đầu kỳ: vải
 tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải*>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
 o Mã vải=▾VK-KAKI · Kaki thun 2 da[+ Tạo mã vải>nhap-vai];;Ngày tồn đầu kỳ=25/11/2026
 chon Đơn vị nhập: Yard (y)*|Mét (m)
@@ -364,8 +364,8 @@ b Màu|Số yard từng cây|Mét>|
 nut [+ Thêm màu]
 o 1 y bằng bao nhiêu mét=#0,9144;;Giá 1 m (đ)=#68.000
 kv *4 cây, 459,2 y=420 m
-chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
-=== ton-dau-ky-xuong|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: đang sản xuất
+chan [Đóng>trang-chu][*Lưu tồn đầu kỳ>trang-chu]
+=== ton-dau-ky-xuong|Nhập tồn đầu kỳ|dk|hop rong|trang-chu|Tồn đầu kỳ: đang sản xuất
 tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất*>ton-dau-ky-xuong
 p Hàng đang nằm ở xưởng lúc bắt đầu dùng app.
 o Đang ở nơi nào=▾Xưởng may Hòa Bình · Nhà may/Giặt Tân Bình · Hàng giặt/Tổ hoàn thiện[+ Thêm xưởng>them-don-vi];;Ngày tồn đầu kỳ=25/11/2026
@@ -373,7 +373,7 @@ b Mã, màu|Số lượng>|Giá trị 1 cái (đ)>|
 | QJ-5528//Xanh đậm|<#90>|<#96.000>|[i:x=Bỏ dòng]
 nut [+ Thêm mã]
 kv *Giá trị hàng ở xưởng=8.640.000 đ
-chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
+chan [Đóng>trang-chu][*Lưu tồn đầu kỳ>trang-chu]
 === ton-tu-excel|Nhập tồn từ Excel|dk|hop rong|ton-dau-ky-hang|Nhập tồn từ Excel: xem trước
 P File ton-kho-t12.xlsx: 3 dòng đúng, 1 dòng lỗi.
 p! Đã nhập tồn đầu kỳ trước đó cho AT-2601. Lưu nữa thì số cộng thêm.
@@ -383,4 +383,4 @@ b Dòng|Mã, màu, size|Đang có>|Nhập>|Kết quả
 | 4|QS-1140 Rêu 30|14|12|t:Đúng
 | 5|QS-1140 Xám 30||8|l:Mã không có màu Xám
 nut [Tải file mẫu][i:upload Chọn file khác]
-chan [Không nhập>ton-dau-ky-hang][*Lưu tồn đầu kỳ (3 dòng)>01-kho]
+chan [Không nhập>ton-dau-ky-hang][*Lưu tồn đầu kỳ (3 dòng)>trang-chu]

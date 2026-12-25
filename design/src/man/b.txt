@@ -1,4 +1,4 @@
-=== nhap-hang|Nhập hàng|nhap|man|01-kho
+=== nhap-hang|Nhập hàng|nhap|man|trang-chu
 tab Nhập hàng*>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng>khach-tra-hang|Trả hàng NCC>tra-hang-ncc|Phiếu sắp hàng>phieu-sap-hang
 o Nhà cung cấp (nhập từ đâu)=▾Xưởng may Minh Phát/Kho sỉ Hồng Hạnh/Không ghi nhà cung cấp[+ Mới>them-ncc]
 ## Thêm mã hàng
@@ -6,7 +6,7 @@ lenh Gõ mã, tên hoặc lệnh
 p Gõ mã, tên, màu để tìm. Chọn được nhiều mã cho cùng một phiếu.
 luoi AT-2601|nhap
 chan [Làm lại][*Tiếp tục: kiểm tra, tính tiền>kiem-tra-phieu]
-=== khach-tra-hang|Khách trả hàng|ret|man|01-kho
+=== khach-tra-hang|Khách trả hàng|ret|man|trang-chu
 tab Nhập hàng>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng*>khach-tra-hang|Trả hàng NCC>tra-hang-ncc|Phiếu sắp hàng>phieu-sap-hang
 o Khách hàng=▾Chị Lan – Shop thời trang Lan Anh/Khách lẻ (không ghi tên)[+ Mới>them-khach]
 tich [x] Cộng hàng trả lại vào kho|Bỏ tích nếu hàng lỗi, hỏng không bán lại được.
@@ -14,14 +14,14 @@ tich [x] Cộng hàng trả lại vào kho|Bỏ tích nếu hàng lỗi, hỏng 
 lenh Gõ mã, tên hoặc lệnh
 luoi SM-3012|nhap
 chan [Làm lại][*Tiếp tục: kiểm tra, tính tiền>kiem-tra-phieu]
-=== tra-hang-ncc|Trả hàng NCC|rets|man|01-kho
+=== tra-hang-ncc|Trả hàng NCC|rets|man|trang-chu
 tab Nhập hàng>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng>khach-tra-hang|Trả hàng NCC*>tra-hang-ncc|Phiếu sắp hàng>phieu-sap-hang
 o Nhà cung cấp=▾Kho sỉ Hồng Hạnh/Xưởng may Minh Phát/Không ghi nhà cung cấp[+ Mới>them-ncc]
 ## Thêm mã hàng
 lenh Gõ mã, tên hoặc lệnh
 luoi QS-1140
 chan [Làm lại][*Tiếp tục: kiểm tra, tính tiền>kiem-tra-phieu]
-=== phieu-sap-hang|Phiếu sắp hàng|sap|man|01-kho
+=== phieu-sap-hang|Phiếu sắp hàng|sap|man|trang-chu
 tab Nhập hàng>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng>khach-tra-hang|Trả hàng NCC>tra-hang-ncc|Phiếu sắp hàng*>phieu-sap-hang
 p Phiếu sắp hàng chỉ ghi lại hàng cần soạn cho khách, **không trừ kho**. Lưu xong có thể xuất PDF, hoặc để người bán chuyển thành phiếu bán.
 o Kênh bán=▾Bán tại cửa hàng/Bán online/Xuất khác (hỏng, tặng…)/Chuyển hàng đi chi nhánh;;Khách hàng=▾Chị Lan – Shop thời trang Lan Anh/Khách lẻ (không ghi tên)[+ Mới>them-khach]
@@ -33,10 +33,10 @@ chan [Làm lại][*Tiếp tục: lưu phiếu sắp hàng>chi-tiet-phieu-sap]
 tab Chờ chuyển 2*|Đã chuyển thành phiếu bán|Tất cả
 - Chị Lan – Shop thời trang Lan Anh|6 sản phẩm · 1 dòng · Nguyễn Thị Thanh Hương · 12:35 25/12/26||c:Chờ chuyển>chi-tiet-phieu-sap
 - Anh Tuấn chợ An Đông|4 sản phẩm · 1 dòng · Nguyễn Thị Thanh Hương · 12:35 24/12/26||c:Chờ chuyển>chi-tiet-phieu-sap
-=== sx-tong-quan|Khu vực sản xuất|sx|man|01-kho|Sản xuất: Tổng quan
-dau [Thừa, thiếu, đền>thua-thieu-den][Phiếu cắt hàng>phieu-cat][Xuất PDF]
+=== sx-tong-quan|Khu vực sản xuất|sx|man|trang-chu|Sản xuất: Tổng quan
+dau [+ Tạo công đoạn>tao-cong-doan][Thừa, thiếu, đền>thua-thieu-den][Phiếu cắt hàng>phieu-cat][Xuất PDF]
 tab Tổng quan*>sx-tong-quan|Cắt hàng>sx-cat|In, thêu>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
-so *Hàng chính phẩm trong kho=8.046|Đang ở tổ cắt=120>theo-doi-cong-doan|Đang in, thêu=0>theo-doi-cong-doan|Đang ở nhà may=90>theo-doi-cong-doan|Đang ở bên giặt=90>theo-doi-cong-doan|Đang hoàn thiện=0>theo-doi-cong-doan
+so *Hàng chính phẩm trong kho=7.756|Đang ở tổ cắt=120>theo-doi-cong-doan|Đang in, thêu=0>theo-doi-cong-doan|Đang ở nhà may=90>theo-doi-cong-doan|Đang ở bên giặt=90>theo-doi-cong-doan|Đang hoàn thiện=0>theo-doi-cong-doan
 # Tiền công còn nợ 1.980.000 đ
 - Xưởng may Hòa Bình|Nhà may · công 1.980.000 đ · đã trả 0 đ|1.980.000 đ>don-vi-gia-cong
 # Đang cầm hàng [Xem tất cả hàng cắt giao đi>hang-cat-giao]
@@ -145,7 +145,7 @@ o Hàng hỏng, lỗi (cái)=#2~~Vào mục Bán thanh lý, hàng hỏng.;;Mất
 chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
 # Các nơi hoàn thiện
 - Tổ hoàn thiện|đang cầm 86 cái|0 đ|t:Hết nợ>don-vi-gia-cong
-=== chi-phi-tong-quan|Nguyên vật liệu / chi phí / lương|cp|man|01-kho|Chi phí: Tổng quan kinh doanh
+=== chi-phi-tong-quan|Nguyên vật liệu / chi phí / lương|cp|man|trang-chu|Chi phí: Tổng quan kinh doanh
 dau [+ Mua NVL>mua-nvl][+ Góp vốn>ghi-gop-von][+ Chi đầu tư / Lương>chon-khoan][*+ Chi phí>ghi-chi-phi]
 tab Tổng quan*>chi-phi-tong-quan|Vốn, khoản chi>khoan-chi|Nguyên vật liệu>nvl|Giá thành>gia-thanh
 ky Tất cả
@@ -313,7 +313,7 @@ chon Nhiều → ít*|Ít → nhiều
 - Bán / Xuất · Khách lẻ|11:31 25/12/26 · 2 sp|370.000 đ|>chi-tiet-don
 - Khách trả hàng · Chị Lan – Shop thời trang Lan Anh|14:31 24/12/26 · 3 sp|471.000 đ|>chi-tiet-don
 - Thu tiền · Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|14:31 24/12/26|+10.000.000 đ|>lan-thanh-toan
-=== tien-ich|Tiện ích|nhac|man|01-kho|Tiện ích, nghe nhạc
+=== tien-ich|Tiện ích|nhac|man|trang-chu|Tiện ích, nghe nhạc
 # Ứng dụng hay dùng
 nut [Gmail][Zalo][Google Trang tính][Excel][Facebook][i:calculator Máy tính>may-tinh]
 # Nghe nhạc, hỏi AI
