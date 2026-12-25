@@ -14,8 +14,8 @@ function cut(html, name) {
   }
   throw new Error("Không cắt được hàm " + name);
 }
-let script = null;
-export const costReady = (html) => { script = new vm.Script(`let RCOST=null;const setTimeout=()=>{};\n${cut(html, "rcBuild1")}\n${cut(html, "rcBuild")}\nOUT=rcBuild();`); };
+let script = null, fabScript = null;
+export const costReady = (html) => { script = new vm.Script(`let RCOST=null;const setTimeout=()=>{};\n${cut(html, "rcBuild1")}\n${cut(html, "rcBuild")}\nOUT=rcBuild();`); fabScript = new vm.Script(`const fabLe=()=>false;\n${cut(html, "otFabFake")}\n${cut(html, "fabRolls")}\n${cut(html, "fabCols")}\nMMV=MMV.concat(otFabFake());OUT=IDS.map(id=>[id,{rolls:fabRolls(id),cols:fabCols(id)}]);`); };
 
 // Như shim xếp cho orderBy('at','desc'): bằng nhau giữ thứ tự cũ, thiếu at xuống cuối.
 const desc = (t) => Object.entries(t || {}).map(([id, d]) => ({ ...d, id })).sort((a, b) => (a.at === b.at ? 0 : a.at === undefined ? 1 : b.at === undefined ? -1 : a.at < b.at ? 1 : -1));
@@ -26,6 +26,13 @@ export function costAll(db) {
   const R = JSON.parse(JSON.stringify(box.OUT));
   if (R.err) throw new Error(R.err);
   return R;
+}
+// Vải còn theo từng cây, từng màu, bằng chính hàm của app (CR-050): { mã vải: { rolls: [{ key, color, left }], cols: [{ color, left }] } }
+export function fabAll(db) {
+  if (!fabScript) throw new Error("Chưa gọi costReady");
+  const box = { OUT: null, MMV: desc(db.matmv), MATS: db.mats || {}, OT: { rows: db.settings?.openstock?.rows || [] }, IDS: Object.entries(db.mats || {}).filter(([, m]) => m.fab).map(([id]) => id) };
+  fabScript.runInNewContext(box, { timeout: 10000 });
+  return Object.fromEntries(JSON.parse(JSON.stringify(box.OUT)));
 }
 export function costOf(db, br, R = costAll(db)) {
   const line = {}, codes = new Set(), last = {};

@@ -21,8 +21,8 @@
   };
   const isOwn = () => !!A().isOwn;
   // Tài khoản Cửa hàng chi nhánh chỉ hiện quyền có tác dụng ở chi nhánh (CR-043). Quyền không hiện thì giữ nguyên khi lưu.
-  const AT_BR = new Set(["s_count", "b_price", "p_cost", "s_in", "s_ret", "b_in", "s_out", "s_pick", "s_pickok", "s_price", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "h_view"]);
-  const BR_LAB = { s_in: "Nhập khác (không qua nhà cung cấp)", b_in: "Nhập hàng nhà cung cấp", b_price: "Đổi giá bán", s_ret: "Nhận khách trả hàng" };
+  const AT_BR = new Set(["f_edit", "s_count", "b_price", "p_cost", "s_in", "s_ret", "b_in", "s_out", "s_pick", "s_pickok", "s_price", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "h_view"]);
+  const BR_LAB = { f_edit: "Nhập tồn đầu kỳ của chi nhánh", s_in: "Nhập khác (không qua nhà cung cấp)", b_in: "Nhập hàng nhà cung cấp", b_price: "Đổi giá bán", s_ret: "Nhận khách trả hàng" };
 
   async function api(p, body) {
     let r;
@@ -159,7 +159,7 @@
     const off = (k) => (!all || (!x.rights?.[k] && !A().R(k)) ? " disabled" : "");
     const rights = x.role === "ship" && x.rights ? `<div data-rts><div data-kpr><div><span>Phiếu</span><span data-rn></span></div><div class="kprt"><label><input type="checkbox" data-rt="s_pick"${x.rights.s_pick ? " checked" : ""}${off("s_pick")}>Lập phiếu sắp hàng</label></div></div></div>` // CR-027
       : x.role === "cut" && x.rights ? `<div data-rts><div data-kpr><div><span>Cắt hàng</span><span data-rn></span></div><div class="kprt"><label><input type="checkbox" data-rt="m_edit"${x.rights.m_edit ? " checked" : ""}${off("m_edit")}>Tự cắt hàng, không cần shop giao phiếu</label></div></div></div>` // CR-049
-      : LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view" && (k !== "y_draw" || x.role === "shop") && (x.role !== "branch" || AT_BR.has(k))); return K.length ? `<div data-kpr><div><span>${h(g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h((x.role === "branch" && BR_LAB[k]) || l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
+      : LISTED.includes(x.role) && x.rights ? `<div data-rts>${(A().RGR || []).map(([g, L]) => { const K = L.filter(([k]) => k !== "a_staff" && k !== "p_view" && (k !== "y_draw" || x.role === "shop") && (x.role !== "branch" || AT_BR.has(k))); return K.length ? `<div data-kpr><div><span>${h(x.role === "branch" && K.every(([k]) => k === "f_edit") ? "Tồn đầu kỳ" : g)}</span><span data-rn></span></div><div class="kprt">${K.map(([k, l]) => `<label><input type="checkbox" data-rt="${h(k)}"${x.rights[k] ? " checked" : ""}${off(k)}>${h((x.role === "branch" && BR_LAB[k]) || l)}</label>`).join("")}</div></div>` : ""; }).join("")}</div>` : "";
     out.quyen = "<h3>Vai trò và quyền</h3>" + (all
       ? `<label class="f">Vai trò<select class="in" name="role">${x.role ? "" : '<option value="">Chưa có vai trò</option>'}${roles.map((r) => `<option value="${r}"${r === x.role ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select></label>${brSel(cur)}<div class="hint" data-rh></div>${rights}${okBtn("Lưu quyền")}`
       : `<p style="margin:6px 0 0"><b>${h(ROLE[x.role] || "")}</b>. ${h(x.role === "admin" ? "Có mọi quyền trong app." : rights ? "Chỉ Admin bật, tắt được quyền của Chủ shop." : HINT[x.role] || "")}</p>${rights}`);

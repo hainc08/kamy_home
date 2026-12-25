@@ -138,7 +138,7 @@ Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai
 
 (Trong các file đặc tả khác, "chủ", "chủ shop làm được" ở các việc dưới đây nghĩa là Admin.)
 
-Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu, bật tắt từng quyền của tài khoản Chủ shop.
+Sao lưu, khôi phục · Xóa toàn bộ dữ liệu (thêm mật khẩu bảo mật) · Xóa tồn kho, xóa dữ liệu báo cáo để thử (CR-050) · Xuất Excel toàn bộ · Tải toàn bộ dữ liệu JSON · Đặt/đổi/quên mật mã thao tác và mật khẩu bảo mật · Cài đặt chung (`settings/app`) · Tạo, sửa, đặt lại mật khẩu, bật tắt từng quyền của tài khoản Chủ shop.
 
 ### 3.4 Phạm vi dữ liệu
 

@@ -54,11 +54,13 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-047](2026-12-25-ban-nhap-du-o-size.md) | 25/12/2026 | Phiếu bán, nhập luôn hiện đủ ô size; mã chưa chia size trừ vào SL tổng | Tồn theo size; tổng tồn, giá vốn không đổi | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
 | [CR-048](2026-12-25-nhan-vien-ghi-vi-tri.md) | 25/12/2026 | Nhân viên giao ghi vị trí để hàng; ẩn, hiện phiếu đã xong | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
 | [CR-049](2026-12-25-tu-cat-phieu-cho-cat.md) | 25/12/2026 | Nhân viên cắt tự cắt không cần giao phiếu; phiếu chờ cắt ở chi tiết mã | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
-| [CR-050](2026-12-25-xoa-ton-xoa-bao-cao.md) | 25/12/2026 | Xóa tồn kho theo từng nơi, xóa dữ liệu báo cáo | Chờ khách trả lời | Chưa | Chưa làm |
+| [CR-050](2026-12-25-xoa-ton-xoa-bao-cao.md) | 25/12/2026 | Xóa tồn kho theo từng nơi, xóa dữ liệu báo cáo (chỉ để thử, tự ẩn khi chạy thật) | Đưa tồn hoặc báo cáo về 0 khi Admin bấm; không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-051](2026-12-25-nhap-ton-excel.md) | 25/12/2026 | Nhập tồn đầu kỳ hàng quần áo từ Excel; chi nhánh có khu nhập tồn đầu kỳ riêng | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-052](2026-12-25-gia-chung-man-ban.md) | 25/12/2026 | Bảng bán theo cột size, ô giá chung cạnh mã, giá riêng từng màu ở chi nhánh | Giá tự điền cho mã chưa có giá niêm yết | Rồi, 25/12/2026 | Chưa merge vào dev |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
-Đã code 47/48 CR, còn CR-050 chờ khách trả lời (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-049 và CR-014 (đủ ba phần). CR-035 đã code, chờ dùng thử rồi chốt gói AI, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
+Đã code đủ 50/50 CR (không tính CR-028 đã gộp, không có CR-013): CR-001, 002, 003, 004, 005, 006, 009, 010, 015, 016, 017, 019, 021, 023, 024, 025, 027, 029, 033, 034, 036, CR-007, CR-008, CR-011, CR-012, CR-018, CR-020, CR-022, CR-026, CR-030, CR-031, CR-032, CR-037 đến CR-052 và CR-014 (đủ ba phần). CR-035 đã code, chờ dùng thử rồi chốt gói AI, làm theo thứ tự dưới đây, mỗi đợt lập kế hoạch và duyệt riêng. Chưa nhận được yêu cầu nào mang số CR-013. Yêu cầu khách đánh số "16" ngày 21/12/2026 là CR-017 và CR-018, không phải CR-016; các yêu cầu đánh số "17", "18", "19" là CR-019, CR-020, CR-021 và CR-022.
 
 | Đợt | CR | Trạng thái |
 | --- | --- | --- |
@@ -73,7 +75,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-043 | Đã code (24/12/2026) |
 | Chưa xếp đợt | CR-044 | Đã code (24/12/2026) |
 | Chưa xếp đợt | CR-045 đến CR-049 | Đã code (25/12/2026) |
-| Chờ khách | CR-050 | Chưa làm |
+| Chưa xếp đợt | CR-050, CR-051, CR-052 | Đã code (25/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 

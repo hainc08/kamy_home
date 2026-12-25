@@ -37,7 +37,8 @@
       h = `Giá bán cho khách này ngày ${day(r.last.at)}: ${vnd(r.last.unit)}.`;
       if (r.changed) h = `<span style="color:#c2410c;font-weight:600">${h} ${lab} đã đổi thành ${vnd(r.tier.price)} ngày ${day(r.tier.at)}.</span> Dùng giá mới: ${use(r.tier.price)}`;
       else if (r.tier.price !== r.last.unit) h += ` ${lab} hiện tại: ${use(r.tier.price)}`;
-    } else h = `${lab}${r.tier.kind === "w" ? " (khách buôn)" : ""}: ${vnd(r.tier.price)}.`;
+    } else if (r.any) h = `Chưa có giá niêm yết, lấy giá bán gần nhất ngày ${day(r.any.at)}: ${vnd(r.any.unit)}.`;
+    else h = `${lab}${r.tier.kind === "w" ? " (khách buôn)" : ""}: ${vnd(r.tier.price)}.`;
     return `<div class="hint kpgh" style="margin:4px 0 0;font-size:13px">${h}</div>`;
   }
   // Bấm giá trong dòng nguồn giá: điền vào ô giá như người dùng gõ
@@ -51,6 +52,82 @@
     i.dispatchEvent(new Event(at.startsWith("i:") ? "change" : "input", { bubbles: true }));
     b.closest(".kpgh")?.remove();
   }, true);
+
+  /* ---------- CR-052: ô giá chung cạnh mã, ngay ở màn chọn số lượng ---------- */
+  document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `.kpgc{display:flex;flex-direction:column;gap:2px;flex:0 1 132px;min-width:104px;margin:0}
+.kpgc>span{font-size:12px;font-weight:700;color:var(--ac);line-height:14px}
+.kpgc>:is(input,textarea){width:100%!important;height:42px!important;min-height:0!important;box-sizing:border-box;margin:0;padding:8px 10px!important;border:2px solid var(--ac)!important;border-radius:10px;background:var(--acs)!important;color:var(--ink);font:inherit;font-size:18px!important;font-weight:800;line-height:22px;text-align:right;resize:none;overflow:hidden;white-space:nowrap}
+.kpgc.no>:is(input,textarea){border-color:#dc2626!important;background:#fef2f2!important}
+#bsl .card>.row:first-child{flex-wrap:nowrap}#bsl .card>.row:first-child>.row{flex:1;min-width:0;flex-wrap:nowrap}#bsl .card>.row:first-child>.row>div:last-child{min-width:0;overflow-wrap:anywhere}
+.kpgcs{margin:0 0 8px;font-size:13px}.kpgm{margin:6px 0 0}.kpgm summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;line-height:32px}.kpgm>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 8px}.kpgm label{font-size:13px;font-weight:600}.kpgm input{text-align:right;margin:2px 0 0}` }));
+  // Cửa hàng chính: G[mã] = { v, fresh }. fresh: vừa gõ, chưa sang bước kiểm tra, nên thắng giá từng dòng đã sửa ở bước đó.
+  // Ô giá là textarea vì app coi mọi input trong #plines là ô số lượng.
+  const X = () => window.KPGC || {}, G = {}; let gPick = "";
+  const gOn = () => X().type === "out" && $("#preason")?.value !== "other";
+  function gPrice(code, color, size) {
+    const k = [code, color, size].join("|"), u = G[code], st = X().stash, L = X().pick?.lines || [], has = (l) => l && l.unit != null && l.unit !== "";
+    if (u?.fresh) return u.v;
+    if (st?.type === "out" && st.units?.[k] != null) return +st.units[k];
+    const l = L.find((x) => has(x) && [x.code, x.color, x.size].join("|") === k) || L.find((x) => has(x) && x.code === code);
+    if (l) return +l.unit;
+    return u ? u.v : unit({ code, partner: X().partner || "", color, size, br: "" }) || 0;
+  }
+  // Một giá cho mọi dòng thì hiện giá đó; các màu khác giá thì hiện giá chung kèm giá từng màu.
+  function mix(rows, base) {
+    const S = [...new Set(rows.map((r) => r.u))], by = [...new Map(rows.map((r) => [r.color + "|" + r.u, r])).values()];
+    return { v: S.length === 1 ? S[0] : base, note: S.length > 1 ? "Giá từng màu: " + by.map((r) => `${r.color} ${vnd(r.u)}`).join(" · ") : "" };
+  }
+  function gc() {
+    const pk = X().pick?.id || ""; if (pk && pk !== gPick) for (const c in G) delete G[c]; gPick = pk;
+    for (const c in G) if (X().type !== "out" || !(X().codes || []).includes(c)) delete G[c];
+    for (const card of $$("#plines .card")) {
+      const rm = $("[data-rm]", card), code = rm?.dataset.rm; if (!code) continue;
+      let b = $(".kpgc", card), n = $(".kpgcs", card);
+      if (!gOn()) { b?.remove(); n?.remove(); continue; }
+      if (!b) {
+        b = document.createElement("label"); b.className = "kpgc nopdf"; b.innerHTML = `<span>Giá bán chung</span><textarea rows="1" inputmode="numeric" data-kpgc="${esc(code)}" placeholder="Nhập giá" aria-label="Giá bán chung mã ${esc(code)}"></textarea>`; rm.before(b);
+        n = document.createElement("div"); n.className = "hint kpgcs"; rm.closest(".row").after(n);
+      }
+      const rows = $$("input[data-have]", card).filter((i) => +i.value > 0).map((i) => ({ color: i.dataset.c, u: gPrice(code, i.dataset.c, i.dataset.s) }));
+      const m = mix(rows, gPrice(code)), t = $("textarea", b);
+      t.readOnly = !R("s_price"); if (document.activeElement !== t) t.value = m.v ? vnd(m.v) : "";
+      b.classList.toggle("no", !m.v); n.textContent = m.note ? m.note + ". Gõ giá chung để dùng một giá, hoặc sửa từng màu ở bước sau." : ""; n.hidden = !m.note;
+    }
+  }
+  function gcApply(lines) {
+    if (!gOn()) return;
+    for (const l of lines) { const u = G[l.code]; if (u && (u.fresh || l.price == null)) l.price = u.v; }
+    for (const c in G) G[c].fresh = false;
+  }
+  // Chi nhánh: BS.pr[mã] là giá chung, BS.prc["mã|màu"] là giá riêng của màu.
+  const bsBox = (c, type, v) => `<label class="kpgc${v ? "" : " no"}"><span>${type === "buy" ? "Giá nhập" : type === "ret" ? "Giá trả chung" : "Giá bán chung"}</span><input id="bsp-${esc(c)}" data-bsp="${esc(c)}" inputmode="numeric" placeholder="Nhập giá" value="${v ? vnd(v) : ""}"></label>`;
+  const bsMore = (c, BS) => {
+    const L = A().P[c]?.colors || []; if (L.length < 2 || (BS.type !== "out" && BS.type !== "ret")) return "";
+    const own = (co) => BS.prc?.[c + "|" + co];
+    return `<details class="kpgm"${L.some((co) => own(co) != null) || BS.pro?.[c] ? " open" : ""} data-kpgm="${esc(c)}"><summary>Giá riêng từng màu</summary><div>${L.map((co) => `<label>${esc(co)}<input class="in" inputmode="numeric" data-bspc="${esc(c + "|" + co)}" placeholder="Theo giá chung" value="${own(co) != null ? vnd(own(co)) : ""}"></label>`).join("")}</div></details>`;
+  };
+  const bsOwn = (BS, c, co) => (co != null ? BS.prc?.[c + "|" + co] : undefined);
+  function bsLoad(BS, lines) { // mở phiếu cũ có màu khác giá: giữ đúng giá từng màu
+    for (const l of lines || []) if (l.unit != null && l.unit !== "" && BS.pr[l.code] != null && +l.unit !== BS.pr[l.code]) (BS.prc ||= {})[l.code + "|" + l.color] = +l.unit;
+  }
+  function bsSync(BS, L, price) {
+    for (const c of BS.codes) {
+      const i = $(`#bsl [data-bsp="${CSS.escape(c)}"]`); if (!i) continue;
+      const m = mix(L.filter((l) => l.code === c && bsOwn(BS, c, l.color) == null).map((l) => ({ color: l.color, u: l.unit })), price(c));
+      if (document.activeElement !== i) i.value = m.v ? vnd(m.v) : "";
+      i.closest(".kpgc")?.classList.toggle("no", !m.v);
+      const n = $(`#bsl [data-bsc="${CSS.escape(c)}"] .kpgcs`); if (n) { n.textContent = m.note; n.hidden = !m.note; }
+    }
+  }
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.matches?.("[data-kpgc]")) { const v = num(t.value); t.value = v ? vnd(v) : ""; if (v) G[t.dataset.kpgc] = { v, fresh: true }; else delete G[t.dataset.kpgc]; gc(); }
+    else if (t.matches?.("#bsl [data-bsp]")) { const v = num(t.value); t.value = v ? vnd(v) : ""; }
+    else if (t.matches?.("[data-bspc]")) { const BS = A().BS, v = num(t.value); t.value = v ? vnd(v) : ""; if (!BS) return; BS.prc ||= {}; if (v) BS.prc[t.dataset.bspc] = v; else delete BS.prc[t.dataset.bspc]; X().bsTot(); }
+  }, true);
+  document.addEventListener("change", (e) => { if (e.target.id === "preason") setTimeout(gc, 0); }, true);
+  document.addEventListener("focusout", (e) => { if (e.target.matches?.("[data-kpgc]")) setTimeout(gc, 0); }, true);
+  document.addEventListener("toggle", (e) => { const c = e.target.dataset?.kpgm, BS = c && A().BS; if (BS) (BS.pro ||= {})[c] = e.target.open; }, true);
 
   /* ---------- Phần A: tạo mã mới tiếp ---------- */
   function box(html) {
@@ -205,11 +282,12 @@ ${["r", "w"].map((t) => `<label style="display:flex;gap:8px;align-items:center;p
   }, true);
   new MutationObserver(() => { putProd(); putCust(); }).observe(document.documentElement, { childList: true, subtree: true });
 
-  window.kpGia = { unit, hint: (o) => hint(o) + (window.kpTg ? kpTg.warn(o) : ""), again, snap, fill, editBr, editCt, bulk, priceRows };
+  window.kpGia = { gc: () => { g(gc); setTimeout(() => g(gc), 0); }, gcApply, bsBox, bsMore, bsOwn, bsLoad, bsSync, unit, hint: (o) => hint(o) + (window.kpTg ? kpTg.warn(o) : ""), again, snap, fill, editBr, editCt, bulk, priceRows };
 
   // Không có quyền Sửa giá bán (CR-031): khóa ô giá trên phiếu bán, server cũng chặn.
   document.addEventListener("focusin", (e) => {
-    const t = e.target, x = t.matches?.('#sh [data-f="unit"],#sh [data-f="line"]'), b = t.matches?.("[data-bsp]");
+    const t = e.target, x = t.matches?.('#sh [data-f="unit"],#sh [data-f="line"]'), b = t.matches?.("[data-bsp],[data-bspc]"), c = t.matches?.("[data-kpgc]");
+    if (c && t.readOnly) return A().toast("Bạn chưa được cấp quyền sửa giá bán", 3000);
     if (!(x || b) || g(() => A().R("s_price"), true) || (x ? !document.querySelector('#sh [data-t="out"].on') : A().BS?.type !== "out")) return;
     t.readOnly = true; A().toast("Bạn chưa được cấp quyền sửa giá bán", 3000);
   });

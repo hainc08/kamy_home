@@ -55,7 +55,9 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
     case "members": return id === uid ? d : inBr(db, br, id) ? { name: d.name || "" } : undefined;
     case "reads": case "nreads": return id === uid ? d : undefined;
     case "notifs": return d.by === uid || (Array.isArray(d.to) && d.to.includes(uid)) ? d : undefined;
-    case "settings": return id === "app" || id === "stages" ? d : undefined;
+    case "settings":
+      if (id === "openstock" && db.staff?.[uid]?.rights?.f_edit === true) return { at: d.at || 0, rows: (Array.isArray(d.rows) ? d.rows : []).filter((r) => r?.k === "b" && r.br === br).map((r) => (rep ? r : { ...omit(r, ["val", "np"]), lines: bare(r.lines) })) }; // tồn đầu kỳ của chi nhánh (CR-051)
+      return id === "app" || id === "stages" ? d : undefined;
     case "meta": case "pin": return d;
     default: return undefined;
   }

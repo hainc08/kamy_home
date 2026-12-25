@@ -142,8 +142,8 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   }
   function bar(t) {
     const k = kindOf(t), L = [...["products", "mats"].flatMap((c) => Object.keys(N[c]).map((id) => [c, id, id])), ...Object.entries(N.units).map(([id, x]) => ["units", id, x.name])];
-    const top = form && form.k !== "u" ? formH() : A().R(KIND[k].right) ? `<button type="button" class="btn g" style="width:100%;margin:0 0 8px" data-kponew="${k}" data-nopin>+ ${KIND[k].t}</button>` : "";
-    return top + (L.length ? `<div class="kpoc kpon"><span class="hint" style="margin:0">Mới, chưa lưu:</span>${L.map(([c, id, n]) => `<button type="button" class="chip" data-kpodrop="${c}:${h(id)}" data-nopin aria-label="Bỏ ${h(n)}">${h(n)} ✕</button>`).join("")}</div>` : "");
+    const xl = form ? "" : window.kpXl?.bar(t) || "", top = form && form.k !== "u" ? formH() : A().R(KIND[k].right) ? `<button type="button" class="btn g" style="width:100%;margin:0 0 8px" data-kponew="${k}" data-nopin>+ ${KIND[k].t}</button>` : "";
+    return xl + top + (L.length ? `<div class="kpoc kpon"><span class="hint" style="margin:0">Mới, chưa lưu:</span>${L.map(([c, id, n]) => `<button type="button" class="chip" data-kpodrop="${c}:${h(id)}" data-nopin aria-label="Bỏ ${h(n)}">${h(n)} ✕</button>`).join("")}</div>` : "");
   }
   const show = (sel) => setTimeout(() => { const i = g(() => $(sel), null); if (i) { i.scrollIntoView({ block: "center" }); i.focus({ preventScroll: true }); } }, 30);
   const cellOf = (code) => `#otw [data-${{ sx: "kposx", m: "otm", f: "otf" }[O().tab] || "otp"}="${CSS.escape(code)}"]`;
@@ -253,6 +253,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
       for (const [yk, cols] of yard) { if (!(+m.price > 0)) zero.add(m.code); R.push({ k: "f", mat, yk, cols }); }
     }
     each((u, code, L) => { const p = per(code, stOf(u)); if (!p.ok) zero.add(code); R.push({ k: "sx", unit: u, code, lines: L.map(([color, qty]) => ({ color, qty })), per: p.v, ...(p.ok ? {} : { np: 1 }) }); });
+    if (hide()) zero.clear(); // máy này không nhận giá vốn, server tự điền
     const pick = (x, L) => Object.fromEntries(L.map((k) => [k, x[k]]));
     return {
       zero: [...zero], fail, wrong: yBad(), body: {
@@ -269,7 +270,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     const [Y, M, D] = (O().day || A().otDay(A().otFirst())).split("-").map(Number), at = new Date(Y, M - 1, D).getTime();
     if (!(at > 0)) return toast("Chọn ngày tồn đầu kỳ");
     const tot = v.p + v.b + v.m + v.f + v.sx, fresh = [...body.products.map((x) => x.code), ...body.mats.map((x) => x.code), ...body.units.map((x) => x.name)];
-    if (!(await A().ask(`Nhập tồn đầu kỳ ngày ${new Date(at).toLocaleDateString("vi-VN")}, tổng giá trị <b>${A().money(tot)}</b>?<br>${A().otSumH(v, c, tot)}${fresh.length ? `<br>Tạo mới: <b>${fresh.map(h).join(", ")}</b>.` : ""}${zero.length ? `<br>Chưa có giá, giá trị 0 đ: <b>${zero.map(h).join(", ")}</b>.` : ""}<br>Số lượng cộng thẳng vào tồn. Không tạo nợ nhà cung cấp, không trừ Tồn quỹ, không tính vào lãi lỗ.`, "Lưu tồn đầu kỳ", "Xác nhận tồn đầu kỳ"))) return;
+    if (!(await A().ask(`Nhập tồn đầu kỳ ngày ${new Date(at).toLocaleDateString("vi-VN")}${hide() ? "" : `, tổng giá trị <b>${A().money(tot)}</b>`}?<br>${A().otSumH(v, c, tot)}${fresh.length ? `<br>Tạo mới: <b>${fresh.map(h).join(", ")}</b>.` : ""}${zero.length ? `<br>Chưa có giá, giá trị 0 đ: <b>${zero.map(h).join(", ")}</b>.` : ""}<br>Số lượng cộng thẳng vào tồn. Không tạo nợ nhà cung cấp, không trừ Tồn quỹ, không tính vào lãi lỗ.`, "Lưu tồn đầu kỳ", "Xác nhận tồn đầu kỳ"))) return;
     const now = JSON.stringify([at, body]);
     if (!key) { key = rid(); sent = now; }
     btn.disabled = true; btn.textContent = "Đang lưu…";
@@ -309,7 +310,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     await wait50(() => !rows().some((y) => y.id === id));
     toast("Đã xóa mục tồn đầu kỳ", 3000); if ($("#otw")) draw(); g(() => A().renderKho());
   }
-  const lab = (r) => `Đang ở ${h(g(() => A().MU[r.unit].name, "(nơi gia công đã xóa)"))}: ${h(r.code)} ${sum(r.lines || [], (l) => +l.qty || 0)} cái`;
+  const lab = (r) => `Đang ở ${h(r.unit === "CUT" ? "kho cắt nháp" : g(() => A().MU[r.unit].name, "(nơi gia công đã xóa)"))}: ${h(r.code)} ${sum(r.lines || [], (l) => +l.qty || 0)} cái`;
   const labY = (r) => { const L = r.yk > 0 ? (r.cols || []).flatMap((c) => c.yd || []) : []; return L.length ? ` (${L.length} cây, ${vnn(sum(L, (v) => +v || 0))} y)` : ""; };
   // Dòng 0 đ trong lịch sử: đang chờ giá, hoặc lưu từ trước bản này thì có nút cập nhật tay.
   const tag = (r) => (r.adj ? "" : r.np ? '<div class="hint kpo0" style="margin:0">Chưa có đủ giá, có giá sẽ tự cập nhật một lần</div>' : !(+r.val > 0) && priced(r) ? `<button type="button" class="btn g s" data-kpoup="${h(r.id)}" data-nopin style="margin-top:6px">Cập nhật theo giá hiện nay</button>` : "");
@@ -326,5 +327,11 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   const st = document.createElement("style");
   st.textContent = ".kpoc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kpoc .chip{min-height:40px;max-width:100%;overflow-wrap:anywhere}.kpo0{color:#b45309}.kpog{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kpog label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}.kpog small{display:block;color:#64748b;font-weight:400;font-size:12px}.kpog input{width:100%;min-width:0;text-align:center;min-height:40px;padding:2px}.kpof .f{margin-top:8px}.kpof #kpofe[hidden]{display:none}.kpoy{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 8px;align-items:end;border-top:1px dashed #e2e8f0;padding:8px 0 4px}.kpoy .otfc,.kpoys{grid-column:1/-1}.kpoys{margin:0}.kpoys:empty{display:none}.kpoyl{display:flex;flex-direction:column;gap:3px;min-width:0}.kpoyl span{font-size:12px;color:#64748b}.kpoyl input{width:100%;min-width:0;min-height:40px;padding:2px 8px}.kpoy+.otfr .otfc{font-weight:400;font-size:13px;color:#64748b}.kpoy+.otfr :disabled{opacity:.6}";
   document.head.appendChild(st);
-  window.kpOt = { per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick, find, hit, yBox, yOff, labY };
+  // Màn riêng của một chi nhánh (CR-051): chỉ tab chi nhánh, chỉ chi nhánh đó. nx: chi nhánh của lần mở sắp tới, br: đang mở.
+  function openBr(id) {
+    window.kpOt.nx = id; window.KPXL.otView();
+    const t = setInterval(() => { if ($("#otw")) return; clearInterval(t); if (!$("#ov.on")) g(() => window.KPCNA.brView(id)); }, 250);
+  }
+  const hide = () => !!g(() => A().myBr() && !["p_cost", "r_view", "r_profit"].every((k) => A().R(k)), false); // nhân viên chi nhánh không được xem giá vốn
+  window.kpOt = { br: "", nx: "", openBr, hide, per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick, find, hit, yBox, yOff, labY };
 })();

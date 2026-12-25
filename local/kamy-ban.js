@@ -19,20 +19,20 @@
 @media (max-width:640px){
 :is(#plines,#bsl) .wrapx{overflow:visible!important}
 ${M},${M} thead,${M} tbody{display:block;width:100%!important}
-${M} tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 8px;padding:6px 0 8px;border-top:1px solid var(--line)}
+${M} tr{display:grid;grid-template-columns:62px repeat(var(--kbn,3),minmax(0,1fr));gap:4px;padding:6px 0 8px;border-top:1px solid var(--line)}
 ${M} tr>*{display:block;border:0!important;padding:0!important;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal;text-align:center}
-${M} tr>:first-child{grid-column:1/-1;position:static!important;box-shadow:none!important;display:flex;align-items:center;gap:8px;text-align:left;font-size:15px}
-${M} thead th:not(:first-child),${M}.zout .zhid{display:none!important}
-${M} .mxr{display:inline-flex;gap:8px;align-items:center}${M} .mxr>span{max-width:none!important;white-space:normal!important;font-size:15px}
-${M} .mxa{min-width:32px!important;min-height:26px!important}
-${M} tr>td[data-sz]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'z h' 's s';align-items:baseline;gap:0 4px}
-${M} td[data-sz]::before{content:attr(data-sz);grid-area:z;font-size:13px;font-weight:700;line-height:16px;white-space:nowrap}
-${M} td[data-sz]>small{grid-area:h;text-align:right;overflow-wrap:anywhere}${M} td[data-sz]>.stp,${M} td[data-sz]>input{grid-area:s}
-${M} tr>td.zoff{display:none!important}${M} .stp{display:flex!important;width:100%;gap:2px}${M} .stp>button{flex:0 0 30px;width:30px!important;min-width:30px!important;height:38px!important;min-height:0!important;padding:0!important;font-size:20px!important;border-radius:8px!important}
-${M} input{width:100%!important;flex:1 1 0;min-width:0!important;height:38px!important;padding:0 2px!important;box-sizing:border-box;font-size:16px!important}
+${M} tr>:first-child{grid-column:1;grid-row:1/span var(--kbr,1);position:static!important;box-shadow:none!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:14px;border-right:2px solid var(--line)!important;padding-right:4px!important}
+${M}:not(.kb1) thead th:not(:first-child),${M}.zout .zhid{display:none!important}${M}.kb1 thead th:not(:first-child){display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px}${M}:not(.kb1) thead tr{display:block}${M}:not(.kb1) thead tr>:first-child{flex-direction:row;justify-content:flex-start;border-right:0!important}${M}:not(.kb1) thead .kbt{margin-left:auto;padding-right:8px}
+${M} .mxr{display:flex;flex-direction:column;gap:4px;align-items:center;width:100%}${M} .mxr>span{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;font-size:14px;line-height:17px;text-align:center}
+${M} .mxa{width:100%;min-width:40px!important;min-height:28px!important}${M}:not(.kb1) thead .mxa{width:48px;flex:none}${M}:not(.kb1) thead .mxr{flex-direction:row;width:auto}${M}:not(.kb1) thead .mxr>span{white-space:nowrap!important}
+${M} tr>td[data-sz]{display:flex;flex-direction:column;gap:3px}${M}.kb1 td[data-sz]::before{display:none!important}
+${M} td[data-sz]::before{content:attr(data-sz);font-size:13px;font-weight:700;line-height:16px;white-space:nowrap}
+${M} td[data-sz]>small{overflow-wrap:anywhere}
+${M} tr>td.zoff{display:none!important}${M}.kb1 tr>td.zoff:not(.zhid){display:flex!important;visibility:hidden}${M} .stp{display:flex!important;flex-direction:column;width:100%;gap:3px}${M} .stp>button{flex:0 0 36px;width:100%!important;min-width:0!important;height:36px!important;min-height:0!important;padding:0!important;font-size:20px!important;border-radius:8px!important}
+${M}:not(.kb1) .stp>button{flex-basis:28px;height:28px!important}${M} .stp>button[data-stp="1"]{order:-1}${M} input{width:100%!important;flex:0 0 38px;min-width:0!important;height:38px!important;padding:0 2px!important;box-sizing:border-box;font-size:16px!important}
 ${M} td small{font-size:10.5px!important;line-height:12px}
 ${M} input.kbf{background:var(--acs);font-weight:700}
-.kbt{display:inline;margin-left:auto;font-size:14px;font-weight:700;color:var(--ac)}
+.kbt{display:inline;font-size:13px;font-weight:700;color:var(--ac)}
 #plines .card .row .ph{width:44px!important;height:44px!important;font-size:11px!important}}
 #kpbmiss{border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.4}
 #kpbmiss button[data-kbgo]{display:block;width:100%;min-height:36px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
@@ -55,6 +55,9 @@ ${M} input.kbf{background:var(--acs);font-weight:700}
       text(put(tr.children[0], "data-kbtc"), n ? vnd(n) + " cái" : ""); all += n;
     }
     text(put(head.children[0], "data-kbtm"), all ? vnd(all) + " cái" : "");
+    // CR-052: tới 5 cột thì một hàng ngang có tên size ở đầu bảng; nhiều hơn thì chia đều xuống dòng, tên size nằm trên từng ô.
+    const n = [...head.children].filter((th, j) => j && !(t.classList.contains("zout") && th.classList.contains("zhid"))).length || 1, col = n <= 5 ? n : Math.ceil(n / Math.ceil(n / 5));
+    t.classList.toggle("kb1", n <= 5); for (const [k, v] of [["--kbn", col], ["--kbr", Math.ceil(n / col)]]) if (t.style.getPropertyValue(k) !== String(v)) t.style.setProperty(k, v);
   }
   const tables = () => $$(M).forEach((t) => g(() => table(t)));
 

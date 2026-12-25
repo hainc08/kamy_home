@@ -31,12 +31,13 @@ export function tierPrice(p, bp, wholesale) {
 
 // Lần bán gần nhất mã này cho khách này tại nơi này. Ưu tiên đúng màu và size, rồi cùng màu, rồi cùng mã; cùng mức thì lấy lần sau cùng.
 // Bỏ phiếu đã hủy, bán thanh lý, dòng giá 0 (xuất khác 0 đ).
-export function lastSale({ MV, BM, br, partner, code, color, size }) {
-  if (!partner || !code) return null;
+// any: tính cả mọi khách (chỉ dùng khi mã chưa có giá niêm yết, CR-052).
+export function lastSale({ MV, BM, br, partner, code, color, size, any }) {
+  if ((!partner && !any) || !code) return null;
   const src = br ? (BM || []).filter((m) => m && m.br === br) : (MV || []).filter((m) => m && !m.br);
   let best = null;
   for (const m of src) {
-    if (m.type !== "out" || m.partner !== partner || m.status === "deleted" || /^Bán thanh lý/.test(String(m.note || ""))) continue;
+    if (m.type !== "out" || (!any && m.partner !== partner) || (any && m.reason === "other") || m.status === "deleted" || /^Bán thanh lý/.test(String(m.note || ""))) continue;
     const t = tOf(m);
     for (const l of m.lines || []) {
       if (l.code !== code || !(+l.unit > 0)) continue;
@@ -53,7 +54,10 @@ export function salePrice({ P, MV, BM, PA, BP, br = "", partner = "", code, colo
   const w = !!partner && isWholesale(PA?.[partner]);
   const tier = tierPrice(p, br ? branchPrice(BP, br, code) : null, w);
   const last = lastSale({ MV, BM, br, partner, code, color, size });
-  if (!last) return { unit: tier.price, last: null, tier, changed: false };
+  if (!last) {
+    const any = tier.price ? null : lastSale({ MV, BM, br, code, color, size, any: true });
+    return { unit: any ? any.unit : tier.price, last: null, any, tier, changed: false };
+  }
   return { unit: last.unit, last, tier, changed: tier.at > last.at && tier.price !== last.unit };
 }
 

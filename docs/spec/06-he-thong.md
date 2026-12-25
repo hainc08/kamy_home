@@ -86,9 +86,10 @@ Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.1
 | --- | --- |
 | Nội dung sao lưu | 22 nhóm: transfers, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
 | Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu (Q7) |
-| Loại | auto, manual, before-reset, before-restore |
+| Loại | auto, manual, before-reset, before-restore, before-thu |
 | Khôi phục | Sao lưu before-restore → xóa sạch 22 nhóm → ghi lại từ bản chọn |
 | Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 22 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
+| Xóa để thử (CR-050) | Chỉ Admin, cần mật khẩu bảo mật, tự tạo bản before-thu. **Xóa tồn kho** theo nơi hoặc tất cả: số tồn về 0, không tính lỗ, danh mục, phiếu, công nợ giữ nguyên. **Xóa dữ liệu báo cáo**: xóa phiếu, thu chi, công nợ; số tồn thành tồn đầu kỳ mới. Tự ẩn ở production (`KAMY_XOA_THU`) |
 | Xuất Excel | Sheet: Thông tin, Mã hàng, Tồn kho theo màu, Phiếu nhập xuất (có cột Giá vốn FIFO), Thu chi, Khách - NCC, Nhân viên, Bàn giao, Nhật ký hủy xóa, sheet ẩn "Du lieu goc" |
 | Tải toàn bộ dữ liệu (JSON) | `{v:1, kind:'full-export', app, at, by, link, cols, counts, missing, skipped:['secure','pin'], note, assets[{id, url, refs}]}`; gồm 22 nhóm + settings, staff, members, invites, logs, notifs, proofs, reads, nreads, backups, meta |
 | Nạp dữ liệu cũ (mới) | `node local/import-json.mjs <file>`: ghi `cols` vào bảng `docs` giữ nguyên id, bỏ `secure`, `pin`; in bảng so sánh với `counts`; thứ tự nạp theo spec IT mục 6 |

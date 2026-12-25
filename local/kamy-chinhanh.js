@@ -79,9 +79,10 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
   const LAB = { out: "Bán hàng", pick: "Phiếu sắp hàng", ret: "Khách trả hàng", in: "Nhận từ kho tổng", back: "Trả về kho", wsh: "Gửi lại xưởng", xin: "Nhập khác", xout: "Xuất khác", buy: "Nhập hàng NCC" };
   const ICO = { out: "🛒", pick: "📋", ret: "↩️", in: "📥", back: "📤", wsh: "🏭", xin: "➕", xout: "➖", buy: "🧾" };
   function tiles() {
-    const w = $("#brw [data-cnact]"), B = w ? [...w.querySelectorAll("button")] : []; if (!B.length || B.every((b) => $(".cni", b))) return;
+    const w = $("#brw [data-cnact]"); if (w && !$("[data-cnot]", w) && R("f_edit") && (mine() || R("s_in"))) w.insertAdjacentHTML("beforeend", '<button data-cnot data-nopin>Nhập tồn đầu kỳ</button>'); // CR-051
+    const B = w ? [...w.querySelectorAll("button")] : []; if (!B.length || B.every((b) => $(".cni", b))) return;
     if (!$(".cnh3", w)) w.insertAdjacentHTML("afterbegin", '<div class="cnh3">Bán hàng, nhập xuất, tồn kho</div>');
-    for (const b of B) { const t = b.dataset.bnew; b.className = ""; b.innerHTML = `<i class="cni" aria-hidden="true">${t ? ICO[t] || "•" : "🚚"}</i><span class="cnl">${t ? LAB[t] || h(b.textContent) : "Phiếu chuyển hàng"}</span>`; }
+    for (const b of B) { const t = b.dataset.bnew; b.className = ""; b.innerHTML = `<i class="cni" aria-hidden="true">${t ? ICO[t] || "•" : "cnot" in b.dataset ? "📦" : "🚚"}</i><span class="cnl">${t ? LAB[t] || h(b.textContent) : "cnot" in b.dataset ? "Nhập tồn đầu kỳ" : "Phiếu chuyển hàng"}</span>`; }
     const L = B.filter((b) => b.dataset.bnew !== "out"), r = L.length % 3; if (r) L.at(-1).classList.add(r === 1 ? "w3" : "w2");
   }
   // Tạo tài khoản ngay ở chi nhánh (CR-043): chỉ Admin, Chủ shop, bản có đăng nhập
@@ -323,6 +324,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     return E ? (s.value !== s.dataset.was ? { br: s.value } : {}) : s.value ? { br: s.value } : {};
   }
   document.addEventListener("click", (e) => { const b = e.target.closest?.("#sh #ick [data-k]"), w = $("#cnbrw"); if (b && w) w.hidden = b.dataset.k !== "exp"; }, true);
+  document.addEventListener("click", (e) => { if (!e.target.closest?.("#brw [data-cnot]")) return; e.stopPropagation(); window.kpOt.openBr(C().BRC); }, true);
   document.addEventListener("change", (e) => { if (e.target.id === "icbr") C().exPlace(e.target.value); else if (e.target.id === "cncapf") { CF = e.target.value; C().renderInv(); } }, true);
   // Trùng người trong cùng tháng: hỏi lại trước khi ghi, để không trả lương hai lần
   async function salDup(L, at) {

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 547 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 556 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -684,6 +684,35 @@ File `test/ui/z-nguoicat.mjs`, 5 ca.
 | NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
 | NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
 
+## CR-050 xóa để thử, CR-051 tồn đầu kỳ từ Excel và ở chi nhánh, CR-052 ô giá chung màn bán
+
+File `test/ui/z-nhapthu.mjs`, 22 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CR-01 | CR-009 A6 | Cao | Lãi gộp, giá vốn, tồn, nợ của chi nhánh trên máy nhân viên chi nhánh khớp máy Chủ shop | Q1 có đủ loại phiếu, hai lô giá khác nhau ở cửa hàng chính; nhân viên Q1 được xem lợi nhuận | Mở báo cáo Q1 trên hai máy; bán thêm một phiếu | Mọi số bằng nhau, trước và sau |
+| CR-02 | CR-009 A2, A3 | Cao | Nhân viên chi nhánh bán hàng bình thường, máy không có giá vốn, thấy tồn cửa hàng chính | Nhân viên bán hàng gán vào Q1 | Mở chi nhánh, bán 2 cái cho Khách Q1 | Lưu được; phiếu trên server có giá vốn; máy không có giá vốn |
+| CR-03 | CR-009 mục 25 | Cao | Admin tạo tài khoản Cửa hàng chi nhánh, phải chọn chi nhánh; đăng nhập vào thẳng trang chủ chi nhánh | Hai chi nhánh Q1, Q2 | Nhân viên → Tạo tài khoản → vai trò Cửa hàng chi nhánh, chọn Q1; đăng nhập bằng tài khoản đó | Trang chủ Q1 có nút bán, sắp hàng, menu 7 mục; mỗi mã có tồn chi nhánh và cửa hàng chính; không có vải, sản xuất |
+| CR-04 | CR-009 B | Cao | Phiếu sắp hàng riêng của chi nhánh: lập, sửa, chuyển thành phiếu bán; cửa hàng chính không lẫn | Tài khoản Cửa hàng chi nhánh Q1 | Lập phiếu sắp 2 cái cho Khách Q1, sửa thành 1, chuyển thành phiếu bán | Tồn không đổi khi sắp; bán xong tồn trừ 1, phiếu sắp ghi Đã bán; danh sách phiếu sắp của cửa hàng chính trống |
+| CR-05 | CR-009 B2 | Cao | Thanh toán, Bàn giao của chi nhánh tách riêng | Tài khoản Q1 và Admin cùng mở | Q1 thu nợ 100.000, gửi tin bàn giao; Admin chọn nơi làm việc Q1 | Khoản thu nằm ở Thanh toán của Q1; tin không vào Bàn giao cửa hàng chính; Admin thấy cả hai khi chọn Q1 |
+| CR-06 | CR-009 B5 | Cao | Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả | Nhân viên Q1 không có quyền Xem báo cáo, Xem khách | Mở chi nhánh, mở một phiếu bán, In tem | Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1 |
+| CR-07 | CR-009 B1 | Vừa | Màn chi nhánh không tràn ngang ở 360 px và trên máy tính | Admin | Mở từng mục của chi nhánh ở 360 px và trên máy tính | Không tràn, nút cao từ 44 px |
+| CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
+| CR-09 | CR-009 D | Cao | Bảng lương riêng từng chi nhánh; trùng người trùng tháng thì hỏi lại | Chưa có lương | Q1 → Ghi lương: Lan 7.800.000, nghỉ 2 ngày; ghi lần nữa ở cửa hàng chính | Lương 7.200.000, một khoản của Q1; lần hai hỏi lại, bấm hủy thì không ghi |
+| CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
+| CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
+| CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
+| CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
+| XT-01 | CR-050 | Cao | Xóa tồn kho: chọn một nơi thì chỉ nơi đó về 0; chọn tất cả thì mọi nơi về 0; doanh thu, công nợ, quỹ không đổi | Cửa hàng chính và Q1 đều có hàng, có nợ | Xóa tồn ở cửa hàng chính; rồi xóa tất cả | Lần đầu chỉ cửa hàng chính về 0, lần hai Q1 về 0; doanh thu, nợ, quỹ giữ nguyên |
+| XT-02 | CR-050 | Cao | Xóa dữ liệu báo cáo: doanh thu, công nợ, quỹ về 0, số tồn giữ nguyên | Như trên | Bấm Xóa dữ liệu báo cáo | Doanh thu, nợ, quỹ 0; tồn từng nơi như cũ |
+| XL-01 | CR-051 | Cao | Nhập tồn từ Excel ở cửa hàng chính: dòng sai báo đỏ, không nhập; dòng đúng vào tồn | AO-01 màu Đen, Trắng | Đưa bảng 4 dòng: 2 đúng, 1 trùng, 1 sai mã | 1 dòng đỏ; lưu xong Đen S 12, Trắng M 3; chưa bấm lưu thì chưa ghi gì |
+| XL-02 | CR-051 | Cao | Nhân viên chi nhánh có quyền thì có khu nhập tồn đầu kỳ riêng: chỉ chi nhánh mình, không thấy giá vốn | Nhân viên Q1 được bật Nhập tồn đầu kỳ của chi nhánh, không xem giá vốn | Màn chi nhánh → Nhập tồn đầu kỳ → nhập từ Excel → Lưu | Chỉ có tab chi nhánh, chỉ Q1; tồn Q1 tăng đúng; không có chữ giá trị; người không có quyền không có nút |
+| GC-01 | CR-052 | Cao | Ô giá chung cạnh mã: tự hiện giá lẻ, sửa một lần thì mọi dòng ở bước sau theo giá đó | Giá lẻ 200.000 | Bán, chọn mã, điền Đen S 2, Trắng S 1; đổi giá chung 185.000; Tiếp tục; sửa Trắng 170.000; Quay lại; Tiếp tục | Ô hiện 200.000; bước sau hai dòng 185.000; quay lại rồi đi tiếp vẫn giữ Trắng 170.000 |
+| GC-02 | CR-052 | Cao | Khách đã mua thì hiện giá lần trước; đổi khách thì giá đổi theo; mã chưa có giá thì lấy lần bán gần nhất | Khách Một từng mua 180.000; B9 chưa có giá, đã bán 90.000 | Chọn khách rồi chọn mã | 180.000; khách lẻ 200.000; B9 90.000 |
+| GC-03 | CR-052 | Cao | Phiếu bán chi nhánh: ô giá chung cạnh mã, giá riêng từng màu lưu đúng, mở sửa vẫn đúng | Q1 có Đen, Trắng | Giá chung 210.000, riêng Trắng 190.000, bán mỗi màu 1; mở sửa phiếu | Phiếu lưu Đen 210.000, Trắng 190.000; tổng 400.000; mở sửa còn đủ hai giá |
+| GC-04 | CR-052 | Vừa | Không có quyền sửa giá bán thì ô giá chung chỉ xem | Nhân viên bán hàng, tắt Sửa giá bán | Mở phiếu bán | Ô hiện giá, không gõ được |
+| GC-05 | CR-052 | Cao | Bảng bán trên điện thoại: tên màu bên trái, size thành cột, nút + − trên ô nhập, không vuốt ngang | Mã 3 size, màn 390 | Mở phiếu bán | Các ô cùng một hàng ngang, + trên −, − trên ô nhập; không tràn |
+
 ## CR-039: ô tích NCC đã nhân quy đổi. CR-038: nhập một lúc nhiều mã vải, năm ô khổ × gam/m², cước tổng
 
 File `test/ui/z-nhapvai.mjs`, 7 ca.
@@ -722,23 +751,10 @@ File `test/ui/z-quyen.mjs`, 4 ca.
 
 ## Quyền, tài khoản, giao diện của chi nhánh như cửa hàng chính (CR-043, docs/spec/04 mục 4.1)
 
-File `test/ui/z-quyencn.mjs`, 18 ca.
+File `test/ui/z-quyencn.mjs`, 5 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| CR-01 | CR-009 A6 | Cao | Lãi gộp, giá vốn, tồn, nợ của chi nhánh trên máy nhân viên chi nhánh khớp máy Chủ shop | Q1 có đủ loại phiếu, hai lô giá khác nhau ở cửa hàng chính; nhân viên Q1 được xem lợi nhuận | Mở báo cáo Q1 trên hai máy; bán thêm một phiếu | Mọi số bằng nhau, trước và sau |
-| CR-02 | CR-009 A2, A3 | Cao | Nhân viên chi nhánh bán hàng bình thường, máy không có giá vốn, thấy tồn cửa hàng chính | Nhân viên bán hàng gán vào Q1 | Mở chi nhánh, bán 2 cái cho Khách Q1 | Lưu được; phiếu trên server có giá vốn; máy không có giá vốn |
-| CR-03 | CR-009 mục 25 | Cao | Admin tạo tài khoản Cửa hàng chi nhánh, phải chọn chi nhánh; đăng nhập vào thẳng trang chủ chi nhánh | Hai chi nhánh Q1, Q2 | Nhân viên → Tạo tài khoản → vai trò Cửa hàng chi nhánh, chọn Q1; đăng nhập bằng tài khoản đó | Trang chủ Q1 có nút bán, sắp hàng, menu 7 mục; mỗi mã có tồn chi nhánh và cửa hàng chính; không có vải, sản xuất |
-| CR-04 | CR-009 B | Cao | Phiếu sắp hàng riêng của chi nhánh: lập, sửa, chuyển thành phiếu bán; cửa hàng chính không lẫn | Tài khoản Cửa hàng chi nhánh Q1 | Lập phiếu sắp 2 cái cho Khách Q1, sửa thành 1, chuyển thành phiếu bán | Tồn không đổi khi sắp; bán xong tồn trừ 1, phiếu sắp ghi Đã bán; danh sách phiếu sắp của cửa hàng chính trống |
-| CR-05 | CR-009 B2 | Cao | Thanh toán, Bàn giao của chi nhánh tách riêng | Tài khoản Q1 và Admin cùng mở | Q1 thu nợ 100.000, gửi tin bàn giao; Admin chọn nơi làm việc Q1 | Khoản thu nằm ở Thanh toán của Q1; tin không vào Bàn giao cửa hàng chính; Admin thấy cả hai khi chọn Q1 |
-| CR-06 | CR-009 B5 | Cao | Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả | Nhân viên Q1 không có quyền Xem báo cáo, Xem khách | Mở chi nhánh, mở một phiếu bán, In tem | Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1 |
-| CR-07 | CR-009 B1 | Vừa | Màn chi nhánh không tràn ngang ở 360 px và trên máy tính | Admin | Mở từng mục của chi nhánh ở 360 px và trên máy tính | Không tràn, nút cao từ 44 px |
-| CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
-| CR-09 | CR-009 D | Cao | Bảng lương riêng từng chi nhánh; trùng người trùng tháng thì hỏi lại | Chưa có lương | Q1 → Ghi lương: Lan 7.800.000, nghỉ 2 ngày; ghi lần nữa ở cửa hàng chính | Lương 7.200.000, một khoản của Q1; lần hai hỏi lại, bấm hủy thì không ghi |
-| CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
-| CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
-| CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
-| CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
 | CQ-01 | CR-043 | Cao | Chủ shop tạo tài khoản ngay trong màn chi nhánh, chi nhánh đã chọn sẵn; danh sách quyền chỉ còn mục của chi nhánh, lưu không mất quyền đang ẩn | Chi nhánh Q1, Q2 | Mở Cửa hàng Q1 → + Tạo tài khoản; vào Nhân viên mở tài khoản đó, tắt Kiểm kê rồi lưu | Tài khoản thuộc Q1; không có mục sản xuất, vải; quyền ẩn giữ nguyên |
 | CQ-02 | CR-043 | Cao | Nhân viên chi nhánh chỉ có quyền Bán hàng: không có nút sửa, hủy phiếu, thu nợ, xóa khoản thu, khách trả | Nhân viên Bán hàng gán vào Q1, tắt sửa, hủy, thu tiền | Mở trang chủ, một phiếu bán, khách, mục Thanh toán | Chỉ có nút theo quyền; phiếu bán vẫn lập được |
 | CQ-03 | CR-043 | Cao | Màn chi nhánh như cửa hàng chính: ô việc có biểu tượng, form phiếu cả trang, đổi loại phiếu và menu ngay trên form | Tài khoản Cửa hàng chi nhánh Q1 | Bấm Bán hàng, đổi sang Khách trả, thêm mã rồi bấm Đơn hàng | Form chiếm cả trang, không ràng buộc chọn chi nhánh; đang soạn dở thì hỏi trước khi rời |

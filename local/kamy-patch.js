@@ -243,7 +243,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     role: { admin: "Admin", shop: "Chủ shop", sales: "Bán hàng", stock: "Thủ kho", prod: "Quản lý sản xuất", acct: "Kế toán", branch: "Cửa hàng chi nhánh", cut: "Nhân viên cắt", ship: "Nhân viên giao", editor: "Quản lý", contributor: "Nhân viên" },
     st: { todo: "chưa làm", doing: "đang cắt", reported: "đã báo cắt xong", done: "đã giao" },
   };
-  const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"], res: ["Khôi phục", "kp-add"], wipe: ["Xóa lịch sử", "kp-del"] };
+  const OP = { add: ["Thêm", "kp-add"], edit: ["Sửa", "kp-edit"], del: ["Xóa", "kp-del"], res: ["Khôi phục", "kp-add"], wipe: ["Xóa", "kp-del"] };
   const opk = (e) => (OP[e.k] ? e.k : e.op);
   const brName = (id) => (id ? g(() => A().BRS[id].name, "") || "Chi nhánh đã xóa" : "Cửa hàng chính");
 
@@ -286,7 +286,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     return path.split(".").map((x) => FIELD[x] || x).join(" › ");
   }
   function entName(e) {
-    if (e.op === "wipe") return e.all ? `Xóa toàn bộ lịch sử: ${vnd(e.n)} dòng` : `Xóa ${vnd(e.n)} dòng lịch sử`;
+    if (e.op === "wipe") return e.xt ? e.xt : e.all ? `Xóa toàn bộ lịch sử: ${vnd(e.n)} dòng` : `Xóa ${vnd(e.n)} dòng lịch sử`;
     const base = COLL[e.c] || e.c;
     if (e.c === "moves") {
       const t = g(() => A().TYPES[e.ty], "") || "Phiếu kho";
