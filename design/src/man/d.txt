@@ -1,0 +1,386 @@
+=== chi-tiet-khach|Chị Lan – Shop thời trang Lan Anh|khach|hop rong|khach-xuong|Chi tiết khách
+dau [Xuất PDF]
+{
+so *Khách đang nợ, công nợ hiện tại=2.389.000 đ|Đã mua (30 sp)=5.860.000 đ|Trả lại (3 sp)=471.000 đ|Đã chuyển khoản=3.000.000 đ
+nut [*Thu tiền khách>thu-tien][Bán hàng cho khách>03-ban-xuat][Khách trả hàng>khach-tra-hang][Trả tiền cho khách>thu-tien]
+}{
+kv Điện thoại=0903 118 226|Địa chỉ=128 Nguyễn Trãi, Q.5, TP.HCM|Dùng ở=Cửa hàng chính (nơi tạo)|Loại khách=Khách buôn
+nut [Sửa thông tin>sua-khach][Dùng chung>dung-chung][Đổi loại khách>loai-khach][+ Nhập nợ đầu kỳ>no-dau-ky]
+}
+## Lịch sử giao dịch
+tab Tất cả*|Mua bán, trả hàng|Chuyển tiền, tiền mặt
+ky Tất cả
+- Khách trả hàng|14:31 24/12/26 · 3 sản phẩm|471.000 đ>chi-tiet-don
+- Khách trả tiền|14:31 20/12/26 · Chuyển khoản|+3.000.000 đ>lan-thanh-toan
+- Bán / Xuất|14:31 20/12/26 · 30 sản phẩm|5.860.000 đ|l:Còn nợ 2.389.000 đ>chi-tiet-don
+=== chi-tiet-ncc|Xưởng may Minh Phát|khach|hop rong|ncc-hang|Chi tiết NCC hàng
+dau [Xuất PDF]
+{
+so *Đang nợ NCC, công nợ hiện tại=11.000.000 đ|Đã nhập (180 sp)=26.000.000 đ|Đã chuyển khoản cho NCC=15.000.000 đ
+nut [*Trả tiền NCC>thu-tien][Nhập hàng>nhap-hang][Trả hàng NCC>tra-hang-ncc][NCC trả tiền>thu-tien]
+}{
+kv Loại=Nhà cung cấp|Điện thoại=0909 551 820
+nut [Sửa thông tin>sua-khach][+ Nhập nợ đầu kỳ>no-dau-ky]
+}
+## Lịch sử giao dịch
+tab Tất cả*|Nhập, trả hàng|Chuyển tiền, tiền mặt
+ky Tất cả
+- Chi tiền|14:31 15/12/26 · Chuyển khoản|−15.000.000 đ>lan-thanh-toan
+- Nhập hàng|14:31 5/12/26 · 180 sản phẩm|26.000.000 đ|c:Còn nợ 11.000.000 đ>chi-tiet-don
+=== them-moi-nhom|Thêm mới vào nhóm nào?|khach|hop|khach-xuong
+P Mỗi người chỉ thuộc một nhóm. Khi bán, nhập hay gia công, ô chọn chỉ hiện đúng nhóm của màn đó, khỏi chọn nhầm.
+- i:users Khách xưởng|mua hàng ở kho tổng>them-khach
+- i:store Khách chi nhánh Gò Vấp|chỉ hiện khi bán ở chi nhánh này>them-khach
+- i:store Khách chi nhánh Biên Hòa|chỉ hiện khi bán ở chi nhánh này>them-khach
+- i:package-plus NCC hàng|nhập hàng thành phẩm>them-ncc
+- i:ruler NCC vải|nhập vải>them-ncc
+- i:layers NCC nguyên phụ liệu|cúc, chỉ, khóa, mác, bao bì>them-ncc
+- i:factory Đơn vị gia công|cắt, in thêu, may, giặt, hoàn thiện…>them-don-vi
+=== them-khach|Thêm khách xưởng mới|khach|hop|chon-khach|Thêm khách
+o1 Tên=(Tên khách hoặc cửa hàng);;Số điện thoại=(Ví dụ: 0903 118 226);;Địa chỉ=;;Số tài khoản, ngân hàng=;;Ghi chú=¶Ghi chú
+chan [Hủy>khach-xuong][*Lưu vào danh bạ>khach-xuong]
+=== them-ncc|Thêm nhà cung cấp hàng mới|khach|hop|ncc-hang|Thêm NCC (hàng, vải, phụ liệu)
+o1 Tên=(Tên nhà cung cấp)!!Đã có Xưởng may Minh Phát. Thêm số điện thoại hoặc địa chỉ vào tên cho khác.;;Số điện thoại=;;Địa chỉ=;;Số tài khoản, ngân hàng=;;Ghi chú (hàng hay mua, WeChat…)=¶Ghi chú
+chan [Hủy>ncc-hang][*Lưu vào danh bạ>ncc-hang]
+=== sua-khach|Sửa thông tin|khach|hop|chi-tiet-khach|Sửa khách, NCC
+chon Nhóm: Khách hàng*|Nhà cung cấp
+o1 Tên=Chị Lan – Shop thời trang Lan Anh;;Số điện thoại=0903 118 226;;Địa chỉ=128 Nguyễn Trãi, Q.5, TP.HCM;;Số tài khoản, ngân hàng=;;Ghi chú=¶Ghi chú
+chan [-Xóa>hoi-chac-chan][Hủy>chi-tiet-khach][*Lưu>mat-ma-ly-do]
+=== dung-chung|Dùng chung khách giữa các nơi|khach|hop nho|chi-tiet-khach|Dùng chung giữa các nơi
+P **Chị Lan – Shop thời trang Lan Anh**
+p Tích những nơi được chọn khách này khi lập phiếu. Vẫn là một người, một tên; công nợ, lịch sử mua tính riêng từng nơi.
+tich [x] Cửa hàng chính|nơi tạo, luôn dùng;;[x] Chi nhánh Gò Vấp;;[ ] Chi nhánh Biên Hòa
+chan [Hủy>chi-tiet-khach][*Lưu>chi-tiet-khach]
+=== thu-tien|Nhận tiền từ khách|khach|hop nho|chi-tiet-khach|Thu, trả tiền
+P **Chị Lan – Shop thời trang Lan Anh**
+kv *Khách đang nợ=2.389.000 đ
+o1 Số tiền (đ)=#2.389.000
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o1 Ghi chú=(Không bắt buộc)
+chan [Hủy>chi-tiet-khach][*Xác nhận>chi-tiet-khach]
+=== lan-thanh-toan|Khách trả tiền|tien|hop|thu-chi|Chi tiết lần thanh toán
+dau [Xuất PDF]
+P 14:31 20/12/26 · thanh toán kèm đơn hàng
+kv Khách hàng=Chị Lan – Shop thời trang Lan Anh|Điện thoại=0903 118 226
+o1 Số tiền (đ)=#3.000.000
+chon Hình thức: Tiền mặt|Chuyển khoản*
+anh Ảnh chứng từ chuyển khoản|Lưu kèm phiếu để sau này xuất PDF báo thuế.
+anh Ảnh phiếu, hóa đơn
+o1 Ghi chú=(Không bắt buộc)
+p Công nợ hiện tại: 2.389.000 đ, khách đang nợ.
+nut [Xem đơn hàng>chi-tiet-don][Xem khách>chi-tiet-khach][-Xóa>hoi-chac-chan]
+chan [*Lưu sửa đổi>mat-ma-ly-do]
+=== khach-dang-no|Khách đang nợ|khach|hop|khach-xuong|Khách đang nợ (sổ nợ)
+so *Tổng khách đang nợ=20.154.000 đ
+o1 Tìm=(Gõ tên hoặc số điện thoại)
+tich [ ] Hiện cả người hết nợ
+- Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|0918 442 075|14.825.000 đ>so-no
+- Anh Tuấn chợ An Đông|0977 310 554|2.940.000 đ>so-no
+- Chị Lan – Shop thời trang Lan Anh|0903 118 226|2.389.000 đ>so-no
+=== so-no|Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|khach|hop|khach-dang-no|Sổ nợ một người
+P Khách xưởng · 0918 442 075
+kv Tổng tiền hàng=24.825.000 đ|Đã trả=−10.000.000 đ|*Khách còn nợ=14.825.000 đ
+- Bán / Xuất|14:31 23/12/26 · 75 sản phẩm|24.825.000 đ>chi-tiet-don
+- Khách trả tiền|14:31 24/12/26 · Tiền mặt|−10.000.000 đ>lan-thanh-toan
+chan [Danh sách>khach-dang-no][*Thu tiền khách>thu-tien]
+=== shop-dang-no|Shop đang nợ|khach|hop|01-kho|Shop đang nợ (NCC, tiền công)
+so *Tổng shop đang nợ=12.980.000 đ|NCC hàng=11.000.000 đ|NCC vải, NVL=0 đ|Tiền công gia công=1.980.000 đ|Đơn vị vận chuyển=0 đ
+o1 Tìm=(Gõ tên hoặc số điện thoại)
+tich [ ] Hiện cả người hết nợ
+- Xưởng may Minh Phát|NCC hàng · 0909 551 820|11.000.000 đ>chi-tiet-ncc
+- Xưởng may Hòa Bình|Nhà may, tiền công|1.980.000 đ>don-vi-gia-cong
+=== no-dau-ky|Nợ đầu kỳ|khach|hop|chi-tiet-khach|Nợ đầu kỳ của một người
+P **Chị Lan – Shop thời trang Lan Anh**
+p Số nợ cũ còn lại tính đến ngày bắt đầu dùng app. Chỉ cộng vào công nợ, không tính là doanh thu, chi phí hay thu chi, không đổi lãi lỗ.
+chon Chiều nợ: Khách đang nợ shop*|Khách trả dư (shop nợ lại khách)
+o1 Số tiền nợ cũ (đ)=#1.500.000;;Ngày chốt sổ cũ=25/11/2026;;Ghi chú=(Không bắt buộc)
+kv Công nợ hiện tại=2.389.000 đ|*Sau khi lưu=3.889.000 đ
+chan [Hủy>chi-tiet-khach][*Lưu nợ đầu kỳ>chi-tiet-khach]
+=== nhap-no-cu|Nhập nợ cũ (nợ đầu kỳ)|khach|hop rong|khach-xuong|Nhập nợ cũ nhiều người
+P Ghi số nợ còn lại của từng người tính đến ngày bắt đầu dùng app. Người chưa có trong danh bạ sẽ được thêm mới.
+o1 AI điền từ ảnh sổ nợ, file Excel hoặc lời nói=(Ví dụ: chị Lan nợ 5 triệu)[i:paperclip Ảnh, Excel, PDF][AI điền]
+o Loại mặc định cho dòng mới=▾Khách xưởng/Khách chi nhánh Gò Vấp/Khách chi nhánh Biên Hòa/NCC hàng/NCC vải/NCC nguyên phụ liệu/Xưởng Cắt hàng/Xưởng In, thêu/Nhà may/Hàng giặt/Hoàn thiện;;Ngày chốt sổ cũ=25/11/2026
+b Tên|Loại|Số tiền nợ cũ>|Chiều nợ|Ghi chú|
+| <Chị Lan – Shop thời trang Lan Anh>|<▾Khách xưởng/NCC hàng>|<#1.500.000>|<▾Đang nợ/Trả dư>|<>|[i:x=Bỏ dòng]
+| <Xưởng may Minh Phát>|<▾NCC hàng/Khách xưởng>|<#8.000.000>|<▾Đang nợ/Trả dư>|<sổ tay tr. 12>|[i:x=Bỏ dòng]
+| <Tên khách, NCC hoặc xưởng>|<▾Khách xưởng/NCC hàng>|<#0>|<▾Đang nợ/Trả dư>|<>|[i:x=Bỏ dòng]
+nut [+ Thêm dòng]
+kv Khách nợ shop=1.500.000 đ|Shop nợ=8.000.000 đ
+chan [Đóng>khach-xuong][*Lưu 2 khoản nợ cũ>khach-xuong]
+=== chung-tu-ck|Chứng từ chuyển khoản|tien|hop rong|thu-chi
+dau [Xuất Excel][Xuất PDF báo thuế (kèm ảnh)]
+p Mọi khoản chuyển khoản tiền vào và tiền ra. Thêm ảnh còn thiếu, rồi xuất một file PDF gọn.
+ky Tất cả
+tab Tất cả*|Khách, NCC hàng|NCC vải, nguyên phụ liệu|Tiền công|Vốn, chi phí|Chi nhánh
+chon Vào + ra*|Tiền vào|Tiền ra|Chưa có ảnh
+so Tiền vào=3.000.000 đ|Tiền ra=43.000.000 đ|Khoản có ảnh=0 / 4
+- Khách trả tiền · Chị Lan – Shop thời trang Lan Anh|14:31 20/12/2026|+3.000.000 đ|c:Chưa có ảnh|[+ Ảnh]
+- Chi phí hoạt động: Mặt bằng|14:31 17/12/2026|−18.000.000 đ|c:Chưa có ảnh|[+ Ảnh]
+- Trả tiền NCC · Xưởng may Minh Phát|14:31 15/12/2026|−15.000.000 đ|c:Chưa có ảnh|[+ Ảnh]
+- Mua vải (trả ngay)|14:31 10/12/2026|−10.000.000 đ|c:Chưa có ảnh|[+ Ảnh]
+=== ghi-chi-phi|Ghi khoản vốn, chi|cp|hop|khoan-chi|Ghi chi phí hoạt động
+tab Góp vốn>ghi-gop-von|Chi đầu tư>ghi-dau-tu|Chi phí hoạt động*>ghi-chi-phi|Rút tiền>ghi-rut-tien
+p Chi phí phát sinh khi kinh doanh (mặt bằng, lương, điện nước…). Được trừ vào lợi nhuận của kỳ đó.
+o1 Của nơi nào=▾Cửa hàng chính/Chi nhánh Gò Vấp/Chi nhánh Biên Hòa~~Khoản này tính vào lãi lỗ của nơi được chọn, báo cáo tổng vẫn cộng đủ.
+## Các hạng mục
+p Điền tiền vào hạng mục nào có chi, bỏ trống hạng mục không chi.
+- i:users Lương nhân viên|Thêm nhân viên, điền lương hàng loạt|0 đ>bang-luong
+o Mặt bằng (đ)=#18.000.000;;Điện, nước, mạng (đ)=#0;;Vận chuyển (đ)=#0;;Quảng cáo (đ)=#0;;Bao bì (đ)=#0;;Khác (đ)=#0
+o1 Hạng mục khác=(Ví dụ: Sửa máy)[+ Thêm hạng mục]
+kv *Tổng=18.000.000 đ
+chon Thanh toán: Chưa thanh toán*|Đã thanh toán
+p Mặc định là chưa thanh toán. Khi trả tiền, mở khoản này và bấm Thanh toán.
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>khoan-chi][*Lưu khoản này>khoan-chi]
+=== ghi-gop-von|Ghi khoản vốn, chi|cp|hop|khoan-chi|Ghi góp vốn
+tab Góp vốn*>ghi-gop-von|Chi đầu tư>ghi-dau-tu|Chi phí hoạt động>ghi-chi-phi|Rút tiền>ghi-rut-tien
+p Tiền bỏ thêm vào shop. Cộng vào Vốn ban đầu và Tồn quỹ, không tính là doanh thu hay lãi.
+o1 Hạng mục=Góp thêm vốn;;Số tiền (đ)=#50.000.000
+chon Hình thức: Tiền mặt|Chuyển khoản*
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>khoan-chi][*Lưu khoản này>khoan-chi]
+=== ghi-dau-tu|Ghi khoản vốn, chi|cp|hop|khoan-chi|Ghi chi đầu tư
+tab Góp vốn>ghi-gop-von|Chi đầu tư*>ghi-dau-tu|Chi phí hoạt động>ghi-chi-phi|Rút tiền>ghi-rut-tien
+p Tiền mua tài sản dùng lâu dài (máy may, kệ tủ, sửa sang cửa hàng). Không trừ thẳng vào lãi, không phân bổ vào mã hàng.
+o1 Hạng mục=Máy móc, thiết bị
+nut [Máy móc, thiết bị][Sửa sang cửa hàng][Kệ, tủ, trang trí][Khác]
+o1 Số tiền (đ)=#64.000.000
+chon Thanh toán: Chưa thanh toán*|Đã thanh toán
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>khoan-chi][*Lưu khoản này>khoan-chi]
+=== ghi-rut-tien|Ghi khoản vốn, chi|cp|hop|khoan-chi|Ghi rút tiền
+tab Góp vốn>ghi-gop-von|Chi đầu tư>ghi-dau-tu|Chi phí hoạt động>ghi-chi-phi|Rút tiền*>ghi-rut-tien
+p Tiền chủ lấy ra khỏi gian hàng để dùng riêng. Làm tiền và Vốn thực tế giảm. Không phải chi phí, không trừ vào lãi.
+o1 Hạng mục=Chủ lấy lãi
+nut [Chi tiêu cá nhân, gia đình][Chủ lấy lãi][Việc chung ngoài shop][Trả nợ riêng][Đầu tư riêng][Cho mượn][Khác]
+o1 Số tiền (đ)=#5.000.000
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>khoan-chi][*Lưu khoản này>khoan-chi]
+=== chon-khoan|Ghi khoản nào?|cp|hop nho|chi-phi-tong-quan|Chọn: lương hay chi đầu tư
+- i:users Lương nhân viên|Bảng lương nhiều nhân viên: lương tháng, ngày nghỉ, app tự tính số còn lại>bang-luong
+- i:package Chi đầu tư|Mua máy móc, kệ tủ, sửa sang cửa hàng>ghi-dau-tu
+=== bang-luong|Lương nhân viên|cp|hop rong|ghi-chi-phi|Bảng lương nhân viên
+o Của nơi nào=▾Cửa hàng chính/Chi nhánh Gò Vấp/Chi nhánh Biên Hòa;;Ngày công 1 tháng=#30~~Lương 1 ngày = lương tháng ÷ ngày công.
+p Ứng lương: bấm Xác nhận là lưu ngay, lấy từ chuyển khoản, ngày 25/12. Đổi ở ô Hình thức, Ngày bên dưới.
+b Nhân viên|Lương tháng (đ)>|Ngày nghỉ>|Ứng lương (đ)>|Còn lại>|
+| <Trần Văn Kho>//Đã ứng 1.500.000 đ: 05/12 500.000 · 15/12 1.000.000|<#9.000.000>|<#2>|<(Số tiền)>[Xác nhận]|6.900.000 đ|[i:x=Bỏ dòng]
+| <Nguyễn Thị Thanh Hương>//Đã ứng 12.000.000 đ: 10/12 12.000.000|<#11.500.000>|<#0>|<(Số tiền)>[Xác nhận]|l:−500.000 đ|[i:x=Bỏ dòng]
+|= Tổng|20.500.000|2||6.900.000 đ|
+nut [+ Thêm nhân viên]
+chon Thanh toán: Chưa thanh toán*|Đã thanh toán
+chon Hình thức: Tiền mặt|Chuyển khoản*
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>ghi-chi-phi][*Lưu lương>khoan-chi]
+=== thanh-toan-khoan|Thanh toán chi phí hoạt động|cp|hop nho|khoan-chi|Thanh toán khoản chi
+P **Điện, nước, mạng**
+kv *Còn chưa thanh toán=2.450.000 đ
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o1 Ngày thanh toán=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>khoan-chi][*Xác nhận đã thanh toán>khoan-chi]
+=== chi-tiet-khoan|Chi phí hoạt động #3|cp|hop|khoan-chi|Chi tiết khoản vốn, chi
+P 14:31 17/12/26 · Người làm: Nguyễn Thị Thanh Hương
+kv Hạng mục=Mặt bằng|Của nơi=Cửa hàng chính|Hình thức=Chuyển khoản|Trạng thái=Đã thanh toán|*Số tiền=18.000.000 đ
+p Được trừ vào lợi nhuận của kỳ đó.
+anh Ảnh phiếu, hóa đơn
+chan [-Xóa>hoi-chac-chan][Xuất PDF][Sửa>mat-ma-ly-do]
+=== ton-quy|Tồn quỹ|bc|hop rong|bao-cao
+so *Tồn quỹ, tiền đang có thật=256.776.000 đ|Tiền mặt=11.126.000 đ|Trong tài khoản (ngân hàng)=245.650.000 đ
+p Tính từ lúc dùng app đến hôm nay. Khoản chi vượt số đang có ở bên nào thì phần thiếu tự trừ sang bên kia.
+{
+## Tiền mặt
+b Khoản|Số tiền>
+| Khách trả tiền (kho tổng)|+10.370.000 đ
+| Thu tiền ở chi nhánh|+756.000 đ
+| Tự trừ từ tài khoản bù tiền mặt|+350.000 đ
+| Mua vải, NVL|−350.000 đ
+|= Còn lại|11.126.000 đ
+}{
+## Trong tài khoản
+b Khoản|Số tiền>
+| Khách trả tiền (kho tổng)|+3.000.000 đ
+| Góp vốn|+350.000.000 đ
+| Trả NCC hàng, hoàn tiền khách|−15.000.000 đ
+| Mua vải, NVL|−10.000.000 đ
+| Chi phí hoạt động|−18.000.000 đ
+| Chi đầu tư|−64.000.000 đ
+| Tự trừ bù tiền mặt|−350.000 đ
+|= Còn lại|245.650.000 đ
+}
+## Tồn quỹ đầu kỳ [+ Nhập tồn quỹ đầu kỳ>ton-quy-dau-ky]
+p Chưa nhập tồn quỹ đầu kỳ. Tiền có sẵn trước khi dùng app chỉ cộng vào Tồn quỹ, không tính là doanh thu hay lãi.
+chan [Rút tiền>ghi-rut-tien][Kết sổ>ket-so]
+=== ton-quy-dau-ky|Nhập tồn quỹ đầu kỳ|bc|hop|ton-quy
+P Số tiền bạn đang có sẵn khi bắt đầu dùng app (tồn quỹ kỳ trước). Không tính là doanh thu, không vào lãi lỗ.
+o1 Ngày (mặc định là ngày đầu tiên có dữ liệu)=25/11/2026;;Tiền mặt đang có (đ)=#0;;Tiền trong tài khoản (đ)=#0;;Lý do, ghi chú=Tồn quỹ kỳ trước, trước khi dùng app
+chan [Quay lại>ton-quy][*Lưu tồn quỹ đầu kỳ>ton-quy]
+=== von-ban-dau|Vốn ban đầu|bc|hop|bao-cao
+so *Vốn ban đầu=350.000.000 đ
+p Số vốn chốt lúc bắt đầu dùng app. Giá hàng sau này lên hay xuống cũng không đổi. Chỉ tăng khi bạn bổ sung vốn.
+b Khoản|Số tiền>
+| **Tiền có sẵn đầu kỳ**|0 đ
+| Tiền mặt|0 đ
+| Tiền trong tài khoản|0 đ
+| **Hàng, NVL, vải tồn đầu kỳ**|0 đ
+| Hàng thành phẩm ở kho chính|0 đ
+| Hàng ở các chi nhánh|0 đ
+| Nguyên vật liệu|0 đ
+| Vải|0 đ
+| **Công nợ đầu kỳ**|0 đ
+| Khách đang nợ shop (cộng)|+0 đ
+| Shop nợ nhà cung cấp (trừ)|−0 đ
+| Shop nợ tiền công xưởng (trừ)|−0 đ
+| **Vốn bổ sung**|350.000.000 đ
+|= Vốn ban đầu|350.000.000 đ
+## Các lần bổ sung vốn
+- Góp thêm vốn|25/11/2026 · Chuyển khoản · Nguyễn Thị Thanh Hương|+350.000.000 đ||[-Xóa]
+chan [*+ Bổ sung vốn>bo-sung-von]
+=== bo-sung-von|Bổ sung vốn|bc|hop nho|von-ban-dau
+P Tiền bạn bỏ thêm vào shop. Cộng vào Vốn ban đầu và Tồn quỹ, không tính là doanh thu hay lãi.
+o1 Ngày=25/12/2026;;Số tiền (đ)=#50.000.000;;Bỏ vào=▾Tiền mặt/Tài khoản (chuyển khoản);;Lý do=Bổ sung vốn
+chan [Quay lại>von-ban-dau][*Lưu bổ sung vốn>von-ban-dau]
+=== von-thuc-te|Vốn thực tế|bc|hop|bao-cao
+so *Vốn thực tế=513.857.000 đ
+p Toàn bộ tiền và hàng shop đang có lúc này, cộng tiền khách còn nợ.
+b Khoản|Số tiền>
+| **Tiền** (tiền mặt + tài khoản)|256.776.000 đ
+| **Hàng, NVL, vải** (theo giá vốn)|236.497.000 đ
+| Hàng thành phẩm ở kho chính|198.257.000 đ
+| Chi nhánh Gò Vấp|4.372.000 đ
+| Chi nhánh Biên Hòa|0 đ
+| Hàng đang sản xuất|1.980.000 đ
+| Nguyên vật liệu|3.328.000 đ
+| Vải|28.560.000 đ
+| **Khách đang nợ shop**|20.154.000 đ
+| **Đã trả trước** cho NCC, xưởng|430.000 đ
+|= Vốn thực tế|513.857.000 đ
+## Shop còn nợ (chưa trừ ở số trên) 12.980.000 đ
+b Khoản|Số tiền>
+| Nhà cung cấp hàng|11.000.000 đ
+| Nhà cung cấp NVL, vải|0 đ
+| Tiền công xưởng gia công|1.980.000 đ
+| Khách trả trước, trả dư|0 đ
+| Đơn vị vận chuyển|0 đ
+xep Vì sao So với vốn ban đầu khác lãi
+p Tiền mua máy móc, tiền rút ra và hàng tồn đầu kỳ làm vốn thay đổi nhưng không nằm trong lãi của kỳ.
+/xep
+=== ket-so|Kết sổ cuối ngày|ks|hop rong|bao-cao
+dau [Xuất PDF]
+ky Hôm nay
+P **Hôm nay 25/12/2026**
+{
+## Tiền
+so *Thu trừ chi trong ngày=370.000 đ|Thu tiền mặt=370.000 đ|Thu chuyển khoản=0 đ|Chi tiền mặt=0 đ|Chi chuyển khoản=0 đ|Tiền mặt chênh lệch=370.000 đ
+## Lãi
+so Lãi gộp (doanh thu trừ giá vốn)=1.590.000 đ|Chi phí hoạt động=0 đ|Lãi ròng=1.590.000 đ
+## Hàng bán
+so Phiếu bán=2|Sản phẩm bán ra=14|Doanh thu=3.310.000 đ|Khách còn nợ từ phiếu trong ngày=2.940.000 đ
+b Mã hàng|SL>|Tiền>
+| QS-1140//Quần short kaki túi hộp nam|12|2.940.000 đ
+| AT-2601//Áo thun cổ tròn cotton 2 chiều|2|370.000 đ
+}{
+## Đếm tiền mặt
+kv *Tiền mặt trên sổ=11.126.000 đ
+o1 Tiền mặt đếm được (đ)=#11.100.000;;Ghi chú=(Không bắt buộc)
+p! Lệch −26.000 đ. Chênh lệch chỉ ghi lại để đối chiếu, không sửa Tồn quỹ.
+nut [*Chốt sổ ngày][Các ngày đã chốt (3)]
+}
+=== don-vi-van-chuyen|Đơn vị vận chuyển|khach|hop|khach-xuong
+p Phí shop trả cho bên chở hàng. Chưa trả thì là nợ của đơn vị đó.
+tab Tất cả*|Cửa hàng chính|Chi nhánh Gò Vấp|Chi nhánh Biên Hòa
+so *Tổng đang nợ=350.000 đ
+- Chành xe Thành Bưởi|1900 6079 · Cửa hàng chính · dùng chung|350.000 đ|c:Còn nợ>chi-tiet-van-chuyen
+- Xe Tùng|0906 118 340 · Chi nhánh Gò Vấp|0 đ|t:Hết nợ>chi-tiet-van-chuyen
+chan [*+ Thêm đơn vị>them-van-chuyen]
+=== chi-tiet-van-chuyen|Chành xe Thành Bưởi|khach|hop|don-vi-van-chuyen|Chi tiết đơn vị vận chuyển
+P 1900 6079 · Cửa hàng chính · dùng chung
+so *Còn nợ=350.000 đ|Tổng phí=850.000 đ|Đã trả=500.000 đ
+## Các chuyến
+b Ngày, nội dung|Phí>
+| 22/12/26//Chuyển hàng #4 đi Chi nhánh Gò Vấp|350.000 đ
+| 10/12/26//Cước nhập vải #1, VK-KAKI|500.000 đ
+## Các lần trả
+- 12/12/26 · Tiền mặt|Nguyễn Thị Thanh Hương|−500.000 đ||[-Hủy]
+nut [Sửa>them-van-chuyen][Dùng chung>dung-chung][-Xóa]
+chan [*Thanh toán>tra-van-chuyen]
+=== tra-van-chuyen|Trả tiền vận chuyển|khach|hop nho|chi-tiet-van-chuyen
+kv *Đang nợ Chành xe Thành Bưởi=350.000 đ
+chon Trả bằng: Đồng*|Tệ
+o1 Số tiền trả (đ)=#350.000[Trả hết]
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o1 Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Quay lại>chi-tiet-van-chuyen][*Lưu lần trả>chi-tiet-van-chuyen]
+=== them-van-chuyen|Thêm đơn vị vận chuyển|khach|hop|don-vi-van-chuyen
+o1 Tên đơn vị vận chuyển=(Ví dụ: Xe Tùng, Viettel Post);;Số điện thoại=;;Địa chỉ=;;Ghi chú=¶Ghi chú
+chan [Quay lại>don-vi-van-chuyen][*Lưu>don-vi-van-chuyen]
+=== ton-dau-ky-hang|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: hàng thành phẩm
+dau [i:download Tải file mẫu][Nhập tồn từ Excel>ton-tu-excel]
+p Hàng và nguyên liệu đã có sẵn trước khi dùng app. Không tạo nợ nhà cung cấp, không trừ Tồn quỹ, không tính vào lãi lỗ.
+tab Hàng thành phẩm*>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
+o Tìm=(Mã hàng, tên hàng)[+ Tạo mã hàng mới>tao-ma];;Ngày tồn đầu kỳ=25/11/2026
+xep AK-7701 · Áo khoác gió 2 lớp unisex
+p Bấm để điền số lượng.
+/xep
+xep AT-2601 · Áo thun cổ tròn cotton 2 chiều|1
+b= Màu|S|M|L|XL|SL tổng
+| Đen|<20>|<30>|<20>|<10>|<0>
+| Trắng|<0>|<0>|<0>|<0>|<60>
+| Be|<0>|<0>|<0>|<0>|<0>
+/xep
+xep DM-0893 · Đầm maxi voan hoa nhí tay phồng dáng dài phối bèo chân váy
+p Bấm để điền số lượng.
+/xep
+kv Đã điền=140 cái|*Giá trị theo giá vốn=12.880.000 đ
+chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
+=== ton-dau-ky-chi-nhanh|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: hàng ở chi nhánh
+dau [i:download Tải file mẫu][Nhập tồn từ Excel>ton-tu-excel]
+tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh*>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
+o Chi nhánh=▾Chi nhánh Gò Vấp/Chi nhánh Biên Hòa;;Ngày tồn đầu kỳ=25/11/2026;;^Tìm=(Mã hàng, tên hàng)
+xep SM-3012 · Sơ mi lụa công sở tay dài|1
+b= Màu|S|M|L|SL tổng
+| Trắng|<4>|<6>|<2>|<0>
+| Xanh nhạt|<0>|<0>|<0>|<0>
+| Hồng|<0>|<0>|<0>|<0>
+/xep
+kv Đã điền=12 cái
+chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
+=== ton-dau-ky-nvl|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: nguyên vật liệu
+tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu*>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
+o Tìm=(Mã NVL, tên)[+ Tạo mã NVL>tao-nvl];;Ngày tồn đầu kỳ=25/11/2026
+b Nguyên vật liệu|Đang còn>|Số lượng có sẵn>|Đơn giá (đ)>
+| CUC-15//Cúc nhựa 15 ly|80 cái|<#0>|<#350>
+| DK-20//Dây kéo 20 cm|1.500 cái|<#1.500>|<#2.200>
+kv *Giá trị=3.300.000 đ
+chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
+=== ton-dau-ky-vai|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: vải
+tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải*>ton-dau-ky-vai|Đang sản xuất>ton-dau-ky-xuong
+o Mã vải=▾VK-KAKI · Kaki thun 2 da[+ Tạo mã vải>nhap-vai];;Ngày tồn đầu kỳ=25/11/2026
+chon Đơn vị nhập: Yard (y)*|Mét (m)
+b Màu|Số yard từng cây|Mét>|
+| <Đen>|<113,7 115,9>|210|[i:x=Bỏ màu]
+| <Rêu>|<114,8 114,8>|210|[i:x=Bỏ màu]
+nut [+ Thêm màu]
+o 1 y bằng bao nhiêu mét=#0,9144;;Giá 1 m (đ)=#68.000
+kv *4 cây, 459,2 y=420 m
+chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
+=== ton-dau-ky-xuong|Nhập tồn đầu kỳ|dk|hop rong|01-kho|Tồn đầu kỳ: đang sản xuất
+tab Hàng thành phẩm>ton-dau-ky-hang|Hàng ở chi nhánh>ton-dau-ky-chi-nhanh|Nguyên vật liệu>ton-dau-ky-nvl|Vải>ton-dau-ky-vai|Đang sản xuất*>ton-dau-ky-xuong
+p Hàng đang nằm ở xưởng lúc bắt đầu dùng app.
+o Đang ở nơi nào=▾Xưởng may Hòa Bình · Nhà may/Giặt Tân Bình · Hàng giặt/Tổ hoàn thiện[+ Thêm xưởng>them-don-vi];;Ngày tồn đầu kỳ=25/11/2026
+b Mã, màu|Số lượng>|Giá trị 1 cái (đ)>|
+| QJ-5528//Xanh đậm|<#90>|<#96.000>|[i:x=Bỏ dòng]
+nut [+ Thêm mã]
+kv *Giá trị hàng ở xưởng=8.640.000 đ
+chan [Đóng>01-kho][*Lưu tồn đầu kỳ>01-kho]
+=== ton-tu-excel|Nhập tồn từ Excel|dk|hop rong|ton-dau-ky-hang|Nhập tồn từ Excel: xem trước
+P File ton-kho-t12.xlsx: 3 dòng đúng, 1 dòng lỗi.
+p! Đã nhập tồn đầu kỳ trước đó cho AT-2601. Lưu nữa thì số cộng thêm.
+b Dòng|Mã, màu, size|Đang có>|Nhập>|Kết quả
+| 2|AT-2601 Đen M|165|30|t:Đúng
+| 3|AT-2601 Đen L|138|20|t:Đúng
+| 4|QS-1140 Rêu 30|14|12|t:Đúng
+| 5|QS-1140 Xám 30||8|l:Mã không có màu Xám
+nut [Tải file mẫu][i:upload Chọn file khác]
+chan [Không nhập>ton-dau-ky-hang][*Lưu tồn đầu kỳ (3 dòng)>01-kho]

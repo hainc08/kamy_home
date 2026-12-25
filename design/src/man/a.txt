@@ -1,0 +1,118 @@
+=== dang-nhap|Đăng nhập||tron
+html <div class="logo">kamyhome</div><h1>Đăng nhập</h1>
+o1 Tài khoản=huong;;Mật khẩu=matkhau123
+nut [*Đăng nhập>01-kho]
+p Quên mật khẩu? Liên hệ quản trị để được đặt lại.
+=== dang-nhap-loi|Đăng nhập: báo lỗi||tron
+html <div class="logo">kamyhome</div><h1>Đăng nhập</h1>
+o1 Tài khoản=huong;;Mật khẩu=sai!!Sai tài khoản hoặc mật khẩu. Kiểm tra lại rồi thử lần nữa.
+nut [*Đăng nhập>01-kho]
+p Quên mật khẩu? Liên hệ quản trị để được đặt lại.
+=== man-cho|Màn chờ lúc mở app||tron
+html <div class="logo">kamyhome</div><h1>Đang mở kamyhome…</h1><div class="cho"></div><div class="cho" style="width:75%"></div><div class="cho" style="width:50%"></div>
+p Đang tải dữ liệu.
+=== man-cho-cham|Màn chờ: mạng chậm||tron
+html <div class="logo">kamyhome</div><h1>Mạng đang chậm</h1>
+P Vẫn đang tải dữ liệu, lâu hơn bình thường. Bạn có thể chờ thêm hoặc tải lại trang.
+nut [*Tải lại>man-cho]
+=== mat-ket-noi|Màn chờ: không kết nối được||tron
+html <div class="logo">kamyhome</div><h1>Không kết nối được</h1>
+P Máy chưa vào được phần mềm. Kiểm tra Wi-Fi hoặc 4G rồi bấm Tải lại.
+nut [*Tải lại>man-cho]
+=== mat-mang|Mất mạng khi đang dùng|don|man||Dải báo mất mạng
+p? Mất kết nối, đang thử lại. Số liệu có thể chưa mới. Phần đang làm vẫn giữ trên máy này.
+lenh Tìm đơn hoặc hỏi AI|Tìm bằng AI
+ky Tất cả
+- Anh Tuấn chợ An Đông|13:31 25/12/26 · Bán / Xuất · 12 sản phẩm|2.940.000 đ|l:Còn nợ>chi-tiet-don
+- Khách lẻ|11:31 25/12/26 · Bán / Xuất · 2 sản phẩm|370.000 đ|t:Đã trả đủ>chi-tiet-don
+- Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|14:31 23/12/26 · Bán / Xuất · 75 sản phẩm|24.825.000 đ|l:Còn nợ>chi-tiet-don
+=== 404|Không tìm thấy trang||tron||404 (đề xuất, app chưa có)
+html <div class="logo">kamyhome</div><h1>Không tìm thấy trang này</h1>
+P Đường dẫn sai hoặc trang đã được chuyển đi.
+nut [*Về trang Kho>01-kho]
+=== trang-thai|Trạng thái mẫu: đang tải, trống, lỗi|don|man||Mẫu đang tải, trống, lỗi
+# Đang tải
+html <div aria-label="Đang tải"><div class="cho"></div><div class="cho" style="width:80%"></div><div class="cho" style="width:60%"></div></div>
+# Trống
+trong receipt|Không có đơn nào trong thời gian này.|[Xem tất cả]
+# Lỗi tải
+trong wifi-off|Chưa tải được danh sách. Kiểm tra mạng rồi thử lại.|[*Thử lại]
+# Lỗi ở ô nhập
+o Số tiền=#0!!Nhập số tiền lớn hơn 0.;;Nhà cung cấp=▾Chưa chọn!!Phiếu nhập phải có nhà cung cấp.
+# Thông báo sau khi làm
+p+ Đã lưu phiếu bán #31.
+p? Chưa lưu được. Kiểm tra mạng rồi bấm lưu lại, phiếu không bị ghi hai lần.
+=== viec-giao|Đơn cần giao|Lê Tuấn Giao · Nhân viên giao|viec||Người giao: Đơn giao
+tab Đơn giao*>viec-giao|Tìm mã>viec-tim-ma|Sắp hàng>viec-sap-hang
+o Ngày giao=25/12/2026[Hôm nay]
+so *Tổng số đơn=3|Chưa giao=2|Đã giao=1
+- Chị Lan – Shop thời trang Lan Anh|0903 118 226 · 128 Nguyễn Trãi, Q.5, TP.HCM · AT-2601 Be S, 6 cái|6 cái|c:Chưa giao|[i:phone Gọi][*Mở đơn, chốt số>viec-chot-don]
+- Shop Mẹ Bắp – Quần áo trẻ em và đồ bộ mặc nhà|0938 224 610 · Chưa có địa chỉ, hỏi lại shop · 2 mã|24 cái|c:Đang xin hủy|[i:phone Gọi][Mở đơn, chốt số>viec-chot-don]
+- Anh Tuấn chợ An Đông|0977 310 554 · Chợ An Đông, Q.5 · SM-3012 Hồng L, 4 cái · xong lúc 10:20|4 cái|x:Chờ chủ shop xác nhận
+=== viec-chot-don|Chốt đơn giao|Chị Lan – Shop thời trang Lan Anh|viec|viec-giao|Người giao: chốt số thực giao
+kv Người nhận=Chị Lan – Shop thời trang Lan Anh|Điện thoại=0903 118 226|Địa chỉ=128 Nguyễn Trãi, Q.5, TP.HCM|Ghi chú=Khách lấy chiều nay
+nut [i:phone Gọi khách]
+## Hàng
+b Hàng|Cần>|Thực tế>
+| AT-2601//Be · S|6|<#6>
+| AT-2601//Đen · M|10|<#8>
+|= Tổng|16|14
+p Số thực tế chỉ nhập số nguyên, dòng không có hàng thì ghi 0.
+xep Không giao được?
+o1 Lý do hủy đơn=▾Chọn lý do/Hết hàng/Khách không nhận/Không liên lạc được/Khác
+nut [-Gửi yêu cầu hủy]
+/xep
+chan [Quay lại>viec-giao][*Hoàn thành đơn hàng>viec-giao]
+=== viec-tim-ma|Tìm mã|Lê Tuấn Giao · Nhân viên giao|viec|viec-giao|Người giao: Tìm mã, vị trí
+tab Đơn giao>viec-giao|Tìm mã*>viec-tim-ma|Sắp hàng>viec-sap-hang
+o1 Tìm mã hàng=AT-2601~~Gõ mã, tên hoặc màu để xem số còn và vị trí để hàng.
+## AT-2601 · Áo thun cổ tròn cotton 2 chiều
+ton AT-2601
+kv Cửa hàng chính=1.643 cái|Chi nhánh Gò Vấp=26 cái|Đang chuyển=0 cái
+o1 Vị trí để hàng ở cửa hàng chính=Kệ A2, tầng 3[*Lưu vị trí]
+p Số còn ở cửa hàng chính đã trừ hàng đã bán, chưa trừ phiếu sắp hàng đang chờ.
+=== viec-sap-hang|Sắp hàng|Lê Tuấn Giao · Nhân viên giao|viec|viec-giao|Người giao: phiếu sắp hàng
+tab Đơn giao>viec-giao|Tìm mã>viec-tim-ma|Sắp hàng*>viec-sap-hang
+nut [*+ Phiếu sắp hàng>viec-sap-moi]
+- Chị Lan – Shop thời trang Lan Anh|AT-2601 Be S 6 · Bán tại cửa hàng · 12:35 25/12/26|6 cái|c:Chờ duyệt|[Sửa>viec-sap-moi][-Hủy phiếu]
+- Chi nhánh Gò Vấp|QS-1140 Rêu 30 10, Đen 32 5 · 09:10 24/12/26|15 cái|t:Đã chuyển hàng
+- Anh Tuấn chợ An Đông|SM-3012 Hồng L 4 · 12:35 23/12/26|4 cái|t:Đã thành phiếu bán
+=== viec-sap-moi|Phiếu sắp hàng mới|Lê Tuấn Giao · Nhân viên giao|viec|viec-sap-hang|Người giao: lập phiếu sắp hàng
+p Không điền giá. Người duyệt xem lại giá rồi chuyển thành phiếu bán; lúc đó kho mới bị trừ.
+o1 Khách hoặc chi nhánh nhận hàng (bắt buộc)=Chị Lan – Shop thời trang Lan Anh[Đổi]
+chon Kênh bán: Cửa hàng*|Online
+## Hàng
+luoi AT-2601
+o1 Tìm mã để thêm=(Gõ mã, tên hoặc màu);;Ghi chú cho người duyệt=¶Ghi chú
+chan [Thôi>viec-sap-hang][*Lưu phiếu sắp hàng>viec-sap-hang]
+=== viec-cat|Việc cắt|Phạm Văn Cắt · Nhân viên cắt|viec||Người cắt: việc cần làm
+so *Tổng cần làm=2|Đang làm=1|Chưa làm=1
+nut [i:scissors Cắt hàng trực tiếp>viec-cat-tu]
+- Phiếu #2 · QJ-5528 Quần jean ống rộng lưng cao|08:36 25/12 · Xanh nhạt 240 cái · Ghi chú: Cắt gấp trước thứ 6|240 cái|c:Chưa làm|[*Mở phiếu, bắt đầu cắt>bao-cat]
+- Phiếu #1 · AT-2601 Áo thun cổ tròn cotton 2 chiều|Hôm qua 16:20 · Đen 300 cái, Trắng 150 cái · Tự cắt|450 cái|Đang làm|[*Làm tiếp>bao-cat][-Bỏ phiếu tự cắt]
+## Đã cắt
+- Phiếu #0 · QS-1140 Quần short kaki túi hộp nam|24/12/26 · Rêu 120 cái|120 cái|t:Đã cắt
+=== viec-cat-tu|Cắt hàng trực tiếp|Phạm Văn Cắt · Nhân viên cắt|viec|viec-cat|Người cắt: tự lập phiếu
+p Chọn mã và màu sẽ cắt. Bước sau chọn vải, điền số đã cắt rồi bấm xác nhận là hoàn thành phiếu.
+o1 Tìm mã để cắt=QJ-5528
+- QJ-5528 · Quần jean ống rộng lưng cao|đã chọn 1 màu
+tich [ ] Xanh đậm;;[x] Xanh nhạt
+o1 Ghi chú=¶Ghi chú
+chan [Thôi>viec-cat][*Bắt đầu cắt>bao-cat]
+=== bao-cat|Báo đã cắt|Phạm Văn Cắt · Phiếu #2|viec|viec-cat|Người cắt: màn báo cắt (không giá)
+p Điền số lượng theo size của từng màu, ô "đã cắt" tự cộng. Chỉ hiện các màu đã chốt trên phiếu cắt, kể cả cây vải cần lấy.
+## QJ-5528 · Quần jean ống rộng lưng cao [+ Màu][Bỏ]
+b= Màu|26|27|28|29|30
+| Xanh nhạt|<48>|<48>|<48>|<48>|<46>
+kv *Đã cắt=238 / 240 cái
+nut [+ Cắt thêm màu khác (ngoài phiếu)]
+## Vải cắt [i:ruler Chọn vải>chon-cay]
+- VK-KAKI · Kaki thun 2 da · Đen|2 cây: 104 m, 106 m · định mức 1,1 m/cái|210 m|x:đã chọn
+o Số mét dùng cho 1 cái=#1,1;;Vải thừa đo được (m)=#8~~Thừa thì bước sau chọn cách xử lý.
+o1 Gõ mã hàng đã cắt=(Thêm mã khác)
+chan [Thôi>viec-cat][*Tiếp tục: kiểm tra, báo đã cắt>vai-thua]
+=== viec-loi-chi-nhanh|Tài khoản chưa có chi nhánh||tron||Tài khoản chi nhánh không còn hoạt động
+html <div class="logo">kamyhome</div><h1>Chưa có chi nhánh</h1>
+P Chi nhánh của tài khoản này không còn hoạt động. Nhờ Admin hoặc Chủ shop chọn lại chi nhánh ở mục Nhân viên.
+nut [*Tải lại]
+nut [Đăng xuất>dang-nhap]

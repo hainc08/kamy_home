@@ -1,0 +1,260 @@
+=== cai-dat|Cài đặt|cd|man|01-kho
+dau [Phiếu đã hủy, xóa, sửa>phieu-da-huy][Phiếu còn thiếu thông tin>phieu-thieu][*Lưu cài đặt]
+{
+# Cần kiểm tra
+- Bán / Xuất #31 giá thấp hơn giá vốn|QS-1140 · 25/12/26||c:Cần xem>can-kiem-tra
+# Trên máy này
+chon Giao diện: Sản xuất quần áo / bán hàng*|Bán vải
+chon Ngôn ngữ: Tiếng Việt*|English|中文
+chon Cỡ chữ: Nhỏ|Vừa*|To|Rất to
+tich [ ] Ẩn chữ chú thích, giải thích|Bỏ các dòng chữ nhỏ giải thích cho gọn. Cảnh báo, lỗi vẫn hiện.
+# Thông tin cửa hàng
+p In lên hóa đơn, phiếu, tem và file PDF.
+o1 Tên cửa hàng=kamyhome;;Địa chỉ=;;Số điện thoại=
+anh Logo|Chưa có logo
+# Màu giao diện
+chon Hồng (mặc định)*|Xanh dương|Xanh lá|Tím|Cam|Xanh ngọc|Nâu|Đen
+# Mặc định khi làm phiếu, tạo mã
+chon Cách trả tiền hay dùng: Tiền mặt*|Chuyển khoản
+o1 Màu hay dùng khi tạo mã (cách nhau dấu phẩy)=Đen, Trắng;;Size hay dùng khi tạo mã=S, M, L
+}{
+# Đổi tên các mục [Về tên mặc định]
+p Chỉ đổi tên hiển thị, dữ liệu giữ nguyên. Để trống là dùng tên mặc định.
+xep 12 tên mục
+o Tab nhập hàng=(Nhập hàng);;Tab bán/xuất=(Bán / Xuất);;Tab khách trả hàng=(Khách trả hàng);;Tab trả hàng NCC=(Trả hàng NCC);;Tab phiếu sắp hàng=(Phiếu sắp hàng);;Tab hàng đang sản xuất=(Khu vực sản xuất);;Tab các khoản chi/đầu tư=(Nguyên vật liệu / chi phí);;Công đoạn cắt hàng=(Cắt hàng);;Công đoạn in, thêu=(In, thêu);;Công đoạn nhà may=(Nhà may);;Công đoạn giặt=(Hàng giặt);;Công đoạn hoàn thiện=(Hoàn thiện)
+/xep
+# Ẩn các mục không dùng
+p Mục được tích sẽ ẩn với mọi người dùng gian hàng này.
+xep Menu chính
+tich [ ] Nút nhập, xuất ở trang đầu;;[ ] Khách;;[ ] Đơn hàng;;[ ] Thanh toán;;[ ] Báo cáo;;[ ] Bàn giao
+/xep
+xep Các loại phiếu
+tich [ ] Nhập hàng;;[ ] Bán / Xuất;;[ ] Khách trả hàng;;[ ] Trả hàng NCC;;[ ] Phiếu sắp hàng;;[ ] Khu vực sản xuất
+/xep
+# Dữ liệu và bảo mật
+- i:lock Mật mã sửa, hủy, xóa|Đã bật (đặt lúc 14:55 25/12/2026)|||[Đổi mật mã>dat-mat-ma]
+- i:lock Mật khẩu bảo mật|Bảo vệ chức năng xóa toàn bộ dữ liệu|||[Đặt mật khẩu>dat-mat-khau]
+- i:history Lịch sử chỉnh sửa|Ai sửa, hủy, xóa, lúc nào>lich-su-chinh-sua
+p Mỗi ngày phần mềm tự sao lưu một bản khi chủ shop mở lên. Ảnh không nằm trong bản sao lưu.
+nut [*Sao lưu ngay][i:download Xuất toàn bộ ra Excel][i:download Tải toàn bộ dữ liệu (JSON)]
+# Khôi phục về ngày
+ky 7 ngày
+- 25/12/2026 08:02|Tự sao lưu · 6 mã, 31 phiếu|||[Khôi phục>khoi-phuc]
+- 24/12/2026 07:55|Tự sao lưu · 6 mã, 27 phiếu|||[Khôi phục>khoi-phuc]
+# Xóa dữ liệu
+nut [-Xóa tồn kho>xoa-de-thu][-Xóa dữ liệu báo cáo>xoa-de-thu][-Xóa toàn bộ dữ liệu>xoa-toan-bo]
+# Tài khoản
+P Đang đăng nhập: chu
+nut [Tài khoản của tôi>tai-khoan-toi][Đăng xuất>dang-nhap]
+}
+=== can-kiem-tra|Cần kiểm tra|cd|hop|cai-dat
+p Phiếu, số liệu có thể sai. Bấm nút để xử lý từng dòng.
+- Khách trùng tên: Chị Hạnh|Hai khách cùng tên||c:Trùng tên|[Mở khách>trung-ten]
+- Phiếu sắp hàng #1 đã bán nhưng còn chờ|Anh Tuấn chợ An Đông||c:Lệch trạng thái|[Đánh dấu đã bán][Mở lại phiếu]
+- Phiếu cắt #0 đã xóa phiếu báo cắt|QS-1140||c:Lệch trạng thái|[Đưa về Chờ cắt]
+=== chi-tiet-nhan-vien|Trần Văn Kho|nv|man|nhan-vien|Chi tiết nhân viên, quyền
+{
+P stock1 · Thủ kho · **Đang hoạt động** · Mở app gần nhất: 08:12 25/12/26 · Việc chưa xong: 0
+# Thông tin
+o1 Tài khoản (dùng để đăng nhập)=stock1~~Chữ thường không dấu, số, dấu _ hoặc dấu chấm.;;Tên hiển thị=Trần Văn Kho;;Email (không bắt buộc)=;;Làm việc ở=▾Kho tổng (thấy tất cả)/Chi nhánh Gò Vấp/Chi nhánh Biên Hòa
+nut [*Lưu thông tin]
+# Mật khẩu
+o1 Mật khẩu mới (ít nhất 6 ký tự)=
+nut [Đặt lại mật khẩu]
+# Phần Bán vải
+o1 Vai trò ở phần Bán vải=▾Không vào Bán vải/Chủ shop/Quản lý/Kế toán/Thủ kho/Bán hàng/Chỉ xem kho/Nhân viên cắt~~Quyền chi tiết sửa ở mục Tài khoản trong phần Bán vải.
+nut [Lưu phần Bán vải]
+# Khóa, xóa tài khoản
+nut [Khóa tài khoản>hoi-chac-chan][-Xóa tài khoản>hoi-chac-chan]
+}{
+# Vai trò và quyền
+o1 Vai trò=▾Thủ kho/Chủ shop/Bán hàng/Quản lý sản xuất/Kế toán/Cửa hàng chi nhánh/Nhân viên cắt/Nhân viên giao~~Nhập, xuất kho, sửa mã hàng, sản xuất, giao việc cắt và giao hàng.
+xep Kho, mã hàng 5/6|1
+tich [x] Thêm mã;;[x] Sửa mã;;[x] Kiểm kê, sửa số tồn;;[x] Đổi giá bán ở chi nhánh;;[x] Dừng kinh doanh mã;;[ ] Xem giá vốn
+/xep
+xep Nhập hàng 2/3
+tich [x] Nhập hàng;;[x] Nhận khách trả;;[ ] Chi nhánh nhập hàng nhà cung cấp
+/xep
+xep Bán hàng 5/5
+tich [x] Bán hàng;;[x] Trả hàng NCC;;[x] Tạo phiếu sắp hàng;;[x] Chuyển phiếu sắp hàng thành phiếu bán;;[x] Sửa giá bán trên phiếu
+/xep
+xep Khu vực sản xuất 5/7
+tich [x] Xem khu vực sản xuất;;[x] Ghi phiếu may, giặt, hoàn thiện;;[x] Nhập hàng hoàn thiện về kho;;[ ] Tiền công nhà may, giặt (xem, trả);;[x] Vải, NVL, định mức: tạo mã, nhập, xuất, tồn đầu kỳ;;[x] Giao việc cắt, giao hàng;;[ ] Xóa xưởng, vải, NVL, NCC vải chưa phát sinh
+/xep
+xep Chi phí, đầu tư 0/2
+tich [ ] Xem vốn, chi phí, giá thành;;[ ] Ghi vốn, chi phí, lương, trả nhà cung cấp vải, NVL
+/xep
+xep Khách, NCC, công nợ 0/4
+tich [ ] Xem;;[ ] Thêm, sửa;;[ ] Xóa;;[ ] Thu, chi tiền
+/xep
+xep Đơn hàng, thanh toán 2/4
+tich [x] Xem đơn;;[x] Sửa phiếu;;[ ] Hủy phiếu;;[ ] Xóa khoản thu chi
+/xep
+xep Báo cáo 0/3
+tich [ ] Xem báo cáo;;[ ] Xem lợi nhuận;;[ ] Xem Tồn quỹ, Kết sổ
+/xep
+xep Bàn giao 2/2
+tich [x] Xem;;[x] Nhắn
+/xep
+xep Tiện ích 3/3
+tich [x] Xuất PDF;;[x] In tem;;[x] Dùng AI
+/xep
+xep Quản trị 0/2
+tich [ ] Xem lịch sử chỉnh sửa;;[ ] Xác nhận chuyển hàng, đơn giao
+/xep
+nut [*Lưu quyền]
+}
+=== tao-tai-khoan|Tạo tài khoản|nv|hop|nhan-vien
+o1 Tài khoản (dùng để đăng nhập)=(Ví dụ: kho2)~~Chữ thường không dấu, số, dấu _ hoặc dấu chấm.;;Tên hiển thị=;;Vai trò=▾Bán hàng/Chủ shop/Thủ kho/Quản lý sản xuất/Kế toán/Cửa hàng chi nhánh/Nhân viên cắt/Nhân viên giao~~Bán hàng, trả hàng, sắp hàng, xem đơn và khách.;;Email (không bắt buộc)=~~Chỉ để liên hệ, không dùng để đăng nhập.;;Mật khẩu ban đầu (ít nhất 6 ký tự)=
+chan [Đóng>nhan-vien][*Tạo tài khoản>chi-tiet-nhan-vien]
+=== tai-khoan-toi|Tài khoản|nv|hop nho|01-kho|Tài khoản của tôi
+kv Đang đăng nhập=chu|Vai trò=Admin
+p Muốn đổi mật khẩu, liên hệ quản trị để được đặt lại.
+chon Giao diện (máy này): Sản xuất quần áo / bán hàng*|Bán vải
+p Hai phần tách riêng: kho, khách, thu chi, báo cáo không dùng chung.
+nut [Chuyển sang Bán vải>vai-kho]
+chan [Đăng xuất>dang-nhap]
+=== mat-ma-ly-do|Mật mã và lý do|don|hop nho|02-don-hang|Nhập mật mã kèm lý do
+P Cần mật mã để **sửa phiếu bán #3**.
+o1 Mật mã=1234!!Mật mã chưa đúng, thử lại.
+P Lý do
+nut [Nhập sai số lượng][Sai giá][Khách đổi ý][Khác]
+o1 Ghi lý do=(Bắt buộc)
+nut [~Quên mật mã?]
+chan [Hủy>02-don-hang][*Xác nhận>02-don-hang]
+=== dat-mat-ma|Đặt mật mã mới|cd|hop nho|cai-dat
+P Mật mã dùng khi sửa, hủy, xóa, khôi phục. Lần nào cũng phải ghi lý do.
+o1 Mật mã mới=;;Nhập lại mật mã=
+chan [Hủy>cai-dat][*Lưu mật mã>cai-dat]
+=== dat-mat-khau|Đặt mật khẩu bảo mật|cd|hop nho|cai-dat
+o1 Mật khẩu hiện tại=;;Mật khẩu mới (ít nhất 6 ký tự)=;;Nhập lại mật khẩu mới=
+p Mật khẩu được mã hóa một chiều trước khi lưu, không ai đọc được, kể cả phần mềm.
+chan [Hủy>cai-dat][*Lưu mật khẩu>cai-dat]
+=== lich-su-chinh-sua|Lịch sử chỉnh sửa|ls|hop rong|01-kho
+dau [Tải lại][Tải lịch sử về máy][Xuất PDF][-Xóa tất cả>xoa-lich-su]
+p Mọi lần sửa, hủy, xóa, khôi phục: ai làm, lúc nào, lý do, số cũ → số mới.
+ky 7 ngày: Hôm nay|7 ngày|30 ngày|Tất cả
+o Từ ngày=(dd/mm/yyyy);;Đến ngày=(dd/mm/yyyy);;Loại=▾Tất cả/Chỉnh sửa/Hủy, xóa/Khôi phục;;Người thực hiện=▾Tất cả/Nguyễn Thị Thanh Hương/Trần Văn Kho;;^Tìm=(Mã hàng, tên khách, lý do…)
+tich [ ] Hiện cả tạo mới
+- Sửa Mã hàng AT-2601|14:02 25/12/26 · Trần Văn Kho · Giá lẻ 180.000 → 185.000 · Lý do: Sai giá||Chỉnh sửa|[-Xóa]
+- Hủy Phiếu kho #28 · Chị Hạnh Biên Hòa|10:40 24/12/26 · Trần Văn Kho · Tổng tiền 3.200.000 · Lý do: Khách đổi ý||l:Hủy|[-Xóa]
+- Khôi phục Phiếu kho #11 · Kho sỉ Hồng Hạnh|16:30 20/12/26 · Nguyễn Thị Thanh Hương||t:Khôi phục|[-Xóa]
+nut [Xem cũ hơn]
+=== xoa-lich-su|Xóa toàn bộ lịch sử?|cd|hop nho|lich-su-chinh-sua|Xóa lịch sử
+p? Xóa mọi dòng lịch sử của cửa hàng và các chi nhánh, không chỉ phần đang lọc. Không khôi phục được và không nằm trong bản sao lưu.
+P Phiếu, kho, công nợ không bị ảnh hưởng.
+nut [i:download Tải lịch sử về máy trước]
+o1 Mật khẩu bảo mật=~~Là mật khẩu Admin đặt trong Cài đặt, mục Dữ liệu và bảo mật.
+chan [Không xóa>lich-su-chinh-sua][-Xóa toàn bộ lịch sử>lich-su-chinh-sua]
+=== khoi-phuc|Khôi phục về 25/12/2026 08:02?|cd|hop nho|cai-dat|Khôi phục bản sao lưu
+p? Dữ liệu hiện tại sẽ được thay bằng bản sao lưu này. Phiếu ghi sau 08:02 hôm nay sẽ mất.
+kv Bản sao lưu=6 mã hàng, 31 phiếu|Đang có=6 mã hàng, 34 phiếu
+p Phần mềm tự sao lưu bản hiện tại trước khi khôi phục.
+o1 Mật mã=;;Lý do=(Bắt buộc)
+chan [Không>cai-dat][-Khôi phục>cai-dat]
+=== xoa-toan-bo|Xác nhận lần cuối|cd|hop nho|cai-dat|Xóa toàn bộ dữ liệu
+p? Xóa toàn bộ mã hàng, tồn kho, đơn hàng, thanh toán, khách, nhà cung cấp, tin nhắn, hàng đang sản xuất, các khoản chi, vốn, nguyên vật liệu.
+o1 Mật khẩu bảo mật=
+nut [~Quên mật khẩu?]
+chan [Không>cai-dat][-Xóa toàn bộ>cai-dat]
+=== lich-su-thong-bao|Lịch sử thông báo|bg|hop|ban-giao
+dau [Xuất PDF]
+p Mọi lần tạo, sửa, xóa, báo cắt, chia khách, bán xong ở Bàn giao. Dòng có chữ Mới là chưa xem.
+tab Tất cả*|Cắt hàng|Trở hàng|Phiếu sắp hàng
+- i:scissors Tạo phiếu cắt #2|QJ-5528 240 cái · Nguyễn Thị Thanh Hương · 08:31 25/12/26||c:Mới>chi-tiet-phieu-cat
+- i:clipboard-list Tạo phiếu sắp hàng #2|Chị Lan – Shop thời trang Lan Anh · 12:35 25/12/26||c:Mới>chi-tiet-phieu-sap
+- i:truck Tạo phiếu trở hàng #1|40 sản phẩm · 11:31 25/12/26>chi-tiet-phieu-tro
+=== quyen-doi|Quyền của bạn vừa thay đổi|kho|hop nho|01-kho|Báo quyền vừa đổi
+P Chủ shop vừa đổi quyền của tài khoản này. Tải lại để dùng quyền mới.
+p! Bạn đang có phiếu bán chưa lưu. Phiếu vẫn được giữ trên máy sau khi tải lại.
+chan [*Tải lại>01-kho]
+=== huong-dan|Hướng dẫn sử dụng|hd|man|01-kho
+dau [Mở tất cả][Xuất PDF][*Mở trò chuyện với AI>hoi-ai]
+{
+# Chỉ đường từng bước
+p Bấm một việc: app mở đúng màn hình, đánh số 1, 2, 3 lên từng ô, từng nút cần điền hoặc bấm.
+## Bán, nhập, trả hàng
+- Bán hàng / xuất hàng>chi-duong
+- Nhập hàng vào kho>chi-duong
+- Khách trả hàng>chi-duong
+- Trả hàng nhà cung cấp>chi-duong
+- Phiếu sắp hàng>chi-duong
+- Bán thanh lý hàng tồn>chi-duong
+## Mã hàng và tồn kho
+- Tạo mã hàng mới>chi-duong
+- Sửa thông tin mã hàng (giá, màu, size)>chi-duong
+- Xem chi tiết hàng tồn kho, xuất PDF tồn>chi-duong
+## Khách, nhà cung cấp, công nợ
+- Thêm khách hàng hoặc nhà cung cấp mới>chi-duong
+- Thu tiền khách (khách trả nợ)>chi-duong
+- Trả tiền nhà cung cấp>chi-duong
+- Xem công nợ khách, nhà cung cấp>chi-duong
+## Thu chi, báo cáo, kết sổ
+- Xem lịch sử thu chi, chứng từ chuyển khoản>chi-duong
+- Ghi khoản chi phí>chi-duong
+}{
+# Đọc hướng dẫn
+xep Bán hàng|1
+p Vào Bán / Xuất, chọn khách, gõ mã, điền số lượng theo màu và size, bấm Tiếp tục, kiểm tra giá và tiền khách trả rồi lưu.
+/xep
+xep Nhập hàng
+p Chọn nhà cung cấp trước, gõ mã rồi điền số lượng.
+/xep
+xep Khu vực sản xuất
+p Báo cắt, giao nhà may, nhận về, giặt, hoàn thiện xuất về kho.
+/xep
+xep Khách và công nợ
+p Xem nợ, thu tiền, nhập nợ cũ.
+/xep
+xep Cài đặt
+p Tên cửa hàng, màu, cỡ chữ, sao lưu.
+/xep
+}
+=== chi-duong|Chỉ đường: bán hàng|ban|man|huong-dan|Chỉ đường từng bước
+p! Đang chỉ đường: bán hàng, bước 2 trên 5. Làm theo số trên màn hình.
+nut [Bước trước][*Bước sau][Thôi, đóng chỉ đường>huong-dan]
+## 1. Chọn khách
+o Khách hàng=▾Chị Lan – Shop thời trang Lan Anh
+## 2. Gõ mã hàng cần bán (đang ở bước này)
+lenh Gõ mã, tên hoặc lệnh
+## 3. Điền số lượng theo màu, size
+p Bảng số lượng hiện sau khi chọn mã.
+## 4. Bấm Tiếp tục
+## 5. Kiểm tra giá, tiền khách trả rồi lưu
+=== lenh-ghim|Lệnh ghim|kho|hop|01-kho|Chỉnh lệnh ghim
+p Lệnh ghim hiện ngay dưới ô tìm kiếm. Bấm vào là lệnh được điền sẵn vào ô. Lệnh có chữ "ảnh" sẽ mở chọn ảnh trước.
+o1 Lệnh 1=Tạo cho tôi mã này với size S, M, L, 2 màu đậm, nhạt
+tich [ ] Bấm là gửi AI luôn
+nut [Lên trên][Xuống dưới][-Bỏ lệnh]
+o1 Lệnh 2=(Ví dụ: báo cáo bán hàng hôm nay, xuất PDF)
+tich [x] Bấm là gửi AI luôn
+nut [Lên trên][Xuống dưới][-Bỏ lệnh]
+nut [+ Thêm lệnh ghim][~Về mặc định]
+chan [Hủy>01-kho][*Lưu lệnh ghim>01-kho]
+=== vi-du-lenh|Ví dụ lệnh AI|kho|hop|01-kho
+P Tìm: gõ A01 hoặc tên. Lệnh cho AI:
+- nhập từ xưởng Minh A01 đỏ M 5 giá 90k|Nhập hàng>nhap-hang
+- bán cho chị Lan A01 đen S 2, khách chuyển khoản 300k|Bán hàng>03-ban-xuat
+- chị Lan trả lại A01 đỏ M 1 do lỗi|Khách trả hàng>khach-tra-hang
+p Sai mã, màu, size hay tên khách sẽ báo lỗi để sửa trước khi lưu.
+=== ai-khac|Nhờ app AI khác|kho|hop|01-kho
+P Lệnh vừa gõ chưa được xử lý. Có thể thử lại sau ít phút, hoặc nhờ một app AI khác.
+o1 Lệnh cần nhờ AI (sửa được)=¶bán cho chị Lan AT-2601 đen M 2
+nut [Chép lệnh][ChatGPT][Gemini][Lưu ảnh vào máy]
+o1 Dán kết quả từ AI khác=¶Dán câu trả lời vào đây[Dán từ bộ nhớ]
+## Xem trước
+- Bán cho Chị Lan – Shop thời trang Lan Anh|AT-2601 Đen M, 2 cái|314.000 đ
+chan [Đóng>01-kho][Xem trước][*Làm theo>kiem-tra-phieu]
+=== may-tinh|Máy tính|nhac|hop nho|tien-ich
+o1 Phép tính=#157.000 × 26;;Kết quả=#4.082.000
+html <div class="phim">
+html <button class="nut">C</button><button class="nut">±</button><button class="nut">%</button><button class="nut" aria-label="Chia">÷</button><button class="nut">7</button><button class="nut">8</button><button class="nut">9</button><button class="nut" aria-label="Nhân">×</button><button class="nut">4</button><button class="nut">5</button><button class="nut">6</button><button class="nut" aria-label="Trừ">−</button><button class="nut">1</button><button class="nut">2</button><button class="nut">3</button><button class="nut" aria-label="Cộng">+</button><button class="nut">0</button><button class="nut">000</button><button class="nut">,</button><button class="nut chinh" aria-label="Bằng">=</button></div>
+=== hoi-chac-chan|Bạn có chắc không?|don|hop nho|chi-tiet-don|Hộp hỏi chắc chắn
+P Hủy phiếu bán / xuất #3 của **Chị Lan – Shop thời trang Lan Anh**? Số lượng sẽ được hoàn lại kho, khoản tiền đi kèm và công nợ của phiếu cũng bị xóa.
+p! Khách đã trả riêng 471.000 đ. Sau khi hủy, khách sẽ dư số này: shop đang giữ tiền của khách.
+chan [Không>chi-tiet-don][-Hủy phiếu>mat-ma-ly-do]
+=== ban-nhap|Có bản nháp chưa lưu|kho|hop nho|01-kho|Mở lại bản nháp
+P Lần trước (14:56 25/12/26) bạn đang làm dở, chưa lưu:
+- i:shopping-cart Bán / Xuất|1 mã, 5 cái
+p Bấm Tiếp tục để mở lại đúng chỗ đang làm. Bấm Hủy để bỏ bản nháp này.
+chan [Hủy>01-kho][*Tiếp tục>03-ban-xuat]

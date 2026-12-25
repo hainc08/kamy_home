@@ -1,0 +1,244 @@
+=== chi-tiet-ma|AT-2601|kho|hop rong|01-kho|Chi tiết mã hàng
+dau [Xuất PDF]
+{
+anh Áo thun cổ tròn cotton 2 chiều|Giá bán 185.000 đ · giá vốn 92.000 đ
+so *Tổng thực tế=1.669|Kho chính=1.643>tong-thuc-te|Chi nhánh Gò Vấp=26
+## Tồn ở kho chính
+ton AT-2601
+xep Chi nhánh Gò Vấp: 26 cái
+b= Màu|S|M|L|XL
+| Đen|0|26|0|0
+| Trắng|0|0|0|0
+| Be|0|0|0|0
+/xep
+o1 Vị trí để hàng=Kệ A2, tầng 3[Lưu]
+}{
+## Giá bán
+b Nơi bán|Giá lẻ>|Giá buôn>|
+| Cửa hàng chính|185.000|157.000|
+| Chi nhánh Gò Vấp//theo xưởng|185.000|157.000|[Đổi>gia-chi-nhanh]
+| Chi nhánh Biên Hòa//theo xưởng|185.000|157.000|[Đổi>gia-chi-nhanh]
+p Khách đã mua thì lần sau tự điền giá đã bán cho khách đó.
+## Phiếu chờ cắt [+ Lập phiếu cắt mã này>tao-phieu-cat]
+p Chưa có phiếu nào chờ cắt.
+## Tiêu hao nguyên vật liệu / 1 sản phẩm [Sửa tiêu hao NVL>sua-tieu-hao]
+p Mã này chưa gắn nguyên vật liệu nào.
+}
+nut [Sửa mã, màu, size, ảnh>sua-ma][Sửa số tồn>sua-so-ton][i:factory Bắt đầu sản xuất>dua-ma-san-xuat][-Dừng kinh doanh>hoi-chac-chan]
+chan [Nhập mã này>nhap-hang][*Bán / xuất>03-ban-xuat]
+=== sua-ma|Sửa mã AT-2601|kho|hop rong|chi-tiet-ma|Sửa mã hàng
+{
+anh Ảnh sản phẩm|Thêm được nhiều ảnh, ảnh đầu tiên là ảnh chính.
+o Mã hàng=AT-2601[Tự tạo mã]~~Còn hàng (kho tổng 1.643, Chi nhánh Gò Vấp 26) nên chưa đổi được mã.;;^Tên hàng=Áo thun cổ tròn cotton 2 chiều;;Giá nhập / giá vốn (đ)=#92.000;;Giá lẻ (đ)=#185.000;;Giá buôn (đ)=#157.000;;Báo sắp hết khi còn ≤=#50
+## Màu sắc
+b Tên màu|Còn>|
+| <Đen>|557|[Xóa]
+| <Trắng>|529|[Xóa]
+| <Be>|557|[Xóa]
+o1 Thêm màu=(Ví dụ: Đen, Trắng)[Thêm màu]
+## Size
+nut [S][M][L][XL][+ XS][+ XXL][+ Free]
+o1 Size khác=(Ví dụ: 28)[Thêm size]
+}{
+## Công đoạn của mã này
+tich [x] Cắt hàng;;[ ] In, thêu;;[x] Nhà may;;[ ] Hàng giặt;;[x] Hoàn thiện
+## Vải, giá gia công
+nut [i:ruler Chọn vải cho mọi màu>chon-vai-ma]
+o Giá cắt (đ/cái)=#3.000;;Giá may (đ/cái)=#18.000;;Giá in, thêu (đ/cái)=#0;;Giá hoàn thiện (đ/cái)=#4.000
+## Nguyên vật liệu tiêu hao
+b Nguyên vật liệu|Tiêu hao (cái/sp)>
+| CUC-15//Cúc nhựa 15 ly|<#0>
+| DK-20//Dây kéo 20 cm|<#0>
+nut [Lịch sử tiêu hao>lich-su-tieu-hao]
+}
+chan [Hủy>chi-tiet-ma][*Lưu thay đổi>mat-ma-ly-do]
+=== sua-so-ton|Sửa số tồn AT-2601|kho|hop rong|chi-tiet-ma|Sửa số tồn (chia size)
+p Chia hết số lượng tổng ra từng size, hoặc chuyển số lượng giữa các size. Tổng tồn mỗi màu giữ nguyên nên giá vốn, lãi lỗ không đổi.
+b= Màu|S|M|L|XL|SL tổng
+| Đen//tổng 557, khớp|<142>|<165>|<138>|<112>|<0>
+| Trắng//tổng 529, khớp|<112>|<155>|<120>|<142>|<0>
+| Be//tổng 557, thiếu 5|<142>|<160>|<138>|<112>|<0>
+p! Màu Be còn lệch 5 cái. Lưu được khi mọi màu ghi khớp.
+p Mỗi màu chỉ để ở một chỗ: hoặc chia hết vào các size, hoặc để nguyên ở SL tổng.
+nut [Kiểm kê: đếm lại cả tổng tồn>kiem-ke-hang]
+chan [Hủy>chi-tiet-ma][*Lưu số tồn disabled]
+=== kiem-ke-hang|Kiểm kê AT-2601|kho|hop rong|sua-so-ton|Kiểm kê, đếm lại số tồn
+P Điền đúng số đang có thực tế trong kho cho từng ô. Tổng tồn sẽ đổi theo số bạn đếm.
+b= Màu|S|M|L|XL|SL tổng
+| Đen|<142>|<165>|<138>|<112>|<0>
+| Trắng|<112>|<155>|<118>|<142>|<0>
+| Be|<142>|<165>|<138>|<112>|<0>
+kv Theo sổ=1.643 cái|Đếm được=1.641 cái|*Chênh lệch=−2 cái
+chan [Hủy>sua-so-ton][*Lưu số tồn>ly-do-ton-am]
+=== ly-do-ton-am|Sửa tồn âm: chọn lý do|kho|hop nho|kiem-ke-hang|Lý do sửa tồn âm
+P Mã QS-1140 có ô đang âm được đếm lại: Đen size 31, từ −2 lên 0.
+tich [ ] Sai tồn đầu kỳ|Chỉ chủ shop hoặc người có quyền Ghi vốn, chi phí, NVL chọn được.;;[x] Hao hụt, mất hoặc thừa|Chênh lệch kiểm kho. Tính vào mục hao hụt của báo cáo lãi theo giá vốn.
+chan [Quay lại>kiem-ke-hang][*Lưu>01-kho]
+=== da-tao-ma|Bạn có muốn tạo mã mới tiếp không?|kho|hop nho|tao-ma|Đã tạo mã, tạo tiếp?
+p+ Đã tạo mã AT-2602.
+P Chọn Có: giữ giá, màu, size, giá gia công, nguyên vật liệu; để trống mã, tên, ảnh, số tồn ban đầu.
+chan [Không, về trang chủ>01-kho][*Có, tạo tiếp>tao-ma]
+=== trung-ten|Tên đang trùng|khach|hop|khach-xuong|Trùng mã, trùng tên
+P Bấm vào từng người rồi sửa tên cho khác nhau, thêm số điện thoại hoặc địa chỉ vào tên. Sổ và công nợ của mỗi người vẫn riêng.
+- Chị Hạnh|Khách xưởng · 0912 774 380|0 đ|t:Chưa có công nợ>sua-khach
+- Chị Hạnh|Khách xưởng · 0987 220 145|1.250.000 đ|l:Đang nợ>sua-khach
+nut [Đóng>khach-xuong]
+=== tao-nhieu-ma|Tạo hàng loạt mã|kho|hop rong|tao-ma|Tạo hàng loạt mã từ ảnh, file
+P AI đọc được 3 mã từ ảnh bạn gửi. Kiểm tra lại rồi mới lưu.
+b |Mã|Tên|Màu|Size|Giá lẻ>
+| [i:image=Xem ảnh]|<AO-01>|<Áo hai dây lụa>|<Đậm, Nhạt>|<S, M, L>|<#165.000>
+| [i:image=Xem ảnh]|<AO-02>|<Áo len gân cổ lọ>|<Đậm, Nhạt>|<S, M, L>|<#235.000>
+| [i:image=Xem ảnh]|<AO-03>|<Áo sơ mi linen>|<Đậm, Nhạt>|<S, M, L>|<#275.000>
+nut [+ Thêm dòng]
+chan [Hủy>01-kho][*Lưu 3 mã hàng>01-kho]
+=== tong-thuc-te|Tổng thực tế QJ-5528|kho|hop|01-kho|Tổng thực tế một mã
+so *Tổng thực tế=300
+b Hàng đang ở đâu|Số lượng>
+| Kho chính|0
+| Phiếu cắt nháp|120
+| Nhà may//Xưởng may Hòa Bình|90
+| Hàng giặt//Giặt Tân Bình|90
+| Chi nhánh|0
+| Đang chuyển|0
+|= Tổng thực tế|300
+kv Phiếu chờ cắt (để riêng, chưa tính)=240 cái
+nut [Xem mã hàng>chi-tiet-ma]
+=== von-trong-kho|Tiền vốn đang nằm trong kho|kho|hop|01-kho
+so *Tổng kho và chi nhánh=196.987.000 đ|Kho chính=192.615.000 đ|Chi nhánh Gò Vấp (38 cái)=4.372.000 đ|Chi nhánh Biên Hòa (0 cái)=0 đ
+## Kho chính, 5 mã còn hàng
+p Tính theo số còn × giá vốn. Mã nhiều tiền xếp trước.
+- AK-7701 · Áo khoác gió 2 lớp unisex|Còn 560 · giá vốn 210.000 đ · 61%|117.600.000 đ>chi-tiet-ma
+- AT-2601 · Áo thun cổ tròn cotton 2 chiều|Còn 443 · giá vốn 92.000 đ · 21%|40.756.000 đ>chi-tiet-ma
+- SM-3012 · Sơ mi lụa công sở tay dài|Còn 182 · giá vốn 165.000 đ · 16%|30.030.000 đ>chi-tiet-ma
+- QS-1140 · Quần short kaki túi hộp nam|Còn 62 · giá vốn 37.000 đ · 1%|2.294.000 đ>chi-tiet-ma
+- DM-0893 · Đầm maxi voan hoa nhí tay phồng dáng dài phối bèo chân váy|Còn 9 · giá vốn 215.000 đ · 1%|1.935.000 đ>chi-tiet-ma
+## Chi nhánh
+- Chi nhánh Gò Vấp|Còn 38 cái|4.372.000 đ>mot-chi-nhanh
+- Chi nhánh Biên Hòa|Còn 0 cái|0 đ>mot-chi-nhanh
+=== ban-chay-sap-het|Mã bán chạy sắp hết|kho|hop|01-kho
+dau [Xuất PDF]
+p Mã bán từ 10 cái trong 30 ngày qua mà tồn kho chỉ đủ bán 15 ngày nữa. Số nên cắt đủ bán 30 ngày, đã trừ hàng đang sản xuất, làm tròn lên 5.
+- QS-1140 · Quần short kaki túi hộp nam|Bán 30 ngày: 148 · còn 62, đủ khoảng 12 ngày|Cắt 90|c:Sắp hết>tao-phieu-cat
+- SM-3012 · Sơ mi lụa công sở tay dài|Bán 30 ngày: 402 · còn 182, đủ khoảng 13 ngày|Cắt 220|c:Sắp hết>tao-phieu-cat
+=== kiem-tra-phieu|Bán / Xuất: kiểm tra phiếu|ban|hop rong|03-ban-xuat|Phiếu bước 2: kiểm tra, tính tiền
+{
+o Kênh bán=▾Bán tại cửa hàng/Bán online/Xuất khác (hỏng, tặng);;^Khách hàng=▾Chị Lan – Shop thời trang Lan Anh/Khách lẻ (không ghi tên)[+ Mới>them-khach]
+b Hàng|Số lượng>|Giá bán>|Thành tiền>|
+| AT-2601 Đen M//Áo thun cổ tròn cotton 2 chiều|<#20>|<#157.000>|<#3.140.000>|[i:pencil=Đổi mã, màu, size][i:trash-2=Bỏ dòng]
+| AT-2601 Trắng XL//Áo thun cổ tròn cotton 2 chiều|<#6>|<#157.000>|<#942.000>|[i:pencil=Đổi mã, màu, size][i:trash-2=Bỏ dòng]
+| QS-1140 Đen 31//Quần short kaki túi hộp nam|<#4>|<#245.000>|<#980.000>|[i:pencil=Đổi mã, màu, size][i:trash-2=Bỏ dòng]
+o1 Thêm mã vào phiếu=(Gõ mã, tên)[Thêm vào phiếu]
+nut [+ Thêm dòng]
+}{
+kv Tổng số lượng=30 cái|Tổng tiền hàng=5.062.000 đ|Giảm giá=0 đ|*Khách phải trả=5.062.000 đ
+o1 Khách trả ngay (đ)=#3.000.000[Trả đủ]
+chon Hình thức: Tiền mặt*|Chuyển khoản
+kv Còn nợ phiếu này=2.062.000 đ|Công nợ sau phiếu=4.451.000 đ
+xep Phí vận chuyển shop trả (nếu có)
+o Đơn vị vận chuyển=▾Chưa chọn/Chành xe Thành Bưởi;;Số tiền phí (đ)=#0;;Đã trả (đ)=#0[Trả đủ]
+/xep
+o1 Ghi chú=¶Ghi chú
+}
+chan [Quay lại bổ sung thêm>03-ban-xuat][*Tiếp: xem biên lai>bien-lai]
+=== bien-lai|Xem lại biên lai|ban|hop|kiem-tra-phieu|Phiếu bước 3: biên lai, xác nhận
+P **Bán / Xuất** · 14:31 25/12/26 · Người làm: Nguyễn Thị Thanh Hương
+kv Khách hàng=Chị Lan – Shop thời trang Lan Anh|Điện thoại=0903 118 226|Kênh=Bán tại cửa hàng
+b Hàng|SL>|Đơn giá>|Thành tiền>
+| AT-2601 Đen M|20|157.000|3.140.000
+| AT-2601 Trắng XL|6|157.000|942.000
+| QS-1140 Đen 31|4|245.000|980.000
+|= Tổng|30||5.062.000
+kv Khách trả ngay (tiền mặt)=3.000.000 đ|*Còn nợ=2.062.000 đ
+chan [Quay lại sửa>kiem-tra-phieu][*Xác nhận, lưu phiếu>in-tem]
+=== chon-khach|Chọn khách xưởng|ban|hop|03-ban-xuat|Chọn khách, NCC
+p Chỉ hiện khách xưởng. Khách ở nơi khác không hiện ở đây để khỏi chọn nhầm.
+o1 Tìm=(Gõ tên hoặc số điện thoại)
+nut [+ Thêm khách hàng mới>them-khach][Khách lẻ>03-ban-xuat]
+- Anh Tuấn chợ An Đông|0977 310 554|2.940.000 đ|l:Đang nợ>03-ban-xuat
+- Chị Lan – Shop thời trang Lan Anh|0903 118 226 · 128 Nguyễn Trãi, Q.5, TP.HCM|2.389.000 đ|l:Đang nợ>03-ban-xuat
+- Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|0918 442 075 · 45/12 Lê Văn Sỹ, Q.3|14.825.000 đ|l:Đang nợ>03-ban-xuat
+=== chi-tiet-don|Hóa đơn bán hàng #3|don|hop|02-don-hang|Chi tiết đơn
+P 14:31 20/12/26 · Người làm: Nguyễn Thị Thanh Hương
+kv Khách hàng=Chị Lan – Shop thời trang Lan Anh|Điện thoại=0903 118 226|Địa chỉ=128 Nguyễn Trãi, Q.5, TP.HCM|Kênh bán=Tại cửa hàng
+b Hàng|SL>|Đơn giá>|Thành tiền>
+| AT-2601 Đen M//Áo thun cổ tròn cotton 2 chiều|20|157.000|3.140.000
+| SM-3012 Trắng M//Sơ mi lụa công sở tay dài|10|272.000|2.720.000
+|= Tổng|30||5.860.000
+kv Khách đã trả (chuyển khoản)=3.000.000 đ|Đã trả thêm ghi sau=471.000 đ|*Phiếu này còn nợ=2.389.000 đ
+anh Ảnh chứng từ chuyển khoản|Chưa có ảnh chứng từ.
+anh Ảnh phiếu, hóa đơn|Chụp hoặc chọn ảnh hóa đơn, phiếu viết tay.
+nut [Xem khách này>chi-tiet-khach][Xuất PDF][-Hủy đơn>hoi-chac-chan]
+chan [Sửa phiếu>mat-ma-ly-do][*In tem>in-tem]
+=== in-tem|Đã bán xong. In tem?|don|hop nho|chi-tiet-don|In tem
+P Phiếu #3 · Chị Lan – Shop thời trang Lan Anh
+chon Khổ giấy máy in: K80 (80mm)*|K58 (58mm)
+chon Kiểu file: PDF*|Ảnh PNG
+p PDF in qua AirPrint. Ảnh thì mở bằng app của máy in nhiệt Bluetooth.
+nut [*In tem hóa đơn][In tem dán gói hàng]
+p Tem dán gói hàng có tên, SĐT, địa chỉ người nhận, số đơn và tiền thu hộ, khổ rộng 100mm.
+chan [Bỏ qua>02-don-hang][Xem hóa đơn>chi-tiet-don]
+=== chi-tiet-phieu-sap|Phiếu sắp hàng #2|sap|hop|phieu-sap-hang|Chi tiết phiếu sắp hàng
+P 12:35 25/12/26 · Người soạn: Nguyễn Thị Thanh Hương
+kv Khách hàng=Chị Lan – Shop thời trang Lan Anh|Điện thoại=0903 118 226|Trạng thái=Chờ chuyển thành phiếu bán|Kênh=Online|Ghi chú=Khách lấy chiều nay
+b Hàng|Vị trí|SL>
+| AT-2601 Be S//Áo thun cổ tròn cotton 2 chiều|Kệ A2|6
+|= Tổng||6
+tich [ ] Đã soạn đủ hàng
+p Giá đã báo: 157.000 đ, tạm tính 942.000 đ. Phiếu này không trừ kho.
+o1 Người giao hàng=▾Chưa giao cho ai/Lê Tuấn Giao~~Giao rồi thì người giao chốt số thực tế, cửa hàng chỉ còn xác nhận cuối.
+anh Ảnh phiếu, hóa đơn
+nut [Sửa>phieu-sap-hang][Xuất PDF][-Xóa>hoi-chac-chan]
+chan [*Chuyển thành phiếu bán>kiem-tra-phieu]
+=== phieu-thieu|Phiếu còn thiếu thông tin|kho|hop|01-kho
+P Phiếu đã lưu mà chưa có giá, màu, số lượng hoặc nhà cung cấp nên tiền và công nợ chưa tính đủ. Bấm vào phiếu rồi bấm Sửa để điền.
+o Từ ngày=(dd/mm/yyyy);;Đến ngày=(dd/mm/yyyy)
+- Nhập vải #1 · Không ghi tên|Ngày phiếu 10/12/2026 · Nguyễn Thị Thanh Hương||c:Chưa chọn nhà cung cấp>phieu-nhap-vai
+- Mua NVL #2 · Không ghi tên|Ngày phiếu 10/12/2026 · Nguyễn Thị Thanh Hương||c:Chưa chọn nhà cung cấp>phieu-mua-nvl
+=== phieu-da-huy|Phiếu đã hủy, xóa, sửa|cd|hop rong|cai-dat
+tab Đã hủy*|Đã xóa|Đã sửa
+ky 30 ngày: Hôm nay|7 ngày|30 ngày|Tất cả
+o Từ ngày=(dd/mm/yyyy);;Đến ngày=(dd/mm/yyyy);;Loại phiếu=▾Mọi loại/Phiếu kho, bán hàng/Phiếu chuyển hàng;;Nơi=▾Mọi nơi/Cửa hàng chính/Chi nhánh Gò Vấp/Chi nhánh Biên Hòa
+o1 Tìm=(Mã hàng, tên khách, người làm, lý do…)
+P 2 phiếu
+- Bán / Xuất #28 · Chị Hạnh Biên Hòa|Hủy lúc 10:40 24/12/26 · Trần Văn Kho · Lý do: Khách đổi ý|3.200.000 đ>xem-phieu-cu
+- Nhập hàng #11 · Kho sỉ Hồng Hạnh|Hủy lúc 16:02 20/12/26 · Nguyễn Thị Thanh Hương · Lý do: Nhập sai số lượng|6.450.000 đ>xem-phieu-cu
+=== xem-phieu-cu|Bán / Xuất #28 đã hủy|cd|hop|phieu-da-huy|Xem phiếu đã hủy, khôi phục
+p? Đã hủy lúc 10:40 24/12/26 bởi Trần Văn Kho. Lý do: Khách đổi ý.
+kv Ngày phiếu=23/12/2026 15:12|Khách, NCC=Chị Hạnh Biên Hòa|Hình thức=Tiền mặt|Số tiền=3.200.000 đ|Thu chi kèm phiếu=Khách trả 3.200.000 đ
+b Hàng|Trước khi sửa>|Hiện tại>
+| AT-2601 Đen L × 160.000|20|0
+chan [Sửa lại theo bản cũ>03-ban-xuat][Lập lại phiếu>03-ban-xuat][*Khôi phục>mat-ma-ly-do]
+=== ban-thanh-ly|Bán thanh lý|tl|hop|01-kho
+dau [Xuất PDF]
+p Bán thanh lý được để giá thấp hơn giá vốn.
+nut [*i:tag Bán thanh lý hàng trong kho chính phẩm>03-ban-xuat]
+## Hàng hỏng, còn 2 cái
+p Hàng hỏng, lỗi ghi khi hoàn thiện xuất về kho được gom về đây. Điền số lượng và giá bán, để giá 0 hoặc bấm Từ thiện nếu cho.
+b Hàng|Còn>|Số lượng>|Giá bán (đ)>|
+| QJ-5528 Xanh đậm//hỏng ở Xưởng may Hòa Bình|2|<#2>|<#50.000>|[Từ thiện]
+chan [*Thanh lý 2 cái, thu 100.000 đ>hoi-chac-chan]
+=== hang-hong|Hàng hóa hỏng|cp|hop|chi-phi-tong-quan
+dau [Xuất PDF]
+ky Tất cả
+so *Tổng hỏng, lỗi trong kỳ=5|Hàng hỏng còn chờ thanh lý=2
+- QJ-5528 · Xanh đậm|Xưởng may Hòa Bình · 14:31 24/12/26|3 cái|c:Hỏng
+- AT-2601 · Trắng M|Sửa tồn: hao hụt · 08:40 19/12/26|2 cái|c:Hỏng
+nut [Bán thanh lý>ban-thanh-ly]
+=== loai-khach|Loại khách: Chị Lan – Shop thời trang Lan Anh|khach|hop nho|chi-tiet-khach|Giá theo loại khách
+P Khách buôn tự điền giá buôn, khách lẻ giá lẻ. Khách đã mua thì vẫn ưu tiên giá đã bán cho khách đó.
+chon Khách lẻ|Khách buôn*
+nut [~Đổi nhiều khách cùng lúc>doi-loai-khach]
+chan [Hủy>chi-tiet-khach][*Lưu>chi-tiet-khach]
+=== doi-loai-khach|Đổi loại nhiều khách|khach|hop|loai-khach
+o1 Tìm=(Gõ tên hoặc số điện thoại)
+tich [ ] Chọn tất cả đang hiện
+- [x] Anh Tuấn chợ An Đông|đang là Khách lẻ
+- [ ] Chị Lan – Shop thời trang Lan Anh|đang là Khách buôn
+- [x] Shop Mẹ Bắp – Quần áo trẻ em và đồ bộ mặc nhà|đang là Khách lẻ
+chan [Đặt là Khách lẻ][*Đặt là Khách buôn (2)]
+=== xoa-de-thu|Xóa tồn kho|cd|hop|cai-dat|Xóa để thử (chỉ bản dev)
+P Chọn nơi cần đưa số tồn về 0. Mã hàng, màu, size, giá, định mức, phiếu cũ và công nợ giữ nguyên. Không tính thành lỗ.
+tich [ ] Xóa tồn kho tất cả;;[x] Hàng chính phẩm ở cửa hàng chính;;[ ] Hàng chính phẩm ở các chi nhánh;;[ ] Vải;;[ ] Nguyên vật liệu;;[ ] Hàng hỏng chờ thanh lý
+o1 Mật khẩu bảo mật=
+p Phần mềm tự sao lưu trước khi xóa, cần thì bấm Khôi phục ở danh sách sao lưu.
+chan [Không xóa>cai-dat][-Xóa tồn kho đã chọn>hoi-chac-chan]

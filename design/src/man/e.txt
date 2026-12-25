@@ -1,0 +1,533 @@
+=== dua-ma-san-xuat|Đưa mã QJ-5528 đi sản xuất|sx|hop|chi-tiet-ma|Đưa mã đi sản xuất
+P Quần jean ống rộng lưng cao. Chọn khâu muốn làm, phiếu sẽ mở ngay với mã này.
+## Giao hàng đi
+- i:scissors Báo cắt hàng>sx-cat
+- i:palette Giao in, thêu>sx-in-theu
+- i:shirt Giao hàng cho nhà may>sx-nha-may
+- i:droplets Nhập hàng vào giặt>sx-giat
+- i:sparkles Nhập thêm vào hoàn thiện>sx-hoan-thien
+## Nhận hàng về
+- i:scissors Hàng cắt giao đi|đang cầm 120 cái>sx-cat-giao
+- i:palette In, thêu trả hàng|chưa có ai cầm mã này>sx-in-theu
+- i:shirt Nhà may trả hàng|đang cầm 90 cái>sx-nhan-ve
+- i:droplets Giặt trả hàng|đang cầm 90 cái>sx-giat
+- i:sparkles Hoàn thiện xuất về kho|chưa có ai cầm mã này>sx-hoan-thien
+=== hang-cat-giao|Hàng cắt giao đi|sx|hop rong|sx-tong-quan|Hàng cắt giao đi (tất cả)
+dau [Xuất PDF]
+p Hàng cắt xong nằm ở phiếu cắt nháp, bấm vào mã để giao cho nhà may hoặc đơn vị in, thêu.
+so *Còn ở phiếu nháp=120|Mã đã cắt=1|Cái đã cắt=300|Đã giao đi=180
+## QJ-5528 · Quần jean ống rộng lưng cao [Giao hết 120 cái cho 1 nhà>giao-het][Giao từng phần>sx-cat-giao]
+b Màu|Đã cắt>|Còn nháp>|Xưởng may Hòa Bình>
+| Xanh đậm|300|120|180
+xep Lịch sử chuyển giao, 1 lần|1
+- Xưởng may Hòa Bình|14:31 22/12/26 · Nguyễn Thị Thanh Hương · Xanh đậm 180|180 cái>phieu-san-xuat
+p Xóa phiếu chuyển giao thì hàng về lại phiếu cắt nháp.
+/xep
+chan [*+ Báo cắt hàng mới>sx-cat]
+=== giao-het|Giao hết mã QJ-5528|sx|hop nho|sx-tong-quan
+P 120 cái ở phiếu cắt nháp. Chọn nhà nhận, rồi gõ giá và bấm Chuyển giao.
+## In, thêu
+- i:palette In thêu Phú Thọ|không cầm hàng>sx-cat-giao
+## Nhà may
+- i:shirt Nhà may chị Tư|không cầm hàng>sx-cat-giao
+- i:shirt Xưởng may Hòa Bình|đang cầm 90 cái>sx-cat-giao
+=== kiem-tra-san-xuat|Kiểm tra: Nhà may trả hàng|sx|hop|sx-nhan-ve|Kiểm tra phiếu sản xuất
+P Từ **Xưởng may Hòa Bình** đến **Giặt Tân Bình**
+b Mã, màu|Hàng tốt>|Hỏng>|Thiếu>|Công / cái>|Thành tiền>
+| QJ-5528 Xanh đậm|86|3|1|<#22.000>|1.892.000 đ
+|= Tổng|86|3|1||1.892.000 đ
+p! Có 1 dòng thừa hoặc thiếu số lượng so với số đang cầm.
+kv Kho chính phẩm=không thay đổi|*Tổng tiền công phiếu này=1.892.000 đ
+o1 Ghi chú=¶Ghi chú
+chan [Quay lại bổ sung thêm>sx-nhan-ve][*Xác nhận, lưu phiếu>doi-chieu]
+=== doi-chieu|Đối chiếu thừa, thiếu|sx|hop|sx-tong-quan|Đối chiếu thừa, thiếu sau khi lưu
+P QJ-5528 Xanh đậm · phiếu #4 · Hoàn thiện xuất về kho
+kv Đưa vào sản xuất=300 cái|Về kho=294 cái|*Thiếu, hỏng=6 cái
+b Nơi chịu|Hỏng>|Mất>|Trừ tiền (đ)>
+| Xưởng may Hòa Bình|<#3>|<#1>|384.000 đ
+| Giặt Tân Bình|<#0>|<#0>|0 đ
+| Tổ hoàn thiện|<#2>|<#0>|192.000 đ
+| Shop chịu//Không trừ tiền ai|<#0>|<#0>|
+p Dòng để trống nằm ở mục Thừa, thiếu, đền: Chưa xác định. Chưa rõ thì bấm Để sau.
+chan [Để sau>sx-tong-quan][*Lưu đối chiếu>thua-thieu-den]
+=== thua-thieu-den|Thừa, thiếu, đền|sx|hop rong|sx-tong-quan
+o Nơi=▾Tất cả các nơi/Xưởng may Hòa Bình/Giặt Tân Bình;;Trạng thái=▾Mọi trạng thái/Chưa xác định/Chưa có giá thành/Đã trừ/Đã hoàn/Shop chịu/Ghi thừa;;Từ ngày=(dd/mm/yyyy);;Đến ngày=(dd/mm/yyyy);;^Tìm=(Mã, màu)
+so Thiếu, hỏng, mất=6 cái|Thừa=0 cái|Đã trừ công nợ=576.000 đ|Đã hoàn=0 đ
+- Xưởng may Hòa Bình · QJ-5528 Xanh đậm|Hỏng 3, mất 1 · 25/12/26 · phiếu #4|384.000 đ|t:Đã trừ>doi-chieu
+- Tổ hoàn thiện · QJ-5528 Xanh đậm|Hỏng 2 · 25/12/26 · phiếu #4|192.000 đ|t:Đã trừ>doi-chieu
+- AT-2601 Đen|Thiếu 2 · 18/12/26 · chưa chọn nơi||c:Chưa xác định>doi-chieu
+=== phieu-san-xuat|Nhà may trả hàng #3|sx|hop|sx-tong-quan|Chi tiết phiếu sản xuất
+P 14:31 24/12/26 · Người làm: Nguyễn Thị Thanh Hương
+kv Từ=Xưởng may Hòa Bình|Đến=Giặt Tân Bình, 90 cái
+b Mã, màu|SL>|Công / cái>|Thành tiền>
+| QJ-5528 Xanh đậm//Quần jean ống rộng lưng cao|90|22.000|1.980.000
+|= Tổng|90||1.980.000
+anh Ảnh phiếu, hóa đơn
+nut [Phiếu bổ sung số hàng thừa>phieu-bo-sung][Xuất PDF]
+chan [-Xóa phiếu>hoi-chac-chan][Sửa tiền công>sua-tien-cong]
+=== sua-tien-cong|Sửa tiền công phiếu #3|sx|hop|phieu-san-xuat
+P Xưởng may Hòa Bình · 14:31 24/12/26. Giá mới áp cho cả phiếu này, công nợ tự tính lại.
+b Mã|Hàng tốt>|Công / cái (đ)>|Thành tiền>
+| QJ-5528|90|<#23.000>|2.070.000 đ
+kv Tiền công cũ=1.980.000 đ|*Tiền công mới=2.070.000 đ
+xep Lịch sử sửa tiền công
+p Chưa sửa lần nào.
+/xep
+chan [Hủy>phieu-san-xuat][*Lưu>mat-ma-ly-do]
+=== phieu-bo-sung|Phiếu bổ sung số hàng thừa|sx|hop|phieu-san-xuat
+b Mã, màu|Thừa>
+| QJ-5528 Xanh đậm|4
+## Nguyên vật liệu cho số hàng thừa
+chon Trừ thêm khỏi kho NVL*|Hoàn lại vào kho NVL
+b Nguyên vật liệu|Số lượng>|
+| <▾CUC-15 Cúc nhựa 15 ly/DK-20 Dây kéo 20 cm>|<#4>|[i:x=Bỏ dòng]
+nut [+ Thêm dòng][Điền theo định mức]
+o1 Ghi chú=¶Ghi chú
+chan [Bỏ qua>phieu-san-xuat][*Lưu phiếu bổ sung>phieu-san-xuat]
+=== don-vi-gia-cong|Xưởng may Hòa Bình|sx|hop rong|gia-cong|Chi tiết đơn vị gia công
+dau [Xuất PDF]
+{
+so *Shop còn nợ công=1.980.000 đ|Tiền công đã làm=1.980.000 đ|Đã trả=0 đ|Trừ đền hỏng, thiếu=0 đ
+## Đang cầm 90 cái
+b Mã|Màu|SL>
+| QJ-5528|Xanh đậm|90
+## Tiền công [+ Nhập nợ đầu kỳ>no-dau-ky]
+- Công phiếu #3 (90 cái)|14:31 24/12/26|+1.980.000 đ>phieu-san-xuat
+}{
+## Các lần nhận hàng (1)
+- Từ Phiếu cắt nháp|14:31 22/12/26 · phiếu #2 · QJ-5528 Xanh đậm|180 cái>phieu-san-xuat
+## Các lần trả hàng (1)
+- Hàng tốt|14:31 24/12/26 · phiếu #3 · công 1.980.000 đ|90 cái>phieu-san-xuat
+## Thừa, thiếu, hỏng
+p Chưa có.
+## Khoản trừ đền (0)
+p Chưa có.
+}
+chan [Sửa thông tin>them-don-vi][*Trả tiền công>tra-tien-cong]
+=== them-don-vi|Thêm nhà may|sx|hop|sx-nha-may|Thêm, sửa đơn vị gia công
+o1 Tên nhà may=(Tên đơn vị);;Số điện thoại=;;Ghi chú=¶Ghi chú
+xep Hàng đang ở đây lúc bắt đầu dùng app (không có thì bỏ qua)
+b Mã, màu|Số lượng>|
+| <QJ-5528 Xanh đậm>|<#0>|[i:x=Bỏ dòng]
+nut [+ Thêm mã]
+/xep
+chan [Đóng>sx-nha-may][*Lưu>sx-nha-may]
+=== tra-tien-cong|Trả tiền công|sx|hop nho|don-vi-gia-cong
+P **Xưởng may Hòa Bình**
+kv *Shop đang nợ công=1.980.000 đ
+o1 Số tiền (đ)=#1.980.000
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o1 Ghi chú=(Không bắt buộc)
+chan [Hủy>don-vi-gia-cong][*Lưu>don-vi-gia-cong]
+=== theo-doi-cong-doan|Theo dõi thợ may|sx|hop|sx-tong-quan|Theo dõi một công đoạn
+dau [Xuất PDF]
+so *Đang cầm tổng=90 cái|Nhà may đang cầm hàng=1 / 2
+p Chỉ để xem, số liệu tự cập nhật theo phiếu sản xuất.
+- Xưởng may Hòa Bình|1 mã đang cầm|90 cái>theo-doi-don-vi
+- Nhà may chị Tư|Không cầm hàng|0 cái>theo-doi-don-vi
+=== theo-doi-don-vi|Xưởng may Hòa Bình|sx|hop|theo-doi-cong-doan|Theo dõi một đơn vị
+dau [Xuất PDF]
+P Nhà may · đang cầm 90 cái, 1 mã
+b Mã, màu|Số lượng>|Từ ngày>
+| QJ-5528 Xanh đậm//Quần jean ống rộng lưng cao|90|22/12/26, 3 ngày
+nut [Quay lại theo dõi thợ may>theo-doi-cong-doan][Xem đơn vị>don-vi-gia-cong]
+=== phieu-cat|Phiếu cắt hàng|sx|hop|sx-tong-quan|Phiếu cắt: danh sách
+p Ghi mã, màu, số lượng cần cắt cho tổ cắt. Người cắt mở phiếu, bấm Báo đã cắt, hàng vào phiếu cắt nháp để chuyển giao.
+tab Chờ cắt 1*|Đã cắt|Đã xóa|Tất cả
+- QJ-5528 · 240 cái|Nguyễn Thị Thanh Hương · 08:31 25/12/26 · Cắt gấp trước thứ 6||c:Chờ cắt>chi-tiet-phieu-cat
+chan [*+ Tạo phiếu cắt hàng>tao-phieu-cat]
+=== chi-tiet-phieu-cat|Phiếu cắt hàng #2|sx|hop|phieu-cat|Phiếu cắt: chi tiết
+P 08:31 25/12/26 · Người soạn: Nguyễn Thị Thanh Hương
+kv Trạng thái=Chờ cắt|Ghi chú=Cắt gấp trước thứ 6
+b Mã, màu|Cần cắt>|Đã cắt>
+| QJ-5528 Xanh nhạt//Quần jean ống rộng lưng cao|240|0
+o1 Người cắt=▾Phạm Văn Cắt · chưa làm/Chưa giao cho ai/Tôi tự cắt
+xep Lịch sử
+p Chưa có.
+/xep
+anh Ảnh phiếu, hóa đơn
+nut [Sửa>tao-phieu-cat][Xuất PDF][-Xóa>hoi-chac-chan]
+chan [*Báo đã cắt, chuyển giao>sx-cat]
+=== tao-phieu-cat|Tạo phiếu cắt hàng|sx|man|phieu-cat|Phiếu cắt: tạo, sửa
+p Đang soạn phiếu cắt hàng: chọn mã, tích màu, điền số lượng cần cắt. Phiếu này chưa trừ nguyên vật liệu, chưa vào phiếu cắt nháp.
+## 1. Gõ mã hàng muốn cắt
+lenh Gõ mã hàng muốn cắt
+luoi QJ-5528|nhap
+## 2. Vải cắt [+ Nhập vải mới>nhap-vai]
+b Màu|Vải|Dự tính (m)>
+| Xanh đậm|<▾Chọn vải/VK-KAKI · Đen>|0
+| Xanh nhạt|<▾VK-KAKI · Đen/Chọn vải khác>|264
+o Người cắt=▾Chưa giao cho ai/Phạm Văn Cắt;;Ghi chú=(Ví dụ: cắt gấp trước thứ 6)
+chan [Thôi>phieu-cat][Làm lại][*Tiếp tục: lưu phiếu cắt hàng>chi-tiet-phieu-cat]
+=== phieu-tro|Trở hàng cho khách|bg|hop|ban-giao|Phiếu trở hàng: danh sách
+p Ghi hàng cần trở đi. Người làm phiếu sắp hàng mở phiếu, chia cho từng khách, phần mềm tạo phiếu sắp hàng cho mỗi khách.
+tab Chờ chia 1*|Đã chia hết|Đã xóa|Tất cả
+- 40 sản phẩm · 1 mã|Nguyễn Thị Thanh Hương · 11:31 25/12/26||c:Chờ chia cho khách>chi-tiet-phieu-tro
+chan [*+ Tạo phiếu trở hàng>tao-phieu-tro]
+=== chi-tiet-phieu-tro|Phiếu trở hàng cho khách #1|bg|hop|phieu-tro|Phiếu trở hàng: chi tiết
+P 11:31 25/12/26 · Người soạn: Nguyễn Thị Thanh Hương
+kv Trở cho=Chưa chọn, chọn lúc chia hàng|Trạng thái=Chờ chia cho khách
+b Hàng|SL>|Đã chia>|Còn>
+| QJ-5528 Xanh đậm//Quần jean ống rộng lưng cao|40|0|40
+p Phiếu này không trừ kho.
+xep Lịch sử
+p Chưa có.
+/xep
+anh Ảnh phiếu, hóa đơn
+nut [Sửa>tao-phieu-tro][Xuất PDF][-Xóa>hoi-chac-chan]
+chan [*Chia cho khách, tạo phiếu sắp hàng>chia-hang]
+=== tao-phieu-tro|Tạo phiếu trở hàng|bg|man|phieu-tro|Phiếu trở hàng: tạo, sửa
+p Chọn mã, điền màu, size, số lượng cần trở đi. Kho không thay đổi.
+o Trở hàng cho ai=▾Chưa chọn, lúc chia hàng mới chọn/Chị Lan – Shop thời trang Lan Anh/Chi nhánh Gò Vấp;;Người giao hàng=▾Chưa giao cho ai/Lê Tuấn Giao
+## Thêm mã hàng
+lenh Gõ mã, tên hoặc lệnh
+luoi AT-2601
+xep Phí vận chuyển shop trả (nếu có)
+o Đơn vị vận chuyển=▾Chưa chọn/Chành xe Thành Bưởi;;Số tiền phí (đ)=#0;;Đã trả (đ)=#0[Trả đủ]
+/xep
+chan [Thôi>phieu-tro][Làm lại][*Tiếp tục: lưu phiếu trở hàng>chi-tiet-phieu-tro]
+=== chia-hang|Chia hàng cho khách #1|bg|hop rong|chi-tiet-phieu-tro|Phiếu trở hàng: chia cho khách
+p Điền số lượng cho từng nơi. "Chia hết" dồn toàn bộ phần còn lại cho khách đó. Mỗi khách một phiếu sắp hàng.
+b Hàng|Còn>|Chị Lan>|Anh Tuấn>|Tổng chia>
+| QJ-5528 Xanh đậm|40|<#25>|<#15>|40
+|= Tổng|40|25|15|40
+nut [Chia hết cho Chị Lan][Chia hết cho Anh Tuấn][+ Thêm khách hoặc chi nhánh>chon-khach]
+o1 Người giao hàng=▾Chưa giao cho ai/Lê Tuấn Giao
+chan [Hủy>chi-tiet-phieu-tro][*Tạo 2 phiếu sắp hàng>phieu-sap-hang]
+=== tao-cong-doan|Tạo công đoạn mới|sx|hop|sx-tong-quan
+p Công đoạn mới làm việc như Cắt hàng, In thêu, Nhà may, Giặt: giao hàng, trả hàng, giá gia công, hao hụt, công nợ, báo cáo. App tự tạo luôn 1 nhà gia công.
+o1 Bạn muốn thêm công đoạn nào nữa?=(Ví dụ: Đính đá)
+P Biểu tượng
+nut [i:sparkles=Lấp lánh][i:palette=Bảng màu][i:scissors=Kéo][i:tag=Thẻ][i:shirt=Áo][i:droplets=Giọt nước][i:package=Hộp][i:layers=Lớp]
+## Dây chuyền đang dùng [Sắp xếp>sap-xep-cong-doan]
+- i:scissors 1. Cắt hàng|Tổ cắt A · luôn có|||[Chuyển giao thêm>chuyen-giao-them]
+- i:palette 2. In thêu|In thêu Phú Thọ|||[Chuyển giao thêm>chuyen-giao-them][Đổi tên>doi-ten-cong-doan][-Xóa khỏi dây chuyền]
+- i:shirt 3. Nhà may|2 nơi|||[Chuyển giao thêm>chuyen-giao-them][Đổi tên>doi-ten-cong-doan][-Xóa khỏi dây chuyền]
+- i:droplets 4. Giặt|Giặt Tân Bình|||[Chuyển giao thêm>chuyen-giao-them][Đổi tên>doi-ten-cong-doan][-Xóa khỏi dây chuyền]
+- i:sparkles 5. Hoàn thiện|Tổ hoàn thiện · luôn có|||[Chuyển giao thêm>chuyen-giao-them]
+chan [Hủy>sx-tong-quan][*Xác nhận>sx-tong-quan]
+=== doi-ten-cong-doan|Đổi tên công đoạn|sx|hop nho|tao-cong-doan
+o1 Tên công đoạn=Nhà may
+p Chỉ đổi tên hiển thị, dữ liệu giữ nguyên.
+chan [Hủy>tao-cong-doan][*Lưu>tao-cong-doan]
+=== sap-xep-cong-doan|Sắp xếp công đoạn|sx|hop|tao-cong-doan
+p Giữ ô rồi kéo, hoặc bấm Lên trước. Hoàn thiện luôn là công đoạn cuối.
+- i:scissors 1. Cắt hàng||||[Lên trước disabled][Xuống sau]
+- i:palette 2. In thêu||||[Lên trước][Xuống sau]
+- i:shirt 3. Nhà may||||[Lên trước][Xuống sau]
+- i:droplets 4. Giặt||||[Lên trước][Xuống sau disabled]
+- i:sparkles 5. Hoàn thiện|luôn ở cuối
+P Hàng sẽ đi theo thứ tự: Cắt hàng → In thêu → Nhà may → Giặt → Hoàn thiện
+chan [Hủy>tao-cong-doan][*Lưu vị trí>tao-cong-doan]
+=== chuyen-giao-them|Chuyển giao thêm: Hoàn thiện|sx|hop nho|tao-cong-doan|Công đoạn: chuyển giao thêm
+P Công đoạn đã chọn sẽ giao hàng được cho nhau, không bị ràng buộc theo thứ tự.
+tich [ ] Cắt hàng;;[ ] In thêu;;[x] Nhà may;;[ ] Giặt
+chan [Hủy>tao-cong-doan][*Lưu>tao-cong-doan]
+=== ton-vai|Vải|vai|man|01-kho|Tồn vải (danh sách)
+dau [Kiểm kê vải>kiem-ke-vai][Trả NCC / bán vải>tra-ban-vai][Báo cáo cắt vải>bao-cao-cat-vai][+ Tạo mã vải>nhap-vai][*+ Nhập vải>nhap-vai]
+tab Mã vải*|Tồn theo màu|Từng cây|Tiền vải / mã
+lenh Tìm mã vải hoặc hỏi AI|Tìm bằng AI
+so Mã vải=1|Mét còn=420|Giá trị tồn=28.560.000 đ|Nợ NCC vải=0 đ>chi-tiet-ncc-nvl
+nut [+ NCC vải>them-ncc][Trả tiền NCC>tra-tien-ncc-nvl][Công nợ NCC>chi-tiet-ncc-nvl][Xuất PDF]
+- i:ruler VK-KAKI · Kaki thun 2 da|Giá 1 m: 68.000 đ · Đen 2 cây 210 m · Rêu 2 cây 210 m|420 m>chi-tiet-vai
+# Cây ghép tạm, chờ đối chiếu (1)
+p Cây mất tem đã cắt, app trừ đúng số mét đo được và ghép tạm vào cây gần số nhất. Tìm ra cây đúng thì bấm Đổi cây, đúng rồi thì bấm Đúng.
+- VK-KAKI · Đen · ghép tạm cây 104 m|Cây thật đo 103,2 m · 24/12/2026||c:Chờ đối chiếu|[Đổi cây>doi-cay-tam][Đúng]
+=== doi-cay-tam|Đổi cây ghép tạm|vai|hop|ton-vai
+P VK-KAKI · Đen · cây mất số đo 103,2 m. Đang ghép tạm cây 104 m.
+p Chọn cây đúng, xếp theo số gần nhất. Tổng tồn kho không đổi, chỉ chuyển dấu ghép tạm.
+- 106 m · Đen|còn 106 m>ton-vai
+- 98 m · Đen|còn 98 m>ton-vai
+chan [Hủy>ton-vai]
+=== chi-tiet-vai|VK-KAKI · Kaki thun 2 da|vai|hop rong|ton-vai|Chi tiết mã vải: Tồn
+dau [Xuất PDF]
+so *Còn=420 m (459 yard)|Giá trị tồn=28.560.000 đ|Giá 1 m (bình quân)=68.000 đ|Chờ cắt cần=264 m, thiếu 54 m
+tab Tồn (4)*>chi-tiet-vai|Nhập (2)>ct-vai-nhap|Đã dùng (1)>ct-vai-dung|Mã hàng (2)>ct-vai-ma|Chờ cắt (1)>ct-vai-cho
+## Đen, còn 210 m
+kv Cây nhập=2|Mét nhập=210|Đã dùng=0
+- Cây 1 · 104 m|còn 104 m|||[Đo cây>do-cay][Xuất lẻ>xuat-vai-le]
+- Cây 2 · 106 m|còn 106 m|||[Đo cây>do-cay][Xuất lẻ>xuat-vai-le]
+## Rêu, còn 210 m
+kv Cây nhập=3|Mét nhập=342|Đã dùng=132
+- Cây 2 · 105 m|còn 105 m|||[Đo cây>do-cay][Xuất lẻ>xuat-vai-le]
+- Cây 3 · 105 m|còn 105 m|||[Đo cây>do-cay][Xuất lẻ>xuat-vai-le]
+nut [Kiểm kê>kiem-ke-vai][Trả NCC, bán vải>tra-ban-vai][Sửa tên, ảnh, mức báo hết, mức vụn>nhap-vai][Xem ở nguyên vật liệu>nvl][-Xóa mã vải>hoi-chac-chan]
+chan [*+ Nhập thêm vải này>nhap-vai]
+=== ct-vai-nhap|VK-KAKI · Kaki thun 2 da|vai|hop rong|ton-vai|Chi tiết mã vải: Nhập
+dau [Xuất PDF]
+so *Còn=420 m (459 yard)|Giá trị tồn=28.560.000 đ|Giá 1 m (bình quân)=68.000 đ|Chờ cắt cần=264 m, thiếu 54 m
+tab Tồn (4)>chi-tiet-vai|Nhập (2)*>ct-vai-nhap|Đã dùng (1)>ct-vai-dung|Mã hàng (2)>ct-vai-ma|Chờ cắt (1)>ct-vai-cho
+so Tổng đã nhập=552 m|Tiền vải=37.536.000 đ|Giá 1 m lần gần nhất=68.000 đ|Còn nợ=18.560.000 đ
+## Các lần nhập vải
+- 28.560.000 đ|14:31 10/12/26 · Đen 2 cây 210 m, Rêu 2 cây 210 m · Giá 1 m 68.000 đ||c:Còn nợ 18.560.000 đ|[Sửa>nhap-vai][Chi tiết>phieu-nhap-vai]
+- 8.976.000 đ|09:10 05/12/26 · Rêu 1 cây 132 m · Giá 1 m 68.000 đ||t:Đã trả đủ|[Sửa>nhap-vai][Chi tiết>phieu-nhap-vai]
+nut [Kiểm kê>kiem-ke-vai][Trả NCC, bán vải>tra-ban-vai][Sửa tên, ảnh, mức báo hết, mức vụn>nhap-vai][Xem ở nguyên vật liệu>nvl][-Xóa mã vải>hoi-chac-chan]
+chan [*+ Nhập thêm vải này>nhap-vai]
+=== ct-vai-dung|VK-KAKI · Kaki thun 2 da|vai|hop rong|ton-vai|Chi tiết mã vải: Đã dùng
+dau [Xuất PDF]
+so *Còn=420 m (459 yard)|Giá trị tồn=28.560.000 đ|Giá 1 m (bình quân)=68.000 đ|Chờ cắt cần=264 m, thiếu 54 m
+tab Tồn (4)>chi-tiet-vai|Nhập (2)>ct-vai-nhap|Đã dùng (1)*>ct-vai-dung|Mã hàng (2)>ct-vai-ma|Chờ cắt (1)>ct-vai-cho
+b Loại|Số lần>|Mét>|Tiền>
+| Cắt hàng|1|132 m|8.976.000 đ
+|= Tổng|1|132 m|8.976.000 đ
+## Từng lần dùng
+- Cắt hàng · QS-1140 120 cái|24/12/26 · Rêu 132 m · Phạm Văn Cắt|132 m
+nut [Kiểm kê>kiem-ke-vai][Trả NCC, bán vải>tra-ban-vai][Sửa tên, ảnh, mức báo hết, mức vụn>nhap-vai][Xem ở nguyên vật liệu>nvl][-Xóa mã vải>hoi-chac-chan]
+chan [*+ Nhập thêm vải này>nhap-vai]
+=== ct-vai-ma|VK-KAKI · Kaki thun 2 da|vai|hop rong|ton-vai|Chi tiết mã vải: Mã hàng
+dau [Xuất PDF]
+so *Còn=420 m (459 yard)|Giá trị tồn=28.560.000 đ|Giá 1 m (bình quân)=68.000 đ|Chờ cắt cần=264 m, thiếu 54 m
+tab Tồn (4)>chi-tiet-vai|Nhập (2)>ct-vai-nhap|Đã dùng (1)>ct-vai-dung|Mã hàng (2)*>ct-vai-ma|Chờ cắt (1)>ct-vai-cho
+p Còn cắt được: tính riêng từng mã, từ 156 m (đã trừ 264 m của phiếu chờ cắt), cộng mọi màu vải.
+## QJ-5528 · Quần jean ống rộng lưng cao [Xem mã>chi-tiet-ma]
+kv Định mức=1,1 m / cái|Tiền vải 1 cái=74.800 đ|*Còn cắt được=khoảng 141 cái
+## QS-1140 · Quần short kaki túi hộp nam [Xem mã>chi-tiet-ma]
+kv Định mức=1,1 m / cái|Thực tế khi cắt=1,1 m / cái|Đã cắt=120 cái, hết 132 m|Tiền vải 1 cái=74.800 đ|*Còn cắt được=khoảng 141 cái
+nut [Kiểm kê>kiem-ke-vai][Trả NCC, bán vải>tra-ban-vai][Sửa tên, ảnh, mức báo hết, mức vụn>nhap-vai][Xem ở nguyên vật liệu>nvl][-Xóa mã vải>hoi-chac-chan]
+chan [*+ Nhập thêm vải này>nhap-vai]
+=== ct-vai-cho|VK-KAKI · Kaki thun 2 da|vai|hop rong|ton-vai|Chi tiết mã vải: Chờ cắt
+dau [Xuất PDF]
+so *Còn=420 m (459 yard)|Giá trị tồn=28.560.000 đ|Giá 1 m (bình quân)=68.000 đ|Chờ cắt cần=264 m, thiếu 54 m
+tab Tồn (4)>chi-tiet-vai|Nhập (2)>ct-vai-nhap|Đã dùng (1)>ct-vai-dung|Mã hàng (2)>ct-vai-ma|Chờ cắt (1)*>ct-vai-cho
+## Phiếu cắt đang chờ
+b Màu vải|Cần>|Còn>|Kết quả
+| Đen|264 m|210 m|l:Thiếu 54 m
+- Phiếu #2 · QJ-5528 240 cái|08:36 25/12/26 · 240 cái × 1,1 m|264 m>chi-tiet-phieu-cat
+nut [Kiểm kê>kiem-ke-vai][Trả NCC, bán vải>tra-ban-vai][Sửa tên, ảnh, mức báo hết, mức vụn>nhap-vai][Xem ở nguyên vật liệu>nvl][-Xóa mã vải>hoi-chac-chan]
+chan [*+ Nhập thêm vải này>nhap-vai]
+=== nhap-vai|Nhập vải, tạo mã vải|vai|man|ton-vai|Nhập vải, tạo mã vải
+{
+# AI điền nhanh
+p Chụp tem cây vải, phiếu giao hàng, bảng kê, hoặc gõ: vải VAI05 kaki, đen 3 cây 45 48 50, giá 12 tệ. Kiểm tra lại rồi mới bấm Lưu.
+lenh Gõ hoặc nói thông tin lô vải|AI điền
+# Mã vải
+o Mã vải=VAI02;;Tên vải=(Ví dụ: Kaki thun 2 da)
+anh Ảnh vải|Chưa có ảnh.
+# Màu và cây vải
+chon Đơn vị nhập: Yard (y)*|Mét (m)
+b Màu|Số y của từng cây|Tổng>|
+| <Đen>|<45 48,5 50>|143,5 y|[+ Cây][i:x=Bỏ màu]
+| <Rêu>|<47 49>|96 y|[+ Cây][i:x=Bỏ màu]
+nut [+ Thêm màu]
+p Dán nhanh nhiều cây, cách nhau dấu cách. Tổng 5 cây, 239,5 y.
+o 1 y bằng bao nhiêu mét chính phẩm=#0,9144
+tich [ ] NCC đã nhân quy đổi|Không tích: tiền vải = số yard × giá 1 yard.
+}{
+# Giá và cước
+chon Giá tính bằng: Đồng|Tệ*
+o Giá 1 y (tệ)=#12;;Tỷ giá (đ/tệ)=#3.650
+chon Cước tính bằng: Đồng*|Tệ
+o Số kg=#62;;Giá 1 kg (đ)=#28.000;;^Cước vận chuyển (sửa tay được)=#1.736.000;;^Bên vận chuyển=▾Chưa chọn/Chành xe Thành Bưởi;;^Đã trả cước (đ)=#0[Trả đủ]
+xep Khổ vải × gam/m² (không bắt buộc, chỉ để đối chiếu)
+o Khổ (m)=#1,6;;Gam/m²=#280;;Kg/m=#0,448;;Giá cước=#28.000;;Cước 1 m=#12.544
+/xep
+kv Mét chính phẩm=219 m|Tiền vải=10.490.100 đ|Tổng tiền=12.226.100 đ|*Giá 1 m vải=55.827 đ
+# Nhà cung cấp, thanh toán
+o1 Nhà cung cấp=▾Vải Tân Phú Cường/Không ghi nhà cung cấp[+ NCC mới>them-ncc];;Đã trả ngay (đ)=#0[Chưa trả][Trả đủ]
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o Ngày nhập=25/12/2026;;Ghi chú=(Không bắt buộc)
+}
+chan [Hủy>ton-vai][+ Nhập thêm mã hàng>nhap-nhieu-vai][*Lưu nhập vải>chi-tiet-vai]
+=== nhap-nhieu-vai|Nhập vải nhiều mã|vai|hop rong|nhap-vai|Nhập nhiều mã vải một lần
+- VAI02 · Kaki co giãn|Đen 3 cây, Rêu 2 cây · 219 m|10.490.100 đ|t:Đủ thông tin|[Mở sửa>nhap-vai][-Bỏ mã này]
+- VAI03 · Cotton 2 chiều|Trắng 4 cây · 180 m|0 đ|c:Chưa có giá|[Bổ sung>nhap-vai][-Bỏ mã này]
+nut [+ Nhập thêm mã hàng>nhap-vai][+ Mã vải mới>nhap-vai]
+## Cước tổng của các mã gộp với nhau
+p Hàng về cân chung cả lô thì chỉ gõ dòng này, các dòng cước riêng tự ẩn.
+o Số kg=#118;;Giá 1 kg (đ)=#28.000;;Bên vận chuyển của cả lô=▾Chành xe Thành Bưởi/Chưa chọn;;Đã trả cước (đ)=#0[Trả đủ]
+p! Mã VAI03 chưa có giá. Bổ sung xong mới lưu được cả lô.
+chan [Đóng>ton-vai][*Lưu tất cả disabled]
+=== phieu-nhap-vai|Phiếu nhập vải #1|vai|hop|chi-tiet-vai|Chi tiết phiếu nhập vải
+P 14:31 10/12/26 · Người làm: Nguyễn Thị Thanh Hương
+kv Nhà cung cấp=Vải Tân Phú Cường|Bên vận chuyển=Chành xe Thành Bưởi, đã trả đủ
+b Vải, màu|Mét>|Đơn giá>|Thành tiền>
+| VK-KAKI Đen//2 cây: 104, 106|210|66.810|14.030.000
+| VK-KAKI Rêu//2 cây: 105, 105|210|66.810|14.030.000
+|= Tổng tiền vải|420||28.060.000
+kv Cước=500.000 đ|Đã trả=10.000.000 đ|*Còn nợ NCC=18.060.000 đ
+anh Ảnh phiếu, hóa đơn
+chan [-Xóa>hoi-chac-chan][Xuất PDF][Sửa>nhap-vai]
+=== do-cay|Đo cây VK-KAKI · Đen · 104 m|vai|hop nho|chi-tiet-vai|Đo lại cây vải
+P Nhà cung cấp ghi 104 m. Đo lại khi mở cây (trước khi cắt), gõ số thực tế.
+o1 Đo thực tế (m)=#102,5
+kv *Ghi thiếu=1,5 m
+chan [Hủy>chi-tiet-vai][*Lưu>chi-tiet-vai]
+=== kiem-ke-vai|Kiểm kê vải|vai|hop|ton-vai
+o Mã vải=▾VK-KAKI · Kaki thun 2 da;;Màu=▾Mọi màu/Đen/Rêu
+p Bỏ tích cây không còn trong kho. Cây còn thì đo (m) và ghi; để trống là đúng như sổ.
+b Cây|Sổ còn (m)>|Đo được (m)>
+| 104 m · Đen|104|<#104>
+| 106 m · Đen|106|<#104,5>
+| 105 m · Rêu|105|<#105>
+| 105 m · Rêu|105|<#105>
+kv Sổ=420 m|Thực tế=418,5 m|*Chênh=−1,5 m ≈ −102.000 đ
+o Báo đỏ khi lệch quá (%)=#2;;Lý do chênh lệch=▾Hao hụt/Đo sai lúc nhập/Mất/Vải vụn/Khác;;^Ghi chú=(Không bắt buộc)
+chan [Hủy>ton-vai][*Lưu kiểm kê>ton-vai]
+=== chon-cay|Chọn cây lấy ra cắt|vai|hop|sx-cat|Chọn cây vải để cắt
+o Màu=▾Đen/Rêu;;Thứ tự=▾Dài → ngắn/Ngắn → dài
+nut [Chọn hết][Bỏ hết]
+- [x] Cây 2 · 106 m|còn 106 m
+- [x] Cây 1 · 104 m|còn 104 m
+- [ ] Mẩu lẻ · 12 m|vải thừa lần cắt trước
+xep Cây mất số (mất tem, không biết yard)
+p Đo (hoặc cân) cây đó rồi ghi vào đây. App trừ đúng số mét thật, cây gần số nhất được đánh dấu "ghép tạm", sau này tìm ra cây đúng thì đổi lại.
+o Số mét đo được=#0;;Hoặc số kg=#0
+nut [+ Thêm cây mất số]
+/xep
+kv *Đã chọn 2 cây=210 m
+chan [Hủy>sx-cat][*Xong>sx-cat]
+=== chon-vai-ma|Vải chung cho mọi màu|kho|hop nho|tao-ma|Chọn vải cho mã, cho màu
+P Gõ số mét dùng cho 1 cái, ví dụ 1,3. Màu nào dùng vải khác thì bấm ô vải của màu đó.
+o1 Tìm=(Mã vải, tên vải)
+- [x] VK-KAKI · Kaki thun 2 da|68.000 đ/m
+o1 Số mét cho 1 cái=#1,1
+kv *Tiền vải / cái=74.800 đ
+chan [Hủy>tao-ma][*Xong>tao-ma]
+=== vai-thua|Số vải chưa khớp số cắt|vai|hop nho|sx-cat|Vải thừa sau khi cắt
+kv Lấy ra=210 m|Cắt hết=202 m|*Thừa=8 m
+P Vải thừa xử lý thế nào? Chọn là chốt luôn phiếu cắt.
+- i:inbox Cộng vào tồn kho|thành m lẻ, cắt tiếp sau>sx-cat
+- i:tag Đưa vải đổi / bán|trừ khỏi tồn>sx-cat
+- i:triangle-alert Không còn vải: ghi hao hụt|thiếu mét, vào báo cáo>sx-cat
+chan [Hủy, sửa lại>sx-cat]
+=== xuat-vai-le|Xuất vải lẻ VK-KAKI · Đen|vai|hop nho|chi-tiet-vai|Xuất vải lẻ, bỏ vải thừa
+P Còn 12 m lẻ. Không dùng nữa thì đưa đổi/bán, đưa thợ may dùng hoặc bỏ.
+chon Lý do: Đưa vải đổi/bán*|Đưa thợ may dùng|Bỏ đi (vải thừa)
+o1 Số mét=#12;;Nhà may nhận (không bắt buộc)=▾Không ghi/Xưởng may Hòa Bình;;Ghi chú=(Không bắt buộc)
+chan [Hủy>chi-tiet-vai][*Bỏ khỏi tồn>chi-tiet-vai]
+=== tra-ban-vai|Trả NCC / bán vải|vai|hop|ton-vai
+chon Trả lại NCC*|Bán lại
+o Mã vải=▾VK-KAKI · Kaki thun 2 da;;Màu=▾Tất cả màu/Đen/Rêu
+p Tích cây trả / bán. Ô bên cạnh là số mét, mặc định cả cây còn lại.
+b Cây|Số mét>|Giá 1 m (đ)>
+| 104 m · Đen|<#104>|<#66.810>
+| 105 m · Rêu|<#0>|<#66.810>
+o1 Nhà cung cấp vải=▾Vải Tân Phú Cường/Chọn
+chon Hình thức: Trừ công nợ*|Tiền mặt|Chuyển khoản
+o1 Ghi chú=(Không bắt buộc)
+kv *Số tiền=6.948.240 đ
+chan [Hủy>ton-vai][*Lưu>ton-vai]
+=== bao-cao-cat-vai|Báo cáo cắt vải|bc|hop rong|bao-cao
+dau [Xuất Excel][Xuất PDF]
+ky Tất cả
+lenh Tìm mã hàng, vải, người cắt|Tìm bằng AI
+tab Tất cả*|Có thừa/thiếu|Cộng tồn|Đổi/bán|Hao hụt|Cây mất số
+so Lần báo cắt=1|Vải lấy ra=210 m|Cắt hết=202 m|Thừa cộng tồn (m lẻ)=8 m|Đưa đổi/bán=0 m|Hao hụt=0 m
+b Lần cắt|Vải|Lấy ra>|Cắt hết>|Thừa, thiếu>
+| QJ-5528 · 238 cái//21/12/26 · Phạm Văn Cắt|VK-KAKI Đen|210 m|202 m|8 m cộng tồn
+=== tao-nvl|Tạo mã nguyên vật liệu|cp|hop|nvl|Tạo, sửa mã NVL
+o Mã NVL=NVL04;;Tên=(Ví dụ: Chỉ may 40/2);;^Đơn vị mua=cuộn
+nut [m][kg][cuộn][cái][bộ][chiếc][gói][cây]
+o Số lượng đơn vị mua=#1;;Bằng bao nhiêu đơn vị dùng khi may=#200;;Đơn vị dùng khi may=cái;;Đơn giá (đ/1 đơn vị mua)=#18.000;;^Tồn đầu kỳ (theo đơn vị mua)=#0~~Không ghi nợ, không tính là khoản mua.;;^Báo sắp hết khi còn ≤ (theo đơn vị dùng)=#500
+chon Định mức chung, tiêu hao cho 1 sản phẩm: Tự tính*|Thủ công
+o1 Tiêu hao cho 1 sản phẩm=#1
+p Định mức may, tự trừ khi giao nhà may và mức báo sắp hết đều tính theo đơn vị dùng.
+chan [Hủy>nvl][*Lưu>nvl]
+=== chi-tiet-nvl|CUC-15 · Cúc nhựa 15 ly|cp|hop|nvl|Chi tiết mã NVL
+dau [Xuất PDF]
+so *Tồn=80 cái|Đơn giá bình quân=350 đ|Giá trị tồn=28.000 đ
+## Dùng riêng cho 0 mã hàng
+p Chưa gắn vào mã hàng nào.
+## Lịch sử
+- Mua 1.000 cái|Giá 350 đ/cái · 14:31 10/12/26|350.000 đ>phieu-mua-nvl
+nut [Gắn vào mã hàng>gan-nvl][Sửa>tao-nvl][-Xóa>hoi-chac-chan]
+chan [Xuất dùng>xuat-dung-nvl][*Mua thêm>mua-nvl]
+=== mua-nvl|Mua nguyên vật liệu|nvl|hop|nvl|Mua, nhập NVL
+chon Tính giá bằng: Đồng*|Tệ
+b Nguyên vật liệu|Số lượng>|Đơn giá>|Thành tiền>|
+| <▾CUC-15 Cúc nhựa 15 ly/DK-20 Dây kéo 20 cm>|<#1.000>|<#350>|350.000 đ|[i:x=Bỏ dòng]
+| <▾Chọn NVL/CUC-15 Cúc nhựa 15 ly/DK-20 Dây kéo 20 cm>|<#0>|<#0>|0 đ|[i:x=Bỏ dòng]
+nut [+ Thêm dòng]
+o1 Nhà cung cấp nguyên phụ liệu=▾Chưa chọn/Phụ liệu Quang Minh[+ NCC mới>them-ncc]!!Phiếu mua phải có nhà cung cấp.
+kv *Tổng tiền=350.000 đ
+o1 Đã trả ngay (đ)=#0[Chưa trả][Trả đủ]
+chon Hình thức trả: Tiền mặt*|Chuyển khoản
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>nvl][*Lưu phiếu>nvl]
+=== phieu-mua-nvl|Phiếu mua nguyên vật liệu #2|cp|hop|nvl|Chi tiết phiếu mua NVL
+P 14:31 10/12/26 · Người làm: Nguyễn Thị Thanh Hương
+p! Phiếu chưa có nhà cung cấp. Bấm Sửa để điền.
+b Nguyên vật liệu|SL>|Đơn giá>|Thành tiền>
+| CUC-15 Cúc nhựa 15 ly|1.000 cái|350|350.000
+kv Hình thức=Tiền mặt|Đã thanh toán=350.000 đ|*Chưa thanh toán=0 đ
+anh Ảnh phiếu, hóa đơn
+chan [-Xóa>hoi-chac-chan][Xuất PDF][Sửa>mua-nvl]
+=== xuat-dung-nvl|Xuất dùng nguyên vật liệu|nvl|hop|nvl
+chon Dùng sản xuất*|Trả lại NCC|Bán lại
+o Tính theo định mức của mã=▾Chọn mã hàng/QS-1140;;Số sản phẩm=#0[Điền]
+b Nguyên vật liệu|Số lượng>|
+| <▾CUC-15 Cúc nhựa 15 ly (còn 80)/DK-20 Dây kéo 20 cm>|<#40>|[i:x=Bỏ dòng]
+nut [+ Thêm dòng]
+o Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>nvl][*Lưu phiếu>nvl]
+=== lich-su-tieu-hao|Lịch sử tiêu hao theo mã|cp|hop|nvl
+p Nguyên vật liệu đã trừ mỗi lần giao nhà may, và NVL hỏng thêm khi trả hàng có hao hụt, lỗi.
+ky Tất cả
+o1 Mã hàng=▾Tất cả mã hàng/QS-1140 · Quần short kaki túi hộp nam
+so Đã giao may=0 cái|Tiền NVL đã dùng=0 đ
+trong layers|Chưa có lần giao nhà may nào trừ nguyên vật liệu trong thời gian này.
+=== nvl-hong-them|NVL hỏng thêm|cp|hop|kiem-tra-san-xuat
+P QJ-5528 trả hàng có 3 cái hỏng. Ghi nguyên vật liệu mất thêm nếu có.
+b Nguyên vật liệu|Hỏng thêm>
+| CUC-15//Cúc nhựa 15 ly|<#3>
+| DK-20//Dây kéo 20 cm|<#3>
+chan [Bỏ qua>sx-tong-quan][*Lưu>sx-tong-quan]
+=== sua-tieu-hao|Tiêu hao nguyên vật liệu|cp|hop|chi-tiet-ma|Sửa tiêu hao NVL của mã
+P **QS-1140** · Quần short kaki túi hộp nam
+p Tích nguyên vật liệu mã này dùng. Ô bên cạnh là tiêu hao cho 1 sản phẩm, để trống là theo định mức chung.
+nut [Tiêu hao theo màu>tieu-hao-mau][Nhóm Quần short][+ Tạo nhóm>nhom-phu-kien][+ Tạo mã NVL mới>tao-nvl]
+b Nguyên vật liệu|Tiêu hao (cái/sp)>
+| CUC-15//Cúc nhựa 15 ly|<#4>
+| DK-20//Dây kéo 20 cm|<#1>
+chan [Bỏ qua>chi-tiet-ma][*Lưu>chi-tiet-ma]
+=== tieu-hao-mau|Tiêu hao theo màu QS-1140|cp|hop|sua-tieu-hao|Tiêu hao NVL theo màu
+b Nguyên vật liệu|Chung>|Rêu>|Đen>
+| CUC-15//Cúc nhựa 15 ly|4|<#4>|<#5>
+| DK-20//Dây kéo 20 cm|1|<#1>|<#1>
+p Để trống thì dùng số chung.
+chan [Quay lại>sua-tieu-hao][*Lưu>sua-tieu-hao]
+=== nhom-phu-kien|Tạo nhóm phụ kiện|cp|hop nho|sua-tieu-hao|Nhóm phụ kiện
+P Tạo một lần, lần sau bấm một nhóm là tích sẵn các NVL của nhóm.
+o1 Tên nhóm=Quần short
+tich [x] CUC-15 Cúc nhựa 15 ly;;[x] DK-20 Dây kéo 20 cm
+chan [-Xóa nhóm][Hủy>sua-tieu-hao][*Lưu nhóm>sua-tieu-hao]
+=== gia-thanh-ma|Giá thành QS-1140|cp|hop|gia-thanh|Giá thành một mã
+P Quần short kaki túi hộp nam · giá vốn đang dùng 37.000 đ, đã khóa
+## Nguyên vật liệu cho 1 sản phẩm [+ Thêm NVL]
+b Nguyên vật liệu|SL / sp>|Tiền>|
+| <▾VK-KAKI Kaki thun 2 da/CUC-15 Cúc nhựa 15 ly>|<#1,1>|74.800 đ|[i:x=Bỏ dòng]
+| <▾CUC-15 Cúc nhựa 15 ly/DK-20 Dây kéo 20 cm>|<#4>|1.400 đ|[i:x=Bỏ dòng]
+## Tiền công 1 sản phẩm
+p Để trống là tự lấy bình quân giá công của các phiếu trả hàng từ đợt cắt mới nhất.
+o Cắt hàng (đ)=#3.000;;In, thêu (đ)=#0;;Nhà may (đ)=#22.000;;Hàng giặt (đ)=#4.000;;Hoàn thiện (đ)=#5.000;;Chi phí khác / sp (đ)=#3.000
+kv Nguyên vật liệu=76.200 đ|Tiền công=34.000 đ|Chi phí khác=3.000 đ|*Giá thành 1 sản phẩm=113.200 đ
+tich [x] Dùng giá thành này làm giá vốn thực tế của mã QS-1140|Khóa giá vốn theo số này.
+chan [Hủy>gia-thanh][*Lưu>gia-thanh]
+=== gan-nvl|Gắn nguyên vật liệu vào mã hàng|cp|hop|gia-thanh|Gắn NVL cho nhiều mã
+o1 Nguyên vật liệu=▾CUC-15 Cúc nhựa 15 ly/DK-20 Dây kéo 20 cm
+tich [ ] Dùng cho mọi mã hàng khi giao may|Cả mã mới sau này đều tự trừ NVL này. Mã nào đã có số riêng thì dùng số riêng.
+o Lượng dùng cho 1 sản phẩm=#4;;Tìm mã hàng=(Gõ mã, tên)
+tich [ ] Chọn tất cả (6 mã đang hiện)
+b Mã hàng|Tiêu hao thực tế>
+| QS-1140//Quần short kaki túi hộp nam|<#4>
+| AK-7701//Áo khoác gió 2 lớp unisex|<#6>
+| SM-3012//Sơ mi lụa công sở tay dài|<#8>
+chan [Hủy>gia-thanh][*Lưu>gia-thanh]
+=== chi-tiet-ncc-nvl|Phụ liệu Quang Minh|khach|hop|khach-xuong|NCC nguyên phụ liệu, NCC vải
+dau [Xuất PDF]
+P Nhà cung cấp nguyên phụ liệu
+so *Còn nợ=1.240.000 đ|Tổng đã mua=3.240.000 đ|Đã trả=2.000.000 đ
+nut [Mua NVL>mua-nvl][+ Nhập nợ đầu kỳ>no-dau-ky][Sửa>them-ncc][-Xóa>hoi-chac-chan]
+## Lịch sử mua và trả tiền
+ky Tất cả
+- Mua NVL|14:31 18/12/26 · DK-20 1.000 cái|2.200.000 đ|c:Còn nợ>phieu-mua-nvl
+- Trả tiền|09:12 16/12/26 · Chuyển khoản|−2.000.000 đ
+chan [*Trả tiền>tra-tien-ncc-nvl]
+=== tra-tien-ncc-nvl|Trả tiền nhà cung cấp|khach|hop nho|chi-tiet-ncc-nvl|Trả tiền NCC vải, NVL
+o1 Nhà cung cấp=▾Phụ liệu Quang Minh/Vải Tân Phú Cường
+kv *Đang nợ=1.240.000 đ
+chon Trả bằng: Đồng*|Tệ
+o1 Số tiền trả (đ)=#1.240.000[Trả hết nợ]
+chon Hình thức: Tiền mặt*|Chuyển khoản
+o1 Ngày=25/12/2026;;Ghi chú=(Không bắt buộc)
+chan [Hủy>chi-tiet-ncc-nvl][*Lưu>chi-tiet-ncc-nvl]

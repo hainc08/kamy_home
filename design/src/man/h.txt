@@ -1,0 +1,714 @@
+=== vai-kho|Kho vải|kho|man
+dau [Kiểm kê>vai-kiem-ke][Kiểm kê bằng tem>vai-kiem-tem][Số dư kỳ trước>vai-so-du][Xuất file>vai-xuat-file][+ Thêm mẫu vải>vai-mau][*i:scissors Bán vải>vai-ban]
+nut [i:download Nhập vải>vai-nhap][Khách trả lại>vai-khach-tra][Trả vải lỗi NCC>vai-tra-ncc][Chi nhánh cửa hàng>vai-chi-nhanh][Chốt sổ>vai-chot-so]
+p! 1 đơn đang giữ hàng, quá hẹn từ 21/12.
+so *Tiền vốn nằm trong kho=10.016.435 đ|Mẫu vải=3|Cây, cuộn đang còn=6|Tổng số đang tồn=239 m|Đơn đang giữ hàng=1>vai-giu-hang
+# Tồn kho vải
+lenh Tìm vải, hỏi AI hoặc gõ lệnh|Tìm, hỏi AI
+nut [~vải nào sắp hết hàng?][~còn bao nhiêu mét mã][~bán cho][~+ Ghim lệnh]
+tab Tất cả*|Còn hàng|Sắp hết|Hết hàng|Nên nhập
+o Xếp theo=▾Mã/Tồn ít → nhiều/Tồn nhiều → ít
+## K01 · Kate Ý, 104 m [Xem mẫu>vai-chi-tiet][Bán>vai-ban]
+p 65.000 đ/m · 3 cây · giá vốn TB 40.000 đ/m, 2 đợt nhập · Cửa hàng chính 104 m
+b Màu|Theo cây|Tồn kỳ trước>|Tổng còn (m)>
+| Đen|3 cây, 104 m|[i:plus=Nhập tồn kỳ trước]|104
+## K02 · Lụa satin, 45 m [Xem mẫu>vai-chi-tiet][Bán>vai-ban]
+p 80.000 đ/m · 1 cây · giá vốn TB 46.143 đ/m · Cửa hàng chính 45 m, Chi nhánh 1 40 m
+b Màu|Theo cây|Tồn kỳ trước>|Tổng còn (m)>
+| Trắng|1 cây, 45 m|[i:plus=Nhập tồn kỳ trước]|45
+| Đỏ|0 cây|[i:plus=Nhập tồn kỳ trước]|l:Hết hàng
+## K03 · Voan Quảng Châu, 90 m [Xem mẫu>vai-chi-tiet][Bán>vai-ban]
+p 70.000 đ/m · 2 cây · giá vốn TB 42.000 đ/m · đang giữ cho khách 10 m
+b Màu|Theo cây|Tồn kỳ trước>|Tổng còn (m)>
+| Xanh|2 cây, 90 m|[i:plus=Nhập tồn kỳ trước]|90
+=== vai-chi-tiet|K01 · Kate Ý|kho|hop rong|vai-kho|Chi tiết mẫu vải
+{
+so *Còn=104 m|Giá bán=65.000 đ/m|Giá vốn trung bình=40.000 đ/m|Giá nhập lần gần nhất=41.500 đ/m
+## Đen, 3 cây đang còn
+- Cây 1 · còn 5 m|Lô 18/12 · vốn 40.000 đ/m|||[Đo lại>vai-do-cay]
+- Cây 2 · còn 47 m|Lô đầu kỳ · vốn 40.000 đ/m|||[Đo lại>vai-do-cay]
+- Cây 3 · còn 52 m|mất số mét, số theo sổ chưa chắc||c:Cần đo lại|[Đo lại>vai-do-cay]
+}{
+## Giá vốn từng đợt nhập
+b Đợt nhập|Còn>|Giá vốn>
+| 18/12/2026|5 m|40.000 đ
+| Đầu kỳ|99 m|40.000 đ
+nut [Nhập thêm>vai-nhap][Trả NCC>vai-tra-ncc][In tem QR>vai-tem][Sửa số lượng tồn>vai-sua-ton][Sửa mẫu>vai-mau][-Dừng kinh doanh>vai-ma-dung]
+}
+chan [*Bán mẫu này>vai-ban]
+=== vai-mau|Thêm mẫu vải mới|kho|hop|vai-kho|Thêm, sửa mẫu vải
+o Mã vải=K04;;Tên vải=(Ví dụ: Kate Ý);;Chất liệu=;;Khổ vải=(Ví dụ: 1,6 m)
+chon Bán theo đơn vị: m*|kg|yard
+o Giá nhập / đơn vị (đ)=#0;;Giá lẻ / đơn vị (đ)=#0;;Giá sỉ / đơn vị (đ)=#0;;Báo sắp hết khi còn ≤=(Để trống nếu không cần);;^Các màu (cách nhau dấu phẩy)=(Đen, Trắng)~~Màu mới khi nhập vải sẽ tự thêm vào đây.;;^Ghi chú=(Không bắt buộc)
+chan [Hủy>vai-kho][*Lưu mẫu vải>vai-kho]
+=== vai-do-cay|Đo lại cây K01 Đen|kho|hop nho|vai-chi-tiet|Đo lại cây vải
+kv Theo sổ=52 m
+o1 Đo thực tế (m)=#51
+kv *Chênh=−1 m
+o1 Lý do=▾Hao hụt/Đo sai lúc nhập/Mất/Vải vụn/Khác
+chan [Hủy>vai-chi-tiet][*Lưu>vai-chi-tiet]
+=== vai-sua-ton|Sửa số lượng tồn kho|kho|hop|vai-chi-tiet
+P K01 · Kate Ý, đang còn 104 m
+chon Tăng tồn kho*|Giảm tồn kho
+b Màu|Đang còn>|Tăng thêm (m)>
+| Đen|104|<#20>
+nut [+ Thêm màu]
+P Vì sao thay đổi?
+tich [x] Phát sinh thêm hàng tồn kho đầu kỳ|Cộng vào Vốn ban đầu, không tính vào lãi lỗ.;;[ ] Phát sinh bình thường|Tính vào lãi lỗ của kỳ.
+o1 Ghi chú=(Không bắt buộc)
+chan [Quay lại>vai-chi-tiet][*Xác nhận>vai-chi-tiet]
+=== vai-ma-dung|Mã dừng kinh doanh|kho|hop|vai-cai-dat
+p Mã không còn ở Kho và các ô chọn mã. Phiếu cũ, báo cáo, công nợ giữ nguyên. Chỉ dừng khi mã đã hết hàng ở mọi nơi.
+- K00 · Thô mộc|Đã dừng từ 10/12/2026 · giá nhập lần gần nhất 32.000 đ|||[Kinh doanh lại][Phiếu cũ của mã này>vai-phieu]
+=== vai-tem|In tem QR cây vải|kho|hop|vai-chi-tiet|Tem QR cây vải
+P Mỗi cây một tem, dán lên cây. Lúc bán và kiểm kê thì quét tem thay cho tích tay. Tem không ghi giá.
+- [x] K01 Đen · cây 1|5 m
+- [x] K01 Đen · cây 2|47 m
+- [x] K01 Đen · cây 3|52 m
+p Trong hộp in: lề Không, tỉ lệ 100%. In thành dải, cắt theo đường kẻ.
+chan [Lưu ảnh][Lưu PDF][*In 3 tem]
+=== vai-kiem-ke|Kiểm kê vải|kk|hop|vai-kho
+o1 Mẫu vải=▾K01 Kate Ý · 3 cây/K02 Lụa satin · 1 cây/K03 Voan Quảng Châu · 2 cây
+p Bỏ tích cây không còn trong kho. Cây còn thì đo (m) và ghi; để trống là đúng như sổ.
+b Cây|Sổ còn (m)>|Đo được (m)>
+| Đen · cây 1//Lô 18/12|5|<#5>
+| Đen · cây 2//Lô đầu kỳ|47|<#47>
+| Đen · cây 3//Lô đầu kỳ|52|<#50,5>
+kv Sổ=104 m|Thực tế=102,5 m|*Chênh=−1,5 m ≈ −60.000 đ
+o Báo đỏ khi lệch quá (%)=#2;;Lý do chênh lệch=▾Hao hụt/Đo sai lúc nhập/Mất/Vải vụn/Khác;;^Ghi chú=(Không bắt buộc)
+xep Các lần kiểm của K01
+- K261218-151421|15:14 18/12/2026 · Demo|thiếu 1,5 m>vai-hoa-don
+/xep
+chan [Hủy>vai-kho][*Lưu kiểm kê>vai-kho]
+=== vai-kiem-tem|Kiểm kê bằng tem|kk|hop|vai-kho
+P Quét từng cây đang có trong kho. Máy chỉ ra cây nào sổ ghi còn mà chưa thấy. Tồn kho **chưa đổi gì** cho tới khi bạn bấm vào cây thiếu và lưu số mới.
+nut [*Mở máy ảnh]
+o1 Máy quét cầm tay=(Bấm vào đây rồi quét)
+so Cây đã thấy=2|Cây chưa thấy=1
+chon Các mã đã quét*|Cả kho
+- K01 Đen · cây 1|5 m||t:Đã thấy
+- K01 Đen · cây 2|47 m||t:Đã thấy
+- K01 Đen · cây 3|52 m||c:Chưa thấy>vai-do-cay
+=== vai-xuat-file|Xuất báo cáo tồn kho|kho|hop nho|vai-kho|Xuất file (PDF, Excel)
+P PDF để in hoặc gửi Zalo. Excel để tính toán, lọc, lưu trữ.
+chan [Excel][*PDF]
+=== vai-nhap|Nhập vải|nhap|man|vai-kho
+dau [Đơn đặt hàng NCC>vai-don-dat]
+tab Nhập từ NCC*>vai-nhap|Khách trả lại>vai-khach-tra
+{
+# AI điền nhanh
+p Chụp tem cây vải, phiếu giao hàng, bảng kê, hoặc gõ: nhập từ xưởng Minh vải VAI05 kaki, đen 3 cây 45 48 50, giá 45k. Kiểm tra lại rồi mới bấm Tiếp tục.
+lenh Gõ hoặc nói thông tin lô vải|AI điền
+nut [~nhập từ][~khách trả lại][~+ Ghim lệnh]
+# Mẫu vải
+p Mã nhập gần đây
+nut [K03 Voan Quảng Châu][K02 Lụa satin][K01 Kate Ý]
+o Mã vải=K02~~Chọn mã có sẵn hoặc gõ mã mới.;;Tên vải=Lụa satin
+anh Ảnh vải|Chưa có ảnh.
+# Màu và cây vải
+chon Đơn vị nhập: Yard (y)*|Mét (m)|Kg
+o 1 y bằng bao nhiêu mét chính phẩm=#0,9144
+b Màu|Số y của từng cây|Tổng>|
+| <Trắng>|<65,6 65,6>|131,2 y|[+ Cây][i:x=Bỏ màu]
+| <Đỏ>|<60,1>|60,1 y|[+ Cây][i:x=Bỏ màu]
+nut [+ Thêm màu][+ Thêm mẫu vải khác vào phiếu]
+}{
+# Giá và cước
+chon Giá theo tệ*|Giá tiền Việt
+o Giá 1 y (tệ)=#11,2;;Tỷ giá (đ/tệ)=#3.650;;Số kg=#42;;Giá 1 kg (đ)=#28.000;;Tiền cước (đ)=#1.176.000;;Giá lẻ / m (đ)=#80.000;;^Lô (không bắt buộc)=
+kv Mét chính phẩm (3 cây)=175 m|Tiền vải=7.820.000 đ|Tổng tiền=8.996.000 đ|*Giá 1 m vải=51.406 đ
+# Nhà cung cấp, thanh toán
+o1 Nhà cung cấp=▾Xưởng A · 0900000003/Quảng Châu B · 0900000004[+ Mới>vai-them-khach];;Đã trả ngay (đ)=#1.000.000[Chưa trả][Trả đủ]
+chon Tiền mặt*|Chuyển khoản
+o Ngày nhập=25/12/2026;;Ghi chú=(Không bắt buộc)
+}
+chan [Làm lại][*Tiếp tục: kiểm tra, lưu>vai-hoa-don-nhap]
+=== vai-khach-tra|Khách trả lại vải|ret|man|vai-kho
+tab Nhập từ NCC>vai-nhap|Khách trả lại*>vai-khach-tra
+o Khách trả hàng=▾Chị Lan · 0900000001/Anh Minh · 0900000002[+ Mới>vai-them-khach];;Ngày trả=25/12/2026
+p Mã khách này đã mua
+nut [K02 Lụa satin][K01 Kate Ý][K03 Voan Quảng Châu]
+o Mã vải=K01;;Màu=▾Đen
+b Cây trả lại|Số mét>|Giá trả (đ/m)>|
+| <Đen, cây lẻ>|<#5>|<#65.000>|[i:x=Bỏ dòng]
+nut [+ Cây]
+kv *Tiền trả lại khách=325.000 đ
+chon Xử lý tiền: Trừ vào nợ*|Tiền mặt|Chuyển khoản
+o1 Ghi chú=(Lý do trả)
+chan [Làm lại][*Tiếp tục: kiểm tra, lưu>vai-hoa-don]
+=== vai-don-dat|Đơn đặt hàng NCC|dat|hop|vai-nhap|Đơn đặt hàng NCC: danh sách
+p Theo dõi hàng đã đặt, chưa về. Đơn đặt không đổi tồn kho và công nợ, chỉ phiếu nhập mới đổi.
+tab Đang về 1*|Đã xong
+o1 Tìm=(Số đơn, nhà cung cấp, mã vải…)
+- Quảng Châu B|K03 Xanh 200 m · hẹn về 28/12/2026|8.400.000 đ|c:Đang về>vai-don-dat-ct
+chan [*+ Đơn đặt mới>vai-don-dat-moi]
+=== vai-don-dat-ct|Đơn đặt Quảng Châu B|dat|hop|vai-don-dat|Đơn đặt hàng: chi tiết
+kv Nhà cung cấp=Quảng Châu B|Hẹn về=28/12/2026
+b Vải, màu|Đặt>|Đã về>|Còn>
+| K03 Voan Quảng Châu · Xanh|200 m|100 m|100 m
+kv *Tiền hàng dự kiến=8.400.000 đ
+## Các lần hàng về
+- N261218-151046|18/12/2026 15:10|100 m>vai-hoa-don-nhap
+nut [Sửa đơn>vai-don-dat-moi][-Đóng đơn, không chờ nữa]
+chan [*Hàng về, lập phiếu nhập>vai-nhap]
+=== vai-don-dat-moi|Đơn đặt mới|dat|hop|vai-don-dat|Đơn đặt hàng: tạo, sửa
+o Nhà cung cấp=▾Quảng Châu B/Xưởng A[+ Mới>vai-them-khach];;Ngày hẹn về=28/12/2026
+chon Giá tính bằng: Đồng|Tệ*
+b Mã, màu|Số lượng (m)>|Giá>|
+| <K03 Xanh>|<#200>|<#11,5>|[i:x=Bỏ dòng]
+nut [+ Thêm dòng]
+o1 Ghi chú=(Không bắt buộc)
+chan [Quay lại>vai-don-dat][*Lưu đơn đặt>vai-don-dat]
+=== vai-tra-ncc|Trả vải lỗi cho nhà cung cấp|rets|hop|vai-kho|Trả vải lỗi NCC
+p Vải được trừ khỏi kho, tiền được trừ vào công nợ NCC (hoặc ghi NCC hoàn tiền).
+o Nhà cung cấp=▾Xưởng A/Quảng Châu B;;Mẫu vải=▾K01 Kate Ý/K02 Lụa satin/K03 Voan Quảng Châu
+b Cây|Còn (m)>|Trả (m)>|Giá trừ (đ/m)>
+| Đen · cây 1//Lô 18/12|5|<#5>|<#40.000>
+| Đen · cây 2//Lô đầu kỳ|47|<#0>|<#40.000>
+kv *Trừ nợ Xưởng A=200.000 đ
+o1 Lý do (lỗi gì)=(Ví dụ: loang màu)
+tich [ ] NCC hoàn tiền ngay (không trừ vào nợ)
+xep Chi phí vận chuyển
+o Đơn vị vận chuyển=▾Chưa chọn/Xe Hùng;;Tiền vận chuyển (đ)=#0
+/xep
+chan [Quay lại>vai-kho][*Lưu phiếu trả NCC>vai-kho]
+=== vai-ban|Bán vải|ban|man|vai-kho|Bán vải: chọn hàng
+tab Bán cho khách*>vai-ban|Chuyển hàng đi chi nhánh>vai-chuyen
+{
+o Khách hàng=▾Chị Lan · 0900000001/Khách lẻ (không ghi tên)/Anh Minh · 0900000002[+ Mới>vai-them-khach];;Ngày bán=25/12/2026;;Kênh bán=▾Tại shop/Zalo/Facebook/TikTok/Shopee/Khác
+p Khách mua gần đây
+nut [Anh Minh][Chị Lan]
+# Hàng bán [Quét tem cây vải>vai-quet-tem]
+lenh Tìm nhanh hoặc gõ lệnh cho AI|Thực hiện lệnh
+nut [~bán cho][~bán lẻ][~khách trả lại][~+ Ghim lệnh]
+p Mã bán nhiều gần đây
+nut [K02 Lụa satin][K01 Kate Ý][K03 Voan Quảng Châu]
+## K01 · Kate Ý, màu Đen, còn 104 m [Sửa][-Bỏ]
+chon Bán nguyên cây|Cắt lẻ*
+o Cắt từ cây=▾Tự chọn (ưu tiên cây ngắn nhất)/Cây 1 · 5 m/Cây 2 · 47 m/Cây 3 · 52 m;;Số mét=#12,5;;Giá (đ/m)=#65.000;;Thành tiền (đ)=#812.500
+## K02 · Lụa satin, màu Trắng, còn 45 m [Sửa][-Bỏ]
+p Nguyên cây · 1 cây 45 m · 80.000 đ/m · 3.600.000 đ
+nut [+ Thêm dòng vải]
+}{
+# Đang giữ hàng cho khách (1)
+- Chị Lan|K03 Xanh 10 m · hẹn 21/12|300.000 đ|l:Quá hẹn>vai-giu-hang
+# Tạm tính
+kv Tổng số lượng=57,5 m|*Tiền hàng=4.412.500 đ
+tich [ ] Phí vận chuyển;;[ ] Hoa hồng (cò) theo mét
+}
+chan [Làm lại][Đặt cọc, giữ hàng>vai-dat-coc][*Tiếp tục: tính tiền>vai-tinh-tien]
+=== vai-tinh-tien|Tính tiền|ban|hop|vai-ban|Bán vải: tính tiền
+P Chị Lan · 0900000001
+b Vải, màu|Số lượng>|Đơn giá>|Tiền>
+| K01 Đen//cắt lẻ|12,5 m|65.000|812.500
+| K02 Trắng//1 cây|45 m|80.000|3.600.000
+|= Tổng|57,5 m||4.412.500
+kv Chiết khấu=0 đ|Tiền cọc đã nhận=−300.000 đ|*Khách phải trả=4.112.500 đ
+o1 Khách trả ngay (đ)=#2.000.000[Trả ngay][Ghi nợ]
+chon Tiền mặt|Chuyển khoản*
+kv Còn nợ phiếu này=2.112.500 đ|Tổng công nợ sau phiếu=4.367.500 đ
+o1 Ghi chú=(Không bắt buộc)
+chan [Quay lại>vai-ban][*Lưu phiếu bán>vai-hoa-don]
+=== vai-dat-coc|Đặt cọc, giữ hàng|ban|hop nho|vai-ban
+kv Khách=Chị Lan|Tạm tính=700.000 đ
+o1 Tiền cọc (đ)=#300.000
+chon Tiền mặt*|Chuyển khoản
+o1 Hẹn ngày lấy=28/12/2026;;Ghi chú=(Không bắt buộc)
+p Hàng được đánh dấu "đang giữ" ở Kho. Tiền cọc vào sổ của khách, khi lấy hàng sẽ tự trừ.
+chan [Quay lại>vai-ban][*Lưu giữ hàng>vai-giu-hang]
+=== vai-giu-hang|Đang giữ hàng: Chị Lan|ban|hop nho|vai-ban|Giữ hàng: lấy hàng, hủy
+p? Quá hẹn lấy từ 21/12/2026.
+kv Hàng=K03 Xanh 10 m|Tiền cọc đã nhận=300.000 đ
+xep Hủy giữ hàng, xử lý tiền cọc
+tich [ ] Trả lại tiền cọc bằng tiền mặt;;[ ] Trả lại tiền cọc bằng chuyển khoản;;[x] Giữ cọc, trừ vào lần mua sau;;[ ] Khách bỏ cọc|Shop giữ, ghi thu nhập khác.
+nut [-Hủy giữ hàng]
+/xep
+chan [Quay lại>vai-ban][*Khách lấy hàng, làm phiếu bán>vai-tinh-tien]
+=== vai-quet-tem|Quét tem cây vải|ban|hop nho|vai-ban
+P Mỗi lần quét thêm nguyên một cây vào phiếu. Bán lẻ thì quét xong đổi dòng đó sang **Cắt lẻ**.
+nut [*Mở máy ảnh]
+o1 Máy quét cầm tay=(Bấm vào đây rồi quét)
+- K02 Trắng · cây 1|45 m||t:Đã thêm
+chan [*Xong>vai-ban]
+=== vai-hoa-don|Hóa đơn bán vải|don|hop|vai-phieu|Xem phiếu bán vải
+P B261218-233000 · 18/12/2026 23:30 · Demo
+kv Khách=Anh Minh · 0900000002
+b Vải, màu|Số lượng>|Đơn giá>|Tiền>
+| K02 Lụa satin · Trắng//cắt lẻ 15 từ 1 cây|15 m|80.000|1.200.000
+|= Tổng cộng|15 m||1.200.000
+kv Đã trả=1.200.000 đ|*Tổng công nợ hiện tại=0 đ
+anh Ảnh hóa đơn, chứng từ của phiếu (0)
+anh Ảnh chứng từ, thu 1.200.000 đ tiền mặt (0)
+nut [i:file-down PDF][Excel][i:printer In nhiệt>vai-in-nhiet][Copy gửi Zalo][Xem công nợ>vai-khach-ct]
+chan [-Hủy phiếu>vai-mat-ma][Sửa phiếu>vai-mat-ma]
+=== vai-hoa-don-nhap|Phiếu nhập vải|don|hop|vai-phieu|Xem phiếu nhập vải
+P N261218-151033 · 18/12/2026 15:10 · Demo
+kv Nhà cung cấp=Xưởng A · 0900000003
+b Vải, màu|Số lượng>|Đơn giá>|Tiền>
+| K02 Trắng//2 cây: 60 · 60|120 m|46.143|5.537.160
+| K02 Đỏ//1 cây: 55|55 m|46.143|2.537.865
+|= Tổng cộng|175 m||8.075.000
+kv Trong đó cước của Xe Hùng=200.000 đ|Đã trả Xưởng A=1.000.000 đ|Còn nợ Xưởng A=6.875.000 đ|Còn nợ Xe Hùng=200.000 đ|*Tổng công nợ hiện tại=4.337.135 đ
+anh Ảnh hóa đơn, chứng từ của phiếu (0)
+nut [i:file-down PDF][Excel][In tem QR>vai-tem][Copy gửi Zalo][Xem công nợ>vai-khach-ct]
+chan [-Hủy phiếu>vai-mat-ma][Sửa phiếu>vai-mat-ma]
+=== vai-in-nhiet|In nhiệt|don|hop nho|vai-hoa-don|In hóa đơn nhiệt
+chon In gì: Hóa đơn*|Tem dán gói hàng
+chon Khổ giấy: K80*|K58
+p Trong hộp in: chọn máy in nhiệt, lề Không, tỉ lệ 100%. Điện thoại không gắn máy in thì lưu ảnh rồi mở bằng app của máy in.
+chan [Lưu ảnh][Lưu PDF][*In]
+=== vai-khach|Khách hàng|khach|man||Khách hàng (danh sách)
+dau [Xuất file>vai-xuat-file][Sổ công nợ>vai-so-cong-no][Nhập nợ khách đầu kỳ>vai-so-du][*+ Thêm mới>vai-them-khach]
+tab Khách hàng*>vai-khach|Nhà cung cấp>vai-ncc|Chi phí|Chi phí cửa hàng>vai-chi-phi
+so *Khách đang nợ shop=2.255.000 đ|Khách hàng=2|Khách còn nợ=1
+o Tìm=(Tên, số điện thoại…)
+tich [ ] Chỉ hiện người còn nợ
+- Chị Lan|0900000001|2.255.000 đ|l:Khách nợ>vai-khach-ct
+- Anh Minh|0900000002 · trùng tên|0 đ|t:Hết nợ>vai-khach-ct
+- Khách lẻ|khách không ghi tên · xem, sửa phiếu đã bán>vai-phieu
+=== vai-ncc|Nhà cung cấp|khach|man|vai-khach
+dau [Xuất file>vai-xuat-file][Sổ công nợ>vai-so-cong-no][Nhập nợ NCC đầu kỳ>vai-so-du][*+ Thêm mới>vai-them-khach]
+tab Khách hàng>vai-khach|Nhà cung cấp*>vai-ncc|Chi phí|Chi phí cửa hàng>vai-chi-phi
+so *Shop đang nợ NCC=8.537.135 đ|NCC tính theo tệ: 1.200 tệ=4.200.000 đ|NCC còn nợ=2
+o Tìm=(Tên, số điện thoại…)
+tich [ ] Chỉ hiện người còn nợ
+- Xưởng A|0900000003|4.337.135 đ|c:Shop nợ>vai-khach-ct
+- Quảng Châu B|0900000004 · 1.200 tệ|4.200.000 đ|c:Shop nợ>vai-khach-ct
+=== vai-chi-phi|Chi phí cửa hàng|khach|man|vai-khach
+dau [Chi phí cố định>vai-chi-phi-co-dinh][Lương nhân viên>vai-luong][*+ Ghi chi phí>vai-ghi-chi-phi]
+tab Khách hàng>vai-khach|Nhà cung cấp>vai-ncc|Chi phí|Chi phí cửa hàng*>vai-chi-phi
+ky Tháng này: Hôm nay|7 ngày|Tháng này|Tháng trước|Năm nay|Tất cả
+so *Tổng chi phí (2 khoản)=7.100.000 đ|Chi phí cố định mỗi tháng=0 đ|Lương nhân công=5.600.000 đ|Điện, nước, mạng=1.500.000 đ
+- Lương nhân viên tháng 12/2026: Nhân viên A|Lương nhân công · 18/12/2026 · tiền mặt · Demo|5.600.000 đ>vai-ghi-chi-phi
+- Tiền điện tháng 12|Điện, nước, mạng · 18/12/2026 · tiền mặt · Demo|1.500.000 đ>vai-ghi-chi-phi
+=== vai-khach-ct|Chị Lan|khach|hop|vai-khach|Chi tiết khách, NCC
+P Khách hàng · 0900000001
+so *Khách đang nợ=2.255.000 đ|Tổng đã mua=3.880.000 đ
+nut [Bán cho khách này>vai-ban][Trả lại tiền khách>vai-thu-tien][Nhắc nợ>vai-nhac-no][Sao kê PDF, Excel][Sửa>vai-them-khach][Nối với tên ở nơi khác>vai-noi-ten]
+## Lịch sử
+- Thu tiền · Đặt cọc giữ hàng|18/12/2026 15:15 · Tiền mặt|300.000 đ>vai-khoan-thu
+- Thu tiền · thu nợ|18/12/2026 15:14 · Tiền mặt|1.000.000 đ>vai-khoan-thu
+- Khách trả T261218-151332|18/12/2026 15:13 · K01 5 m|325.000 đ>vai-hoa-don
+- Bán vải B261218-151256|18/12/2026 15:12 · K01 50 m, K03 10 m|3.880.000 đ|trả 2.000.000 đ>vai-hoa-don
+- Nợ đầu kỳ|18/12/2026 · nợ từ trước khi dùng app|2.000.000 đ
+chan [-Xóa khách>vai-mat-ma][*Thu tiền khách>vai-thu-tien]
+=== vai-them-khach|Thêm khách hàng|khach|hop|vai-khach|Thêm, sửa khách, NCC
+o1 Tên=;;Số điện thoại=;;Địa chỉ=
+chon Nhóm giá: Chưa chọn*|Khách lẻ|Khách sỉ
+p Khách sỉ tự điền giá sỉ, khách lẻ tự điền giá lẻ. Đã từng mua thì điền giá lần trước.
+o Nợ đầu kỳ (đ)=#0;;Tính đến ngày=25/12/2026;;^Ghi chú=(Không bắt buộc)
+chan [Hủy>vai-khach][*Lưu>vai-khach]
+=== vai-noi-ten|Nối với tên ở nơi khác|khach|hop nho|vai-khach-ct
+P Chị Lan ở Cửa hàng chính và một tên ở chi nhánh là cùng một người. Nối lại để xem chung công nợ, sổ mỗi nơi vẫn riêng.
+- [x] Chị Lan (Chi nhánh 1)|0900000001|0 đ
+- [ ] Lan Anh (Chi nhánh 1)|0900000019|450.000 đ
+chan [Hủy>vai-khach-ct][*Nối tên>vai-khach-ct]
+=== vai-nhac-no|Nhắc nợ Chị Lan|khach|hop nho|vai-khach-ct|Nhắc nợ
+kv *Đang nợ=2.255.000 đ
+o1 Tin nhắn (sửa được)=¶Chào chị Lan, shop gửi chị số tiền còn nợ 2.255.000 đ. Chị sắp xếp giúp shop nhé.
+nut [Gửi SMS][Chia sẻ…]
+chan [Quay lại>vai-khach-ct][*Copy, mở Zalo]
+=== vai-so-cong-no|Sổ công nợ|khach|hop rong|vai-khach
+tab Khách nợ*|Nợ NCC|Chi phí còn nợ
+o1 Tìm=(Tên, số điện thoại…)
+b Khách|Phát sinh>|Chiết khấu>|Đã trả>|Còn nợ>
+| Chị Lan//0900000001|5.555.000 đ|0 đ|3.300.000 đ|2.255.000 đ
+| Anh Minh//0900000002|1.200.000 đ|0 đ|1.200.000 đ|0 đ
+|= Tổng|6.755.000 đ|0 đ|4.500.000 đ|2.255.000 đ
+chan [Sao kê PDF, Excel][*Thu tiền khách>vai-thu-ai]
+=== vai-thu-chi|Thu chi|thuchi|man
+dau [Lương>vai-luong][Chi phí cố định>vai-chi-phi-co-dinh][Góp, rút quỹ>vai-quy][Xuất file>vai-xuat-file][+ Thu khác>vai-thu-khac][Ghi nhiều khoản>vai-nhieu-khoan][+ Ghi chi phí>vai-ghi-chi-phi][Trả tiền>vai-tra-ai][*Thu tiền>vai-thu-ai]
+ky Tháng này: Hôm nay|7 ngày|Tháng này|Tháng trước|Năm nay|Tất cả
+so Tiền vào=19.500.000 đ|Tiền ra=8.100.000 đ|Tiền mặt đang có=−600.000 đ>vai-quy|Tài khoản đang có=12.000.000 đ>vai-quy
+o Loại thu chi=▾Tất cả các loại/Khách trả/Trả NCC/Trả vận chuyển, dịch vụ/Hoàn tiền khách/Được hoàn tiền/Chi phí/Chi đầu tư;;Tìm=(Tên, nội dung, số phiếu…)
+chon Tất cả*|Tiền mặt|Chuyển khoản
+# 9 khoản
+p Khoản ghi nợ chưa trả chưa tính ở đây, trả lúc nào mới hiện lúc đó.
+- Khách trả · Anh Minh|18/12/2026 23:30 · tiền mặt · B261218-233000|+1.200.000 đ>vai-khoan-thu
+- Chi phí · Lương nhân viên tháng 12/2026: Nhân viên A|18/12/2026 15:16 · tiền mặt|−5.600.000 đ>vai-ghi-chi-phi
+- Khách trả · Cọc Chị Lan|18/12/2026 15:15 · tiền mặt|+300.000 đ>vai-khoan-thu
+- Trả NCC · Xưởng A|18/12/2026 15:10 · tiền mặt · N261218-151033|−1.000.000 đ>vai-hoa-don-nhap
+- Góp, rút quỹ · số dư đầu kỳ|18/12/2026 15:08 · tài khoản|+10.000.000 đ>vai-lich-su-quy
+=== vai-thu-ai|Thu tiền của ai?|thuchi|hop nho|vai-thu-chi
+o1 Tìm=(Tên, số điện thoại…)
+- Chị Lan|0900000001|2.255.000 đ|l:Khách nợ>vai-thu-tien
+- Anh Minh|0900000002|0 đ|t:Hết nợ>vai-thu-tien
+=== vai-tra-ai|Trả tiền cho ai?|thuchi|hop nho|vai-thu-chi
+o1 Tìm=(Tên, số điện thoại…)
+- Xưởng A|Nhà cung cấp · 0900000003|4.337.135 đ|c:Shop nợ>vai-thu-tien
+- Quảng Châu B|Nhà cung cấp · 0900000004|4.200.000 đ|c:Shop nợ>vai-thu-tien
+- Xe Hùng|Vận chuyển · 0900000005|200.000 đ|c:Shop nợ>vai-thu-tien
+=== vai-thu-tien|Thu tiền khách|thuchi|hop nho|vai-thu-ai|Thu, trả tiền
+kv *Chị Lan đang nợ=2.255.000 đ
+o1 Số tiền (đ)=#2.255.000[Trả hết nợ]
+chon Tiền mặt*|Chuyển khoản
+o1 Ghi chú=(Không bắt buộc)
+chan [Quay lại>vai-thu-ai][*Lưu>vai-khach-ct]
+=== vai-khoan-thu|Khoản thu 1.000.000 đ|thuchi|hop nho|vai-thu-chi|Chi tiết khoản thu
+kv Khách=Chị Lan|Hình thức=Tiền mặt|Lúc=18/12/2026 15:14 · Demo|Ghi chú=thu nợ
+anh Ảnh chứng từ (0)
+chan [-Xóa khoản này>vai-mat-ma][Sửa>vai-mat-ma]
+=== vai-ghi-chi-phi|Ghi chi phí|thuchi|hop|vai-thu-chi
+P Loại chi phí
+chon Thuê mặt bằng|Lương nhân công|Vận chuyển, giao hàng|Điện, nước, mạng|Hoa hồng, cò|Quảng cáo, khuyến mãi|Bao bì, dụng cụ|Thuế, phí|Khác*|Chi đầu tư
+o1 Số tiền (đ)=#1.500.000;;Nội dung=(Ví dụ: Tiền điện tháng 12);;Trả cho ai (không bắt buộc)=▾Không ghi, coi như đã trả/Xe Hùng · 0900000005;;Ngày chi=25/12/2026
+chon Trả bằng: Tiền mặt*|Chuyển khoản
+chan [Hủy>vai-thu-chi][*Lưu chi phí>vai-thu-chi]
+=== vai-luong|Lương nhân viên|thuchi|hop rong|vai-thu-chi
+o Ngày công 1 tháng=#30~~Lương 1 ngày = lương tháng ÷ ngày công.;;Ngày chi=25/12/2026
+b Nhân viên|Lương tháng (đ)>|Ngày nghỉ>|Đã ứng (đ)>|Còn lại>|
+| <Nhân viên A>|<#6.000.000>|<#2>|0|5.600.000 đ|[Ứng lương][i:x=Bỏ dòng]
+|= Tổng||||5.600.000 đ|
+nut [+ Thêm nhân viên]
+p Còn lại = lương tháng − ngày nghỉ × (lương tháng ÷ ngày công) − tiền đã ứng. Ai còn lại âm thì trừ tiếp lần lương sau.
+o1 Nội dung=Lương nhân viên tháng 12/2026
+chon Trả bằng: Tiền mặt*|Chuyển khoản
+chan [Hủy>vai-thu-chi][*Lưu chi phí>vai-thu-chi]
+=== vai-nhieu-khoan|Ghi nhiều khoản chi|thuchi|hop rong|vai-thu-chi
+p Mỗi dòng một khoản đã trả tiền. Dòng để trống thì bỏ qua.
+b Nội dung|Loại|Số tiền (đ)>|
+| <Nước uống>|<▾Khác/Thuê mặt bằng/Điện, nước, mạng>|<#120.000>|[i:x=Bỏ dòng]
+| <Băng keo, túi>|<▾Bao bì, dụng cụ/Khác>|<#85.000>|[i:x=Bỏ dòng]
+|= Tổng||205.000 đ|
+nut [+ Thêm dòng]
+o Ngày chi=25/12/2026
+chon Trả bằng: Tiền mặt*|Chuyển khoản
+chan [Quay lại>vai-thu-chi][*Lưu tất cả>vai-thu-chi]
+=== vai-thu-khac|Thu khác|thuchi|hop nho|vai-thu-chi
+P Tiền thu không phải từ bán vải, ví dụ bán phế liệu. Cộng vào quỹ và lợi nhuận, không tính vào doanh thu.
+o1 Số tiền (đ)=#150.000;;Nội dung=Bán vải vụn;;Ngày thu=25/12/2026
+chon Nhận bằng: Tiền mặt*|Chuyển khoản
+chan [Hủy>vai-thu-chi][*Lưu khoản thu>vai-thu-chi]
+=== vai-chi-phi-co-dinh|Chi phí cố định hàng tháng|thuchi|hop rong|vai-chi-phi
+p Các khoản tháng nào cũng phải trả. Mỗi tháng máy nhắc ghi một lần.
+b Tên khoản|Loại|Số tiền (đ)>|
+| <Tiền thuê cửa hàng>|<▾Thuê mặt bằng/Khác>|<#12.000.000>|[i:x=Bỏ dòng]
+| <Lương nhân viên 1>|<▾Lương nhân công/Khác>|<#6.000.000>|[i:x=Bỏ dòng]
+| <Điện, nước, mạng>|<▾Điện, nước, mạng/Khác>|<#1.500.000>|[i:x=Bỏ dòng]
+|= Tổng mỗi tháng||19.500.000 đ|
+nut [+ Thêm khoản]
+chan [Hủy>vai-chi-phi][*Lưu>vai-chi-phi]
+=== vai-quy|Góp, rút quỹ|thuchi|hop nho|vai-thu-chi
+chon Tiền mặt*|Tài khoản
+kv *Tiền mặt theo app đang có=−600.000 đ
+chon Việc cần làm: Bổ sung vào quỹ*|Rút ra|Đặt lại theo số thực tế
+o1 Số tiền bổ sung (đ)=#2.000.000;;Ghi chú=(Không bắt buộc)
+nut [~Lịch sử quỹ>vai-lich-su-quy]
+chan [Quay lại>vai-thu-chi][*Lưu>vai-thu-chi]
+=== vai-lich-su-quy|Lịch sử quỹ|thuchi|hop|vai-quy
+so Tiền mặt=−600.000 đ|Tài khoản=12.000.000 đ
+- Thu Anh Minh · phiếu B261218-233000|Tiền mặt · 18/12/2026 23:30|+1.200.000 đ
+- Chi phí: Lương nhân viên tháng 12/2026|Tiền mặt · 18/12/2026 15:16|−5.600.000 đ
+- Thu Chị Lan · phiếu B261218-151256|Tài khoản · 18/12/2026 15:12|+2.000.000 đ
+- Số dư đầu kỳ|Tài khoản · 18/12/2026 15:08|+10.000.000 đ||[-Xóa]
+=== vai-phieu|Tất cả phiếu|don|man||Phiếu nhập, bán (danh sách)
+dau [Nhật ký>vai-nhat-ky][Xuất file>vai-xuat-file]
+tab Tất cả*|Nhập|Bán|Khách trả|Trả NCC|Thanh lý|Kiểm kho|Chuyển kho|Đầu kỳ|Thu chi|Đã hủy>vai-da-huy
+ky Tháng này: Hôm nay|7 ngày|Tháng này|Tháng trước|Năm nay|Tất cả
+o Tìm=(Số phiếu, tên khách, mã vải…)
+P 11 mục · bán 5.080.000 đ · nhập 12.275.000 đ · khách trả 325.000 đ
+- Bán vải B261218-233000|18/12/2026 23:30 · Anh Minh · K02 Trắng 15 m|1.200.000 đ|t:Đã trả đủ>vai-hoa-don
+- Chuyển kho CK261218-151516|18/12/2026 15:15 · Cửa hàng chính → Chi nhánh 1 · K02 Trắng 60 m>vai-duyet-chuyen
+- Kiểm kho K261218-151421|18/12/2026 15:14 · K01 Đen 48,5 → 47 m>vai-hoa-don
+- Trả NCC TN261218-151353|18/12/2026 15:13 · Xưởng A · K02 Đỏ 55 m|2.537.865 đ>vai-hoa-don
+- Khách trả T261218-151332|18/12/2026 15:13 · Chị Lan · K01 Đen 5 m|325.000 đ>vai-hoa-don
+- Nhập vải N261218-151033|18/12/2026 15:10 · Xưởng A · K02 Trắng 120 m, Đỏ 55 m|8.075.000 đ|c:Còn nợ 6.875.000 đ>vai-hoa-don-nhap
+=== vai-da-huy|Phiếu đã hủy|don|hop|vai-phieu|Khôi phục phiếu đã hủy
+P B261217-101200 · hủy lúc 09:14 18/12/2026 · Demo
+b Vải, màu|Số lượng>|Tiền>
+| K01 Đen|10 m|650.000 đ
+p! Khôi phục thì sẽ thay đổi: kho trừ 10 m K01 Đen, công nợ Chị Lan tăng 650.000 đ.
+chan [Đóng>vai-phieu][*Khôi phục phiếu>vai-mat-ma]
+=== vai-nhat-ky|Nhật ký thao tác|don|hop|vai-phieu
+p Ghi lại ai đã hủy, sửa, xóa, giữ hàng, chốt sổ, nhắc nợ và lúc nào.
+o1 Tìm=(Tên người, số phiếu…)
+tab Tất cả*|Hủy|Sửa|Xóa|Chốt sổ
+- Hủy phiếu B261217-101200|09:14 18/12/2026 · Demo · Khách đổi ý||l:Hủy
+- Chốt sổ 18/12/2026|23:40 18/12/2026 · Demo · khớp két||t:Chốt sổ
+=== vai-bao-cao|Báo cáo kinh doanh|bc|man
+dau [Chứng từ CK>vai-chung-tu][Xuất file>vai-xuat-file][*Chốt sổ cuối ngày>vai-chot-so]
+ky Tháng này: Hôm nay|7 ngày|Tháng này|Tháng trước|Năm nay|Tất cả
+# Toàn hệ thống
+so *Lợi nhuận ròng=−4.640.005 đ|Doanh thu thuần=6.355.000 đ|Tồn quỹ hiện tại=13.000.000 đ|Vốn hàng hiện tại=11.862.155 đ
+b Nơi|Doanh thu>|Lợi nhuận ròng>|Tồn quỹ>|Vốn hàng>
+| Cửa hàng chính|4.755.000 đ|−5.317.145 đ|11.400.000 đ|10.016.435 đ
+| Chi nhánh 1|1.600.000 đ|677.140 đ|1.600.000 đ|1.845.720 đ
+|= Tổng|6.355.000 đ|−4.640.005 đ|13.000.000 đ|11.862.155 đ
+chon Các khung bên dưới đang xem: Tất cả*|Chỉ cửa hàng chính
+# Vốn, tiền theo số liệu hiện tại [Bổ sung, rút, đặt lại quỹ>vai-quy][Lịch sử quỹ>vai-lich-su-quy]
+so Tồn quỹ=13.000.000 đ|Tiền mặt=1.000.000 đ|Tài khoản=12.000.000 đ|Vốn ban đầu=8.020.000 đ|Vốn thực tế=27.117.155 đ|Sau khi trừ công nợ=18.380.020 đ
+{
+xep Vốn ban đầu gồm những gì|1
+b Khoản|Số tiền>
+| Tiền mặt, tài khoản kỳ trước (chưa nhập)|0 đ
+| Hàng tồn kho kỳ trước, theo giá vốn|+6.020.000 đ
+| Khách nợ đầu kỳ (1 khách)|+2.000.000 đ
+| Nợ nhà cung cấp, chi phí đầu kỳ|−0 đ
+|= Vốn ban đầu|8.020.000 đ
+/xep
+nut [Nhập, bổ sung số dư kỳ trước>vai-so-du]
+}{
+xep Vốn thực tế tính thế nào|1
+b Khoản|Số tiền>
+| Hàng trong kho, theo giá vốn|11.862.155 đ
+| Khách đang nợ shop|+2.255.000 đ
+| Tiền mặt, tài khoản|+13.000.000 đ
+| Shop đang nợ NCC, chi phí|−8.737.135 đ
+|= Sau khi trừ công nợ|18.380.020 đ
+/xep
+}
+# Kết quả kinh doanh
+b Khoản|Số tiền>
+| Doanh thu bán vải|6.680.000 đ
+| Khách trả lại|−325.000 đ
+| Giá vốn hàng đã bán|−3.895.005 đ
+| Chi phí|−7.100.000 đ
+|= Lợi nhuận ròng|−4.640.005 đ
+=== vai-chot-so|Chốt sổ cuối ngày|cs|hop|vai-kho
+o1 Ngày=25/12/2026
+so *Tiền bán=0 đ|Phiếu bán=0|Đã bán=0 m|Khách nợ thêm hôm nay=0 đ
+b |Tiền mặt>|Chuyển khoản>
+| Thu vào|0 đ|0 đ
+| Chi ra (trả NCC, trả khách, phí)|0 đ|0 đ
+| Chi phí trong ngày|0 đ|0 đ
+|= Còn lại trong ngày|0 đ|0 đ
+o Tiền mặt đầu ngày (đ)=#1.200.000;;Tiền mặt đếm thực tế (đ)=#1.200.000;;^Ghi chú=(Không bắt buộc)
+p+ Tiền mặt phải có 1.200.000 đ, khớp két.
+nut [Copy gửi Zalo][i:file-down PDF][Excel]
+## Các ngày đã chốt
+- 18/12/2026|Demo · bán 5.080.000 đ||t:Khớp két
+chan [Quay lại>vai-kho][*Chốt sổ>vai-kho]
+=== vai-chung-tu|Ảnh chứng từ chuyển khoản|bc|hop|vai-bao-cao
+ky Tháng này: Hôm nay|7 ngày|Tháng này|Tháng trước|Năm nay|Tất cả
+chon Tất cả*|Tiền vào|Tiền ra|Chưa có ảnh
+- Thu Chị Lan · B261218-151256|18/12/2026 15:12|+2.000.000 đ|c:Chưa có ảnh|[+ Ảnh]
+chan [Excel][*Xuất PDF kèm ảnh]
+=== vai-chon-noi|Làm ở nơi nào?|bc|hop nho|vai-bao-cao|Chọn nơi làm việc
+P Đang xem tổng mọi nơi. Chọn nơi để làm tiếp.
+- i:store Cửa hàng chính>vai-chot-so
+- i:store Chi nhánh 1>vai-chot-so
+=== vai-so-du|Số dư kỳ trước|dk|hop|vai-kho
+p Nhập những gì còn lại từ kỳ trước. Tất cả cộng lại thành **Vốn ban đầu**, chỉ đổi khi bạn sửa hoặc bổ sung ở đây.
+so *Vốn ban đầu, Cửa hàng chính=8.020.000 đ
+- i:banknote Tiền mặt kỳ trước|chưa nhập|0 đ>vai-so-du-tien
+- i:landmark Tiền tài khoản kỳ trước|chưa nhập|0 đ>vai-so-du-tien
+- i:package Hàng tồn kho kỳ trước|1 phiếu DK, theo giá vốn|6.020.000 đ>vai-ton-ky-truoc
+- i:users Khách nợ kỳ trước|1 khách|2.000.000 đ>vai-khach
+- i:factory Nợ nhà cung cấp kỳ trước|0 NCC|0 đ>vai-ncc
+- i:wallet Chi phí còn nợ kỳ trước|0 người|0 đ>vai-chi-phi
+p Vốn ban đầu = tiền mặt + tài khoản + hàng tồn + khách nợ − nợ NCC − chi phí còn nợ
+chan [Nhập cả bảng bằng Excel]
+=== vai-so-du-tien|Tiền kỳ trước|dk|hop nho|vai-so-du|Số dư kỳ trước: tiền
+P Số tiền còn lại từ kỳ trước, lúc bắt đầu dùng app. Được cộng vào Vốn ban đầu và làm số dư đầu của tồn quỹ.
+o1 Tiền mặt kỳ trước (đ)=#0;;Tiền tài khoản kỳ trước (đ)=#0;;Ngày chốt số dư=30/11/2026
+p Sửa số đã có cần mật mã.
+chan [Quay lại>vai-so-du][*Lưu>vai-so-du]
+=== vai-ton-ky-truoc|Hàng tồn kỳ trước|dk|hop|vai-so-du|Số dư kỳ trước: hàng tồn
+P Chọn mã vải để nhập tổng số mét còn tồn từ kỳ trước của từng màu.
+o1 Tìm=(Mã vải, tên vải…)[+ Mã vải mới>vai-mau]
+- K01 · Kate Ý|đã có tồn kỳ trước 150 m|6.020.000 đ>vai-sua-ton
+- K02 · Lụa satin|chưa có tồn kỳ trước>vai-sua-ton
+- K03 · Voan Quảng Châu|chưa có tồn kỳ trước>vai-sua-ton
+=== vai-chi-nhanh|Chi nhánh|cn|hop|vai-kho
+p Mỗi chi nhánh có kho, nhập, bán, khách, công nợ, phiếu, tồn quỹ riêng. Bấm tên để chuyển sang làm ở nơi đó.
+- i:store Cửa hàng chính|Tồn 239 m · 6 cây||t:Đang làm ở đây>vai-kho
+- i:store Chi nhánh 1|Tồn 40 m · 1 cây||||>vai-kho
+nut [Sửa Chi nhánh 1>vai-sua-chi-nhanh]
+p Nơi nhận duyệt hàng chuyển ở đầu trang chủ, nơi gửi xác nhận lần cuối thì tồn kho mới cập nhật.
+chan [Chuyển hàng đi chi nhánh>vai-chuyen][*+ Thêm chi nhánh>vai-sua-chi-nhanh]
+=== vai-sua-chi-nhanh|Thêm chi nhánh|cn|hop nho|vai-chi-nhanh|Thêm, sửa chi nhánh
+o1 Tên chi nhánh=(Ví dụ: Chi nhánh 2);;Số điện thoại=;;Địa chỉ=
+chan [Hủy>vai-chi-nhanh][*Lưu>vai-chi-nhanh]
+=== vai-chuyen|Chuyển hàng đi chi nhánh|ban|man|vai-ban|Chuyển hàng: lập phiếu
+tab Bán cho khách>vai-ban|Chuyển hàng đi chi nhánh*>vai-chuyen
+o Nơi nhận=▾Chi nhánh 1;;Ngày chuyển=25/12/2026
+nut [Quét tem cây vải>vai-quet-tem]
+b Vải, màu|Còn (m)>|Chuyển (m)>|
+| <▾K02 Lụa satin · Trắng/K01 Kate Ý · Đen>|45|<#45>|[i:x=Bỏ dòng]
+nut [+ Thêm dòng vải]
+o Đơn vị vận chuyển=▾Chưa chọn/Xe Hùng;;Tiền vận chuyển (đ)=#0;;^Ghi chú=(Không bắt buộc)
+chan [Làm lại][*Gửi, chờ nơi nhận duyệt>vai-duyet-chuyen]
+=== vai-duyet-chuyen|Đơn chuyển hàng cần duyệt|cn|hop|vai-chi-nhanh|Chuyển hàng: duyệt, xác nhận
+P CK261225-090512 · Từ Cửa hàng chính đến Chi nhánh 1
+b Vải, cây|Gửi (m)>|Nhận (m)>
+| K02 Trắng · cây 1|45|<#45>
+|= Tổng|45|45
+o1 Ghi chú=(Không bắt buộc)
+nut [Xem phiếu>vai-hoa-don][-Hủy đơn]
+chan [-Không nhận][*Xác nhận đã nhận>vai-chi-nhanh]
+=== vai-ban-giao|Bàn giao|bg|man||Bàn giao: phiếu giao hàng
+dau [*+ Báo hàng trở>vai-bao-tro]
+tab Phiếu giao hàng*>vai-ban-giao|Lịch sử>vai-ban-giao-ls|Nhắn tin>vai-nhan-tin
+- Chị Lan|K01 Đen 30 m · người cắt: Phạm Văn Cắt · hẹn 14:00||c:Chờ cắt>vai-don-giao-ct
+- Chi nhánh 1|K03 Xanh 20 m · người giao: Lê Tuấn Giao||Đang giao>vai-don-giao-ct
+=== vai-bao-tro|Báo hàng trở|bg|man|vai-ban-giao
+p Chỉ báo hàng, **không cần giá**. Kho chưa trừ tới khi hàng được giao.
+chon Giao cho khách*|Chuyển hàng đi chi nhánh
+o Khách hàng=▾Chị Lan · 0900000001/Anh Minh · 0900000002[+ Mới>vai-them-khach];;Kênh bán=▾Tại shop/Zalo/Facebook/TikTok/Shopee/Khác;;Điện thoại người nhận=0900000001;;Địa chỉ giao=
+lenh Tìm nhanh hoặc gõ lệnh cho AI|Thực hiện lệnh
+b Vải, màu|Còn (m)>|Báo (m)>|
+| <▾K01 Kate Ý · Đen/K02 Lụa satin · Trắng>|104|<#30>|[i:x=Bỏ dòng]
+nut [+ Thêm dòng vải]
+o Người cắt=▾Phạm Văn Cắt/Chưa giao cho ai;;Dặn người cắt=(Không bắt buộc);;Người giao=▾Lê Tuấn Giao/Chưa giao cho ai;;Đơn vị vận chuyển=▾Chưa chọn/Xe Hùng[+ Mới];;Tiền vận chuyển (đ)=#0~~Cước do shop chịu, ghi nợ cho bên vận chuyển một lần khi chốt đơn.;;Ghi chú=(Không bắt buộc)
+chan [Bỏ, không làm nữa>vai-ban-giao][*Lưu báo hàng trở>vai-ban-giao]
+=== vai-don-giao-ct|Đơn giao: Chị Lan|bg|hop|vai-ban-giao|Bàn giao: chi tiết đơn
+b Vải, màu|Báo>|Đã giao>|Trên phiếu>
+| K01 Đen|30 m|29,5 m|0 m
+kv Người cắt=Phạm Văn Cắt, đã cắt xong 29,5 m|Người giao=Lê Tuấn Giao
+xep Quá trình|1
+- Báo hàng trở|Demo · 09:10 25/12/2026
+- Đã cắt xong 29,5 m|Phạm Văn Cắt · 10:02 25/12/2026
+/xep
+nut [Mở lại việc cắt][Sửa>vai-bao-tro][-Hủy đơn]
+chan [*Điền giá, làm phiếu bán>vai-tinh-tien]
+=== vai-ban-giao-ls|Bàn giao: Lịch sử|bg|man|vai-ban-giao
+tab Phiếu giao hàng>vai-ban-giao|Lịch sử*>vai-ban-giao-ls|Nhắn tin>vai-nhan-tin
+ky Tháng này: Hôm nay|7 ngày|Tháng này|Tháng trước|Năm nay|Tất cả
+o Tìm=(Số đơn, khách, mã vải…)
+- Anh Minh|K02 Trắng 15 m · B261218-233000 · 18/12/2026 23:30||Bán thẳng>vai-hoa-don
+- Chi nhánh 1|K02 Trắng 60 m · CK261218-151516 · 18/12/2026 15:15||Chuyển thẳng>vai-duyet-chuyen
+- Chị Lan|K01 Đen 50 m, K03 Xanh 10 m · B261218-151256 · 18/12/2026 15:12||Bán thẳng>vai-hoa-don
+=== vai-nhan-tin|Bàn giao: Nhắn tin|bg|man|vai-ban-giao
+dau [i:bell Chuông: bật][-Xóa hết tin nhắn]
+tab Phiếu giao hàng>vai-ban-giao|Lịch sử>vai-ban-giao-ls|Nhắn tin*>vai-nhan-tin
+o Tìm tin nhắn=;;Tự xóa tin nhắn=▾Không tự xóa/Sau 1 ngày/Sau 3 ngày/Sau 7 ngày/Sau 30 ngày/Sau 90 ngày
+tin Ngô Thị Vấp|Chi nhánh cần thêm voan xanh, khoảng 50 m|08:50
+minh Bạn|Chiều chuyển sang nhé|09:02
+p Tin ở đây mọi người ở cửa hàng và chi nhánh đều thấy, trừ người giao hàng.
+o1 Nội dung tin nhắn=(Nội dung tin nhắn)[*Gửi]
+=== vai-viec-giao|Đơn cần giao|Lê Tuấn Giao · Bán vải|viec||Trang người giao vải
+nut [+ Đơn đã giao>vai-viec-giao-xong]
+- Chị Lan|0900000001 · Q.5, TP.HCM · K01 Đen 29,5 m||c:Chưa giao|[i:phone Gọi][Không giao được][*Hoàn thành]
+- Chi nhánh 1|K03 Xanh 20 m||x:Chờ cắt
+## Đã giao hôm nay
+- Anh Minh|K02 Trắng 15 m · 10:40||t:Đã giao
+=== vai-viec-giao-xong|Đơn đã giao|Lê Tuấn Giao · Bán vải|viec|vai-viec-giao|Người giao vải: tự lập đơn đã giao
+p Điền hàng **đã giao** cho khách. Gửi là kho trừ ngay; chủ shop kiểm lại và điền giá.
+o1 Lấy hàng ở=▾Cửa hàng chính/Chi nhánh 1;;Khách hàng=▾Anh Minh/Chị Lan;;Kênh bán=▾Tại shop/Zalo
+b Vải, màu, cây|Số mét>|
+| <▾K02 Trắng · cây 1/K01 Đen · cây 2>|<#15>|[i:x=Bỏ dòng này]
+nut [+ Thêm vải]
+o1 Điện thoại=(Để trống thì lấy theo khách);;Địa chỉ=(Để trống thì lấy theo khách);;Ghi chú=
+chan [Bỏ, không lập nữa>vai-viec-giao][*Đã giao, gửi chủ shop>vai-viec-giao]
+=== vai-viec-cat|Việc cắt vải|Phạm Văn Cắt · Bán vải|viec||Trang người cắt vải
+- Chị Lan · K01 Đen 30 m|Lấy từ cây 2 · Dặn: cắt dư 10 phân||c:Đang cắt
+o Số cắt thật (m)=#29,5;;Ghi chú (nếu có)=
+nut [*Đã cắt xong]
+- Chi nhánh 1 · K03 Xanh 20 m|Lấy từ cây 1||x:Chưa làm|[Bắt đầu cắt]
+=== vai-tai-khoan|Tài khoản và phân quyền|tk|man
+p Tạo, khóa tài khoản, đổi vai trò: Admin làm ở phần Sản xuất quần áo / bán hàng, mục Nhân viên.
+# Admin
+- chu (bạn)|chu · Admin||t:Đang hoạt động>vai-tai-khoan-toi
+# Bán hàng
+- Lê Thị Vải|vai1 · Bán hàng||t:Đang hoạt động>vai-quyen
+=== vai-quyen|Lê Thị Vải|tk|man|vai-tai-khoan|Quyền của một nhân viên
+P vai1 · Bán hàng · Đang hoạt động · Mở app gần nhất: 08:20 25/12/2026
+kv Vai trò=Bán hàng (đổi ở phần Sản xuất)
+# Quyền chi tiết
+{
+xep Kho|1
+tich [x] Xem kho;;[ ] Xem giá vốn;;[ ] Nhập vải;;[ ] Sửa mẫu vải, sửa tồn;;[ ] Kiểm kê
+/xep
+xep Bán hàng|1
+tich [x] Bán vải;;[x] Khách trả lại;;[ ] Sửa giá trên phiếu;;[ ] Hủy phiếu
+/xep
+}{
+xep Khách, thu chi|1
+tich [x] Xem khách, công nợ;;[x] Thu tiền khách;;[ ] Trả tiền NCC;;[ ] Ghi chi phí
+/xep
+xep Báo cáo|1
+tich [ ] Xem báo cáo;;[ ] Chốt sổ
+/xep
+}
+chan [Danh sách>vai-tai-khoan][*Lưu quyền>vai-tai-khoan]
+=== vai-tai-khoan-toi|Tài khoản|tk|hop nho|vai-kho|Tài khoản của bạn
+kv Đang đăng nhập=chu|Vai trò=Admin
+chon Giao diện (máy này): Sản xuất quần áo / bán hàng|Bán vải*
+p Hai phần tách riêng: kho, khách, thu chi, báo cáo không dùng chung.
+nut [Chuyển sang Sản xuất, bán hàng>01-kho]
+chan [Quay lại>vai-kho][Đăng xuất>dang-nhap]
+=== vai-cai-dat|Thông tin cửa hàng|cd|man|vai-kho|Cài đặt Bán vải
+dau [Mã dừng kinh doanh>vai-ma-dung][Mục cần rà soát>vai-ra-soat][*Lưu]
+{
+# Thông tin cửa hàng
+p In lên hóa đơn và tin nhắn gửi khách.
+o1 Tên cửa hàng=Kamy vải;;Số điện thoại=;;Địa chỉ=;;Dòng cuối hóa đơn=;;Số tài khoản nhận tiền (in trong tin nhắc nợ)=;;Tiêu đề phiếu bán=▾Còn nợ: "Phiếu tạm tính"/Luôn là "Phiếu tạm tính"/Luôn là "Hóa đơn bán vải"
+# Phiếu bán vải
+o1 Ngôn ngữ phiếu bán=▾Tiếng Việt/English (tiếng Anh)/中文 (tiếng Trung);;Cỡ chữ màn Bán vải và phiếu bán (%)=#100;;Kênh bán (cách nhau dấu phẩy, kênh đầu là mặc định)=Tại shop, Zalo, Facebook, TikTok, Shopee, Khác;;Hạn nợ của khách (ngày), quá hạn sẽ báo đỏ=#30
+}{
+# Giao diện (máy này)
+chon Sản xuất quần áo / bán hàng|Bán vải*
+# Mật mã chung
+p Dùng khi thanh lý (bán dưới giá vốn), sửa, hủy phiếu, xóa bất cứ thứ gì. Để trống nếu không đổi.
+o1 Mật mã mới=
+# Sao lưu, khôi phục
+nut [i:download Lưu file sao lưu][i:upload Khôi phục từ file>vai-khoi-phuc]
+# Xóa dữ liệu
+nut [-Xóa toàn bộ dữ liệu>vai-khoi-phuc]
+}
+=== vai-khoi-phuc|Khôi phục từ file|cd|hop nho|vai-cai-dat|Khôi phục, xóa dữ liệu
+p! App đang có dữ liệu. Khôi phục đè lên thì phiếu cũ và phiếu mới lẫn vào nhau, sai kho và tiền.
+P Làm lần lượt:
+- 1. Lưu file sao lưu của dữ liệu hiện tại||||[Lưu file sao lưu]
+- 2. Xóa toàn bộ dữ liệu||||[-Xóa toàn bộ dữ liệu]
+- 3. Chọn lại file cần khôi phục||||[Chọn file]
+o1 Gõ XOA HET để xác nhận xóa=
+p Giữ lại: thông tin cửa hàng, mật mã, tài khoản, danh sách chi nhánh.
+chan [Quay lại>vai-cai-dat]
+=== vai-mat-ma|Nhập mật mã chung|don|hop nho|vai-phieu|Nhập mật mã chung
+P Cần mật mã để **hủy phiếu B261218-233000**.
+o1 Mật mã=
+nut [~Quên mật mã?]
+chan [Thôi>vai-phieu][*Xác nhận>vai-phieu]
+=== vai-ra-soat|Mục cần rà soát|cd|hop|vai-kho|Phiếu chưa lưu được, mục cần rà soát
+p? Mất kết nối máy chủ, đang thử lại. Phần đang làm vẫn giữ trên máy này.
+## 1 phiếu chưa lưu được
+- Bán vải · Chị Lan|K01 Đen 12,5 m · 14:20 25/12/2026|812.500 đ|c:Chưa rõ đã vào sổ|[Xem danh sách>vai-phieu][Bỏ][*Làm lại>vai-tinh-tien]
+## 1 mục cần rà soát
+- Anh Minh trùng tên với người khác|Lần sửa thông tin tới cần đổi sang tên không trùng>vai-them-khach
+=== vai-ung-dung|Ứng dụng nhanh|ud|hop|vai-kho
+p Trên điện thoại, app đã cài sẽ mở thẳng; chưa cài thì tự mở trang web.
+## Công cụ
+- i:calculator Máy tính|Tính tiền, đổi yard sang mét>vai-may-tinh
+## Liên lạc
+nut [Gmail][Zalo][Facebook][Messenger]
+## Bảng tính, tài liệu
+nut [Google Sheets][Excel][Google Drive][Google Docs]
+p Mở app khác không làm mất việc đang làm: phiếu đang điền dở được tự lưu nháp trên máy này.
+=== vai-may-tinh|Máy tính|ud|hop nho|vai-ung-dung
+o1 Phép tính=#65.000 × 12,5;;Kết quả=#812.500
+html <div class="phim"><button class="nut">C</button><button class="nut">±</button><button class="nut">%</button><button class="nut" aria-label="Chia">÷</button><button class="nut">7</button><button class="nut">8</button><button class="nut">9</button><button class="nut" aria-label="Nhân">×</button><button class="nut">4</button><button class="nut">5</button><button class="nut">6</button><button class="nut" aria-label="Trừ">−</button><button class="nut">1</button><button class="nut">2</button><button class="nut">3</button><button class="nut" aria-label="Cộng">+</button><button class="nut">0</button><button class="nut">000</button><button class="nut">,</button><button class="nut chinh" aria-label="Bằng">=</button></div>
+## Đổi yard sang mét
+o Yard=#48,5;;Mét=#44,35
+=== vai-tro-chuyen|Trò chuyện AI, nghe nhạc|nh|hop|vai-kho
+dau [Xóa hết]
+tab Trò chuyện AI*|Thư viện nhạc|Tìm YouTube
+p Gõ hoặc nói thứ cần xem, bấm vào nút hiện ra là tới đúng chỗ. Ví dụ: "công nợ khách Lan", "K01", "chốt sổ".
+minh Bạn|công nợ khách Lan|11:05
+- i:users Chị Lan|Công nợ khách|2.255.000 đ>vai-khach-ct
+- i:receipt B261218-151256|Bán vải · Chị Lan · 18/12/2026|3.880.000 đ>vai-hoa-don
+lenh Nhắn cho AI|Gửi
+=== vai-huong-dan|Hướng dẫn sử dụng|hd|man|vai-kho
+{
+# Hỏi AI cách dùng
+nut [Bán cắt lẻ 12 mét làm sao?][Khách trả nợ ghi ở đâu?][Cây vải mất tem thì làm gì?][Cuối ngày cần làm gì?]
+lenh Gõ câu hỏi|Hỏi
+}{
+# 32 mục hướng dẫn
+o1 Tìm=(bán, nợ, mật mã, cọc, kiểm kê…)
+xep Làm quen với phần mềm|1
+p Menu, nơi làm việc, nút lập phiếu.
+/xep
+xep Nhập vải về kho
+p Chọn mã, màu, gõ số yard từng cây.
+/xep
+xep Bán vải cho khách
+p Bán nguyên cây hoặc cắt lẻ, tính tiền, ghi nợ.
+/xep
+xep Đặt cọc, giữ hàng cho khách
+p Nhận cọc và hẹn ngày lấy.
+/xep
+xep Chốt sổ cuối ngày
+p Đếm tiền mặt, so với số phải có.
+/xep
+}

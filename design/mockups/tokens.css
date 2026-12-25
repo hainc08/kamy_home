@@ -1,0 +1,18 @@
+/* Token dùng chung cho mọi mockup.
+   --ac*  màu nhấn: chỉ cho hành động chính và mục đang chọn.
+   --dam* nền khung (menu trái, thanh đầu điện thoại), không dùng trong nội dung.
+   Muốn đổi màu cả bộ: sửa 6 dòng này, hoặc chọn một bảng dưới đây (index.html đổi thử bằng ?mau=). */
+:root{
+  --ac:#1a56b8; --ac-dam:#123f8a; --ac-nhat:#e9f0fc; --dam:#12233d; --dam-2:#24395a; --dam-chu:#d3dcea;
+  --nen:#ffffff; --nen-2:#f3f5f8; --vien:#dbe0e7; --vien-dam:#7a8494;
+  --chu:#14181f; --chu-2:#525b68;
+  --tot:#176637; --tot-nhat:#e4f3ea; --canh:#7f4b00; --canh-nhat:#fdf0d7; --loi:#b3261e; --loi-nhat:#fce8e6;
+  --fs-1:13px; --fs-2:14px; --fs-3:16px; --fs-4:20px; --fs-5:28px;
+  --k1:4px; --k2:8px; --k3:12px; --k4:16px; --k5:24px; --k6:32px;
+  --bo:6px; --bo-lon:8px; --cham:44px;
+  --font:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;
+}
+:root[data-mau=hong]{--ac:#c2185b;--ac-dam:#931146;--ac-nhat:#fdebf2;--dam:#2b1722;--dam-2:#472838;--dam-chu:#ecd9e2}
+:root[data-mau=covit]{--ac:#0b6878;--ac-dam:#084c58;--ac-nhat:#e4f3f5;--dam:#0e2a30;--dam-2:#1d444c;--dam-chu:#cfe2e5}
+:root[data-mau=than]{--ac:#1f242c;--ac-dam:#000000;--ac-nhat:#eceef1;--dam:#1f242c;--dam-2:#3a414c;--dam-chu:#dcdfe4}
+:root[data-mau=than] .ben a.di.dang{background:#fff;color:#1f242c}

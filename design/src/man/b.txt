@@ -1,0 +1,355 @@
+=== nhap-hang|Nhập hàng|nhap|man|01-kho
+tab Nhập hàng*>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng>khach-tra-hang|Trả hàng NCC>tra-hang-ncc|Phiếu sắp hàng>phieu-sap-hang
+o Nhà cung cấp (nhập từ đâu)=▾Xưởng may Minh Phát/Kho sỉ Hồng Hạnh/Không ghi nhà cung cấp[+ Mới>them-ncc]
+## Thêm mã hàng
+lenh Gõ mã, tên hoặc lệnh
+p Gõ mã, tên, màu để tìm. Chọn được nhiều mã cho cùng một phiếu.
+luoi AT-2601|nhap
+chan [Làm lại][*Tiếp tục: kiểm tra, tính tiền>kiem-tra-phieu]
+=== khach-tra-hang|Khách trả hàng|ret|man|01-kho
+tab Nhập hàng>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng*>khach-tra-hang|Trả hàng NCC>tra-hang-ncc|Phiếu sắp hàng>phieu-sap-hang
+o Khách hàng=▾Chị Lan – Shop thời trang Lan Anh/Khách lẻ (không ghi tên)[+ Mới>them-khach]
+tich [x] Cộng hàng trả lại vào kho|Bỏ tích nếu hàng lỗi, hỏng không bán lại được.
+## Thêm mã hàng
+lenh Gõ mã, tên hoặc lệnh
+luoi SM-3012|nhap
+chan [Làm lại][*Tiếp tục: kiểm tra, tính tiền>kiem-tra-phieu]
+=== tra-hang-ncc|Trả hàng NCC|rets|man|01-kho
+tab Nhập hàng>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng>khach-tra-hang|Trả hàng NCC*>tra-hang-ncc|Phiếu sắp hàng>phieu-sap-hang
+o Nhà cung cấp=▾Kho sỉ Hồng Hạnh/Xưởng may Minh Phát/Không ghi nhà cung cấp[+ Mới>them-ncc]
+## Thêm mã hàng
+lenh Gõ mã, tên hoặc lệnh
+luoi QS-1140
+chan [Làm lại][*Tiếp tục: kiểm tra, tính tiền>kiem-tra-phieu]
+=== phieu-sap-hang|Phiếu sắp hàng|sap|man|01-kho
+tab Nhập hàng>nhap-hang|Bán / Xuất>03-ban-xuat|Khách trả hàng>khach-tra-hang|Trả hàng NCC>tra-hang-ncc|Phiếu sắp hàng*>phieu-sap-hang
+p Phiếu sắp hàng chỉ ghi lại hàng cần soạn cho khách, **không trừ kho**. Lưu xong có thể xuất PDF, hoặc để người bán chuyển thành phiếu bán.
+o Kênh bán=▾Bán tại cửa hàng/Bán online/Xuất khác (hỏng, tặng…)/Chuyển hàng đi chi nhánh;;Khách hàng=▾Chị Lan – Shop thời trang Lan Anh/Khách lẻ (không ghi tên)[+ Mới>them-khach]
+## Thêm mã hàng
+lenh Gõ mã, tên hoặc lệnh
+luoi AT-2601
+chan [Làm lại][*Tiếp tục: lưu phiếu sắp hàng>chi-tiet-phieu-sap]
+# Phiếu sắp hàng đã lưu
+tab Chờ chuyển 2*|Đã chuyển thành phiếu bán|Tất cả
+- Chị Lan – Shop thời trang Lan Anh|6 sản phẩm · 1 dòng · Nguyễn Thị Thanh Hương · 12:35 25/12/26||c:Chờ chuyển>chi-tiet-phieu-sap
+- Anh Tuấn chợ An Đông|4 sản phẩm · 1 dòng · Nguyễn Thị Thanh Hương · 12:35 24/12/26||c:Chờ chuyển>chi-tiet-phieu-sap
+=== sx-tong-quan|Khu vực sản xuất|sx|man|01-kho|Sản xuất: Tổng quan
+dau [Thừa, thiếu, đền>thua-thieu-den][Phiếu cắt hàng>phieu-cat][Xuất PDF]
+tab Tổng quan*>sx-tong-quan|Cắt hàng>sx-cat|In, thêu>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
+so *Hàng chính phẩm trong kho=8.046|Đang ở tổ cắt=120>theo-doi-cong-doan|Đang in, thêu=0>theo-doi-cong-doan|Đang ở nhà may=90>theo-doi-cong-doan|Đang ở bên giặt=90>theo-doi-cong-doan|Đang hoàn thiện=0>theo-doi-cong-doan
+# Tiền công còn nợ 1.980.000 đ
+- Xưởng may Hòa Bình|Nhà may · công 1.980.000 đ · đã trả 0 đ|1.980.000 đ>don-vi-gia-cong
+# Đang cầm hàng [Xem tất cả hàng cắt giao đi>hang-cat-giao]
+b Công đoạn, nơi cầm|Mã, màu|Số lượng>|
+| **Cắt hàng**//Phiếu cắt nháp (chưa giao)|QJ-5528 Xanh đậm|120|[Giao hết>giao-het][Giao từng phần>sx-cat-giao]
+| **In, thêu**|Chưa có đơn vị nào đang cầm hàng|0|
+| **Nhà may**//Xưởng may Hòa Bình|QJ-5528 Xanh đậm|90|[Xem>theo-doi-don-vi]
+| **Hàng giặt**//Giặt Tân Bình|QJ-5528 Xanh đậm|90|[Xem>theo-doi-don-vi]
+| **Hoàn thiện**|Chưa có đơn vị nào đang cầm hàng|0|
+# Phiếu sản xuất theo thời gian [Xuất PDF danh sách]
+ky Tất cả
+so Báo cắt hàng=300|Giao hàng cho nhà may=180|Nhà may trả hàng=90|Tiền công phát sinh=1.980.000 đ
+- i:shirt Nhà may trả hàng|Xưởng may Hòa Bình → Giặt Tân Bình · 14:31 24/12/26|90 cái>phieu-san-xuat
+- i:shirt Giao hàng cho nhà may|Phiếu cắt nháp → Xưởng may Hòa Bình · 14:31 22/12/26|180 cái>phieu-san-xuat
+- i:scissors Báo cắt hàng|Phiếu cắt nháp · 14:31 21/12/26|300 cái>phieu-san-xuat
+=== sx-cat|Cắt hàng|sx|man|sx-tong-quan|Sản xuất: Báo cắt hàng
+tab Tổng quan>sx-tong-quan|Cắt hàng*>sx-cat|In, thêu>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
+chon Việc cần làm: Báo cắt hàng*|Hàng cắt giao đi
+p Không cần chọn nhà nhận. Số đã cắt sẽ vào phiếu cắt nháp ở dưới. Lúc giao đi mới tích nhà may hoặc in, thêu và gõ giá.
+## 1. Vải cắt [+ Nhập vải mới>nhap-vai]
+- VK-KAKI · Kaki thun 2 da|còn 420 m · 68.000 đ/m||x:dùng cho mọi mã|[Chọn cây>chon-cay]
+## 2. Gõ mã hàng đã cắt
+lenh Gõ mã hàng đã cắt
+luoi QJ-5528|nhap
+o Định mức vải (m/cái)=#1,1;;Vải của màu Xanh đậm=▾VK-KAKI · Đen/Chọn vải khác
+chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
+# Đang cầm hàng ở cắt hàng 120 cái [Xem tất cả hàng cắt giao đi>hang-cat-giao]
+b Mã|Màu|Còn>|
+| QJ-5528//Quần jean ống rộng lưng cao|Xanh đậm|120|[Giao hết>giao-het][Giao từng phần>sx-cat-giao]
+# Danh sách tổ cắt [+ Thêm tổ cắt>them-don-vi]
+- Tổ cắt A|Không cầm hàng|0 cái>don-vi-gia-cong
+=== sx-cat-giao|Hàng cắt giao đi|sx|man|sx-cat|Sản xuất: Hàng cắt giao đi
+tab Tổng quan>sx-tong-quan|Cắt hàng*>sx-cat|In, thêu>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
+chon Việc cần làm: Báo cắt hàng|Hàng cắt giao đi*
+p Lấy hàng từ phiếu cắt nháp, còn 120 cái. Tích nơi nhận ở dưới, gõ giá rồi bấm Chuyển giao.
+## 1. Chuyển đến (chọn được nhiều nơi)
+tich [ ] In thêu Phú Thọ|In, thêu;;[ ] Nhà may chị Tư|Nhà may · không cầm hàng;;[x] Xưởng may Hòa Bình|Nhà may · đang cầm 90 cái
+nut [+ Thêm đơn vị in, thêu>them-don-vi][+ Thêm nhà may>them-don-vi]
+## 2. Tìm mã trong phiếu cắt nháp
+lenh QJ-5528
+nut [Chuyển hết sang Xưởng may Hòa Bình]
+b Mã, màu|Còn nháp>|Xưởng may Hòa Bình>|Giá công (đ/cái)>
+| QJ-5528//Xanh đậm|120|<#60>|<#22.000>
+|= Tổng|120|60|1.320.000 đ
+chan [Làm lại][*Chuyển giao>kiem-tra-san-xuat]
+=== sx-in-theu|In, thêu|sx|man|sx-tong-quan|Sản xuất: In, thêu
+tab Tổng quan>sx-tong-quan|Cắt hàng>sx-cat|In, thêu*>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
+chon Việc cần làm: Giao in, thêu*|In, thêu trả hàng
+## 1. Chọn nơi nhận hàng (chọn được nhiều nơi)
+tich [x] In thêu Phú Thọ|không cầm hàng
+nut [+ Thêm đơn vị in, thêu>them-don-vi]
+## 2. Gõ mã hàng cần giao
+lenh Gõ mã hàng cần giao
+luoi QJ-5528|mau|Giá in, thêu (đ/cái)|3.500
+chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
+# Các nơi in, thêu
+- In thêu Phú Thọ|Không cầm hàng|0 cái|t:Hết nợ>don-vi-gia-cong
+trong palette|Chưa có đơn vị in, thêu nào đang cầm hàng.
+=== sx-nha-may|Nhà may|sx|man|sx-tong-quan|Sản xuất: Giao hàng cho nhà may
+tab Tổng quan>sx-tong-quan|Cắt hàng>sx-cat|In, thêu>sx-in-theu|Nhà may*>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
+chon Việc cần làm: Giao hàng cho nhà may*|Nhà may trả hàng
+## 1. Chọn nhà may nhận hàng (chọn được nhiều nơi)
+tich [ ] Nhà may chị Tư|không cầm hàng;;[x] Xưởng may Hòa Bình|đang cầm 90 cái
+nut [+ Thêm nhà may>them-don-vi]
+## 2. Gõ mã hàng cần giao
+lenh Gõ mã hàng cần giao
+p Chọn được nhiều mã. May, giặt chỉ cần màu và số lượng, chưa cần size.
+luoi QJ-5528|mau|Giá may (đ/cái)|22.000
+chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
+# Các nhà may
+- Xưởng may Hòa Bình|đang cầm 90 cái · QJ-5528 Xanh đậm 90|1.980.000 đ|c:Shop nợ công>don-vi-gia-cong
+- Nhà may chị Tư|không cầm hàng|0 đ|t:Hết nợ>don-vi-gia-cong
+=== sx-nhan-ve|Nhà may trả hàng|sx|man|sx-nha-may|Sản xuất: nhận hàng về (may, giặt, in thêu)
+tab Tổng quan>sx-tong-quan|Cắt hàng>sx-cat|In, thêu>sx-in-theu|Nhà may*>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện>sx-hoan-thien
+chon Việc cần làm: Giao hàng cho nhà may|Nhà may trả hàng*
+## 1. Nhà may nào trả hàng
+chon Nhà may chị Tư|Xưởng may Hòa Bình · đang cầm 90*
+## 2. Chuyển hàng tốt đến
+o Chuyển đến=▾Giặt Tân Bình/Tổ hoàn thiện/In thêu Phú Thọ
+## 3. Số lượng trả về
+b Mã, màu|Đang cầm>|Hàng tốt>|Hỏng>|Thiếu>|Công (đ/cái)>
+| QJ-5528//Xanh đậm|90|<#86>|<#3>|<#1>|<#22.000>
+p! Có 1 dòng thừa hoặc thiếu so với số đang cầm. Sau khi lưu sẽ đối chiếu ở mục Thừa, thiếu, đền.
+chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
+=== sx-giat|Hàng giặt|sx|man|sx-tong-quan|Sản xuất: Hàng giặt
+tab Tổng quan>sx-tong-quan|Cắt hàng>sx-cat|In, thêu>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt*>sx-giat|Hoàn thiện>sx-hoan-thien
+chon Việc cần làm: Nhập hàng vào giặt*|Giặt trả hàng
+## 1. Chọn đơn vị giặt
+tich [x] Giặt Tân Bình|đang cầm 90 cái
+nut [+ Thêm đơn vị giặt>them-don-vi]
+## 2. Gõ mã hàng cần giao
+lenh Gõ mã hàng cần giao
+luoi QJ-5528|mau|Giá giặt (đ/cái)|4.000
+chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
+# Các đơn vị giặt
+- Giặt Tân Bình|đang cầm 90 cái · QJ-5528 Xanh đậm 90|0 đ|t:Hết nợ>don-vi-gia-cong
+=== sx-hoan-thien|Hoàn thiện|sx|man|sx-tong-quan|Sản xuất: Hoàn thiện xuất về kho
+tab Tổng quan>sx-tong-quan|Cắt hàng>sx-cat|In, thêu>sx-in-theu|Nhà may>sx-nha-may|Hàng giặt>sx-giat|Hoàn thiện*>sx-hoan-thien
+chon Việc cần làm: Nhập thêm vào hoàn thiện|Hoàn thiện xuất về kho*
+## 1. Nơi hoàn thiện
+chon Tổ hoàn thiện · đang cầm 86*
+nut [+ Thêm nơi hoàn thiện>them-don-vi]
+## 2. Số lượng về kho chính phẩm, chia theo size
+luoi QJ-5528|nhap|Công hoàn thiện (đ/cái)|5.000
+o Hàng hỏng, lỗi (cái)=#2~~Vào mục Bán thanh lý, hàng hỏng.;;Mất (cái)=#0
+chan [Làm lại][*Tiếp tục: kiểm tra>kiem-tra-san-xuat]
+# Các nơi hoàn thiện
+- Tổ hoàn thiện|đang cầm 86 cái|0 đ|t:Hết nợ>don-vi-gia-cong
+=== chi-phi-tong-quan|Nguyên vật liệu / chi phí / lương|cp|man|01-kho|Chi phí: Tổng quan kinh doanh
+dau [+ Mua NVL>mua-nvl][+ Góp vốn>ghi-gop-von][+ Chi đầu tư / Lương>chon-khoan][*+ Chi phí>ghi-chi-phi]
+tab Tổng quan*>chi-phi-tong-quan|Vốn, khoản chi>khoan-chi|Nguyên vật liệu>nvl|Giá thành>gia-thanh
+ky Tất cả
+# Kết quả kinh doanh
+so *Lợi nhuận ròng=−7.478.000 đ|Doanh thu bán hàng (kho tổng + chi nhánh)=34.280.000 đ|Giá vốn hàng đã bán=21.052.000 đ|Hao hụt (hỏng, tặng, kiểm kho, vải thừa, hàng lỗi)=256.000 đ|Chi phí hoạt động=20.450.000 đ|Hàng hóa hỏng, lỗi=0>hang-hong|Góp vốn trong kỳ=350.000.000 đ|Chi đầu tư trong kỳ=64.000.000 đ|Mua nguyên vật liệu trong kỳ=28.910.000 đ
+# Lợi nhuận ròng 12 tháng gần nhất
+P **Tháng 12/2026**: doanh thu 34.280.000 đ, chi phí 20.450.000 đ, lỗ 7.478.000 đ
+html <div class="cot-bd" role="img" aria-label="Lợi nhuận ròng 12 tháng, tháng 12 lỗ 7.478.000 đ"><i style="height:38%"></i><i style="height:46%"></i><i style="height:31%"></i><i style="height:55%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:81%"></i><i style="height:92%"></i><i style="height:74%"></i><i class="am" style="height:20%"></i></div><div class="cot-nhan" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+p Cột đỏ là tháng lỗ. Bấm vào cột để xem số.
+xep Bảng số liệu theo tháng|1
+b Tháng|Doanh thu>|Chi phí>|Lợi nhuận ròng>
+| 12/2026|34.280.000 đ|20.450.000 đ|−7.478.000 đ
+| 11/2026|286.400.000 đ|61.200.000 đ|48.750.000 đ
+| 10/2026|341.900.000 đ|58.640.000 đ|60.480.000 đ
+/xep
+=== khoan-chi|Vốn, khoản chi|cp|man|chi-phi-tong-quan|Chi phí: Vốn, khoản chi
+dau [Xuất PDF][+ Góp vốn>ghi-gop-von][Rút tiền>ghi-rut-tien][+ Chi đầu tư / Lương>chon-khoan][*+ Chi phí hoạt động>ghi-chi-phi]
+tab Tổng quan>chi-phi-tong-quan|Vốn, khoản chi*>khoan-chi|Nguyên vật liệu>nvl|Giá thành>gia-thanh
+lenh Tìm khoản chi hoặc gõ lệnh
+o Của nơi=▾Tất cả các nơi/Cửa hàng chính/Chi nhánh Gò Vấp/Chi nhánh Biên Hòa
+ky Tất cả
+so Góp vốn=350.000.000 đ|Chi đầu tư=64.000.000 đ|Chi phí hoạt động=20.450.000 đ|Chưa thanh toán (1 khoản)=2.450.000 đ
+# 4 khoản
+- Điện, nước, mạng|Chi phí hoạt động · 14:31 22/12/26|2.450.000 đ|c:Chưa thanh toán>thanh-toan-khoan
+- Mặt bằng|Chi phí hoạt động · 14:31 17/12/26|18.000.000 đ|t:Đã thanh toán>chi-tiet-khoan
+- Máy móc, thiết bị|Chi đầu tư · 09:10 02/12/26|64.000.000 đ|t:Đã thanh toán>chi-tiet-khoan
+- Góp thêm vốn|Góp vốn · 25/11/26|350.000.000 đ|>chi-tiet-khoan
+=== nvl|Nguyên vật liệu|cp|man|chi-phi-tong-quan|Chi phí: Nguyên vật liệu
+dau [Lịch sử tiêu hao theo mã>lich-su-tieu-hao][Xuất dùng NVL>xuat-dung-nvl][Mua NVL>mua-nvl][*+ Tạo mã NVL>tao-nvl]
+tab Tổng quan>chi-phi-tong-quan|Vốn, khoản chi>khoan-chi|Nguyên vật liệu*>nvl|Giá thành>gia-thanh
+lenh Tìm mã NVL hoặc gõ lệnh
+so Mã nguyên vật liệu=2|Giá trị NVL còn tồn=3.328.000 đ
+p Gắn NVL vào mã hàng để tính giá thành; khi giao hàng cho nhà may, NVL tự trừ theo định mức.
+b Nguyên vật liệu|Còn>|Giá 1 đơn vị>|Đã nhập>|Đã dùng>|Đã mua>|
+| CUC-15//Cúc nhựa 15 ly · chưa ghim vào mã hàng nào|80 cái|350 đ|1.000|0|350.000 đ|[Nhập thêm>mua-nvl][Xuất dùng>xuat-dung-nvl][Sửa>tao-nvl][Ghim vào mã>gan-nvl]
+| DK-20//Dây kéo 20 cm · chưa ghim vào mã hàng nào|1.500 cái|2.200 đ|0|0|0 đ|[Nhập thêm>mua-nvl][Xuất dùng>xuat-dung-nvl][Sửa>tao-nvl][Ghim vào mã>gan-nvl]
+# Lịch sử
+- Mua NVL|14:31 10/12/26 · CUC-15 1.000 cái|350.000 đ|>phieu-mua-nvl
+=== gia-thanh|Giá thành|cp|man|chi-phi-tong-quan|Chi phí: Giá thành
+dau [Xuất PDF][Gắn nguyên vật liệu cho nhiều mã>gan-nvl]
+tab Tổng quan>chi-phi-tong-quan|Vốn, khoản chi>khoan-chi|Nguyên vật liệu>nvl|Giá thành*>gia-thanh
+lenh Tìm mã hàng để xem giá thành
+so Mã đã có định mức, giá thành=1|Mã chưa có=5
+p Giá thành 1 sản phẩm = nguyên vật liệu theo định mức + tiền công (bình quân theo số cái các phiếu trả hàng từ đợt cắt mới nhất, hoặc nhập tay).
+- i:lock QS-1140 · Quần short kaki túi hộp nam|NVL 0 đ · Công 34.000 đ · Khác 3.000 đ · Giá vốn đang dùng 37.000 đ|37.000 đ|t:Đã khóa giá vốn>gia-thanh-ma
+- AK-7701 · Áo khoác gió 2 lớp unisex|Giá vốn đang dùng 210.000 đ||c:Chưa có định mức>gia-thanh-ma
+- AT-2601 · Áo thun cổ tròn cotton 2 chiều|Giá vốn đang dùng 92.000 đ||c:Chưa có định mức>gia-thanh-ma
+- DM-0893 · Đầm maxi voan hoa nhí tay phồng dáng dài phối bèo chân váy|Giá vốn đang dùng 215.000 đ||c:Chưa có định mức>gia-thanh-ma
+- QJ-5528 · Quần jean ống rộng lưng cao|Giá vốn đang dùng 190.000 đ||c:Chưa có định mức>gia-thanh-ma
+- SM-3012 · Sơ mi lụa công sở tay dài|Giá vốn đang dùng 165.000 đ||c:Chưa có định mức>gia-thanh-ma
+# Giá thành theo đợt cắt
+ky Tất cả
+trong calculator|Chưa có đợt cắt nào xong trong thời gian này.
+=== khach-xuong|Khách, nhà cung cấp|khach|man||Khách, NCC (danh sách, 6 nhóm)
+dau [Lịch sử thanh toán>thu-chi][Nhập nợ cũ>nhap-no-cu][Đơn vị vận chuyển>don-vi-van-chuyen][Xuất PDF][*+ Thêm mới>them-moi-nhom]
+tab Khách xưởng*>khach-xuong|Khách chi nhánh|NCC hàng>ncc-hang|NCC vải|NCC nguyên phụ liệu|Gia công: cắt, may, giặt…>gia-cong
+so *Khách cả shop đang nợ=20.154.000 đ>khach-dang-no|Khách xưởng đang nợ=20.154.000 đ|Khách chi nhánh đang nợ=0 đ|Đang nợ NCC hàng=11.000.000 đ>ncc-hang|Đang nợ NCC vải=0 đ|Đang nợ NCC nguyên phụ liệu=0 đ|Đang nợ tiền công gia công=1.980.000 đ>gia-cong
+lenh Tìm khách hoặc hỏi AI|Tìm bằng AI
+tich [ ] Chỉ hiện người còn nợ
+- Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|0918 442 075 · 45/12 Lê Văn Sỹ, Q.3|14.825.000 đ|l:Khách đang nợ>chi-tiet-khach
+- Anh Tuấn chợ An Đông|0977 310 554|2.940.000 đ|l:Khách đang nợ>chi-tiet-khach
+- Chị Lan – Shop thời trang Lan Anh|0903 118 226 · 128 Nguyễn Trãi, Q.5, TP.HCM|2.389.000 đ|l:Khách đang nợ>chi-tiet-khach
+- Chị Hạnh Biên Hòa|0912 774 380|0 đ|t:Hết nợ>chi-tiet-khach
+=== ncc-hang|Nhà cung cấp hàng|khach|man|khach-xuong|Khách, NCC: tab NCC hàng
+dau [Lịch sử thanh toán>thu-chi][Nhập nợ cũ>nhap-no-cu][Đơn vị vận chuyển>don-vi-van-chuyen][Xuất PDF][*+ Thêm mới>them-moi-nhom]
+tab Khách xưởng>khach-xuong|Khách chi nhánh|NCC hàng*>ncc-hang|NCC vải|NCC nguyên phụ liệu|Gia công: cắt, may, giặt…>gia-cong
+so *Đang nợ NCC hàng=11.000.000 đ
+lenh Tìm nhà cung cấp hoặc hỏi AI|Tìm bằng AI
+tich [ ] Chỉ hiện người còn nợ
+- Xưởng may Minh Phát|0909 551 820|11.000.000 đ|c:Đang nợ NCC>chi-tiet-ncc
+- Kho sỉ Hồng Hạnh|0935 610 284|430.000 đ|x:NCC đang nợ>chi-tiet-ncc
+=== gia-cong|Đơn vị gia công|khach|man|khach-xuong|Khách, NCC: tab Gia công
+dau [Lịch sử thanh toán>thu-chi][Nhập nợ cũ>nhap-no-cu][Đơn vị vận chuyển>don-vi-van-chuyen][Xuất PDF][*+ Thêm mới>them-moi-nhom]
+tab Khách xưởng>khach-xuong|Khách chi nhánh|NCC hàng>ncc-hang|NCC vải|NCC nguyên phụ liệu|Gia công: cắt, may, giặt…*>gia-cong
+so *Đang nợ tiền công gia công=1.980.000 đ
+lenh Tìm đơn vị hoặc hỏi AI|Tìm bằng AI
+tich [ ] Chỉ hiện người còn nợ
+- Xưởng may Hòa Bình|Nhà may · đang cầm 90 cái|1.980.000 đ|c:Shop đang nợ>don-vi-gia-cong
+- Giặt Tân Bình|Hàng giặt · đang cầm 90 cái|0 đ|t:Hết nợ>don-vi-gia-cong
+- In thêu Phú Thọ|In, thêu · đang cầm 0 cái|0 đ|t:Hết nợ>don-vi-gia-cong
+- Nhà may chị Tư|Nhà may · đang cầm 0 cái|0 đ|t:Hết nợ>don-vi-gia-cong
+- Tổ cắt A|Cắt hàng · đang cầm 0 cái|0 đ|t:Hết nợ>don-vi-gia-cong
+- Tổ hoàn thiện|Hoàn thiện · đang cầm 0 cái|0 đ|t:Hết nợ>don-vi-gia-cong
+=== tao-ma|Tạo mã hàng mới|kho|man|01-kho|Tạo mã hàng
+{
+# Thông tin mã
+anh Ảnh sản phẩm|Thêm được nhiều ảnh, ảnh đầu tiên là ảnh chính.
+o Mã hàng=AT-2602[Tự tạo mã];;Tên hàng=(Ví dụ: Áo thun cổ tròn);;Giá nhập / giá vốn (đ)=#92.000;;Giá lẻ (đ)=#185.000;;Giá buôn (đ)=#157.000;;Báo sắp hết khi còn ≤=#50
+# Màu và size
+b Màu|
+| Đen|[Xóa]
+| Trắng|[Xóa]
+o1 Thêm màu=(Ví dụ: Đen, Trắng)[Thêm màu]
+nut [S][M][L][XL][+ XS][+ XXL][+ Free]
+p Bấm size đang có để sửa tên hoặc xóa, bấm dấu cộng để thêm nhanh.
+o1 Size khác=(Ví dụ: 28)[Thêm size]
+# Số lượng nhập ban đầu
+b= Màu|S|M|L|XL
+| Đen|<0>|<0>|<0>|<0>
+| Trắng|<0>|<0>|<0>|<0>
+o1 Nhờ AI bổ sung màu, size, số lượng (chưa lưu ngay)=(Ví dụ: thêm màu be, mỗi size 10)[Nhờ AI điền]
+}{
+# Công đoạn của mã này
+tich [x] Cắt hàng;;[ ] In, thêu;;[x] Nhà may;;[x] Hàng giặt;;[x] Hoàn thiện
+p Bỏ tích công đoạn mã này không qua, lúc giao hàng sẽ không hiện công đoạn đó.
+# Vải, giá gia công
+nut [i:ruler Chọn vải cho mọi màu>chon-vai-ma]
+o Giá cắt (đ/cái)=#3.000;;Giá in, thêu (đ/cái)=#0;;Giá may (đ/cái)=#22.000;;Giá giặt (đ/cái)=#4.000;;Giá hoàn thiện (đ/cái)=#5.000
+xep Giá theo từng màu
+b Màu|Cắt>|May>|Giặt>|Hoàn thiện>
+| Đen|<#3.000>|<#22.000>|<#4.000>|<#5.000>
+| Trắng|<#3.000>|<#22.000>|<#4.500>|<#5.000>
+/xep
+# Nguyên vật liệu tiêu hao
+b Nguyên vật liệu|Tiêu hao (cái/sp)>
+| CUC-15//Cúc nhựa 15 ly|<#0>
+| DK-20//Dây kéo 20 cm|<#0>
+p Để trống là theo định mức chung. Giao nhà may sẽ tự trừ theo đây.
+}
+chan [Hủy>01-kho][*Lưu mã hàng>da-tao-ma]
+=== thu-chi|Lịch sử thanh toán|tien|man||Thu chi
+dau [Chứng từ CK>chung-tu-ck][Xuất PDF]
+tab Tất cả*|Khách trả tiền|Trả tiền NCC|Hoàn tiền khách|NCC hoàn tiền
+chon Hình thức: Mọi hình thức*|Tiền mặt|Chuyển khoản
+ky Tất cả
+lenh Tìm hoặc hỏi AI|Tìm bằng AI
+so Tổng tiền thu vào=13.370.000 đ|Tổng tiền chi ra (trả NCC hàng, hoàn khách)=15.000.000 đ|Thu tiền mặt=10.370.000 đ|Thu chuyển khoản=3.000.000 đ
+# 4 lần thanh toán
+- Khách lẻ|Khách trả tiền · Tiền mặt · 11:31 25/12/26|+370.000 đ>lan-thanh-toan
+- Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|Khách trả tiền · Tiền mặt · 14:31 24/12/26|+10.000.000 đ>lan-thanh-toan
+- Chị Lan – Shop thời trang Lan Anh|Khách trả tiền · Chuyển khoản · 14:31 20/12/26|+3.000.000 đ>lan-thanh-toan
+- Xưởng may Minh Phát|Trả tiền NCC · Chuyển khoản · 14:31 15/12/26|−15.000.000 đ>lan-thanh-toan
+=== bao-cao|Báo cáo|bc|man
+dau [Chứng từ CK>chung-tu-ck][Báo cáo cắt vải>bao-cao-cat-vai][Xuất PDF][*i:book-open Kết sổ>ket-so]
+lenh Hỏi AI về báo cáo|Nhờ AI làm
+ky 7 ngày
+# Tiền và vốn hiện tại
+so *Tồn quỹ, tiền đang có=256.776.000 đ>ton-quy|Tiền mặt=11.126.000 đ|Trong tài khoản=245.650.000 đ|Vốn ban đầu=350.000.000 đ>von-ban-dau|Vốn thực tế (tiền, hàng, NVL, vải, khách nợ)=513.857.000 đ>von-thuc-te|Còn nợ NCC, xưởng=12.980.000 đ
+# Bán hàng, lãi gộp của kho tổng
+so *Doanh thu=33.524.000 đ|Sản phẩm bán ra=116|Lãi gộp=12.840.000 đ|Lợi nhuận ròng (cả chi nhánh)=10.522.000 đ|Khách đang nợ=20.154.000 đ|Shop đang nợ=12.980.000 đ
+{
+# Kho tổng và các chi nhánh
+b Nơi bán|Bán ra>|Doanh thu>
+| Kho tổng|116|33.524.000 đ
+| Chi nhánh Gò Vấp|4|756.000 đ
+| Chi nhánh Biên Hòa|0|0 đ
+|= Tổng tất cả|120|34.280.000 đ
+p Bấm vào chi nhánh để xem báo cáo riêng.
+}{
+# Lãi ròng từng nơi
+b Nơi|Lãi ròng>
+| Cửa hàng chính//lãi gộp 12.840.000 đ · chi phí, lương 2.450.000 đ · hao hụt 256.000 đ|10.134.000 đ
+| Chi nhánh Gò Vấp//lãi gộp 388.000 đ · chi phí, lương 0 đ|388.000 đ
+| Chi nhánh Biên Hòa//lãi gộp 0 đ · chi phí, lương 0 đ|0 đ
+|= Tổng tất cả|10.522.000 đ
+}
+# Hàng bán nhiều, bán ít
+chon Nhiều → ít*|Ít → nhiều
+- 1. AK-7701 · Áo khoác gió 2 lớp unisex|còn 5.860|75>chi-tiet-ma
+- 2. AT-2601 · Áo thun cổ tròn cotton 2 chiều|còn 1.643|19>chi-tiet-ma
+- 3. QS-1140 · Quần short kaki túi hộp nam|còn 62|12>chi-tiet-ma
+- 4. SM-3012 · Sơ mi lụa công sở tay dài|còn 182|10>chi-tiet-ma
+# Lịch sử phiếu và thu chi
+- Bán / Xuất · Anh Tuấn chợ An Đông|13:31 25/12/26 · 12 sp|2.940.000 đ|l:Còn nợ 2.940.000 đ>chi-tiet-don
+- Bán / Xuất · Khách lẻ|11:31 25/12/26 · 2 sp|370.000 đ|>chi-tiet-don
+- Khách trả hàng · Chị Lan – Shop thời trang Lan Anh|14:31 24/12/26 · 3 sp|471.000 đ|>chi-tiet-don
+- Thu tiền · Công ty TNHH Thương mại Dịch vụ Thời trang Hoàng Phương Nam|14:31 24/12/26|+10.000.000 đ|>lan-thanh-toan
+=== tien-ich|Tiện ích|nhac|man|01-kho|Tiện ích, nghe nhạc
+# Ứng dụng hay dùng
+nut [Gmail][Zalo][Google Trang tính][Excel][Facebook][i:calculator Máy tính>may-tinh]
+# Nghe nhạc, hỏi AI
+tab Nghe nhạc*|Thư viện nhạc|Hỏi AI>hoi-ai
+o1 Tên bài hát, ca sĩ=(Tên bài hát, ca sĩ…)
+nut [*Mở YouTube][YouTube Music]
+p YouTube không cho phát ngay bên trong phần mềm này, nên bài hát sẽ mở ở ứng dụng hoặc trang YouTube.
+=== hoi-ai|Hỏi AI, tìm nhanh|nhac|man|tien-ich|Trò chuyện AI, tìm nhanh
+tab Nghe nhạc>tien-ich|Thư viện nhạc|Hỏi AI*>hoi-ai
+minh Bạn|công nợ chị Lan|11:05
+- i:users Chị Lan – Shop thời trang Lan Anh|Khách xưởng · mở công nợ|2.389.000 đ>chi-tiet-khach
+- i:receipt Đơn #3 · Chị Lan|20/12/26 · 30 sản phẩm|5.860.000 đ>chi-tiet-don
+- i:users Màn Khách, nhà cung cấp|Mở màn>khach-xuong
+lenh Gõ hoặc nói thứ cần xem|Gửi
+=== ban-giao|Bàn giao công việc|bg|man||Bàn giao
+dau [Lịch sử thông báo>lich-su-thong-bao][i:bell Chuông: bật][Xuất PDF]
+- i:scissors Phiếu cắt hàng chờ cắt||1|>phieu-cat
+- i:truck Trở hàng cho khách chờ chia||1|>phieu-tro
+- i:clipboard-list Phiếu sắp hàng chờ bán||2|>phieu-sap-hang
+p Quy trình: Trở hàng cho khách → Phiếu sắp hàng → Bán hàng.
+ky Tất cả
+lenh Tìm tin nhắn hoặc hỏi AI|Tìm bằng AI
+# Hôm nay
+minh Bạn|Chị Lan lấy 6 áo be S chiều nay, xếp sẵn giúp em|11:31
+tin Trần Văn Kho|Kho đã đếm lại quần short, thiếu 2 cái size 31 màu đen|13:31
+o1 Nhắn cho cả nhóm=(Nhắn cho cả nhóm…)[*Gửi]
+=== nhan-vien|Nhân viên và phân quyền|nv|man||Nhân viên
+dau [Phiếu đã hủy, xóa, sửa>phieu-da-huy][Cài đặt>cai-dat][*+ Tạo tài khoản>tao-tai-khoan]
+lenh Nhờ AI: thêm nhân viên|Nhờ AI làm
+P 6 tài khoản. Bấm vào một người để xem và sửa quyền, mật khẩu, khóa tài khoản.
+# Admin
+- Chủ phần mềm (bạn)|chu · Admin||t:Đang hoạt động>tai-khoan-toi
+# Bán hàng, kho
+- Nguyễn Thị Thanh Hương|huong · Bán hàng||t:Đang hoạt động>chi-tiet-nhan-vien
+- Trần Văn Kho|stock1 · Thủ kho||t:Đang hoạt động>chi-tiet-nhan-vien
+- Ngô Thị Vấp|branch1 · Cửa hàng chi nhánh · Chi nhánh Gò Vấp||l:Đã khóa>chi-tiet-nhan-vien
+# Cắt, giao hàng
+- Phạm Văn Cắt|cut1 · Nhân viên cắt||t:Đang hoạt động>chi-tiet-nhan-vien
+- Lê Tuấn Giao|ship1 · Nhân viên giao||t:Đang hoạt động>chi-tiet-nhan-vien

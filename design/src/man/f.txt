@@ -1,0 +1,212 @@
+=== chi-nhanh|Chi nhánh cửa hàng|cn|man|01-kho|Danh sách chi nhánh
+dau [Phiếu chuyển hàng>phieu-chuyen][Công nợ khách (tất cả)>cong-no-chi-nhanh][Xuất PDF][+ Thêm chi nhánh>sua-chi-nhanh][*i:truck Chuyển hàng đi chi nhánh>lap-phieu-chi-nhanh]
+p Mỗi chi nhánh là một cửa hàng riêng: hàng tồn, bán hàng, khách trả, trả về kho, gửi lại xưởng, khách và công nợ.
+ky Tháng này
+so *Tổng tồn ở 2 chi nhánh=38 cái|Bán ra tháng này (4 cái)=756.000 đ|Khách đang nợ ở chi nhánh=0 đ
+- i:store Chi nhánh Gò Vấp|212 Quang Trung, Gò Vấp · 0283 990 1144 · Bán 4 cái, doanh thu 756.000 đ|38 cái>mot-chi-nhanh
+- i:store Chi nhánh Biên Hòa|Bán 0 cái, doanh thu 0 đ|0 cái>mot-chi-nhanh
+=== sua-chi-nhanh|Sửa chi nhánh|cn|hop|chi-nhanh|Thêm, sửa chi nhánh
+o1 Tên chi nhánh=Chi nhánh Gò Vấp;;Số điện thoại=0283 990 1144;;Địa chỉ=212 Quang Trung, Gò Vấp;;Ghi chú=¶Ghi chú
+chan [-Xóa chi nhánh>hoi-chac-chan][Hủy>chi-nhanh][*Lưu>chi-nhanh]
+=== mot-chi-nhanh|Chi nhánh Gò Vấp|cn|man|chi-nhanh|Một chi nhánh: Trang chủ
+dau [Sửa>sua-chi-nhanh][Phiếu chuyển hàng>phieu-chuyen][Nhập tồn đầu kỳ>ton-dau-ky-chi-nhanh][Xuất PDF][*i:shopping-cart Bán hàng>lap-phieu-chi-nhanh]
+tab Trang chủ*>mot-chi-nhanh|Khách>cn-khach|Đơn hàng>cn-don-hang|Thanh toán>cn-thanh-toan|Chi phí>cn-chi-phi|Báo cáo>cn-bao-cao|Bàn giao>cn-ban-giao
+p 212 Quang Trung, Gò Vấp · 0283 990 1144 · Nhân viên: Ngô Thị Vấp
+lenh Tìm mã, khách hoặc gõ lệnh
+nut [Phiếu sắp hàng>lap-phieu-chi-nhanh][Khách trả hàng>lap-phieu-chi-nhanh][Nhận từ kho tổng>lap-phieu-chi-nhanh][Trả về kho>lap-phieu-chi-nhanh][Gửi lại xưởng>lap-phieu-chi-nhanh][Nhập hàng NCC>lap-phieu-chi-nhanh][Nhập khác>lap-phieu-chi-nhanh][Xuất khác>lap-phieu-chi-nhanh]
+so *Bán hôm nay (0 cái)=0 đ|Khách đang nợ=0 đ|Mã đang có ở chi nhánh=2|Sản phẩm ở chi nhánh=38
+# Mã hàng ở chi nhánh
+- AT-2601 · Áo thun cổ tròn cotton 2 chiều|185.000 đ · Đen 26 · Cửa hàng chính 443|26 cái||[Bán>lap-phieu-chi-nhanh][Sửa tồn>cn-sua-ton][Xem mã>cn-ma-hang]
+- SM-3012 · Sơ mi lụa công sở tay dài|320.000 đ · Trắng 12 · Cửa hàng chính 182|12 cái||[Bán>lap-phieu-chi-nhanh][Sửa tồn>cn-sua-ton][Xem mã>cn-ma-hang]
+- AK-7701 · Áo khoác gió 2 lớp unisex|390.000 đ · Cửa hàng chính 560|0 cái|x:Chi nhánh chưa có mã này
+=== cn-khach|Khách của Chi nhánh Gò Vấp|cn|man|mot-chi-nhanh|Một chi nhánh: Khách
+dau [Xuất PDF][*+ Thêm khách của chi nhánh>them-khach]
+tab Trang chủ>mot-chi-nhanh|Khách*>cn-khach|Đơn hàng>cn-don-hang|Thanh toán>cn-thanh-toan|Chi phí>cn-chi-phi|Báo cáo>cn-bao-cao|Bàn giao>cn-ban-giao
+so *Khách đang nợ ở chi nhánh=620.000 đ
+lenh Tìm khách hoặc gõ lệnh
+- Chị Mai tạp hóa Quang Trung|0908 337 215|620.000 đ|l:Đang nợ>cn-mot-khach
+- Chị Lan – Shop thời trang Lan Anh|0903 118 226 · dùng chung|0 đ|t:Hết nợ>cn-mot-khach
+=== cn-don-hang|Đơn hàng Chi nhánh Gò Vấp|cn|man|mot-chi-nhanh|Một chi nhánh: Đơn hàng
+dau [Xuất PDF]
+tab Trang chủ>mot-chi-nhanh|Khách>cn-khach|Đơn hàng*>cn-don-hang|Thanh toán>cn-thanh-toan|Chi phí>cn-chi-phi|Báo cáo>cn-bao-cao|Bàn giao>cn-ban-giao
+chon Phiếu*|Phiếu sắp hàng (0)
+ky Tháng này
+o Loại phiếu=▾Tất cả/Nhận từ kho/Bán/Khách trả/Trả về kho/Lại xưởng/Nhập khác/Xuất khác/Chia size/Đã xóa
+- i:shopping-cart Bán · 4 cái|14:31 24/12/26 · Khách lẻ|756.000 đ|t:Đã trả đủ>cn-chi-tiet-phieu
+- i:package-plus Nhận từ kho · 42 cái|14:31 19/12/26||>cn-chi-tiet-phieu
+=== cn-thanh-toan|Thanh toán Chi nhánh Gò Vấp|cn|man|mot-chi-nhanh|Một chi nhánh: Thanh toán
+dau [Xuất PDF][*Thu nợ khách>cn-thu-no]
+tab Trang chủ>mot-chi-nhanh|Khách>cn-khach|Đơn hàng>cn-don-hang|Thanh toán*>cn-thanh-toan|Chi phí>cn-chi-phi|Báo cáo>cn-bao-cao|Bàn giao>cn-ban-giao
+ky Tháng này
+so *Khách trả=756.000 đ|Hoàn tiền cho khách=0 đ|Thu tiền mặt=756.000 đ|Thu chuyển khoản=0 đ
+chon Tất cả*|Tiền vào|Tiền ra
+chon Mọi hình thức*|Tiền mặt|Chuyển khoản
+- Khách trả tiền · Khách lẻ|14:31 24/12/26 · Tiền mặt|+756.000 đ>cn-chi-tiet-phieu
+=== cn-chi-phi|Chi phí Chi nhánh Gò Vấp|cn|man|mot-chi-nhanh|Một chi nhánh: Chi phí
+dau [Xuất PDF][Ghi lương>bang-luong][*+ Ghi chi phí>ghi-chi-phi]
+tab Trang chủ>mot-chi-nhanh|Khách>cn-khach|Đơn hàng>cn-don-hang|Thanh toán>cn-thanh-toan|Chi phí*>cn-chi-phi|Báo cáo>cn-bao-cao|Bàn giao>cn-ban-giao
+ky Tháng này
+so *Tổng chi của chi nhánh=0 đ|Chi phí=0 đ|Lương nhân viên=0 đ
+chon Tất cả*|Chi phí|Lương
+p Phí chuyển hàng từ kho tổng sang tính cho chi nhánh này.
+trong wallet|Chưa có khoản nào trong thời gian này.
+=== cn-bao-cao|Báo cáo Chi nhánh Gò Vấp|cn|man|mot-chi-nhanh|Một chi nhánh: Báo cáo
+dau [Xuất PDF]
+tab Trang chủ>mot-chi-nhanh|Khách>cn-khach|Đơn hàng>cn-don-hang|Thanh toán>cn-thanh-toan|Chi phí>cn-chi-phi|Báo cáo*>cn-bao-cao|Bàn giao>cn-ban-giao
+ky Tháng này
+so *Lãi ròng (lãi gộp − chi phí − lương)=388.000 đ|Doanh thu=756.000 đ|Lợi nhuận gộp=388.000 đ|Chi phí=0 đ|Lương nhân viên=0 đ|Sản phẩm bán ra=4|Tiền thu vào=756.000 đ|Khách đang nợ=0 đ|Đang tồn 38 cái, vốn=4.372.000 đ|Nhập vào=42|Trả về kho tổng=0|Gửi lại xưởng=0
+# Bán chạy
+b Mã|Đã bán>
+| AT-2601//Áo thun cổ tròn cotton 2 chiều|4
+=== cn-ban-giao|Bàn giao Chi nhánh Gò Vấp|cn|man|mot-chi-nhanh|Một chi nhánh: Bàn giao
+tab Trang chủ>mot-chi-nhanh|Khách>cn-khach|Đơn hàng>cn-don-hang|Thanh toán>cn-thanh-toan|Chi phí>cn-chi-phi|Báo cáo>cn-bao-cao|Bàn giao*>cn-ban-giao
+lenh Tìm tin nhắn hoặc hỏi AI|Tìm bằng AI
+# Hôm nay
+tin Ngô Thị Vấp|Hết áo thun trắng size L, nhờ kho tổng chuyển thêm 20 cái|09:42
+minh Bạn|Chiều có xe chở sang|10:05
+o1 Nhắn cho chi nhánh=(Nhắn cho chi nhánh…)[*Gửi]
+=== cn-ma-hang|AT-2601 ở Chi nhánh Gò Vấp|cn|hop rong|mot-chi-nhanh|Mã hàng ở chi nhánh
+P Áo thun cổ tròn cotton 2 chiều · giá bán 185.000 đ
+so *Tồn ở chi nhánh=26 cái|Kho chính=443|Chi nhánh Biên Hòa=0
+{
+## Tồn ở chi nhánh
+b= Màu|S|M|L|XL
+| Đen|0|26|0|0
+| Trắng|0|0|0|0
+| Be|0|0|0|0
+xep Kho chính phẩm: 443 cái
+b= Màu|S|M|L|XL
+| Đen|42|65|38|12
+| Trắng|12|55|20|42
+| Be|42|65|38|12
+/xep
+}{
+## Phiếu có mã này
+- Bán · 4 cái|14:31 24/12/26|756.000 đ>cn-chi-tiet-phieu
+- Nhận từ kho · 42 cái|14:31 19/12/26>cn-chi-tiet-phieu
+nut [Phiếu sắp hàng>lap-phieu-chi-nhanh][Khách trả>lap-phieu-chi-nhanh][Nhận từ kho tổng>lap-phieu-chi-nhanh][Trả về kho (lỗi, hỏng)>lap-phieu-chi-nhanh][Gửi lại xưởng>lap-phieu-chi-nhanh][Nhập khác>lap-phieu-chi-nhanh][Xuất khác>lap-phieu-chi-nhanh][Nhập hàng NCC>lap-phieu-chi-nhanh]
+}
+chan [Sửa số tồn (chia size)>cn-sua-ton][Sửa giá bán>gia-chi-nhanh][*Bán hàng>lap-phieu-chi-nhanh]
+=== cn-sua-ton|Sửa số tồn AT-2601|cn|hop rong|cn-ma-hang|Sửa tồn ở chi nhánh
+P Chi nhánh Gò Vấp. Chia số lượng tổng ra từng size, tổng tồn mỗi màu giữ nguyên.
+b= Màu|S|M|L|XL|SL tổng
+| Đen//tổng 26, khớp|<6>|<10>|<6>|<4>|<0>
+| Trắng//tổng 0, khớp|<0>|<0>|<0>|<0>|<0>
+| Be//tổng 0, khớp|<0>|<0>|<0>|<0>|<0>
+p Từ đó màu đã chia size chỉ xuất nhập theo size.
+chan [Hủy>cn-ma-hang][*Lưu số tồn>cn-ma-hang]
+=== gia-chi-nhanh|Giá bán AT-2601 ở Chi nhánh Gò Vấp|cn|hop nho|cn-ma-hang|Giá riêng của chi nhánh
+kv Giá xưởng=185.000 đ lẻ · 157.000 đ buôn
+o1 Giá lẻ (đ)=#189.000;;Giá buôn (đ)=#160.000
+nut [~Dùng lại giá xưởng]
+chan [Hủy>cn-ma-hang][*Lưu>mat-ma-ly-do]
+=== cn-mot-khach|Chị Mai tạp hóa Quang Trung|cn|hop|cn-khach|Khách ở chi nhánh
+dau [Xuất PDF]
+P Khách của Chi nhánh Gò Vấp · 0908 337 215
+so *Công nợ ở Chi nhánh Gò Vấp=620.000 đ|Công nợ ở kho tổng=0 đ
+kv Dùng ở=Chi nhánh Gò Vấp (nơi tạo)|Loại khách=Khách lẻ
+nut [Dùng chung>dung-chung][Đổi loại khách>loai-khach]
+ky Tháng này
+## Phiếu (1)
+- Bán · 4 cái|10:15 22/12/26|1.120.000 đ|l:Còn nợ 620.000 đ>cn-chi-tiet-phieu
+## Các lần trả tiền riêng (0)
+p Chưa có.
+chan [Bán cho khách này>lap-phieu-chi-nhanh][*Thu nợ>cn-thu-no]
+=== cn-thu-no|Thu nợ|cn|hop nho|cn-mot-khach|Thu nợ ở chi nhánh
+P **Chị Mai tạp hóa Quang Trung**
+kv *Đang nợ ở Chi nhánh Gò Vấp=620.000 đ
+o1 Số tiền khách trả (đ)=#620.000
+chon Tiền mặt*|Chuyển khoản
+o1 Ghi chú=(Không bắt buộc)
+chan [Hủy>cn-mot-khach][*Ghi nhận>cn-mot-khach]
+=== cong-no-chi-nhanh|Công nợ khách ở các chi nhánh|cn|hop|chi-nhanh|Công nợ khách mọi chi nhánh
+dau [Xuất PDF]
+so *Tổng khách đang nợ=620.000 đ
+## Chi nhánh Gò Vấp
+- Chị Mai tạp hóa Quang Trung|0908 337 215|620.000 đ>cn-mot-khach
+## Chi nhánh Biên Hòa
+p Không có khách nào đang nợ.
+=== lap-phieu-chi-nhanh|Bán hàng ở chi nhánh|cn|man|mot-chi-nhanh|Lập phiếu chi nhánh (9 loại)
+tab Bán hàng*|Phiếu sắp hàng|Khách trả hàng|Nhận từ kho tổng|Trả về kho|Gửi lại xưởng|Nhập khác|Xuất khác|Nhập hàng NCC
+o Chi nhánh=▾Chi nhánh Gò Vấp/Chi nhánh Biên Hòa;;Khách hàng=▾Chị Mai tạp hóa Quang Trung · nợ 620.000 đ/Khách lẻ[+ Mới>them-khach]
+## Thêm mã hàng
+lenh Gõ mã, tên hoặc lệnh
+luoi AT-2601|ban|Giá bán chung (đ)|185.000
+xep Giá riêng từng màu
+o Đen (đ)=#185.000;;Trắng (đ)=#185.000;;Be (đ)=#185.000
+/xep
+## Thanh toán
+kv *Tổng tiền=2.220.000 đ
+o Khách trả ngay (đ)=#2.220.000[Trả đủ];;Ghi chú=(Không bắt buộc)
+chon Tiền mặt*|Chuyển khoản
+chan [Hủy>mot-chi-nhanh][*Tiếp tục: kiểm tra>cn-xac-nhan]
+=== cn-xac-nhan|Kiểm tra phiếu bán|cn|hop|lap-phieu-chi-nhanh|Xác nhận phiếu chi nhánh
+P Chi nhánh Gò Vấp · Chị Mai tạp hóa Quang Trung
+b Hàng|SL>|Đơn giá>|Thành tiền>
+| AT-2601 Đen M|12|185.000|2.220.000
+|= Tổng|12||2.220.000
+kv Khách trả (tiền mặt)=2.220.000 đ|*Còn nợ=0 đ
+chan [Quay lại sửa>lap-phieu-chi-nhanh][*Xác nhận, lưu phiếu>cn-chi-tiet-phieu]
+=== cn-chi-tiet-phieu|Bán hàng #2|cn|hop|cn-don-hang|Chi tiết phiếu chi nhánh
+P 14:31 24/12/26 · Chi nhánh Gò Vấp · Người lập: Nguyễn Thị Thanh Hương
+kv Khách hàng=Khách lẻ
+b Hàng|SL>|Đơn giá>|Thành tiền>
+| AT-2601 Đen M//Áo thun cổ tròn cotton 2 chiều|4|189.000|756.000
+|= Tổng|4||756.000
+kv Khách đã trả=756.000 đ|*Còn nợ=0 đ
+xep Lịch sử phiếu
+p Chưa có.
+/xep
+anh Ảnh phiếu, hóa đơn
+chan [-Xóa phiếu>hoi-chac-chan][Xuất PDF][Sửa>lap-phieu-chi-nhanh][*In tem>in-tem]
+=== phieu-chuyen|Phiếu chuyển hàng|cn|hop|chi-nhanh|Phiếu chuyển hàng: danh sách
+tab Cần xử lý 1*|Đang chờ bên kia 1|Đã xong, đã hủy
+- Kho tổng → Chi nhánh Gò Vấp|#4 · 20 cái · 08:20 25/12/26 · chi nhánh nhận 18||c:Chờ kho tổng xác nhận>chi-tiet-chuyen
+- Chi nhánh Gò Vấp → Kho tổng|#5 · 3 cái · 09:05 25/12/26 · trả hàng lỗi, hỏng||Chờ kho tổng nhận hàng>chi-tiet-chuyen
+=== chi-tiet-chuyen|Phiếu chuyển hàng #4|cn|hop|phieu-chuyen|Phiếu chuyển hàng: chi tiết
+P Kho tổng → Chi nhánh Gò Vấp · 08:20 25/12/26
+p! Chi nhánh nhận 18, thiếu 2 so với số gửi.
+b Hàng|Gửi>|Nhận>
+| AT-2601 Trắng L|20|<#18>
+|= Tổng|20|18
+p Đếm hàng rồi sửa cột Nhận nếu khác số gửi.
+xep Phí vận chuyển của phiếu
+o Đơn vị vận chuyển=▾Chành xe Thành Bưởi/Chưa chọn;;Phí (đ)=#350.000;;Đã trả (đ)=#0
+/xep
+xep Nhật ký phiếu|1
+- Nguyễn Thị Thanh Hương gửi 20 cái|08:20 25/12/26
+- Ngô Thị Vấp nhận 18 cái|10:12 25/12/26
+/xep
+nut [Xuất PDF][-Hủy phiếu>ly-do-chuyen]
+chan [Trả lại để kiểm>ly-do-chuyen][*Xác nhận hoàn tất>phieu-chuyen]
+=== ly-do-chuyen|Hủy phiếu chuyển hàng|cn|hop nho|chi-tiet-chuyen|Phiếu chuyển hàng: lý do
+P Bên kia đã nhận hàng nên yêu cầu hủy cần họ đồng ý.
+o1 Lý do=¶Ghi lý do!!Chưa ghi lý do.
+chan [Quay lại>chi-tiet-chuyen][-Gửi yêu cầu hủy>phieu-chuyen]
+=== don-giao|Đơn giao|bg|hop|ban-giao|Đơn giao: danh sách
+tab Cần xác nhận 1*|Chờ giao 2|Đã xong, đã hủy
+- Anh Tuấn chợ An Đông|Lê Tuấn Giao · giao xong 10:20 25/12/26|4 cái|c:Cần xác nhận>chi-tiet-giao
+- Shop Mẹ Bắp – Quần áo trẻ em và đồ bộ mặc nhà|Lê Tuấn Giao xin hủy: khách không nhận|24 cái|l:Xin hủy>chi-tiet-giao
+=== chi-tiet-giao|Đơn giao: Anh Tuấn chợ An Đông|bg|hop|don-giao|Đơn giao: chi tiết, xác nhận
+P Người giao: Lê Tuấn Giao · giao xong 10:20 25/12/26
+p Xác nhận thì mới ghi doanh thu, công nợ.
+b Màu, size|Cần>|Thực>|Giá>|Thành tiền>
+| SM-3012 Hồng L|4|<#4>|<#320.000>|1.280.000 đ
+|= Tổng|4|4||1.280.000 đ
+o1 Khách trả (đ)=#1.280.000[Trả đủ]
+chon Tiền mặt*|Chuyển khoản
+xep Nhật ký đơn
+- Lê Tuấn Giao báo giao xong 4 cái|10:20 25/12/26
+/xep
+nut [Trả lại người giao>chon-nguoi-giao][-Hủy đơn>ly-do-chuyen]
+chan [*Xác nhận, thành đơn bán>chi-tiet-don]
+=== chon-nguoi-giao|Chọn người giao hàng|bg|hop nho|chi-tiet-phieu-sap|Đơn giao: giao cho ai
+- [x] Lê Tuấn Giao|2 đơn chưa giao
+- [ ] Đỗ Minh Khôi|chưa có đơn nào
+o1 Nhắn người giao (không bắt buộc)=(Ví dụ: gọi trước khi tới)
+p Đơn hiện ngay ở máy người này. Kho trừ khi người giao hoàn thành.
+chan [Quay lại>chi-tiet-phieu-sap][*Tạo và giao>don-giao]
+=== ban-vao-hang-giu|Bán vào hàng đang giữ|bg|hop nho|kiem-tra-phieu
+p! AT-2601 Be S: kho còn 6 cái nhưng đang giữ 6 cái cho đơn giao.
+kv Đang giữ cho=Chị Lan, đơn giao #2
+chan [Quay lại>kiem-tra-phieu][Mở đơn giao>chi-tiet-giao][*Vẫn bán>bien-lai]

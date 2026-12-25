@@ -1,0 +1,1748 @@
+[
+ {
+  "nhom": "A",
+  "slug": "dang-nhap",
+  "ten": "Đăng nhập",
+  "ma": "A1"
+ },
+ {
+  "nhom": "A",
+  "slug": "dang-nhap-loi",
+  "ten": "Đăng nhập: báo lỗi",
+  "ma": "A2"
+ },
+ {
+  "nhom": "A",
+  "slug": "man-cho",
+  "ten": "Màn chờ lúc mở app",
+  "ma": "A3"
+ },
+ {
+  "nhom": "A",
+  "slug": "man-cho-cham",
+  "ten": "Màn chờ: mạng chậm",
+  "ma": "A4"
+ },
+ {
+  "nhom": "A",
+  "slug": "mat-ket-noi",
+  "ten": "Màn chờ: không kết nối được",
+  "ma": "A5"
+ },
+ {
+  "nhom": "A",
+  "slug": "mat-mang",
+  "ten": "Dải báo mất mạng",
+  "ma": "A6"
+ },
+ {
+  "nhom": "A",
+  "slug": "404",
+  "ten": "404 (đề xuất, app chưa có)",
+  "ma": "A7"
+ },
+ {
+  "nhom": "A",
+  "slug": "trang-thai",
+  "ten": "Mẫu đang tải, trống, lỗi",
+  "ma": "A8"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-giao",
+  "ten": "Người giao: Đơn giao",
+  "ma": "A9"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-chot-don",
+  "ten": "Người giao: chốt số thực giao",
+  "ma": "A10"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-tim-ma",
+  "ten": "Người giao: Tìm mã, vị trí",
+  "ma": "A11"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-sap-hang",
+  "ten": "Người giao: phiếu sắp hàng",
+  "ma": "A12"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-sap-moi",
+  "ten": "Người giao: lập phiếu sắp hàng",
+  "ma": "A13"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-cat",
+  "ten": "Người cắt: việc cần làm",
+  "ma": "A14"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-cat-tu",
+  "ten": "Người cắt: tự lập phiếu",
+  "ma": "A15"
+ },
+ {
+  "nhom": "A",
+  "slug": "bao-cat",
+  "ten": "Người cắt: màn báo cắt (không giá)",
+  "ma": "A16"
+ },
+ {
+  "nhom": "A",
+  "slug": "viec-loi-chi-nhanh",
+  "ten": "Tài khoản chi nhánh không còn hoạt động",
+  "ma": "A17"
+ },
+ {
+  "nhom": "B",
+  "slug": "01-kho",
+  "ten": "Kho (trang chủ)",
+  "ma": "B1"
+ },
+ {
+  "nhom": "B",
+  "slug": "02-don-hang",
+  "ten": "Đơn hàng",
+  "ma": "B2"
+ },
+ {
+  "nhom": "B",
+  "slug": "03-ban-xuat",
+  "ten": "Bán / Xuất",
+  "ma": "B3"
+ },
+ {
+  "nhom": "B",
+  "slug": "nhap-hang",
+  "ten": "Nhập hàng",
+  "ma": "B4"
+ },
+ {
+  "nhom": "B",
+  "slug": "khach-tra-hang",
+  "ten": "Khách trả hàng",
+  "ma": "B5"
+ },
+ {
+  "nhom": "B",
+  "slug": "tra-hang-ncc",
+  "ten": "Trả hàng NCC",
+  "ma": "B6"
+ },
+ {
+  "nhom": "B",
+  "slug": "phieu-sap-hang",
+  "ten": "Phiếu sắp hàng",
+  "ma": "B7"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-tong-quan",
+  "ten": "Sản xuất: Tổng quan",
+  "ma": "B8"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-cat",
+  "ten": "Sản xuất: Báo cắt hàng",
+  "ma": "B9"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-cat-giao",
+  "ten": "Sản xuất: Hàng cắt giao đi",
+  "ma": "B10"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-in-theu",
+  "ten": "Sản xuất: In, thêu",
+  "ma": "B11"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-nha-may",
+  "ten": "Sản xuất: Giao hàng cho nhà may",
+  "ma": "B12"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-nhan-ve",
+  "ten": "Sản xuất: nhận hàng về (may, giặt, in thêu)",
+  "ma": "B13"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-giat",
+  "ten": "Sản xuất: Hàng giặt",
+  "ma": "B14"
+ },
+ {
+  "nhom": "B",
+  "slug": "sx-hoan-thien",
+  "ten": "Sản xuất: Hoàn thiện xuất về kho",
+  "ma": "B15"
+ },
+ {
+  "nhom": "B",
+  "slug": "chi-phi-tong-quan",
+  "ten": "Chi phí: Tổng quan kinh doanh",
+  "ma": "B16"
+ },
+ {
+  "nhom": "B",
+  "slug": "khoan-chi",
+  "ten": "Chi phí: Vốn, khoản chi",
+  "ma": "B17"
+ },
+ {
+  "nhom": "B",
+  "slug": "nvl",
+  "ten": "Chi phí: Nguyên vật liệu",
+  "ma": "B18"
+ },
+ {
+  "nhom": "B",
+  "slug": "gia-thanh",
+  "ten": "Chi phí: Giá thành",
+  "ma": "B19"
+ },
+ {
+  "nhom": "B",
+  "slug": "khach-xuong",
+  "ten": "Khách, NCC (danh sách, 6 nhóm)",
+  "ma": "B20"
+ },
+ {
+  "nhom": "B",
+  "slug": "ncc-hang",
+  "ten": "Khách, NCC: tab NCC hàng",
+  "ma": "B21"
+ },
+ {
+  "nhom": "B",
+  "slug": "gia-cong",
+  "ten": "Khách, NCC: tab Gia công",
+  "ma": "B22"
+ },
+ {
+  "nhom": "B",
+  "slug": "tao-ma",
+  "ten": "Tạo mã hàng",
+  "ma": "B23"
+ },
+ {
+  "nhom": "B",
+  "slug": "thu-chi",
+  "ten": "Thu chi",
+  "ma": "B24"
+ },
+ {
+  "nhom": "B",
+  "slug": "bao-cao",
+  "ten": "Báo cáo",
+  "ma": "B25"
+ },
+ {
+  "nhom": "B",
+  "slug": "tien-ich",
+  "ten": "Tiện ích, nghe nhạc",
+  "ma": "B26"
+ },
+ {
+  "nhom": "B",
+  "slug": "hoi-ai",
+  "ten": "Trò chuyện AI, tìm nhanh",
+  "ma": "B27"
+ },
+ {
+  "nhom": "B",
+  "slug": "ban-giao",
+  "ten": "Bàn giao",
+  "ma": "B28"
+ },
+ {
+  "nhom": "B",
+  "slug": "nhan-vien",
+  "ten": "Nhân viên",
+  "ma": "B29"
+ },
+ {
+  "nhom": "C",
+  "slug": "chi-tiet-ma",
+  "ten": "Chi tiết mã hàng",
+  "ma": "C1"
+ },
+ {
+  "nhom": "C",
+  "slug": "sua-ma",
+  "ten": "Sửa mã hàng",
+  "ma": "C2"
+ },
+ {
+  "nhom": "C",
+  "slug": "sua-so-ton",
+  "ten": "Sửa số tồn (chia size)",
+  "ma": "C3"
+ },
+ {
+  "nhom": "C",
+  "slug": "kiem-ke-hang",
+  "ten": "Kiểm kê, đếm lại số tồn",
+  "ma": "C4"
+ },
+ {
+  "nhom": "C",
+  "slug": "ly-do-ton-am",
+  "ten": "Lý do sửa tồn âm",
+  "ma": "C5"
+ },
+ {
+  "nhom": "C",
+  "slug": "da-tao-ma",
+  "ten": "Đã tạo mã, tạo tiếp?",
+  "ma": "C6"
+ },
+ {
+  "nhom": "C",
+  "slug": "trung-ten",
+  "ten": "Trùng mã, trùng tên",
+  "ma": "C7"
+ },
+ {
+  "nhom": "C",
+  "slug": "tao-nhieu-ma",
+  "ten": "Tạo hàng loạt mã từ ảnh, file",
+  "ma": "C8"
+ },
+ {
+  "nhom": "C",
+  "slug": "tong-thuc-te",
+  "ten": "Tổng thực tế một mã",
+  "ma": "C9"
+ },
+ {
+  "nhom": "C",
+  "slug": "von-trong-kho",
+  "ten": "Tiền vốn đang nằm trong kho",
+  "ma": "C10"
+ },
+ {
+  "nhom": "C",
+  "slug": "ban-chay-sap-het",
+  "ten": "Mã bán chạy sắp hết",
+  "ma": "C11"
+ },
+ {
+  "nhom": "C",
+  "slug": "kiem-tra-phieu",
+  "ten": "Phiếu bước 2: kiểm tra, tính tiền",
+  "ma": "C12"
+ },
+ {
+  "nhom": "C",
+  "slug": "bien-lai",
+  "ten": "Phiếu bước 3: biên lai, xác nhận",
+  "ma": "C13"
+ },
+ {
+  "nhom": "C",
+  "slug": "chon-khach",
+  "ten": "Chọn khách, NCC",
+  "ma": "C14"
+ },
+ {
+  "nhom": "C",
+  "slug": "chi-tiet-don",
+  "ten": "Chi tiết đơn",
+  "ma": "C15"
+ },
+ {
+  "nhom": "C",
+  "slug": "in-tem",
+  "ten": "In tem",
+  "ma": "C16"
+ },
+ {
+  "nhom": "C",
+  "slug": "chi-tiet-phieu-sap",
+  "ten": "Chi tiết phiếu sắp hàng",
+  "ma": "C17"
+ },
+ {
+  "nhom": "C",
+  "slug": "phieu-thieu",
+  "ten": "Phiếu còn thiếu thông tin",
+  "ma": "C18"
+ },
+ {
+  "nhom": "C",
+  "slug": "phieu-da-huy",
+  "ten": "Phiếu đã hủy, xóa, sửa",
+  "ma": "C19"
+ },
+ {
+  "nhom": "C",
+  "slug": "xem-phieu-cu",
+  "ten": "Xem phiếu đã hủy, khôi phục",
+  "ma": "C20"
+ },
+ {
+  "nhom": "C",
+  "slug": "ban-thanh-ly",
+  "ten": "Bán thanh lý",
+  "ma": "C21"
+ },
+ {
+  "nhom": "C",
+  "slug": "hang-hong",
+  "ten": "Hàng hóa hỏng",
+  "ma": "C22"
+ },
+ {
+  "nhom": "C",
+  "slug": "loai-khach",
+  "ten": "Giá theo loại khách",
+  "ma": "C23"
+ },
+ {
+  "nhom": "C",
+  "slug": "doi-loai-khach",
+  "ten": "Đổi loại nhiều khách",
+  "ma": "C24"
+ },
+ {
+  "nhom": "C",
+  "slug": "xoa-de-thu",
+  "ten": "Xóa để thử (chỉ bản dev)",
+  "ma": "C25"
+ },
+ {
+  "nhom": "D",
+  "slug": "chi-tiet-khach",
+  "ten": "Chi tiết khách",
+  "ma": "D1"
+ },
+ {
+  "nhom": "D",
+  "slug": "chi-tiet-ncc",
+  "ten": "Chi tiết NCC hàng",
+  "ma": "D2"
+ },
+ {
+  "nhom": "D",
+  "slug": "them-moi-nhom",
+  "ten": "Thêm mới vào nhóm nào?",
+  "ma": "D3"
+ },
+ {
+  "nhom": "D",
+  "slug": "them-khach",
+  "ten": "Thêm khách",
+  "ma": "D4"
+ },
+ {
+  "nhom": "D",
+  "slug": "them-ncc",
+  "ten": "Thêm NCC (hàng, vải, phụ liệu)",
+  "ma": "D5"
+ },
+ {
+  "nhom": "D",
+  "slug": "sua-khach",
+  "ten": "Sửa khách, NCC",
+  "ma": "D6"
+ },
+ {
+  "nhom": "D",
+  "slug": "dung-chung",
+  "ten": "Dùng chung giữa các nơi",
+  "ma": "D7"
+ },
+ {
+  "nhom": "D",
+  "slug": "thu-tien",
+  "ten": "Thu, trả tiền",
+  "ma": "D8"
+ },
+ {
+  "nhom": "D",
+  "slug": "lan-thanh-toan",
+  "ten": "Chi tiết lần thanh toán",
+  "ma": "D9"
+ },
+ {
+  "nhom": "D",
+  "slug": "khach-dang-no",
+  "ten": "Khách đang nợ (sổ nợ)",
+  "ma": "D10"
+ },
+ {
+  "nhom": "D",
+  "slug": "so-no",
+  "ten": "Sổ nợ một người",
+  "ma": "D11"
+ },
+ {
+  "nhom": "D",
+  "slug": "shop-dang-no",
+  "ten": "Shop đang nợ (NCC, tiền công)",
+  "ma": "D12"
+ },
+ {
+  "nhom": "D",
+  "slug": "no-dau-ky",
+  "ten": "Nợ đầu kỳ của một người",
+  "ma": "D13"
+ },
+ {
+  "nhom": "D",
+  "slug": "nhap-no-cu",
+  "ten": "Nhập nợ cũ nhiều người",
+  "ma": "D14"
+ },
+ {
+  "nhom": "D",
+  "slug": "chung-tu-ck",
+  "ten": "Chứng từ chuyển khoản",
+  "ma": "D15"
+ },
+ {
+  "nhom": "D",
+  "slug": "ghi-chi-phi",
+  "ten": "Ghi chi phí hoạt động",
+  "ma": "D16"
+ },
+ {
+  "nhom": "D",
+  "slug": "ghi-gop-von",
+  "ten": "Ghi góp vốn",
+  "ma": "D17"
+ },
+ {
+  "nhom": "D",
+  "slug": "ghi-dau-tu",
+  "ten": "Ghi chi đầu tư",
+  "ma": "D18"
+ },
+ {
+  "nhom": "D",
+  "slug": "ghi-rut-tien",
+  "ten": "Ghi rút tiền",
+  "ma": "D19"
+ },
+ {
+  "nhom": "D",
+  "slug": "chon-khoan",
+  "ten": "Chọn: lương hay chi đầu tư",
+  "ma": "D20"
+ },
+ {
+  "nhom": "D",
+  "slug": "bang-luong",
+  "ten": "Bảng lương nhân viên",
+  "ma": "D21"
+ },
+ {
+  "nhom": "D",
+  "slug": "thanh-toan-khoan",
+  "ten": "Thanh toán khoản chi",
+  "ma": "D22"
+ },
+ {
+  "nhom": "D",
+  "slug": "chi-tiet-khoan",
+  "ten": "Chi tiết khoản vốn, chi",
+  "ma": "D23"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-quy",
+  "ten": "Tồn quỹ",
+  "ma": "D24"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-quy-dau-ky",
+  "ten": "Nhập tồn quỹ đầu kỳ",
+  "ma": "D25"
+ },
+ {
+  "nhom": "D",
+  "slug": "von-ban-dau",
+  "ten": "Vốn ban đầu",
+  "ma": "D26"
+ },
+ {
+  "nhom": "D",
+  "slug": "bo-sung-von",
+  "ten": "Bổ sung vốn",
+  "ma": "D27"
+ },
+ {
+  "nhom": "D",
+  "slug": "von-thuc-te",
+  "ten": "Vốn thực tế",
+  "ma": "D28"
+ },
+ {
+  "nhom": "D",
+  "slug": "ket-so",
+  "ten": "Kết sổ cuối ngày",
+  "ma": "D29"
+ },
+ {
+  "nhom": "D",
+  "slug": "don-vi-van-chuyen",
+  "ten": "Đơn vị vận chuyển",
+  "ma": "D30"
+ },
+ {
+  "nhom": "D",
+  "slug": "chi-tiet-van-chuyen",
+  "ten": "Chi tiết đơn vị vận chuyển",
+  "ma": "D31"
+ },
+ {
+  "nhom": "D",
+  "slug": "tra-van-chuyen",
+  "ten": "Trả tiền vận chuyển",
+  "ma": "D32"
+ },
+ {
+  "nhom": "D",
+  "slug": "them-van-chuyen",
+  "ten": "Thêm đơn vị vận chuyển",
+  "ma": "D33"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-dau-ky-hang",
+  "ten": "Tồn đầu kỳ: hàng thành phẩm",
+  "ma": "D34"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-dau-ky-chi-nhanh",
+  "ten": "Tồn đầu kỳ: hàng ở chi nhánh",
+  "ma": "D35"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-dau-ky-nvl",
+  "ten": "Tồn đầu kỳ: nguyên vật liệu",
+  "ma": "D36"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-dau-ky-vai",
+  "ten": "Tồn đầu kỳ: vải",
+  "ma": "D37"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-dau-ky-xuong",
+  "ten": "Tồn đầu kỳ: đang sản xuất",
+  "ma": "D38"
+ },
+ {
+  "nhom": "D",
+  "slug": "ton-tu-excel",
+  "ten": "Nhập tồn từ Excel: xem trước",
+  "ma": "D39"
+ },
+ {
+  "nhom": "E",
+  "slug": "dua-ma-san-xuat",
+  "ten": "Đưa mã đi sản xuất",
+  "ma": "E1"
+ },
+ {
+  "nhom": "E",
+  "slug": "hang-cat-giao",
+  "ten": "Hàng cắt giao đi (tất cả)",
+  "ma": "E2"
+ },
+ {
+  "nhom": "E",
+  "slug": "giao-het",
+  "ten": "Giao hết mã QJ-5528",
+  "ma": "E3"
+ },
+ {
+  "nhom": "E",
+  "slug": "kiem-tra-san-xuat",
+  "ten": "Kiểm tra phiếu sản xuất",
+  "ma": "E4"
+ },
+ {
+  "nhom": "E",
+  "slug": "doi-chieu",
+  "ten": "Đối chiếu thừa, thiếu sau khi lưu",
+  "ma": "E5"
+ },
+ {
+  "nhom": "E",
+  "slug": "thua-thieu-den",
+  "ten": "Thừa, thiếu, đền",
+  "ma": "E6"
+ },
+ {
+  "nhom": "E",
+  "slug": "phieu-san-xuat",
+  "ten": "Chi tiết phiếu sản xuất",
+  "ma": "E7"
+ },
+ {
+  "nhom": "E",
+  "slug": "sua-tien-cong",
+  "ten": "Sửa tiền công phiếu #3",
+  "ma": "E8"
+ },
+ {
+  "nhom": "E",
+  "slug": "phieu-bo-sung",
+  "ten": "Phiếu bổ sung số hàng thừa",
+  "ma": "E9"
+ },
+ {
+  "nhom": "E",
+  "slug": "don-vi-gia-cong",
+  "ten": "Chi tiết đơn vị gia công",
+  "ma": "E10"
+ },
+ {
+  "nhom": "E",
+  "slug": "them-don-vi",
+  "ten": "Thêm, sửa đơn vị gia công",
+  "ma": "E11"
+ },
+ {
+  "nhom": "E",
+  "slug": "tra-tien-cong",
+  "ten": "Trả tiền công",
+  "ma": "E12"
+ },
+ {
+  "nhom": "E",
+  "slug": "theo-doi-cong-doan",
+  "ten": "Theo dõi một công đoạn",
+  "ma": "E13"
+ },
+ {
+  "nhom": "E",
+  "slug": "theo-doi-don-vi",
+  "ten": "Theo dõi một đơn vị",
+  "ma": "E14"
+ },
+ {
+  "nhom": "E",
+  "slug": "phieu-cat",
+  "ten": "Phiếu cắt: danh sách",
+  "ma": "E15"
+ },
+ {
+  "nhom": "E",
+  "slug": "chi-tiet-phieu-cat",
+  "ten": "Phiếu cắt: chi tiết",
+  "ma": "E16"
+ },
+ {
+  "nhom": "E",
+  "slug": "tao-phieu-cat",
+  "ten": "Phiếu cắt: tạo, sửa",
+  "ma": "E17"
+ },
+ {
+  "nhom": "E",
+  "slug": "phieu-tro",
+  "ten": "Phiếu trở hàng: danh sách",
+  "ma": "E18"
+ },
+ {
+  "nhom": "E",
+  "slug": "chi-tiet-phieu-tro",
+  "ten": "Phiếu trở hàng: chi tiết",
+  "ma": "E19"
+ },
+ {
+  "nhom": "E",
+  "slug": "tao-phieu-tro",
+  "ten": "Phiếu trở hàng: tạo, sửa",
+  "ma": "E20"
+ },
+ {
+  "nhom": "E",
+  "slug": "chia-hang",
+  "ten": "Phiếu trở hàng: chia cho khách",
+  "ma": "E21"
+ },
+ {
+  "nhom": "E",
+  "slug": "tao-cong-doan",
+  "ten": "Tạo công đoạn mới",
+  "ma": "E22"
+ },
+ {
+  "nhom": "E",
+  "slug": "doi-ten-cong-doan",
+  "ten": "Đổi tên công đoạn",
+  "ma": "E23"
+ },
+ {
+  "nhom": "E",
+  "slug": "sap-xep-cong-doan",
+  "ten": "Sắp xếp công đoạn",
+  "ma": "E24"
+ },
+ {
+  "nhom": "E",
+  "slug": "chuyen-giao-them",
+  "ten": "Công đoạn: chuyển giao thêm",
+  "ma": "E25"
+ },
+ {
+  "nhom": "E",
+  "slug": "ton-vai",
+  "ten": "Tồn vải (danh sách)",
+  "ma": "E26"
+ },
+ {
+  "nhom": "E",
+  "slug": "doi-cay-tam",
+  "ten": "Đổi cây ghép tạm",
+  "ma": "E27"
+ },
+ {
+  "nhom": "E",
+  "slug": "chi-tiet-vai",
+  "ten": "Chi tiết mã vải: Tồn",
+  "ma": "E28"
+ },
+ {
+  "nhom": "E",
+  "slug": "ct-vai-nhap",
+  "ten": "Chi tiết mã vải: Nhập",
+  "ma": "E29"
+ },
+ {
+  "nhom": "E",
+  "slug": "ct-vai-dung",
+  "ten": "Chi tiết mã vải: Đã dùng",
+  "ma": "E30"
+ },
+ {
+  "nhom": "E",
+  "slug": "ct-vai-ma",
+  "ten": "Chi tiết mã vải: Mã hàng",
+  "ma": "E31"
+ },
+ {
+  "nhom": "E",
+  "slug": "ct-vai-cho",
+  "ten": "Chi tiết mã vải: Chờ cắt",
+  "ma": "E32"
+ },
+ {
+  "nhom": "E",
+  "slug": "nhap-vai",
+  "ten": "Nhập vải, tạo mã vải",
+  "ma": "E33"
+ },
+ {
+  "nhom": "E",
+  "slug": "nhap-nhieu-vai",
+  "ten": "Nhập nhiều mã vải một lần",
+  "ma": "E34"
+ },
+ {
+  "nhom": "E",
+  "slug": "phieu-nhap-vai",
+  "ten": "Chi tiết phiếu nhập vải",
+  "ma": "E35"
+ },
+ {
+  "nhom": "E",
+  "slug": "do-cay",
+  "ten": "Đo lại cây vải",
+  "ma": "E36"
+ },
+ {
+  "nhom": "E",
+  "slug": "kiem-ke-vai",
+  "ten": "Kiểm kê vải",
+  "ma": "E37"
+ },
+ {
+  "nhom": "E",
+  "slug": "chon-cay",
+  "ten": "Chọn cây vải để cắt",
+  "ma": "E38"
+ },
+ {
+  "nhom": "E",
+  "slug": "chon-vai-ma",
+  "ten": "Chọn vải cho mã, cho màu",
+  "ma": "E39"
+ },
+ {
+  "nhom": "E",
+  "slug": "vai-thua",
+  "ten": "Vải thừa sau khi cắt",
+  "ma": "E40"
+ },
+ {
+  "nhom": "E",
+  "slug": "xuat-vai-le",
+  "ten": "Xuất vải lẻ, bỏ vải thừa",
+  "ma": "E41"
+ },
+ {
+  "nhom": "E",
+  "slug": "tra-ban-vai",
+  "ten": "Trả NCC / bán vải",
+  "ma": "E42"
+ },
+ {
+  "nhom": "E",
+  "slug": "bao-cao-cat-vai",
+  "ten": "Báo cáo cắt vải",
+  "ma": "E43"
+ },
+ {
+  "nhom": "E",
+  "slug": "tao-nvl",
+  "ten": "Tạo, sửa mã NVL",
+  "ma": "E44"
+ },
+ {
+  "nhom": "E",
+  "slug": "chi-tiet-nvl",
+  "ten": "Chi tiết mã NVL",
+  "ma": "E45"
+ },
+ {
+  "nhom": "E",
+  "slug": "mua-nvl",
+  "ten": "Mua, nhập NVL",
+  "ma": "E46"
+ },
+ {
+  "nhom": "E",
+  "slug": "phieu-mua-nvl",
+  "ten": "Chi tiết phiếu mua NVL",
+  "ma": "E47"
+ },
+ {
+  "nhom": "E",
+  "slug": "xuat-dung-nvl",
+  "ten": "Xuất dùng nguyên vật liệu",
+  "ma": "E48"
+ },
+ {
+  "nhom": "E",
+  "slug": "lich-su-tieu-hao",
+  "ten": "Lịch sử tiêu hao theo mã",
+  "ma": "E49"
+ },
+ {
+  "nhom": "E",
+  "slug": "nvl-hong-them",
+  "ten": "NVL hỏng thêm",
+  "ma": "E50"
+ },
+ {
+  "nhom": "E",
+  "slug": "sua-tieu-hao",
+  "ten": "Sửa tiêu hao NVL của mã",
+  "ma": "E51"
+ },
+ {
+  "nhom": "E",
+  "slug": "tieu-hao-mau",
+  "ten": "Tiêu hao NVL theo màu",
+  "ma": "E52"
+ },
+ {
+  "nhom": "E",
+  "slug": "nhom-phu-kien",
+  "ten": "Nhóm phụ kiện",
+  "ma": "E53"
+ },
+ {
+  "nhom": "E",
+  "slug": "gia-thanh-ma",
+  "ten": "Giá thành một mã",
+  "ma": "E54"
+ },
+ {
+  "nhom": "E",
+  "slug": "gan-nvl",
+  "ten": "Gắn NVL cho nhiều mã",
+  "ma": "E55"
+ },
+ {
+  "nhom": "E",
+  "slug": "chi-tiet-ncc-nvl",
+  "ten": "NCC nguyên phụ liệu, NCC vải",
+  "ma": "E56"
+ },
+ {
+  "nhom": "E",
+  "slug": "tra-tien-ncc-nvl",
+  "ten": "Trả tiền NCC vải, NVL",
+  "ma": "E57"
+ },
+ {
+  "nhom": "F",
+  "slug": "chi-nhanh",
+  "ten": "Danh sách chi nhánh",
+  "ma": "F1"
+ },
+ {
+  "nhom": "F",
+  "slug": "sua-chi-nhanh",
+  "ten": "Thêm, sửa chi nhánh",
+  "ma": "F2"
+ },
+ {
+  "nhom": "F",
+  "slug": "mot-chi-nhanh",
+  "ten": "Một chi nhánh: Trang chủ",
+  "ma": "F3"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-khach",
+  "ten": "Một chi nhánh: Khách",
+  "ma": "F4"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-don-hang",
+  "ten": "Một chi nhánh: Đơn hàng",
+  "ma": "F5"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-thanh-toan",
+  "ten": "Một chi nhánh: Thanh toán",
+  "ma": "F6"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-chi-phi",
+  "ten": "Một chi nhánh: Chi phí",
+  "ma": "F7"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-bao-cao",
+  "ten": "Một chi nhánh: Báo cáo",
+  "ma": "F8"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-ban-giao",
+  "ten": "Một chi nhánh: Bàn giao",
+  "ma": "F9"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-ma-hang",
+  "ten": "Mã hàng ở chi nhánh",
+  "ma": "F10"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-sua-ton",
+  "ten": "Sửa tồn ở chi nhánh",
+  "ma": "F11"
+ },
+ {
+  "nhom": "F",
+  "slug": "gia-chi-nhanh",
+  "ten": "Giá riêng của chi nhánh",
+  "ma": "F12"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-mot-khach",
+  "ten": "Khách ở chi nhánh",
+  "ma": "F13"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-thu-no",
+  "ten": "Thu nợ ở chi nhánh",
+  "ma": "F14"
+ },
+ {
+  "nhom": "F",
+  "slug": "cong-no-chi-nhanh",
+  "ten": "Công nợ khách mọi chi nhánh",
+  "ma": "F15"
+ },
+ {
+  "nhom": "F",
+  "slug": "lap-phieu-chi-nhanh",
+  "ten": "Lập phiếu chi nhánh (9 loại)",
+  "ma": "F16"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-xac-nhan",
+  "ten": "Xác nhận phiếu chi nhánh",
+  "ma": "F17"
+ },
+ {
+  "nhom": "F",
+  "slug": "cn-chi-tiet-phieu",
+  "ten": "Chi tiết phiếu chi nhánh",
+  "ma": "F18"
+ },
+ {
+  "nhom": "F",
+  "slug": "phieu-chuyen",
+  "ten": "Phiếu chuyển hàng: danh sách",
+  "ma": "F19"
+ },
+ {
+  "nhom": "F",
+  "slug": "chi-tiet-chuyen",
+  "ten": "Phiếu chuyển hàng: chi tiết",
+  "ma": "F20"
+ },
+ {
+  "nhom": "F",
+  "slug": "ly-do-chuyen",
+  "ten": "Phiếu chuyển hàng: lý do",
+  "ma": "F21"
+ },
+ {
+  "nhom": "F",
+  "slug": "don-giao",
+  "ten": "Đơn giao: danh sách",
+  "ma": "F22"
+ },
+ {
+  "nhom": "F",
+  "slug": "chi-tiet-giao",
+  "ten": "Đơn giao: chi tiết, xác nhận",
+  "ma": "F23"
+ },
+ {
+  "nhom": "F",
+  "slug": "chon-nguoi-giao",
+  "ten": "Đơn giao: giao cho ai",
+  "ma": "F24"
+ },
+ {
+  "nhom": "F",
+  "slug": "ban-vao-hang-giu",
+  "ten": "Bán vào hàng đang giữ",
+  "ma": "F25"
+ },
+ {
+  "nhom": "G",
+  "slug": "cai-dat",
+  "ten": "Cài đặt",
+  "ma": "G1"
+ },
+ {
+  "nhom": "G",
+  "slug": "can-kiem-tra",
+  "ten": "Cần kiểm tra",
+  "ma": "G2"
+ },
+ {
+  "nhom": "G",
+  "slug": "chi-tiet-nhan-vien",
+  "ten": "Chi tiết nhân viên, quyền",
+  "ma": "G3"
+ },
+ {
+  "nhom": "G",
+  "slug": "tao-tai-khoan",
+  "ten": "Tạo tài khoản",
+  "ma": "G4"
+ },
+ {
+  "nhom": "G",
+  "slug": "tai-khoan-toi",
+  "ten": "Tài khoản của tôi",
+  "ma": "G5"
+ },
+ {
+  "nhom": "G",
+  "slug": "mat-ma-ly-do",
+  "ten": "Nhập mật mã kèm lý do",
+  "ma": "G6"
+ },
+ {
+  "nhom": "G",
+  "slug": "dat-mat-ma",
+  "ten": "Đặt mật mã mới",
+  "ma": "G7"
+ },
+ {
+  "nhom": "G",
+  "slug": "dat-mat-khau",
+  "ten": "Đặt mật khẩu bảo mật",
+  "ma": "G8"
+ },
+ {
+  "nhom": "G",
+  "slug": "lich-su-chinh-sua",
+  "ten": "Lịch sử chỉnh sửa",
+  "ma": "G9"
+ },
+ {
+  "nhom": "G",
+  "slug": "xoa-lich-su",
+  "ten": "Xóa lịch sử",
+  "ma": "G10"
+ },
+ {
+  "nhom": "G",
+  "slug": "khoi-phuc",
+  "ten": "Khôi phục bản sao lưu",
+  "ma": "G11"
+ },
+ {
+  "nhom": "G",
+  "slug": "xoa-toan-bo",
+  "ten": "Xóa toàn bộ dữ liệu",
+  "ma": "G12"
+ },
+ {
+  "nhom": "G",
+  "slug": "lich-su-thong-bao",
+  "ten": "Lịch sử thông báo",
+  "ma": "G13"
+ },
+ {
+  "nhom": "G",
+  "slug": "quyen-doi",
+  "ten": "Báo quyền vừa đổi",
+  "ma": "G14"
+ },
+ {
+  "nhom": "G",
+  "slug": "huong-dan",
+  "ten": "Hướng dẫn sử dụng",
+  "ma": "G15"
+ },
+ {
+  "nhom": "G",
+  "slug": "chi-duong",
+  "ten": "Chỉ đường từng bước",
+  "ma": "G16"
+ },
+ {
+  "nhom": "G",
+  "slug": "lenh-ghim",
+  "ten": "Chỉnh lệnh ghim",
+  "ma": "G17"
+ },
+ {
+  "nhom": "G",
+  "slug": "vi-du-lenh",
+  "ten": "Ví dụ lệnh AI",
+  "ma": "G18"
+ },
+ {
+  "nhom": "G",
+  "slug": "ai-khac",
+  "ten": "Nhờ app AI khác",
+  "ma": "G19"
+ },
+ {
+  "nhom": "G",
+  "slug": "may-tinh",
+  "ten": "Máy tính",
+  "ma": "G20"
+ },
+ {
+  "nhom": "G",
+  "slug": "hoi-chac-chan",
+  "ten": "Hộp hỏi chắc chắn",
+  "ma": "G21"
+ },
+ {
+  "nhom": "G",
+  "slug": "ban-nhap",
+  "ten": "Mở lại bản nháp",
+  "ma": "G22"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-kho",
+  "ten": "Kho vải",
+  "ma": "H1"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chi-tiet",
+  "ten": "Chi tiết mẫu vải",
+  "ma": "H2"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-mau",
+  "ten": "Thêm, sửa mẫu vải",
+  "ma": "H3"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-do-cay",
+  "ten": "Đo lại cây vải",
+  "ma": "H4"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-sua-ton",
+  "ten": "Sửa số lượng tồn kho",
+  "ma": "H5"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ma-dung",
+  "ten": "Mã dừng kinh doanh",
+  "ma": "H6"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tem",
+  "ten": "Tem QR cây vải",
+  "ma": "H7"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-kiem-ke",
+  "ten": "Kiểm kê vải",
+  "ma": "H8"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-kiem-tem",
+  "ten": "Kiểm kê bằng tem",
+  "ma": "H9"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-xuat-file",
+  "ten": "Xuất file (PDF, Excel)",
+  "ma": "H10"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-nhap",
+  "ten": "Nhập vải",
+  "ma": "H11"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-khach-tra",
+  "ten": "Khách trả lại vải",
+  "ma": "H12"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-don-dat",
+  "ten": "Đơn đặt hàng NCC: danh sách",
+  "ma": "H13"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-don-dat-ct",
+  "ten": "Đơn đặt hàng: chi tiết",
+  "ma": "H14"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-don-dat-moi",
+  "ten": "Đơn đặt hàng: tạo, sửa",
+  "ma": "H15"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tra-ncc",
+  "ten": "Trả vải lỗi NCC",
+  "ma": "H16"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ban",
+  "ten": "Bán vải: chọn hàng",
+  "ma": "H17"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tinh-tien",
+  "ten": "Bán vải: tính tiền",
+  "ma": "H18"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-dat-coc",
+  "ten": "Đặt cọc, giữ hàng",
+  "ma": "H19"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-giu-hang",
+  "ten": "Giữ hàng: lấy hàng, hủy",
+  "ma": "H20"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-quet-tem",
+  "ten": "Quét tem cây vải",
+  "ma": "H21"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-hoa-don",
+  "ten": "Xem phiếu bán vải",
+  "ma": "H22"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-hoa-don-nhap",
+  "ten": "Xem phiếu nhập vải",
+  "ma": "H23"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-in-nhiet",
+  "ten": "In hóa đơn nhiệt",
+  "ma": "H24"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-khach",
+  "ten": "Khách hàng (danh sách)",
+  "ma": "H25"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ncc",
+  "ten": "Nhà cung cấp",
+  "ma": "H26"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chi-phi",
+  "ten": "Chi phí cửa hàng",
+  "ma": "H27"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-khach-ct",
+  "ten": "Chi tiết khách, NCC",
+  "ma": "H28"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-them-khach",
+  "ten": "Thêm, sửa khách, NCC",
+  "ma": "H29"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-noi-ten",
+  "ten": "Nối với tên ở nơi khác",
+  "ma": "H30"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-nhac-no",
+  "ten": "Nhắc nợ",
+  "ma": "H31"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-so-cong-no",
+  "ten": "Sổ công nợ",
+  "ma": "H32"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-thu-chi",
+  "ten": "Thu chi",
+  "ma": "H33"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-thu-ai",
+  "ten": "Thu tiền của ai?",
+  "ma": "H34"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tra-ai",
+  "ten": "Trả tiền cho ai?",
+  "ma": "H35"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-thu-tien",
+  "ten": "Thu, trả tiền",
+  "ma": "H36"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-khoan-thu",
+  "ten": "Chi tiết khoản thu",
+  "ma": "H37"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ghi-chi-phi",
+  "ten": "Ghi chi phí",
+  "ma": "H38"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-luong",
+  "ten": "Lương nhân viên",
+  "ma": "H39"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-nhieu-khoan",
+  "ten": "Ghi nhiều khoản chi",
+  "ma": "H40"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-thu-khac",
+  "ten": "Thu khác",
+  "ma": "H41"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chi-phi-co-dinh",
+  "ten": "Chi phí cố định hàng tháng",
+  "ma": "H42"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-quy",
+  "ten": "Góp, rút quỹ",
+  "ma": "H43"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-lich-su-quy",
+  "ten": "Lịch sử quỹ",
+  "ma": "H44"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-phieu",
+  "ten": "Phiếu nhập, bán (danh sách)",
+  "ma": "H45"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-da-huy",
+  "ten": "Khôi phục phiếu đã hủy",
+  "ma": "H46"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-nhat-ky",
+  "ten": "Nhật ký thao tác",
+  "ma": "H47"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-bao-cao",
+  "ten": "Báo cáo kinh doanh",
+  "ma": "H48"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chot-so",
+  "ten": "Chốt sổ cuối ngày",
+  "ma": "H49"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chung-tu",
+  "ten": "Ảnh chứng từ chuyển khoản",
+  "ma": "H50"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chon-noi",
+  "ten": "Chọn nơi làm việc",
+  "ma": "H51"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-so-du",
+  "ten": "Số dư kỳ trước",
+  "ma": "H52"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-so-du-tien",
+  "ten": "Số dư kỳ trước: tiền",
+  "ma": "H53"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ton-ky-truoc",
+  "ten": "Số dư kỳ trước: hàng tồn",
+  "ma": "H54"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chi-nhanh",
+  "ten": "Chi nhánh",
+  "ma": "H55"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-sua-chi-nhanh",
+  "ten": "Thêm, sửa chi nhánh",
+  "ma": "H56"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-chuyen",
+  "ten": "Chuyển hàng: lập phiếu",
+  "ma": "H57"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-duyet-chuyen",
+  "ten": "Chuyển hàng: duyệt, xác nhận",
+  "ma": "H58"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ban-giao",
+  "ten": "Bàn giao: phiếu giao hàng",
+  "ma": "H59"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-bao-tro",
+  "ten": "Báo hàng trở",
+  "ma": "H60"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-don-giao-ct",
+  "ten": "Bàn giao: chi tiết đơn",
+  "ma": "H61"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ban-giao-ls",
+  "ten": "Bàn giao: Lịch sử",
+  "ma": "H62"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-nhan-tin",
+  "ten": "Bàn giao: Nhắn tin",
+  "ma": "H63"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-viec-giao",
+  "ten": "Trang người giao vải",
+  "ma": "H64"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-viec-giao-xong",
+  "ten": "Người giao vải: tự lập đơn đã giao",
+  "ma": "H65"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-viec-cat",
+  "ten": "Trang người cắt vải",
+  "ma": "H66"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tai-khoan",
+  "ten": "Tài khoản và phân quyền",
+  "ma": "H67"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-quyen",
+  "ten": "Quyền của một nhân viên",
+  "ma": "H68"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tai-khoan-toi",
+  "ten": "Tài khoản của bạn",
+  "ma": "H69"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-cai-dat",
+  "ten": "Cài đặt Bán vải",
+  "ma": "H70"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-khoi-phuc",
+  "ten": "Khôi phục, xóa dữ liệu",
+  "ma": "H71"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-mat-ma",
+  "ten": "Nhập mật mã chung",
+  "ma": "H72"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ra-soat",
+  "ten": "Phiếu chưa lưu được, mục cần rà soát",
+  "ma": "H73"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-ung-dung",
+  "ten": "Ứng dụng nhanh",
+  "ma": "H74"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-may-tinh",
+  "ten": "Máy tính",
+  "ma": "H75"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-tro-chuyen",
+  "ten": "Trò chuyện AI, nghe nhạc",
+  "ma": "H76"
+ },
+ {
+  "nhom": "H",
+  "slug": "vai-huong-dan",
+  "ten": "Hướng dẫn sử dụng",
+  "ma": "H77"
+ }
+]

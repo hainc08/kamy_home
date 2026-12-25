@@ -1,0 +1,44 @@
+// Đo và chụp mockup (dùng Chrome có sẵn, không cài gì): node design/src/chup.mjs [do|anh|mau] [slug,slug…]
+// do: đo 15 bề rộng · anh: chụp 375/768/1440 · mau: đo tương phản 4 bảng màu · không ghi gì: chạy cả ba. Chạy chia phần cho nhanh: PHAN=1/6 … PHAN=6/6 (mỗi phần một Chrome riêng).
+import fs from "node:fs"; import path from "node:path"; import { spawn } from "node:child_process"; import os from "node:os"; import { fileURLToPath, pathToFileURL } from "node:url";
+const D = fileURLToPath(new URL("../", import.meta.url)), M = path.join(D, "mockups"), OUT = path.join(D, "screenshots"); fs.mkdirSync(OUT, { recursive: true });
+const CH = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe", dir = fs.mkdtempSync(path.join(os.tmpdir(), "kh-mock-")), sl = (n) => new Promise((r) => setTimeout(r, n));
+const ch = spawn(CH, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "about:blank"], { stdio: "ignore" }), pf = path.join(dir, "DevToolsActivePort");
+while (!fs.existsSync(pf) || !fs.readFileSync(pf, "utf8").includes("\n")) await sl(80);
+const [port, wp] = fs.readFileSync(pf, "utf8").split("\n"), ws = new WebSocket(`ws://127.0.0.1:${port}${wp}`); await new Promise((r) => (ws.onopen = r));
+let n = 0; const W = new Map(); ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { W.get(m.id)(m); W.delete(m.id); } };
+const send = (method, params = {}, sessionId) => new Promise((r) => { const id = ++n; W.set(id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+const DO = (rong) => `(()=>{const W=${rong},vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&!e.closest("[inert]")&&e.checkVisibility({visibilityProperty:true,contentVisibilityAuto:true})};const A=[...document.querySelectorAll("body *")].filter(vis);
+const lum=c=>{const a=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]},pc=s=>(s.match(/[\\d.]+/g)||[]).map(Number),bg=e=>{for(;e;e=e.parentElement){const c=pc(getComputedStyle(e).backgroundColor);if(c.length===3||c[3]>.9)return c}return[255,255,255]};
+const t=e=>e.textContent.replace(/\\s+/g," ").trim().slice(0,30)||e.getAttribute("aria-label")||e.tagName;const o={tran:Math.max(document.documentElement.scrollWidth,innerWidth)-W,nho:[],chu:[],tp:[],cat:[],bo:[]};
+for(const e of A){const r=e.getBoundingClientRect(),c=getComputedStyle(e);if(e.matches("svg.ic")){const f=pc(c.stroke),b=bg(e),L=lum(f),K=lum(b),k=(Math.max(L,K)+.05)/(Math.min(L,K)+.05);if(k<3&&!e.closest(":disabled"))o.tp.push("icon trong "+t(e.parentElement)+" "+k.toFixed(1))}if(e.closest(".an")||e.closest("svg"))continue;
+if(e.matches("a,button,summary,select,input,label.tich")&&!e.closest("label.tich>*")){let h=r.height,w=r.width;if(e.matches(".ds .ten a")){const q=e.closest("tr").getBoundingClientRect();h=q.height;w=q.width}if(e.matches("input[type=checkbox]")){}else if(h<43.9||w<43.9)o.nho.push(t(e)+" "+Math.round(w)+"x"+Math.round(h))}
+if(e.matches("input,select,textarea")&&parseFloat(c.fontSize)<16)o.chu.push("ô "+c.fontSize);const own=[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim());if(own){if(parseFloat(c.fontSize)<13)o.chu.push(t(e)+c.fontSize);const f=pc(c.color),b=bg(e),L=lum(f),K=lum(b),k=(Math.max(L,K)+.05)/(Math.min(L,K)+.05);if(k<4.5&&!e.closest(":disabled,[aria-disabled=true]"))o.tp.push(t(e)+" "+k.toFixed(1))}
+if(e.matches(".chan")||e.closest(".dau-hop"))continue;if(r.right>W+1&&!e.closest(".tam"))o.cat.push(t(e)+" phải "+Math.round(r.right));const mn=e.closest(".hop,main");if(mn&&mn!==e&&!e.closest(".dinh,.xo>div,.ghim")&&r.right>mn.getBoundingClientRect().right-parseFloat(getComputedStyle(mn).paddingRight)+1)o.cat.push("thò lề: "+t(e));if(parseFloat(c.borderTopLeftRadius)>8&&c.borderTopLeftRadius!=="50%")o.bo.push(t(e))}
+for(const k in o)if(Array.isArray(o[k]))o[k]=[...new Set(o[k])].slice(0,6);return o})()`;
+const VIEC = ["do", "anh", "mau"], chon = process.argv.slice(2), viec = chon.filter((x) => VIEC.includes(x)), chi = chon.filter((x) => !VIEC.includes(x)).flatMap((x) => x.split(",")), lam = (x) => !viec.length || viec.includes(x);
+const DS = JSON.parse(fs.readFileSync(new URL("./ds-man.json", import.meta.url), "utf8")).map((x) => x.slug).filter((x) => !chi.length || chi.includes(x)).filter((x, i) => { const [p, q] = (process.env.PHAN || "1/1").split("/").map(Number); return i % q === p - 1; }); let bad = 0, anh = 0; const loi = (...a) => { bad++; console.log(...a); };
+// Kiểm tĩnh trên file đã sinh
+for (const s of DS) { const h = fs.readFileSync(path.join(M, s + ".html"), "utf8"); for (const [, u] of h.matchAll(/href="([^"#?:]+\.html)/g)) if (!fs.existsSync(path.join(M, u))) loi(s, "link hỏng", u); const em = h.match(/\p{Extended_Pictographic}/u); if (em) loi(s, "emoji", em[0]); const la = h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").match(/undefined|NaN|\[[+*~-]|&gt;[a-z0-9-]+\]|value="[^"]*(?:=|&gt;)|▾|¶|\[object|\*\*|\|\|/); if (la) loi(s, "chữ lạ", la[0], h.slice(Math.max(0, la.index - 40), la.index + 30)); }
+for (const c of ["tokens.css", "app.css"]) if (/gradient|backdrop-filter/.test(fs.readFileSync(path.join(M, c), "utf8"))) loi(c, "gradient hoặc kính mờ");
+const DAY = ".day,.dinh,.dau,.ben,.chan{position:static!important}.ben,.hop,.co-hop,.man-hop,.than-hop{height:auto!important;max-height:none!important;overflow:visible!important}.co-hop .day{position:fixed!important}";
+const Q = [...DS], t0 = Date.now();
+await Promise.all(Array.from({ length: Math.min(+process.env.TAB || 1, DS.length) }, async () => {
+  const { result: { targetId } } = await send("Target.createTarget", { url: "about:blank" }), { result: { sessionId } } = await send("Target.attachToTarget", { targetId, flatten: true }), S = (m, p) => send(m, p, sessionId);
+  const vp = (w, h) => S("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 1024 }), ev = async (x) => { const r = (await S("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || "lỗi script"); return r.result.value; }, khung = async (w) => { for (let i = 0; i < 100 && (await ev("document.documentElement.clientWidth")) > w; i++) await sl(5); };
+  const shot = async (name) => { const png = name.endsWith(".png"), r = await S("Page.captureScreenshot", png ? { format: "png" } : { format: "webp", quality: 82 }); fs.writeFileSync(path.join(OUT, name), Buffer.from(r.result.data, "base64")); anh++; };
+  const mo = async (u) => { await S("Page.navigate", { url: u }); for (let i = 0; i < 100; i++) { await sl(20); if (await ev("location.href==='" + u + "'&&document.readyState==='complete'").catch(() => 0)) break; } await ev("document.fonts.ready.then(()=>1)"); };
+  const G = {}; const ghiLoi = (s, w, o) => { for (const [k, v] of Object.entries(o)) for (const x of Array.isArray(v) ? v : v > 0 ? ["" + v] : []) ((G[s] ||= {})[k + " " + x.replace(/ (phải )?\d+(x\d+)?$/, "")] ||= []).push(w); };
+  for (let s; (s = Q.shift()); ) {
+    const url = pathToFileURL(path.join(M, s + ".html")).href;
+    await vp(375, 812); await mo(url);
+    if (lam("do")) for (const w of [320, 360, 375, 390, 414, 600, 640, 767, 768, 820, 1023, 1024, 1280, 1440, 1920]) { await vp(w, 900); await khung(w); ghiLoi(s, w, await ev(DO(w))); }
+    for (const [x, W] of Object.entries(G[s] || {})) loi(s, x, "@" + (W.length > 3 ? W[0] + "…" + W.at(-1) : W.join(","))); if (lam("anh")) for (const [w, h] of [[375, 812], [768, 1024], [1440, 900]]) {
+      const cu = /^\d\d-/.test(s); await vp(w, h); await khung(w); await ev("scrollTo(0,0)"); if (cu) await shot(s + "-" + w + ".png");
+      await ev("document.head.insertAdjacentHTML('beforeend','<style id=cd>" + DAY + "</style>')"); await vp(w, Math.max(h, Math.min(await ev("document.documentElement.scrollHeight"), 9000))); await sl(30); await shot(cu ? s + "-" + w + "-day-du.png" : s + "-" + w + ".webp"); await ev("document.getElementById('cd').remove()");
+    }
+    if (lam("mau")) for (const m of ["hong", "covit", "than"]) { await vp(1440, 900); await mo(url + "?mau=" + m); for (const w of [1440, 375]) { await vp(w, 900); await khung(w); const o = await ev(DO(w)); if (o.tp.length) loi(s, m, w, JSON.stringify(o.tp)); } }
+    if (lam("anh") && s.startsWith("01")) { await mo(url); for (const h of ["lap-phieu", "them"]) { await vp(375, 812); await ev('location.hash="' + h + '"'); await sl(120); await shot("menu-" + h + "-375.png"); } }
+  }
+}));
+console.log(DS.length + " màn, " + anh + " ảnh, " + bad + " lỗi, " + Math.round((Date.now() - t0) / 1000) + " giây"); await send("Browser.close"); ch.kill(); process.exit(0);
