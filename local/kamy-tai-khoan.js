@@ -107,6 +107,9 @@
     asking = true;
     try { return await A().ask("Những gì vừa sửa ở tài khoản này chưa được lưu.", "Bỏ thay đổi", "Bỏ thay đổi chưa lưu?"); } finally { asking = false; }
   }
+  // Đóng, tải lại trang lúc đang sửa dở hoặc đang gõ hộp Tạo tài khoản: trình duyệt hỏi trước. Shim đọc cờ này để không tự tải lại trang.
+  window.kpAccDirty = () => (!!open && dirty()) || [...document.querySelectorAll(".kpov form.kpbox")].some((f) => ["user", "nm", "pw"].some((k) => f[k]?.value));
+  addEventListener("beforeunload", (e) => { if (window.kpAccDirty()) { e.preventDefault(); e.returnValue = ""; } });
   addEventListener("popstate", async (e) => {
     if (skip) { skip = false; e.stopImmediatePropagation(); if (open) try { history.pushState({ kpd: 1 }, "", location.hash); } catch {} return; }
     if (!open || history.state?.kpd) return;
@@ -272,7 +275,7 @@
         A().toast(x.locked ? "Đã mở khóa " + x.user : "Đã khóa " + x.user, 3000);
       }
       await redraw();
-    } catch (er) { err.textContent = er.message; }
+    } catch (er) { err.textContent = er.message; if (a === "del") redraw(); }
     b.disabled = false;
   }
 

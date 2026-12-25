@@ -18,7 +18,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | cost | Giá nhập / giá vốn (đ) | int ≥ 0 | — | Chỉ lưu khi người dùng có `perm.partners`; khóa khi `costLock` |
 | costLock | — | bool | — | Tự đặt khi mã có định mức khóa hoặc có giá vải: giá vốn = giá thành |
 | costPrev | — | {c0, c1} | — | Giá trước lần cập nhật gần nhất, dùng khi hoàn tác |
-| minStock | Báo sắp hết khi còn ≤ | int | — | Form mặc định 50; trống/0 thì app dùng 10 (Q10) |
+| minStock | Báo sắp hết khi còn ≤ | int | — | Form mặc định 50; trống/0 thì app dùng 10 |
 | colors | Màu | string[] | ≥ 1 | Không trùng |
 | sizes | Size | string[] | ≥ 1 | Không trùng |
 | images, imageId | Ảnh | string[] (id ảnh) | — | Ảnh đầu là ảnh chính; thu nhỏ ≤ 1600 px |
@@ -139,7 +139,7 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 
 - BR-PH-01. Dòng phải đúng mã, màu, size có trong mã: "Không có mã “X”", "Mã X không có màu “Y”", "Mã X không có size “Z”", "Chưa chọn mã/màu/size".
 - BR-PH-02. Không lưu phiếu tổng SL = 0.
-- BR-PH-03. **Bán vượt tồn: cảnh báo, cho phép** — "⚠ Vượt tồn: … còn H, bán N → kho sẽ âm D"; khi xác nhận hỏi "Bán vượt số lượng tồn kho … Kho sẽ bị âm. Vẫn bán?" (Q2).
+- BR-PH-03. **Bán vượt tồn: cảnh báo, cho phép** — "⚠ Vượt tồn: … còn H, bán N → kho sẽ âm D"; khi xác nhận hỏi "Bán vượt số lượng tồn kho … Kho sẽ bị âm. Vẫn bán?" (đã chốt, Q2).
 - BR-PH-04. **Trả NCC vượt tồn: chặn** — "Chỉ còn N cái <màu> <size>".
 - BR-PH-05 (sửa ở CR-047). Phiếu bán, nhập, trả, sắp hàng, chuyển, trở hàng ở cửa hàng chính và chi nhánh **luôn hiện đủ mọi ô màu × size**, ghi đúng size. Màu đã chia size thì trừ, cộng đúng size đó. Màu còn để ở SL tổng (kể cả đang âm) thì phiếu vẫn ghi size nhưng tồn trừ, cộng hết vào SL tổng. Màu chưa có hàng thì tính theo size. Ô SL tổng chỉ hiện khi màu đang để ở SL tổng. Muốn chia size: Sửa số tồn. Sửa số tồn, Kiểm kê, nhập kho từ sản xuất và tồn đầu kỳ giữ luật cũ: mỗi màu ở SL tổng hoặc chia size, không cả hai (`local/sltong.mjs`).
 - BR-PH-06 (sửa ở CR-047). Dòng phiếu ghi `z0` = số đã trừ, cộng vào SL tổng ở nơi lập phiếu, `z1` = ở nơi nhận (phiếu chuyển). Hủy, sửa phiếu trả lại đúng chỗ đã trừ. Dòng không có `z0`, `z1` đọc như phiếu cũ.

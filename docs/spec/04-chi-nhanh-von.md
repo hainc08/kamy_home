@@ -156,4 +156,5 @@ Không có BHXH, thuế TNCN, chấm công (G5).
 - BR-DK-07. Hàng đầu kỳ ở xưởng đã chuyển đi thì không xóa được dòng: "Hàng đã chuyển đi N cái, không xóa được".
 - BR-DK-10. **Nhập từ Excel** (CR-051) cho hàng ở cửa hàng chính và chi nhánh: mỗi dòng mã, màu, size, số lượng; nhận cột theo tiêu đề. Xem trước rồi mới lưu. Dòng sai báo đỏ kèm lý do và không nhập; dòng trùng cộng dồn; size trống là SL tổng; dòng trống số lượng bỏ qua. Lưu đi qua đúng đường của BR-DK-00.
 - BR-DK-11. **Khu riêng của chi nhánh** (CR-051): nút Nhập tồn đầu kỳ ở màn chi nhánh, chỉ hiện và chỉ ghi được chi nhánh đó. Nhân viên chi nhánh cần quyền `f_edit` (ở chi nhánh tên là "Nhập tồn đầu kỳ của chi nhánh", mặc định tắt), không cần `s_in`, không tạo được mã mới. Server chỉ gửi dòng của chi nhánh đó, bỏ giá trị và giá vốn khi người đó không có `r_profit`.
+- BR-DK-12. Số cái ở tab Đang sản xuất chỉ nhận số nguyên từ 0 ("1.000" là một nghìn). Gõ số âm, số lẻ, chữ: ô viền đỏ, không tính, không cho lưu.
 - Lệnh AI `open_stock` chỉ điền sẵn, người dùng tự bấm lưu.

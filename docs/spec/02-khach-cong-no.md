@@ -103,7 +103,7 @@ US-CN-01. Given khách K: nợ đầu kỳ 1.000.000, bán 3.000.000, trả hàn
 **Danh sách thanh toán:** lọc ngày, loại (Khách trả tiền / Trả tiền NCC / Hoàn tiền khách / NCC hoàn tiền), hình thức, chữ (tên, SĐT, ghi chú, số tiền ≥ 3 chữ số). Ô số liệu: tổng thu, tổng chi, thu TM, thu CK.
 
 - BR-TT-01. Sửa (`perm.partners`, PIN): amount, method, note; "Số tiền phải lớn hơn 0"; hỏi lại khi đổi số tiền; không sửa phiếu liên quan.
-- BR-TT-02. Xóa: ghi log kind `pay`, khôi phục được. Quyền: [LỆCH-09] nút chỉ hiện cho admin, hàm kiểm `y_del` (Q9).
+- BR-TT-02. Xóa: ghi log kind `pay`, khôi phục được. Quyền: `y_del`, kiểm ở cả nút và server.
 
 ## 2.5 Chứng từ chuyển khoản và ảnh phiếu
 

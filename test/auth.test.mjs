@@ -226,3 +226,27 @@ test("khôi phục bản sao lưu cũ: người đã thôi làm Chủ shop khôn
   s = await startServer({ dir, env: ENV });
   assert.deepEqual(rec("staff")[x.uid].rights, mau);
 });
+
+test("xóa tài khoản hỏng giữa chừng: tài khoản chỉ bị khóa, quyền còn nguyên; bấm xóa lại thì xong và dùng lại được tên", async () => {
+  const m = await mkAcc(s.base, own, { user: "xoado", role: "sales" }), f = path.join(dir, "users.json"), giu = f + ".giu";
+  const xoa = async () => call(own, "/api/accounts/delete", { uid: m.uid, act: { tk: await ticket(s.base, own, PIN) } });
+  const st = rec("staff")[m.uid]; fs.renameSync(f, giu); fs.mkdirSync(f); // không ghi được bảng người dùng
+  let r; try { r = await xoa(); } finally { fs.rmdirSync(f); fs.renameSync(giu, f); }
+  assert.equal(r.status, 503); assert.match(r.body.error, /đã bị khóa/);
+  assert.deepEqual([rec("accounts")[m.uid].locked, rec("staff")[m.uid]], [true, st], "bị khóa, quyền còn nguyên");
+  assert.equal((await login(s.base, "xoado", m.pw)).status, 403);
+  assert.equal((await xoa()).status, 200, "xóa lại");
+  assert.deepEqual(["accounts", "staff", "members"].map((c) => rec(c)[m.uid]), [undefined, undefined, undefined]);
+  assert.equal((await call(own, "/api/accounts/create", { user: "xoado", role: "sales", password: PW })).status, 200, "tên dùng lại được");
+});
+test("tài khoản còn sót từ lần xóa hỏng (không còn mật khẩu) không giữ tên, email", async () => {
+  const d = tmpDir(); seedUsers(d, [{ email: "chu@test.local", pw: PW }]); fs.mkdirSync(path.join(d, "db"), { recursive: true });
+  fs.writeFileSync(path.join(d, "db", "accounts.json"), JSON.stringify({ uidsot: { user: "sot", name: "Sót", email: "sot@test.local", role: "shop", locked: true, at: 1 } }));
+  const t = await startServer({ dir: d, env: ENV });
+  try {
+    const o = (await login(t.base, "chu", PW)).cookie;
+    assert.equal((await call0(t.base, o, "/api/accounts/create", { user: "sot", role: "shop", email: "sot@test.local", password: PW })).status, 200);
+    assert.equal((await login(t.base, "sot", PW)).status, 200);
+    assert.equal((await call0(t.base, o, "/api/accounts/create", { user: "sot", role: "sales", password: PW })).status, 409, "tên đang dùng thật vẫn bị chặn");
+  } finally { await t.stop(); }
+});

@@ -140,3 +140,9 @@ tc("DK-21", "CR-006 B", "Cao", "Đổi quy đổi NVL khi tồn đầu kỳ chư
   await p.run(async () => { __ev("ask=async()=>true;matForm('N1')"); await T.sl(200); T.set("#imu", "cuộn"); T.set("#imbu", "m"); T.set("#imper", "5000"); T.set("#imp", "30000"); await T.sel("#sh [data-imok]"); }); await seen(p, "+OT.rows[0].val===300000");
   const b = await nums(p); eq([b.vo - a.vo, b.nvl - a.nvl, s.all("mats").N1.stock], [300000, 300000, 50000], "vốn, tồn");
 });
+tc("DK-22", "CR-006 B", "Vừa", "Tab Đang sản xuất: gõ số âm, số lẻ thì báo đỏ, không lưu, không hiểu thành số dương", { given: "Xưởng May 2, AO-01", steps: "Gõ Đen -5 rồi Lưu; gõ 1,5; gõ 1.000", expect: "-5 và 1,5 báo đỏ, không tính, không lưu; 1.000 là một nghìn", seed: UI() }, async ({ s, p }) => {
+  await open(p, "sx"); await p.run(async () => { await T.sel('#otw [data-kpost="may"]'); await T.sel('#otw [data-kpou="m2"]'); await T.sel('#otw [data-otop="AO-01"]'); });
+  const go = (v, luu) => p.run(async (v, luu) => { const o = () => T.q('#otw [data-kposx="AO-01"][data-c="Đen"]'); T.set(o(), v); await T.sl(60); const a = [o().getAttribute("aria-invalid"), T.text("#otsum")]; __ev("otDraw()"); await T.sl(60); a.push(o().value); if (luu) { T.toasts.length = 0; await T.sel("#otw [data-otsv]"); await T.sl(200); a.push(T.toasts.map((x) => x.s).join("|"), T.ov2()); } return a; }, v, luu);
+  const a = await go("-5", true); eq([a[0], a[2], a[4]], ["true", "-5", false], "số âm"); has(a[3], /AO-01 Đen: .*-5/, "báo"); yes(!/đang sản xuất 5/.test(a[1]), a[1]);
+  eq((await go("1,5"))[0], "true", "số lẻ"); const c = await go("1.000"); eq(c[0], null, "một nghìn"); has(c[1], /đang sản xuất 1000 cái/, "tổng"); eq(s.list("mprod").length, 0, "chưa ghi gì");
+});

@@ -101,7 +101,7 @@ Ký hiệu: ✔ có, — không. "Chỉ xem" là vai trò mẫu `viewer`.
 | | k_del | Xóa | — | — | — | — | ✔ |
 | | k_pay | Thu, chi tiền | — | — | — | — | ✔ |
 | Đơn hàng | o_view | Xem đơn | — | ✔ | ✔ | — | ✔ |
-| | o_edit | Sửa phiếu | ✔ [LỆCH-01] | ✔ | ✔ | ✔ | ✔ |
+| | o_edit | Sửa phiếu | ✔ | ✔ | ✔ | ✔ | ✔ |
 | | o_cancel | Hủy phiếu | — | — | — | — | ✔ |
 | | y_del | Xóa khoản thu chi | — | — | — | — | ✔ |
 | Báo cáo | r_view | Xem báo cáo | — | — | — | — | ✔ |
@@ -246,18 +246,18 @@ Xem `05-bao-cao.md`.
 
 | # | Câu hỏi | Người trả lời |
 | --- | --- | --- |
-| Q1 [LỆCH-01] | Vai trò mẫu "Chỉ xem kho" đang có quyền `o_edit` (Sửa phiếu). Có cố ý không? | Chủ shop |
-| Q2 [LỆCH-02] | Bán vượt tồn hiện **cho phép** sau xác nhận "Vẫn bán?", kho âm (spec IT ghi "chặn"). Giữ cho phép hay chặn? | Chủ shop |
+| Q1 [LỆCH-01] | **Đã đóng 25/12/2026:** không còn tạo được tài khoản "Chỉ xem kho" (vai trò theo CR-003, CR-031), nên mẫu này không còn dùng | Chủ dự án |
+| Q2 [LỆCH-02] | **Đã chốt 18/12/2026:** cho bán vượt tồn sau khi xác nhận "Vẫn bán?", kho được âm; mục Cần kiểm tra báo mã âm | Chủ shop |
 | Q3 [LỆCH-03] | **Đã chốt 22/12/2026 (CR-024 mục 2):** tiền bán thanh lý vào tồn quỹ, lãi lỗ thanh lý trừ thẳng vào lợi nhuận | Chủ shop + kế toán |
 | Q4 [LỆCH-04] | **Đã chốt 20/12/2026 (CR-016):** màu, size còn hàng ở bất cứ đâu thì không xóa được, về 0 mới xóa | Chủ shop |
-| Q5 [LỆCH-05] | Đổi mã hàng chỉ đổi trong `moves`; phiếu sắp hàng, chi nhánh, sản xuất, định mức, phiếu cắt vẫn giữ mã cũ. Có cần đổi theo? | Chủ shop |
-| Q6 [LỆCH-06] | Hướng dẫn nói Kết sổ cuối ngày có ô nhập tiền mặt đếm thực tế và lưu bản chốt; code chỉ có xem + PDF. Cần làm thêm? | Chủ shop |
-| Q7 [LỆCH-07] | "Sao lưu tự động hằng ngày" chỉ chạy khi chủ mở app. Có cần sao lưu ở server độc lập (NFR-06 đã đề xuất)? | Chủ shop |
-| Q8 [LỆCH-08] | Khách lẻ (không tên) trả thiếu: phần thiếu không được ghi nợ ở đâu. Chấp nhận? | Chủ shop |
-| Q9 [LỆCH-09] | Nút Xóa khoản thu chi chỉ hiện cho admin nhưng quyền kiểm là `y_del`. Ai được xóa? | Chủ shop |
-| Q10 | Ô "Báo sắp hết khi còn ≤" trên form mã mặc định 50, trong khi app mặc định 10 khi trống. Mặc định đúng là bao nhiêu? | Chủ shop |
-| Q11 | Tên miền chính thức và có cần bản demo không đăng nhập cho khách soát không? | Chủ shop / PM |
-| Q12 | Có dùng AI trên bản web không (chi phí API do ai trả)? | Chủ shop |
+| Q5 [LỆCH-05] | **Đã xong:** đổi mã, màu, size thì mọi phiếu đổi theo cùng lúc (`local/rename.mjs`); còn hàng thì không đổi được mã | Chủ shop |
+| Q6 [LỆCH-06] | **Đã xong (CR-034):** Kết sổ có ô tiền mặt đếm thực tế và lưu bản chốt theo ngày | Chủ shop |
+| Q7 [LỆCH-07] | **Đã xong (NFR-06):** server tự sao lưu lúc 02:00 mỗi ngày, giữ 14 bản, không cần ai mở app | Chủ shop |
+| Q8 [LỆCH-08] | **Đã chốt (CR-033):** khách lẻ không tên phải trả đủ, thiếu thì phải chọn khách | Chủ shop |
+| Q9 [LỆCH-09] | **Đã đóng 25/12/2026:** nút và server cùng theo quyền `y_del`; ai được bật quyền này thì xóa được, kèm mật mã và lý do | Chủ shop |
+| Q10 | **Đã đóng 25/12/2026, giữ như app gốc:** form tạo mã điền sẵn 50; để trống hoặc 0 thì báo khi còn từ 10 trở xuống | Chủ dự án |
+| Q11 | Tên miền chính thức? (Bản demo không đăng nhập đã bỏ từ 19/12/2026) | Chủ shop / PM |
+| Q12 | AI trên bản web đã làm (CR-035, Cloudflare). Còn chờ: dùng thử rồi chốt gói | Chủ dự án |
 | Q13 | Danh sách email chủ shop và nhân viên để tạo tài khoản khi chuyển. | Chủ shop |
 | Q14 | Ảnh trên claude.ai: khách có thể tự tải về (khi còn quyền) để đưa lên web mới không? | Chủ shop + IT |
 

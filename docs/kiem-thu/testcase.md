@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 560 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 562 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -262,7 +262,7 @@ File `test/ui/k-bocuc.mjs`, 3 ca.
 
 ## Tài khoản, giao việc, trang việc của người cắt và người giao (docs/spec/03 mục 3.8, docs/spec/06 mục 6.2)
 
-File `test/ui/l-taikhoan.mjs`, 25 ca.
+File `test/ui/l-taikhoan.mjs`, 26 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -291,6 +291,7 @@ File `test/ui/l-taikhoan.mjs`, 25 ca.
 | CV-05 | Giao đơn | Cao | Giao đơn bán cho người giao ngay trong đơn; đơn đã giao thì khóa chọn | Thủ kho mở đơn #1 | Chọn giao1; giao1 bấm Đã giao; mở lại đơn | Đơn ghi đã giao và giờ giao, không còn ô đổi người |
 | CV-06 | Bán hàng không giao việc | Vừa | Nhân viên Bán hàng không chọn được người giao nhưng xem được ai giao | Đơn #1 đã giao cho giao1 | Bán hàng mở đơn #1 và #2 | #1 ghi tên người giao, không có ô chọn; #2 không có khung |
 | CV-07 | Lịch sử | Vừa | Lịch sử chỉnh sửa ghi giao việc, tiến độ, tài khoản bằng tiếng Việt | Đã tạo tài khoản, giao phiếu, người cắt bắt đầu, đặt lại mật khẩu | Admin mở Lịch sử chỉnh sửa, bật Hiện cả tạo mới | Có tên phiếu, người làm, “đang cắt”, “Đặt lại mật khẩu”; không có mật khẩu |
+| TK-17 | Chi tiết tài khoản | Vừa | Đang sửa dở nhân viên mà đóng hoặc tải lại trang thì trình duyệt hỏi trước | Admin mở chi tiết một người | Chưa sửa: đóng trang; sửa tên: đóng trang; mở hộp Tạo tài khoản, gõ tên: đóng trang | Chưa sửa thì không hỏi; đang sửa hoặc đang tạo dở thì hỏi |
 
 ## Mật mã và lý do khi sửa, hủy, xóa; màn Lịch sử chỉnh sửa; xóa lịch sử (CR-005, CR-010)
 
@@ -436,7 +437,7 @@ File `test/ui/q-trung.mjs`, 19 ca.
 
 ## Tồn đầu kỳ đủ khu vực: hàng đang sản xuất, tạo mã ngay trong màn nhập (CR-006 B)
 
-File `test/ui/r-dauky.mjs`, 19 ca.
+File `test/ui/r-dauky.mjs`, 20 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -459,6 +460,7 @@ File `test/ui/r-dauky.mjs`, 19 ca.
 | DK-19 | CR-006 B | Cao | Gõ nhầm giá phiếu mua NVL đầu tiên: sửa hoặc xóa phiếu thì giá, Vốn ban đầu đúng lại | 10 cuộn đầu kỳ chưa có giá | Mua 10 cuộn 300.000, sửa phiếu thành 30.000, xóa phiếu | Sửa: giá 30.000, Vốn ban đầu +300.000; xóa: giá 0, về chờ giá |
 | DK-20 | CR-006 B | Cao | Gõ nhầm giá phiếu nhập hàng đầu tiên: sửa hoặc hủy phiếu thì giá vốn, Vốn ban đầu đúng lại | B07 có 10 cái đầu kỳ chưa có giá vốn | Nhập 10 cái 500.000, bán 5, sửa phiếu thành 50.000, hủy phiếu | Sửa: giá vốn 50.000, Vốn ban đầu +500.000; hủy: giá vốn 0, về chờ giá |
 | DK-21 | CR-006 B | Cao | Đổi quy đổi NVL khi tồn đầu kỳ chưa có giá | 10 cuộn đầu kỳ chưa có giá | Sửa NVL: 1 cuộn = 5000 m, giá một cuộn 30.000 | Vốn ban đầu +300.000, bằng giá trị tồn |
+| DK-22 | CR-006 B | Vừa | Tab Đang sản xuất: gõ số âm, số lẻ thì báo đỏ, không lưu, không hiểu thành số dương | Xưởng May 2, AO-01 | Gõ Đen -5 rồi Lưu; gõ 1,5; gõ 1.000 | -5 và 1,5 báo đỏ, không tính, không lưu; 1.000 là một nghìn |
 
 ## Gợi ý mã ngay dưới ô tìm ở trang chủ (CR-006 C)
 

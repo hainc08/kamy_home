@@ -85,7 +85,7 @@ Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.1
 | Chức năng | Quy tắc |
 | --- | --- |
 | Nội dung sao lưu | 22 nhóm: transfers, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
-| Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu (Q7) |
+| Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu. Ngoài ra server tự sao lưu lúc 02:00 mỗi ngày, giữ 14 bản |
 | Loại | auto, manual, before-reset, before-restore, before-thu |
 | Khôi phục | Sao lưu before-restore → xóa sạch 22 nhóm → ghi lại từ bản chọn |
 | Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 22 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |

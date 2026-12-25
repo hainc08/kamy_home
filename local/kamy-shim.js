@@ -158,7 +158,7 @@
      Các lần ghi trong 15 giây sau một lần bấm cùng một mã act (một thao tác có thể ghi nhiều bản). */
   let act = null, inflight = 0;
   const txt = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80) : "");
-  const formOpen = () => { try { return !!document.querySelector("#ov.on,#ov2.on,.kpov") || !!window.KPAPP?.editing; } catch { return true; } };
+  const formOpen = () => { try { return !!document.querySelector("#ov.on,#ov2.on,.kpov") || !!window.KPAPP?.editing || !!window.kpAccDirty?.(); } catch { return true; } };
   document.addEventListener("click", (e) => {
     const b = e.target && e.target.closest && e.target.closest("button,[role=button],a,label,.pr,[data-ord],[data-y]");
     if (!b || b.closest("#kppin,#pinov")) return; // bấm trong hộp mật mã không phải thao tác mới

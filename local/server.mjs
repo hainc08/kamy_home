@@ -128,7 +128,7 @@ function userByKey(key) {
   return { uid: x.uid, key, user: a.user || "", email: a.email ?? (key.includes("@") ? key : ""), name: a.name || x.name || "", owner, role: owner ? "admin" : a.role || "", locked: !owner && !!a.locked, vai: owner ? "admin" : VAI_ROLES.includes(a.vai) ? a.vai : "" };
 }
 const keyOfUid = (uid) => Object.keys(users).find((k) => users[k].uid === uid) || "";
-const keyOfUser = (user) => { const e = Object.entries(state.docs[ACCOUNTS] || {}).find(([, a]) => a.user === user); return e ? keyOfUid(e[0]) : ""; };
+const keyOfUser = (user) => { const e = Object.entries(state.docs[ACCOUNTS] || {}).find(([id, a]) => a.user === user && keyOfUid(id)); return e ? keyOfUid(e[0]) : ""; }; // tài khoản không còn mật khẩu (lần xóa cũ bị hỏng) không giữ tên
 const SESSION_MS = 180 * 24 * 3600 * 1000; // NFR-01: phiên hết hạn sau 180 ngày
 function whoAny(req) {
   if (NO_AUTH) return userByKey(DEMO_EMAIL);
@@ -827,10 +827,10 @@ function accountList(u) {
 function mustEmail(email, uid) {
   must(checkEmail(email));
   must(ownerEmails().includes(email) && "Email này là của Admin, hãy dùng email khác");
-  const dup = Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.email === email) || (Object.hasOwn(users, email) && users[email].uid !== uid);
+  const dup = Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.email === email && keyOfUid(id)) || (Object.hasOwn(users, email) && users[email].uid !== uid);
   must(dup && "Email này đã dùng cho tài khoản khác");
 }
-const mustFree = (user, uid) => must(Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.user === user) && "Tên tài khoản này đã có người dùng", 409);
+const mustFree = (user, uid) => must(Object.entries(db[ACCOUNTS] || {}).some(([id, a]) => id !== uid && a.user === user && keyOfUid(id)) && "Tên tài khoản này đã có người dùng", 409);
 const mustRole = (u, role) => {
   must(!(MEMBER.includes(role) || role === "shop" || role === "fab") && "Chọn vai trò cho tài khoản");
   must(role === "shop" && !u.owner && "Chỉ Admin cấp được vai trò Chủ shop", 403);
@@ -965,12 +965,13 @@ async function accountApi(op, b, u, req) {
     // Khóa trước: lỗi giữa chừng thì tài khoản vẫn không vào được.
     await write("set", ACCOUNTS, uid, { ...cur, locked: true });
     await dropSessions(key);
-    for (const c of ["staff", "members"]) if (db[c]?.[uid]) await write("del", c, uid, null);
-    const old = users[key];
+    // Bỏ mật khẩu trước, rồi bỏ tài khoản, quyền trong một lần ghi. Hỏng ở bước nào cũng còn trong danh sách để bấm xóa lại, quyền chưa mất.
+    const old = users[key], stop = () => { throw new Deny(503, "Chưa xóa được, tài khoản đã bị khóa. Bấm Xóa lại lần nữa"); };
     delete users[key];
     try { await store.delUser(key); }
-    catch (e) { users[key] = old; console.error("Lỗi ghi DB:", e.message); throw new Deny(503, "Chưa xóa được, tài khoản đã bị khóa. Thử lại sau"); }
-    await write("del", ACCOUNTS, uid, null);
+    catch (e) { users[key] = old; console.error("Lỗi ghi DB:", e.message); stop(); }
+    const r = await writeMany(["staff", "members", ACCOUNTS].filter((c) => db[c]?.[uid]).map((c) => ({ kind: "del", c, id: uid })), u, act);
+    if (r.status !== 200) { users[key] = old; await store.saveUser(key, old).catch((e) => console.error("Lỗi ghi DB:", e.message)); stop(); }
     return { uid };
   }
   throw new Deny(404, "not_found");

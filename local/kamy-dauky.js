@@ -85,18 +85,21 @@
   }, 2000);
 
   /* ---------- màn nhập ---------- */
-  let sx = {}, N = { products: {}, mats: {}, units: {} }, stage = "", unit = "", form = null, key = "", sent = "", seq = 0;
+  let sx = {}, sxBad = {}, N = { products: {}, mats: {}, units: {} }, stage = "", unit = "", form = null, key = "", sent = "", seq = 0;
   const O = () => A().OTS, nw = () => Object.values(N).some((x) => Object.keys(x).length > 0);
   const drafts = () => (nw() ? N : null), draw = () => A().otDraw();
-  function reset() { sx = {}; N = { products: {}, mats: {}, units: {} }; form = null; key = sent = ""; }
+  function reset() { sx = {}; sxBad = {}; N = { products: {}, mats: {}, units: {} }; form = null; key = sent = ""; }
   const each = (f) => { for (const [u, C] of Object.entries(sx)) for (const [code, o] of Object.entries(C)) { const L = Object.entries(o).filter(([, q]) => q > 0); if (L.length) f(u, code, L); } };
   const stOf = (u) => N.units[u]?.stage || stageOf(u);
   const cnt = () => { let n = 0; each((u, c, L) => { n += sum(L, ([, q]) => q); }); return n; };
   const val = () => { let v = 0; each((u, c, L) => { v += per(c, stOf(u)).v * sum(L, ([, q]) => q); }); return v; };
 
+  // Số cái ở xưởng: chỉ nhận số nguyên từ 0. Ô gõ sai giữ nguyên chữ, viền đỏ, không tính và chặn lưu.
+  const sxKey = (...a) => a.join("|"), BADA = ' aria-invalid="true" style="border-color:var(--bad);color:var(--bad)"', sxNum = /^(\d+|\d{1,3}([.,]\d{3})+)$/;
+  const xBad = () => Object.values(sxBad).filter((b) => (N.products[b.code] || A().P[b.code]) && (N.units[b.unit] || A().MU[b.unit])).map((b) => `${b.code} ${b.c}: số cái phải là số nguyên từ 0 trở lên, đang ghi ${b.v}`);
   function sxCard(p, cell, H) {
     const o = cell[p.code] || {}, n = sum(Object.values(o), (q) => q), op = !!O().open[p.code], v = op ? per(p.code, stage) : null;
-    return `<div class="card otp" style="margin:0 0 8px;padding:8px"><button class="otph" data-otop="${h(p.code)}" data-nopin><b>${h(p.code)}</b> ${h(p.name || "")}<span class="hint" style="margin:0">${n ? `<b style="color:#16a34a">+${n} cái</b> · ` : ""}${op ? "▲" : "▼ bấm để điền số lượng"}</span></button>${!op ? "" : `<div class="hint kpogia" style="margin:6px 0">${v.ok ? `Giá trị mỗi cái: <b>${vnd(v.v)} đ</b> (vải, NVL và công đã làm)` : `<span class="kpo0">${NO}</span> Cần định mức có đủ giá vải, NVL; khi có đủ, giá trị tự cập nhật một lần.`}</div><div class="kpog">${(p.colors || []).map((c) => `<label><span>${h(c)}<small>đang giữ ${+H[p.code]?.[c] || 0}</small></span><input class="in" inputmode="numeric" data-kposx="${h(p.code)}" data-c="${h(c)}" value="${o[c] || ""}" placeholder="0"></label>`).join("")}</div>`}</div>`;
+    return `<div class="card otp" style="margin:0 0 8px;padding:8px"><button class="otph" data-otop="${h(p.code)}" data-nopin><b>${h(p.code)}</b> ${h(p.name || "")}<span class="hint" style="margin:0">${n ? `<b style="color:#16a34a">+${n} cái</b> · ` : ""}${op ? "▲" : "▼ bấm để điền số lượng"}</span></button>${!op ? "" : `<div class="hint kpogia" style="margin:6px 0">${v.ok ? `Giá trị mỗi cái: <b>${vnd(v.v)} đ</b> (vải, NVL và công đã làm)` : `<span class="kpo0">${NO}</span> Cần định mức có đủ giá vải, NVL; khi có đủ, giá trị tự cập nhật một lần.`}</div><div class="kpog">${(p.colors || []).map((c) => `<label><span>${h(c)}<small>đang giữ ${+H[p.code]?.[c] || 0}</small></span><input class="in" inputmode="numeric" data-kposx="${h(p.code)}" data-c="${h(c)}" value="${h(sxBad[sxKey(unit, p.code, c)]?.v ?? (o[c] || ""))}"${sxBad[sxKey(unit, p.code, c)] ? BADA : ""} placeholder="0"></label>`).join("")}</div>`}</div>`;
   }
   function tab() { // hàng đang nằm ở xưởng
     const F = A().SFLOW();
@@ -208,7 +211,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   document.addEventListener("input", (e) => {
     const t = e.target, d = t.dataset; if (!t.closest?.("#otw")) return;
     if (d.kpoyd !== undefined || d.kpoyk !== undefined) { e.stopPropagation(); return yIn(t); }
-    if (d.kposx) { const o = ((sx[unit] ||= {})[d.kposx] ||= {}), q = dg(t.value); if (q) o[d.c] = q; else delete o[d.c]; A().dirty = true; return A().otSum(); }
+    if (d.kposx) { const o = ((sx[unit] ||= {})[d.kposx] ||= {}), v = t.value.trim(), bad = !!v && !sxNum.test(v), q = bad ? 0 : dg(v), K = sxKey(unit, d.kposx, d.c); if (bad) sxBad[K] = { unit, code: d.kposx, c: d.c, v }; else delete sxBad[K]; if (bad) t.setAttribute("aria-invalid", "true"); else t.removeAttribute("aria-invalid"); t.style.borderColor = t.style.color = bad ? "var(--bad)" : ""; if (q) o[d.c] = q; else delete o[d.c]; A().dirty = true; return A().otSum(); }
     if (!d.kpof || !form) return;
     if (d.kpof === "cost" || d.kpof === "price") t.value = dg(t.value) ? vnd(dg(t.value)) : "";
     form.v[d.kpof] = t.value;
@@ -256,7 +259,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     if (hide()) zero.clear(); // máy này không nhận giá vốn, server tự điền
     const pick = (x, L) => Object.fromEntries(L.map((k) => [k, x[k]]));
     return {
-      zero: [...zero], fail, wrong: yBad(), body: {
+      zero: [...zero], fail, wrong: [...yBad(), ...xBad()], body: {
         rows: R, products: Object.values(N.products).map((x) => pick(x, ["code", "name", "price", "cost", "colors", "sizes"])),
         mats: Object.values(N.mats).map((x) => pick(x, ["code", "name", "unit", "price", "colors", "fab"])), units: Object.entries(N.units).map(([id, x]) => ({ id, ...pick(x, ["stage", "name", "phone"]) })),
       },
