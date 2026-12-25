@@ -62,7 +62,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-055](2026-12-25-sua-gia-chi-nhanh.md) | 25/12/2026 | Ở chi nhánh, sửa mã hàng chỉ còn sửa giá bán, giá mặc định điền sẵn | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
 | [CR-056](2026-12-25-dinh-muc-cat.md) | 25/12/2026 | Màn cắt tự có vải lần gần nhất; định mức thợ cắt phải điền mới xác nhận được | Không đổi công thức; định mức là số thợ cắt vừa gõ | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
 | [CR-057](2026-12-25-mo-nhanh.md) | 25/12/2026 | Mục Nguyên vật liệu, chi phí không biến mất; mở app và cập nhật nhanh hơn | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
-| [CR-058](2026-12-25-nvl-trang-chu.md) | 25/12/2026 | Trả mục Nguyên vật liệu / chi phí về trang chủ, thêm lương công nhân vào tên, làm nổi bật cùng nút Nhập tồn đầu kỳ | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-058](2026-12-25-nvl-trang-chu.md) | 25/12/2026 | Trả mục Nguyên vật liệu / chi phí về trang chủ, thêm lương công nhân vào tên, làm nổi bật cùng nút Nhập tồn đầu kỳ | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit `b87b288`, ngày 25/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
