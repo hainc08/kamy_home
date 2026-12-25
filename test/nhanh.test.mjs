@@ -70,3 +70,9 @@ test("nhân viên chi nhánh: /api/snapshot trả 204, dữ liệu vẫn đi qua
 test("/api/me kèm quyền của chính mình", async () => {
   const m = (await call(s.base, sx.cookie, "/api/me")).body; assert.equal(m.rec.rights.m_view, true); assert.equal(m.rec.rights.i_view, false); assert.equal((await call(s.base, own, "/api/me")).body.rec ?? null, null);
 });
+test("màn chờ nằm đầu trang, không phải đợi tệp nào khác mới hiện (CR-059)", async () => {
+  const html = await (await get("/")).text(), dau = html.slice(0, html.indexOf('id="kptai"'));
+  assert.equal(html.split('id="kptai"').length, 2, "có đúng một màn chờ"); assert.ok(!dau.includes("<header"), "trước khung app");
+  for (const [l] of dau.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)) assert.match(l, /media="print"/, "phông chữ ngoài không được chặn trang vẽ"); assert.ok(!/<script[^>]+src=/.test(dau), "không có script phải tải trước");
+  assert.ok(!(await (await get("/", "")).text()).includes('id="kptai"'), "màn đăng nhập không có");
+});

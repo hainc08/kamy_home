@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 580 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 585 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -715,6 +715,18 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 | KG-04 | CR-042 câu 1 | Cao | Chở sang chi nhánh: chọn chi nhánh làm nơi nhận, người duyệt chuyển hàng như phiếu chuyển chi nhánh | Chi nhánh Quận 1 | Nhân viên giao tìm “quan 1”, chọn, 2 cái, Lưu; chủ shop bấm Chuyển hàng sang chi nhánh, lưu | Phiếu ghi chi nhánh, không hỏi kênh bán; thành phiếu chuyển 2 cái chờ chi nhánh nhận; trang việc ghi Đã chuyển hàng |
 | KG-05 | CR-042, CR-027 (việc nhỏ) | Cao | Nhân viên giao sửa phiếu đúng lúc người duyệt đang mở: báo và không bán theo số cũ | Chủ shop đang duyệt phiếu 2 cái | Nhân viên giao sửa thành 5 cái; chủ shop bấm xác nhận | Báo “vừa sửa phiếu sắp hàng này”, không có đơn bán, kho không đổi |
 | KG-06 | CR-042 câu 2, CR-012 | Cao | Đơn đã giao cho người đi giao: lúc xác nhận cuối cũng ghi được chi phí phát sinh | Phiếu của Chị Hoà giao cho Bạn giao1, đã giao xong 2 cái | Chủ shop mở đơn giao, chi phí 25.000, Xác nhận | Đơn bán 300.000 và một khoản chi 25.000 đã trả |
+
+## CR-059: màn chờ lúc mở app
+
+File `test/ui/z-mancho.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| MC-01 | CR-059 | Cao | Mở app: hiện tên app và Đang tải dữ liệu, xong thì tự mất và số đã có sẵn | Mạng hơi chậm | Mở app | Màn chờ che cả trang, chưa có nút Tải lại; có dữ liệu thì mất hẳn, danh sách kho đã có mã |
+| MC-02 | CR-059 | Cao | Mạng chậm quá 8 giây: báo mạng chậm, có nút Tải lại, tải xong vẫn tự vào | Dữ liệu 10 giây mới về | Mở app, chờ | Trước 8 giây chưa báo; sau 8 giây báo và có nút; dữ liệu về thì vào app, không phải bấm |
+| MC-03 | CR-059 | Cao | Mất mạng ngay lúc mở: báo liền, bấm Tải lại thì vào được | Lần mở đầu mất mạng, lần sau có mạng | Mở app, bấm Tải lại | Báo ngay, không chờ 8 giây; không để lộ app chưa có dữ liệu; tải lại thì vào bình thường |
+| MC-04 | CR-059 | Cao | Đang dùng mà mất mạng: màn chờ không hiện lại, chỉ có dải báo | App đang mở | Mất mạng rồi có lại | Chỉ hiện dải đỏ trên cùng, vẫn xem được app |
+| MC-05 | CR-059, CR-011 | Trung bình | Nhân viên cắt mở phiếu: cũng có màn chờ rồi vào thẳng phiếu | Phiếu đã giao cho người cắt | Mở phiếu | Màn chờ hiện, xong thì mất và phiếu mở ra |
 
 ## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
 

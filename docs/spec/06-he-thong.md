@@ -164,7 +164,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.
 - ❓ Hướng dẫn: nội dung tĩnh + chỉ đường từng bước.
 
-## 6.11b Tốc độ mở app và cập nhật (CR-057)
+## 6.11b Tốc độ mở app và cập nhật (CR-057, CR-059)
 
 | Mã | Quy tắc |
 | --- | --- |
@@ -173,6 +173,9 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 | BR-TD-03 | Dữ liệu lần đầu tải nén qua `GET /api/snapshot`, song song lúc mở app. Mất mạng rồi nối lại thì chỉ nhận phần đã lỡ; lỡ quá nhiều hoặc server vừa khởi động lại thì tải lại đủ |
 | BR-TD-04 | Tài khoản chi nhánh, trang việc tải theo cách cũ vì dữ liệu được lọc riêng |
 | BR-TD-05 | Đổi quyền, vai trò, chi nhánh của một người thì máy đang mở của người đó nhận lại dữ liệu đúng quyền mới |
+| BR-TD-06 | Lúc mở app, màn chờ che cả trang: tên kamyhome, "Đang tải dữ liệu…"; có dữ liệu thì tự mất. Màn chờ hiện ngay, không đợi phông chữ hay tệp nào khác. Áp dụng cả màn cắt hàng của Nhân viên cắt |
+| BR-TD-07 | Quá 8 giây chưa xong: báo "Mạng đang chậm" kèm nút Tải lại, app vẫn tải tiếp và tự vào khi xong |
+| BR-TD-08 | Không gọi được máy chủ lúc mở: báo "Không kết nối được" ngay kèm nút Tải lại; có mạng lại thì tự tải lại. Đang dùng mà mất mạng thì chỉ hiện dải báo trên cùng, không che màn hình |
 
 Số đo tham khảo (500 mã, 10.000 phiếu, giả lập mạng chậm, điện thoại yếu): mở lần đầu 3,6 giây, mở lại 2,6–3,0 giây.
 

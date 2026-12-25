@@ -14,6 +14,7 @@ import crypto from "node:crypto";
 import zlib from "node:zlib";
 import { promisify } from "node:util";
 import { taoKho, conMoi, taoNhatKy } from "./tainhanh.mjs";
+import { MAN_CHO } from "./mancho.mjs";
 import { fileURLToPath } from "node:url";
 import { fileStore, mysqlStore, okName, AUDIT, ACCOUNTS } from "./store.mjs";
 import { checkConfig, effectiveEnv } from "./config-check.mjs";
@@ -1036,6 +1037,10 @@ const legacyFile = (id) => {
    Dời dấu } về cuối dòng 51. Điện thoại không đổi gì.
    Mỗi nhóm chỉ áp khi MỌI chuỗi của nhóm khớp đúng một lần (khách đã sửa file thì nhóm đó bỏ qua, nhóm khác vẫn chạy). */
 const HTML_FIXES = {
+  // CR-059: phông chữ Google tải sau, không chặn trang vẽ; mạng chậm thì màn chờ vẫn hiện ngay.
+  phong_chu: [
+    ['&display=swap" rel="stylesheet">', '&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">'],
+  ],
   // Script của app nằm trong một khối { }: biến let/const và hàm async không ra phạm vi toàn cục.
   // Mở một cửa đọc (getter, đọc lúc gọi) cho kamy-patch.js. Thiếu nhóm này thì patch tự tắt phần cần dữ liệu app.
   // Quyền xem lịch sử chỉnh sửa: ô tích trong màn Nhân viên, nhóm Quản trị.
@@ -2142,6 +2147,7 @@ function buildHtml(cut) {
   if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
+    .replace("</head><body>", () => "</head><body>" + MAN_CHO) // sau bước trên: script của màn chờ không phải chỗ chèn shim
     .replace(/<script src="(\/kamy-[\w-]+\.js)">/g, (m, p) => (Object.hasOwn(SCRIPT, p) ? `<script src="${p}?v=${scriptOf(p).tag}">` : m));
 }
 const CUT_AT = "<!--kpcut-->";

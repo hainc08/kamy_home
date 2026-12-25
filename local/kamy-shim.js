@@ -41,6 +41,11 @@
   let loaded = false;
   let loadedResolve;
   const loadedP = new Promise((r) => (loadedResolve = r));
+  // Màn chờ lúc mở app (CR-059): bỏ khi đã biết người dùng, có dữ liệu và app đã nhận xong. App lỗi giữa chừng thì cũng không che quá 3 giây.
+  Promise.all([ready, loadedP]).then(async () => {
+    for (let i = 0; i < 60 && !window.KPAPP?.loaded; i++) await new Promise((r) => setTimeout(r, 50));
+    window.kpTai?.xong();
+  }, () => window.kpTai?.loi());
   const listeners = new Set(); // { c, id?, order?, cb }
   const sending = {}, dirty = new Set(); // "bảng/id" -> số lần ghi đang gửi; bản ghi bị máy khác ghi chen vào lúc đó
   const pending = new Set();
