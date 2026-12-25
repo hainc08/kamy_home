@@ -58,10 +58,10 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-051](2026-12-25-nhap-ton-excel.md) | 25/12/2026 | Nhập tồn đầu kỳ hàng quần áo từ Excel; chi nhánh có khu nhập tồn đầu kỳ riêng | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
 | [CR-052](2026-12-25-gia-chung-man-ban.md) | 25/12/2026 | Bảng bán theo cột size, ô giá chung cạnh mã, giá riêng từng màu ở chi nhánh | Giá tự điền cho mã chưa có giá niêm yết | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
 | [CR-053](2026-12-25-nvl-theo-mau-gia-von.md) | 25/12/2026 | NVL khai riêng theo màu vẫn tính vào giá vốn khi mã đã cắt, không mất khi lưu Giá thành | Giá vốn mã đã cắt có khai NVL theo màu tăng đúng phần thiếu | Rồi, 25/12/2026 | Đã merge vào dev — commit 33181a3, ngày 25/12/2026 |
-| [CR-054](2026-12-25-viec-nho.md) | 25/12/2026 | Việc nhỏ: hỏi trước khi đóng trang đang sửa nhân viên, chặn số âm ở tab Đang sản xuất, xóa tài khoản hỏng giữa chừng, dọn câu hỏi cũ | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-055](2026-12-25-sua-gia-chi-nhanh.md) | 25/12/2026 | Ở chi nhánh, sửa mã hàng chỉ còn sửa giá bán, giá mặc định điền sẵn | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-056](2026-12-25-dinh-muc-cat.md) | 25/12/2026 | Màn cắt tự có vải lần gần nhất; định mức thợ cắt phải điền mới xác nhận được | Không đổi công thức; định mức là số thợ cắt vừa gõ | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-057](2026-12-25-mo-nhanh.md) | 25/12/2026 | Mục Nguyên vật liệu, chi phí không biến mất; mở app và cập nhật nhanh hơn | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-054](2026-12-25-viec-nho.md) | 25/12/2026 | Việc nhỏ: hỏi trước khi đóng trang đang sửa nhân viên, chặn số âm ở tab Đang sản xuất, xóa tài khoản hỏng giữa chừng, dọn câu hỏi cũ | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 32bb985, ngày 25/12/2026 |
+| [CR-055](2026-12-25-sua-gia-chi-nhanh.md) | 25/12/2026 | Ở chi nhánh, sửa mã hàng chỉ còn sửa giá bán, giá mặc định điền sẵn | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
+| [CR-056](2026-12-25-dinh-muc-cat.md) | 25/12/2026 | Màn cắt tự có vải lần gần nhất; định mức thợ cắt phải điền mới xác nhận được | Không đổi công thức; định mức là số thợ cắt vừa gõ | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
+| [CR-057](2026-12-25-mo-nhanh.md) | 25/12/2026 | Mục Nguyên vật liệu, chi phí không biến mất; mở app và cập nhật nhanh hơn | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 8e95e05, ngày 25/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
