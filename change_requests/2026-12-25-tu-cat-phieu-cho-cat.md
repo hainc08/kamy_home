@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 25/12/2026 (kèm số 40, và số 41)
 - Người yêu cầu: khách hàng
 - Spec đã chốt: Rồi (25/12/2026; docs/spec/03 BR-CO-06, BR-GV-15)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit eaf94a2, ngày 25/12/2026
 
 ## Yêu cầu (nguyên văn)
 

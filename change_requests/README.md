@@ -49,11 +49,11 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-042](2026-12-24-giao-hang-bat-buoc-khach.md) | 24/12/2026 | Nhân viên giao lập phiếu sắp hàng phải chọn khách trong danh bạ; người duyệt chỉ còn xem giá đã điền sẵn, ghi thêm chi phí phát sinh | Chi phí phát sinh shop chịu, trừ lãi | Rồi, 24/12/2026 | Đã merge vào dev — commit 18c19c6, ngày 24/12/2026 |
 | [CR-043](2026-12-24-uy-quyen-chi-nhanh.md) | 24/12/2026 | Tạo tài khoản ngay ở từng chi nhánh, quyền ở chi nhánh tách như cửa hàng chính, màn chi nhánh cùng kiểu cửa hàng chính | Không đổi công thức | Rồi, 24/12/2026 | Đã merge vào dev — commit de19f3e, ngày 24/12/2026 |
 | [CR-044](2026-12-24-tim-nhanh-trong-tro-chuyen.md) | 24/12/2026 | Gõ tên, mã, việc cần làm ở khung trò chuyện thì hiện nút mở thẳng màn đó | Không đổi công thức | Rồi, 24/12/2026 (ảnh mẫu) | Đã merge vào dev — commit 45b3254, ngày 24/12/2026 |
-| [CR-045](2026-12-25-vai-luc-tao-ma.md) | 25/12/2026 | Chọn vải, định mức ngay lúc tạo mã; mã mới có đủ giá vốn | Giá vốn ban đầu của mã có khai vải; đã cắt thật thì như cũ | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-046](2026-12-25-bao-loi-ma-sua-ma-vai.md) | 25/12/2026 | Báo đúng ký tự sai của mã; sửa đủ ô mã vải chưa có số lượng | Không có | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-047](2026-12-25-ban-nhap-du-o-size.md) | 25/12/2026 | Phiếu bán, nhập luôn hiện đủ ô size; mã chưa chia size trừ vào SL tổng | Tồn theo size; tổng tồn, giá vốn không đổi | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-048](2026-12-25-nhan-vien-ghi-vi-tri.md) | 25/12/2026 | Nhân viên giao ghi vị trí để hàng; ẩn, hiện phiếu đã xong | Không có | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-049](2026-12-25-tu-cat-phieu-cho-cat.md) | 25/12/2026 | Nhân viên cắt tự cắt không cần giao phiếu; phiếu chờ cắt ở chi tiết mã | Không có | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-045](2026-12-25-vai-luc-tao-ma.md) | 25/12/2026 | Chọn vải, định mức ngay lúc tạo mã; mã mới có đủ giá vốn | Giá vốn ban đầu của mã có khai vải; đã cắt thật thì như cũ | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
+| [CR-046](2026-12-25-bao-loi-ma-sua-ma-vai.md) | 25/12/2026 | Báo đúng ký tự sai của mã; sửa đủ ô mã vải chưa có số lượng | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
+| [CR-047](2026-12-25-ban-nhap-du-o-size.md) | 25/12/2026 | Phiếu bán, nhập luôn hiện đủ ô size; mã chưa chia size trừ vào SL tổng | Tồn theo size; tổng tồn, giá vốn không đổi | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
+| [CR-048](2026-12-25-nhan-vien-ghi-vi-tri.md) | 25/12/2026 | Nhân viên giao ghi vị trí để hàng; ẩn, hiện phiếu đã xong | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
+| [CR-049](2026-12-25-tu-cat-phieu-cho-cat.md) | 25/12/2026 | Nhân viên cắt tự cắt không cần giao phiếu; phiếu chờ cắt ở chi tiết mã | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
 | [CR-050](2026-12-25-xoa-ton-xoa-bao-cao.md) | 25/12/2026 | Xóa tồn kho theo từng nơi, xóa dữ liệu báo cáo | Chờ khách trả lời | Chưa | Chưa làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
