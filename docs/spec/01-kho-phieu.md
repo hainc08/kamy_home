@@ -159,6 +159,7 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 - BR-PH-18. **Phiếu còn thiếu thông tin** (Cài đặt, và thanh báo ở trang chủ): Admin, Chủ shop xem các phiếu đã lưu còn thiếu giá, màu, số lượng, lọc theo ngày phiếu, mở để sửa. App không tự điền giá.
 - BR-PH-19. **Bảng chọn số lượng trên điện thoại** (CR-052, thay cách xếp của CR-017): cột trái là tên màu, mỗi size một cột, + và − trên ô nhập. Hơn 5 cột thì size xuống dòng, không bao giờ vuốt ngang.
 - BR-PH-20. **Giá bán chung cạnh mã** (CR-052) ở màn chọn số lượng, cửa hàng chính và chi nhánh. Tự điền theo CR-008: giá đã bán cho khách đó tại nơi này, rồi giá niêm yết theo loại khách; chưa có giá niêm yết thì giá bán gần nhất của mã tại nơi này. Sửa giá chung thì áp cho mọi dòng của mã; giá sửa riêng từng màu ở bước sau được giữ cho tới khi gõ lại giá chung. Ở chi nhánh, giá riêng của màu thắng giá chung. Không có `s_price` thì chỉ xem.
+- BR-PH-22. **Sửa giá trong chi nhánh** (CR-055): mở mã hàng trong chi nhánh chỉ có nút Sửa giá bán (giá lẻ, giá buôn riêng, nhóm `bprice`), cần quyền Đổi giá bán ở chi nhánh đó. Ô điền sẵn giá đang áp; lưu đúng giá mặc định thì chi nhánh theo giá cửa hàng chính. Không hiện giá vốn, màu, size.
 
 **User story**
 

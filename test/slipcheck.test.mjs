@@ -1,7 +1,7 @@
 // Phiếu đủ thông tin mới được ghi (CR-017)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { slipMiss, missText, sameSlip } from "../local/slipcheck.mjs";
+import { cutMiss, slipMiss, missText, sameSlip } from "../local/slipcheck.mjs";
 
 const P = { A: { colors: ["Đen"], sizes: ["S"] }, B: { colors: [], sizes: [] } };
 const l = (o = {}) => ({ code: "A", color: "Đen", size: "S", qty: 1, unit: 1000, ...o });
@@ -37,4 +37,12 @@ test("so phiếu cũ, mới: chỉ phần người dùng nhập", () => {
   const a = { type: "out", reason: "store", lines: [l({ unit: 0, cost: 5 })] };
   assert.ok(sameSlip(a, { ...a, note: "x", lines: [l({ unit: "0", cost: 9, z0: 1 })] }));
   for (const b of [undefined, { ...a, type: "in" }, { ...a, reason: "other" }, { ...a, lines: [l({ unit: 0, qty: 2 })] }, { ...a, lines: [] }]) assert.ok(!sameSlip(a, b)); assert.ok(!sameSlip(undefined, a));
+});
+test("phiếu báo cắt thiếu định mức (CR-056)", () => {
+  const M = { V1: { fab: true }, V2: { fab: true }, C1: {} }, d = (o = {}) => ({ op: "in", stage: "cat", lines: [{ code: "A", color: "Đen", qty: 5 }, { code: "A", color: "Trắng", qty: 2 }], cfab: { "A|Đen": [{ f: "V1" }], "A|Trắng": [{ f: "V2" }] }, fper: { V1: { A: "1,2" }, V2: { A: 1 } }, ...o });
+  assert.equal(cutMiss("mprod", d(), M), "");
+  assert.equal(cutMiss("mprod", d({ fper: { V1: { A: 1.2 } } }), M), "A"); // Trắng cắt từ V2 chưa điền
+  assert.equal(cutMiss("mprod", d({ fper: {}, fbal: { V1: { per: { A: 1 } }, V2: { per: { A: 1 } } } }), M), "");
+  for (const o of [{ cfab: undefined }, { op: "ot" }, { stage: "may" }, { status: "deleted" }, { cfab: { "A|Đen": [{ f: "C1" }] }, fper: {} }]) assert.equal(cutMiss("mprod", d(o), M), "");
+  assert.equal(cutMiss("cutords", d({ fper: {} }), M), "");
 });

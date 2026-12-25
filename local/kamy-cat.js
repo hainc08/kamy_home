@@ -57,12 +57,13 @@ body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.
     const k = A().CO.find((x) => x.id === C.id);
     if (!k || key(k) === key(ord)) return;
     ready = false;
-    const p = PK(), was = {}, q = { ...p.q };
+    const p = PK(), was = {}, q = { ...p.q }, dm = JSON.parse(JSON.stringify(p.fper || {}));
     for (const l of ord.lines || []) was[l.code + "|" + l.color + "|CUT"] = (was[l.code + "|" + l.color + "|CUT"] || 0) + (+l.qty || 0);
     document.querySelectorAll("#ov.on,#ov2.on").forEach((x) => x.classList.remove("on"));
     ord = k; C.over = String(k.editedAt || k.at || "") + "|" + C.no;
     X().reset(); await X().coEdit(k, true);
     for (const [i, v] of Object.entries(q)) if (i in PK().q && +v !== (was[i] || 0)) PK().q[i] = v;
+    for (const [f, o] of Object.entries(dm)) if ((PK().fabs || []).includes(f)) for (const [c, v] of Object.entries(o)) if (parseFloat(String(v).replace(",", ".")) > 0) (PK().fper[f] ||= {})[c] = v; // định mức đã gõ (CR-056)
     A().renderProd(); head(); ready = true; keep();
     A().toast("Shop vừa sửa phiếu này. Xem lại màu và số lượng trước khi xác nhận.", 7000);
   };

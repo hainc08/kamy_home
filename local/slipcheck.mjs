@@ -4,6 +4,13 @@
  */
 // Loại phiếu bắt buộc có giá. Nhập ban đầu, nhập từ hoàn thiện, kiểm kê, chuyển nội bộ: giá 0 là đúng.
 export const needInfo = (c, d) => (c === "moves" ? ["out", "ret", "rets"].includes(d?.type) || (d?.type === "in" && !["init", "prod"].includes(d.reason)) : c === "bmoves" && ["out", "ret", "buy"].includes(d?.type)); // buy: phiếu nhập NCC đang soạn ở chi nhánh, lưu xuống là loại in
+// Phiếu báo cắt (CR-056): dòng màu nào đã chọn vải thì mã đó phải có định mức của vải đó. Trả về mã đầu tiên còn thiếu.
+export function cutMiss(c, d, mats = {}) {
+  if (c !== "mprod" || d?.op !== "in" || d.stage !== "cat" || !d.cfab || d.status === "deleted") return "";
+  const per = (f, code) => [d.fbal?.[f]?.per?.[code], d.fper?.[f]?.[code]].some((v) => parseFloat(String(v ?? "").replace(",", ".")) > 0);
+  const l = (d.lines || []).find((x) => +x.qty > 0 && (d.cfab[x.code + "|" + x.color] || []).some((y) => mats[y.f]?.fab && !per(y.f, x.code)));
+  return l ? l.code : "";
+}
 export function slipMiss(c, d, products = {}) {
   if (!needInfo(c, d)) return [];
   const free = c === "moves" && d.type === "out" && d.reason === "other", L = Array.isArray(d.lines) ? d.lines : [], out = []; // xuất khác: app tính 0 đ

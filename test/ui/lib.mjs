@@ -53,7 +53,7 @@ export async function openChrome() {
       });
       await Promise.all([S("Runtime.enable"), S("Page.enable"), S("Fetch.enable", { patterns: ["/", "/viec/cat*", "/vai/app.js"].map((x) => ({ urlPattern: base + x, requestStage: "Response" })) }),
         S("Emulation.setDeviceMetricsOverride", vp), S("Page.addScriptToEvaluateOnNewDocument", { source: init + ";\n" + HELPERS })]);
-      await S("Network.enable"); await S("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] }); // phông chữ ngoài làm trang chờ mạng
+      await S("Network.enable"); await S("Network.setCacheDisabled", { cacheDisabled: true }); await S("Network.setBlockedURLs", { urls: ["*fonts.googleapis.com*", "*fonts.gstatic.com*"] }); // phông chữ ngoài làm trang chờ mạng
       if (cookie) await S("Network.setCookie", { name: cookie.split("=")[0], value: cookie.split("=").slice(1).join("="), url: base });
       pg.run = async (fn, ...args) => {
         const src = typeof fn === "function" ? `(${fn})(${args.map((a) => JSON.stringify(a)).join(",")})` : fn;

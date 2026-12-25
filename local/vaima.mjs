@@ -19,10 +19,11 @@ export function vkQty(k, f, colors) {
   const L = colors.flatMap((c) => vkOf(k, c).filter((x) => x.f === f));
   return L.length ? Math.round((L.reduce((a, x) => a + (+x.q || 0), 0) / L.length) * 10000) / 10000 : 0;
 }
-// Màu → vải để màn cắt tự chọn (products.cfab); màu vải đã nhớ thì giữ.
-export function vkCfab(k, colors, old = {}) {
+// Màu → vải để màn cắt tự chọn (products.cfab); màu vải đã nhớ thì giữ. k0: bản khai trước khi sửa, màu nào không đổi vải thì giữ vải của lần cắt gần nhất (CR-056).
+export function vkCfab(k, colors, old = {}, k0 = null) {
+  const ma = (x, c) => vkOf(x, c).map((y) => y.f).sort().join();
   const o = { ...old };
-  for (const c of colors) { const L = vkOf(k, c); if (L.length) o[c] = L.map((x) => ({ f: x.f, fc: vkArr(old[c]).find((y) => y.f === x.f)?.fc || "" })); }
+  for (const c of colors) { const L = vkOf(k, c); if (L.length && !(k0 && vkArr(old[c]).length && ma(k, c) === ma(k0, c))) o[c] = L.map((x) => ({ f: x.f, fc: vkArr(old[c]).find((y) => y.f === x.f)?.fc || "" })); }
   return o;
 }
 // Giá gia công 1 cái của một khâu: trung bình các màu (giá riêng của màu, không có thì giá chung).

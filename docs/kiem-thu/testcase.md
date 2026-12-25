@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 562 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 578 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -607,6 +607,24 @@ File `test/ui/z-cuoc.mjs`, 6 ca.
 | CU-05 | CR-041 nghiệm thu 5 | Cao | Phiếu cũ giữ cước trong nợ NCC; sửa phiếu và chọn bên vận chuyển thì mới tách | Phiếu cũ 4.000.000 gồm cước 500.000 | Xem số; mở sửa, lưu không chọn; mở sửa, chọn Xe Hải, lưu | Nợ NCC 4.000.000 tới khi chọn Xe Hải; rồi 3.500.000 và 500.000 |
 | CU-06 | CR-041 trả đủ ngay | TB | Trả đủ cước lúc nhập, không chọn bên vận chuyển: quỹ trừ ngay, không vào chi phí, không sửa thẳng được khoản tiền |  | Nhập vải cước 500.000 bấm Trả đủ cước; mở khoản tiền ở Chi phí, vốn | Quỹ −500.000, chi phí 0, nợ NCC 3.500.000; khoản tiền không có nút Sửa, Xóa |
 
+## CR-056: màn báo cắt tự chọn lại vải, định mức để trống cho người cắt điền
+
+File `test/ui/z-dinhmuc.mjs`, 11 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
+| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
+| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: người cắt báo xong thì trừ kho cả phần đó, giống hệt thủ kho báo | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem trừ 100, cúc trừ 740; mọi phiếu giống nhau từng trường |
+| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
+| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
+| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
+| DM-01 | Yêu cầu 46 | Cao | Người cắt mở phiếu: vải có sẵn, định mức để trống; chưa điền thì không xác nhận được | Phiếu ghi V1, dự tính 1,2 m | Mở phiếu, bấm Tiếp tục khi chưa điền; điền 1,25 rồi xác nhận | Ô định mức trống, có ghi số trước 1,2; báo chưa điền; phiếu lưu định mức 1,25 |
+| DM-02 | Yêu cầu 46 | Cao | Thủ kho cắt lần tiếp theo: tự có vải lần gần nhất; đổi vải thì nhớ vải mới; định mức luôn phải điền | AO-01 đã nhớ vải V1, định mức cũ 1,4 | Tạo phiếu cắt, thêm AO-01; đổi màu Đen sang V2; lưu; mở phiếu khác | V1 tự có; lần sau Đen là V2, Trắng là V1; khi báo cắt định mức trống |
+| DM-03 | Yêu cầu 46 | Cao | Phiếu người cắt tự lập (chưa ghi vải): mở ra vẫn tự có vải đã nhớ | Phiếu không ghi vải; AO-01 nhớ V1 | Người cắt mở phiếu | Hai màu đều có V1, định mức trống |
+| DM-04 | Yêu cầu 46 | Cao | Hai màu hai vải: điền một ô vẫn chưa đủ; server cũng chặn phiếu thiếu định mức | Đen dùng V1, Trắng dùng V2 | Chỉ điền định mức V1, bấm Tiếp tục; gửi thẳng phiếu thiếu lên server | Báo thiếu, không mở hộp xác nhận; server trả 422 |
+| DM-05 | Yêu cầu 46 | TB | Shop sửa phiếu lúc người cắt đang điền: định mức đã gõ còn nguyên | Người cắt đã gõ 1,25 | Shop đổi ghi chú phiếu | Ô định mức vẫn 1,25 |
+
 ## CR-018: đối chiếu thừa, thiếu lúc hoàn thiện nhập kho; chọn nơi chịu; danh sách ở phần công nợ
 
 File `test/ui/z-doichieu.mjs`, 5 ca.
@@ -649,6 +667,30 @@ File `test/ui/z-giaban.mjs`, 6 ca.
 | GB-05 | CR-008 D3, D4, D8 | Cao | Thẻ mã hàng có mục Giá bán; Chủ shop đặt giá riêng cho Q1 rồi dùng lại giá xưởng | AO-01 giá lẻ 200.000; chưa có giá chi nhánh | Mở AO-01 → Giá bán → Q1 Đổi → giá lẻ 230.000 → Lưu; Đổi → Dùng lại giá xưởng | Bảng ghi Q1 230.000 (riêng), Q2 200.000 (theo xưởng); dùng lại giá xưởng thì Q1 về 200.000 |
 | GB-06 | CR-008 D2 | Vừa | Thẻ khách có Loại khách; đổi Khách Hai thành khách buôn; đổi nhiều khách cùng lúc | Khách Một, Khách Hai là khách lẻ | Mở thẻ Khách Hai → Loại khách Đổi → Khách buôn → Lưu; Đổi → Đổi nhiều khách → chọn tất cả → Khách lẻ | Khách Hai thành khách buôn; sau đó cả hai về khách lẻ |
 
+## CR-055: trong chi nhánh, sửa mã hàng chỉ còn sửa giá bán của chi nhánh
+
+File `test/ui/z-giacn.mjs`, 17 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CR-01 | CR-009 A6 | Cao | Lãi gộp, giá vốn, tồn, nợ của chi nhánh trên máy nhân viên chi nhánh khớp máy Chủ shop | Q1 có đủ loại phiếu, hai lô giá khác nhau ở cửa hàng chính; nhân viên Q1 được xem lợi nhuận | Mở báo cáo Q1 trên hai máy; bán thêm một phiếu | Mọi số bằng nhau, trước và sau |
+| CR-02 | CR-009 A2, A3 | Cao | Nhân viên chi nhánh bán hàng bình thường, máy không có giá vốn, thấy tồn cửa hàng chính | Nhân viên bán hàng gán vào Q1 | Mở chi nhánh, bán 2 cái cho Khách Q1 | Lưu được; phiếu trên server có giá vốn; máy không có giá vốn |
+| CR-03 | CR-009 mục 25 | Cao | Admin tạo tài khoản Cửa hàng chi nhánh, phải chọn chi nhánh; đăng nhập vào thẳng trang chủ chi nhánh | Hai chi nhánh Q1, Q2 | Nhân viên → Tạo tài khoản → vai trò Cửa hàng chi nhánh, chọn Q1; đăng nhập bằng tài khoản đó | Trang chủ Q1 có nút bán, sắp hàng, menu 7 mục; mỗi mã có tồn chi nhánh và cửa hàng chính; không có vải, sản xuất |
+| CR-04 | CR-009 B | Cao | Phiếu sắp hàng riêng của chi nhánh: lập, sửa, chuyển thành phiếu bán; cửa hàng chính không lẫn | Tài khoản Cửa hàng chi nhánh Q1 | Lập phiếu sắp 2 cái cho Khách Q1, sửa thành 1, chuyển thành phiếu bán | Tồn không đổi khi sắp; bán xong tồn trừ 1, phiếu sắp ghi Đã bán; danh sách phiếu sắp của cửa hàng chính trống |
+| CR-05 | CR-009 B2 | Cao | Thanh toán, Bàn giao của chi nhánh tách riêng | Tài khoản Q1 và Admin cùng mở | Q1 thu nợ 100.000, gửi tin bàn giao; Admin chọn nơi làm việc Q1 | Khoản thu nằm ở Thanh toán của Q1; tin không vào Bàn giao cửa hàng chính; Admin thấy cả hai khi chọn Q1 |
+| CR-06 | CR-009 B5 | Cao | Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả | Nhân viên Q1 không có quyền Xem báo cáo, Xem khách | Mở chi nhánh, mở một phiếu bán, In tem | Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1 |
+| CR-07 | CR-009 B1 | Vừa | Màn chi nhánh không tràn ngang ở 360 px và trên máy tính | Admin | Mở từng mục của chi nhánh ở 360 px và trên máy tính | Không tràn, nút cao từ 44 px |
+| CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
+| CR-09 | CR-009 D | Cao | Bảng lương riêng từng chi nhánh; trùng người trùng tháng thì hỏi lại | Chưa có lương | Q1 → Ghi lương: Lan 7.800.000, nghỉ 2 ngày; ghi lần nữa ở cửa hàng chính | Lương 7.200.000, một khoản của Q1; lần hai hỏi lại, bấm hủy thì không ghi |
+| CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
+| CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
+| CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
+| CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
+| GCN-01 | Yêu cầu 45 | Cao | Nhân viên chi nhánh sửa mã hàng: chỉ sửa được giá bán, giá mặc định điền sẵn | Nhân viên Q1 có quyền Sửa mã và Đổi giá bán; AO-01 giá lẻ 200.000 | Q1 → AO-01 → Sửa giá bán → 180.000 → Lưu | Ô giá có sẵn 200.000; lưu xong Q1 bán 180.000, cửa hàng chính vẫn 200.000; không thấy giá vốn, màu, size |
+| GCN-02 | Yêu cầu 45 | Cao | Mở hộp giá rồi lưu mà không đổi: chi nhánh vẫn theo giá cửa hàng chính | Q1 chưa có giá riêng | Sửa giá bán → Lưu ngay; rồi đặt 180.000; rồi gõ lại 200.000 | Không tạo giá riêng; gõ lại đúng giá mặc định thì bỏ giá riêng, sau này cửa hàng chính đổi giá thì Q1 theo |
+| GCN-03 | Yêu cầu 45 | Cao | Admin đứng trong chi nhánh cũng chỉ sửa giá; cửa hàng chính vẫn sửa mã như cũ | Admin | Mở AO-01 trong Q1, rồi mở AO-01 ở Kho | Trong Q1 là Sửa giá bán; ở Kho vẫn có Sửa mã, màu, size, ảnh |
+| GCN-04 | Yêu cầu 45 | Cao | Nhân viên chi nhánh gọi thẳng form sửa mã (qua AI, bản nháp): vẫn ra hộp giá; không có quyền đổi giá thì không có nút, server chặn | Nhân viên Q1 | Mở form sửa mã bằng đường khác; gửi thẳng lệnh sửa mã, sửa giá | Hộp giá thay cho form; server trả 403 |
+
 ## Hai giao diện trong một app: Sản xuất quần áo / bán hàng và Bán vải (CR-037)
 
 File `test/ui/z-giaodien.mjs`, 5 ca.
@@ -674,38 +716,34 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 | KG-05 | CR-042, CR-027 (việc nhỏ) | Cao | Nhân viên giao sửa phiếu đúng lúc người duyệt đang mở: báo và không bán theo số cũ | Chủ shop đang duyệt phiếu 2 cái | Nhân viên giao sửa thành 5 cái; chủ shop bấm xác nhận | Báo “vừa sửa phiếu sắp hàng này”, không có đơn bán, kho không đổi |
 | KG-06 | CR-042 câu 2, CR-012 | Cao | Đơn đã giao cho người đi giao: lúc xác nhận cuối cũng ghi được chi phí phát sinh | Phiếu của Chị Hoà giao cho Bạn giao1, đã giao xong 2 cái | Chủ shop mở đơn giao, chi phí 25.000, Xác nhận | Đơn bán 300.000 và một khoản chi 25.000 đã trả |
 
-## Nhân viên cắt tự hoàn thành phiếu cắt, vải trừ ngay (CR-011)
+## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
 
-File `test/ui/z-nguoicat.mjs`, 6 ca.
+File `test/ui/z-monhanh.mjs`, 7 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
-| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
-| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: người cắt báo xong thì trừ kho cả phần đó, giống hệt thủ kho báo | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem trừ 100, cúc trừ 740; mọi phiếu giống nhau từng trường |
-| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
-| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
-| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
+| MN-01 | Yêu cầu 47 | Cao | Kế toán: nút Nguyên vật liệu / chi phí hiện một lần rồi giữ nguyên | Tài khoản Kế toán | Mở app, theo dõi nút theo từng khung hình | Chỉ ẩn lúc chưa có quyền, rồi hiện hẳn; không mất rồi hiện lại |
+| MN-02 | Yêu cầu 47 | Cao | Chủ shop: nút Nguyên vật liệu / chi phí hiện một lần rồi giữ nguyên | Tài khoản Chủ shop | Mở app, theo dõi nút theo từng khung hình | Chỉ ẩn lúc chưa có quyền, rồi hiện hẳn; không mất rồi hiện lại |
+| MN-03 | Yêu cầu 47 | Cao | Admin: nút Nguyên vật liệu / chi phí hiện một lần rồi giữ nguyên | Tài khoản Admin | Mở app, theo dõi nút theo từng khung hình | Chỉ ẩn lúc chưa có quyền, rồi hiện hẳn; không mất rồi hiện lại |
+| MN-04 | Yêu cầu 47 | Cao | Người không có quyền xem chi phí: nút không lóe lên lúc mở app | Quản lý sản xuất | Mở app | Nút không hiện lần nào |
+| MN-05 | Yêu cầu 47 | Cao | Đang mở mà được cấp hoặc bị tắt quyền: nút đổi theo ngay | Quản lý sản xuất đang mở app | Admin bật rồi tắt quyền Xem chi phí | Nút hiện rồi mất, không cần tải lại |
+| MN-06 | Yêu cầu 47, NFR-07 | Cao | Mất mạng đúng lúc server vừa lưu xong: màn hình tự lấy lại đúng số trên máy chủ | Đang mở app | Thêm khách, server đã lưu nhưng câu trả lời bị mất | Trong 3 giây màn hình có khách đó như trên máy chủ |
+| MN-07 | Yêu cầu 47, NFR-06 | Cao | Server khởi động lại (cập nhật bản mới): máy đang mở tự nối lại và nhận số mới | App đang mở | Khởi động lại server, máy khác sửa tồn thành 7 | App thành 7, không cần tải lại |
+
+## Nhân viên cắt tự hoàn thành phiếu cắt, vải trừ ngay (CR-011)
+
+File `test/ui/z-nguoicat.mjs`, 0 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+
 
 ## CR-050 xóa để thử, CR-051 tồn đầu kỳ từ Excel và ở chi nhánh, CR-052 ô giá chung màn bán
 
-File `test/ui/z-nhapthu.mjs`, 22 ca.
+File `test/ui/z-nhapthu.mjs`, 9 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| CR-01 | CR-009 A6 | Cao | Lãi gộp, giá vốn, tồn, nợ của chi nhánh trên máy nhân viên chi nhánh khớp máy Chủ shop | Q1 có đủ loại phiếu, hai lô giá khác nhau ở cửa hàng chính; nhân viên Q1 được xem lợi nhuận | Mở báo cáo Q1 trên hai máy; bán thêm một phiếu | Mọi số bằng nhau, trước và sau |
-| CR-02 | CR-009 A2, A3 | Cao | Nhân viên chi nhánh bán hàng bình thường, máy không có giá vốn, thấy tồn cửa hàng chính | Nhân viên bán hàng gán vào Q1 | Mở chi nhánh, bán 2 cái cho Khách Q1 | Lưu được; phiếu trên server có giá vốn; máy không có giá vốn |
-| CR-03 | CR-009 mục 25 | Cao | Admin tạo tài khoản Cửa hàng chi nhánh, phải chọn chi nhánh; đăng nhập vào thẳng trang chủ chi nhánh | Hai chi nhánh Q1, Q2 | Nhân viên → Tạo tài khoản → vai trò Cửa hàng chi nhánh, chọn Q1; đăng nhập bằng tài khoản đó | Trang chủ Q1 có nút bán, sắp hàng, menu 7 mục; mỗi mã có tồn chi nhánh và cửa hàng chính; không có vải, sản xuất |
-| CR-04 | CR-009 B | Cao | Phiếu sắp hàng riêng của chi nhánh: lập, sửa, chuyển thành phiếu bán; cửa hàng chính không lẫn | Tài khoản Cửa hàng chi nhánh Q1 | Lập phiếu sắp 2 cái cho Khách Q1, sửa thành 1, chuyển thành phiếu bán | Tồn không đổi khi sắp; bán xong tồn trừ 1, phiếu sắp ghi Đã bán; danh sách phiếu sắp của cửa hàng chính trống |
-| CR-05 | CR-009 B2 | Cao | Thanh toán, Bàn giao của chi nhánh tách riêng | Tài khoản Q1 và Admin cùng mở | Q1 thu nợ 100.000, gửi tin bàn giao; Admin chọn nơi làm việc Q1 | Khoản thu nằm ở Thanh toán của Q1; tin không vào Bàn giao cửa hàng chính; Admin thấy cả hai khi chọn Q1 |
-| CR-06 | CR-009 B5 | Cao | Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả | Nhân viên Q1 không có quyền Xem báo cáo, Xem khách | Mở chi nhánh, mở một phiếu bán, In tem | Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1 |
-| CR-07 | CR-009 B1 | Vừa | Màn chi nhánh không tràn ngang ở 360 px và trên máy tính | Admin | Mở từng mục của chi nhánh ở 360 px và trên máy tính | Không tràn, nút cao từ 44 px |
-| CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
-| CR-09 | CR-009 D | Cao | Bảng lương riêng từng chi nhánh; trùng người trùng tháng thì hỏi lại | Chưa có lương | Q1 → Ghi lương: Lan 7.800.000, nghỉ 2 ngày; ghi lần nữa ở cửa hàng chính | Lương 7.200.000, một khoản của Q1; lần hai hỏi lại, bấm hủy thì không ghi |
-| CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
-| CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
-| CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
-| CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
 | XT-01 | CR-050 | Cao | Xóa tồn kho: chọn một nơi thì chỉ nơi đó về 0; chọn tất cả thì mọi nơi về 0; doanh thu, công nợ, quỹ không đổi | Cửa hàng chính và Q1 đều có hàng, có nợ | Xóa tồn ở cửa hàng chính; rồi xóa tất cả | Lần đầu chỉ cửa hàng chính về 0, lần hai Q1 về 0; doanh thu, nợ, quỹ giữ nguyên |
 | XT-02 | CR-050 | Cao | Xóa dữ liệu báo cáo: doanh thu, công nợ, quỹ về 0, số tồn giữ nguyên | Như trên | Bấm Xóa dữ liệu báo cáo | Doanh thu, nợ, quỹ 0; tồn từng nơi như cũ |
 | XL-01 | CR-051 | Cao | Nhập tồn từ Excel ở cửa hàng chính: dòng sai báo đỏ, không nhập; dòng đúng vào tồn | AO-01 màu Đen, Trắng | Đưa bảng 4 dòng: 2 đúng, 1 trùng, 1 sai mã | 1 dòng đỏ; lưu xong Đen S 12, Trắng M 3; chưa bấm lưu thì chưa ghi gì |
@@ -875,7 +913,7 @@ File `test/ui/z-vaima.mjs`, 8 ca.
 | --- | --- | --- | --- | --- | --- | --- |
 | VM-01 | CR-045 | Cao | Tạo mã có vải chung, vải phụ, vải riêng của màu: giá vốn đủ vải, NVL, công; hàng tồn mang đúng giá vốn | Vải VA 40.000, VB 50.000, LOT 10.000 đ/m; cúc 500 đ | Tạo A01 màu Đen, Trắng; vải chung VA 1,3 + LOT 0,5; màu Trắng VB 1,2; cúc 4; cắt 3.000, may 20.000; tồn 10; Lưu | Vải 61.000 + NVL 2.000 + công 23.000 = 86.000; phiếu tồn đầu, giá vốn mã đều 86.000, không trừ kho vải |
 | VM-02 | CR-045 | Cao | Sửa mã: đổi định mức thì giá vốn đổi theo; bỏ hết vải thì mở lại ô giá vốn | A1 đã khai vải, giá vốn 86.000 | Sửa mã, vải chung VA 1,3 → 2; Lưu. Sửa tiếp, bỏ hết vải; Lưu | Trung bình các màu tính lại: 100.000; bỏ vải thì còn NVL |
-| VM-03 | CR-045 | Cao | Màn cắt tự chọn vải, tự điền định mức đã khai | A1 đã khai vải, chưa cắt lần nào | Cắt hàng, thêm mã A1 | Đủ ba vải; định mức VA 1,3, VB 1,2, LOT 0,5 |
+| VM-03 | CR-045 | Cao | Lập phiếu cắt: tự chọn vải, điền sẵn định mức dự tính đã khai | A1 đã khai vải, chưa cắt lần nào | Cắt hàng, thêm mã A1 | Đủ ba vải; định mức VA 1,3, VB 1,2, LOT 0,5 |
 | VM-04 | CR-045 | Cao | Đã có phiếu cắt thật thì giá vốn lấy vải thực tế, không cộng vải khai lúc tạo mã | A1 khai vải 61.000; một phiếu cắt 100 cái dùng 150 m VA | Xem giá thành A1 | Vải thực tế 60.000, tổng 85.000; lưu lại giá thành không mất vải đã khai |
 | VM-05 | CR-045 | TB | Thiếu định mức, chỉ có vải phụ thì báo; người không có quyền giá thành không thấy ô vải |  | Chọn VA không gõ mét, Xong; đổi VA thành vải phụ, Xong | Báo rõ thiếu gì, hộp còn mở |
 | VM-06 | CR-053 | Cao | NVL khai riêng theo màu, mã đã có phiếu cắt thật: vẫn tính vào giá vốn, lưu Giá thành không mất | A1 dùng cúc 2.000 đ; màu Trắng thêm 4 tem 1.000 đ (trung bình 2.000 đ/cái) | Xem Giá thành A1, sửa cúc 4 → 6, Lưu | Trước khi sửa 87.000 đ, sau khi sửa thêm 1.000 đ; giá vốn mã theo đúng số đó; phần theo màu còn nguyên |

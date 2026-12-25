@@ -14,6 +14,12 @@
   const ORIGIN = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  // Sao chép dữ liệu đã là JSON (bộ nhớ đệm), nhanh hơn clone nhiều lần. Kết quả giống hệt.
+  const copy = (v) => {
+    if (v === null || typeof v !== "object") return v;
+    if (Array.isArray(v)) { const a = new Array(v.length); for (let i = 0; i < v.length; i++) a[i] = copy(v[i]); return a; }
+    const o = {}; for (const k in v) { if (k === "__proto__") return clone(v); o[k] = copy(v[k]); } return o;
+  };
   const newId = () => {
     const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     const b = crypto.getRandomValues(new Uint8Array(20));
@@ -53,7 +59,7 @@
   window.kpResnap = notify; // liveDb của app gọi khi server đã nhận một lần ghi (HTML_FIXES.hai_may_cung_luc)
   const docSnap = (c, id) => {
     const d = cache[c] && cache[c][id];
-    return { id, exists: d !== undefined, ref: docRef(c, id), data: () => clone(d), metadata: { fromCache: false, hasPendingWrites: false } };
+    return { id, exists: d !== undefined, ref: docRef(c, id), data: () => copy(d), metadata: { fromCache: false, hasPendingWrites: false } };
   };
   function colSnap(c, order) {
     let ids = Object.keys(cache[c] || {});
@@ -114,6 +120,24 @@
     };
     CUT.soon = () => { clearTimeout(t); t = setTimeout(() => CUT.pull().catch(() => CUT.soon()), loaded ? 300 : 0); };
   }
+  let last = "", live = null; // mã lần nhận cuối; kết nối đang mở
+  function whole(docs) {
+    cache = docs;
+    // App chép bảng lương vào máy để mở nhanh: người không được xem thì xóa bản chép cũ
+    if (!cache.settings?.expmulti) try { for (const k of Object.keys(localStorage)) if (k.startsWith("expmulti:")) localStorage.removeItem(k); } catch { /* máy chặn bộ nhớ */ }
+    if (!loaded) { loaded = true; loadedResolve(); }
+    notify("*");
+  }
+  // Mở app: tải dữ liệu một lần có nén rồi mới nghe thay đổi. Không tải được (hoặc là chi nhánh: 204) thì nhận qua /api/events như cũ.
+  async function start() {
+    if (!CUT) try {
+      const r = await fetch("/api/snapshot", { cache: "no-store" });
+      if (r.status === 200) { const b = await r.json(); last = b.id; whole(b.docs); }
+    } catch { /* nhận qua /api/events */ }
+    connect();
+  }
+  // Không biết lần ghi vừa rồi đã tới server chưa: bỏ mã cũ, lấy lại toàn bộ khi có mạng.
+  function resync() { if (CUT || !live) return; live.close(); last = ""; connect(); }
   function connect() {
     if (CUT) {
       const es = new EventSource("/api/viec/events?cat=1");
@@ -122,21 +146,18 @@
       es.onerror = () => { netBar(true); if (es.readyState === EventSource.CLOSED) setTimeout(connect, 3000); };
       return CUT.soon();
     }
-    const es = new EventSource("/api/events");
+    // Có mã lần nhận cuối thì server chỉ gửi phần đã lỡ (CR-057). Trình duyệt tự nối lại thì nó tự gửi mã đó.
+    const es = (live = new EventSource("/api/events" + (last ? "?last=" + encodeURIComponent(last) : "")));
     es.onopen = () => { if (navigator.onLine !== false) netBar(false); };
-    es.addEventListener("snapshot", (e) => {
-      cache = JSON.parse(e.data);
-      // App chép bảng lương vào máy để mở nhanh: người không được xem thì xóa bản chép cũ
-      if (!cache.settings?.expmulti) try { for (const k of Object.keys(localStorage)) if (k.startsWith("expmulti:")) localStorage.removeItem(k); } catch { /* máy chặn bộ nhớ */ }
-      if (!loaded) { loaded = true; loadedResolve(); }
-      notify("*");
-    });
+    es.addEventListener("du", (e) => { last = e.lastEventId; });
+    es.addEventListener("snapshot", (e) => { last = e.lastEventId; whole(JSON.parse(e.data)); });
     es.addEventListener("ver", (e) => {
       if (+e.data === VER) return;
       const up = () => (formOpen() ? setTimeout(up, 5000) : location.reload());
       up();
     });
     es.addEventListener("op", (e) => {
+      if (e.lastEventId) last = e.lastEventId;
       const op = JSON.parse(e.data);
       const k = op.c + "/" + op.id;
       // Bản của chính máy này đã có sẵn trong bộ nhớ, trừ khi máy khác vừa ghi chen vào lúc đang gửi: lấy lại bản server trả ở lần ghi cuối.
@@ -219,6 +240,7 @@
       if (dirty.has(sk)) dirty.delete(sk); // máy khác vừa ghi: bộ nhớ đang giữ đúng bản của server
       else if (prev === undefined) delete t[id]; else t[id] = prev;
       notify(c);
+      if (!r) resync();
       const b = r ? await r.json().catch(() => ({})) : {};
       if (r && (r.status === 409 || r.status === 422)) throw Object.assign(err("busy", b.error), { kpMsg: "Chưa lưu được: " + b.error + "." });
       throw err(b.error || "unavailable", r && r.status === 403 ? "Không có quyền ghi" : r && r.status === 428 ? "Chưa nhập mật mã và lý do nên chưa lưu" : "Không lưu được, kiểm tra server");
@@ -377,7 +399,9 @@
   });
 
   const services = { db, user, sample: null, sample_tay: CUT ? null : sampleTay, assets: CUT ? null : assets, downloads, dictation: makeDictation() };
-  ready.then(connect);
+  if (CUT) ready.then(connect); else start(); // không chờ /api/me: chưa đăng nhập thì getMe tự tải lại trang
+  // Quay lại bằng nút Back sau khi đăng xuất: trình duyệt dựng lại trang cũ từ bộ nhớ, phải tải lại
+  if (typeof addEventListener === "function") addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
   window.claude = {
     use: async (name) => {
       if (name === "db" || name === "user" || name === "assets") await ready;

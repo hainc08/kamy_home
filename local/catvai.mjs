@@ -4,6 +4,7 @@
  * Giá, tồn mới, người làm, giờ, trạng thái do server điền; công thức giá theo fabColOf, fabBalSnap, fabWriteOff của app.
  */
 import crypto from "node:crypto";
+import { cutMiss } from "./slipcheck.mjs";
 
 const isO = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const own = (o, k) => (o && typeof k === "string" && Object.hasOwn(o, k) ? o[k] : undefined);
@@ -153,6 +154,8 @@ export function cutDone(db, who, b, newId, now = Date.now()) {
   // Phiếu báo cắt
   const fabs = (Array.isArray(doc.fabs) ? doc.fabs : []).filter(isFab), cfab = {};
   for (const [k, a] of Object.entries(isO(doc.cfab) ? doc.cfab : {})) if (codes.includes(k.split("|")[0]) && Array.isArray(a)) { const L = a.filter((x) => isFab(x?.f)).map((x) => ({ f: x.f, fc: str(x.fc, 80) })); if (L.length) cfab[k] = L; }
+  const thieu = cutMiss("mprod", { op: "in", stage: "cat", lines, cfab, fbal }, db.mats);
+  if (thieu) return bad(422, `Mã ${thieu} chưa điền định mức vải (số mét cho 1 cái). Điền rồi bấm lại`);
   const fact = map(isO(doc.fact) ? doc.fact : {}, (v, f) => (isFab(f) && num(v?.plan) && num(v?.act) ? { plan: v.plan, act: v.act } : undefined));
   const fper = map(isO(doc.fper) ? doc.fper : {}, (v, f) => (isFab(f) && nums(v, (c) => !!own(db.products, c)) ? v : undefined));
   const frsel = map(isO(doc.frsel) ? doc.frsel : {}, (v, f) => (isFab(f) && Array.isArray(v) ? v.filter((k) => own(roll(f), k)) : undefined));

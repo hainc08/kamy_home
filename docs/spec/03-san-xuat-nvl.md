@@ -190,6 +190,9 @@ US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn g
 
 **Vải khai lúc tạo mã (CR-045).** Form tạo, sửa mã: dòng "Vải, định mức / cái" ở khung giá chung và ô vải ở cột Cắt của từng màu; bấm vào chọn mã vải đã có, gõ số mét cho 1 cái, thêm được vải phụ. Cần quyền `f_edit`.
 
+**Vải và định mức lúc cắt (CR-056).** Màn cắt tự chọn vải từng màu theo lần cắt gần nhất (`products.cfab`), chưa có thì theo vải khai lúc tạo mã (`bom.vkh`). Lập phiếu: định mức điền sẵn số dự tính. Báo đã cắt: ô định mức để trống, số cũ ghi bên cạnh; mọi vải đang dùng ở màu có số lượng phải có định mức mới xác nhận được, thiếu thì server trả 422.
+
+
 - BR-GT-10. Vải chính riêng của một màu thay vải chính chung ở màu đó; vải phụ chung và riêng cộng thêm.
 - BR-GT-11. Tiền vải 1 cái = trung bình các màu đã khai (Σ mét × giá hiện tại của vải). Giá vốn = vải + NVL + tiền công; khâu chưa có phiếu trả hàng thì lấy giá gia công khai ở mã. Tạo mã kèm số tồn thì hàng tồn mang giá vốn này.
 - BR-GT-12. Có phiếu cắt thật thì bỏ vải khai, lấy bình quân vải thực tế của mọi lần cắt (cách tính cũ). Lô nhập kho từ hoàn thiện chỉ tính tiền công thật của lô.

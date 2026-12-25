@@ -29,15 +29,16 @@ const snapshot = async () => {
 before(async () => { srv = await startServer({ env: { KAMY_AUTH: "none" } }); BASE = srv.base; });
 after(async () => { await srv?.stop(); });
 
+const trang = async () => (await (await fetch(BASE + "/")).text()).replace(/(\/kamy-[\w-]+\.js)\?v=[\w-]+"/g, '$1"'); // bỏ phiên bản (CR-057, kiểm ở nhanh.test.mjs)
 test("GET / chèn kamy-shim.js trước thẻ <script> đầu tiên", async () => {
-  const html = await (await fetch(BASE + "/")).text();
+  const html = await trang();
   const i = html.indexOf('<script src="/kamy-shim.js"></script>');
   assert.ok(i > 0);
   assert.equal(html.indexOf("<script>"), html.indexOf("<script>", i));
 });
 
 test("GET / sửa ngoặc @media(max-width:520px) của prototype để CSS chung có hiệu lực trên máy tính", async () => {
-  const html = await (await fetch(BASE + "/")).text();
+  const html = await trang();
   assert.ok(html.includes("#back span{font-size:14px}}\n.kq{"), "đóng @media ngay sau dòng 51");
   assert.ok(html.includes("#sh2 [data-back]{color:var(--ac);background:var(--acs);border:2px solid var(--ac);font-weight:800}\n#stat{"), "bỏ ngoặc thừa cuối dòng 66");
   assert.ok(html.includes("APP_LINK=location.origin+'/';"), "link trỏ về domain đang chạy");
@@ -54,7 +55,7 @@ test("GET /healthz trả ok và số bản ghi", async () => {
 });
 
 test("GET / áp đủ các nhóm HTML_FIXES và chèn kamy-patch.js trước </body>", async () => {
-  const html = await (await fetch(BASE + "/")).text();
+  const html = await trang();
   assert.ok(html.includes("window.KPAPP={get isOwn(){return isOwn}"), "mở cửa đọc biến app cho kamy-patch.js");
   assert.ok(html.includes("if(ch[k]<0&&dv<0&&!opt.neg)short.push("), "tồn âm vẫn cho phiếu làm tồn tăng");
   assert.ok(html.includes("const kpR=cnt?await kpNegReason(code,lines,p):{r:''};if(!kpR)return;"), "kiểm kê hỏi lý do khi sửa ô âm");
@@ -65,6 +66,7 @@ test("GET / áp đủ các nhóm HTML_FIXES và chèn kamy-patch.js trước </b
   assert.ok(html.includes("money(sv+mv+invAll+tr+br+fab+wip)"), "hàng đang chuyển tính vào tổng tài sản (cả nhóm dang_chuyen_tai_san đã khớp)");
   assert.match(html, /<script src="\/kamy-patch.js"><\/script>\n<script src="\/kamy-chinhanh.js"><\/script>\n<script src="\/kamy-chuyen.js"><\/script>\n<script src="\/kamy-phieu.js"><\/script>\n<script src="\/kamy-ban.js"><\/script>\n<script src="\/kamy-trung.js"><\/script>\n<script src="\/kamy-yard.js"><\/script>\n<script src="\/kamy-dauky.js"><\/script>\n<script src="\/kamy-tonexcel.js"><\/script>\n<script src="\/kamy-goiy.js"><\/script>\n<script src="\/kamy-xoa.js"><\/script>\n<script src="\/kamy-ketso.js"><\/script>\n<script src="\/kamy-chung.js"><\/script>\n<script src="\/kamy-vanchuyen.js"><\/script>\n<script src="\/kamy-nhapvai.js"><\/script>\n<script src="\/kamy-vitri.js"><\/script>\n<script src="\/kamy-gia.js"><\/script>\n<script src="\/kamy-vaima.js"><\/script>\n<script src="\/kamy-tong.js"><\/script>\n<script src="\/kamy-congdoan.js"><\/script>\n<script src="\/kamy-taoma.js"><\/script>\n<script src="\/kamy-nhomnvl.js"><\/script>\n<script src="\/kamy-tygia.js"><\/script>\n<script src="\/kamy-giaohang.js"><\/script>\n<script src="\/kamy-doichieu.js"><\/script>\n<script src="\/kamy-timnhanh.js"><\/script>\n<script src="\/kamy-xoathu.js"><\/script>\n<\/body>/);
   assert.equal(html.split("<script src=\"/kamy-patch.js\">").length, 2);
+  assert.ok(html.includes("ST={...ST,[me]:KPME.rec}") && html.includes("Ô có dấu ☑ là mục <b>đang ẩn</b>"), "quyền đúng ngay lúc mở app (cả nhóm quyen_tu_dau đã khớp)");
   assert.ok(html.includes("r.owe=r.nccH+r.nccM+r.xuong+r.khDu+r.vc;") && html.includes("get SHIP(){return SHIP}"), "phí vận chuyển còn nợ vào Shop còn nợ (cả nhóm van_chuyen đã khớp)");
   assert.ok(html.includes("const k=br||'main';return (id,p)=>") && html.includes("get PTX(){return PTX}") && html.includes("khách cả shop đang nợ"), "khách theo nơi, dùng chung (cả nhóm dung_chung đã khớp)");
   const ch = await (await fetch(BASE + "/kamy-chung.js")).text();
@@ -80,7 +82,7 @@ test("GET / áp đủ các nhóm HTML_FIXES và chèn kamy-patch.js trước </b
 });
 
 test("AI tắt: lệnh ghim và nút đính kèm vẫn hiện, gõ chữ thường không bị đẩy sang AI", async () => {
-  const html = await (await fetch(BASE + "/")).text();
+  const html = await trang();
   assert.ok(html.includes("claude.use('sample_tay')"), "app nhận AI thay thế của shim (cả nhóm ai_tat_van_hien đã khớp)");
   assert.ok(!html.includes("if(sample&&t.split("), "không còn chỗ đẩy chữ gõ tay sang AI khi AI tắt");
   assert.ok(html.includes("if(sample.off)return aiCommand((editing?"), "form tạo, sửa mã mở bảng có ảnh và chỗ dán kết quả");
@@ -198,7 +200,7 @@ test("import-assets chép ảnh vào legacy và báo ảnh còn thiếu", () => 
 });
 
 test("GET / thay APP_LINK bằng domain đang chạy", async () => {
-  const html = await (await fetch(BASE + "/")).text();
+  const html = await trang();
   assert.ok(html.includes("APP_LINK=location.origin+'/';"));
   assert.ok(!html.includes("claude.ai/artifact/8sZ8msMPF8iMwgZU3EdNkr"));
 });

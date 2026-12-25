@@ -111,10 +111,12 @@
       const doc = { ...b0, mats, vkh: k, at: Date.now(), by: a.me || "" };
       if (!on) { delete doc.vkh; if (!mats.length && !Object.keys(b0.wage || {}).length && !+b0.other) doc.lock = false; }
       await a.db.doc("bom/" + id).set(doc); a.BOM[id] = doc;
-      if (on) { const p = a.P[id] || a.P[old] || {}, cf = vkCfab(k, colors, p.cfab || {}); if (JSON.stringify(cf) !== JSON.stringify(p.cfab || {})) { await a.db.doc("products/" + id).update({ cfab: cf }); if (a.P[id]) a.P[id].cfab = cf; } }
+      if (on) { const p = a.P[id] || a.P[old] || {}, cf = vkCfab(k, colors, p.cfab || {}, k0); if (JSON.stringify(cf) !== JSON.stringify(p.cfab || {})) { await a.db.doc("products/" + id).update({ cfab: cf }); if (a.P[id]) a.P[id].cfab = cf; } }
       a.invSoon();
     },
-    // định mức màn cắt tự điền khi mã chưa cắt lần nào
+    // vải khai lúc tạo mã của một màu, dùng khi màu đó chưa nhớ vải nào (CR-056)
+    fab: (c, co) => g(() => vkOf(A().BOM[c]?.vkh, co).map((x) => ({ f: x.f, fc: "" })), []),
+    // định mức dự tính khi mã chưa cắt lần nào: điền sẵn lúc lập phiếu, chỉ để tham khảo lúc báo cắt
     per: (c, f) => g(() => { const k = A().BOM[c]?.vkh; return k ? vkQty(k, f, A().P[c]?.colors || []) : 0; }, 0),
     // chạy sau costOf của app. b không truyền: giá thành chung của mã; truyền b: tính cho một lô, tiền công chỉ lấy số thật
     cost(c, b, r, SORD) {

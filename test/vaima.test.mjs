@@ -25,3 +25,8 @@ test("đổi tên màu thì vải khai theo màu đổi theo; người cắt nh�
   const r = renameSlips({ bom: { A: { mats: [], vkh: K } } }, "B", { from: "A", colors: { Trắng: "Kem" }, sizes: {} }), d = r.find((x) => x.kind === "set" && x.c === "bom").data.vkh;
   assert.deepEqual([Object.keys(d.cols).sort(), d.main], [["Be", "Kem"], K.main]);
 });
+test("sửa định mức không đổi vải thì giữ vải của lần cắt gần nhất (CR-056)", () => {
+  const k0 = { main: [{ f: "VA", q: 1.3 }], cols: {} }, old = { Đen: [{ f: "VC", fc: "" }] };
+  assert.deepEqual(vkCfab({ main: [{ f: "VA", q: 1.5 }], cols: {} }, ["Đen", "Đỏ"], old, k0), { Đen: [{ f: "VC", fc: "" }], Đỏ: [{ f: "VA", fc: "" }] });
+  assert.deepEqual(vkCfab({ main: [{ f: "VB", q: 1.3 }], cols: {} }, ["Đen"], old, k0), { Đen: [{ f: "VB", fc: "" }] });
+});

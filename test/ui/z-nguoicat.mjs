@@ -10,16 +10,17 @@ export const DB = (o = {}) => ({ ...base({}, { cost: 88777, costLock: true }), .
   mats: { V1: vai("V1", "Kaki", { stock: 360, colors: ["Đen", "Trắng"] }), C1: { code: "C1", name: "Cúc áo", unit: "cái", buyUnit: "cái", per: 1, price: 533, stock: 5000, at: 1 } },
   matmv: { b1: buy(2, 40111, [["Đen", [100, 90]], ["Trắng", [70]]]), b2: buy(3, 45222, [["Đen", [100]]]) }, msup: { v2: { name: "NCC Vải Kín", fab: true, createdAt: 1 } },
   bom: { "AO-01": { wage: { may: 7111 }, other: 311, lock: true, mats: [{ mat: "C1", qty: 5, lp: 533 }], at: 1 } }, cutords: { k1: cord() }, ...o });
-const O = { ...ON, raw: true };
+export const O = { ...ON, raw: true };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function team(s, db) {
+export async function team(s, db) {
   const { own } = await shop(s, null, db), T = { own };
   for (const [k, role] of [["kho", "stock"], ["cat1", "cut"], ["cat2", "cut"]]) T[k] = await mkAcc(s.base, own, { user: k, name: "Bạn " + k, role });
   return T;
 }
-const give = (s, t, id, w) => s.post("/api/job/assign", { k: "cut", id, uid: t[w].uid }, t.own);
-const mo = async (page, t, w = "cat1", id = "k1") => { const p = await page({ raw: true, cookie: t[w].cookie }); await p.goto("/viec/cat?id=" + id); await p.run(() => T.until(() => T.q("#msave") && !/Đang mở/.test(T.text("#kpcatbar")) && document.querySelectorAll("#mlines input").length, 15000, "màn cắt")); await p.run(() => T.sl(500)); return p; };
-const so = (p, den, trang) => p.run(async (den, trang) => { const o = (c) => [...document.querySelectorAll("#mlines input")].find((x) => x.dataset.k === `AO-01|${c}|CUT`); T.set(o("Đen"), den); T.set(o("Trắng"), trang); await T.sl(500); }, den, trang);
+export const give = (s, t, id, w) => s.post("/api/job/assign", { k: "cut", id, uid: t[w].uid }, t.own);
+export const mo = async (page, t, w = "cat1", id = "k1") => { const p = await page({ raw: true, cookie: t[w].cookie }); await p.goto("/viec/cat?id=" + id); await p.run(() => T.until(() => T.q("#msave") && !/Đang mở/.test(T.text("#kpcatbar")) && document.querySelectorAll("#mlines input").length, 15000, "màn cắt")); await p.run(() => T.sl(500)); return p; };
+// dm: định mức người cắt tự điền (CR-056), {} là để trống
+export const so = (p, den, trang, dm = { V1: "1,2", V2: "0,5" }) => p.run(async (den, trang, dm) => { for (const f of Object.keys(dm)) { const i = T.q(`#mlines input[data-fper^="${f}|"]`); if (i) { T.set(i, dm[f]); await T.sl(150); } } const o = (c) => [...document.querySelectorAll("#mlines input")].find((x) => x.dataset.k === `AO-01|${c}|CUT`); T.set(o("Đen"), den); T.set(o("Trắng"), trang); await T.sl(500); }, den, trang, dm);
 // tra: trả lời ở hộp vải thừa (keep, sell, loss); chọn là lưu luôn. Không thừa thì bấm ở hộp xác nhận.
 export const xong = (p, tra = "keep") => p.run(async (tra) => { await T.sel("#msave"); const b = await T.until(() => T.q("#ov2.on [data-lc]") || (!T.ov2() && T.q("#sh [data-mok]")), 6000, "hộp xác nhận").catch((e) => { throw new Error(e.message + JSON.stringify([T.toasts.slice(-4), T.dump().txt.slice(0, 1500)])); }); await T.sl(200); const h = T.ov2() ? "#sh2" : "#sh", t = document.querySelector(h).innerText.replace(/\s+/g, " "); await T.sel(h === "#sh" ? "#sh [data-mok]" : `#sh2 [data-lc="${tra}"]`); await T.sl(200); if (tra === "loss") { const w = await T.until(() => T.q("#ov2.on textarea"), 3000, "ô lý do hao hụt"); T.set(w, "Vải lỗi loang màu"); await T.click(/^Xác nhận ghi hao hụt/); await T.sl(200); } if (h === "#sh2") { await T.until(() => !T.ov2() && T.q("#sh [data-mok]"), 5000, "hộp xác nhận sau khi chọn vải thừa"); await T.sl(250); } const x = document.querySelector("#sh").innerText.replace(/\s+/g, " "); if (h === "#sh2") await T.sel("#sh [data-mok]"); await T.asks(1, 2000); return h === "#sh2" ? x : t; }, tra);
 // Bỏ giờ, người làm, mã ngẫu nhiên: phần còn lại phải giống nhau

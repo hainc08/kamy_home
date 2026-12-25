@@ -185,18 +185,20 @@ ${!mine || boss() ? row("Cửa hàng chính", +p.price || 0, +p.priceW || 0, fal
     at.insertAdjacentHTML("afterend", priceRows(code));
   }
   function redrawProd(code) { const w = $("#kpgia"); if (w) w.outerHTML = priceRows(code); }
-  function editBr(br, code) {
+  // Giá đang áp điền sẵn (CR-055). Để nguyên, hoặc gõ lại đúng giá mặc định thì chi nhánh vẫn theo giá cửa hàng chính.
+  function editBr(br, code, after) {
     const p = g(() => A().P[code]); if (!p || !canBr(br)) return;
     const x = branchPrice(raw("bprice"), br, code), xid = x && Object.keys(raw("bprice")).find((k) => raw("bprice")[k] === x), id = xid || br + "__" + code;
-    const ov = box(`<h2>Giá ${esc(code)} ở chi nhánh ${esc(brName(br))}</h2><div class="hint" style="margin:0 0 10px">Chỉ áp cho khách mua ở chi nhánh này. Để trống thì theo giá cửa hàng chính.</div>
-<label class="f" for="kpgr">Giá lẻ (đ)</label><input id="kpgr" class="in" inputmode="numeric" value="${+x?.r > 0 ? vnd(x.r) : ""}" placeholder="Theo xưởng: ${vnd(p.price)}">
-<label class="f" for="kpgw">Giá buôn (đ)</label><input id="kpgw" class="in" inputmode="numeric" value="${+x?.w > 0 ? vnd(x.w) : ""}" placeholder="Theo xưởng: ${+p.priceW > 0 ? vnd(p.priceW) : "giá lẻ"}">
+    const ov = box(`<h2>Giá ${esc(code)} ở chi nhánh ${esc(brName(br))}</h2><div class="hint" style="margin:0 0 10px">Chỉ áp cho khách mua ở chi nhánh này. Ô đã điền sẵn giá đang áp, cần tăng hoặc hạ thì sửa số rồi bấm Lưu. Giá mặc định của cửa hàng chính: lẻ <b>${vnd(p.price)}</b>${+p.priceW > 0 ? `, buôn <b>${vnd(p.priceW)}</b>` : ""}.</div>
+<label class="f" for="kpgr">Giá lẻ (đ)</label><input id="kpgr" class="in" inputmode="numeric" value="${+x?.r > 0 ? vnd(x.r) : +p.price > 0 ? vnd(p.price) : ""}" placeholder="Theo xưởng: ${vnd(p.price)}">
+<label class="f" for="kpgw">Giá buôn (đ)</label><input id="kpgw" class="in" inputmode="numeric" value="${+x?.w > 0 ? vnd(x.w) : +p.priceW > 0 ? vnd(p.priceW) : ""}" placeholder="Theo xưởng: ${+p.priceW > 0 ? vnd(p.priceW) : "giá lẻ"}">
 <div class="row" style="gap:6px;margin-top:14px;flex-wrap:wrap"><button class="btn" data-s>Lưu</button>${x ? '<button class="btn g" data-d>Dùng lại giá xưởng</button>' : ""}<button class="btn g" data-x>Hủy</button></div>`);
     ov.oninput = (e) => { const i = e.target; if (i.id === "kpgr" || i.id === "kpgw") { const v = num(i.value); i.value = v ? vnd(v) : ""; } };
     ov.onclick = async (e) => {
       if (e.target === ov || e.target.closest("[data-x]")) return ov.remove();
       const b = e.target.closest("[data-s],[data-d]"); if (!b || b.disabled) return;
-      const del = "d" in b.dataset, r = num($("#kpgr", ov).value), w = num($("#kpgw", ov).value), now = Date.now();
+      const theo = (v, own, def) => (v === (+def || 0) && v !== (+own || 0) ? 0 : v);
+      const del = "d" in b.dataset, r = theo(num($("#kpgr", ov).value), x?.r, p.price), w = theo(num($("#kpgw", ov).value), x?.w, p.priceW), now = Date.now();
       if (!del && !r && !w && !x) return ov.remove();
       if (!del && x && r === (+x.r || 0) && w === (+x.w || 0)) return ov.remove();
       if (!(await pin((del ? "dùng lại giá xưởng cho " : "đổi giá bán ") + code + " ở chi nhánh " + brName(br)))) return;
@@ -205,7 +207,7 @@ ${!mine || boss() ? row("Cửa hàng chính", +p.price || 0, +p.priceW || 0, fal
         const ref = A().db.doc("bprice/" + id);
         if (del || (!r && !w)) await ref.delete();
         else await ref.set({ br, code, r: r || null, w: w || null, rAt: r !== (+x?.r || 0) ? now : +x?.rAt || now, wAt: w !== (+x?.w || 0) ? now : +x?.wAt || now, at: now, by: g(() => A().me, "") || "", byName: g(() => A().myNm(), "") });
-        toast(del ? "Đã dùng lại giá xưởng" : "Đã lưu giá chi nhánh"); ov.remove(); setTimeout(() => redrawProd(code), 300);
+        toast(del ? "Đã dùng lại giá xưởng" : "Đã lưu giá chi nhánh"); ov.remove(); setTimeout(() => { redrawProd(code); after?.(); }, 300);
       } catch (er) { b.disabled = false; toast("Chưa lưu được: " + err(er), 6000); }
     };
   }
@@ -282,7 +284,7 @@ ${["r", "w"].map((t) => `<label style="display:flex;gap:8px;align-items:center;p
   }, true);
   new MutationObserver(() => { putProd(); putCust(); }).observe(document.documentElement, { childList: true, subtree: true });
 
-  window.kpGia = { gc: () => { g(gc); setTimeout(() => g(gc), 0); }, gcApply, bsBox, bsMore, bsOwn, bsLoad, bsSync, unit, hint: (o) => hint(o) + (window.kpTg ? kpTg.warn(o) : ""), again, snap, fill, editBr, editCt, bulk, priceRows };
+  window.kpGia = { gc: () => { g(gc); setTimeout(() => g(gc), 0); }, gcApply, bsBox, bsMore, bsOwn, bsLoad, bsSync, unit, hint: (o) => hint(o) + (window.kpTg ? kpTg.warn(o) : ""), again, snap, fill, editBr, canBr, brOnly: (code) => { const b = boss() ? "" : myBr(); if (!b) return false; canBr(b) ? editBr(b, code) : toast("Ở chi nhánh chỉ sửa được giá bán, và bạn chưa được cấp quyền Đổi giá bán"); return true; }, editCt, bulk, priceRows };
 
   // Không có quyền Sửa giá bán (CR-031): khóa ô giá trên phiếu bán, server cũng chặn.
   document.addEventListener("focusin", (e) => {
