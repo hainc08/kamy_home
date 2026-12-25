@@ -145,6 +145,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-NVL-03. Giá bình quân: `price = (tồn0 × giá0 + tiền mua) / (tồn0 + SL mua)`; tồn0 ≤ 0 → tiền mua / SL. Lưu `lastPrice`, `pricePrev`.
 - BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (vào lãi lỗ, không vào tồn quỹ — Q3).
 - BR-NVL-05. **Tự trừ theo định mức** khi giao cat/theu/may hoặc báo cắt: cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
+- BR-NVL-05b. **NVL theo màu trong giá thành** (CR-053): giá thành cộng trung bình tiền `cmats` của các màu, cả khi mã đã có phiếu cắt thật (lúc đó vải lấy theo thực tế). Lưu màn Giá thành giữ nguyên `cmats`. Người cắt tự báo cũng trừ kho phần `cmats`. Đổi quy đổi đơn vị của NVL thì `cmats` tính lại cùng `mats`.
 
 - BR-NVL-06 (CR-030). Ô "Tồn đầu kỳ" ở form tạo mã NVL lưu qua `/api/openstock`: tính vào Vốn ban đầu, hiện ở màn Nhập tồn đầu kỳ. Trước CR-030 ô này ghi thẳng vào tồn, làm chênh lệch vốn tăng giả.
 - BR-SX-11 (CR-030). Form thêm xưởng, nơi gia công có phần "Hàng đang ở đây lúc bắt đầu dùng app": chọn mã, điền số theo màu; giá trị mỗi cái tính như màn Nhập tồn đầu kỳ. Cần `i_edit` và `m_edit`.

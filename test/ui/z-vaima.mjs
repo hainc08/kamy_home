@@ -54,3 +54,21 @@ tc("VM-05", "CR-045", "TB", "Thiếu định mức, chỉ có vải phụ thì b
   const r = await p.run(async () => { await T.until(() => __ev("loaded&&!!MATS.VA"), 8000, "app"); await T.click("+ Tạo mã"); T.set("#fcolx", "Đen"); await T.sel("#fcoladd"); await T.sel("#kpvk [data-kpvk]"); await T.sel('#kpvkbox [data-add="VA"]'); await T.sel("#kpvkbox [data-ok]"); T.set('#kpvkbox [data-i="0"]', "1,3"); await T.sel('#kpvkbox [data-p="0|1"]'); await T.sel("#kpvkbox [data-ok]"); return [T.toasts.map((x) => x.s).join("|"), !!T.q("#kpvkbox")]; });
   has(r[0], /Nhập định mức của vải VA[\s\S]*ít nhất một vải là vải chính/, "báo"); yes(r[1], "hộp phải còn mở");
 });
+// CR-053: tiêu hao NVL theo màu (bom.cmats). Tem 1.000 đ, chỉ màu Trắng dùng 4 cái: trung bình hai màu là 2.000 đ/cái
+const CM = { Trắng: [{ mat: "TEM", qty: 4 }] };
+const CMS = (o = {}) => { const d = CO(o); d.mats = { ...d.mats, TEM: { code: "TEM", name: "Tem", unit: "cái", buyUnit: "cái", per: 1, price: 1000, stock: 900, at: 1 } }; d.bom.A1 = { ...d.bom.A1, cmats: CM }; return d; };
+const CUT = { mprod: { c9: { op: "in", stage: "cat", from: "", at: 5, by: "x", byName: "X", lines: [{ code: "A1", color: "Đen", to: "CUT", qty: 100 }], fabs: ["VA"], fper: { VA: { A1: 1.5 } }, fbal: { VA: { t: 150, need: 150, price: 40000, per: { A1: 1.5 } } } } } };
+for (const [id, cat, o, vai, tong] of [["VM-06", "đã có phiếu cắt thật", CUT, 60000, 87000], ["VM-07", "chưa cắt lần nào", {}, 0, 88000]])
+  tc(id, "CR-053", "Cao", `NVL khai riêng theo màu, mã ${cat}: vẫn tính vào giá vốn, lưu Giá thành không mất`, { given: "A1 dùng cúc 2.000 đ; màu Trắng thêm 4 tem 1.000 đ (trung bình 2.000 đ/cái)", steps: "Xem Giá thành A1, sửa cúc 4 → 6, Lưu", expect: `Trước khi sửa ${tong.toLocaleString("vi-VN")} đ, sau khi sửa thêm 1.000 đ; giá vốn mã theo đúng số đó; phần theo màu còn nguyên`, seed: CMS(o) }, async ({ s, p }) => {
+    const r = await p.run(async (cat) => {
+      await T.until(() => __ev("loaded&&!!BOM.A1&&!!MATS.TEM" + (cat ? "&&MP.length>0" : "")), 8000, "app"); await T.sl(300);
+      const c = __ev("(()=>{const c=costOf('A1');return [c.ft||0,c.total]})()"); __ev("bomForm('A1')"); await T.sl(200); const t = T.text("#bmt");
+      T.set('#sh [data-bi="0"][data-f="qty"]', "6"); await T.sl(100); const t2 = T.text("#bmt"); await T.sel("#sh [data-bok]"); await T.asks(2); await T.sl(900); return [c, t, t2];
+    }, vai > 0);
+    eq(r[0], [vai, tong], "giá thành"); has(r[1], new RegExp(tong.toLocaleString("vi-VN").replace(".", "\\.")), "màn Giá thành"); has(r[1], /theo màu[\s\S]*2\.000/, "ghi rõ phần theo màu"); has(r[2], new RegExp((tong + 1000).toLocaleString("vi-VN").replace(".", "\\.")), "xem trước khi sửa");
+    eq(s.all("bom").A1.cmats, CM, "phần theo màu còn nguyên"); eq(s.all("bom").A1.vkh, KH, "vải đã khai còn nguyên"); eq(s.all("products").A1.cost, tong + 1000, "giá vốn mã");
+  });
+tc("VM-08", "CR-053", "Cao", "Đổi quy đổi đơn vị NVL: định mức theo màu tính lại cùng định mức chung, giá thành không đổi", { given: "Tem mua theo cái, 1.000 đ/cái; A1 màu Trắng dùng 4 cái theo màu", steps: "Sửa tem: mua theo cái, dùng theo mảnh, 1 cái = 10 mảnh; Lưu", expect: "Định mức theo màu thành 40 mảnh, tồn 9.000 mảnh, giá thành A1 vẫn 88.000", seed: CMS() }, async ({ s, p }) => {
+  const r = await p.run(async () => { await T.until(() => __ev("loaded&&!!BOM.A1&&!!MATS.TEM"), 8000, "app"); const a = __ev("costOf('A1').total"); __ev("matForm('TEM')"); await T.sl(200); T.set("#imu", "cái"); T.set("#imbu", "mảnh"); await T.sl(60); T.set("#imper", "10"); T.set("#imp", "1000"); await T.sel("#sh [data-imok]"); const h = await T.until(() => T.q("#ov2.on [data-y]") && T.text("#sh2"), 3000, "hỏi"); await T.asks(2); await T.sl(900); return [a, h, __ev("costOf('A1').total")]; });
+  has(r[1], /định mức của\s*1\s*mã hàng/, "báo số mã"); eq([r[0], r[2]], [88000, 88000], "giá thành"); eq([s.all("bom").A1.cmats, s.all("bom").A1.mats, s.all("mats").TEM.stock], [{ Trắng: [{ mat: "TEM", qty: 40 }] }, [{ mat: "NUT", qty: 4 }], 9000], "định mức, tồn");
+});

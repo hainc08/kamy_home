@@ -1994,6 +1994,15 @@ const HTML_FIXES = {
     ["money(q*bsPrice(c))", "money(L.filter(l=>l.code===c).reduce((a,l)=>a+l.qty*l.unit,0))"],
   ],
   // CR-051: nhập tồn đầu kỳ từ Excel (kamy-tonexcel.js), màn riêng của một chi nhánh (kpOt.openBr).
+  // CR-053: tiêu hao NVL theo màu (bom.cmats) vẫn vào giá vốn khi mã đã cắt thật, không mất khi lưu màn Giá thành. Đặt sau vai_tao_ma.
+  nvl_theo_mau: [
+    ["U=Object.entries(BOM).filter(([,bm])=>(bm.mats||[]).some(x=>x.mat===m.id));MV_=", "U=Object.entries(BOM).filter(([,bm])=>[...(bm.mats||[]),...Object.values(bm.cmats||{}).flat()].some(x=>x?.mat===m.id));MV_="],
+    ["for(const [c,bm] of U){const mats=bm.mats.map(x=>x.mat===m.id?{...x,qty:Math.round(qtyIn(x.qty)*f*1e6)/1e6}:x);await db.doc('bom/'+c).update({mats});BOM[c]={...bm,mats}}", "for(const [c,bm] of U){const fx=a=>(a||[]).map(x=>x.mat===m.id?{...x,qty:Math.round(qtyIn(x.qty)*f*1e6)/1e6}:x);const up={mats:fx(bm.mats)};if(bm.cmats)up.cmats=Object.fromEntries(Object.entries(bm.cmats).map(([k,a])=>[k,fx(a)]));await db.doc('bom/'+c).update(up);BOM[c]={...bm,...up}}"],
+    ["r.mats=(r.mats||[]).filter(x=>!(x.m?.fab&&fc.det[x.mat]));r.mt=r.mats.reduce((a,x)=>a+x.c,0)}", "r.mats=(r.mats||[]).filter(x=>!(x.m?.fab&&fc.det[x.mat]));r.mt=r.mats.reduce((a,x)=>a+x.c,0)+(r.cmc||0)}"],
+    ["const X={kpw:1,mats:(b0?.mats||[])", "const X={kpw:1,cmats:b0?.cmats,mats:(b0?.mats||[])"],
+    ["const doc={...(b0?.vkh?{vkh:b0.vkh}:{}),mats,wage:w", "const CM=(BOM[code]||b0)?.cmats,doc={...(b0?.vkh?{vkh:b0.vkh}:{}),...(CM?{cmats:CM}:{}),mats,wage:w"],
+    ["<b class=\"money\">${money(c.mt-(c.kh||0))}</b>${c.w.cat?", "<b class=\"money\">${money(c.mt-(c.kh||0))}</b>${c.cmc?`<span class=\"hint\" style=\"margin:0\">trong đó tiêu hao theo màu (trung bình các màu)</span><span class=\"hint\" style=\"margin:0;text-align:right\">${money(c.cmc)}</span>`:''}${c.w.cat?"],
+  ],
   nhap_ton_excel: [
     ["const xlsLoad=()=>xlsLib||(", "window.KPXL={load:()=>xlsLoad(),otView:()=>otView(),get downloads(){return downloads}};const xlsLoad=()=>xlsLib||("],
     ["function otView(){if(!otCan())return noPerm();", "function otView(){kpOt.br=kpOt.nx||'';kpOt.nx='';if(!(kpOt.br?R('f_edit'):otCan()))return noPerm();"],

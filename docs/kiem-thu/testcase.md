@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 556 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 560 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -674,12 +674,13 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 
 ## Nhân viên cắt tự hoàn thành phiếu cắt, vải trừ ngay (CR-011)
 
-File `test/ui/z-nguoicat.mjs`, 5 ca.
+File `test/ui/z-nguoicat.mjs`, 6 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
 | NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
+| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: người cắt báo xong thì trừ kho cả phần đó, giống hệt thủ kho báo | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem trừ 100, cúc trừ 740; mọi phiếu giống nhau từng trường |
 | NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
 | NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
 | NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
@@ -866,7 +867,7 @@ File `test/ui/z-tygia.mjs`, 7 ca.
 
 ## CR-045: chọn vải và định mức ngay ở form tạo mã, mã mới có đủ giá vốn
 
-File `test/ui/z-vaima.mjs`, 5 ca.
+File `test/ui/z-vaima.mjs`, 8 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -875,6 +876,9 @@ File `test/ui/z-vaima.mjs`, 5 ca.
 | VM-03 | CR-045 | Cao | Màn cắt tự chọn vải, tự điền định mức đã khai | A1 đã khai vải, chưa cắt lần nào | Cắt hàng, thêm mã A1 | Đủ ba vải; định mức VA 1,3, VB 1,2, LOT 0,5 |
 | VM-04 | CR-045 | Cao | Đã có phiếu cắt thật thì giá vốn lấy vải thực tế, không cộng vải khai lúc tạo mã | A1 khai vải 61.000; một phiếu cắt 100 cái dùng 150 m VA | Xem giá thành A1 | Vải thực tế 60.000, tổng 85.000; lưu lại giá thành không mất vải đã khai |
 | VM-05 | CR-045 | TB | Thiếu định mức, chỉ có vải phụ thì báo; người không có quyền giá thành không thấy ô vải |  | Chọn VA không gõ mét, Xong; đổi VA thành vải phụ, Xong | Báo rõ thiếu gì, hộp còn mở |
+| VM-06 | CR-053 | Cao | NVL khai riêng theo màu, mã đã có phiếu cắt thật: vẫn tính vào giá vốn, lưu Giá thành không mất | A1 dùng cúc 2.000 đ; màu Trắng thêm 4 tem 1.000 đ (trung bình 2.000 đ/cái) | Xem Giá thành A1, sửa cúc 4 → 6, Lưu | Trước khi sửa 87.000 đ, sau khi sửa thêm 1.000 đ; giá vốn mã theo đúng số đó; phần theo màu còn nguyên |
+| VM-07 | CR-053 | Cao | NVL khai riêng theo màu, mã chưa cắt lần nào: vẫn tính vào giá vốn, lưu Giá thành không mất | A1 dùng cúc 2.000 đ; màu Trắng thêm 4 tem 1.000 đ (trung bình 2.000 đ/cái) | Xem Giá thành A1, sửa cúc 4 → 6, Lưu | Trước khi sửa 88.000 đ, sau khi sửa thêm 1.000 đ; giá vốn mã theo đúng số đó; phần theo màu còn nguyên |
+| VM-08 | CR-053 | Cao | Đổi quy đổi đơn vị NVL: định mức theo màu tính lại cùng định mức chung, giá thành không đổi | Tem mua theo cái, 1.000 đ/cái; A1 màu Trắng dùng 4 cái theo màu | Sửa tem: mua theo cái, dùng theo mảnh, 1 cái = 10 mảnh; Lưu | Định mức theo màu thành 40 mảnh, tồn 9.000 mảnh, giá thành A1 vẫn 88.000 |
 
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 
