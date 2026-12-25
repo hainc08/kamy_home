@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 25/12/2026 (khách đánh số 43)
 - Người yêu cầu: khách hàng
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 3a1b793, ngày 25/12/2026
 
 ## Yêu cầu (nguyên văn)
 

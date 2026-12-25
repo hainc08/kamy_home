@@ -54,9 +54,9 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-047](2026-12-25-ban-nhap-du-o-size.md) | 25/12/2026 | Phiếu bán, nhập luôn hiện đủ ô size; mã chưa chia size trừ vào SL tổng | Tồn theo size; tổng tồn, giá vốn không đổi | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
 | [CR-048](2026-12-25-nhan-vien-ghi-vi-tri.md) | 25/12/2026 | Nhân viên giao ghi vị trí để hàng; ẩn, hiện phiếu đã xong | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
 | [CR-049](2026-12-25-tu-cat-phieu-cho-cat.md) | 25/12/2026 | Nhân viên cắt tự cắt không cần giao phiếu; phiếu chờ cắt ở chi tiết mã | Không có | Rồi, 25/12/2026 | Đã merge vào dev — commit eaf94a2, ngày 25/12/2026 |
-| [CR-050](2026-12-25-xoa-ton-xoa-bao-cao.md) | 25/12/2026 | Xóa tồn kho theo từng nơi, xóa dữ liệu báo cáo (chỉ để thử, tự ẩn khi chạy thật) | Đưa tồn hoặc báo cáo về 0 khi Admin bấm; không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-051](2026-12-25-nhap-ton-excel.md) | 25/12/2026 | Nhập tồn đầu kỳ hàng quần áo từ Excel; chi nhánh có khu nhập tồn đầu kỳ riêng | Không đổi công thức | Rồi, 25/12/2026 | Chưa merge vào dev |
-| [CR-052](2026-12-25-gia-chung-man-ban.md) | 25/12/2026 | Bảng bán theo cột size, ô giá chung cạnh mã, giá riêng từng màu ở chi nhánh | Giá tự điền cho mã chưa có giá niêm yết | Rồi, 25/12/2026 | Chưa merge vào dev |
+| [CR-050](2026-12-25-xoa-ton-xoa-bao-cao.md) | 25/12/2026 | Xóa tồn kho theo từng nơi, xóa dữ liệu báo cáo (chỉ để thử, tự ẩn khi chạy thật) | Đưa tồn hoặc báo cáo về 0 khi Admin bấm; không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
+| [CR-051](2026-12-25-nhap-ton-excel.md) | 25/12/2026 | Nhập tồn đầu kỳ hàng quần áo từ Excel; chi nhánh có khu nhập tồn đầu kỳ riêng | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
+| [CR-052](2026-12-25-gia-chung-man-ban.md) | 25/12/2026 | Bảng bán theo cột size, ô giá chung cạnh mã, giá riêng từng màu ở chi nhánh | Giá tự điền cho mã chưa có giá niêm yết | Rồi, 25/12/2026 | Đã merge vào dev — commit 3a1b793, ngày 25/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
