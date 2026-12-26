@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 26/12/2026
 - Người yêu cầu: khách, chủ dự án chuyển (đợt 1 của các mục 51 đến 57; số mục của khách không trùng số CR)
 - Spec đã chốt: Rồi (26/12/2026, chủ dự án duyệt "sửa đợt 1")
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit d252118, ngày 26/12/2026
 
 ## Yêu cầu (nguyên văn)
 
