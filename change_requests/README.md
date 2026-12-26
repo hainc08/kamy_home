@@ -66,7 +66,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-059](2026-12-25-man-cho.md) | 25/12/2026 | Màn chờ lúc mở app, báo mạng chậm và nút Tải lại | Không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit eb23ac2, ngày 25/12/2026 |
 | [CR-060](2026-12-25-theo-doi-vai.md) | 25/12/2026 | Mục Theo dõi vải ở cuối trang chủ, chi tiết mã vải chia thẻ Tồn, Nhập, Đã dùng, Mã hàng, Chờ cắt | Không đổi công thức, chỉ hiển thị | Rồi, 25/12/2026 | Đã merge vào dev — commit `c2cc7d5`, ngày 25/12/2026 |
 | [CR-061](2026-12-25-ung-luong.md) | 25/12/2026 | Ứng lương từng nhân viên, trừ vào lương cuối tháng, âm thì chuyển kỳ sau | Số chi lương trừ khoản đã ứng; Tồn quỹ, lãi lỗ không đổi công thức | Rồi, 25/12/2026 | Đã merge vào dev — commit `c2cc7d5`, ngày 25/12/2026 |
-| [CR-062](2026-12-26-giao-dien-moi.md) | 26/12/2026 | Giao diện mới cho mọi màn, trang việc, đăng nhập, Bán vải; bật bằng `KAMY_GD=moi` | Không đổi công thức, chỉ hiển thị | Rồi, 26/12/2026 | Chưa merge vào dev (nhánh `giao-dien-moi`, chờ chủ dự án thử) |
+| [CR-062](2026-12-26-giao-dien-moi.md) | 26/12/2026 | Giao diện mới cho mọi màn, trang việc, đăng nhập, Bán vải; bật bằng `KAMY_GD=moi` | Không đổi công thức, chỉ hiển thị | Rồi, 26/12/2026 | Đã merge vào dev — commit d241e49, ngày 26/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
