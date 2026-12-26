@@ -66,14 +66,13 @@
   }
   async function tap(sel) {
     const b = $(sel); if (an(b) || !await roi()) return false;
-    if (sel === "#tjump") { ve_kho("kho"); }
+    if (sel === "#tjump" && cur() !== "kho") N().show("kho");
     b.click(); return true;
   }
-  const ve_kho = (m) => { if (cur() !== "kho") N().show("kho"); mode(m); };
   async function di(m) { // Trang chủ, Kho
-    if (cur() === "kho" && !on("#ov")) { mode(m); scrollTo(0, 0); return; }
-    if (!await roi()) return;
-    N().show("kho"); mode(m); scrollTo(0, 0);
+    if (cur() !== "kho" || on("#ov")) { if (!await roi()) return; N().show("kho"); }
+    if (m === "home" && mode() === "kho") window.KPGD?.xoaTim(); // về Trang chủ thì bỏ chữ tìm và bộ lọc của Kho, không thì lần vẽ sau lại nhảy sang Kho
+    mode(m); scrollTo(0, 0);
   }
   nav.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -127,11 +126,30 @@
   }
 
   /* ---------- hai chế độ của màn kho ---------- */
+  // home: ô lệnh, việc cần xử lý, lưới mục. kho: số tồn, danh sách mã, chi tiết tồn. Bỏ thuộc tính data-gd thì hiện cả hai (bộ test cũ dùng).
   function mode(m) {
-    if (m && kho.dataset.gd !== m) { kho.dataset.gd = m; sync(); dispatchEvent(new Event("gdmode")); }
+    if (m && kho.dataset.gd && kho.dataset.gd !== m) { kho.dataset.gd = m; sync(); dispatchEvent(new Event("gdmode")); }
     return kho.dataset.gd || "home";
   }
-  function reveal() {}
+  // Gọi đầu mỗi lần app vẽ kho: đang tìm mã hoặc đang lọc thì phải thấy danh sách
+  function veKho() {
+    if (mode() !== "home" || !kho.dataset.gd) return;
+    const t = $("#q").value.trim();
+    if (window.KPGD?.kf() || (t && !window.kpPinOn && !window.KPGD?.cmd(t))) mode("kho");
+  }
+  const O_HOME = "#hgo,#qpin,#qhint,#kpxpick,#kpbbar,#gdso", O_KHO = "#kp,#list,#tonw,#kptv,#gdbao";
+  // Chuyển sang chế độ có phần tử đó. Trả phần tử nếu nó là nút ẩn vẫn bấm hộ được, không thì null (người gọi tự đợi nó hiện)
+  function reveal(sel) {
+    let e = null; try { e = $$(sel).find((x) => !x.hidden) || null; } catch {} if (!e) return null;
+    if (e.closest("#kstg,#kcst,#nav")) return e;
+    const m = e.closest(O_HOME) ? "home" : e.closest(O_KHO) ? "kho" : ""; if (m) mode(m);
+    return null;
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest?.("#tjump")) mode("kho");
+    // Hết màn đã đi qua thì nút Quay lại về trang chủ
+    if (e.target.closest?.("#back") && !on("#ov") && !on("#ov2") && !on("#iv") && !window.KPGD?.navs()) mode("home");
+  }, true);
 
   /* ---------- theo app: hiện, ẩn, tên, mục đang mở ---------- */
   function dangMo() {
@@ -183,6 +201,6 @@
   new MutationObserver(() => { const s = $("#setcss"); if (s && !s._gd) { s._gd = 1; theo.observe(s, { childList: true, characterData: true, subtree: true }); } }).observe(document.head, { childList: true });
   rong.addEventListener("change", () => { dongTam?.(false); hen(); });
 
-  window.kpGd = { ic, tap, mode, reveal, sync, esc };
+  window.kpGd = { ic, tap, mode, reveal, veKho, sync, esc, an, ten };
   kho.dataset.gd = "home"; sync(); setTimeout(sync, 1600);
 })();

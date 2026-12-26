@@ -47,6 +47,20 @@ export const GD_FIXES = {
     ["const THEMES=[['','Hồng (mặc định)','#d81b60'],", "const THEMES=[['','Xanh chàm (mặc định)','#1a56b8'],['#d81b60','Hồng'],"],
     ["setProperty('--ac',d.theme||'#d81b60')", "setProperty('--ac',d.theme||'#1a56b8')"],
   ],
+  // Cửa đọc cho kamy-khung.js, kamy-trangchu.js: toàn bộ script app nằm trong một khối { }. Số liệu gọi đúng hàm của app, không tính lại.
+  cua_doc: [
+    ["window.salAI=salAI;window.KPTN=", `window.KPGD={navs:()=>NAVS.length,kf:()=>KF,xoaTim:()=>{KF='';$('#q').value='';renderKho()},cmd:t=>isCmd(t),get pv(){return pv},get MV(){return MV},get P(){return P},get PK(){return PK},get loaded(){return loaded},R:k=>R(k),total:p=>total(p),money:v=>money(v),mTot:()=>mTot(),cut:()=>mSum(MH.CUT),fabL:()=>fabL(),fabCan:()=>fabCan(),
+quy:()=>R('y_fund')&&R('i_view')&&R('r_profit')&&pv.reports&&pv.partners?tqData(Date.now()).all:null,moQuy:()=>tqView(),
+khachNo:()=>!pv.partners?null:Object.values(BRS).some(b=>b.status!=='deleted')?rcvTotal():Object.keys(PA).reduce((a,id)=>a+(PA[id].kind==='customer'?Math.max(0,balance(id)):0),0),moKhachNo:()=>recvAll(),
+shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtAll()};window.salAI=salAI;window.KPTN=`],
+    ["function renderKho(){try{$('#tov').hidden=", "function renderKho(){try{window.kpGd?.veKho()}catch{}try{$('#tov').hidden="],
+  ],
+  // Chỉ đường từng bước, lệnh AI: phần đang ở chế độ kia thì chuyển sang trước
+  chi_duong: [
+    ["const e=await waitVis(g,4000);if(!e)return false;e.click();", "const e=window.kpGd?.reveal(g)||await waitVis(g,4000);if(!e)return false;e.click();"],
+    ["SCR.tq.apply(r.filter||{});$('#tonw').scrollIntoView", "SCR.tq.apply(r.filter||{});window.kpGd?.reveal('#tonw');$('#tonw').scrollIntoView"],
+    ["SCR.tq.apply(fl);return {el:$('#tonw')", "SCR.tq.apply(fl);window.kpGd?.reveal('#tonw');return {el:$('#tonw')"],
+  ],
 };
 export function gdFixed(html) {
   for (const [nhom, pairs] of Object.entries(GD_FIXES)) for (const [a, b] of pairs) {

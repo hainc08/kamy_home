@@ -110,3 +110,39 @@ tc("GDM-17", "CR-062", "Thường", "Tin bàn giao mới: số đếm hiện ở
   const { own, nv, uid } = await shop(s, only("s_out", "o_view", "c_view", "c_send")), p = await vao(page, own, { vp: "pc" }); for (const i of [1, 2]) await s.post("/api/set", { c: "chat", id: "t" + i, data: { text: "Tin " + i, by: uid, byName: "Nhân viên", at: Date.now() + i } }, nv);
   await p.run(() => T.until(() => /2/.test(T.text("#cbadge")) && T.q("#cbadge"), 5000, "số ở menu trái")); await doi(p, 375, 812); await p.run(() => T.sl(300)); await p.run(() => T.click("Thêm", document.querySelector("#nav"))); has(await p.run(() => T.n(T.qa("#gdtam [data-gdn]").find((b) => /Bàn giao/.test(T.n(b))))), /2/, "số ở Thêm");
 });
+
+/* ---------- hai chế độ Trang chủ, Kho ---------- */
+const the = (p) => p.run(() => [kpGd.mode(), !!T.q("#hgo"), !!T.q("#list")]);
+const HOME = ["home", true, false], KHO = ["kho", false, true];
+const bamMenu = (p, t) => p.run(async (t) => { await T.click(t, document.querySelector("#nav")); await T.sl(300); }, t);
+tc("GDM-20", "CR-062", "Cao", "Mở app là Trang chủ, bấm Kho ra danh sách hàng", { ...GD, seed: SEED(), given: "Mới mở app", steps: "Bấm Kho, bấm Trang chủ", expect: "Mỗi chế độ chỉ hiện phần của mình" }, async ({ p }) => {
+  await san(p); await co(p); eq(await the(p), HOME, "mở app"); await bamMenu(p, "Kho"); eq(await the(p), KHO, "Kho"); await bamMenu(p, "Trang chủ"); eq(await the(p), HOME, "Trang chủ");
+});
+tc("GDM-21", "CR-062", "Cao", "Quay lại về đúng nơi đã đứng: Kho hoặc Trang chủ", { ...GD, seed: SEED(), given: "Đứng ở Kho đã cuộn xuống, rồi ở Trang chủ", steps: "Mở phiếu bán, bấm Quay lại", expect: "Về đúng chế độ, đúng chỗ cuộn" }, async ({ p }) => {
+  await san(p); await co(p); await bamMenu(p, "Kho");
+  const y = await p.run(async () => { scrollTo(0, 500); await T.sl(80); const y = scrollY; T.qa('#list [data-kq="out"]')[1].click(); await T.sl(400); return [y, __ev("cur()")]; }); eq(y[1], "phieu", "mở phiếu"); yes(y[0] > 200, "đã cuộn");
+  await p.run(async () => { document.querySelector("#back").click(); await T.sl(200); if (T.ov2()) document.querySelector("#sh2 [data-y]").click(); await T.sl(500); }); eq(await the(p), KHO, "về Kho"); yes(Math.abs((await p.run(() => scrollY)) - y[0]) < 60, "chỗ cuộn");
+  await bamMenu(p, "Trang chủ"); await p.run(async () => { await T.sel('#hgo [data-ht="out"]'); await T.sl(200); document.querySelector("#back").click(); await T.sl(300); }); eq(await the(p), HOME, "về Trang chủ");
+});
+tc("GDM-22", "CR-062", "Cao", "Gõ mã ở Trang chủ thì sang Kho đã lọc; gõ câu lệnh hay lệnh ghim thì ở lại", { ...GD, seed: SEED(), given: "Đang ở Trang chủ", steps: "Gõ bán cho Khách Một AO-01; gõ AT-2601; về Trang chủ", expect: "Chỉ tìm mã mới chuyển" }, async ({ p }) => {
+  await san(p); await co(p); const go = (t) => p.run(async (t) => { T.set("#q", t); await T.sl(500); }, t);
+  await go("bán cho Khách Một AO-01 đen S 2"); eq((await the(p))[0], "home", "câu lệnh"); await p.run(() => { window.kpPinOn = 1; }); await go("Tạo mã theo ảnh"); eq((await the(p))[0], "home", "lệnh ghim"); await p.run(() => { window.kpPinOn = 0; });
+  await go("AT-2601"); eq(await the(p), KHO, "tìm mã"); eq(await p.run(() => T.qa("#list article .cd").map(T.n)), ["AT-2601"], "đã lọc");
+  await bamMenu(p, "Trang chủ"); await p.run(async () => { __ev("renderKho()"); await T.sl(300); }); eq(await the(p), HOME, "về Trang chủ không bị kéo lại Kho"); eq(await p.run(() => document.querySelector("#q").value), "", "ô tìm đã xóa");
+});
+tc("GDM-23", "CR-062", "Cao", "Chi tiết hàng tồn kho mở từ Trang chủ thì sang Kho và cuộn tới bảng", { ...GD, seed: SEED(), given: "Trang chủ, rồi màn Báo cáo", steps: "Bấm Chi tiết hàng tồn kho ở Lập phiếu", expect: "Thấy bảng tồn" }, async ({ p }) => {
+  await san(p); await co(p); const thay = () => p.run(async () => { await T.sl(1200); const r = document.querySelector("#tonw").getBoundingClientRect(); return [kpGd.mode(), __ev("cur()"), r.height > 50 && r.top < innerHeight && r.bottom > 0]; });
+  await p.run(() => T.sel("#tjump")); eq(await thay(), ["kho", "kho", true], "từ Trang chủ");
+  await bamMenu(p, "Trang chủ"); await p.run(async () => { show("baocao"); await T.sl(200); await T.click("Lập phiếu", document.querySelector("#nav")); await T.click("Chi tiết hàng tồn kho", document.querySelector("#gdtam")); }); eq(await thay(), ["kho", "kho", true], "từ Báo cáo");
+});
+tc("GDM-24", "CR-062", "Cao", "Lệnh AI lọc tồn, xem chi tiết tồn: sang Kho", { ...GD, seed: SEED(), given: "Đang ở Trang chủ", steps: "Chạy hai lệnh như AI trả về", expect: "Thấy đúng danh sách, đúng bảng" }, async ({ p }) => {
+  await san(p); await co(p); await p.ev('runAction({action:"stock_filter",level:"0"})'); await p.run(() => T.sl(500)); eq(await the(p), KHO, "lọc hết hàng"); eq(await p.run(() => T.qa("#list article .cd").map(T.n)), ["HET-01"], "mã hết");
+  await bamMenu(p, "Trang chủ"); await p.ev('runAction({action:"stock_detail",filter:{}})'); await p.run(() => T.sl(500)); eq(await p.run(() => [kpGd.mode(), !!T.q("#tonw")]), ["kho", true], "chi tiết tồn");
+});
+const VAI = () => ({ ...SEED(), msup: { v2: { name: "NCC Vải", fab: true, createdAt: 1 } },
+  mats: { CHI: { code: "CHI", name: "Chỉ may", unit: "cuộn", stock: 100, price: 20000, createdAt: 1 }, V01: { code: "V01", name: "Cotton 2 chiều", unit: "kg", fab: true, stock: 50, price: 100000, cols: [{ n: "Đen", q: 50, r: 2 }], createdAt: 2 } } });
+for (const [n, m, h] of [["a", "home", 0], ["b", "home", 1], ["c", "kho", 0], ["d", "kho", 1]]) tc("GDM-25" + n, "CR-062", "Cao", "Chỉ đường từng bước mở được mọi màn khi đang ở " + (m === "home" ? "Trang chủ" : "Kho") + `, nửa ${h + 1}`, { ...GD, seed: VAI(), ms: 90000, given: "Shop đủ dữ liệu", steps: "Chạy lần lượt mọi bài chỉ đường", expect: "Không bài nào báo chưa mở được màn" }, async ({ p }) => {
+  await san(p); await co(p); const bad = await p.run(async ([m, h]) => {
+    const bad = []; for (const id of __ev("TOURS").map((x) => x.id).filter((_, i) => i % 2 === h)) { __ev("sheetDirty=false;close();PL.length=0"); document.querySelector("#ov2").classList.remove("on"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode(m); const k = T.toasts.length; await __ev("tourStart(" + JSON.stringify(id) + ")"); await T.sl(60); if (T.toasts.slice(k).some((x) => /Chưa mở được/.test(x.s)) || !document.querySelector("#tourP")) bad.push(id); __ev("tourStop()"); } return bad;
+  }, [m, h]); eq(bad, [], "bài không mở được");
+});

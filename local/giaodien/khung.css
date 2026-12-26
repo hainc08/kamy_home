@@ -62,3 +62,7 @@
 .gd .gdmuc{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0;border:0;border-bottom:1px solid var(--vien);background:none;text-align:left}.gd .gdmuc .gdt{flex:1}
 .gd .gdmuc .gddem{background:var(--canh-nhat);color:var(--canh)}
 .gd .gdnhom{padding:16px 0 4px;font-size:14px;font-weight:600;color:var(--chu-2)}
+
+/* Hai chế độ của màn kho */
+.gd #v-kho[data-gd=home] :is(#kp,#list,#tonw,#kptv,#gdbao,.krow3>[data-pdf]){display:none!important}
+.gd #v-kho[data-gd=kho] :is(#hgo,#qpin,#qhint,#kpxpick,#kpbbar,#gdso){display:none!important}
