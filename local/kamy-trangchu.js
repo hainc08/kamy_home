@@ -115,10 +115,59 @@
     const h = $("#qhint .qhm"); if (h) gon(h);
   }
 
+  /* ---------- màn Kho ---------- */
+  const kp = $("#kp"), ds = $("#list");
+  kp.insertAdjacentHTML("beforebegin", '<div class="gdkh gdk1 nopdf"><h2>Hàng đang có</h2></div>');
+  ds.insertAdjacentHTML("beforebegin", '<div class="gdkh gdk2 nopdf"><h2>Mã hàng</h2><button type="button" class="gdlk" data-gdtap="#kp [data-khot]"></button><button type="button" class="gdlk" data-gdtap="#kp [data-kmat]"></button></div><div id="gdloc" class="nopdf"></div>');
+  const dauMa = $(".gdk2", kho), loc = $("#gdloc"), LOC = [["", "Tất cả"], ["0", "Hết hàng"], ["low", "Sắp hết"], ["50", "Dưới 50 cái"], ["100", "Dưới 100 cái"]];
+  dauMa.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };
+  loc.innerHTML = `<div role="group" aria-label="Lọc mã hàng">${LOC.map(([k, t]) => `<button type="button" data-gdk="${k}">${t} <b></b></button>`).join("")}</div><select class="in" aria-label="Lọc mã hàng">${LOC.map(([k]) => `<option value="${k}"></option>`).join("")}</select>`;
+  const chonLoc = (k) => { const n = D().kf(); if (k === n) return; k ? $(`#kp [data-kf="${k}"]`)?.click() : D().boLoc(); };
+  loc.onclick = (e) => { const b = e.target.closest("[data-gdk]"); if (b) chonLoc(b.dataset.gdk); }; $("select", loc).onchange = (e) => chonLoc(e.target.value);
+  // Bốn số còn lại ở #kp; các ô khác ẩn bằng CSS, bấm hộ từ chỗ mới (Trang chủ, bộ lọc, đầu danh sách, Khu vực sản xuất)
+  function veKp() {
+    gon(kp); const nay = D()?.kf() ?? "", dem = (k) => (k ? oKp(`[data-kf="${k}"]`) : oKp("[data-kall]"));
+    LOC.forEach(([k, t], i) => { const b = $$("button", loc)[i], n = dem(k); dat($("b", b), n); b.setAttribute("aria-pressed", k === nay); dat($$("option", loc)[i], `${t} (${n || 0})`); }); $("select", loc).value = nay;
+    [["[data-khot]", "mã bán chạy sắp hết"], ["[data-kmat]", "nguyên vật liệu sắp hết"]].forEach(([s, t], i) => { const b = $$(".gdlk", dauMa)[i], n = oKp(s); b.hidden = !n; dat(b, n ? `Xem ${n} ${t}` : ""); });
+  }
+  // Mỗi mã: nút sản xuất chuyển (không chép) vào một nút mở ra; app nghe bấm ở #list theo data-* nên vẫn chạy
+  const SX = "[data-kq=cret],[data-kq=tret],[data-kq=mret],[data-kq=gret],[data-kq=hret]";
+  function gomMa(a) {
+    a.dataset.gd = 1; let q = $(":scope>.kq", a); const kg = $(".kgm", a), di = kg ? $$(".kgmb", kg) : [], ve = q ? $$(SX, q) : [], sua = kg && $("[data-ed]", kg);
+    if (!q && (di.length || sua)) { q = document.createElement("div"); q.className = "kq nopdf"; $(".hd", a).after(q); }
+    if (di.length || ve.length) {
+      const d = document.createElement("details"); d.className = "gdsx"; d.innerHTML = `<summary>Sản xuất${G.ic("chevron-down")}</summary><div></div>`; const o = d.lastChild;
+      for (const [t, L] of [["Giao hàng đi", di], ["Nhận hàng về", ve]]) if (L.length) { o.insertAdjacentHTML("beforeend", `<div class="gdnhom">${t}</div>`); L.forEach((b) => { $$("br", b).forEach((x) => x.replaceWith(" ")); o.append(b); }); }
+      q.append(d);
+    }
+    if (sua) q.append(sua); if (kg && !kg.children.length) kg.remove(); gon(a);
+  }
+  function veDs() { const an = /\.kgmb/.test($("#setcss")?.textContent || ""); $$("article.tag", ds).forEach((a) => { if (!a.dataset.gd) gomMa(a); const d = $(".gdsx", a); if (d && d.hidden !== an) d.hidden = an; }); $$(":scope>.note", ds).forEach(gon); } // Cài đặt ẩn Khu vực sản xuất thì ẩn cả nút
+  const dong = (tru) => $$("details.gdsx[open]", ds).forEach((d) => { if (d !== tru) d.open = false; });
+  document.addEventListener("click", (e) => dong(e.target.closest?.("details.gdsx")), true);
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const d = $("details.gdsx[open]", ds); if (d) { d.open = false; $("summary", d).focus(); } });
+  new MutationObserver(() => thu(veDs)).observe(ds, { childList: true }); new MutationObserver(() => thu(veKp)).observe(kp, { childList: true });
+
+  /* ---------- Khu vực sản xuất, Tổng quan: các nút trước đây nằm ở màn Kho ---------- */
+  const sx = document.createElement("div"); sx.id = "gdsx"; sx.className = "nopdf"; $("#mtop")?.before(sx);
+  sx.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };
+  const chu = (b, s) => (s ? $(s, b) : b).textContent.replace(/\s*·.*$/, "").replace(/^[\s+＋]+/, "").replace(EMO, "").trim();
+  function veSx() {
+    const L = [...$$("#kp [data-trk]").map((b) => [`#kp [data-trk=${b.dataset.trk}]`, chu(b, "span"), "eye"]), ...$$("#kp [data-cutv]").map((b) => ["#kp [data-cutv]", chu(b, "span"), "scissors"])];
+    const c = $("#kcst"); if (c && !c.hidden) L.push(["#kcst", chu(c), "plus"]);
+    const h = L.map(([s, t, i]) => `<button type="button" class="btn g s" data-gdtap="${s}">${G.ic(i)}${G.esc(t)}</button>`).join(""); if (sx._h !== h) { sx._h = h; sx.innerHTML = h; }
+  }
+
+  // Theo dõi vải: mã chưa có ảnh dùng icon thay emoji
+  function veVai() {
+    const w = $("#kptv"); if (!w) return; if (!w._gd) { w._gd = 1; new MutationObserver(() => thu(veVai)).observe(w, { childList: true, subtree: true }); }
+    const t = $(".tvh", w); if (t) gon(t); $$(".tvc>div:first-child:not(.gdanh)", w).forEach((d) => { d.className = "gdanh"; d.innerHTML = G.ic("ruler"); });
+  }
+
   /* ---------- vẽ ---------- */
   let cho = 0;
   function hen() { if (!cho) cho = setTimeout(() => { cho = 0; ve(); }, 150); }
-  function ve() { thu(veDau); thu(veLuoi); thu(veThanh); thu(veSo); window.dispatchEvent(new Event("gdve")); }
+  function ve() { thu(veDau); thu(veLuoi); thu(veThanh); thu(veKp); thu(veDs); thu(veSx); thu(veVai); thu(veSo); window.dispatchEvent(new Event("gdve")); }
   const _t = window.hgoTidy; window.hgoTidy = function () { const r = _t?.apply(this, arguments); thu(veLuoi); hen(); return r; };
   addEventListener("gdmode", () => { thu(veDau); hen(); }); rong.addEventListener("change", () => thu(veDau));
   const mo = new MutationObserver(hen); mo.observe(kho, { childList: true }); mo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true }); if ($("#qpin")) mo.observe($("#qpin"), { childList: true, subtree: true });

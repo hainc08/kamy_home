@@ -1,0 +1,66 @@
+/* Màn Kho. Hình chuẩn: design/mockups/01-kho.html */
+.gd #v-kho[data-gd=home] :is(.gdkh,#gdloc){display:none!important}
+.gd #v-kho:not([data-gd])>:is(.gdkh,#gdloc){display:none}
+.gd .gdkh{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-top:24px;padding-top:8px;border-top:2px solid var(--chu)}
+.gd .gdkh h2{flex:1 0 auto;margin:0!important;font-size:20px;line-height:44px}.gd .gdk2{margin-top:28px}
+.gd .gdlk{min-height:44px;padding:0;border:0;background:none;color:var(--ac);font-weight:500;font-size:15px;text-align:left}.gd .gdlk:hover{text-decoration:underline}
+/* Hàng đang có */
+.gd [data-gd=kho]>#kp>:not([data-kall],[data-kton],[data-brv],[data-kcap]){display:none!important}
+.gd [data-gd=kho]>#kp{grid-template-columns:1fr;margin:0}
+.gd [data-gd=kho]>#kp>button{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:16px;padding:8px 0!important;text-align:left}
+.gd [data-gd=kho]>#kp>button>b{flex:none;font-size:18px!important;white-space:nowrap}.gd [data-gd=kho]>#kp span::after{content:none!important}.gd [data-gd=kho]>#kp span::first-letter{text-transform:uppercase}
+.gd [data-gd=kho]>#kp span b{color:var(--loi)!important;font-size:14px!important}
+.gd [data-gd=kho]>#kp>button:hover>b{color:var(--ac)!important}
+@media(min-width:1024px){
+  .gd [data-gd=kho]>#kp{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .gd [data-gd=kho]>#kp>button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:12px 16px!important;border-left:1px solid var(--vien)!important}.gd [data-gd=kho]>#kp>button:first-child{padding-left:0!important;border-left:0!important}
+  .gd [data-gd=kho]>#kp>button>b{font-size:24px!important}
+}
+/* Bộ lọc: ô chọn ở điện thoại, thẻ chữ ở máy tính */
+.gd #gdloc{margin:4px 0 12px}.gd #gdloc>div{display:none}.gd #gdloc select{width:100%}
+@media(min-width:640px){
+  .gd #gdloc select{display:none}.gd #gdloc>div{display:flex;flex-wrap:wrap;gap:0 24px;border-bottom:1px solid var(--vien)}.gd #gdloc{margin-bottom:0}
+  .gd #gdloc button{min-height:44px;min-width:44px;margin-bottom:-1px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--chu-2);font-size:16px}.gd #gdloc button b{font-weight:inherit}
+  .gd #gdloc button[aria-pressed=true]{border-color:var(--ac);color:var(--ac);font-weight:600}
+}
+/* Danh sách mã */
+.gd #v-kho #list{display:block}
+.gd #list>.note{margin:12px 0;padding:8px 12px;border:1px solid #e3c48a!important;color:var(--chu);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.gd #list>.note .btn{margin-left:auto;background:var(--nen);color:var(--chu);border-color:var(--vien-dam);font-weight:500}
+.gd #list>.tag{display:flex;flex-direction:column;gap:12px;padding:16px 0;border:0;border-bottom:1px solid var(--vien);border-radius:0;overflow:visible;background:none}
+.gd #list .hd{padding:0;align-items:flex-start;gap:12px}.gd #list .hd>div:not(.phw,.kgm){flex:1;min-width:0}
+.gd #list .ph{width:56px;height:56px}.gd #list .nb{font-size:13px;border-radius:4px}
+.gd #list .cd{font-size:16px;font-weight:600}.gd #list .nm{font-size:15px;line-height:1.4;color:var(--chu);overflow-wrap:anywhere}.gd #list .tt{margin-top:4px;color:var(--chu-2)}.gd #list .tt b{font-size:20px;font-weight:600;color:var(--chu)}
+.gd #list .lowh,.gd #list .hint b[style]{color:var(--canh)!important;white-space:normal!important}.gd #list .lowh{font-size:14px;font-weight:500;line-height:1.4}
+.gd #list .kpstop{border-radius:4px;font-size:13px}
+.gd #list .wrapx{min-width:0;order:1}.gd #list .mx th,.gd #list .mx td{padding:6px 4px;border:0;border-top:1px solid var(--vien);text-align:right;font-size:14px}.gd #list .mx thead th{border:0}.gd #list .mx th:first-child,.gd #list .mx td:first-child{padding-left:0;text-align:left;font-weight:400;white-space:normal;min-width:72px}
+.gd #list .mx td.lo{color:var(--canh);font-weight:600}.gd #list .mx td:is(.z,.negc){color:var(--loi);font-weight:600}
+.gd #list .kq{order:2;padding:0;gap:8px;align-items:flex-start;align-content:flex-start}
+.gd #list .kq>button,.gd #list .kq>.btn,.gd .gdsx>summary{display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:4px;min-height:44px;width:auto;padding:0 8px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);color:var(--chu);font-size:15px;font-weight:500;line-height:1.3;white-space:nowrap}
+.gd #list .kq>button:hover,.gd .gdsx>summary:hover{background:var(--nen-2)}.gd #list .kq>:is([data-kq=out],[data-kq=in]){flex-basis:45%}
+.gd .gdsx{position:relative;flex:1 1 auto}.gd .gdsx>summary{list-style:none;cursor:pointer}.gd .gdsx>summary::-webkit-details-marker{display:none}.gd .gdsx .ic{width:18px;height:18px}.gd .gdsx[open]>summary{background:var(--ac-nhat);border-color:var(--ac);color:var(--ac)}.gd .gdsx[open] .ic{transform:rotate(180deg)}
+.gd .gdsx>div{position:absolute;z-index:6;top:calc(100% + 4px);left:50%;width:240px;transform:translateX(-50%);padding:4px 0 8px;border:1px solid var(--vien-dam);border-radius:8px;background:var(--nen);box-shadow:0 8px 24px rgba(12,18,28,.18)}
+.gd .gdsx .gdnhom{padding:10px 16px 2px}
+.gd #list .gdsx>div>button{display:block;width:100%;min-height:44px;padding:8px 16px;border:0!important;border-radius:0;background:none!important;color:var(--chu)!important;font:400 15px/1.35 var(--font);text-align:left;white-space:normal}.gd #list .gdsx>div>button:hover{background:var(--nen-2)!important}
+@media(min-width:640px){
+  .gd #list>.tag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px}
+  .gd #list .wrapx{grid-column:2;grid-row:1/3}.gd #list .kq{flex-wrap:wrap}.gd #list .kq>*{flex:0 1 auto!important;padding-inline:14px!important}.gd #list .kq>.gdsx{padding:0!important}.gd .gdsx>summary{padding:0 14px}
+  .gd #list>.tag{grid-template-rows:auto 1fr}
+}
+@media(min-width:1024px){
+  .gd #list>.tag{grid-template-columns:minmax(0,1.95fr) minmax(0,1.15fr);column-gap:32px}.gd #list .kq{padding-left:68px}
+  .gd #list .hd>div:not(.phw,.kgm){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr);gap:0 32px;align-content:start}
+  .gd #list .hd>div>*{grid-column:2}.gd #list .hd>div>.cd{grid-column:1;grid-row:1}.gd #list .hd>div>.nm{grid-column:1;grid-row:2/span 6}.gd #list .hd>div>.tt{margin:0;grid-row:1}
+}
+/* Chi tiết tồn, theo dõi vải */
+.gd #tonw,.gd #kptv{margin-top:28px!important;padding-top:8px;border-top:2px solid var(--chu)}
+.gd #tonw h2,.gd #kptv .tvh h2{margin:0!important;font-size:20px;line-height:44px;color:var(--chu)}
+.gd #tonw .tbox{border:0;border-top:1px solid var(--vien);border-radius:0}.gd #tonw .ton td b{font-weight:600}.gd #tonw .ton td small{font-size:13px}
+.gd .kptvk{gap:0 32px;border-top:1px solid var(--vien)}.gd .kptvk>div{padding:10px 0;border:0;border-bottom:1px solid var(--vien);border-radius:0;background:none}.gd .kptvk :is(span,small){font-size:14px;color:var(--chu-2)}.gd .kptvk b{font-size:18px;color:var(--chu)}.gd .kptvk .bad b,.gd .kptvk b.bad{color:var(--loi)}
+.gd #kptv .tvb{gap:8px}.gd #kptvs{max-width:200px}.gd #kptvl{gap:0;grid-template-columns:minmax(0,1fr)!important;border-top:1px solid var(--vien)}
+.gd #kptv .tvc{border:0;border-bottom:1px solid var(--vien);border-radius:0;padding:12px 0;background:none}.gd #kptv .tvn,.gd #kptv .tvq small{font-size:14px;color:var(--chu-2)}.gd #kptv .tvn b{font-size:16px;font-weight:600;color:var(--chu)}.gd #kptv .tvq{font-weight:600}.gd #kptv .tvq .bad{color:var(--loi)}
+.gd #kptv .gdanh{border-radius:8px!important;background:var(--nen-2)!important;color:var(--chu-2)}
+.gd #kptv .tvm span{padding:2px 8px;border-radius:4px;background:var(--nen-2);color:var(--chu)}.gd #kptv .tvm .cho{background:var(--ac-nhat);color:var(--ac)}.gd #kptv .tvm :is(.low,.cho.bad){background:var(--loi-nhat);color:var(--loi)}
+/* Khu vực sản xuất, Tổng quan */
+.gd #gdsx{display:none;flex-wrap:wrap;gap:8px;margin:12px 0}.gd #gtab:has([data-mt=all].on)~#gdsx{display:flex}.gd #gdsx .btn{display:flex;align-items:center;gap:8px}
+@media(max-width:639px){.gd #gdsx .btn{flex:1 1 45%;padding:0 8px;font-size:14px}}
+@media(max-width:639px){.gd #list .kq{position:relative}.gd #list .gdsx{position:static}.gd #list .gdsx>div{left:0;right:0;width:auto;transform:none}}
