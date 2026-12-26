@@ -1640,6 +1640,22 @@ const HTML_FIXES = {
     ["let nc=c0;\n   if(S+ca.dq>0){", "let nc=ca.set>=0?ca.set:c0;\n   if(!(ca.set>=0)&&S+ca.dq>0){"],
     ["addDL(D,l,k*(+l.qty||0));addCA(CA,m.type,l,1)}\n", "addDL(D,l,k*(+l.qty||0));addCA(CA,m.type,l,1)}window.kpOt&&kpOt.fix(CA,{...m,lines:[]},m.lines||[]);\n"],
   ],
+  // Chủ dự án chốt 26/12/2026 (CR-063): trả hàng, vải, NVL cho nhà cung cấp giá khác giá vốn thì phần chênh vào lãi, lỗ (rsDiff), hiện thành dòng riêng; trước đây kho giảm theo giá vốn, nợ giảm theo giá trả, phần chênh không vào đâu.
+  tra_ncc_vao_lai: [
+    ["// lãi chi nhánh, hao hụt sản xuất\n", "// lãi chi nhánh, hao hụt sản xuất\nfunction rsDiff(f,t){let v=0;const inR=x=>(x.at||0)>=f&&(x.at||0)<=t&&x.status!=='deleted';try{for(const m of MV)if(m.type==='rets'&&inR(m))for(const l of m.lines||[])v+=(+l.qty||0)*((+l.unit||0)-lcost(l,m));for(const x of MMV)if(x.xr&&x.xr.kind==='ret'&&inR(x))v+=(+x.xr.amount||0)-xrCost(x)}catch{}return Math.round(v)}\n"],
+    ["const b=f14Br(f,t),pl=f14ProdLoss(f,t);return{...r,rev:", "const b=f14Br(f,t),pl=f14ProdLoss(f,t),rs=rsDiff(f,t);return{...r,rs,rev:"],
+    ["loss:r.loss+b.loss+pl.all,brRev", "loss:r.loss+b.loss+pl.all-rs,brRev"],
+    ["loss=0,ch={store:0,online:0};\n", "loss=0,ch={store:0,online:0};const RS=rsDiff(from,to);\n"],
+    ["<div><b class=\"money ${rev-cogs-loss>=0?'neg':'pos'}\">${money(rev-cogs-loss)}</b><span>lợi nhuận sau hao hụt</span></div>${R('i_view')?invRepTiles(from,to,rev-cogs-loss):''}", "${RS?`<div><b class=\"money ${RS>=0?'neg':'pos'}\">${money(RS)}</b><span>chênh lệch trả hàng NCC</span></div>`:''}<div><b class=\"money ${rev-cogs-loss+RS>=0?'neg':'pos'}\">${money(rev-cogs-loss+RS)}</b><span>lợi nhuận sau hao hụt</span></div>${R('i_view')?invRepTiles(from,to,rev-cogs-loss+RS):''}"],
+    ["'tiền bán trừ tiền vốn hàng đã bán',0,1],\n", "'tiền bán trừ tiền vốn hàng đã bán',0,1],\n [/^chênh lệch trả hàng NCC/,'lai','Chênh lệch trả hàng NCC','giá trả trừ giá vốn',0,1.5],\n"],
+    ["o.outs.sort((a,b)=>(a.at||0)-(b.at||0));return o}", "o.outs.sort((a,b)=>(a.at||0)-(b.at||0));o.rs=rsDiff(f,t);return o}"],
+    ["net=gp-x.loss-x.exp;", "net=gp-x.loss-x.exp+x.rs;"],
+    ["'hao hụt (hàng hỏng, tặng, kiểm kho)'):''}", "'hao hụt (hàng hỏng, tặng, kiểm kho)'):''}${x.rs?tile(money(x.rs),'chênh lệch trả hàng NCC',x.rs>=0?'neg':'pos'):''}"],
+    ["const {rev,cogs,loss}=invProfit(f,t);\n const exp=capSum(L,'exp')", "const {rev,cogs,loss,rs=0}=invProfit(f,t);\n const exp=capSum(L,'exp')"],
+    ["<div><b class=\"money\">${money(loss)}</b><span>hao hụt (hỏng, tặng, kiểm kho, vải thừa, hàng lỗi sản xuất)</span></div>", "<div><b class=\"money\">${money(loss+rs)}</b><span>hao hụt (hỏng, tặng, kiểm kho, vải thừa, hàng lỗi sản xuất)</span></div>${rs?`<div><b class=\"money ${rs>=0?'neg':'pos'}\">${money(rs)}</b><span>chênh lệch trả hàng NCC (giá trả trừ giá vốn)</span></div>`:''}"],
+    ["− hao hụt − chi phí hoạt động.${INV_FULL?", "− hao hụt − chi phí hoạt động${rs?', cộng chênh lệch trả hàng NCC':''}.${INV_FULL?"],
+    ["Tồn kho giảm, nợ NCC giảm.'", "Tồn kho giảm, nợ NCC giảm. Giá trả khác giá vốn thì phần chênh tính vào lãi, lỗ.'"],
+  ],
   // CR-022: phiếu nhập bằng tệ, trả nhà cung cấp bằng tệ (local/kamy-tygia.js); giá thực tế của lô do server tính lại (tygialo.mjs).
   ty_gia: [
     ["coView:i=>coView(i),get PRD()", "coView:i=>coView(i),get MSPAY(){return MSPAY},rcBuild:()=>rcBuild(),get PRD()"],

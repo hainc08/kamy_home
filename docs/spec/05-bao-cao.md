@@ -28,7 +28,8 @@
 | Giá vốn (GV) | Σ qty × lcost phiếu out − Σ qty × lcost phiếu ret có restock; lcost từ FIFO (5.4), thiếu thì `line.cost` |
 | Lãi gộp | DT − GV |
 | Hao hụt (HH) | Σ qty × lcost phiếu out reason=other − Σ qty × lcost phiếu adj (kiểm thiếu làm HH tăng) |
-| Lợi nhuận sau hao hụt | DT − GV − HH |
+| Chênh lệch trả hàng NCC (CR-063, chủ dự án chốt 26/12/2026) | Σ qty × (giá trả − lcost) phiếu rets + (số tiền − giá vốn) phiếu trả vải, NVL cho NCC. Trả cao hơn vốn là lãi, thấp hơn là lỗ; hủy, sửa phiếu thì đổi theo. Chỉ hiện khi khác 0, ở Báo cáo, Tổng quan, Kết sổ, dòng Cửa hàng chính của bảng từng nơi |
+| Lợi nhuận sau hao hụt | DT − GV − HH + chênh lệch trả hàng NCC |
 | Tiền thu kho tổng | Σ payments dir=in (tách TM/CK); Đã chi = Σ payments dir=out |
 | Vốn trong kho | Σ tồn × `products.cost` |
 | Khách đang nợ | Σ max(0, balance) của khách |
@@ -37,7 +38,7 @@
 | Chi phí hoạt động | Σ capital kind=exp trong kỳ |
 | Lãi ròng một chi nhánh (CR-009) | Lãi gộp CN − chi phí, lương của CN (`04` §4.2a) − giá vốn xuất khác (hỏng, tặng) |
 | Lãi ròng cửa hàng chính (CR-009) | Lợi nhuận ròng của cả shop − lãi ròng các chi nhánh; bảng "Lãi ròng từng nơi" luôn cộng đúng bằng tổng |
-| **Lợi nhuận ròng** | (DT − GV − HH) + lãi gộp CN − HH CN − HH sản xuất − chi phí |
+| **Lợi nhuận ròng** | (DT − GV − HH + chênh lệch trả hàng NCC) + lãi gộp CN − HH CN − HH sản xuất − chi phí |
 | Tổng thu (mọi nguồn) | payments in + bpays in + góp vốn + bán thanh lý hàng hỏng |
 | Tổng chi | payments out + bpays out + mpay (trừ đền) + msupay + phần đã trả khi mua NVL + capital inv/exp đã trả + rút tiền + trả cước nhập vải |
 

@@ -352,10 +352,11 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
   // Báo cáo chính: tổng bằng đúng lợi nhuận ròng của app, cửa hàng chính là phần còn lại sau khi trừ các chi nhánh
   function places(f, t) {
     if (!costOk() || mine()) return "";
-    const p = C().invProfit(f, t), exp = caps().filter((x) => x.kind === "exp" && (x.at || 0) >= f && (x.at || 0) <= t).reduce((a, x) => a + (+x.amount || 0), 0), T = { gross: p.rev - p.cogs, cost: exp, loss: p.loss };
+    const p = C().invProfit(f, t), exp = caps().filter((x) => x.kind === "exp" && (x.at || 0) >= f && (x.at || 0) <= t).reduce((a, x) => a + (+x.amount || 0), 0), T = { gross: p.rev - p.cogs, cost: exp, loss: p.loss + (p.rs || 0), rs: p.rs || 0 };
     const B = Object.entries(A().BRS).map(([id, b]) => { const n = netOf([id], f, t); return { id, dead: b.status === "deleted", name: bn(id), gross: n.gross, cost: n.exp + n.sal, loss: n.loss }; }).filter((r) => !r.dead || r.gross || r.cost || r.loss);
-    const M = { name: "Cửa hàng chính" }; for (const k of ["gross", "cost", "loss"]) M[k] = T[k] - B.reduce((a, r) => a + r[k], 0);
-    const row = (r, b) => { const n = r.gross - r.cost - r.loss; return `<tr${r.id && !r.dead ? ` data-bro2="${h(r.id)}" style="cursor:pointer"` : ""}><td>${b ? "<b>" : ""}${h(r.name)}${r.dead ? " (đã xóa)" : r.id ? " ›" : ""}${b ? "</b>" : ""}<div class="hint" style="margin:0">lãi gộp ${money(rnd(r.gross))} · chi phí, lương ${money(rnd(r.cost))}${rnd(r.loss) ? " · hao hụt " + money(rnd(r.loss)) : ""}</div></td><td class="r"><b class="money ${n >= 0 ? "neg" : "pos"}">${money(rnd(n))}</b></td></tr>`; };
+    const M = { name: "Cửa hàng chính", rs: T.rs }; // chênh lệch trả hàng NCC (CR-063) chỉ có ở cửa hàng chính
+    for (const k of ["gross", "cost", "loss"]) M[k] = T[k] - B.reduce((a, r) => a + r[k], 0);
+    const row = (r, b) => { const n = r.gross - r.cost - r.loss + (r.rs || 0); return `<tr${r.id && !r.dead ? ` data-bro2="${h(r.id)}" style="cursor:pointer"` : ""}><td>${b ? "<b>" : ""}${h(r.name)}${r.dead ? " (đã xóa)" : r.id ? " ›" : ""}${b ? "</b>" : ""}<div class="hint" style="margin:0">lãi gộp ${money(rnd(r.gross))} · chi phí, lương ${money(rnd(r.cost))}${rnd(r.loss) ? " · hao hụt " + money(rnd(r.loss)) : ""}${r.rs ? " · trả hàng NCC " + money(r.rs) : ""}</div></td><td class="r"><b class="money ${n >= 0 ? "neg" : "pos"}">${money(rnd(n))}</b></td></tr>`; };
     return `<div id="cnplaces"><h3 style="margin:14px 0 6px">Lãi ròng từng nơi · cùng kỳ</h3><table class="inv-tb"><thead><tr><th>Nơi</th><th class="r">Lãi ròng</th></tr></thead><tbody>${row(M)}${B.map((r) => row(r)).join("")}${row({ name: "Tổng tất cả", ...T }, true)}</tbody></table></div>`;
   }
 

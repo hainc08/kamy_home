@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 672 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 674 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -656,12 +656,14 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 
 ## CR-063 (giá vốn khi sửa phiếu cũ, tiền đền), CR-064 (bắt buộc có giá)
 
-File `test/ui/z-dot1.mjs`, 9 ca.
+File `test/ui/z-dot1.mjs`, 11 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | GV-01 | CR-063 | Cao | Sửa giá phiếu nhập sau khi đã bán bớt: giá vốn mã, vốn kho, giá vốn hàng bán theo giá mới | Kho trống | Nhập 10 × 120.000; bán 4 × 200.000; sửa giá nhập còn 100.000 | Giá vốn 100.000; vốn kho 600.000; giá vốn đã bán 400.000; dòng phiếu ghi giá vốn 100.000 |
 | GV-02 | CR-063 | Cao | Cần kiểm tra: phiếu nhập cũ giữ giá vốn cũ, bấm mới sửa | Phiếu nhập đã sửa giá trước đây: giá nhập 100.000, giá vốn còn 120.000 | Cài đặt › Cần kiểm tra → Sửa theo giá nhập | Hiện số đang tính và số đúng; bấm xong dòng phiếu và giá vốn mã là 100.000, hết trong danh sách |
+| GV-03 | CR-063 | Cao | Trả hàng NCC giá khác giá vốn: phần chênh vào lãi, lỗ ở Báo cáo, Tổng quan, Kết sổ, từng nơi | Nhập 10 × 90.000 | Trả NCC 2 × 110.000; sửa giá trả còn 80.000; hủy phiếu | Lãi +40.000; −20.000; 0. Vốn thực tế đổi đúng bằng lãi |
+| GV-04 | CR-063 | Cao | Trả vải, NVL cho NCC giá khác giá vốn: phần chênh vào lãi, lỗ | Cúc giá vốn 1.000, còn 90 sau khi trả 10 cái được 13.000 | Xem lãi | Lãi +3.000 |
 | CG-01 | CR-064 | Cao | Xưởng trả hàng: xóa giá thì không xác nhận được; tích Không tính công thì được | Xưởng May cầm 30 áo | Trả 30, để trống tiền công, Xác nhận; tích Không tính công, Xác nhận | Lần đầu báo chưa điền tiền công, không có phiếu; lần sau có phiếu ghi Không tính công, công nợ 0 |
 | CG-02 | CR-064 | Cao | Phiếu cũ thiếu tiền công, thiếu giá giao, mua NVL thiếu giá nằm ở Phiếu còn thiếu thông tin; điền xong thì hết | Ba phiếu cũ thiếu giá | Mở danh sách; mở phiếu giao, điền 15.000 | Đủ 3 phiếu, đúng câu báo; phiếu giao có giá thì rời danh sách |
 | PC-01 | CR-065 | Cao | Báo cắt: phiếu chờ cắt hiện ở đầu, bấm là có sẵn mã, màu, size | Một phiếu chờ cắt có size | Sản xuất → Cắt hàng → Báo cắt → bấm phiếu | Danh sách có phiếu; bấm vào đủ số theo màu, size |

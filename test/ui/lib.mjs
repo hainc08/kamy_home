@@ -63,7 +63,7 @@ export async function openChrome() {
       };
       pg.ev = (code) => pg.run(`Promise.resolve(__ev(${JSON.stringify(code)}))`);
       pg.goto = async (url = "/" + hash) => { await S("Page.navigate", { url: base + url }); for (let i = 0; i < 150; i++) { if (await pg.run("!!window.T&&document.readyState!=='loading'&&location.origin!=='null'&&(!!window.__ev||!!document.documentElement.dataset.kpPage)").catch(() => false)) return; await sleep(60); } throw new Error("trang không nạp"); };
-      pg.ready = () => pg.run(async () => { await T.until(() => { try { return __ev("!!db") && T.vis(document.querySelector("#nav")); } catch { return false; } }, 15000, "app sẵn sàng"); await T.sl(250); });
+      pg.ready = () => pg.run(async () => { await T.until(() => { try { return __ev("!!db") && (T.vis(document.querySelector("#nav")) || (document.body.classList.contains("bronly") && document.querySelector("#ov").classList.contains("on"))); } catch { return false; } }, 15000, "app sẵn sàng"); await T.sl(250); });
       pg.open = async () => { await pg.goto(); await pg.ready(); return pg; };
       pg.shot = async (file) => { const r = await S("Page.captureScreenshot", { format: "png" }); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(r.data, "base64")); };
       pg.vp = (v) => S("Emulation.setDeviceMetricsOverride", v);
