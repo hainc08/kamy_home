@@ -15,7 +15,7 @@
 @media(min-width:1024px){.gd main{padding:24px 32px 64px}}
 
 /* Màu riêng của từng màn, từng công đoạn: về một màu nhấn, bỏ khung màu quanh màn */
-.gd main>section,.gd #prodw,.gd #prodw[data-st],.gd #invw,.gd [class*="stc-"]{--sc:var(--ac);--sb:var(--nen);--sl:var(--vien)}
+.gd main>section,.gd #prodw,.gd #prodw[data-st],.gd #invw,.gd [class*="stc-"]{--sc:var(--ac)!important;--sb:var(--nen)!important;--sl:var(--vien)!important}
 .gd main>section.on,.gd #prodw[data-st]{background:none!important;border:0!important;border-radius:0;padding:0;margin:0}
 .gd main>section.on>h2,.gd main>section.on>.row>h2,.gd #tonw h2,.gd #prodw h3,.gd .mstg{color:var(--chu)!important}
 .gd h2{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 12px}.gd h3{font-size:17px;font-weight:700;line-height:1.35}
@@ -30,7 +30,8 @@
 .gd .btn.r{background:var(--nen);color:var(--loi);border-color:var(--loi)}.gd .btn.r:hover:not(:disabled){background:var(--loi-nhat)}
 .gd .btn:disabled{opacity:1;background:var(--nen-2);border-color:var(--vien);color:var(--chu-2)}
 .gd .btn.psb{border-left-width:1px;color:var(--chu)}.gd .btn.psb small{font-size:13px}
-.gd .ib{width:44px;height:48px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen)}
+.gd .ib{width:44px;height:52px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen)}
+.gd .ib svg{width:22px;height:22px;stroke-width:1.75}.gd #mus{border-radius:6px}
 .gd .ib.rec{background:var(--loi);border-color:var(--loi)}
 .gd .chip{min-height:44px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);font-size:15px}
 .gd .chip.on{background:var(--ac-nhat);border-color:var(--ac);color:var(--ac);font-weight:600}
@@ -44,7 +45,9 @@
 .gd .in,.gd .dbq,.gd .ln input,.gd .ln select,.gd .ct input,.gd .ct select,.gd .tot input,.gd .mx input{border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);font-size:16px}
 .gd .in,.gd .dbq{min-height:44px;padding:0 12px}.gd textarea.in{padding:10px 12px;min-height:88px}
 .gd .ln input,.gd .ln select,.gd .ct input,.gd .ct select,.gd .tot input{height:44px}
-.gd .bar input,.gd .bar textarea.grow{border:1px solid var(--vien-dam);border-radius:6px;height:48px;min-height:48px;padding:12px;font-size:16px;line-height:22px}
+.gd .bar input,.gd .bar textarea.grow{border:1px solid var(--vien-dam);border-radius:6px;min-height:48px;padding:12px;font-size:16px;line-height:22px}
+.gd .bar input{height:48px}.gd .bar{margin-top:8px;align-items:flex-end}.gd .row{gap:8px}
+.gd input:not([type=checkbox]):not([type=radio]):not([type=range]),.gd select,.gd textarea{font-size:16px!important}
 .gd ::placeholder{color:var(--chu-2);opacity:1}
 .gd input[type=checkbox],.gd input[type=radio]{accent-color:var(--ac)}
 .gd label.f{font-size:14px;font-weight:500;color:var(--chu)}
@@ -90,3 +93,4 @@
 .gd #toast.tbad{background:var(--loi-nhat);color:var(--loi);border:1px solid var(--loi);box-shadow:none}
 .gd .cm,.gd .msg,.gd .cbar textarea{border-radius:8px}
 @media(prefers-reduced-motion:reduce){.gd *{transition:none!important}}
+.gd .seg{margin:12px 0 0}.gd .row+.seg,.gd .seg+.bar{margin-top:12px}
