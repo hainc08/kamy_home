@@ -3,10 +3,10 @@
 .gd .btn>.gdem{margin-right:6px}
 .gd h2 .gdem,.gd h3 .gdem{width:20px;height:20px;color:var(--ac);vertical-align:-3px;margin-right:6px}
 /* Nhóm nút lọc: điện thoại là ô chọn */
-.gd select.gdchon{display:none}
-@media(max-width:639px){.gd select.gdchon{display:block;width:100%;margin:8px 0 0}.gd .seg.gdcoc{display:none!important}}
+.gd .gdloc{display:none}
+@media(max-width:639px){.gd .gdloc{display:block;width:100%;margin:8px 0 0;min-width:0}.gd .gdloc>span{display:block;margin-bottom:4px;font-size:14px;font-weight:500;line-height:20px;color:var(--chu)}.gd .gdloc>select{display:block;width:100%;margin:0}.gd .seg.gdcoc{display:none!important}}
 /* Loại phiếu đã có ở menu: Khu vực sản xuất và Chi phí không lặp lại */
-.gd :is(#v-phieu[data-pt=prod],#v-phieu[data-pt=inv]) :is(#ptype,#ptype+.x,.gdchon[aria-label="Loại phiếu"]){display:none!important}
+.gd :is(#v-phieu[data-pt=prod],#v-phieu[data-pt=inv]) :is(#ptype,#ptype+.x,.gdloc[data-ten="Loại phiếu"]){display:none!important}
 /* Tên màn đã có ở thanh đầu điện thoại */
 @media(max-width:1023px){.gd main>section.on>h2,.gd main>section.on>.row:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}}
 /* Dải số liệu: số tiền hàng tỷ không đè nhau */

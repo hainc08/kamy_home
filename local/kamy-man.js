@@ -29,24 +29,35 @@
     L.forEach(chu);
   }
   /* ---------- nhóm nút lọc thành ô chọn (dưới 640px) ---------- */
-  const TEN = { ptype: "Loại phiếu", mtab: "Công đoạn", gtab: "Công đoạn", itab: "Mục", kkind: "Nhóm", otype: "Loại đơn", ytype: "Loại thanh toán", ymeth: "Hình thức", "pt-tab": "Loại giao dịch", pkf: "Trạng thái", "kptvf": "Tình trạng" };
+  const TEN = { ptype: "Loại phiếu", mtab: "Công đoạn", gtab: "Công đoạn", itab: "Mục", kkind: "Nhóm", dtype: "Loại đơn", ytype: "Loại thanh toán", ymeth: "Hình thức", "pt-tab": "Loại giao dịch", pkf: "Trạng thái", "kptvf": "Tình trạng" };
   const tenNhom = (g) => TEN[g.id] || (g.querySelector("[data-rg]") ? "Thời gian" : "");
   const chuNut = (b) => b.textContent.replace(/\s+/g, " ").trim();
   const thay = (b) => !b.hidden && getComputedStyle(b).display !== "none";
   function chon(g) {
-    const B = [...g.children].filter((b) => b.tagName === "BUTTON"); let s = g.previousElementSibling?.classList.contains("gdchon") ? g.previousElementSibling : null;
-    const L = B.length > 3 && B.filter((b) => b.classList.contains("on")).length === 1 && B.every((b) => chuNut(b)) ? B.filter(thay) : [];
-    if (L.length < 4) { s?.remove(); g.classList.remove("gdcoc"); return; }
+    const B = [...g.children].filter((b) => b.tagName === "BUTTON"); let v = g.previousElementSibling?.classList.contains("gdloc") ? g.previousElementSibling : null, s = v?.querySelector("select");
+    const L = !g.hidden && B.length > 3 && B.filter((b) => b.classList.contains("on")).length === 1 && B.every((b) => chuNut(b)) ? B.filter(thay) : [];
+    if (L.length < 4) { v?.remove(); g.classList.remove("gdcoc"); return; }
     if (!s) {
-      s = document.createElement("select"); s.className = "in gdchon nopdf"; s.setAttribute("aria-label", tenNhom(g) || "Lọc"); s.dataset.nodirty = 1; g.before(s);
+      v = document.createElement("div"); v.className = "gdloc nopdf"; const ten = tenNhom(g); if (ten) { v.dataset.ten = ten; const t = document.createElement("span"); t.textContent = ten; t.setAttribute("aria-hidden", "true"); v.append(t); }
+      s = document.createElement("select"); s.className = "in gdchon"; s.setAttribute("aria-label", ten || "Lọc"); s.dataset.nodirty = 1; v.append(s); g.before(v);
       s.addEventListener("input", (e) => e.stopPropagation());
       s.addEventListener("change", (e) => { e.stopPropagation(); const b = s._L[s.selectedIndex]; hen(g); b?.click(); });
     }
     g.classList.add("gdcoc"); s._L = L;
-    const dau = tenNhom(g) && !["ptype", "gtab", "itab", "kkind"].includes(g.id) ? tenNhom(g) + ": " : "", h = L.map(chuNut).join("\n") + L.map((b) => +b.disabled).join("");
-    if (s._h !== h) { s._h = h; s.replaceChildren(...L.map((b) => { const o = new Option(dau + chuNut(b)); o.disabled = b.disabled; return o; })); }
+    const h = L.map(chuNut).join("\n") + L.map((b) => +b.disabled).join("");
+    if (s._h !== h) { s._h = h; s.replaceChildren(...L.map((b) => { const o = new Option(chuNut(b)); o.disabled = b.disabled; return o; })); }
     const i = L.findIndex((b) => b.classList.contains("on")); if (s.selectedIndex !== i) s.selectedIndex = i;
   }
+  /* ---------- màn lập phiếu: tên màn là loại phiếu đang lập ---------- */
+  const LP = document.querySelector("#v-phieu"), tenPhieu = () => {
+    if (/^(prod|inv)$/.test(LP.dataset.pt || "")) return;
+    const h = LP.querySelector(":scope>h2"), t = LP.querySelector("#ptype button.on")?.textContent.trim(); if (h && t && h.textContent !== t) h.textContent = t;
+  };
+  if (LP) { new MutationObserver(() => requestAnimationFrame(tenPhieu)).observe(LP, { attributes: true, attributeFilter: ["data-pt", "class"] }); tenPhieu(); }
+  // Chỉ đường: nút nằm trong nhóm đã gom thành ô chọn. nut = 1 trả nút để bấm hộ, không thì trả ô chọn để khoanh đỏ
+  window.kpGd.coc = (sel, nut) => {
+    try { for (const b of document.querySelectorAll(sel)) { const s = b.closest(".seg.gdcoc")?.previousElementSibling?.querySelector("select"); if (s?._L?.includes(b) && s.offsetParent) return nut ? b : s; } } catch {} return null;
+  };
   let q = 0; const cho = new Set();
   const hen = (g) => { cho.add(g); q ||= requestAnimationFrame(() => { q = 0; const L = [...cho]; cho.clear(); L.forEach((x) => x.isConnected && chon(x)); }); };
   const nhom = (n) => { if (n.nodeType !== 1) return; const g = n.closest(".seg"); if (g) hen(g); n.querySelectorAll?.(".seg").forEach(hen); };

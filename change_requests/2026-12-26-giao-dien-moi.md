@@ -20,7 +20,7 @@ Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệ
 - Menu trái trên máy tính, thanh dưới và hai tấm Lập phiếu, Thêm trên điện thoại.
 - Trang chủ tách khỏi Kho: bốn số chính, việc cần xử lý, sáu nhóm mục.
 - Kho: bốn số, bộ lọc, mỗi mã một hàng, các nút sản xuất gom vào nút Sản xuất.
-- Chi tiết: `docs/spec/06-he-thong.md`, BR-GD-01 đến 07.
+- Chi tiết: `docs/spec/06-he-thong.md`, BR-GM-01 đến 10.
 
 ## Khác mockup
 
@@ -46,4 +46,6 @@ Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệ
 
 - Đã xong: lớp dùng chung cho mọi màn và bảng trượt (icon thay emoji, ô chọn lọc trên điện thoại, dải số liệu, dòng danh sách, màn chi nhánh).
 - Đã sửa sau lượt soát: nút ở màn chi nhánh khó đọc, PDF kho bị vỡ, số tiền đè nhau ở màn hẹp hoặc chữ lớn, mở menu làm mất phần đang sửa ở màn Nhân viên, gõ câu lệnh bị nhảy sang Kho, chi nhánh mất nút Hướng dẫn và Nghe nhạc, Báo cáo bị ẩn mà vẫn hiện doanh thu (ca GDM-52 đến 57).
-- Còn lại: bố cục từng màn theo mockup (phiếu, đơn hàng, khách, tiền, báo cáo, sản xuất, vải, chi phí, chi nhánh, cài đặt); đăng nhập, màn chờ, trang 404, trang việc, báo cắt của người cắt; phần Bán vải.
+- Phiếu và Đơn hàng theo mockup (`local/giaodien/phieu.css`): bán, nhập, khách trả, trả NCC, sắp hàng, kiểm tra phiếu, biên lai, chi tiết đơn, danh sách đơn. Ca GDM-62 đến 65. Khác mockup: bước kiểm tra để một cột ở máy tính; mã, màu, size vẫn là ba ô chọn như app; trên điện thoại nút + rồi − nằm trên ô nhập (khách yêu cầu ở CR-052), mã trên 5 size giữ nút thấp như cũ để thấy hai màu cùng lúc (CR-017).
+- Sửa kèm: Chỉ đường từng bước trên điện thoại không mở được bài NVL vì nút đã gom vào ô chọn.
+- Còn lại: bố cục từng màn theo mockup (khách, tiền, báo cáo, sản xuất, vải, chi phí, chi nhánh, cài đặt); đăng nhập, màn chờ, trang 404, trang việc, báo cắt của người cắt; phần Bán vải.

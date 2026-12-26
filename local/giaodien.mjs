@@ -8,7 +8,7 @@ import path from "node:path";
 
 export const gdOn = (env) => env.KAMY_GD === "moi";
 export const GD_DIR = path.join(import.meta.dirname, "giaodien");
-const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css"].map((f) => path.join(GD_DIR, f));
+const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css"].map((f) => path.join(GD_DIR, f));
 export const GD_FILES = [...CSS, path.join(GD_DIR, "icons.json")]; // tệp đổi thì trang dựng lại
 
 const BO = [
@@ -65,9 +65,20 @@ khachNo:()=>!pv.partners?null:Object.values(BRS).some(b=>b.status!=='deleted')?r
 shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtAll()};window.salAI=salAI;window.KPTN=`],
     ["function renderKho(){try{$('#tov').hidden=", "function renderKho(){try{window.kpGd?.veKho()}catch{}try{$('#tov').hidden="],
   ],
+  // Dòng đơn hàng: tách từng phần để máy tính xếp thành cột, điện thoại xếp hai dòng (phieu.css). Chữ và số giữ nguyên.
+  don_hang: [
+    ["$('#dlist').innerHTML=L.slice(0,300)", `$('#dlist').innerHTML=(L.length?'<div class="gddh nopdf" aria-hidden="true"><span>Ngày giờ</span><span>Loại</span><span>Khách / NCC</span><span>Sản phẩm</span><span>'+(money_?'Tiền hàng':'')+'</span><span>'+(money_?'Thanh toán':'')+'</span></div>':'')+L.slice(0,300)`],
+    ['return `<div class="pr" data-ord="${esc(m.id)}"><div><div class="nm"><span class="${m.type===\'in\'||m.type===\'ret\'?\'in-t\':m.type===\'adj\'?\'\':\'out-t\'}">${TYPES[m.type]||m.type}</span>${m.partner?\' · \'+esc(PA[m.partner]?.name||\'(đã xóa)\'):m.type===\'out\'?\' · khách lẻ\':\'\'}</div>',
+     'return `<div class="pr gddon${m.partner||m.type===\'out\'?\'\':\' kt\'}" data-ord="${esc(m.id)}"><div><div class="nm"><span class="gdl ${m.type===\'in\'||m.type===\'ret\'?\'in-t\':m.type===\'adj\'?\'\':\'out-t\'}">${TYPES[m.type]||m.type}</span>${m.partner||m.type===\'out\'?\'<span class="gdph"> · </span><span class="gdn">\'+(m.partner?esc(PA[m.partner]?.name||\'(đã xóa)\'):\'khách lẻ\')+\'</span>\':\'\'}</div>'],
+    ['<div class="sb">${when(m.at)} · ${n} sp</div></div>\n  <div class="bl">${money_&&a?', '<div class="sb"><span class="gdt">${when(m.at)}</span><span class="gdph"> · </span><span class="gds">${n}<i> sp</i></span></div></div>\n  <div class="bl">${money_&&a?'],
+    ["${owe>0?'<span class=\"pos\">còn nợ '+money(owe)+'</span>'+(owe<a-pd?' (đã trả thêm sau)':''):(pd||a-pd>0)?'đã trả đủ':''}</small>`:''}</div></div>`}).join('')||'<div class=\"empty\">Không có đơn nào.</div>'",
+     "${owe>0?'<span class=\"gdtt no\"><span class=\"pos\">còn nợ '+money(owe)+'</span></span>'+(owe<a-pd?'<span class=\"gdts\"> (đã trả thêm sau)</span>':''):(pd||a-pd>0)?'<span class=\"gdtt\"><span>đã trả đủ</span></span>':''}</small>`:''}</div></div>`}).join('')||'<div class=\"empty\">Không có đơn nào.</div>'"],
+  ],
   // Chỉ đường từng bước, lệnh AI: phần đang ở chế độ kia thì chuyển sang trước
   chi_duong: [
     ["const e=await waitVis(g,4000);if(!e)return false;e.click();", "const e=window.kpGd?.reveal(g)||await waitVis(g,4000);if(!e)return false;e.click();"],
+    ["const e=pickAny(s);if(e)return e;await W(120)", "const e=pickAny(s)||window.kpGd?.coc?.(s,1);if(e)return e;await W(120)"],
+    ["if(vis(e)&&!covered(e))return e}catch{}return null};", "if(vis(e)&&!covered(e))return e}catch{}const o=window.kpGd?.coc?.(s);return o&&!covered(o)?o:null};"],
     ["SCR.tq.apply(r.filter||{});$('#tonw').scrollIntoView", "SCR.tq.apply(r.filter||{});window.kpGd?.reveal('#tonw');$('#tonw').scrollIntoView"],
     ["SCR.tq.apply(fl);return {el:$('#tonw')", "SCR.tq.apply(fl);window.kpGd?.reveal('#tonw');return {el:$('#tonw')"],
   ],

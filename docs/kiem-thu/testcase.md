@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 644 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 648 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -656,7 +656,7 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
-File `test/ui/z-gdmoi.mjs`, 47 ca.
+File `test/ui/z-gdmoi.mjs`, 51 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -707,6 +707,10 @@ File `test/ui/z-gdmoi.mjs`, 47 ca.
 | GDM-60a | CR-062 | Cao | Mọi màn và bảng trượt ở 375px: không emoji, số không đè nhau, không cuộn ngang | Số tiền hàng tỷ, tên dài | Bán, Nhập, Khách trả, Trả NCC, Sắp hàng, Sản xuất, Chi phí, Khách, Tạo mã, Đơn, Thu chi, Báo cáo, Bàn giao, Nhân viên, Chi tiết mã, Sửa mã, Khách Một, Đơn b2, Cài đặt, Tồn quỹ, Chi nhánh, Kết sổ, Vốn ban đầu, Vốn thực tế, Hàng cắt, Thanh lý, Tồn đầu kỳ | Không lỗi nào |
 | GDM-60b | CR-062 | Cao | Mọi màn và bảng trượt ở 1440px: không emoji, số không đè nhau, không cuộn ngang | Số tiền hàng tỷ, tên dài | Bán, Nhập, Khách trả, Trả NCC, Sắp hàng, Sản xuất, Chi phí, Khách, Tạo mã, Đơn, Thu chi, Báo cáo, Bàn giao, Nhân viên, Chi tiết mã, Sửa mã, Khách Một, Đơn b2, Cài đặt, Tồn quỹ, Chi nhánh, Kết sổ, Vốn ban đầu, Vốn thực tế, Hàng cắt, Thanh lý, Tồn đầu kỳ | Không lỗi nào |
 | GDM-61 | CR-062 | Cao | Điện thoại: nhóm nút lọc là ô chọn, chọn thì lọc đúng như bấm nút | Màn Đơn hàng ở 375px | Chọn Nhập ở ô chọn; đổi về Tất cả; mở máy tính | Danh sách lọc theo; máy tính vẫn là nhóm nút |
+| GDM-62 | CR-062 | Cao | Đơn hàng: máy tính xếp cột, điện thoại xếp dòng; chữ, số trong từng đơn như bản cũ | Đơn còn nợ, đơn không tiền, tên khách dài | Mở Đơn hàng ở 7 bề rộng | Từ 1280px có đầu cột và các cột thẳng hàng; hẹp hơn thì không; không tràn; bấm mở đúng đơn |
+| GDM-63 | CR-062 | Cao | Lập phiếu: tên màn theo loại phiếu, đủ ô, đủ vùng chạm ở 7 bề rộng; nút ±1 và − + ghi đúng số | Phiếu bán có AO-01 | Đổi loại phiếu, đo; bấm +1 cả hàng, +, − | Không ô nào bị che, tràn; số đúng |
+| GDM-64 | CR-062 | Cao | Kiểm tra phiếu, biên lai: đủ ô, nút Tiếp luôn thấy, không tràn ở 7 bề rộng | Phiếu bán hai dòng, một dòng vượt tồn | Mở bước kiểm tra, đo; mở đơn, đo | Ô số lượng đọc được, nút chính trong màn hình |
+| GDM-65 | CR-062 | Cao | Điện thoại: Chỉ đường khoanh ô chọn khi nút nằm trong nhóm đã gom | Màn Chi phí ở 375px | Tìm nút Nguyên vật liệu theo cách của Chỉ đường | Trả ô chọn để khoanh, nút gốc để bấm; máy tính thì không can thiệp |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 
