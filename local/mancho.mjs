@@ -7,11 +7,11 @@ export const CHO_MS = 8000;
 export const MAN_CHO = `
 <div id="kptai" role="status"><style>
 #kptai{position:fixed;inset:0;z-index:99990;background:#fff;color:#161616;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:500 16px/1.5 "Be Vietnam Pro",Roboto,Arial,sans-serif}
-#kptai b{font-size:34px;font-weight:800;line-height:1.1}#kptai b i{font-style:normal;color:#d81b60}
+#kptai b{font-size:34px;font-weight:800;line-height:1.1}
 #kptai span{width:32px;height:32px;border:3px solid #fde7ef;border-top-color:#d81b60;border-radius:50%;animation:kptai 1s linear infinite}
 #kptai p{margin:0;max-width:320px}#kptai button{min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#d81b60;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #kptai [hidden],#kptai.loi span{display:none}@keyframes kptai{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#kptai span{animation-duration:4s}}
-</style><b>kamy<i>home</i></b><span></span><p>Đang tải dữ liệu…</p><button type="button" hidden>Tải lại</button></div>
+</style><b>KAMY</b><span></span><p>Đang tải dữ liệu…</p><button type="button" hidden>Tải lại</button></div>
 <script data-kptai>(function(){
 var e=document.getElementById("kptai"),p=e.querySelector("p"),b=e.querySelector("button"),hong=false;
 function bao(t){p.textContent=t;b.hidden=false}

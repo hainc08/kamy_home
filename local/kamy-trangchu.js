@@ -130,25 +130,13 @@
     LOC.forEach(([k, t], i) => { const b = $$("button", loc)[i], n = dem(k); dat($("b", b), n); b.setAttribute("aria-pressed", k === nay); dat($$("option", loc)[i], `${t} (${n || 0})`); }); $("select", loc).value = nay;
     [["[data-khot]", "mã bán chạy sắp hết"], ["[data-kmat]", "nguyên vật liệu sắp hết"]].forEach(([s, t], i) => { const b = $$(".gdlk", dauMa)[i], n = oKp(s); b.hidden = !n; dat(b, n ? `Xem ${n} ${t}` : ""); });
   }
-  // Mỗi mã: nút sản xuất chuyển (không chép) vào một nút mở ra; app nghe bấm ở #list theo data-* nên vẫn chạy
-  const SX = "[data-kq=cret],[data-kq=tret],[data-kq=mret],[data-kq=gret],[data-kq=hret]";
-  let moSx = ""; // mã đang mở menu Sản xuất: danh sách vẽ lại (máy khác vừa ghi) thì mở lại
-  const maCua = (d) => $("[data-open]", d.closest("article"))?.dataset.open || "";
+  // Mỗi mã chỉ còn Bán / Xuất, Nhập hàng, Sửa (CR-066): Sửa chuyển xuống cùng hàng, các nút khác của app ẩn bằng CSS (kho.css)
   function gomMa(a) {
-    a.dataset.gd = 1; let q = $(":scope>.kq", a); const kg = $(".kgm", a), di = kg ? $$(".kgmb", kg) : [], ve = q ? $$(SX, q) : [], sua = kg && $("[data-ed]", kg);
-    if (!q && (di.length || sua)) { q = document.createElement("div"); q.className = "kq nopdf"; $(".hd", a).after(q); }
-    if (di.length || ve.length) {
-      const d = document.createElement("details"); d.className = "gdsx"; d.innerHTML = `<summary>Sản xuất${G.ic("chevron-down")}</summary><div></div>`; const o = d.lastChild;
-      for (const [t, L] of [["Giao hàng đi", di], ["Nhận hàng về", ve]]) if (L.length) { o.insertAdjacentHTML("beforeend", `<div class="gdnhom">${t}</div>`); L.forEach((b) => { $$("br", b).forEach((x) => x.replaceWith(" ")); o.append(b); }); }
-      q.append(d); if (moSx && maCua(d) === moSx) d.open = true;
-    }
-    if (sua) q.append(sua); if (kg && !kg.children.length) kg.remove(); gon(a);
+    a.dataset.gd = 1; const sua = $(".kgm [data-ed]", a); let q = $(":scope>.kq", a);
+    if (sua) { if (!q) { q = document.createElement("div"); q.className = "kq nopdf"; $(".hd", a).after(q); } q.append(sua); }
+    gon(a);
   }
-  function veDs() { const an = /\.kgmb/.test($("#setcss")?.textContent || ""); $$("article.tag", ds).forEach((a) => { if (!a.dataset.gd) gomMa(a); const d = $(".gdsx", a); if (d && d.hidden !== an) d.hidden = an; }); $$(":scope>.note", ds).forEach(gon); } // Cài đặt ẩn Khu vực sản xuất thì ẩn cả nút
-  const dong = (tru) => { if (!tru) moSx = ""; $$("details.gdsx[open]", ds).forEach((d) => { if (d !== tru) d.open = false; }); };
-  ds.addEventListener("toggle", (e) => { const d = e.target; if (!d.isConnected || !d.matches(".gdsx")) return; const m = maCua(d); if (d.open) moSx = m; else if (moSx === m) moSx = ""; }, true);
-  document.addEventListener("click", (e) => dong(e.target.closest?.("details.gdsx")), true);
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const d = $("details.gdsx[open]", ds); if (d) { moSx = ""; d.open = false; $("summary", d).focus(); } });
+  const veDs = () => { $$("article.tag:not([data-gd])", ds).forEach(gomMa); $$(":scope>.note", ds).forEach(gon); };
   new MutationObserver(() => thu(veDs)).observe(ds, { childList: true }); new MutationObserver(() => thu(veKp)).observe(kp, { childList: true });
 
   /* ---------- Khu vực sản xuất, Tổng quan: các nút trước đây nằm ở màn Kho ---------- */

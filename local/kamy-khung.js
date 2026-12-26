@@ -52,6 +52,14 @@
 
   /* ---------- thanh đầu ---------- */
   const tenMan = document.createElement("div"); tenMan.id = "gdten"; $("#back").after(tenMan);
+  // Tìm kiếm (mở Trò chuyện AI, có nút mở nhanh) và dấu + (tạo mã hàng): điện thoại chỉ hiện ở thanh xanh của Trang chủ, máy tính hiện ở mọi màn (CR-066)
+  tenMan.insertAdjacentHTML("afterend", `<button type="button" id="gdtim" class="ib" aria-label="Tìm kiếm, hỏi AI" title="Tìm kiếm, hỏi AI">${ic("search")}<span>Tìm kiếm</span></button><button type="button" id="gdma" class="ib" aria-label="Tạo mã hàng mới" title="Tạo mã hàng mới">${ic("plus")}</button>`);
+  const tim = $("#gdtim"), ma = $("#gdma");
+  // Mở từ Tìm kiếm thì chỉ còn khung hỏi, tìm; đóng lại thì màn Tiện ích trở về như cũ
+  const tien = $("#v-nhac"), tieu = () => $(".mushd h2", tien);
+  tim.onclick = () => { if (!window.musOpen) return; window.musOpen("chat"); tien.classList.add("gdtk"); if (tieu()) tieu().textContent = "Tìm kiếm"; $("#mci").focus(); };
+  if (tien) new MutationObserver(() => { if (tien.matches(".gdtk:not(.musov)")) { tien.classList.remove("gdtk"); if (tieu()) tieu().textContent = "Tiện ích"; } }).observe(tien, { attributes: true, attributeFilter: ["class"] });
+  ma.onclick = () => void tap("#knew");
   const ve = (id, i) => { const b = $(id); if (b && !b.dataset.gd) { b.dataset.gd = 1; const s = $("span", b); if (id === "#back") $("svg", b).outerHTML = ic(i); else b.innerHTML = ic(i); if (s && id === "#back") b.append(s); } };
   const dauNut = () => [["#back", "arrow-left"], ["#gear", "settings"], ["#ghelp", "circle-help"], ["#mus", "music"], ["#tqbtn", "map-pin"]].forEach(([a, b]) => ve(a, b));
   // Nơi làm việc: máy tính ở thanh đầu, điện thoại ở đầu trang
@@ -178,6 +186,8 @@
   const hen = () => { if (!cho) cho = setTimeout(() => { cho = 0; sync(); }, 30); };
   function sync() {
     dauNut(); noi();
+    dau.classList.toggle("gdhome", cur() === "kho" && mode() === "home" && !on("#ov") && !document.body.classList.contains("bronly"));
+    const kma = tat($("#knew")); if (ma.hidden !== kma) ma.hidden = kma;
     const logo = $(".gdlogo", nav), h1 = $("h1", dau); if (logo.innerHTML !== h1.innerHTML) logo.innerHTML = h1.innerHTML;
     for (const [g, [, , L]] of Object.entries(NHOM)) {
       let co = 0;
@@ -213,6 +223,7 @@
   $$("main>section").forEach((s) => theo.observe(s, { attributes: true, attributeFilter: ["class", "data-pt"] }));
   theo.observe($("#hgo"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
   $$("[data-v]", nav).forEach((b) => theo.observe(b, { attributes: true, attributeFilter: ["hidden"] }));
+  theo.observe($("#ov"), { attributes: true, attributeFilter: ["class"] }); if ($("#knew")) theo.observe($("#knew"), { attributes: true, attributeFilter: ["hidden"] });
   theo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   theo.observe(document.head, { childList: true }); theo.observe(kho, { childList: true }); theo.observe(dau, { childList: true });
   new MutationObserver(() => { const s = $("#setcss"); if (s && !s._gd) { s._gd = 1; theo.observe(s, { childList: true, characterData: true, subtree: true }); } }).observe(document.head, { childList: true });

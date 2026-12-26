@@ -30,6 +30,16 @@ before(async () => { srv = await startServer({ env: { KAMY_AUTH: "none" } }); BA
 after(async () => { await srv?.stop(); });
 
 const trang = async () => (await (await fetch(BASE + "/")).text()).replace(/(\/kamy-[\w-]+\.js)\?v=[\w-]+"/g, '$1"'); // bỏ phiên bản (CR-057, kiểm ở nhanh.test.mjs)
+test("CR-066: tên trên giao diện là KAMY (tab, logo, màn chờ, đăng nhập, trang việc); khóa lưu trên máy vẫn là kamyhome", async () => {
+  const s = await startServer({ env: { KAMY_AUTH: "none" } });
+  try {
+    const html = await (await fetch(s.base + "/")).text();
+    assert.ok(html.includes("<title>KAMY</title>") && html.includes("<h1>KAMY</h1>") && html.includes("<b>KAMY</b>"), "trang chính"); assert.ok(!/kamy<(b|i)>home/.test(html), "còn chữ cũ");
+    assert.ok(html.includes("const BRAND='kamyhome'"), "đổi BRAND là mất cài đặt, bản nháp đang lưu trên máy người dùng");
+  } finally { await s.stop(); }
+  for (const f of ["login.html", "viec.html"]) { const x = fs.readFileSync(new URL("../local/" + f, import.meta.url), "utf8"); assert.match(x, /<title>KAMY – /, f); assert.ok(!/kamy<b>home/i.test(x), f); }
+});
+
 test("GET / chèn kamy-shim.js trước thẻ <script> đầu tiên", async () => {
   const html = await trang();
   const i = html.indexOf('<script src="/kamy-shim.js"></script>');

@@ -5,7 +5,7 @@
 /* Ô lệnh: đính kèm, nói nằm trong ô */
 .gd .bar:not(.big)>.satt,.gd .bar:not(.big)>:is(#qmic,.smic){border:0;background:none;height:52px;width:44px;position:relative;z-index:1}
 .gd .bar:not(.big)>.satt{margin-right:-52px}.gd .bar:not(.big)>:is(#qmic,.smic){margin-left:-52px}
-.gd .bar:not(.big):has(>.satt:not([hidden]))>textarea.grow{padding-left:48px}.gd .bar:not(.big):has(>:is(#qmic,.smic):not([hidden]))>textarea.grow{padding-right:48px}
+.gd .bar:not(.big):has(>.satt:not([hidden]))>:is(textarea.grow,#mci){padding-left:48px}.gd .bar:not(.big):has(>:is(#qmic,.smic):not([hidden]))>textarea.grow{padding-right:48px}
 .gd .bar>:is(#qgo,.sgo){height:52px}
 .gd .bar>textarea.grow{min-height:52px;padding-block:14px}
 .gd .bar>textarea.grow::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

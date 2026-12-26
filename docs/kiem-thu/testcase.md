@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 674 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 676 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -674,7 +674,7 @@ File `test/ui/z-dot1.mjs`, 11 ca.
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
-File `test/ui/z-gdmoi.mjs`, 66 ca.
+File `test/ui/z-gdmoi.mjs`, 68 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -709,10 +709,10 @@ File `test/ui/z-gdmoi.mjs`, 66 ca.
 | GDM-36 | CR-062 | Thường | Đổi sang tiếng Anh: Trang chủ không lỗi, bấm vẫn đúng | Ngôn ngữ English | Mở app, bấm ô bán hàng | Mở phiếu bán |
 | GDM-40 | CR-062 | Cao | Kho: Hàng đang có chỉ còn bốn số, đúng số app tính | Chủ shop | Mở Kho, bấm từng số | Bốn số; bấm vốn mở bảng vốn trong kho |
 | GDM-41 | CR-062 | Cao | Kho: bộ lọc hết hàng, sắp hết, dưới 50, dưới 100 ra đúng danh sách; điện thoại là ô chọn | 4 mã | Bấm từng bộ lọc ở máy tính, chọn ở điện thoại | Số và danh sách khớp app |
-| GDM-42a | CR-062 | Cao | Mỗi mã đủ nút như bản cũ, nút sản xuất gom vào Sản xuất, bấm mở đúng màn | Có xưởng ở mọi công đoạn | So nút, bấm từng nút trong Sản xuất | Không mất nút nào |
-| GDM-42b | CR-062 | Cao | Mỗi mã đủ nút như bản cũ, nút sản xuất gom vào Sản xuất, bấm mở đúng màn (đã ẩn Khu vực sản xuất) | Có xưởng ở mọi công đoạn | So nút, bấm từng nút trong Sản xuất | Không mất nút nào |
+| GDM-42a | CR-066 | Cao | Thẻ mã trong Kho chỉ còn Sửa, Bán / Xuất, Nhập hàng | Chủ shop, có xưởng ở mọi công đoạn | Xem nút trên từng thẻ, bấm từng nút | Đúng các nút đó, mở đúng màn, có sẵn mã |
+| GDM-42b | CR-066 | Cao | Thẻ mã trong Kho chỉ còn Sửa, Bán / Xuất, Nhập hàng (đã ẩn Nhập hàng trong Cài đặt) | Chủ shop, có xưởng ở mọi công đoạn | Xem nút trên từng thẻ, bấm từng nút | Đúng các nút đó, mở đúng màn, có sẵn mã |
 | GDM-43 | CR-062 | Cao | Ô rời khỏi Kho vẫn mở được từ chỗ mới | Chủ shop | Mở Khu vực sản xuất, bấm các nút theo dõi, tạo công đoạn | Mở đúng bảng |
-| GDM-44 | CR-062 | Cao | 80 mã: thẻ nạp thêm khi cuộn cũng có nút Sản xuất | 80 mã | Cuộn hết | 80 thẻ, 80 nút |
+| GDM-44 | CR-066 | Cao | 80 mã: thẻ nạp thêm khi cuộn cũng chỉ có ba nút | 80 mã | Cuộn hết | 80 thẻ, mỗi thẻ ba nút |
 | GDM-45 | CR-062 | Cao | Kho ở 7 bề rộng: không tràn, đủ vùng chạm, tương phản, không emoji | Tên dài, 12 size, tồn âm | Đo từ 320 đến 1920 | Không lỗi |
 | GDM-50 | CR-062 | Cao | Cùng dữ liệu, giao diện cũ và mới ra cùng tồn, giá vốn, công nợ, tồn quỹ, báo cáo | Hai server cùng dữ liệu bịa, một bật một tắt KAMY_GD | Tính ở cả hai | Bằng nhau |
 | GDM-51 | CR-062, CR-005, CR-058 | Cao | Thay SU-01, MN-08, MN-09: ô Lịch sử chỉnh sửa theo quyền; mục Nguyên vật liệu / chi phí từng bị ẩn vẫn hiện, tên mới, bấm mở đúng màn | Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí, Trả hàng NCC và tên cũ của mục | Admin và nhân viên mở Trang chủ; Admin bật, tắt quyền xem lịch sử; bấm hai ô | Ô hiện, mất theo quyền không cần tải lại; Trả hàng NCC vẫn ẩn; tiêu đề màn là tên mới |
@@ -742,7 +742,9 @@ File `test/ui/z-gdmoi.mjs`, 66 ca.
 | GDM-74 | CR-062 | Cao | Bán vải trên điện thoại: hướng dẫn từng bước chỉ đúng nút đã gom; người giao còn nút nghe nhạc; in nhiệt không thêm lề | Màn 375px | Hỏi vị trí của Kiểm kê, nhóm khách; bật chế độ trang việc; bật chế độ in | Trả Việc khác và ô chọn; nút nhạc hiện; lề in bằng 0 |
 | GDM-75 | CR-062 | Cao | Màn cắt của người cắt không thừa lề của menu | Người cắt mở phiếu | Đo lề ở 375 và 1440px | Lề bằng 0 |
 | GDM-76 | CR-062 | Cao | Bán vải: đang soạn Khách trả lại thì mở Đơn đặt hàng NCC không mất gì, bấm Nhập vải thì hỏi trước rồi mới đổi loại | Khách trả lại đã chọn khách, gõ tiền trả | Mở Đơn đặt hàng NCC, đóng; bấm Nhập vải, chọn Không; bấm lại, chọn Bỏ; bấm Khách trả lại khi phiếu trống | Giữ khách và tiền tới khi đồng ý bỏ; phiếu trống thì đổi luôn |
-| GDM-77 | CR-062 | Thường | Kho: danh sách vẽ lại thì menu Sản xuất đang mở vẫn mở; bấm ra ngoài hoặc Esc thì đóng hẳn | Mở menu Sản xuất của một mã | Vẽ lại danh sách; bấm ra ngoài, vẽ lại; mở, Esc, vẽ lại | Mở, đóng, đóng |
+| GDM-77 | CR-066 | Cao | Thanh xanh Trang chủ: đúng thứ tự, cuộn vẫn đứng yên, bấm mở đúng chỗ; màn khác giữ thanh tiêu đề | Chủ shop, điện thoại 390px | Xem thanh, cuộn xuống, bấm từng nút, sang Kho | Tìm kiếm, Cài đặt, Hướng dẫn, Chỉ đường, Nghe nhạc, + |
+| GDM-79 | CR-066 | Cao | Thanh xanh ở mọi bề rộng, cỡ chữ Rất to: không tràn, đủ vùng chạm; máy tính có Tìm kiếm và + ở mọi màn | 320 đến 1440px, cỡ chữ Vừa và Rất to | Đo từng nút | Không tràn, không đè nhau, nút tối thiểu 44px |
+| GDM-80 | CR-066 | Cao | Thanh xanh theo quyền: người không được tạo mã không có dấu +; nhân viên chi nhánh giữ thanh cũ | Bán hàng không có quyền sửa mã; nhân viên chi nhánh | Đăng nhập, xem thanh trên | Không có +; chi nhánh có tên KAMY, không có thanh xanh |
 | GDM-78 | CR-062 | Thường | Shop chọn màu riêng: chữ, viền, nền nhấn viết thẳng trong app đổi theo; không chọn thì vẫn xanh chàm | Màu mặc định rồi màu tím | Mở Báo cáo, đổi màu, tìm chỗ còn xanh chàm | Mặc định có xanh chàm; đổi màu thì không còn |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)

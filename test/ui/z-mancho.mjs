@@ -11,7 +11,7 @@ const xem = (p) => p.run(() => { const e = document.querySelector("#kptai"); if 
 const het = (p, ms) => p.run((ms) => T.until(() => !document.querySelector("#kptai"), ms), ms);
 
 tc("MC-01", "CR-059", "Cao", "Mở app: hiện tên app và Đang tải dữ liệu, xong thì tự mất và số đã có sẵn", { raw: true, seed: base(), init: cham(1500), given: "Mạng hơi chậm", steps: "Mở app", expect: "Màn chờ che cả trang, chưa có nút Tải lại; có dữ liệu thì mất hẳn, danh sách kho đã có mã" }, async ({ page }) => {
-  const p = await page({ raw: true }); await p.goto(); const a = await xem(p); yes(a, "có màn chờ"); eq([a.che, a.nut, a.tran], [true, false, false], "che, nút, tràn"); has(a.chu, /kamyhome/i, "tên app"); has(a.chu, "Đang tải dữ liệu…", "chữ");
+  const p = await page({ raw: true }); await p.goto(); const a = await xem(p); yes(a, "có màn chờ"); eq([a.che, a.nut, a.tran], [true, false, false], "che, nút, tràn"); has(a.chu, /KAMY/, "tên app"); has(a.chu, "Đang tải dữ liệu…", "chữ");
   await het(p, 6000); yes(await p.ev("!!P['AO-01']"), "có mã hàng ngay khi màn chờ mất"); eq(await p.run(() => /Đang tải/.test(document.body.innerText)), false, "còn chữ Đang tải");
 });
 tc("MC-02", "CR-059", "Cao", "Mạng chậm quá 8 giây: báo mạng chậm, có nút Tải lại, tải xong vẫn tự vào", { raw: true, seed: base(), init: cham(10500), given: "Dữ liệu 10 giây mới về", steps: "Mở app, chờ", expect: "Trước 8 giây chưa báo; sau 8 giây báo và có nút; dữ liệu về thì vào app, không phải bấm" }, async ({ page }) => {

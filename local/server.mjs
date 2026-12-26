@@ -1042,6 +1042,8 @@ const legacyFile = (id) => {
    Dời dấu } về cuối dòng 51. Điện thoại không đổi gì.
    Mỗi nhóm chỉ áp khi MỌI chuỗi của nhóm khớp đúng một lần (khách đã sửa file thì nhóm đó bỏ qua, nhóm khác vẫn chạy). */
 const HTML_FIXES = {
+  // CR-066: tên hiện trên giao diện là KAMY. Không đổi BRAND: đó là khóa lưu cài đặt, bản nháp trên máy người dùng
+  ten_kamy: [["<title>kamyhome</title>", "<title>KAMY</title>"], ["<h1>kamy<b>home</b></h1>", "<h1>KAMY</h1>"]],
   // CR-059: phông chữ Google tải sau, không chặn trang vẽ; mạng chậm thì màn chờ vẫn hiện ngay.
   phong_chu: [
     ['&display=swap" rel="stylesheet">', '&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">'],

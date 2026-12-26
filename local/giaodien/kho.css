@@ -34,16 +34,13 @@
 .gd #list .kpstop{border-radius:4px;font-size:13px}
 .gd #list .wrapx{min-width:0;order:1}.gd #list .mx th,.gd #list .mx td{padding:6px 4px;border:0;border-top:1px solid var(--vien);text-align:right;font-size:14px}.gd #list .mx thead th{border:0}.gd #list .mx th:first-child,.gd #list .mx td:first-child{padding-left:0;text-align:left;font-weight:400;white-space:normal;min-width:72px}
 .gd #list .mx td.lo{color:var(--canh);font-weight:600}.gd #list .mx td:is(.z,.negc){color:var(--loi);font-weight:600}
+.gd #list .kgm,.gd #list .kq>[data-kq]:not([data-kq=out],[data-kq=in]),.gd #list .kq:not(:has(>:is([data-ed],[data-kq=out],[data-kq=in]))){display:none!important}
 .gd #list .kq{order:2;padding:0;gap:8px;align-items:flex-start;align-content:flex-start}
-.gd #list .kq>button,.gd #list .kq>.btn,.gd .gdsx>summary{display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:4px;min-height:44px;width:auto;padding:0 8px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);color:var(--chu);font-size:15px;font-weight:500;line-height:1.3;white-space:nowrap}
-.gd #list .kq>button:hover,.gd .gdsx>summary:hover{background:var(--nen-2)}.gd #list .kq>:is([data-kq=out],[data-kq=in]){flex-basis:45%}
-.gd .gdsx{position:relative;flex:1 1 auto}.gd .gdsx>summary{list-style:none;cursor:pointer}.gd .gdsx>summary::-webkit-details-marker{display:none}.gd .gdsx .ic{width:18px;height:18px}.gd .gdsx[open]>summary{background:var(--ac-nhat);border-color:var(--ac);color:var(--ac)}.gd .gdsx[open] .ic{transform:rotate(180deg)}
-.gd .gdsx>div{position:absolute;z-index:6;top:calc(100% + 4px);left:50%;width:240px;transform:translateX(-50%);padding:4px 0 8px;border:1px solid var(--vien-dam);border-radius:8px;background:var(--nen);box-shadow:0 8px 24px rgba(12,18,28,.18)}
-.gd .gdsx .gdnhom{padding:10px 16px 2px}
-.gd #list .gdsx>div>button{display:block;width:100%;min-height:44px;padding:8px 16px;border:0!important;border-radius:0;background:none!important;color:var(--chu)!important;font:400 15px/1.35 var(--font);text-align:left;white-space:normal}.gd #list .gdsx>div>button:hover{background:var(--nen-2)!important}
+.gd #list .kq>button,.gd #list .kq>.btn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:4px;min-height:44px;width:auto;padding:0 8px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);color:var(--chu);font-size:15px;font-weight:500;line-height:1.3;white-space:nowrap}
+.gd #list .kq>button:hover{background:var(--nen-2)}
 @media(min-width:640px){
   .gd #list>.tag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px}
-  .gd #list .wrapx{grid-column:2;grid-row:1/3}.gd #list .kq{flex-wrap:wrap}.gd #list .kq>*{flex:0 1 auto!important;padding-inline:14px!important}.gd #list .kq>.gdsx{padding:0!important}.gd .gdsx>summary{padding:0 14px}
+  .gd #list .wrapx{grid-column:2;grid-row:1/3}.gd #list .kq{flex-wrap:wrap}.gd #list .kq>*{flex:0 1 auto!important;padding-inline:14px!important}
   .gd #list>.tag{grid-template-rows:auto 1fr}
 }
 @media(min-width:1024px){
@@ -63,4 +60,3 @@
 /* Khu vực sản xuất, Tổng quan */
 .gd #gdsx{display:none;flex-wrap:wrap;gap:8px;margin:12px 0}.gd #gtab:has([data-mt=all].on)~#gdsx{display:flex}.gd #gdsx .btn{display:flex;align-items:center;gap:8px}
 @media(max-width:639px){.gd #gdsx .btn{flex:1 1 45%;padding:0 8px;font-size:14px}}
-@media(max-width:639px){.gd #list .kq{position:relative}.gd #list .gdsx{position:static}.gd #list .gdsx>div{left:0;right:0;width:auto;transform:none}}
