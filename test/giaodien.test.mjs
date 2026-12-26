@@ -3,7 +3,7 @@ import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { startServer } from "./helpers.mjs";
 import fs from "node:fs";
-import { gdCss, gdFixed, gdMau, gdOn, gdTrang, mauMoi, revOf } from "../local/giaodien.mjs";
+import { VAI_NOI, gdCss, gdFixed, gdMau, gdOn, gdTrang, gdVai, mauMoi, revOf } from "../local/giaodien.mjs";
 
 const mo = [];
 const chay = async (env) => { const s = await startServer({ env: { KAMY_AUTH: "none", ...env } }); mo.push(s); return s; };
@@ -74,4 +74,9 @@ test("đăng nhập, trang việc: chỉ thêm kiểu, không đụng form và s
   const goc = fs.readFileSync(new URL("../local/login.html", import.meta.url), "utf8"), m = gdTrang(goc);
   assert.match(m, /<html class="gd" lang="vi"|<html class="gd"/); assert.ok(!m.includes("#d81b60"));
   const s = (h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => x[1]).join(""), f = (h) => h.match(/<form[\s\S]*<\/form>/)[0]; assert.equal(s(m), s(goc)); assert.equal(f(m), f(goc));
+});
+test("Bán vải: mỗi chuỗi nối trong app.js khớp đúng một lần; mã gốc đổi thì báo, không im lặng bỏ qua", () => {
+  const D = new URL("../vai/web/js/", import.meta.url), js = fs.readdirSync(D).filter((f) => f.endsWith(".js")).sort().map((f) => fs.readFileSync(new URL(f, D), "utf8")).join("\n");
+  for (const [a] of VAI_NOI) assert.equal(js.split(a).length, 2, a);
+  assert.ok(gdVai.js(js).includes("window.KVGD=")); assert.throws(() => gdVai.js("let a=1;"), /không khớp chuỗi/);
 });

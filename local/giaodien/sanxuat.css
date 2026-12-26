@@ -77,3 +77,4 @@
 .gd #rcvw [data-rcp]{min-height:44px!important;font-size:14px!important}
 .gd textarea#kplocin{border-style:solid!important}
 .gd .frg.frg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}.gd .frg.frg .ib[data-froll]{width:44px!important;height:44px!important}.gd :is(#mlines,#prodw) :is(.frg b,.frh,.hint,.hint small){font-size:13px!important}.gd [data-frpick]{border-style:solid!important;border-width:1px!important;border-color:var(--ac)!important;color:var(--ac)!important;font-weight:500!important}
+@media(max-width:639px){.gd #fabvw .tvt button{padding-inline:6px}}

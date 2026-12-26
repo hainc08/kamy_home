@@ -92,3 +92,5 @@
 .gd #sh .row>[data-pay]~[data-pay],.gd #sh [data-tqrut]{background:var(--nen);border-color:var(--vien-dam);color:var(--chu);font-weight:500}
 @media(max-width:639px){.gd .kp.kp.kp{grid-template-columns:minmax(0,1fr)!important}}
 .gd #ksb table{table-layout:auto}.gd #ksb table td{white-space:normal;overflow-wrap:anywhere}
+.gd #gtab:not(:has([data-mt=all].on))~#gdsx{display:none!important}
+@media(min-width:1024px) and (max-width:1279px){.gd #rkp .rptq.rptq>b{font-size:22px!important;line-height:32px}.gd #rkp .rptq .tqs.tqs{display:flex;flex-direction:column;gap:8px}}

@@ -100,11 +100,18 @@ export function mauMoi(hex) {
   return l > 0.92 ? nhat : l > 0.74 ? "#dbe0e7" : dam;
 }
 export const gdMau = (s) => s.split("\n").map((d) => (d.startsWith("const THEMES=") ? d : d.replace(/#[0-9a-f]{6}(?![0-9a-z_-])/gi, mauMoi).replace(/border-radius:([^;}"'`<$]+)/g, (m, v) => "border-radius:" + v.replace(/\b(\d+(?:\.\d+)?)px/g, (x, n) => (+n > 8 ? "8px" : x))))).join("\n");
+// Chỗ nối của kamy-vaikhung.js trong app Bán vải: hỏi trước khi bỏ phần nhập dở, hướng dẫn từng bước chỉ được nút đã gom. Mỗi chuỗi phải khớp đúng một lần.
+export const VAI_NOI = [
+  ["let sheetDirty=false;", "let sheetDirty=false;window.KVGD={dirty:()=>$('#ov').classList.contains('on')&&(sheetDirty||TSTK.some(x=>x.dirty)),ask,bo:()=>{sheetDirty=false;TSTK=[];TOOL=false}};"],
+  ["if(r.width||r.height)return el}}return null}", "if(r.width||r.height)return el}}const o=window.kpGd?.coc?.(sel);return o&&ovOn===!!o.closest('#ov')?o:null}"],
+  ["if(el.contains(tg)&&!tg.matches(", "if(el.contains(tg)&&!el.classList.contains('gdvk')&&!tg.matches("],
+];
+const noi = (s) => { for (const [a, b] of VAI_NOI) { if (s.split(a).length !== 2) throw new Error("Bán vải: không khớp chuỗi " + a); s = s.replace(a, () => b); } return s; };
 // Phần Bán vải (/vai/): đổi lúc phục vụ, tệp trong vai/web giữ nguyên. Nhớ kết quả theo nội dung để không dựng lại mỗi lượt mở.
 const hong = (s) => gdMau(s.replace(/#d81b60/gi, "#1a56b8")), nho = new Map();
 const mot = (k, s, f) => { const x = nho.get(k); if (x?.s === s) return x.r; const r = f(s); nho.set(k, { s, r }); return r; };
 export const gdVai = {
-  css: (s) => mot("css", s, hong), js: (s) => mot("js", s, hong),
+  css: (s) => mot("css", s, hong), js: (s) => mot("js", s, (x) => hong(noi(x))),
   html: (s) => hong(s).replace(/<link [^>]*fonts\.g[^>]*>/g, "").replace("<html ", '<html class="gd gdv" ').replace("</head>", () => `<style id="gdcss">\n${font()}\n${VAI.map((f) => fs.readFileSync(f, "utf8")).join("\n")}</style>\n</head>`)
     .replace(/<\/body>(?![\s\S]*<\/body>)/, () => '<script src="/kamy-vaikhung.js"></script>\n<script src="/kamy-man.js"></script>\n</body>'),
 };

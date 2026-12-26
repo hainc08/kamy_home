@@ -49,6 +49,12 @@
     (truoc || []).forEach((x) => $(x)?.click());
     b.click();
   }
+  // Bảng đang nhập dở mà bấm menu: hỏi như khi bấm ra ngoài bảng
+  addEventListener("click", (e) => {
+    const b = e.target.closest?.("#nav button:not([data-gdg],[data-gdm])"), K = window.KVGD; if (!b || !K?.dirty()) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    K.ask("Bạn đang nhập dở, chuyển màn thì những gì chưa lưu sẽ mất. Chuyển không?", "Chuyển").then((ok) => { if (ok) { K.bo(); b.click(); } });
+  }, true);
   addEventListener("click", (e) => {
     const b = e.target.closest?.("#nav :is([data-gdg],[data-gdm],[data-gdtap])"); if (!b) return;
     e.stopImmediatePropagation(); const d = b.dataset;

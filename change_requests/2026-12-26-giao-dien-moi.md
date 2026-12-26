@@ -55,6 +55,7 @@ Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệ
 - Màu và bo góc viết thẳng trong app, trong các script `kamy-*.js` đổi lúc phục vụ (`gdMau`), file gốc không đổi.
 - Đăng nhập, trang không tìm thấy, trang việc của người giao và người cắt (`ngoai.css`), màn chờ, màn cắt riêng `/viec/cat`.
 - Phần Bán vải (`vai.css`, `kamy-vaikhung.js`): menu trái, thanh dưới, tấm Lập phiếu và Thêm; đổi lúc phục vụ, `vai/web` không đổi.
-- Ca GDM-66 đến 72.
+- Ca GDM-66 đến 75.
+- Đã sửa sau lượt soát thứ hai: ở Bán vải bấm menu khi đang nhập dở thì hỏi trước, in nhiệt không thêm lề, người giao và người cắt vải còn nút nghe nhạc, hướng dẫn từng bước chỉ đúng nút đã gom; màn cắt riêng không thừa lề menu; Báo cáo ở bề rộng 1024px không còn cuộn ngang khi số tiền hàng tỷ.
 - Khác mockup: Cài đặt vẫn là bảng trượt một cột; danh sách bán nhiều giữ ảnh và vạch tiến độ; màn lập phiếu Bán vải để một cột ở máy tính; ở mỗi mẫu vải không có thêm hai nút Xem mẫu, Bán (bấm cả dòng như cũ).
 - PDF, biên lai xuất ra cũng theo bảng màu mới.

@@ -83,3 +83,5 @@
 .gd #pkp>div::after{content:none}
 .gd details>summary::before{content:"";flex:none;order:9;margin-left:auto;width:8px;height:8px;border:solid var(--chu-2);border-width:0 1.75px 1.75px 0;transform:rotate(45deg)}.gd details[open]>summary::before{transform:rotate(-135deg)}.gd details>summary::marker{content:none}.gd details>summary::-webkit-details-marker{display:none}
 .gd .bl small,.gd table :is(th,small),.gd :is(.mxc,.gvt,.ktb) th{font-size:13px!important}.gd [data-forgot]{display:inline-flex;align-items:center}
+.gd body.work.work header #mus{display:inline-grid!important;place-items:center}
+@media print{.gd body.thon.thon{margin:0;padding:0}}

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 648 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 660 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -656,7 +656,7 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
-File `test/ui/z-gdmoi.mjs`, 51 ca.
+File `test/ui/z-gdmoi.mjs`, 63 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -711,6 +711,18 @@ File `test/ui/z-gdmoi.mjs`, 51 ca.
 | GDM-63 | CR-062 | Cao | Lập phiếu: tên màn theo loại phiếu, đủ ô, đủ vùng chạm ở 7 bề rộng; nút ±1 và − + ghi đúng số | Phiếu bán có AO-01 | Đổi loại phiếu, đo; bấm +1 cả hàng, +, − | Không ô nào bị che, tràn; số đúng |
 | GDM-64 | CR-062 | Cao | Kiểm tra phiếu, biên lai: đủ ô, nút Tiếp luôn thấy, không tràn ở 7 bề rộng | Phiếu bán hai dòng, một dòng vượt tồn | Mở bước kiểm tra, đo; mở đơn, đo | Ô số lượng đọc được, nút chính trong màn hình |
 | GDM-65 | CR-062 | Cao | Điện thoại: Chỉ đường khoanh ô chọn khi nút nằm trong nhóm đã gom | Màn Chi phí ở 375px | Tìm nút Nguyên vật liệu theo cách của Chỉ đường | Trả ô chọn để khoanh, nút gốc để bấm; máy tính thì không can thiệp |
+| GDM-66a | CR-062 | Cao | Màn khách, tiền, sản xuất, chi nhánh, cài đặt ở 375px: vùng chạm, cỡ chữ, bo góc, viền đúng quy tắc | Có hàng ở xưởng, khoản chi, chi nhánh | Khách, Thu chi, Báo cáo, Nhân viên, Tạo mã, Bàn giao, SX tổng quan, SX cắt, SX may giao, SX may trả, SX giặt, SX hoàn thiện, CP tổng quan, CP khoản chi, CP NVL, CP giá thành, Khách Một, NCC Một, Thu tiền, Tồn quỹ, Kết sổ, Vốn thực tế, Vốn ban đầu, Khách đang nợ, Shop đang nợ, Cài đặt, Các chi nhánh, Một chi nhánh, Chi tiết mã, Sửa mã, Tồn đầu kỳ, Sửa khách | Nút từ 44px, chữ từ 13px, bo góc tới 8px, không viền nét đứt, không vạch màu bên trái, không cuộn ngang |
+| GDM-66b | CR-062 | Cao | Màn khách, tiền, sản xuất, chi nhánh, cài đặt ở 1440px: vùng chạm, cỡ chữ, bo góc, viền đúng quy tắc | Có hàng ở xưởng, khoản chi, chi nhánh | Khách, Thu chi, Báo cáo, Nhân viên, Tạo mã, Bàn giao, SX tổng quan, SX cắt, SX may giao, SX may trả, SX giặt, SX hoàn thiện, CP tổng quan, CP khoản chi, CP NVL, CP giá thành, Khách Một, NCC Một, Thu tiền, Tồn quỹ, Kết sổ, Vốn thực tế, Vốn ban đầu, Khách đang nợ, Shop đang nợ, Cài đặt, Các chi nhánh, Một chi nhánh, Chi tiết mã, Sửa mã, Tồn đầu kỳ, Sửa khách | Nút từ 44px, chữ từ 13px, bo góc tới 8px, không viền nét đứt, không vạch màu bên trái, không cuộn ngang |
+| GDM-67 | CR-062 | Cao | Điện thoại: đầu màn còn nút chính và Việc khác; bấm thì hiện đủ nút gốc, Chỉ đường vẫn tìm được | Màn Khách ở 375px | Bấm Việc khác, bấm Đơn vị vận chuyển; mở máy tính | Mở đúng màn; máy tính hiện sẵn mọi nút, không có Việc khác |
+| GDM-68 | CR-062 | Cao | Máy tính: màn chi nhánh vẫn có menu trái, bấm mục nào sang đúng màn đó | Chủ shop đang xem Cửa hàng Q1 | Bấm Báo cáo ở menu trái | Đóng màn chi nhánh, mở Báo cáo |
+| GDM-69 | CR-062 | Cao | Đăng nhập, không tìm thấy trang, trang việc giao, việc cắt: đúng màu, đủ vùng chạm, không emoji, không tràn | Có đăng nhập, một phiếu cắt đã giao | Mở từng trang ở 320, 375, 768, 1440px | Không lỗi nào |
+| GDM-70a | CR-062 | Cao | Bán vải: 20 màn ở 320, 375px đúng quy tắc | Dữ liệu mẫu Bán vải | Kho, Bán, Nhập, Khách trả, Trả NCC, Chốt sổ, Chi nhánh, Số dư kỳ trước, Kiểm kê, Thêm mẫu, Chi tiết mẫu, Khách, Phiếu, Thu chi, Báo cáo, Bàn giao, Tài khoản, Cài đặt, Tài khoản của tôi, Hướng dẫn | Vùng chạm, cỡ chữ, tương phản, bo góc đạt; không emoji, không tràn, không lỗi |
+| GDM-70b | CR-062 | Cao | Bán vải: 20 màn ở 768, 1440px đúng quy tắc | Dữ liệu mẫu Bán vải | Kho, Bán, Nhập, Khách trả, Trả NCC, Chốt sổ, Chi nhánh, Số dư kỳ trước, Kiểm kê, Thêm mẫu, Chi tiết mẫu, Khách, Phiếu, Thu chi, Báo cáo, Bàn giao, Tài khoản, Cài đặt, Tài khoản của tôi, Hướng dẫn | Vùng chạm, cỡ chữ, tương phản, bo góc đạt; không emoji, không tràn, không lỗi |
+| GDM-71 | CR-062 | Cao | Bán vải: menu trái, thanh dưới, tấm Lập phiếu và Thêm mở đúng màn như nút gốc | Admin mở Bán vải | Máy tính bấm từng mục; điện thoại mở Lập phiếu, Thêm | Đúng màn, đúng mục đang mở, đúng tên trên thanh đầu; Esc đóng tấm và trả focus |
+| GDM-72 | CR-062 | Cao | Bán vải giao diện mới: số liệu khớp từng số bản gốc | Dữ liệu mẫu Bán vải | Mở Bán vải, so bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương không đổi |
+| GDM-73 | CR-062 | Cao | Bán vải: bảng đang nhập dở mà bấm menu trái thì hỏi trước; ở lại giữ nguyên chữ đã gõ | Màn 1440px, đang mở Thêm mẫu vải | Gõ mã, bấm Phiếu, chọn ở lại; bấm Bán vải, chọn Chuyển; mở bảng không gõ, bấm Phiếu | Hỏi khi có chữ, giữ nguyên hoặc chuyển đúng; không gõ thì đi luôn |
+| GDM-74 | CR-062 | Cao | Bán vải trên điện thoại: hướng dẫn từng bước chỉ đúng nút đã gom; người giao còn nút nghe nhạc; in nhiệt không thêm lề | Màn 375px | Hỏi vị trí của Kiểm kê, nhóm khách; bật chế độ trang việc; bật chế độ in | Trả Việc khác và ô chọn; nút nhạc hiện; lề in bằng 0 |
+| GDM-75 | CR-062 | Cao | Màn cắt của người cắt không thừa lề của menu | Người cắt mở phiếu | Đo lề ở 375 và 1440px | Lề bằng 0 |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 

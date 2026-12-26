@@ -172,7 +172,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
   - BR-GM-09. Màn lập phiếu mang tên loại phiếu đang lập. Bảng màu × size: nút cả hàng ghi −1, +1 (cùng việc với hai mũi tên của bản cũ). Đơn hàng: từ 1280 px xếp thành cột (ngày giờ, loại, khách, sản phẩm, tiền hàng, thanh toán), hẹp hơn thì mỗi đơn vài dòng. Bước kiểm tra, biên lai: nút chính luôn nằm ở đáy bảng.
   - BR-GM-10. Chỉ đường từng bước trên điện thoại khoanh ô chọn khi nút cần bấm nằm trong nhóm đã gom.
   - BR-GM-11. Màn có từ ba nút trở lên ở đầu trang: điện thoại hiện nút chính và **Việc khác**, bấm thì hiện đủ các nút tại chỗ. Máy tính hiện sẵn mọi nút.
-  - BR-GM-12. Màu trạng thái: đỏ là nợ, lỗi, âm; vàng là cần chú ý; xanh lá là xong, đã trả. Mọi màu khác về màu nhấn. Mã màu viết thẳng trong app đổi lúc phục vụ, nên PDF cũng theo bảng màu này.
+  - BR-GM-12. Màu trạng thái: đỏ là nợ, lỗi; số trong dải số lớn để màu chữ thường, số âm có dấu trừ; vàng là cần chú ý; xanh lá là xong, đã trả. Mọi màu khác về màu nhấn. Mã màu viết thẳng trong app đổi lúc phục vụ, nên PDF cũng theo bảng màu này.
   - BR-GM-13. Đăng nhập, màn chờ, trang không tìm thấy (chỉ khi trình duyệt mở trang, API vẫn trả JSON), trang việc, màn cắt của người cắt cùng bảng màu và chỉ đổi khi bật cờ.
   - BR-GM-14. Bán vải: từ 1024 px có menu trái; nhỏ hơn, thanh dưới gồm Kho vải, Phiếu, Lập phiếu, Khách, Thêm. Mục mới bấm hộ nút gốc nên quyền không đổi. Số liệu khớp bộ số chuẩn (GDM-72).
   - BR-GM-07. Màu mặc định xanh chàm; shop đã chọn màu riêng trong Cài đặt thì giữ màu đó.

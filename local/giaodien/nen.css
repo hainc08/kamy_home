@@ -11,7 +11,7 @@
 .gd .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .gd #kptai{background:#12233d;font-family:var(--font);color:var(--chu);isolation:isolate}.gd #kptai::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(343px,calc(100% - 32px));height:280px;transform:translate(-50%,-50%);border-radius:8px;background:#fff}
 .gd #kptai b{font-size:28px;font-weight:700}.gd #kptai b i{color:inherit}.gd #kptai span{border-color:var(--vien);border-top-color:var(--ac)}.gd #kptai p{max-width:280px}.gd #kptai button{background:var(--ac);border-radius:6px;font-weight:600}
-.gd body.kpcat{padding:0}.gd #kpcatbar{background:var(--dam);color:#fff;border:0;min-height:56px}.gd #kpcatbar small{color:var(--dam-chu)}.gd #kpcatbar a{border:1px solid var(--dam-chu);border-radius:6px;font-weight:500}
+.gd body.kpcat.kpcat{padding:0}.gd #kpcatbar{background:var(--dam);color:#fff;border:0;min-height:56px}.gd #kpcatbar small{color:var(--dam-chu)}.gd #kpcatbar a{border:1px solid var(--dam-chu);border-radius:6px;font-weight:500}
 .gd main{max-width:1240px;padding:16px 16px 24px}
 @media(min-width:640px){.gd main{padding:24px}}
 @media(min-width:1024px){.gd main{padding:24px 32px 64px}}

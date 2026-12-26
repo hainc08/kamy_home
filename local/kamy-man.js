@@ -56,7 +56,7 @@
   if (LP) { new MutationObserver(() => requestAnimationFrame(tenPhieu)).observe(LP, { attributes: true, attributeFilter: ["data-pt", "class"] }); tenPhieu(); }
   // Chỉ đường: nút nằm trong nhóm đã gom thành ô chọn. nut = 1 trả nút để bấm hộ, không thì trả ô chọn để khoanh đỏ
   window.kpGd.coc = (sel, nut) => {
-    try { for (const b of document.querySelectorAll(sel)) { const s = b.closest(".seg.gdcoc")?.previousElementSibling?.querySelector("select"); if (s?._L?.includes(b) && s.offsetParent) return nut ? b : s; const v = b.closest(".gdgom:not(.mo)")?.querySelector(":scope>.gdvk"); if (v?.offsetParent && b !== v) return nut ? b : v; } } catch {} return null;
+    try { for (const b of document.querySelectorAll(sel)) { const c = !nut && b.matches(".seg.gdcoc") && b.previousElementSibling?.querySelector("select"); if (c?.offsetParent) return c; const s = b.closest(".seg.gdcoc")?.previousElementSibling?.querySelector("select"); if (s?._L?.includes(b) && s.offsetParent) return nut ? b : s; const v = b.closest(".gdgom:not(.mo)")?.querySelector(":scope>.gdvk"); if (v?.offsetParent && b !== v) return nut ? b : v; } } catch {} return null;
   };
   /* ---------- đầu màn: nút chính và "Việc khác" (dưới 640px) ---------- */
   const GOM = ".gdv main>section>.row>h2+.row,main>section>.row:first-child>.hrow,#itop>.row,#gdsx", MO = new Set();
