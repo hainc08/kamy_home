@@ -13,6 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 import { promisify } from "node:util";
+import { gdOn, gdCss, gdFixed, GD_DIR, GD_FILES, GD_FONTS } from "./giaodien.mjs";
 import { taoKho, conMoi, taoNhatKy } from "./tainhanh.mjs";
 import { MAN_CHO } from "./mancho.mjs";
 import { fileURLToPath } from "node:url";
@@ -2131,7 +2132,8 @@ function splitEdit(html) {
   });
 }
 /* ---------- script của trang (CR-057): dựng một lần, địa chỉ kèm phiên bản nên máy chỉ tải lại khi có bản mới ---------- */
-const rd = (f) => fs.readFileSync(f, "utf8"), kho = taoKho([HERE], [APP_HTML]);
+const GD = gdOn(process.env); // giao diện mới (CR-062), chỉ khi KAMY_GD=moi
+const rd = (f) => fs.readFileSync(f, "utf8"), kho = taoKho([HERE], [APP_HTML, ...(GD ? GD_FILES : [])]);
 const SCRIPT = {
   "/kamy-cat.js": () => rd(CAT_JS),
   "/kamy-shim.js": () => rd(SHIM),
@@ -2176,8 +2178,9 @@ function buildHtml(cut) {
   const end = html.lastIndexOf("</body>");
   if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
+  const gd = GD && !cut; if (gd) html = gdFixed(html);
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
-    .replace("</head><body>", () => "</head><body>" + MAN_CHO) // sau bước trên: script của màn chờ không phải chỗ chèn shim
+    .replace("</head><body>", () => "</head><body>" + MAN_CHO + (gd ? `<style id="gdcss">\n${gdCss()}</style>\n` : "")) // sau bước trên: script của màn chờ không phải chỗ chèn shim
     .replace(/<script src="(\/kamy-[\w-]+\.js)">/g, (m, p) => (Object.hasOwn(SCRIPT, p) ? `<script src="${p}?v=${scriptOf(p).tag}">` : m));
 }
 const CUT_AT = "<!--kpcut-->";
@@ -2222,6 +2225,10 @@ const server = http.createServer(async (req, res) => {
       if (!dung && conMoi(req, x.tag)) { res.writeHead(304, { ETag: `"${x.tag}"`, "Cache-Control": "no-cache" }); return res.end(); }
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": dung ? "public, max-age=31536000, immutable" : "no-cache", ETag: `"${x.tag}"` });
       return res.end(x.body);
+    }
+    if (GD && req.method === "GET" && p.startsWith("/gd/font/") && GD_FONTS.has(p.slice(9))) {
+      res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" });
+      return res.end(fs.readFileSync(path.join(GD_DIR, "fonts", p.slice(9))));
     }
     if (req.method === "GET" && p === "/healthz") {
       let n = 0;

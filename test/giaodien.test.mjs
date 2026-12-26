@@ -1,0 +1,49 @@
+// Giao diện mới (CR-062): cờ KAMY_GD, nền màu chữ, font. Phần nhìn, bấm kiểm ở test/ui/z-gdmoi.mjs.
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { startServer } from "./helpers.mjs";
+import { gdCss, gdFixed, gdOn } from "../local/giaodien.mjs";
+
+const mo = [];
+const chay = async (env) => { const s = await startServer({ env: { KAMY_AUTH: "none", ...env } }); mo.push(s); return s; };
+after(() => Promise.all(mo.map((s) => s.stop())));
+const cu = await chay({}), moi = await chay({ KAMY_GD: "moi" });
+const html = async (s, p = "/") => (await fetch(s.base + p)).text();
+
+test("chỉ giá trị moi mới bật", () => {
+  assert.equal(gdOn({ KAMY_GD: "moi" }), true);
+  for (const v of [undefined, "", "cu", "1", "MOI"]) assert.equal(gdOn({ KAMY_GD: v }), false);
+});
+test("không bật thì trang không có gì của giao diện mới", async () => {
+  assert.ok(!/gdcss|class="gd"|kamy-khung|kamy-trangchu/.test(await html(cu)));
+  assert.equal((await fetch(cu.base + "/gd/font/bvp-400-vietnamese.woff2")).status, 404);
+});
+test("bật thì CSS nằm thẳng trong trang, sau màn chờ, không tải tệp CSS nào", async () => {
+  const h = await html(moi);
+  assert.match(h, /<html lang="vi" class="gd">/);
+  assert.ok(h.indexOf('id="kptai"') > 0 && h.indexOf('id="kptai"') < h.indexOf('<style id="gdcss">'));
+  assert.ok(!/<link[^>]+(href="\/gd|fonts\.g)/.test(h));
+});
+test("CSS mới giữ đúng quy tắc", () => {
+  const c = gdCss();
+  assert.ok(!/gradient|backdrop-filter|light-dark\(|color-mix\(/.test(c));
+  for (const [, n] of c.matchAll(/border-radius:\s*(\d+)px/g)) assert.ok(+n <= 8, "bo góc " + n);
+  assert.ok(c.includes("--ac:#1a56b8"));
+});
+test("máy cũ: trang bật giao diện mới không còn light-dark()", async () => {
+  assert.ok(!(await html(moi)).includes("light-dark("));
+});
+test("màu mặc định là xanh chàm, hồng vẫn chọn được", async () => {
+  const h = await html(moi);
+  assert.ok(h.includes("const THEMES=[['','Xanh chàm (mặc định)','#1a56b8'],['#d81b60','Hồng'],['#1d4ed8','Xanh dương']"));
+  assert.ok(h.includes("setProperty('--ac',d.theme||'#1a56b8')"));
+});
+test("font chỉ phục vụ đúng tên trong danh sách", async () => {
+  const r = await fetch(moi.base + "/gd/font/bvp-400-vietnamese.woff2");
+  assert.equal(r.headers.get("content-type"), "font/woff2");
+  assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString(), "wOF2");
+  for (const p of ["/gd/font/..%2f..%2fserver.mjs", "/gd/font/khac.woff2", "/gd/font/"]) assert.equal((await fetch(moi.base + p)).status, 404, p);
+});
+test("chuỗi gốc đổi thì báo tên nhóm, không im lặng bỏ qua", () => {
+  assert.throws(() => gdFixed("<html></html>"), /mau_nen/);
+});
