@@ -433,3 +433,21 @@ tc("GDM-75", "CR-062", "Cao", "Màn cắt của người cắt không thừa l�
   const t = await team(s, CATDB()); await give(s, t, "k1", "cat1"); const p = await page({ raw: true, cookie: t.cat1.cookie }); await p.goto("/viec/cat?id=k1"); await p.run(() => T.until(() => document.querySelector("#kpcatbar"), 15000, "màn cắt"));
   for (const w of [375, 1440]) { await doi(p, w); eq(await p.run(() => getComputedStyle(document.body).padding), "0px", w + "px"); }
 });
+tc("GDM-76", "CR-062", "Cao", "Bán vải: đang soạn Khách trả lại thì mở Đơn đặt hàng NCC không mất gì, bấm Nhập vải thì hỏi trước rồi mới đổi loại", { ...GV, given: "Khách trả lại đã chọn khách, gõ tiền trả", steps: "Mở Đơn đặt hàng NCC, đóng; bấm Nhập vải, chọn Không; bấm lại, chọn Bỏ; bấm Khách trả lại khi phiếu trống", expect: "Giữ khách và tiền tới khi đồng ý bỏ; phiếu trống thì đổi luôn" }, async ({ s, page }) => {
+  const { p } = await moVai(s, page); await doi(p, 1440);
+  eq(await p.run(async () => { const o = [], $ = (q) => document.querySelector(q), n = (j) => $(`#nav [data-gdtap="phieu.${j}"]`).click(), xem = () => [$("#v-nhap").dataset.m, !!$("#npart").value, $("#npay").value.replace(/\D/g, ""), !!$("#ov2.on")];
+    n(2); await T.sl(250); const c = $("#npart"); c.value = [...c.options].find((x) => x.value && !x.value.startsWith("_")).value; c.dispatchEvent(new Event("change", { bubbles: true })); await T.sl(150); T.set($("#npay"), "50000"); o.push(xem());
+    n(4); await T.sl(300); o.push(/đặt hàng/i.test($("#ov.on #sh")?.textContent || ""), xem()); $("#sh [data-x]").click(); await T.sl(200);
+    n(1); await T.sl(300); o.push(xem()); $("#sh2 [data-n]").click(); await T.sl(200); o.push(xem());
+    n(1); await T.sl(300); $("#sh2 [data-y]").click(); await T.sl(300); o.push(xem()); n(2); await T.sl(300); o.push(xem()); return o; }),
+  [["ret", true, "50000", false], true, ["ret", true, "50000", false], ["ret", true, "50000", true], ["ret", true, "50000", false], ["in", false, "", false], ["ret", false, "", false]], "đổi loại phiếu");
+});
+tc("GDM-77", "CR-062", "Thường", "Kho: danh sách vẽ lại thì menu Sản xuất đang mở vẫn mở; bấm ra ngoài hoặc Esc thì đóng hẳn", { ...GD, ...PC, seed: SEEDH(), given: "Mở menu Sản xuất của một mã", steps: "Vẽ lại danh sách; bấm ra ngoài, vẽ lại; mở, Esc, vẽ lại", expect: "Mở, đóng, đóng" }, async ({ p }) => {
+  await vaoKho(p); eq(await p.run(async () => { const o = [], mo = () => T.qa("#list details.gdsx[open]").length, ve = async () => { __ev("renderKho();0"); await T.sl(300); }, bam = async () => { document.querySelector("#list details.gdsx summary").click(); await T.sl(100); };
+    await bam(); await ve(); o.push(mo()); document.querySelector("#q").click(); await ve(); o.push(mo()); await bam(); o.push(mo()); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await ve(); o.push(mo()); return o; }), [1, 0, 1, 0], "menu");
+});
+tc("GDM-78", "CR-062", "Thường", "Shop chọn màu riêng: chữ, viền, nền nhấn viết thẳng trong app đổi theo; không chọn thì vẫn xanh chàm", { ...GD, seed: SEEDH(), given: "Màu mặc định rồi màu tím", steps: "Mở Báo cáo, đổi màu, tìm chỗ còn xanh chàm", expect: "Mặc định có xanh chàm; đổi màu thì không còn" }, async ({ p }) => {
+  await san(p); const r = await p.run(async () => { const o = [], dem = () => { const L = []; for (const e of document.querySelectorAll("main *,#ov.on #sh *")) if (T.vis(e) && !e.closest("svg,.sw")) { const c = getComputedStyle(e); if ([c.color, c.backgroundColor].includes("rgb(26, 86, 184)")) L.push(e.tagName + "." + e.className + " " + e.textContent.trim().slice(0, 20)); } return L; };
+    for (const v of ["", "#7c3aed"]) { if (v) { const s = document.documentElement.style; s.setProperty("--ac", v); s.setProperty("--acs", v + "1f"); } const L = []; for (const m of ["show('baocao')", "show('tien')", "show('khach')", "show('don')", "show('nhanvien')", "openSettings()", "openProduct('AO-01')", "tqView()", "trkView('may')", "fabHub('ton')"]) { __ev("sheetDirty=false;close();" + m + ";0"); await T.sl(300); L.push(...dem()); } o.push(L); } return o; });
+  yes(r[0].length > 3, "mặc định có màu nhấn"); eq(r[1], [], "còn xanh chàm");
+});

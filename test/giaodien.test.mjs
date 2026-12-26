@@ -80,3 +80,7 @@ test("Bán vải: mỗi chuỗi nối trong app.js khớp đúng một lần; m�
   for (const [a] of VAI_NOI) assert.equal(js.split(a).length, 2, a);
   assert.ok(gdVai.js(js).includes("window.KVGD=")); assert.throws(() => gdVai.js("let a=1;"), /không khớp chuỗi/);
 });
+test("gdMau: màu nhấn trong khai báo CSS theo màu shop chọn; chỗ khai biến, mã màu trong JS, thuộc tính giữ nguyên", () => {
+  assert.equal(gdMau('<b style="color:#1d4ed8;border:1px solid #1d4ed8;background:#eff6ff">'), '<b style="color:var(--ac,#1a56b8);border:1px solid var(--ac,#1a56b8);background:var(--acs,#e9f0fc)">');
+  for (const x of [":root{--ac:#1a56b8;--acs:#e9f0fc}", "const c=['#1a56b8','x'];", 'fill="#1a56b8"', "color:#b3261e"]) assert.equal(gdMau(x), x);
+});

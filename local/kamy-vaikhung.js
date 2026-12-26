@@ -12,11 +12,12 @@
   window.kpGd = { ic, esc };
 
   const CHINH = { kho: ["house", "Kho vải"], don: ["receipt", "Phiếu"], khach: ["users", 'Khách<span class="gdd">, công nợ</span>'], thuchi: ["banknote", "Thu chi"], baocao: ["chart-column", "Báo cáo"], bangiao: ["message-square", "Bàn giao"], nhanvien: ["user-cog", "Tài khoản"] };
-  // [nút gốc, icon, tên, nút quyết định hiện ẩn (khi khác nút gốc), các nút bấm trước]
+  // [nút gốc, icon, tên, nút quyết định hiện ẩn (khi khác nút gốc), việc làm thay cho bấm nút gốc]. Đổi loại phiếu nhập đi qua doiNhap của app: đang soạn dở thì hỏi
   const NHOM = {
-    phieu: ["Nhập, bán vải", "shopping-cart", [["[data-go=ban]", "scissors", "Bán vải"], ["[data-go=nhap]", "package-plus", "Nhập vải"], ["#hq [data-q=ret]", "undo-2", "Khách trả lại"], ["#hq [data-q=rs]", "corner-up-left", "Trả vải lỗi NCC"], ["#npob", "clipboard-list", "Đơn đặt hàng NCC", "#nmode [data-m=in]", ["[data-go=nhap]", "#nmode [data-m=in]"]]]],
+    phieu: ["Nhập, bán vải", "shopping-cart", [["[data-go=ban]", "scissors", "Bán vải"], ["[data-go=nhap]", "package-plus", "Nhập vải", "", () => vaoNhap(() => $("#nmode [data-m=in]").hidden || KVGD.nhap("in"))], ["#hq [data-q=ret]", "undo-2", "Khách trả lại", "", () => vaoNhap(() => KVGD.nhap("ret"))], ["#hq [data-q=rs]", "corner-up-left", "Trả vải lỗi NCC"], ["#npob", "clipboard-list", "Đơn đặt hàng NCC", "#nmode [data-m=in]", () => vaoNhap(() => KVGD.po())]]],
     so: ["Chi nhánh, sổ sách", "store", [["#hbr", "store", "Chi nhánh cửa hàng"], ["#hq [data-q=close]", "lock", "Chốt sổ"], ["#fob", "inbox", "Số dư kỳ trước"], ["#fkk", "clipboard-list", "Kiểm kê"]]],
   };
+  const vaoNhap = (f) => { $("[data-go=nhap]").click(); f(); };
   const THU_TU = ["kho", "phieu", "don", "khach", "thuchi", "baocao", "so", "bangiao", "nhanvien"];
   const TIEN_ICH = [["#help", "circle-help", "Hướng dẫn sử dụng"], ["#apps", "grid-2x2", "Ứng dụng nhanh"], ["#mus", "music", "Nghe nhạc, trò chuyện AI"]];
   const nut = (o, i, t, cls = "") => `<button type="button" class="gdnav ${cls}" ${o}>${i ? ic(i) : ""}<span class="gdt">${t}</span></button>`;
@@ -44,10 +45,9 @@
   /* ---------- bấm ---------- */
   const goc = (k) => { const [g, j] = k.split("."); return NHOM[g][2][+j]; };
   function tap(k) {
-    const [s, , , q, truoc] = goc(k), b = $(s); if (!b || $(q || s)?.hidden) return;
+    const [s, , , q, lam] = goc(k), b = $(s); if (!b || $(q || s)?.hidden) return;
     $('[data-v="kho"]', nav).click(); // app đóng bảng đang mở như khi bấm menu
-    (truoc || []).forEach((x) => $(x)?.click());
-    b.click();
+    lam ? lam() : b.click();
   }
   // Bảng đang nhập dở mà bấm menu: hỏi như khi bấm ra ngoài bảng
   addEventListener("click", (e) => {

@@ -99,10 +99,12 @@ export function mauMoi(hex) {
   const [dam, nhat] = H < 14 || H > 344 ? ["#b3261e", "#fce8e6"] : H < 66 ? ["#7f4b00", "#fdf0d7"] : H < 166 ? ["#176637", "#e4f3ea"] : ["#1a56b8", "#e9f0fc"];
   return l > 0.92 ? nhat : l > 0.74 ? "#dbe0e7" : dam;
 }
-export const gdMau = (s) => s.split("\n").map((d) => (d.startsWith("const THEMES=") ? d : d.replace(/#[0-9a-f]{6}(?![0-9a-z_-])/gi, mauMoi).replace(/border-radius:([^;}"'`<$]+)/g, (m, v) => "border-radius:" + v.replace(/\b(\d+(?:\.\d+)?)px/g, (x, n) => (+n > 8 ? "8px" : x))))).join("\n");
+// Màu nhấn trong khai báo CSS đi theo màu shop chọn (--ac, --acs); cửa sổ in riêng không có biến thì lấy màu mặc định.
+const NHAN = /((?:color|background|border(?:-[a-z]+)*|fill|stroke|outline|box-shadow|--hc)\s*:[^:;}"'`<>${]*?)(#1a56b8|#e9f0fc)(?![0-9a-z])/g, nhan = (s) => s.replace(NHAN, (m, a, c) => `${a}var(--${c === "#1a56b8" ? "ac" : "acs"},${c})`);
+export const gdMau = (s) => s.split("\n").map((d) => (d.startsWith("const THEMES=") ? d : nhan(d.replace(/#[0-9a-f]{6}(?![0-9a-z_-])/gi, mauMoi)).replace(/border-radius:([^;}"'`<$]+)/g, (m, v) => "border-radius:" + v.replace(/\b(\d+(?:\.\d+)?)px/g, (x, n) => (+n > 8 ? "8px" : x))))).join("\n");
 // Chỗ nối của kamy-vaikhung.js trong app Bán vải: hỏi trước khi bỏ phần nhập dở, hướng dẫn từng bước chỉ được nút đã gom. Mỗi chuỗi phải khớp đúng một lần.
 export const VAI_NOI = [
-  ["let sheetDirty=false;", "let sheetDirty=false;window.KVGD={dirty:()=>$('#ov').classList.contains('on')&&(sheetDirty||TSTK.some(x=>x.dirty)),ask,bo:()=>{sheetDirty=false;TSTK=[];TOOL=false}};"],
+  ["let sheetDirty=false;", "let sheetDirty=false;window.KVGD={dirty:()=>$('#ov').classList.contains('on')&&(sheetDirty||TSTK.some(x=>x.dirty)),ask,bo:()=>{sheetDirty=false;TSTK=[];TOOL=false},nhap:v=>doiNhap(v,'n'),po:()=>poList()};"],
   ["if(r.width||r.height)return el}}return null}", "if(r.width||r.height)return el}}const o=window.kpGd?.coc?.(sel);return o&&ovOn===!!o.closest('#ov')?o:null}"],
   ["if(el.contains(tg)&&!tg.matches(", "if(el.contains(tg)&&!el.classList.contains('gdvk')&&!tg.matches("],
 ];

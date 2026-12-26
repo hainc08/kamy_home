@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 660 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 663 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -656,7 +656,7 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
-File `test/ui/z-gdmoi.mjs`, 63 ca.
+File `test/ui/z-gdmoi.mjs`, 66 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -723,6 +723,9 @@ File `test/ui/z-gdmoi.mjs`, 63 ca.
 | GDM-73 | CR-062 | Cao | Bán vải: bảng đang nhập dở mà bấm menu trái thì hỏi trước; ở lại giữ nguyên chữ đã gõ | Màn 1440px, đang mở Thêm mẫu vải | Gõ mã, bấm Phiếu, chọn ở lại; bấm Bán vải, chọn Chuyển; mở bảng không gõ, bấm Phiếu | Hỏi khi có chữ, giữ nguyên hoặc chuyển đúng; không gõ thì đi luôn |
 | GDM-74 | CR-062 | Cao | Bán vải trên điện thoại: hướng dẫn từng bước chỉ đúng nút đã gom; người giao còn nút nghe nhạc; in nhiệt không thêm lề | Màn 375px | Hỏi vị trí của Kiểm kê, nhóm khách; bật chế độ trang việc; bật chế độ in | Trả Việc khác và ô chọn; nút nhạc hiện; lề in bằng 0 |
 | GDM-75 | CR-062 | Cao | Màn cắt của người cắt không thừa lề của menu | Người cắt mở phiếu | Đo lề ở 375 và 1440px | Lề bằng 0 |
+| GDM-76 | CR-062 | Cao | Bán vải: đang soạn Khách trả lại thì mở Đơn đặt hàng NCC không mất gì, bấm Nhập vải thì hỏi trước rồi mới đổi loại | Khách trả lại đã chọn khách, gõ tiền trả | Mở Đơn đặt hàng NCC, đóng; bấm Nhập vải, chọn Không; bấm lại, chọn Bỏ; bấm Khách trả lại khi phiếu trống | Giữ khách và tiền tới khi đồng ý bỏ; phiếu trống thì đổi luôn |
+| GDM-77 | CR-062 | Thường | Kho: danh sách vẽ lại thì menu Sản xuất đang mở vẫn mở; bấm ra ngoài hoặc Esc thì đóng hẳn | Mở menu Sản xuất của một mã | Vẽ lại danh sách; bấm ra ngoài, vẽ lại; mở, Esc, vẽ lại | Mở, đóng, đóng |
+| GDM-78 | CR-062 | Thường | Shop chọn màu riêng: chữ, viền, nền nhấn viết thẳng trong app đổi theo; không chọn thì vẫn xanh chàm | Màu mặc định rồi màu tím | Mở Báo cáo, đổi màu, tìm chỗ còn xanh chàm | Mặc định có xanh chàm; đổi màu thì không còn |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 
