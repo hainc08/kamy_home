@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 663 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 672 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -653,6 +653,22 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 | DG-08 | CR-012 nghiệm thu 9 | Cao | Hai máy cùng xác nhận một đơn: chỉ có một đơn bán | Đơn chờ xác nhận mở ở hai máy | Cùng gửi xác nhận | Một lần được, một lần báo đơn vừa xử lý; một đơn bán |
 | DG-09 | CR-012 C4 | Cao | Đơn của khách lẻ: khách trả điền sẵn đủ tiền, trả thiếu thì không xác nhận được; không đồng ý hủy thì giao người khác | Đơn khách lẻ 10 cái, người giao xin hủy | Không đồng ý, giao Hải; Hải giao 8; chủ shop sửa khách trả thiếu rồi Trả đủ, chuyển khoản, xác nhận | Đơn sang Hải; thiếu tiền thì báo; xong có đơn bán và phiếu thu chuyển khoản đủ tiền |
 | DG-10 | CR-012 nghiệm thu 11 | Vừa | Điện thoại 360: trang việc và màn xác nhận không tràn ngang, ô nhập đủ to | Màn rộng 360 | Người giao mở đơn; chủ shop mở đơn chờ xác nhận | Không tràn ngang, ô cao từ 40px |
+
+## CR-063 (giá vốn khi sửa phiếu cũ, tiền đền), CR-064 (bắt buộc có giá)
+
+File `test/ui/z-dot1.mjs`, 9 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GV-01 | CR-063 | Cao | Sửa giá phiếu nhập sau khi đã bán bớt: giá vốn mã, vốn kho, giá vốn hàng bán theo giá mới | Kho trống | Nhập 10 × 120.000; bán 4 × 200.000; sửa giá nhập còn 100.000 | Giá vốn 100.000; vốn kho 600.000; giá vốn đã bán 400.000; dòng phiếu ghi giá vốn 100.000 |
+| GV-02 | CR-063 | Cao | Cần kiểm tra: phiếu nhập cũ giữ giá vốn cũ, bấm mới sửa | Phiếu nhập đã sửa giá trước đây: giá nhập 100.000, giá vốn còn 120.000 | Cài đặt › Cần kiểm tra → Sửa theo giá nhập | Hiện số đang tính và số đúng; bấm xong dòng phiếu và giá vốn mã là 100.000, hết trong danh sách |
+| CG-01 | CR-064 | Cao | Xưởng trả hàng: xóa giá thì không xác nhận được; tích Không tính công thì được | Xưởng May cầm 30 áo | Trả 30, để trống tiền công, Xác nhận; tích Không tính công, Xác nhận | Lần đầu báo chưa điền tiền công, không có phiếu; lần sau có phiếu ghi Không tính công, công nợ 0 |
+| CG-02 | CR-064 | Cao | Phiếu cũ thiếu tiền công, thiếu giá giao, mua NVL thiếu giá nằm ở Phiếu còn thiếu thông tin; điền xong thì hết | Ba phiếu cũ thiếu giá | Mở danh sách; mở phiếu giao, điền 15.000 | Đủ 3 phiếu, đúng câu báo; phiếu giao có giá thì rời danh sách |
+| PC-01 | CR-065 | Cao | Báo cắt: phiếu chờ cắt hiện ở đầu, bấm là có sẵn mã, màu, size | Một phiếu chờ cắt có size | Sản xuất → Cắt hàng → Báo cắt → bấm phiếu | Danh sách có phiếu; bấm vào đủ số theo màu, size |
+| PC-02 | CR-065 | Cao | Gõ trúng mã đang có phiếu chờ cắt thì tự điền đủ; đã gõ số thì không đè | Một phiếu chờ cắt có size | Thêm mã AO-01; làm lại nhưng gõ Đen 7 khi chưa gắn phiếu; bấm Không phải phiếu này | Tự điền đủ; bỏ phiếu thì ô trống lại |
+| PC-03 | CR-065 | Vừa | Tải lại trang giữa chừng: bản nháp giữ số theo size và phiếu đang cắt | Đang báo cắt theo phiếu | Sửa size M của Đen còn 25, tải lại trang, bấm Tiếp tục | Số theo size và phiếu cắt còn nguyên |
+| PC-04 | CR-065 | Vừa | Phiếu cắt in và xem ghi rõ số từng size | Phiếu chờ cắt có size | Mở phiếu | Có S 20 · M 30 |
+| PC-05 | CR-065 | Cao | Trang người cắt: thẻ việc ghi số từng size; màn cắt không có ô chọn công đoạn, ô gõ mã thu thành nút | Phiếu cắt có size giao cho cat1, giao diện mới | Xem thẻ việc; mở phiếu; bấm Thêm mã khác | Thẻ có S 40 · M 60; màn cắt có sẵn size; bấm nút mới hiện ô gõ mã |
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 

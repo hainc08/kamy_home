@@ -107,7 +107,7 @@ const btn = (a, id, t, p) => `<button data-a="${a}" data-id="${h(id)}" class="${
 const ten = (l) => `${h(l.code)}${l.name && l.name !== l.code ? ` <span class="sub">${h(l.name)}</span>` : ""}`;
 
 // Phiếu chờ cắt mở màn cắt hàng ở /viec/cat; phiếu đã cắt xong chỉ xem (CR-011)
-const cutLines = (x) => x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}</span><b>${l.qty || !x.self ? n(l.qty) : "—"}</b></div>`).join("");
+const cutLines = (x) => x.lines.map((l) => `<div class="ln"><span>${ten(l)}<br>${h(l.color)}${l.sz ? `<br><span class="sub">${l.sz.map(([z, q]) => `${h(z)} ${n(q)}`).join(" · ")}</span>` : ""}</span><b>${l.qty || !x.self ? n(l.qty) : "—"}</b></div>`).join("");
 const cutSum = (x) => n(x.lines.reduce((a, l) => a + l.qty, 0));
 function cutCard(x) {
   return `<div class="card" data-card="${h(x.id)}"><div class="hd"><span>Phiếu ${h(x.no)}</span><span class="tag ${x.st}">${{ todo: "Chưa làm", doing: "Đang làm" }[x.st]}</span></div>

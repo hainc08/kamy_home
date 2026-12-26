@@ -1,0 +1,57 @@
+// CR-063 (giá vốn khi sửa phiếu cũ, tiền đền), CR-064 (bắt buộc có giá)
+import { tc, eq, has, yes, base, units, move } from "./tc.mjs";
+import { DB, O, team, give, mo as mo2 } from "./z-nguoicat.mjs";
+
+const TRONG = () => base({}, { cost: 0 }), tien = (p) => p.ev("(()=>{RCOST=null;const v=vtData(),i=invProfit(0,Date.now()+1e6);return [Math.round(P['AO-01'].cost),Math.round(v.kho),Math.round(i.cogs)]})()");
+const edit = (p, id, unit) => p.run(async (id, unit) => { await T.home(); __ev(`editOrder('${id}')`); await T.until(() => T.q('#ct-lines input[data-f="unit"]'), 5000, "form sửa"); T.set('#ct-lines input[data-f="unit"]', unit); await T.sl(120); return T.slipSave(); }, id, unit);
+tc("GV-01", "CR-063", "Cao", "Sửa giá phiếu nhập sau khi đã bán bớt: giá vốn mã, vốn kho, giá vốn hàng bán theo giá mới", { given: "Kho trống", steps: "Nhập 10 × 120.000; bán 4 × 200.000; sửa giá nhập còn 100.000", expect: "Giá vốn 100.000; vốn kho 600.000; giá vốn đã bán 400.000; dòng phiếu ghi giá vốn 100.000", seed: TRONG() }, async ({ s, p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&!!PA.n1")));
+  await p.run((o) => T.slip(o), { type: "in", partner: "n1", cells: { "Đen|S": 10 }, unit: 120000, paid: 0 }); await p.run((o) => T.slip(o), { type: "out", partner: "k1", cells: { "Đen|S": 4 }, unit: 200000, paid: 800000 }); eq(await tien(p), [120000, 720000, 480000], "trước khi sửa");
+  const id = s.list("moves").find((m) => m.type === "in").id;
+  await edit(p, id, 100000);
+  eq(s.all("moves")[id].lines.map((l) => [l.unit, l.cost]), [[100000, 100000]], "dòng phiếu"); eq(await tien(p), [100000, 600000, 400000], "sau khi sửa");
+});
+const L = (o) => ({ code: "AO-01", color: "Đen", size: "S", qty: 10, unit: 100000, cost: 120000, ...o });
+tc("GV-02", "CR-063", "Cao", "Cần kiểm tra: phiếu nhập cũ giữ giá vốn cũ, bấm mới sửa", { given: "Phiếu nhập đã sửa giá trước đây: giá nhập 100.000, giá vốn còn 120.000", steps: "Cài đặt › Cần kiểm tra → Sửa theo giá nhập", expect: "Hiện số đang tính và số đúng; bấm xong dòng phiếu và giá vốn mã là 100.000, hết trong danh sách", seed: { ...base({ "Đen__S": 10 }, { cost: 120000 }), moves: { a: move("in", [], { partner: "n1", lines: [L()] }) } } }, async ({ s, p }) => {
+  await p.run(() => T.until(() => __ev("!!P['AO-01']&&MV.length===1"))); const r = await p.run(async () => (await kpCanKT.rows()).map((x) => [x.t.replace(/<[^>]+>/g, ""), x.b])); eq(r.length, 1, "số dòng"); has(r[0][0], /đang tính 120\.000.*đúng là 100\.000/, "nội dung"); eq(s.all("moves").a.lines[0].cost, 120000, "chưa bấm thì chưa sửa");
+  await p.run(async () => { const el = document.createElement("div"); el.id = "tkt"; document.body.append(el); await kpCanKT.fill(el); await T.sel("#tkt [data-kpchk]"); await T.until(() => /Không có gì/.test(el.textContent), 8000, "sửa xong"); }); eq([s.all("moves").a.lines[0].cost, s.all("products")["AO-01"].cost, await p.run(async () => (await kpCanKT.rows()).length)], [100000, 100000, 0], "sau khi bấm");
+});
+const mp = (op, stage, from, lines, o = {}) => ({ op, stage, from, lines, by: "demo-owner", byName: "Demo", at: Date.now() - 6e4, ...o }), l = (to, qty, o) => ({ code: "AO-01", color: "Đen", qty, to, ...o });
+const SX = (o) => ({ ...base({}, { cost: 50000 }), ...units, mprod: { a: mp("in", "may", "", [l("m1", 30, { rate: 20000 })]) }, ...o }), xem = async (p) => p.run(() => T.until(() => __ev("!!P['AO-01']&&!!MU.h1&&MP.length>0")));
+const tra = (p, o = {}) => p.run(async (o) => { __ev("close()"); show("phieu"); setType("prod"); __ev("mReset()"); await T.sel('#prodw [data-mt="may"]'); await T.sel('#prodw [data-mop="out"]'); await T.sel('#prodw [data-msrc="m1"]'); const b = T.q('#prodw [data-mdst="g1"]'); if (!b.classList.contains("on")) await T.sel('#prodw [data-mdst="g1"]'); await T.sl(200); T.set(T.qa("#mlines input").find((x) => x.dataset.k === "AO-01|Đen|g1"), 30); await T.sel("#msave"); await T.asks(2, 250); await T.until(() => T.q("#sh [data-mok]")); if (o.wage != null && T.q("#sh [data-wage]")) T.set("#sh [data-wage]", o.wage); if (o.nw) T.set("#mnw", true); const k = T.toasts.length; await T.sel("#sh [data-mok]"); await T.asks(3, 400); await T.sl(500); return { t: T.toasts.slice(k).map((x) => x.s).join(" / "), txt: T.text("#sh") }; }, o);
+tc("CG-01", "CR-064", "Cao", "Xưởng trả hàng: xóa giá thì không xác nhận được; tích Không tính công thì được", { given: "Xưởng May cầm 30 áo", steps: "Trả 30, để trống tiền công, Xác nhận; tích Không tính công, Xác nhận", expect: "Lần đầu báo chưa điền tiền công, không có phiếu; lần sau có phiếu ghi Không tính công, công nợ 0", seed: SX() }, async ({ s, p }) => {
+  await xem(p); has((await tra(p, { wage: "" })).t, /Chưa điền tiền công: AO-01/, "báo"); eq(s.list("mprod").length, 1, "chưa lưu"); await tra(p, { wage: "", nw: true });
+  const d = s.list("mprod").find((x) => x.op === "move"); yes(d, "chưa có phiếu"); eq([d.nw, d.wage || 0], [1, 0], "phiếu"); has(await p.run(async (id) => { __ev(`viewMDoc(MP.find(x=>x.id==='${id}'))`); await T.sl(200); return T.text("#sh"); }, d.id), "Không tính công", "in trên phiếu");
+});
+tc("CG-02", "CR-064", "Cao", "Phiếu cũ thiếu tiền công, thiếu giá giao, mua NVL thiếu giá nằm ở Phiếu còn thiếu thông tin; điền xong thì hết", { given: "Ba phiếu cũ thiếu giá", steps: "Mở danh sách; mở phiếu giao, điền 15.000", expect: "Đủ 3 phiếu, đúng câu báo; phiếu giao có giá thì rời danh sách", seed: SX({ mprod: { a: mp("in", "may", "", [l("m1", 30)]), b: mp("move", "may", "m1", [l("g1", 10)]) }, msup: { v: { name: "NCC Chỉ", createdAt: 1 } }, mats: { CHI: { code: "CHI", name: "Chỉ", unit: "cuộn", buyUnit: "cuộn", per: 1, price: 0, stock: 5, createdAt: 1 } }, matmv: { x: { type: "buy", supId: "v", supplier: "NCC Chỉ", lines: [{ mat: "CHI", qty: 5, price: 0 }], paid: 0, at: 5, by: "demo-owner" } } }) }, async ({ s, p }) => {
+  await xem(p); const mo = () => p.run(async () => { __ev("close()"); kpBan.open(); await T.sl(200); return T.qa("#kpbl [data-kbo]").map((x) => T.n(x)); }), r = await mo(); eq(r.length, 3, "số phiếu"); for (const t of [/chưa có giá gia công/, /chưa có tiền công/, /CHI: chưa có giá/]) has(r.join(" | "), t, "danh sách");
+  await p.run(async () => { await T.sel('#kpbl [data-kbo="mprod:a"]'); await T.sel("#sh [data-mred]"); await T.sel("#sh [data-crok]"); await T.sl(200); }); eq(s.all("mprod").a.lines[0].rate, undefined, "trống thì không lưu"); await p.run(async () => { T.set("#sh [data-crate]", "15000"); await T.sel("#sh [data-crok]"); await T.sl(500); });
+  eq([s.all("mprod").a.lines[0].rate, s.all("mprod").a.rateT], [15000, 450000], "đã điền"); eq((await mo()).length, 2, "còn lại");
+});
+
+// ---------- CR-065: phiếu chờ cắt mở ra có sẵn mã, màu, size, vải ----------
+const CAT = (o) => ({ ...base({}, { cost: 50000 }), ...units, cutords: { k: { lines: [{ code: "AO-01", color: "Đen", qty: 50 }, { code: "AO-01", color: "Trắng", qty: 20 }], csz: { "AO-01|Đen": { S: 20, M: 30 }, "AO-01|Trắng": { S: 20 } }, status: "open", at: 1, by: "demo-owner", byName: "Demo" } }, ...o });
+const mo = (p) => p.run(async () => { await T.until(() => __ev("!!P['AO-01']&&!!MU.c1")); __ev("close()"); show("phieu"); setType("prod"); __ev("mReset()"); await T.sel('#prodw [data-mt="cat"]'); await T.sel('#prodw [data-mop="in"]'); await T.sl(300); });
+const so = (p) => p.run(() => Object.fromEntries(T.qa("#mlines input").filter((i) => +i.value > 0).map((i) => [i.dataset.sz || i.dataset.k, +i.value])));
+const DU = { "AO-01|Đen|CUT": 50, "AO-01|Đen|S": 20, "AO-01|Đen|M": 30, "AO-01|Trắng|CUT": 20, "AO-01|Trắng|S": 20 }, sx = (o) => Object.fromEntries(Object.entries(o).sort());
+tc("PC-01", "CR-065", "Cao", "Báo cắt: phiếu chờ cắt hiện ở đầu, bấm là có sẵn mã, màu, size", { given: "Một phiếu chờ cắt có size", steps: "Sản xuất → Cắt hàng → Báo cắt → bấm phiếu", expect: "Danh sách có phiếu; bấm vào đủ số theo màu, size", seed: CAT() }, async ({ p }) => {
+  await mo(p); has(await p.run(() => T.text("#kpcho")), /AO-01.*70 cái/, "danh sách"); await p.run(async () => { await T.sel("#kpcho [data-kpcho]"); await T.sl(500); }); eq(sx(await so(p)), sx(DU), "số điền sẵn"); eq(await p.ev("PRD.cdone"), "k", "phiếu");
+});
+tc("PC-02", "CR-065", "Cao", "Gõ trúng mã đang có phiếu chờ cắt thì tự điền đủ; đã gõ số thì không đè", { given: "Một phiếu chờ cắt có size", steps: "Thêm mã AO-01; làm lại nhưng gõ Đen 7 khi chưa gắn phiếu; bấm Không phải phiếu này", expect: "Tự điền đủ; bỏ phiếu thì ô trống lại", seed: CAT() }, async ({ p }) => {
+  await mo(p); await p.run(async () => { T.set("#gq", "AO-01"); await T.sel('#prodw [data-madd="AO-01"]'); await T.sl(700); }); eq(sx(await so(p)), sx(DU), "tự điền"); eq(await p.ev("[PRD.cdone,PRD.cauto]"), ["k", true], "gắn phiếu");
+  await p.run(async () => { await T.sel("#mtop [data-cox]"); await T.sl(400); }); eq([await so(p), await p.ev("PRD.cdone")], [{}, null], "bỏ phiếu");
+});
+tc("PC-03", "CR-065", "Vừa", "Tải lại trang giữa chừng: bản nháp giữ số theo size và phiếu đang cắt", { given: "Đang báo cắt theo phiếu", steps: "Sửa size M của Đen còn 25, tải lại trang, bấm Tiếp tục", expect: "Số theo size và phiếu cắt còn nguyên", seed: CAT() }, async ({ p }) => {
+  await mo(p); await p.run(async () => { await T.sel("#kpcho [data-kpcho]"); await T.sl(500); T.set('#mlines [data-sz="AO-01|Đen|M"]', 25); await T.sl(200); await T.until(() => Object.values(localStorage).some((v) => v.includes('"M":25')), 6000, "lưu nháp"); }); await p.open();
+  await p.run(async () => { await T.until(() => /bản nháp/i.test(T.text()), 5000, "câu hỏi bản nháp"); await T.click(/^Tiếp tục/); await T.sl(700); });
+  eq(sx(await so(p)), sx({ ...DU, "AO-01|Đen|CUT": 45, "AO-01|Đen|M": 25 }), "số"); eq(await p.ev("PRD.cdone"), "k", "phiếu");
+});
+tc("PC-04", "CR-065", "Vừa", "Phiếu cắt in và xem ghi rõ số từng size", { given: "Phiếu chờ cắt có size", steps: "Mở phiếu", expect: "Có S 20 · M 30", seed: CAT() }, async ({ p }) => {
+  await mo(p); has(await p.run(async () => { __ev("slLoad()"); await T.sl(300); __ev("coView('k')"); await T.sl(200); return T.text("#sh"); }), "S 20 · M 30", "phiếu");
+});
+const NC = DB({ cutords: { k1: { status: "open", at: 5, note: "", by: "x", byName: "Kho", lines: [{ code: "AO-01", color: "Đen", qty: 100 }], csz: { "AO-01|Đen": { S: 40, M: 60 } }, fabs: ["V1"], hist: [] } } });
+tc("PC-05", "CR-065", "Cao", "Trang người cắt: thẻ việc ghi số từng size; màn cắt không có ô chọn công đoạn, ô gõ mã thu thành nút", { ...O, env: { ...O.env, KAMY_GD: "moi" }, gd: 1, given: "Phiếu cắt có size giao cho cat1, giao diện mới", steps: "Xem thẻ việc; mở phiếu; bấm Thêm mã khác", expect: "Thẻ có S 40 · M 60; màn cắt có sẵn size; bấm nút mới hiện ô gõ mã" }, async ({ s, page }) => {
+  const t = await team(s, NC); await give(s, t, "k1", "cat1"); const b = await page({ raw: true, cookie: t.cat1.cookie }); await b.goto(); has(await b.run(async () => { await T.until(() => /AO-01/.test(T.text("main")), 8000); return T.text("main"); }), "S 40 · M 60", "thẻ việc");
+  const p = await mo2(page, t), xem = () => p.run(() => { const v = (e) => !!e && e.getClientRects().length > 0; return [T.qa("#v-phieu .gdloc").filter((e) => v(e) && /Công đoạn/.test(e.dataset.ten || e.textContent)).length, v(T.q("#gq")), v(T.q("#kpthem"))]; });
+  eq(await xem(), [0, false, true], "ô công đoạn, ô gõ mã, nút"); eq(await p.run(() => T.qa("#mlines [data-sz]").filter((i) => i.value).map((i) => +i.value)), [40, 60], "size"); await p.run(async () => { await T.sel("#kpthem"); await T.sl(200); }); eq(await xem(), [0, true, false], "sau khi bấm");
+});

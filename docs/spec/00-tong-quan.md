@@ -343,3 +343,6 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-060 | Theo dõi vải ở trang chủ | `03` BR-VAI-13 đến 15 |
 | CR-061 | Ứng lương nhân viên | `04` BR-LG-04 đến 08 |
 | CR-062 | Giao diện mới (bật bằng `KAMY_GD=moi`) | `06` BR-GM-01 đến 14 |
+| CR-063 | Số tiền đúng khi sửa, hủy, khôi phục phiếu cũ | `05` §5.4, `03` BR-SX-04b |
+| CR-064 | Phiếu phải có giá | `01` BR-PH-17b, `03` BR-SX-05b |
+| CR-065 | Phiếu chờ cắt có sẵn số | `03` BR-CO-07 |

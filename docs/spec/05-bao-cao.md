@@ -51,6 +51,7 @@ Bảng "Hàng bán nhiều, bán ít" (Nhiều → ít / Ít → nhiều). "Lị
 4. Phiếu in: lô mới theo đơn giá. out, rets: lấy lô cũ nhất. ret: giá = giá bán gần nhất.
 5. adj: chỉ phần chênh ròng theo màu vào/ra pool; đổi size cho nhau không đổi giá.
 6. Mỗi chi nhánh một pool: in lấy từ kho tổng, back trả về kho tổng, xin dùng `cost`.
+7. Sửa phiếu cũ (CR-063): dòng phiếu nhập bằng đồng luôn có `cost` = `unit`. Giá vốn mã chạy lại bình quân theo thứ tự phiếu (`giasua.mjs`), không cộng trừ thẳng tiền phiếu vào số còn lại. Sửa giá, xóa, khôi phục phiếu mua vải, NVL thì giá trên phiếu dùng và `mprod.fbal` đổi theo (`giasualo.mjs`).
 
 Tính lại toàn bộ mỗi lần xem. Người làm phải giữ nguyên logic và đối chiếu số trên dữ liệu thật (R3).
 

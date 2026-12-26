@@ -44,11 +44,13 @@
   function fix(CA, old, lines) {
     if (old.type !== "in") return;
     const avg = (L, code) => { const X = (L || []).filter((l) => l.code === code && +l.unit > 0 && +l.qty > 0), q = sum(X, (l) => +l.qty); return { q, p: q ? sum(X, (l) => l.qty * l.unit) / q : 0 }; };
+    const W = { moves: A().MV.some((m) => m.id === old.id) ? A().MV : [...A().MV, old], bmoves: g(() => A().BM, []) };
     for (const code of Object.keys(CA)) {
-      const open = sum(rows().filter((r) => r.k === "p" && r.code === code), (r) => sum((r.lines || []).filter((l) => l.ap === old.id), (l) => +l.qty || 0)), was = avg(old.lines, code); if (!(open > 0) || !was.q) continue;
+      const was = avg(old.lines, code), p = A().P[code]; if (!p || p.costLock) continue;
+      const q = {}; for (const r of rows()) if (r.k === "p" && r.code === code && r.mv) { const n = sum((r.lines || []).filter((l) => l.ap === old.id), (l) => +l.qty || 0); if (n > 0) q[r.mv] = n; }
       const L = [...A().MV.filter((m) => m.id !== old.id && m.type === "in" && m.reason !== "init" && m.reason !== "prod"), { ...old, lines }].filter((m) => avg(m.lines, code).q).sort((a, b) => (a.at || 0) - (b.at || 0));
-      const S = sum(Object.values(A().P[code]?.stock || {}), (v) => +v || 0), left = Math.min(open, Math.max(0, S - was.q));
-      CA[code].damt += left * ((L.length ? avg(L[0].lines, code).p : 0) - was.p);
+      const nc = goodsAvg(W, code, { stock: sum(Object.values(p.stock || {}), (v) => +v || 0), cost: +p.cost || 0 }, old, lines, was.q ? { q, d: (L.length ? avg(L[0].lines, code).p : 0) - was.p } : null);
+      if (nc !== null) CA[code].set = nc; // CR-063: thay cho phép cộng trừ thẳng của app
     }
   }
 
@@ -336,5 +338,5 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     const t = setInterval(() => { if ($("#otw")) return; clearInterval(t); if (!$("#ov.on")) g(() => window.KPCNA.brView(id)); }, 250);
   }
   const hide = () => !!g(() => A().myBr() && !["p_cost", "r_view", "r_profit"].every((k) => A().R(k)), false); // nhân viên chi nhánh không được xem giá vốn
-  window.kpOt = { br: "", nx: "", openBr, hide, per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick, find, hit, yBox, yOff, labY };
+  window.kpOt = { avg: (code) => { const p = A().P[code]; return goodsAvg({ moves: A().MV, bmoves: A().BM }, code, { stock: Object.values(p?.stock || {}).reduce((a, v) => a + (+v || 0), 0), cost: +p?.cost || 0 }); }, br: "", nx: "", openBr, hide, per, wait, first, fix, reset, drafts, nw, tab, bar, val, cnt, commit, del, lab, tag, NO, rid, quick, find, hit, yBox, yOff, labY };
 })();

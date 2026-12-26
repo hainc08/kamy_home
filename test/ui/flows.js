@@ -72,7 +72,7 @@ Object.assign(window.T, {
     if (rate != null) T.set(`#mlines [data-mrate="${code}"]`, rate);
     const k = T.toasts.length; await T.sel("#msave"); if (dry) { await T.sl(300); return { toasts: T.toasts.slice(k).map((x) => x.s), txt: T.text("#sh") }; }
     const asks = await T.asks(2, 250); await T.until(() => T.q("#sh [data-mok]"), 4000, "màn kiểm tra").catch((e) => { throw new Error(e.message + " | " + T.toasts.slice(k).map((x) => x.s).join(" / ") + " | " + T.text("#sh").slice(0, 300)); });
-    const txt = T.text("#sh"); const c = [...document.querySelectorAll("#sh input[type=checkbox]")].find((x) => /đền/i.test(T.n(x.closest("label") || x.parentElement))); if (pen != null && c) T.set(c, pen);
+    const txt = T.text("#sh"); const c = [...document.querySelectorAll("#sh input[type=checkbox]")].find((x) => /đền/i.test(T.n(x.closest("label") || x.parentElement))); if (pen != null && c) T.set(c, pen); if (rate == null && T.q("#mnw")) T.set("#mnw", true); // ca không khai giá: tích Không tính công (CR-064)
     await T.sel("#sh [data-mok]"); asks.push(...(await T.asks(3, 400))); await T.sl(500); return { asks, txt, pen: !!c, toasts: T.toasts.slice(k).map((x) => x.s) };
   },
   openProd: async (id) => { await T.until(() => __ev(`MP.some(d=>d.id==='${id}')`), 5000, "phiếu sản xuất"); __ev(`viewMDoc(MP.find(d=>d.id==='${id}'))`); await T.sl(250); },

@@ -31,6 +31,8 @@ export function cutList(db, uid) {
       const k = l.code + "|" + l.color;
       const r = rows.get(k) || { code: String(l.code || ""), name: nameOf(db, l.code), color: String(l.color || ""), qty: 0 };
       r.qty += numOf(l.qty);
+      const z = d.csz?.[k], S = own(db.products, String(l.code))?.sizes || []; // số từng size đã chốt trên phiếu (CR-065)
+      if (z && typeof z === "object") { const L = [...S, ...Object.keys(z).filter((x) => !S.includes(x))].filter((x) => +z[x] > 0).map((x) => [String(x), numOf(z[x])]); if (L.length) r.sz = L; }
       rows.set(k, r);
     }
     return { id, no: no.get(id), at: +d.at || 0, note: String(d.note || ""), ...(d.self && d.by === uid ? { self: 1 } : {}), st: j.st === "todo" ? "todo" : "doing", lines: [...rows.values()] };

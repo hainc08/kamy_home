@@ -31,7 +31,7 @@ export function lotOps(db, b, who, now = Date.now()) {
     seen.add(nm(code));
     const [mid, was] = Object.entries(db.mats || {}).find(([id, m]) => m && (id === code || nm(String(m.code || id)) === nm(code))) || [code];
     if (was && !was.fab) return bad(`Mã ${code} đã là nguyên vật liệu khác. Đặt mã vải khác`, 409);
-    if (d?.type !== "buy" || !d.fab || !l || !(nvN(l.qty) > 0) || l.qty > 1e7 || !(+l.price >= 0) || l.price > 1e10) return bad(`Mã ${code}: chưa có số mét hoặc giá không đúng`);
+    if (d?.type !== "buy" || !d.fab || !l || !(nvN(l.qty) > 0) || l.qty > 1e7 || !(+l.price > 0) || l.price > 1e10) return bad(`Mã ${code}: chưa có số mét hoặc chưa có giá`);
     const ref = (v, max) => (nvN(v) > 0 && v <= max ? nvN(v) : 0), fw = ref(x.fw, 10), gsm = ref(x.gsm, 5000), names = (A, n) => [...new Set((Array.isArray(A) ? A : []).filter((v) => typeof v === "string" && v.trim() && v.length <= n))];
     const imgs = names(x.imgs, 120).filter((i) => /^[\w./-]+$/.test(i) && !i.includes("..")).slice(0, 20), colors = names(x.colors, 60), name = S(x.name, 200), more = { ...(fw ? { fw } : {}), ...(gsm ? { gsm } : {}) };
     // Giá bình quân như matStock của app; tồn đầu kỳ chưa có giá thì lấy luôn giá lô này (kpOt.wait).

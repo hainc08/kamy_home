@@ -11,7 +11,7 @@
   let ready = false, left = false, ord = null;
 
   document.head.insertAdjacentHTML("beforeend", `<style>
-body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.kpcat #gtab,body.kpcat #mtop .seg,body.kpcat [data-cox],body.kpcat .hgo,body.kpcat #pback,body.kpcat .fab,body.kpcat #mbot,body.kpcat #kstmore,body.kpcat #mop,body.kpcat .mstg,body.kpcat #mtop>.note,body.kpcat #mclear,body.kpcat [data-cmo],body.kpcat #mopl,body.kpcat [data-mop]{display:none!important}
+body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.kpcat #gtab,body.kpcat #mtop .seg,body.kpcat #mtop .gdloc,body.kpcat .gdloc[data-ten="Công đoạn"],body.kpcat:not(.kpthem) #mbarw,body.kpcat [data-cox],body.kpcat .hgo,body.kpcat #pback,body.kpcat .fab,body.kpcat #mbot,body.kpcat #kstmore,body.kpcat #mop,body.kpcat .mstg,body.kpcat #mtop>.note,body.kpcat #mclear,body.kpcat [data-cmo],body.kpcat #mopl,body.kpcat [data-mop]{display:none!important}
 #kpcatbar{position:sticky;top:0;z-index:30;background:#fff;color:#161616;border-bottom:1px solid #e4dfdb;padding:8px 12px;display:flex;gap:10px;align-items:center}
 #kpcatbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #cfc8c2;border-radius:12px;color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
 #kpcatbar b{display:block;line-height:1.25}#kpcatbar small{display:block;color:#5f5f5f;overflow-wrap:anywhere}
@@ -31,6 +31,7 @@ body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.
       if (!p || o.v !== C.over || !Array.isArray(p.codes) || p.cdone !== C.id) return false;
       const P = A().P, M = A().MATS;
       p.codes = p.codes.filter((c) => P[c]); p.fabs = (p.fabs || []).filter((f) => M[f]);
+      if (!p.codes.length && (ord.lines || []).length) return false; // nháp không còn mã nào: dùng lại phiếu (CR-065)
       for (const f of Object.keys(p.froll || {})) { const R = M[f] ? A().fabRolls(f) : []; p.froll[f] = p.froll[f].filter((k) => R.some((r) => r.key === k && r.left > 0.0005)); }
       Object.assign(PK(), p); A().renderProd(); return true;
     } catch { return false; }
@@ -46,6 +47,9 @@ body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.
     const back = restore();
     head();
     ready = true;
+    // Phiếu đã có mã: ô gõ mã thu lại thành một nút (CR-065)
+    if (PK().codes.length) { $("#mbarw").insertAdjacentHTML("beforebegin", '<button type="button" class="btn g" id="kpthem" data-nopin style="width:100%;margin:8px 0">+ Thêm mã khác</button>'); $("#kpthem").onclick = () => { document.body.classList.add("kpthem"); $("#kpthem").remove(); $("#gq").focus(); }; }
+    else document.body.classList.add("kpthem");
     if (back) A().toast("Đã mở lại số đang điền dở", 2500);
     if (C.st === "todo") fetch("/api/viec/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: C.id, a: "start", act: { btn: "Mở phiếu cắt", ctx: "Trang việc" } }) }).catch(() => {});
   }

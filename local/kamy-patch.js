@@ -575,6 +575,16 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       for (const k of await all("picks")) if (k.status !== "done" && k.was && MV.has(k.was)) R.push({ t: `Phiếu sắp hàng <b>${esc(A.ono(k.id))}</b> còn đang mở, nhưng phiếu bán của nó đã được khôi phục. Làm tiếp phiếu này sẽ bán hai lần.`, b: "Đánh dấu đã bán", f: () => db.doc("picks/" + k.id).update({ status: "done", moveId: k.was, was: "", doneAt: Date.now(), hist: A.slH(k, "Phiếu bán đã khôi phục, đánh dấu đã bán từ Cần kiểm tra") }) });
       const MP = new Set((await all("mprod")).map((d) => d.id));
       for (const c of await all("cutords")) if (c.status === "done" && c.mdoc && !MP.has(c.mdoc)) R.push({ t: `Phiếu cắt <b>${esc(A.ono(c.id))}</b> ghi đã cắt, nhưng phiếu báo cắt đã xóa.`, b: "Đưa về Chờ cắt", f: () => db.doc("cutords/" + c.id).update({ status: "open", cut: [], mdoc: "", doneAt: 0, hist: A.slH(c, "Về Chờ cắt từ Cần kiểm tra") }) });
+      // Phiếu nhập sửa giá trước CR-063 còn giữ giá vốn cũ trên dòng: lãi, vốn kho tính theo giá cũ. Chỉ sửa khi bấm.
+      for (const m of A.MV || []) {
+        if (m.type !== "in" || m.status === "deleted" || ["init", "prod"].includes(m.reason) || m.fx) continue;
+        const bad = (m.lines || []).filter((l) => +l.unit > 0 && Math.abs((+l.cost || 0) - l.unit) > 0.5); if (!bad.length) continue;
+        const seen = new Map(bad.map((l) => [[l.code, l.unit, l.cost].join("|"), l]));
+        R.push({ t: `Phiếu nhập <b>${esc(A.ono(m.id))}</b> ngày ${day(m.at)}: giá vốn chưa theo giá nhập đã sửa. ${[...seen.values()].slice(0, 4).map((l) => `<b>${esc(l.code)}</b> đang tính ${A.money(+l.cost || 0)}, đúng là <b>${A.money(+l.unit)}</b>`).join("; ")}${seen.size > 4 ? ` và ${seen.size - 4} giá nữa` : ""}.`, b: "Sửa theo giá nhập", f: async () => {
+          const lines = m.lines.map((l) => (+l.unit > 0 ? { ...l, cost: +l.unit } : l)); await db.doc("moves/" + m.id).update({ lines }); m.lines = lines;
+          for (const c of new Set(bad.map((l) => l.code))) { const p = A.P[c], v = p && !p.costLock ? window.kpOt?.avg(c) : null; if (v > 0 && Math.round(v) !== Math.round(+p.cost || 0)) await db.doc("products/" + c).update({ cost: Math.round(v) }); }
+        } });
+      }
       return R;
     },
     async fill(el) {

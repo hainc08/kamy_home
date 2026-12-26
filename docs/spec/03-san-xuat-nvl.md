@@ -52,7 +52,9 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-SX-02. Tiền công phiếu trả = Σ (công/cái × SL hàng tốt), không tính LOSS; theo mã, hoặc mã + màu nếu giặt/có giá màu.
 - BR-SX-03. Công/cái điền sẵn: (1) giá thỏa thuận lúc giao cho chính xưởng đó → (2) công lần trước của xưởng với mã → (3) `products.mrates`. Lần đầu có giá thì ghi vào `mrates`.
 - BR-SX-04. Nợ tiền công: `mOwe(u) = Σ wage (phiếu from=u) + nợ đầu kỳ − Σ mpay.amount (kể cả đền)`. Dương: shop nợ xưởng.
+- BR-SX-04b (CR-063). Khoản đền (`mpay kind:'pen'`, `prod` = phiếu trả) xóa cùng lúc với phiếu, bản sao nằm ở `logs.data.kpen`; khôi phục phiếu thì khoản đền về lại nguyên id, số tiền.
 - BR-SX-05. Sửa tiền công (m_pay + m_edit, PIN): cập nhật `wage`, ghi `wlog`.
+- BR-SX-05b (CR-064). Phiếu giao xưởng (op in, trừ báo cắt) phải có `rate`, phiếu xưởng trả (op move, done) phải có `wage` ở mọi dòng hàng tốt. Muốn 0 đồng thì tích "Không tính công" (`nw:1`). Không xét: `ot`, `dmg`, phiếu có `dc`, `br`. Người không có m_pay vẫn lưu được, phiếu ghi "Chờ điền giá" và vào "Phiếu còn thiếu thông tin".
 
 **Hệ quả**
 
@@ -107,6 +109,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-CO-02. Báo đã cắt → `mprod` stage cat op in, `to:'CUT'`; cutords {status:'done', doneAt, doneBy, cut[], mdoc}; trừ vải/NVL theo cây (`froll`, `fcol`); lưu số dư vải `fbal`; hỏi xử lý vải thừa: cộng vào tồn / đổi, bán / ghi hao hụt.
 - BR-CO-05 (CR-011). Hộp lưu phiếu cắt **mới** có ô **Người cắt** trên ô ghi chú, bắt buộc chọn: một tài khoản Nhân viên cắt (kèm số phiếu đang chờ) hoặc "Tôi tự cắt". Phiếu và việc giao ghi cùng một lần ở server; người không hợp lệ thì phiếu cũng không lưu. Lưu xong về màn Bàn giao. Bản không đăng nhập không có ô này.
 - BR-CO-06 (CR-049). Chi tiết mã có mục "✂️ Phiếu chờ cắt" cạnh phần sản xuất: danh sách phiếu chờ cắt của mã (số, người cắt), bấm vào mở phiếu để giao người cắt, và nút "＋ Lập phiếu cắt mã này" (cần `m_edit`).
+- BR-CO-07 (CR-065). Màn Báo cắt liệt kê phiếu Chờ cắt (cũ trước); bấm phiếu, hoặc gõ trúng mã khi chưa điền gì, thì điền đủ mã, màu, `csz` theo size, vải, cây. Phiếu cắt và thẻ việc của người cắt ghi số từng size. Bản nháp giữ `csz`, vải và phiếu đang cắt.
 - BR-CO-03. Kho CUT = Σ dòng to=CUT − Σ dòng from=CUT. "Giao hết": chọn một nơi nhận, điền toàn bộ số còn. Xóa một lần giao → hàng về lại nháp.
 - BR-CO-04. Hàng ở kho cắt nháp và số trên phiếu Chờ cắt hiện ở thẻ mã, chi tiết mã (CR-007, `docs/spec/01` BR-SP-13 đến 15).
 
