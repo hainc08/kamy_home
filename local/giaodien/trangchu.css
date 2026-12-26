@@ -1,0 +1,56 @@
+/* Trang chủ. Hình chuẩn: design/mockups/trang-chu.html. CSS cũ của #hgo dùng !important nên ở đây cũng phải dùng. */
+.gd #v-kho [hidden]{display:none!important}
+.gd #v-kho[data-gd] .krow3>:is(#knew,#kcst,[data-pdf],#kstg){display:none!important}
+.gd #v-kho>.krow3{margin:0!important;gap:0}
+/* Ô lệnh: đính kèm, nói nằm trong ô */
+.gd .bar:not(.big)>.satt,.gd .bar:not(.big)>:is(#qmic,.smic){border:0;background:none;height:52px;width:44px;position:relative;z-index:1}
+.gd .bar:not(.big)>.satt{margin-right:-52px}.gd .bar:not(.big)>:is(#qmic,.smic){margin-left:-52px}
+.gd .bar:not(.big):has(>.satt:not([hidden]))>textarea.grow{padding-left:48px}.gd .bar:not(.big):has(>:is(#qmic,.smic):not([hidden]))>textarea.grow{padding-right:48px}
+.gd .bar>:is(#qgo,.sgo){height:52px}
+.gd .bar>textarea.grow{min-height:52px;padding-block:14px}
+.gd .bar>textarea.grow::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Đầu trang, nút nhanh */
+.gd #gdhd{display:none}
+.gd #gdnh .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+@media(max-width:1023px){
+  .gd #gdnh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gd #gdnh .gdchinh{grid-column:1/-1;order:-3;min-height:48px}.gd #gdnh .gdin{order:-2}.gd #gdnh .gdpdf{grid-column:1/-1;order:1}
+  .gd #v-kho>#cnwork{margin:0 0 4px}
+}
+@media(min-width:1024px){
+  .gd #gdhd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.gd #gdhd h1{flex:1;margin:0;font-size:28px;font-weight:700;line-height:1.3;letter-spacing:-.01em}.gd #gdnh{display:flex;gap:12px}
+  .gd [data-gd=kho] #gdnh .gdin{display:none!important}
+}
+.gd [data-gd=home] #gdnh .gdpdf{display:none!important}
+/* Lệnh ghim */
+.gd #qpin{margin:4px 0 0!important}.gd #qpin,.gd #qpin .qpl{display:flex;flex-direction:row;flex-wrap:wrap;gap:0 16px;align-items:center}
+.gd #qpin button,.gd #qhint .qhm{min-height:44px;padding:0;border:0;background:none;color:var(--ac);font-size:14px;font-weight:500;text-decoration:none;text-align:left}
+.gd #qpin .qpl{min-width:0;max-width:100%}.gd #qpin .qpl button{display:flex;align-items:center;gap:8px;width:auto;max-width:100%;line-height:1.35}.gd #qpin .qpl button .ic{order:-1}.gd #qpin .qped{margin:0}
+.gd #qpin button:hover{text-decoration:underline}
+.gd #qhint{font-size:14px;margin:0}.gd #qhint.qh1{min-height:44px}.gd #qhint .qhm{display:inline-flex;align-items:center}.gd #qhint code{border-radius:4px;color:var(--chu)}
+/* Việc cần xử lý */
+.gd #kpbbar,.gd .kpxbar{display:flex!important;align-items:center;gap:12px;width:100%;min-height:48px;margin:8px 0 0!important;padding:8px 12px!important;border:1px solid #e3c48a!important;border-radius:8px!important;background:var(--canh-nhat)!important;color:var(--chu)!important;box-shadow:none!important;font-size:16px!important;font-weight:500!important;line-height:1.4;text-align:left}
+.gd #kpbbar>.ic,.gd .kpxbar>.ic{order:-1;color:var(--canh)}.gd #kpbbar>span,.gd .kpxbar>span{flex:1;min-width:0}
+/* Bốn số chính */
+.gd #gdso{flex:0 0 100%;display:grid;margin-top:20px;border-top:1px solid var(--vien)}
+.gd #gdso button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid var(--vien);background:none;text-align:left}
+.gd #gdso span{font-size:14px;color:var(--chu-2)}.gd #gdso b{font-size:18px;font-weight:700;white-space:nowrap}.gd #gdso button:hover b{color:var(--ac)}
+@media(min-width:640px){.gd #gdso{grid-template-columns:1fr 1fr;column-gap:32px}}
+@media(min-width:1024px){.gd #gdso{grid-template-columns:repeat(4,1fr)}.gd #gdso button{display:block;padding:14px 0}.gd #gdso span{display:block}.gd #gdso b{font-size:22px;line-height:1.35}}
+/* Lưới mục */
+.gd #hgo{flex:0 0 100%;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.gd #hgo>.hgh,.gd #hgo>.hgsep,.gd #hgo .hgi{display:none!important}
+.gd #hgo>.gdh{grid-column:1/-1;margin-top:24px;border-top:2px solid var(--chu);padding-top:10px}.gd #hgo>.gdh h2{margin:0 0 2px;font-size:20px}
+.gd #hgo#hgo>.btn{/* không đặt display: luật ẩn mục của Cài đặt (#setcss) phải thắng */grid-column:auto!important;position:relative;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;min-height:104px!important;padding:12px!important;border:1px solid var(--vien)!important;border-radius:8px!important;background:var(--nen)!important;color:var(--chu)!important;box-shadow:none!important;font-size:15px!important;font-weight:600!important;line-height:1.35!important;text-align:left!important;letter-spacing:0;transform:none!important}
+.gd #hgo#hgo>.btn:hover{border-color:var(--ac)!important;background:var(--ac-nhat)!important}
+.gd #hgo .gdi{display:grid;place-items:center;flex:none;width:36px;height:36px;margin-bottom:8px;border-radius:6px;background:var(--ac-nhat);color:var(--ac)}
+.gd #hgo#hgo>.btn>span{display:block!important;color:var(--chu)!important;overflow:visible;overflow-wrap:anywhere;font-size:15px;max-width:100%}
+.gd #hgo .gdp{margin-top:2px;font-size:14px;font-weight:400;line-height:1.4;color:var(--chu-2)}.gd #hgo .gdp.c{color:var(--canh);font-weight:600}
+@media(min-width:640px){
+  .gd #hgo{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+  .gd #hgo#hgo>.btn{justify-content:center!important;min-height:72px!important;padding:12px 12px 12px 60px!important}
+  .gd #hgo .gdi{position:absolute;left:12px;top:50%;margin:-18px 0 0}
+}
+@media(min-width:1240px){.gd #hgo{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+
+/* Chọn nơi làm việc */
+.gd #cnwork select{font-weight:400;padding:0 12px}.gd #cnwork{gap:0;font-weight:400}

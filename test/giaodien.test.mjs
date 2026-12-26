@@ -2,7 +2,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { startServer } from "./helpers.mjs";
-import { gdCss, gdFixed, gdOn } from "../local/giaodien.mjs";
+import { gdCss, gdFixed, gdOn, revOf } from "../local/giaodien.mjs";
 
 const mo = [];
 const chay = async (env) => { const s = await startServer({ env: { KAMY_AUTH: "none", ...env } }); mo.push(s); return s; };
@@ -46,4 +46,14 @@ test("font chỉ phục vụ đúng tên trong danh sách", async () => {
 });
 test("chuỗi gốc đổi thì báo tên nhóm, không im lặng bỏ qua", () => {
   assert.throws(() => gdFixed("<html></html>"), /mau_nen/);
+});
+test("revOf: doanh thu đúng cách tính của màn Báo cáo", () => {
+  const L = (qty, unit) => [{ qty, unit }];
+  const mv = [
+    { type: "out", reason: "store", at: 5, lines: L(2, 100) }, { type: "out", reason: "other", at: 5, lines: L(9, 100) },
+    { type: "ret", at: 5, lines: L(1, 100) }, { type: "in", at: 5, lines: L(7, 100) }, { type: "out", reason: "online", at: 11, lines: L(1, 100) },
+  ];
+  assert.equal(revOf(mv, 0, 10), 100);
+  assert.equal(revOf(mv, 0, 10, [{ op: "dmg", at: 6, total: 30 }, { op: "dmg", at: 12, total: 9 }, { op: "ot", at: 6, total: 9 }]), 130, "cộng bán thanh lý như Báo cáo");
+  assert.equal(revOf([], 0, 10), 0);
 });

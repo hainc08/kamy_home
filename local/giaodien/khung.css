@@ -66,3 +66,4 @@
 /* Hai chế độ của màn kho */
 .gd #v-kho[data-gd=home] :is(#kp,#list,#tonw,#kptv,#gdbao,.krow3>[data-pdf]){display:none!important}
 .gd #v-kho[data-gd=kho] :is(#hgo,#qpin,#qhint,#kpxpick,#kpbbar,#gdso){display:none!important}
+.gd #nav>.gdday.on:not([aria-current]){color:var(--chu-2)}

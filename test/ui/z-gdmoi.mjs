@@ -81,7 +81,7 @@ tc("GDM-12", "CR-062", "Cao", "Nhân viên ít quyền chỉ thấy mục đư�
   await p.run(() => T.click("Lập phiếu", document.querySelector("#nav"))); const L = await muc(p, HOP); yes(L.includes("Bán / Xuất") && !L.includes("Nhập hàng") && !L.includes("Trả hàng NCC"), "Lập phiếu: " + L);
   await p.run(() => T.q("#gdtam [data-gdx]").click()); await doi(p, 1440); await p.run(() => T.sl(300)); await p.run(() => T.qa("#nav .gdgrp[aria-expanded=false]").forEach((b) => b.click())); const M = await muc(p);
   // Mục của menu = đúng các nút trang chủ app cho người này thấy, không hơn không kém
-  const G = await p.run(() => [...document.querySelectorAll("#hgo>.btn")].filter((b) => !b.hidden && getComputedStyle(b).display !== "none").map((b) => T.n(b.querySelector(".hgt,span") || b)).sort());
+  const G = await p.run(() => [...document.querySelectorAll("#hgo>.btn:not(.gdo)")].filter((b) => !b.hidden && getComputedStyle(b).display !== "none").map((b) => T.n(b.querySelector(".hgt,span") || b)).sort());
   eq(M.filter((x) => !["Trang chủ", "Kho", "Bán, nhập hàng", "Chi nhánh, sổ sách", "Bàn giao"].includes(x)).sort(), G, "mục theo quyền"); yes(!M.some((x) => /Nhập hàng|Đơn hàng|Báo cáo|Thu chi|Sản xuất|NVL|Nhân viên/.test(x)), "menu trái: " + M);
 });
 tc("GDM-13", "CR-062", "Cao", "Đổi tên, ẩn mục trong Cài đặt thì menu mới theo đúng", { ...GD, ...PC, seed: { ...SEED(), settings: { app: { names: { out: "Xuất bán" }, hide: { views: ["don"], types: ["rets"] } } } }, given: "Tên Bán / Xuất đổi thành Xuất bán, ẩn Đơn hàng, Trả hàng NCC", steps: "Mở app", expect: "Menu theo Cài đặt" }, async ({ p }) => {
@@ -145,4 +145,61 @@ for (const [n, m, h] of [["a", "home", 0], ["b", "home", 1], ["c", "kho", 0], ["
   await san(p); await co(p); const bad = await p.run(async ([m, h]) => {
     const bad = []; for (const id of __ev("TOURS").map((x) => x.id).filter((_, i) => i % 2 === h)) { __ev("sheetDirty=false;close();PL.length=0"); document.querySelector("#ov2").classList.remove("on"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode(m); const k = T.toasts.length; await __ev("tourStart(" + JSON.stringify(id) + ")"); await T.sl(60); if (T.toasts.slice(k).some((x) => /Chưa mở được/.test(x.s)) || !document.querySelector("#tourP")) bad.push(id); __ev("tourStop()"); } return bad;
   }, [m, h]); eq(bad, [], "bài không mở được");
+});
+
+/* ---------- Trang chủ ---------- */
+export const SEEDH = () => { const t = Date.now(), b = VAI(); return { ...b, branches: { q1: { name: "Cửa hàng Q1", createdAt: 1 } },
+  moves: { ...b.moves, th1: move("out", [["Đen", "S", 1, 0]], { partner: "k1", at: t - 4000 }), th2: move("out", [["Đen", "M", 1, 0]], { partner: "k1", at: t - 5000 }), cu: move("out", [["Đen", "M", 3, 200000]], { partner: "k1", at: t - 3 * 864e5 }) },
+  mprod: { tl: { op: "dmg", kind: "sell", lines: [{ code: "AO-01", color: "Đen", qty: 1 }], total: 150000, at: t - 6000 } },
+  picks: { p1: { status: "open", partner: "k1", by: "x", at: t, lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, p2: { status: "open", partner: "k1", by: "x", at: t, lines: [{ code: "AO-01", color: "Đen", size: "M", qty: 1 }] } } }; };
+const O6 = [
+  ["Bán hàng", ["Bán / Xuất", "Phiếu sắp hàng", "Đơn hàng", "Khách, nhà cung cấp", "Khách trả hàng", "Bán thanh lý"]],
+  ["Kho", ["Kho, mã hàng", "Chi tiết hàng tồn kho", "Nhập hàng", "Trả hàng NCC", "Nhập tồn đầu kỳ"]],
+  ["Sản xuất, vải, nguyên vật liệu", ["Khu vực sản xuất", "Hàng cắt giao đi", "Nhập vải · tồn vải", "Nhập NVL", "Nguyên vật liệu / chi phí / lương công nhân"]],
+  ["Tiền, sổ sách", ["Thu chi", "Báo cáo", "Tổng quan kinh doanh", "Kết sổ cuối ngày"]],
+  ["Chi nhánh, nhân viên", ["Chi nhánh cửa hàng", "Bàn giao", "Nhân viên", "Lịch sử chỉnh sửa"]],
+  ["Trợ giúp, cài đặt", ["Hướng dẫn sử dụng", "Chỉ đường từng bước", "Tiện ích, nghe nhạc", "Cài đặt"]]];
+// Đọc theo vị trí thật trên màn: tiêu đề rồi các ô dưới nó, trái qua phải
+const luoi = (p) => p.run(() => { const L = T.qa("#hgo>.gdh,#hgo>.btn").map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top + scrollY), r.left, e.matches(".gdh"), T.n(e.querySelector(".gdtt") || e.querySelector(".hgt,span") || e).replace(/\s*\(.*\)$/, "").replace(/\s*↓$/, "")]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]); const o = []; for (const [, , h, t] of L) h ? o.push([t, []]) : o.at(-1)[1].push(t); return o; });
+const bamO = (p, t) => p.run(async (t) => { __ev("sheetDirty=false;close()"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode("home"); await T.sl(120); T.qa("#hgo>.btn").find((b) => T.n(b.querySelector(".gdtt,.hgt,span")).startsWith(t)).click(); await T.sl(550); return [kpGd.mode(), __ev("cur()"), document.querySelector("#v-phieu").dataset.pt || "", (T.q("#ov.on") ? document.querySelector("#sh").innerText : "").slice(0, 600), T.q("#kph,#v-nhac.musov") ? "lop" : ""]; }, t);
+
+for (const [n, vp] of [["a", "pc"], ["b", "phone"]]) tc("GDM-30" + n, "CR-062", "Cao", "Trang chủ: sáu nhóm đúng thứ tự, đủ ô (" + (vp === "pc" ? "máy tính" : "điện thoại") + ")", { ...GD, vp, seed: SEEDH(), given: "Chủ shop", steps: "Mở app", expect: "Như hình đã duyệt" }, async ({ p }) => { await san(p); await co(p); await p.run(() => T.sl(900)); eq(await luoi(p), O6, "lưới"); });
+tc("GDM-30c", "CR-062", "Cao", "Trang chủ: bấm từng ô mở đúng màn", { ...GD, seed: SEEDH(), ms: 60000, given: "Chủ shop", steps: "Bấm lần lượt 28 ô", expect: "Đúng màn" }, async ({ p }) => {
+  await san(p); await co(p); const bad = [];
+  for (const [t, v, x] of [["Bán / Xuất", "phieu", "out"], ["Phiếu sắp hàng", "phieu", "pick"], ["Đơn hàng", "don"], ["Khách, nhà cung cấp", "khach"], ["Khách trả hàng", "phieu", "ret"], ["Bán thanh lý", "", /thanh lý/i], ["Kho, mã hàng", "kho", "kho"], ["Chi tiết hàng tồn kho", "kho", "kho"], ["Nhập hàng", "phieu", "in"], ["Trả hàng NCC", "phieu", "rets"], ["Nhập tồn đầu kỳ", "", /đầu kỳ/], ["Khu vực sản xuất", "phieu", "prod"], ["Hàng cắt giao đi", "", /cắt/i], ["Nhập vải", "", /vải/i], ["Nhập NVL", "", /NVL|nguyên/i], ["Nguyên vật liệu / chi phí", "phieu", "inv"], ["Thu chi", "tien"], ["Báo cáo", "baocao"], ["Tổng quan kinh doanh", "phieu", "inv"], ["Kết sổ", "", /Kết sổ/], ["Chi nhánh cửa hàng", "", /chi nhánh/i], ["Bàn giao", "chat"], ["Nhân viên", "nhanvien"], ["Hướng dẫn", "", /Hướng dẫn/i], ["Cài đặt", "", /Cài đặt/i]]) {
+    const r = await bamO(p, t).catch((e) => ["lỗi " + e.message]), ok = v === "phieu" ? r[1] === v && r[2] === x : v === "kho" ? r[0] === x : v ? r[1] === v : x.test(r[3] || "");
+    if (!ok) bad.push([t, ...r]);
+  } eq(bad, [], "ô mở sai");
+});
+tc("GDM-30d", "CR-062", "Cao", "Mục ẩn trong Cài đặt không hiện ở Trang chủ", { ...GD, ...PC, seed: { ...SEEDH(), settings: { app: { hide: { views: ["don", "tien"], types: ["rets", "prod"] } } } }, given: "Ẩn Đơn hàng, Thu chi, Trả hàng NCC, Khu vực sản xuất", steps: "Mở app", expect: "Bốn ô đó không có" }, async ({ p }) => {
+  await san(p); await co(p); await p.run(() => T.sl(900)); const L = (await luoi(p)).flatMap((g) => g[1]); eq(["Đơn hàng", "Thu chi", "Trả hàng NCC", "Khu vực sản xuất"].filter((x) => L.includes(x)), [], "ô phải ẩn"); eq(L.length, 24, "ô còn lại");
+});
+tc("GDM-31", "CR-062", "Cao", "Bốn số ở Trang chủ bằng đúng số ở Báo cáo, Tồn quỹ, Khách đang nợ, Shop đang nợ; bấm vào mở đúng màn", { ...GD, seed: SEEDH(), given: "Có bán hôm nay, 3 ngày trước, bán thanh lý, một chi nhánh", steps: "Đọc số, bấm từng số", expect: "Khớp từng đồng" }, async ({ p }) => {
+  await san(p); await co(p); await p.run(() => T.until(() => T.qa("#gdso button").length === 4, 5000, "bốn số"));
+  const S = await p.run(() => T.qa("#gdso button").map((b) => [T.n(b.querySelector("span")), T.n(b.querySelector("b"))])); eq(S.map((x) => x[0]), ["Doanh thu hôm nay", "Tồn quỹ, tiền đang có", "Khách đang nợ", "Shop đang nợ"], "tên");
+  const G = await p.run(async () => { const o = []; for (let i = 0; i < 4; i++) { __ev("sheetDirty=false;close()"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode("home"); await T.sl(150); T.qa("#gdso button")[i].click(); await T.sl(500); o.push(i ? T.text("#sh").slice(0, 900) : [__ev("cur()"), T.text("#v-baocao [data-rg].on"), [...document.querySelectorAll("#rkp .rpk>div")].map(T.n).filter((x) => /doanh thu/i.test(x)).join(" | ")]); } return o; });
+  eq(G[0].slice(0, 2), ["baocao", "Hôm nay"], "mở báo cáo hôm nay"); has(G[0][2], S[0][1], "doanh thu"); has(G[1], "Tồn quỹ: " + S[1][1], "tồn quỹ"); has(G[2], S[2][1], "khách nợ"); has(G[3], S[3][1], "shop nợ");
+  eq(await p.run(() => [T.n(document.querySelector("#kp [data-rcv] b")), T.n(document.querySelector("#kp [data-dtall] b"))]), [S[2][1], S[3][1]], "bằng ô cũ của app");
+});
+tc("GDM-32", "CR-062", "Cao", "Thủ kho không thấy số tiền nào ở Trang chủ", { ...GA, given: "Nhân viên chỉ xem kho, nhập hàng", steps: "Đăng nhập", expect: "Không có số tiền, không có khung trống, nhóm không có quyền thì ẩn" }, async ({ s, page }) => {
+  const { nv } = await shop(s, only("s_in", "s_pick"), SEED()), p = await vao(page, nv); await p.run(() => T.sl(900));
+  eq(await p.run(() => [!!T.q("#gdso"), /\d\s*đ(\s|$)|₫/.test(document.querySelector("#v-kho").innerText)]), [false, false], "số tiền"); const L = await luoi(p); yes(L.every((g) => g[1].length), "nhóm trống: " + JSON.stringify(L)); yes(!L.some((g) => /Tiền/.test(g[0])), "nhóm Tiền phải ẩn: " + JSON.stringify(L)); yes(!L.flat(2).some((t) => /Bán \/ Xuất|Báo cáo|Thu chi|Nhân viên$/.test(t)), "ô ngoài quyền: " + JSON.stringify(L));
+});
+tc("GDM-33", "CR-062", "Cao", "Thanh việc cần xử lý: đủ, bấm mở đúng; không có việc thì không có thanh", { ...GD, seed: SEEDH(), given: "Hai phiếu thiếu giá, hai phiếu sắp hàng chờ", steps: "Xem, bấm; duyệt hết", expect: "Đúng" }, async ({ p, s }) => {
+  await san(p); await co(p); await p.run(() => T.until(() => T.q("#kpbbar") && T.q("#kpxpick"), 6000, "hai thanh"));
+  has(await p.run(() => T.text("#kpbbar")), /2 phiếu còn thiếu/, "thiếu giá"); has(await p.run(() => T.text("#kpxpick")), /2 phiếu sắp hàng/, "sắp hàng"); eq(await p.run(() => T.qa("#kpbbar svg.ic,#kpxpick svg.ic").length), 2, "icon hai thanh");
+  await p.run(async () => { document.querySelector("#kpxpick").click(); await T.sl(500); }); eq(await p.run(() => [__ev("cur()"), document.querySelector("#v-phieu").dataset.pt]), ["phieu", "pick"], "mở phiếu sắp hàng");
+  await p.run(async () => { await __ev("Promise.all(['p1','p2'].map(k=>db.doc('picks/'+k).update({status:'done'})))"); show("kho"); await T.sl(1500); }); eq(await p.run(() => !!T.q("#kpxpick")), false, "hết việc");
+});
+tc("GDM-34", "CR-062", "Cao", "Máy khác lập phiếu bán thì số ở Trang chủ tự đổi", { ...GD, seed: SEEDH(), given: "Trang chủ đang mở", steps: "Máy khác ghi một phiếu bán 777.000", expect: "Doanh thu tăng trong 3 giây" }, async ({ p, s }) => {
+  await san(p); await co(p); const so = () => p.run(() => +T.text("#gdso button b").replace(/\D/g, "")); await p.run(() => T.until(() => T.q("#gdso button"), 5000, "số")); const a = await so();
+  await s.post("/api/set", { c: "moves", id: "may2", data: move("out", [["Đen", "S", 1, 777000]], { partner: "k1", at: Date.now() }), bulk: true });
+  await p.run((v) => T.until(() => +T.text("#gdso button b").replace(/\D/g, "") === v, 3000, "số mới"), a + 777000);
+});
+for (const [n, m] of [["35", "home"]]) tc("GDM-" + n, "CR-062", "Cao", "Trang chủ ở 7 bề rộng: không tràn, đủ vùng chạm, tương phản, không emoji", { ...GD, seed: SEEDH(), given: "Đủ dữ liệu", steps: "Đo từ 320 đến 1920", expect: "Không lỗi" }, async ({ p }) => {
+  await san(p); await co(p); await nap(p); await p.run(() => T.until(() => T.q("#gdso button") && T.q("#kpbbar"), 6000, "xong")); const bad = [];
+  for (const w of RONG) { await doi(p, w); const o = await p.run(async (w) => { await T.sl(300); return gdDo(document.querySelector("#v-kho"), w); }, w); for (const k in o) if (Array.isArray(o[k]) ? o[k].length : o[k]) bad.push(`${w} ${k}: ${JSON.stringify(o[k])}`); } yes(!bad.length, bad.join("\n"));
+});
+tc("GDM-36", "CR-062", "Thường", "Đổi sang tiếng Anh: Trang chủ không lỗi, bấm vẫn đúng", { ...GD, seed: SEEDH(), init: "localStorage.setItem('lset:kamyhome',JSON.stringify({lang:'en'}))", given: "Ngôn ngữ English", steps: "Mở app, bấm ô bán hàng", expect: "Mở phiếu bán" }, async ({ p }) => {
+  await san(p); await co(p); await p.run(() => T.sl(900)); const r = await p.run(async () => { const n = T.qa("#hgo>.btn").length, t = T.n(document.querySelector("#hgo [data-ht=out]")); document.querySelector("#hgo [data-ht=out]").click(); await T.sl(400); return [n, /Sell/.test(t), __ev("cur()")]; }); eq(r, [28, true, "phieu"], "ô");
 });

@@ -24,7 +24,17 @@ export const gdCss = () => font() + "\n" + CSS.filter((f) => fs.existsSync(f)).m
 
 // Icon Lucide, ghép vào đầu script; script chèn sau mọi script khác của trang
 export const gdIcon = () => `const ICON = ${fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")};\n`;
-export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n';
+export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n';
+// Doanh thu trong khoảng thời gian, đúng cách tính biến rev của renderReport trong app (kể cả bán thanh lý). server.mjs ghép vào đầu kamy-trangchu.js nên không dùng gì bên ngoài.
+export function revOf(moves, from, to, mprod = []) {
+  let r = 0; const trong = (x) => (x.at || 0) >= from && (x.at || 0) <= to;
+  for (const m of moves) {
+    const d = m.type === "out" && m.reason !== "other" ? 1 : m.type === "ret" ? -1 : 0; if (!d || !trong(m)) continue;
+    for (const l of m.lines || []) r += d * (+l.qty || 0) * (+l.unit || 0);
+  }
+  for (const d of mprod) if (d.op === "dmg" && trong(d)) r += +d.total || 0;
+  return r;
+}
 
 // Thay chuỗi trên trang đã qua HTML_FIXES, splitEdit. Mỗi chuỗi phải khớp đúng một lần.
 export const GD_FIXES = {
@@ -49,7 +59,7 @@ export const GD_FIXES = {
   ],
   // Cửa đọc cho kamy-khung.js, kamy-trangchu.js: toàn bộ script app nằm trong một khối { }. Số liệu gọi đúng hàm của app, không tính lại.
   cua_doc: [
-    ["window.salAI=salAI;window.KPTN=", `window.KPGD={navs:()=>NAVS.length,kf:()=>KF,xoaTim:()=>{KF='';$('#q').value='';renderKho()},cmd:t=>isCmd(t),get pv(){return pv},get MV(){return MV},get P(){return P},get PK(){return PK},get loaded(){return loaded},R:k=>R(k),total:p=>total(p),money:v=>money(v),mTot:()=>mTot(),cut:()=>mSum(MH.CUT),fabL:()=>fabL(),fabCan:()=>fabCan(),
+    ["window.salAI=salAI;window.KPTN=", `window.KPGD={navs:()=>NAVS.length,kf:()=>KF,xoaTim:()=>{KF='';$('#q').value='';renderKho()},cmd:t=>isCmd(t),get pv(){return pv},get MV(){return MV},get P(){return P},get PK(){return PK},get MP(){return MP},hong:()=>canType('out')||R('m_edit')?Object.values(dmgPool()).reduce((a,q)=>a+Math.max(0,q),0):0,soKhachNo:()=>pv.partners?rcvRows().filter(r=>r.parts.some(x=>x[1]>0)).length:0,fabLow:()=>fabLow(),get loaded(){return loaded},R:k=>R(k),total:p=>total(p),money:v=>money(v),mTot:()=>mTot(),cut:()=>mSum(MH.CUT),fabL:()=>fabL(),fabCan:()=>fabCan(),
 quy:()=>R('y_fund')&&R('i_view')&&R('r_profit')&&pv.reports&&pv.partners?tqData(Date.now()).all:null,moQuy:()=>tqView(),
 khachNo:()=>!pv.partners?null:Object.values(BRS).some(b=>b.status!=='deleted')?rcvTotal():Object.keys(PA).reduce((a,id)=>a+(PA[id].kind==='customer'?Math.max(0,balance(id)):0),0),moKhachNo:()=>recvAll(),
 shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtAll()};window.salAI=salAI;window.KPTN=`],

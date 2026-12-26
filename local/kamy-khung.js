@@ -65,7 +65,7 @@
     return true;
   }
   async function tap(sel) {
-    const b = $(sel); if (an(b) || !await roi()) return false;
+    const b = $(sel); if (tat(b) || !await roi()) return false;
     if (sel === "#tjump" && cur() !== "kho") N().show("kho");
     b.click(); return true;
   }
@@ -133,6 +133,7 @@
   }
   // Gọi đầu mỗi lần app vẽ kho: đang tìm mã hoặc đang lọc thì phải thấy danh sách
   function veKho() {
+    window.kpTc?.hen();
     if (mode() !== "home" || !kho.dataset.gd) return;
     const t = $("#q").value.trim();
     if (window.KPGD?.kf() || (t && !window.kpPinOn && !window.KPGD?.cmd(t))) mode("kho");
@@ -141,7 +142,7 @@
   // Chuyển sang chế độ có phần tử đó. Trả phần tử nếu nó là nút ẩn vẫn bấm hộ được, không thì null (người gọi tự đợi nó hiện)
   function reveal(sel) {
     let e = null; try { e = $$(sel).find((x) => !x.hidden) || null; } catch {} if (!e) return null;
-    if (e.closest("#kstg,#kcst,#nav")) return e;
+    if (e.closest("#kstg,#kcst,#knew,#nav")) return e;
     const m = e.closest(O_HOME) ? "home" : e.closest(O_KHO) ? "kho" : ""; if (m) mode(m);
     return null;
   }
@@ -192,6 +193,9 @@
   // Cài đặt ẩn mục bằng CSS (#setcss) nên phải đọc luật, không đọc display (thanh dưới cũng ẩn bằng display)
   const biAn = (b) => !!b.dataset.v && ($("#setcss")?.textContent || "").includes(`#nav button[data-v="${b.dataset.v}"]`);
 
+  // Nút gốc không dùng được với người này: không có, bị ẩn theo quyền, bị ẩn trong Cài đặt. Nút ẩn chỉ vì giao diện mới đổi chỗ thì vẫn bấm hộ được
+  const tat = (b) => !b || b.hidden || biAn(b) || (!!b.closest("#hgo") && getComputedStyle(b).display === "none");
+
   const theo = new MutationObserver(hen);
   $$("main>section").forEach((s) => theo.observe(s, { attributes: true, attributeFilter: ["class", "data-pt"] }));
   theo.observe($("#hgo"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
@@ -201,6 +205,6 @@
   new MutationObserver(() => { const s = $("#setcss"); if (s && !s._gd) { s._gd = 1; theo.observe(s, { childList: true, characterData: true, subtree: true }); } }).observe(document.head, { childList: true });
   rong.addEventListener("change", () => { dongTam?.(false); hen(); });
 
-  window.kpGd = { ic, tap, mode, reveal, veKho, sync, esc, an, ten };
+  window.kpGd = { ic, tap, mode, reveal, veKho, sync, esc, tat, ten };
   kho.dataset.gd = "home"; sync(); setTimeout(sync, 1600);
 })();

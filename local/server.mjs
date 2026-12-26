@@ -13,7 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 import { promisify } from "node:util";
-import { gdOn, gdCss, gdFixed, gdIcon, GD_SCRIPT, GD_DIR, GD_FILES, GD_FONTS } from "./giaodien.mjs";
+import { gdOn, gdCss, gdFixed, gdIcon, GD_SCRIPT, GD_DIR, GD_FILES, GD_FONTS, revOf } from "./giaodien.mjs";
 import { taoKho, conMoi, taoNhatKy } from "./tainhanh.mjs";
 import { MAN_CHO } from "./mancho.mjs";
 import { fileURLToPath } from "node:url";
@@ -2166,7 +2166,7 @@ const SCRIPT = {
   "/kamy-ungluong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "ungluong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-ungluong.js"))}\n})();\n`, // ứng lương, cùng luật với server (CR-061)
   "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
-  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")) } : {}), // khung giao diện mới (CR-062)
+  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")) } : {}), // khung giao diện mới (CR-062)
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
 const scriptOf = (p) => kho(p, SCRIPT[p]);
