@@ -1,12 +1,13 @@
 /*
- * Giao diện mới (CR-062). Bật bằng KAMY_GD=moi; không bật thì trang giống từng byte bản cũ.
+ * Giao diện mới (CR-062). Bật bằng KAMY_GD=moi, trang dev tự bật; không bật thì trang giống từng byte bản cũ.
  * Không sửa index.html: đổi màu gốc bằng GD_FIXES, phần còn lại là CSS (local/giaodien/*.css, nằm thẳng trong trang) và script kamy-khung.js, kamy-trangchu.js.
  * Mọi luật CSS mở đầu bằng .gd (lớp ở thẻ html). Hình và giá trị chuẩn: design/DESIGN.md, design/mockups.
  */
 import fs from "node:fs";
 import path from "node:path";
 
-export const gdOn = (env) => env.KAMY_GD === "moi";
+// Trang dev trên Hostinger (KAMY_ENV=production kèm KAMY_NOINDEX=1) mặc định bật, KAMY_GD=cu để tắt. Bản chính thức và máy cá nhân chỉ bật khi KAMY_GD=moi.
+export const gdOn = (env) => { const v = String(env.KAMY_GD ?? "").trim(); return v ? v === "moi" : env.KAMY_ENV === "production" && env.KAMY_NOINDEX === "1"; };
 export const GD_DIR = path.join(import.meta.dirname, "giaodien");
 const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css", "tien.css", "sanxuat.css"].map((f) => path.join(GD_DIR, f));
 const NGOAI = path.join(GD_DIR, "ngoai.css");

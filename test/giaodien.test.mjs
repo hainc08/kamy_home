@@ -15,6 +15,10 @@ test("chỉ giá trị moi mới bật", () => {
   assert.equal(gdOn({ KAMY_GD: "moi" }), true);
   for (const v of [undefined, "", "cu", "1", "MOI"]) assert.equal(gdOn({ KAMY_GD: v }), false);
 });
+test("trang dev tự bật, KAMY_GD=cu thì tắt; bản chính thức và máy cá nhân không tự bật", () => {
+  const dev = { KAMY_ENV: "production", KAMY_NOINDEX: "1" };
+  assert.deepEqual([dev, { ...dev, KAMY_GD: "" }, { ...dev, KAMY_GD: "cu" }, { KAMY_ENV: "production" }, { KAMY_NOINDEX: "1" }, { KAMY_ENV: "production", KAMY_GD: "moi" }].map(gdOn), [true, true, false, false, false, true]);
+});
 test("không bật thì trang không có gì của giao diện mới", async () => {
   assert.ok(!/gdcss|class="gd"|kamy-khung|kamy-trangchu/.test(await html(cu)));
   assert.equal((await fetch(cu.base + "/gd/font/bvp-400-vietnamese.woff2")).status, 404);

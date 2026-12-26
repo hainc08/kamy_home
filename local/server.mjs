@@ -2133,7 +2133,7 @@ function splitEdit(html) {
   });
 }
 /* ---------- script của trang (CR-057): dựng một lần, địa chỉ kèm phiên bản nên máy chỉ tải lại khi có bản mới ---------- */
-const GD = gdOn(process.env); // giao diện mới (CR-062), chỉ khi KAMY_GD=moi
+const GD = gdOn(process.env); // giao diện mới (CR-062): KAMY_GD=moi hoặc trang dev
 const rd = (f) => fs.readFileSync(f, "utf8"), kho = taoKho([HERE], [APP_HTML, ...(GD ? GD_FILES : [])]);
 const SCRIPT = {
   "/kamy-cat.js": () => rd(CAT_JS),

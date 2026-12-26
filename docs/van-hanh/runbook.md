@@ -33,6 +33,7 @@ Biến môi trường production (hPanel → website → Node.js → biến môi
 
 **Không** đặt `KAMY_AUTH`, **không** đặt `KAMY_NOINDEX`.
 Hai nút xóa để thử (CR-050) tự ẩn ở production. Trang dev đang hiện vì có `KAMY_NOINDEX=1`; muốn tắt ở dev thì đặt `KAMY_XOA_THU=0`. Đừng đặt `KAMY_XOA_THU=1` ở production.
+Giao diện mới (CR-062) cũng vậy: trang dev tự bật vì có `KAMY_NOINDEX=1`, muốn xem giao diện cũ ở dev thì đặt `KAMY_GD=cu`. Production giữ giao diện cũ cho tới khi đặt `KAMY_GD=moi`.
 
 `KAMY_ENV=production` là dòng **bật** bộ kiểm cấu hình. Có dòng này mà thiếu hoặc sai `KAMY_DB`, `KAMY_SIGNUP`, `OWNER_EMAILS`, `KAMY_DATA_DIR` (hoặc có `KAMY_AUTH=none`) thì server từ chối khởi động, log ghi `Lỗi cấu hình: ...`. **Quên `KAMY_ENV` thì không có gì được kiểm**: đăng ký mở, người đăng ký đầu tiên trên database trống thành chủ shop. Vì vậy checklist mục 1 bắt buộc thử "email lạ bị từ chối". Thiếu `MYSQL_DATABASE`/`USER`/`PASSWORD` thì không phải lỗi cấu hình: server thử kết nối khoảng 60 giây rồi dừng với `Không kết nối được nơi lưu dữ liệu`.
 

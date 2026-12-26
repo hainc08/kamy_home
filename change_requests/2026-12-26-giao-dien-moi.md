@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 26/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (mockup trong `design/`, bảng màu xanh chàm, gom 8 nút sản xuất của mỗi mã vào nút "Sản xuất", chốt 26/12/2026)
-- Trạng thái dev: Đã merge vào dev — commit d241e49, ngày 26/12/2026 (bật bằng `KAMY_GD=moi`)
+- Trạng thái dev: Đã merge vào dev — commit d241e49, ngày 26/12/2026 (trang dev tự bật, tắt bằng `KAMY_GD=cu`; production bật bằng `KAMY_GD=moi`)
 
 ## Yêu cầu (nguyên văn)
 

@@ -161,7 +161,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 ## 6.11 Khác
 
 - Cuối trang chủ: Chi tiết hàng tồn kho, rồi Theo dõi vải (CR-060, `03` BR-VAI-13).
-- **Giao diện mới, đợt 1 (CR-062)**, chỉ khi server đặt `KAMY_GD=moi`; không đặt thì mọi mục ở trên giữ nguyên:
+- **Giao diện mới, đợt 1 (CR-062)**, chỉ khi server đặt `KAMY_GD=moi` hoặc là trang dev (tắt bằng `KAMY_GD=cu`); không bật thì mọi mục ở trên giữ nguyên:
   - BR-GM-01. Chỉ đổi cách trình bày. Chức năng, quyền, trường dữ liệu, công thức không đổi; tài khoản chi nhánh giữ menu riêng của màn chi nhánh, chỉ đổi màu, chữ, nút, icon; Nhân viên cắt, Nhân viên giao, phần Bán vải giữ giao diện cũ.
   - BR-GM-02. Từ 1024 px: menu trái. Nhỏ hơn: thanh dưới gồm Trang chủ, Kho, Lập phiếu, Đơn hàng, Thêm; không được xem Đơn hàng thì ô đó là mục kế tiếp người này được dùng. Mục, tên, ẩn theo quyền và Cài đặt như bản cũ.
   - BR-GM-03. **Trang chủ** và **Kho** là hai màn. Mở app vào Trang chủ. Gõ tìm mã, lọc tồn, Chi tiết hàng tồn kho, lệnh AI về tồn kho thì sang Kho; gõ câu lệnh thì ở lại.
