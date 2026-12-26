@@ -22,6 +22,10 @@ const font = () => DAM.flatMap((w) => BO.map(([b, r]) => `@font-face{font-family
 
 export const gdCss = () => font() + "\n" + CSS.filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join("\n");
 
+// Icon Lucide, ghép vào đầu script; script chèn sau mọi script khác của trang
+export const gdIcon = () => `const ICON = ${fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")};\n`;
+export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n';
+
 // Thay chuỗi trên trang đã qua HTML_FIXES, splitEdit. Mỗi chuỗi phải khớp đúng một lần.
 export const GD_FIXES = {
   // Màu gốc của app trỏ sang bộ màu mới; bỏ light-dark() vì iOS 16 không hiểu

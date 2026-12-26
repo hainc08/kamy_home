@@ -1,5 +1,7 @@
 // Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 import fs from "node:fs";
+import { ON, shop, only } from "./c-quyen.mjs";
+import { mkAcc } from "../helpers.mjs";
 import { tc, eq, yes, has, base, prod, units, move } from "./tc.mjs";
 
 const DO = fs.readFileSync(new URL("./do-giaodien.js", import.meta.url), "utf8");
@@ -36,4 +38,75 @@ tc("GDM-01", "CR-062", "Cao", "Giao diện mới: mọi màn không tràn ngang,
 tc("GDM-02", "CR-062", "Thường", "Hàm đo bắt được nút nhỏ, chữ nhạt, tràn ngang, emoji", { ...GD, given: "Trang có một nút hỏng cố ý", steps: "Đo", expect: "Đủ các lỗi" }, async ({ p }) => {
   await nap(p); const o = await p.run(() => { document.querySelector("#v-kho").insertAdjacentHTML("beforeend", '<div id="hong" style="width:3000px;position:relative"><button style="width:20px;height:20px;padding:0;color:#bbb;background:#fff;border-radius:12px">🧵 a</button><span style="font-size:11px">nhỏ</span></div>'); document.documentElement.style.overflow = "auto"; document.body.style.overflowX = "visible"; return gdDo(document.querySelector("#hong")); });
   yes(o.tran > 1000, "tràn " + o.tran); for (const k of ["nho", "chu", "tp", "cat", "bo", "emoji"]) yes(o[k].length, k + " phải bắt được");
+});
+
+/* ---------- khung menu ---------- */
+
+
+const GA = { ...ON, env: { ...ON.env, KAMY_GD: "moi" }, gd: 1, raw: true };
+const PC = { vp: "pc" };
+const co = (p) => p.run(() => T.until(() => window.kpGd && T.q("#nav .gdnav,#nav [data-v]"), 6000, "khung").then(() => T.sl(700)));
+const vao = async (page, ck, o = {}) => { const p = await page({ cookie: ck, ...o }); await p.run(() => T.until(() => __ev("!!P['AO-01']&&permReady&&loaded"), 9000, "app")); await co(p); return p; };
+// Chữ các mục đang thấy của menu
+const muc = (p, goc = "#nav") => p.run((goc) => T.qa("button,[data-gdn]", document.querySelector(goc)).map((b) => T.n(b.querySelector(".gdt") || b)), goc);
+const HOP = "#gdtam";
+
+tc("GDM-10", "CR-062", "Cao", "Máy tính: menu trái đủ mục, bấm mục nào mở đúng màn đó và mục đó được đánh dấu", { ...GD, ...PC, seed: SEED(), given: "Chủ shop, 1440px", steps: "Mở hết nhóm, bấm lần lượt", expect: "Đúng thứ tự, đúng màn" }, async ({ p }) => {
+  await san(p); await co(p);
+  await p.run(() => T.qa("#nav .gdgrp[aria-expanded=false]").forEach((b) => b.click()));
+  eq(await muc(p), ["Trang chủ", "Kho", "Bán, nhập hàng", "Bán / Xuất", "Nhập hàng", "Phiếu sắp hàng", "Khách trả hàng", "Trả hàng NCC", "Bán thanh lý", "Chi tiết hàng tồn kho", "Sản xuất, vải, NVL", "Khu vực sản xuất", "Nhập NVL", "Nhập vải · tồn vải", "Nguyên vật liệu / chi phí / lương công nhân", "Đơn hàng", "Khách, nhà cung cấp", "Thu chi", "Báo cáo", "Chi nhánh, sổ sách", "Tổng quan kinh doanh", "Kết sổ cuối ngày", "Chi nhánh cửa hàng", "Nhập tồn đầu kỳ", "Lịch sử chỉnh sửa", "Bàn giao", "Nhân viên"], "menu");
+  for (const [t, v, pt] of [["Bán / Xuất", "phieu", "out"], ["Nhập hàng", "phieu", "in"], ["Phiếu sắp hàng", "phieu", "pick"], ["Khách trả hàng", "phieu", "ret"], ["Trả hàng NCC", "phieu", "rets"], ["Khu vực sản xuất", "phieu", "prod"], ["Nguyên vật liệu / chi phí / lương công nhân", "phieu", "inv"], ["Đơn hàng", "don"], ["Khách, nhà cung cấp", "khach"], ["Thu chi", "tien"], ["Báo cáo", "baocao"], ["Bàn giao", "chat"], ["Nhân viên", "nhanvien"], ["Kho", "kho"], ["Trang chủ", "kho"]]) {
+    const r = await p.run(async (t) => { await T.click(t, document.querySelector("#nav")); await T.sl(250); return [__ev("cur()"), document.querySelector("#v-phieu").dataset.pt, T.qa('#nav [aria-current="page"]').map((b) => T.n(b.querySelector(".gdt")))]; }, t);
+    eq([r[0], r[2]], [v, [t]], t); if (pt) eq(r[1], pt, "loại phiếu " + t);
+  }
+  for (const [t, thay] of [["Bán thanh lý", /thanh lý/i], ["Nhập NVL", /NVL|nguyên/i], ["Nhập vải · tồn vải", /vải/i], ["Kết sổ cuối ngày", /Kết sổ/], ["Chi nhánh cửa hàng", /chi nhánh/i], ["Nhập tồn đầu kỳ", /đầu kỳ/], ["Lịch sử chỉnh sửa", /Lịch sử/]]) {
+    has(await p.run(async (t) => { __ev("close()"); await T.click(t, document.querySelector("#nav")); await T.sl(500); return (T.q("#ov.on") ? T.text("#sh") : "") + (document.querySelector("#kph") ? T.text("#kph") : ""); }, t).catch((e) => { throw new Error(t + ": " + e.message); }), thay, t);
+    await p.run(() => { document.querySelector("#kph [data-kpx]")?.click(); });
+  }
+});
+tc("GDM-11", "CR-062", "Cao", "Điện thoại: thanh dưới 5 mục, Lập phiếu và Thêm mở đủ phần còn lại", { ...GD, seed: SEED(), given: "Chủ shop, 375px", steps: "Bấm Lập phiếu, Thêm", expect: "Đủ mục, bấm mở đúng màn" }, async ({ p }) => {
+  await san(p); await doi(p, 375, 812); await co(p);
+  eq(await muc(p), ["Trang chủ", "Kho", "Lập phiếu", "Đơn hàng", "Thêm"], "thanh dưới");
+  await p.run(() => T.click("Lập phiếu", document.querySelector("#nav"))); eq(await muc(p, HOP), ["", "Bán / Xuất", "Nhập hàng", "Phiếu sắp hàng", "Khách trả hàng", "Trả hàng NCC", "Bán thanh lý", "Chi tiết hàng tồn kho"], "Lập phiếu");
+  await p.run(async () => { await T.click("Nhập hàng", document.querySelector("#gdtam")); await T.sl(250); }); eq(await p.run(() => [__ev("cur()"), document.querySelector("#v-phieu").dataset.pt, !!T.q("#gdtam")]), ["phieu", "in", false], "mở phiếu nhập");
+  eq(await p.run(() => T.text("#gdten")), "Nhập hàng", "tên màn ở thanh đầu");
+  await p.run(() => T.click("Thêm", document.querySelector("#nav")));
+  eq(await muc(p, HOP), ["", "Khách, nhà cung cấp", "Thu chi", "Báo cáo", "Bàn giao", "Nhân viên", "Khu vực sản xuất", "Nhập NVL", "Nhập vải · tồn vải", "Nguyên vật liệu / chi phí / lương công nhân", "Tổng quan kinh doanh", "Kết sổ cuối ngày", "Chi nhánh cửa hàng", "Nhập tồn đầu kỳ", "Lịch sử chỉnh sửa", "Hướng dẫn sử dụng", "Tiện ích, nghe nhạc"], "Thêm");
+  eq(await p.run(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await T.sl(80); return [!!T.q("#gdtam"), T.n(document.activeElement)]; }), [false, "Thêm"], "Esc đóng, trả focus");
+  eq(await p.run(async () => { await T.click("Thêm", document.querySelector("#nav")); await T.click("Báo cáo", document.querySelector("#gdtam")); await T.sl(250); return __ev("cur()"); }), "baocao", "mở báo cáo");
+});
+tc("GDM-12", "CR-062", "Cao", "Nhân viên ít quyền chỉ thấy mục được dùng, thanh dưới không có ô trống", { ...GA, given: "Nhân viên chỉ bán hàng, không xem đơn, không nhập hàng", steps: "Đăng nhập ở điện thoại rồi máy tính", expect: "Không có Nhập hàng, Đơn hàng thay bằng mục kế tiếp" }, async ({ s, page }) => {
+  const { nv } = await shop(s, only("s_out", "s_pick", "c_view", "c_send")), p = await vao(page, nv); await doi(p, 375, 812); await p.run(() => T.sl(300));
+  eq(await muc(p), ["Trang chủ", "Kho", "Lập phiếu", "Bàn giao", "Thêm"], "thanh dưới"); eq(await p.run(() => T.qa("#nav button").every((b) => b.getBoundingClientRect().width > 60)), true, "ô đều");
+  await p.run(() => T.click("Lập phiếu", document.querySelector("#nav"))); const L = await muc(p, HOP); yes(L.includes("Bán / Xuất") && !L.includes("Nhập hàng") && !L.includes("Trả hàng NCC"), "Lập phiếu: " + L);
+  await p.run(() => T.q("#gdtam [data-gdx]").click()); await doi(p, 1440); await p.run(() => T.sl(300)); await p.run(() => T.qa("#nav .gdgrp[aria-expanded=false]").forEach((b) => b.click())); const M = await muc(p);
+  // Mục của menu = đúng các nút trang chủ app cho người này thấy, không hơn không kém
+  const G = await p.run(() => [...document.querySelectorAll("#hgo>.btn")].filter((b) => !b.hidden && getComputedStyle(b).display !== "none").map((b) => T.n(b.querySelector(".hgt,span") || b)).sort());
+  eq(M.filter((x) => !["Trang chủ", "Kho", "Bán, nhập hàng", "Chi nhánh, sổ sách", "Bàn giao"].includes(x)).sort(), G, "mục theo quyền"); yes(!M.some((x) => /Nhập hàng|Đơn hàng|Báo cáo|Thu chi|Sản xuất|NVL|Nhân viên/.test(x)), "menu trái: " + M);
+});
+tc("GDM-13", "CR-062", "Cao", "Đổi tên, ẩn mục trong Cài đặt thì menu mới theo đúng", { ...GD, ...PC, seed: { ...SEED(), settings: { app: { names: { out: "Xuất bán" }, hide: { views: ["don"], types: ["rets"] } } } }, given: "Tên Bán / Xuất đổi thành Xuất bán, ẩn Đơn hàng, Trả hàng NCC", steps: "Mở app", expect: "Menu theo Cài đặt" }, async ({ p }) => {
+  await san(p); await co(p); await p.run(() => T.sl(600)); const L = await muc(p); yes(L.includes("Xuất bán") && !L.includes("Bán / Xuất") && !L.includes("Đơn hàng") && !L.includes("Trả hàng NCC"), "menu: " + L);
+});
+tc("GDM-14", "CR-062", "Cao", "Đang gõ dở phiếu mà bấm menu: hỏi đúng một lần, ở lại thì không mất gì", { ...GD, seed: SEED(), given: "Phiếu bán đã gõ số lượng", steps: "Bấm Đơn hàng, chọn ở lại; bấm Nhập hàng trong Lập phiếu, chọn đi", expect: "Một hộp hỏi mỗi lần" }, async ({ p }) => {
+  await san(p); await doi(p, 375, 812); await co(p);
+  const r = await p.run(async () => {
+    await T.click("Lập phiếu", document.querySelector("#nav")); await T.click("Bán / Xuất", document.querySelector("#gdtam")); await T.until(() => T.q("#pq")); await T.pickCode("#pq", "AO-01"); T.set(T.cell("#plines", "Đen", "S"), 3);
+    await T.click("Đơn hàng", document.querySelector("#nav")); await T.until(() => T.ov2(), 3000, "hộp hỏi"); document.querySelector("#sh2 [data-n]").click(); await T.sl(300);
+    const o = [__ev("cur()"), T.cell("#plines", "Đen", "S").value, T.ov2()];
+    await T.click("Lập phiếu", document.querySelector("#nav")); await T.click("Nhập hàng", document.querySelector("#gdtam")); await T.until(() => T.ov2(), 3000, "hộp hỏi 2"); document.querySelector("#sh2 [data-y]").click(); await T.sl(500);
+    return [...o, T.ov2(), document.querySelector("#v-phieu").dataset.pt];
+  }); eq(r, ["phieu", "3", false, false, "in"], "giữ phiếu, rồi đi");
+});
+tc("GDM-15", "CR-062", "Cao", "Cỡ chữ Rất to: menu cao đúng một màn, thanh dưới không che nút cuối", { ...GD, init: "localStorage.setItem('lset:kamyhome',JSON.stringify({font:'1.25'}))", seed: SEED(), given: "Cỡ chữ Rất to", steps: "Xem ở 1440×900 và 375×812", expect: "Không tràn, không che" }, async ({ p }) => {
+  await san(p); await nap(p); await co(p); eq(await p.run(() => document.body.style.zoom), "1.25", "đang phóng"); const o = [];
+  for (const [w, h] of [[1440, 900], [375, 812]]) { await doi(p, w, h); o.push(await p.run(async (w) => { const o = []; for (const v of ["kho", "don", "baocao"]) { show(v); await T.sl(250); scrollTo(0, 1e6); await T.sl(120); const n = document.querySelector("#nav").getBoundingClientRect(), m = document.querySelector("main").getBoundingClientRect(); o.push([gdDo(document.body, w).tran, Math.round(n.bottom) <= innerHeight + 1, w >= 1024 ? Math.round(n.top) === 0 && n.right <= m.left + 1 : m.bottom - parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom) <= n.top + 1]); } return o; }, w)); }
+  eq(o.flat(), Array(6).fill([0, true, true]), "[tràn, trong màn, không che]");
+});
+tc("GDM-16", "CR-062", "Cao", "Tài khoản chi nhánh không có khung mới, màn chi nhánh vẫn dùng được", { ...GA, given: "Nhân viên chi nhánh", steps: "Đăng nhập", expect: "Như bản cũ" }, async ({ s, page }) => {
+  const { own } = await shop(s, null, { ...base(), branches: { q1: { name: "Cửa hàng Q1", createdAt: 1 } } }); const n = await mkAcc(s.base, own, { user: "cn1", role: "branch", br: "q1" }), p = await page({ cookie: n.cookie, raw: true }); await p.goto(); await p.run(() => T.until(() => T.q("#brw,.cnnav"), 12000, "màn chi nhánh")); await p.run(() => T.sl(900));
+  eq(await p.run(() => [!!T.q("#nav"), !!T.q("#gdten"), getComputedStyle(document.body).paddingLeft, document.documentElement.scrollWidth <= innerWidth + 1]), [false, false, "0px", true], "khung");
+});
+tc("GDM-17", "CR-062", "Thường", "Tin bàn giao mới: số đếm hiện ở menu trái và ở Thêm", { ...GA, given: "Người khác vừa gửi 2 tin", steps: "Mở menu", expect: "Số 2 ở mục Bàn giao" }, async ({ s, page }) => {
+  const { own, nv, uid } = await shop(s, only("s_out", "o_view", "c_view", "c_send")), p = await vao(page, own, { vp: "pc" }); for (const i of [1, 2]) await s.post("/api/set", { c: "chat", id: "t" + i, data: { text: "Tin " + i, by: uid, byName: "Nhân viên", at: Date.now() + i } }, nv);
+  await p.run(() => T.until(() => /2/.test(T.text("#cbadge")) && T.q("#cbadge"), 5000, "số ở menu trái")); await doi(p, 375, 812); await p.run(() => T.sl(300)); await p.run(() => T.click("Thêm", document.querySelector("#nav"))); has(await p.run(() => T.n(T.qa("#gdtam [data-gdn]").find((b) => /Bàn giao/.test(T.n(b))))), /2/, "số ở Thêm");
 });
