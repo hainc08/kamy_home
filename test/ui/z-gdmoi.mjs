@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import { ON, shop, only } from "./c-quyen.mjs";
 import { mkAcc } from "../helpers.mjs";
+import { env, PHONE } from "./lib.mjs";
 import { tc, eq, yes, has, base, prod, units, move } from "./tc.mjs";
 
 const DO = fs.readFileSync(new URL("./do-giaodien.js", import.meta.url), "utf8");
@@ -239,4 +240,24 @@ tc("GDM-45", "CR-062", "Cao", "Kho ở 7 bề rộng: không tràn, đủ vùng 
   await vaoKho(p); await nap(p); await p.run(async () => { document.querySelector("#kptv")?.scrollIntoView(); await T.sl(700); scrollTo(0, 0); }); const bad = [];
   for (const w of RONG) { await doi(p, w); const o = await p.run(async (w) => { await T.sl(300); return { ...gdDo(document.querySelector("#v-kho"), w), trannut: T.qa("#v-kho .kq>button,#v-kho .gdsx>summary,#gdnh .btn").filter((b) => b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > 60).map(T.n).slice(0, 4) }; }, w); for (const k in o) if (Array.isArray(o[k]) ? o[k].length : o[k]) bad.push(`${w} ${k}: ${JSON.stringify(o[k])}`); }
   await doi(p, 320); const m = await p.run(async () => { const d = document.querySelector("#list details.gdsx"); d.querySelector("summary").click(); await T.sl(100); const r = d.querySelector(":scope>div").getBoundingClientRect(); return [r.left >= 0, r.right <= innerWidth, ...["nho", "tp", "emoji"].map((k) => gdDo(d, 320)[k].length)]; }); eq(m, [true, true, 0, 0, 0], "khung Sản xuất ở 320"); yes(!bad.length, bad.join("\n"));
+});
+
+/* ---------- số liệu hai giao diện ---------- */
+tc("GDM-50", "CR-062", "Cao", "Cùng dữ liệu, giao diện cũ và mới ra cùng tồn, giá vốn, công nợ, tồn quỹ, báo cáo", { ...GD, seed: SEEDH(), given: "Hai server cùng dữ liệu bịa, một bật một tắt KAMY_GD", steps: "Tính ở cả hai", expect: "Bằng nhau" }, async ({ p, C }) => {
+  const s2 = await env(); try {
+    await s2.seed(SEEDH()); const p2 = await C.page(s2.base, { vp: PHONE }); await p2.open();
+    const tinh = async (p) => { await san(p); return p.run(async () => { await T.sl(1200); show("baocao"); await T.sl(400); document.querySelector("#v-baocao [data-rg=rp][data-d='0']").click(); await T.sl(600); const q = __ev("tqData(Date.now())"); return {
+      ton: __ev("Object.fromEntries(Object.values(P).map(p=>[p.code,total(p)]))"), von: __ev("JSON.stringify(rcBuild().dmg||{})+capAll()"), no: __ev("[debtTotal(),rcvTotal(),...Object.keys(PA).sort().map(balance)]"), quy: [q.cash, q.bank, q.all],
+      bc: [...document.querySelectorAll("#rkp b,#v-baocao table td")].map(T.n), kp: [...document.querySelectorAll("#kp b")].map(T.n) }; }); };
+    const [a, b] = [await tinh(p2), await tinh(p)]; yes(a.bc.length > 8 && a.kp.length > 8, "phải có số để so"); eq(b, a, "số liệu"); await p2.close();
+  } finally { await s2.stop(); }
+});
+tc("GDM-51", "CR-062, CR-005, CR-058", "Cao", "Thay SU-01, MN-08, MN-09: ô Lịch sử chỉnh sửa theo quyền; mục Nguyên vật liệu / chi phí từng bị ẩn vẫn hiện, tên mới, bấm mở đúng màn", { ...ON, ...GD, env: { ...ON.env, ...GD.env }, raw: true, given: "Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí, Trả hàng NCC và tên cũ của mục", steps: "Admin và nhân viên mở Trang chủ; Admin bật, tắt quyền xem lịch sử; bấm hai ô", expect: "Ô hiện, mất theo quyền không cần tải lại; Trả hàng NCC vẫn ẩn; tiêu đề màn là tên mới" }, async ({ s, page }) => {
+  const { own, nv, uid } = await shop(s, { p_view: true, s_out: true }, base()); await s.post("/api/set", { c: "settings", id: "app", data: { hide: { views: [], types: ["inv", "rets"] }, names: { inv: "Nguyên vật liệu / chi phí" } }, bulk: true }, own);
+  const p = await page({ cookie: own }), n = await page({ cookie: nv }), ten = "Nguyên vật liệu / chi phí / lương công nhân";
+  const r = await p.run(async () => { await T.sl(1500); const v = (q) => T.vis(document.querySelector(q)); return [v("#gkph"), v("#ginv"), v("#gopen"), v('#hgo [data-ht="rets"]'), T.n(document.querySelector("#ginv .hgt")), document.documentElement.scrollWidth <= innerWidth]; });
+  eq(r, [true, true, true, false, ten, true], "Admin");
+  const co = () => n.run(() => { const b = document.querySelector("#gkph"); return !!b && T.vis(b); }); await n.run(() => T.sl(1200)); eq(await co(), false, "nhân viên chưa có quyền");
+  for (const v of [true, false]) { const k = await s.post("/api/accounts/update", { uid, rights: { ...s.all("staff")[uid].rights, h_view: v } }, own); eq(k.status, 200, k.body.error); await n.run(() => T.sl(1500)); eq(await co(), v, v ? "vừa bật" : "vừa tắt"); }
+  eq(await p.run(async () => { document.querySelector("#ginv").click(); await T.sl(700); return T.n(T.q("#v-phieu > h2")); }), ten, "tiêu đề màn");
 });

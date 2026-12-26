@@ -12,3 +12,30 @@
 > tạo một branch mới để tôi test ok trước khi xác nhận release deploy
 
 Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệu, luồng nghiệp vụ, công thức.
+
+## Đã đổi
+
+- Cờ `KAMY_GD=moi` ở server. Không đặt thì trang giống từng byte bản cũ; tắt lại chỉ cần bỏ biến này.
+- Màu xanh chàm, phông Be Vietnam Pro tự phục vụ, nút, ô nhập, bảng, bảng trượt cho mọi màn.
+- Menu trái trên máy tính, thanh dưới và hai tấm Lập phiếu, Thêm trên điện thoại.
+- Trang chủ tách khỏi Kho: bốn số chính, việc cần xử lý, sáu nhóm mục.
+- Kho: bốn số, bộ lọc, mỗi mã một hàng, các nút sản xuất gom vào nút Sản xuất.
+- Chi tiết: `docs/spec/06-he-thong.md`, BR-GD-01 đến 07.
+
+## Khác mockup
+
+- Dòng phụ của ô Vải là số mã vải hoặc số màu sắp hết; ô Nhân viên không có dòng phụ.
+- Các thanh việc cần xử lý xếp dọc, không ghép đôi trên máy tính.
+- Bảng Chi tiết hàng tồn kho giữ dạng bảng của app.
+- Khu vực sản xuất không lặp lại năm nút công đoạn, vì các thẻ ngay phía trên đã mở đúng các màn đó.
+- Các màn khác mới đổi màu, chữ, nút; bố cục theo mockup làm ở các đợt sau.
+
+## Khác yêu cầu cũ, cần chủ dự án xem khi thử
+
+- CR-058 yêu cầu hai nút Nguyên vật liệu / chi phí / lương công nhân và Nhập tồn đầu kỳ nổi bật, trải hết hàng, nền đậm. Theo mockup, hai mục này là ô thường trong nhóm.
+- CR-005 yêu cầu nút Lịch sử chỉnh sửa nằm ngay dưới Chi nhánh. Theo mockup, nút là một ô trong nhóm.
+
+## Kiểm
+
+- Ca SU-01, MN-08, MN-09 kiểm vị trí và màu nút cũ, chỉ chạy khi tắt giao diện mới (`cu: 1`); GDM-51 kiểm thay phần quyền, mục ẩn, tên, bấm mở.
+- GDM-50: tồn, giá vốn, công nợ, tồn quỹ, báo cáo bằng nhau giữa hai giao diện với cùng dữ liệu.

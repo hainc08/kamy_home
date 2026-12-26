@@ -30,6 +30,8 @@
 /* Việc cần xử lý */
 .gd #kpbbar,.gd .kpxbar{display:flex!important;align-items:center;gap:12px;width:100%;min-height:48px;margin:8px 0 0!important;padding:8px 12px!important;border:1px solid #e3c48a!important;border-radius:8px!important;background:var(--canh-nhat)!important;color:var(--chu)!important;box-shadow:none!important;font-size:16px!important;font-weight:500!important;line-height:1.4;text-align:left}
 .gd #kpbbar>.ic,.gd .kpxbar>.ic{order:-1;color:var(--canh)}.gd #kpbbar>span,.gd .kpxbar>span{flex:1;min-width:0}
+/* Đơn mới, phiếu xin hủy ở màn chi nhánh: nền đỏ theo CR-004 */
+.gd .kpxbar.r{border-color:#c81e1e!important;background:#c81e1e!important;color:#fff!important}.gd .kpxbar.r>.ic{color:#fff}
 /* Bốn số chính */
 .gd #gdso{flex:0 0 100%;display:grid;margin-top:20px;border-top:1px solid var(--vien)}
 .gd #gdso button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid var(--vien);background:none;text-align:left}

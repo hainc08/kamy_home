@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 597 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 635 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -653,6 +653,51 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 | DG-08 | CR-012 nghiệm thu 9 | Cao | Hai máy cùng xác nhận một đơn: chỉ có một đơn bán | Đơn chờ xác nhận mở ở hai máy | Cùng gửi xác nhận | Một lần được, một lần báo đơn vừa xử lý; một đơn bán |
 | DG-09 | CR-012 C4 | Cao | Đơn của khách lẻ: khách trả điền sẵn đủ tiền, trả thiếu thì không xác nhận được; không đồng ý hủy thì giao người khác | Đơn khách lẻ 10 cái, người giao xin hủy | Không đồng ý, giao Hải; Hải giao 8; chủ shop sửa khách trả thiếu rồi Trả đủ, chuyển khoản, xác nhận | Đơn sang Hải; thiếu tiền thì báo; xong có đơn bán và phiếu thu chuyển khoản đủ tiền |
 | DG-10 | CR-012 nghiệm thu 11 | Vừa | Điện thoại 360: trang việc và màn xác nhận không tràn ngang, ô nhập đủ to | Màn rộng 360 | Người giao mở đơn; chủ shop mở đơn chờ xác nhận | Không tràn ngang, ô cao từ 40px |
+
+## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
+
+File `test/ui/z-gdmoi.mjs`, 38 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GDM-01 | CR-062 | Cao | Giao diện mới: mọi màn không tràn ngang, chữ trong ô nhập từ 16px | Shop có tên dài, số tiền hàng tỷ | Mở 9 màn, 6 loại phiếu, 5 bảng trượt ở 7 bề rộng | Không cuộn ngang, ô nhập từ 16px |
+| GDM-02 | CR-062 | Thường | Hàm đo bắt được nút nhỏ, chữ nhạt, tràn ngang, emoji | Trang có một nút hỏng cố ý | Đo | Đủ các lỗi |
+| GDM-10 | CR-062 | Cao | Máy tính: menu trái đủ mục, bấm mục nào mở đúng màn đó và mục đó được đánh dấu | Chủ shop, 1440px | Mở hết nhóm, bấm lần lượt | Đúng thứ tự, đúng màn |
+| GDM-11 | CR-062 | Cao | Điện thoại: thanh dưới 5 mục, Lập phiếu và Thêm mở đủ phần còn lại | Chủ shop, 375px | Bấm Lập phiếu, Thêm | Đủ mục, bấm mở đúng màn |
+| GDM-12 | CR-062 | Cao | Nhân viên ít quyền chỉ thấy mục được dùng, thanh dưới không có ô trống | Nhân viên chỉ bán hàng, không xem đơn, không nhập hàng | Đăng nhập ở điện thoại rồi máy tính | Không có Nhập hàng, Đơn hàng thay bằng mục kế tiếp |
+| GDM-13 | CR-062 | Cao | Đổi tên, ẩn mục trong Cài đặt thì menu mới theo đúng | Tên Bán / Xuất đổi thành Xuất bán, ẩn Đơn hàng, Trả hàng NCC | Mở app | Menu theo Cài đặt |
+| GDM-14 | CR-062 | Cao | Đang gõ dở phiếu mà bấm menu: hỏi đúng một lần, ở lại thì không mất gì | Phiếu bán đã gõ số lượng | Bấm Đơn hàng, chọn ở lại; bấm Nhập hàng trong Lập phiếu, chọn đi | Một hộp hỏi mỗi lần |
+| GDM-15 | CR-062 | Cao | Cỡ chữ Rất to: menu cao đúng một màn, thanh dưới không che nút cuối | Cỡ chữ Rất to | Xem ở 1440×900 và 375×812 | Không tràn, không che |
+| GDM-16 | CR-062 | Cao | Tài khoản chi nhánh không có khung mới, màn chi nhánh vẫn dùng được | Nhân viên chi nhánh | Đăng nhập | Như bản cũ |
+| GDM-17 | CR-062 | Thường | Tin bàn giao mới: số đếm hiện ở menu trái và ở Thêm | Người khác vừa gửi 2 tin | Mở menu | Số 2 ở mục Bàn giao |
+| GDM-20 | CR-062 | Cao | Mở app là Trang chủ, bấm Kho ra danh sách hàng | Mới mở app | Bấm Kho, bấm Trang chủ | Mỗi chế độ chỉ hiện phần của mình |
+| GDM-21 | CR-062 | Cao | Quay lại về đúng nơi đã đứng: Kho hoặc Trang chủ | Đứng ở Kho đã cuộn xuống, rồi ở Trang chủ | Mở phiếu bán, bấm Quay lại | Về đúng chế độ, đúng chỗ cuộn |
+| GDM-22 | CR-062 | Cao | Gõ mã ở Trang chủ thì sang Kho đã lọc; gõ câu lệnh hay lệnh ghim thì ở lại | Đang ở Trang chủ | Gõ bán cho Khách Một AO-01; gõ AT-2601; về Trang chủ | Chỉ tìm mã mới chuyển |
+| GDM-23 | CR-062 | Cao | Chi tiết hàng tồn kho mở từ Trang chủ thì sang Kho và cuộn tới bảng | Trang chủ, rồi màn Báo cáo | Bấm Chi tiết hàng tồn kho ở Lập phiếu | Thấy bảng tồn |
+| GDM-24 | CR-062 | Cao | Lệnh AI lọc tồn, xem chi tiết tồn: sang Kho | Đang ở Trang chủ | Chạy hai lệnh như AI trả về | Thấy đúng danh sách, đúng bảng |
+| GDM-25a | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Trang chủ, nửa 1 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
+| GDM-25b | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Trang chủ, nửa 2 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
+| GDM-25c | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Kho, nửa 1 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
+| GDM-25d | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Kho, nửa 2 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
+| GDM-30a | CR-062 | Cao | Trang chủ: sáu nhóm đúng thứ tự, đủ ô (máy tính) | Chủ shop | Mở app | Như hình đã duyệt |
+| GDM-30b | CR-062 | Cao | Trang chủ: sáu nhóm đúng thứ tự, đủ ô (điện thoại) | Chủ shop | Mở app | Như hình đã duyệt |
+| GDM-30c | CR-062 | Cao | Trang chủ: bấm từng ô mở đúng màn | Chủ shop | Bấm lần lượt 28 ô | Đúng màn |
+| GDM-30d | CR-062 | Cao | Mục ẩn trong Cài đặt không hiện ở Trang chủ | Ẩn Đơn hàng, Thu chi, Trả hàng NCC, Khu vực sản xuất | Mở app | Bốn ô đó không có |
+| GDM-31 | CR-062 | Cao | Bốn số ở Trang chủ bằng đúng số ở Báo cáo, Tồn quỹ, Khách đang nợ, Shop đang nợ; bấm vào mở đúng màn | Có bán hôm nay, 3 ngày trước, bán thanh lý, một chi nhánh | Đọc số, bấm từng số | Khớp từng đồng |
+| GDM-32 | CR-062 | Cao | Thủ kho không thấy số tiền nào ở Trang chủ | Nhân viên chỉ xem kho, nhập hàng | Đăng nhập | Không có số tiền, không có khung trống, nhóm không có quyền thì ẩn |
+| GDM-33 | CR-062 | Cao | Thanh việc cần xử lý: đủ, bấm mở đúng; không có việc thì không có thanh | Hai phiếu thiếu giá, hai phiếu sắp hàng chờ | Xem, bấm; duyệt hết | Đúng |
+| GDM-34 | CR-062 | Cao | Máy khác lập phiếu bán thì số ở Trang chủ tự đổi | Trang chủ đang mở | Máy khác ghi một phiếu bán 777.000 | Doanh thu tăng trong 3 giây |
+| GDM-35 | CR-062 | Cao | Trang chủ ở 7 bề rộng: không tràn, đủ vùng chạm, tương phản, không emoji | Đủ dữ liệu | Đo từ 320 đến 1920 | Không lỗi |
+| GDM-36 | CR-062 | Thường | Đổi sang tiếng Anh: Trang chủ không lỗi, bấm vẫn đúng | Ngôn ngữ English | Mở app, bấm ô bán hàng | Mở phiếu bán |
+| GDM-40 | CR-062 | Cao | Kho: Hàng đang có chỉ còn bốn số, đúng số app tính | Chủ shop | Mở Kho, bấm từng số | Bốn số; bấm vốn mở bảng vốn trong kho |
+| GDM-41 | CR-062 | Cao | Kho: bộ lọc hết hàng, sắp hết, dưới 50, dưới 100 ra đúng danh sách; điện thoại là ô chọn | 4 mã | Bấm từng bộ lọc ở máy tính, chọn ở điện thoại | Số và danh sách khớp app |
+| GDM-42a | CR-062 | Cao | Mỗi mã đủ nút như bản cũ, nút sản xuất gom vào Sản xuất, bấm mở đúng màn | Có xưởng ở mọi công đoạn | So nút, bấm từng nút trong Sản xuất | Không mất nút nào |
+| GDM-42b | CR-062 | Cao | Mỗi mã đủ nút như bản cũ, nút sản xuất gom vào Sản xuất, bấm mở đúng màn (đã ẩn Khu vực sản xuất) | Có xưởng ở mọi công đoạn | So nút, bấm từng nút trong Sản xuất | Không mất nút nào |
+| GDM-43 | CR-062 | Cao | Ô rời khỏi Kho vẫn mở được từ chỗ mới | Chủ shop | Mở Khu vực sản xuất, bấm các nút theo dõi, tạo công đoạn | Mở đúng bảng |
+| GDM-44 | CR-062 | Cao | 80 mã: thẻ nạp thêm khi cuộn cũng có nút Sản xuất | 80 mã | Cuộn hết | 80 thẻ, 80 nút |
+| GDM-45 | CR-062 | Cao | Kho ở 7 bề rộng: không tràn, đủ vùng chạm, tương phản, không emoji | Tên dài, 12 size, tồn âm | Đo từ 320 đến 1920 | Không lỗi |
+| GDM-50 | CR-062 | Cao | Cùng dữ liệu, giao diện cũ và mới ra cùng tồn, giá vốn, công nợ, tồn quỹ, báo cáo | Hai server cùng dữ liệu bịa, một bật một tắt KAMY_GD | Tính ở cả hai | Bằng nhau |
+| GDM-51 | CR-062, CR-005, CR-058 | Cao | Thay SU-01, MN-08, MN-09: ô Lịch sử chỉnh sửa theo quyền; mục Nguyên vật liệu / chi phí từng bị ẩn vẫn hiện, tên mới, bấm mở đúng màn | Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí, Trả hàng NCC và tên cũ của mục | Admin và nhân viên mở Trang chủ; Admin bật, tắt quyền xem lịch sử; bấm hai ô | Ô hiện, mất theo quyền không cần tải lại; Trả hàng NCC vẫn ẩn; tiêu đề màn là tên mới |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 

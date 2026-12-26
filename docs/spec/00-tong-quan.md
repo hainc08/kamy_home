@@ -205,7 +205,7 @@ Xem `07-du-lieu.md`.
 | NFR-07 Đồng thời | Ghi tồn kho có khóa ngắn theo mã (TTL 3 giây, thử 10 lần); update/merge làm ở server; ghi DB tuần tự; máy vừa ghi vẫn hiện ngay số máy khác gửi tới; hai máy cùng sửa một mã hoặc một khách thì ô người lưu sau không đổi giữ số mới của máy kia (CR-024) | 2 máy cùng bán 1 mã 10 lần → tồn đúng |
 | NFR-08 Thời gian thực | Thay đổi đẩy qua SSE; mất kết nối tự nối lại trong 3 giây và chỉ tải phần đã lỡ (`06` §6.11b); hết phiên thì tải lại về form đăng nhập | M4 |
 | NFR-09 Hiệu năng | Mở app (dữ liệu 50.000 bản ghi) ≤ 5 giây trên 4G; lưu một phiếu ≤ 1 giây; mở Báo cáo 30 ngày ≤ 3 giây trên điện thoại tầm trung | Đo bằng Chrome DevTools, throttling "Fast 4G" |
-| NFR-10 Thiết bị | Màn hình 360–1920 px; Chrome Android ≥ 120, Safari iOS ≥ 16, Chrome/Edge máy tính. ≥ 900 px menu lên trên | Checklist mục 8 spec IT |
+| NFR-10 Thiết bị | Màn hình 360–1920 px; Chrome Android ≥ 120, Safari iOS ≥ 16, Chrome/Edge máy tính. ≥ 900 px menu lên trên (giao diện mới CR-062: menu trái từ 1024 px, thanh dưới khi nhỏ hơn) | Checklist mục 8 spec IT |
 | NFR-11 Ảnh | Ảnh thu nhỏ ≤ 1600 px, JPEG 0,85 trước khi tải; tối đa 30 MB/lần; chỉ thành viên xem được `/_blob/` | — |
 | NFR-12 Riêng tư | Không index (`KAMY_NOINDEX=1`, robots Disallow) cho trang dev; khóa API AI chỉ ở server | Xem nguồn trang không có khóa |
 | NFR-13 Bản nháp | Tự lưu nháp phiếu/form mỗi 1,5 giây trên máy, hết hạn 14 ngày | Tải lại trang → hỏi "Tiếp tục" |
@@ -342,3 +342,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-059 | Màn chờ lúc mở app | `06` BR-TD-06 đến 08 |
 | CR-060 | Theo dõi vải ở trang chủ | `03` BR-VAI-13 đến 15 |
 | CR-061 | Ứng lương nhân viên | `04` BR-LG-04 đến 08 |
+| CR-062 | Giao diện mới đợt 1 (bật bằng `KAMY_GD=moi`) | `06` BR-GD-01 đến 07 |
