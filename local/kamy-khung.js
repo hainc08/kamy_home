@@ -74,14 +74,19 @@
     if (m === "home" && mode() === "kho") window.KPGD?.xoaTim(); // về Trang chủ thì bỏ chữ tìm và bộ lọc của Kho, không thì lần vẽ sau lại nhảy sang Kho
     mode(m); scrollTo(0, 0);
   }
+  // Mở nhóm, mở tấm chưa rời màn nào: bắt ở window để màn Nhân viên (nghe mọi nút của #nav) không hỏi bỏ phần đang sửa
+  addEventListener("click", (e) => {
+    const b = e.target.closest?.("#nav :is([data-gdg],[data-gdm=lap],[data-gdm=them])"); if (!b) return;
+    e.stopImmediatePropagation();
+    if (b.dataset.gdm) return moTam(b.dataset.gdm, b);
+    b.dataset.tay = 1; b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true");
+  }, true);
   nav.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const d = b.dataset;
     if (!d.gdm && !d.gdg && !d.gdtap && d.v !== "kho") return; // nút của app: để app xử lý
     e.stopImmediatePropagation();
-    if (d.gdg) { d.tay = 1; b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true"); return; }
     if (d.gdtap) return void tap(d.gdtap);
-    if (d.gdm === "lap" || d.gdm === "them") return moTam(d.gdm, b);
     di(d.gdm === "home" ? "home" : "kho");
   }, true);
 
@@ -128,15 +133,22 @@
   /* ---------- hai chế độ của màn kho ---------- */
   // home: ô lệnh, việc cần xử lý, lưới mục. kho: số tồn, danh sách mã, chi tiết tồn. Bỏ thuộc tính data-gd thì hiện cả hai (bộ test cũ dùng).
   function mode(m) {
-    if (m && kho.dataset.gd && kho.dataset.gd !== m) { kho.dataset.gd = m; sync(); dispatchEvent(new Event("gdmode")); }
+    if (m && kho.dataset.gd && kho.dataset.gd !== m) { kho.dataset.gd = m; tuSang = false; sync(); dispatchEvent(new Event("gdmode")); }
     return kho.dataset.gd || "home";
   }
-  // Gọi đầu mỗi lần app vẽ kho: đang tìm mã hoặc đang lọc thì phải thấy danh sách
+  // Gọi đầu mỗi lần app vẽ kho: đang tìm mã hoặc đang lọc thì phải thấy danh sách.
+  // Tìm mã: đợi ngừng gõ, vì mấy chữ đầu của câu lệnh ("b" của "bán") chưa nhận ra được; đã tự sang Kho mà chữ thành câu lệnh thì quay về
+  let hGo = 0, tuSang = false;
   function veKho() {
-    window.kpTc?.hen();
-    if (mode() !== "home" || !kho.dataset.gd) return;
-    const t = $("#q").value.trim();
-    if (window.KPGD?.kf() || (t && !window.kpPinOn && !window.KPGD?.cmd(t))) mode("kho");
+    window.kpTc?.hen(); clearTimeout(hGo);
+    if (!kho.dataset.gd) return;
+    const t = $("#q").value.trim(), lenh = !!t && !!window.KPGD?.cmd(t);
+    if (mode() === "kho") { if (tuSang && lenh) { tuSang = false; mode("home"); } return; }
+    if (window.KPGD?.kf()) return void mode("kho");
+    if (t && !lenh && !window.kpPinOn) hGo = setTimeout(() => {
+      const x = $("#q").value.trim();
+      if (mode() === "home" && cur() === "kho" && x && !window.kpPinOn && !window.KPGD?.cmd(x)) { mode("kho"); tuSang = true; }
+    }, 500);
   }
   const O_HOME = "#hgo,#qpin,#qhint,#kpxpick,#kpbbar,#gdso", O_KHO = "#kp,#list,#tonw,#kptv,#gdbao";
   // Chuyển sang chế độ có phần tử đó. Trả phần tử nếu nó là nút ẩn vẫn bấm hộ được, không thì null (người gọi tự đợi nó hiện)

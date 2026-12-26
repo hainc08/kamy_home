@@ -261,3 +261,53 @@ tc("GDM-51", "CR-062, CR-005, CR-058", "Cao", "Thay SU-01, MN-08, MN-09: ô Lị
   for (const v of [true, false]) { const k = await s.post("/api/accounts/update", { uid, rights: { ...s.all("staff")[uid].rights, h_view: v } }, own); eq(k.status, 200, k.body.error); await n.run(() => T.sl(1500)); eq(await co(), v, v ? "vừa bật" : "vừa tắt"); }
   eq(await p.run(async () => { document.querySelector("#ginv").click(); await T.sl(700); return T.n(T.q("#v-phieu > h2")); }), ten, "tiêu đề màn");
 });
+
+/* ---------- lỗi tìm ra ở lượt soát toàn nhánh ---------- */
+const CN = { ...SEEDH(), branches: { b1: { name: "Cửa hàng Q1", staff: [], emails: [], at: 1 } } };
+tc("GDM-52", "CR-062", "Cao", "Chi nhánh: các nút việc đọc được, có khung; vẫn có Hướng dẫn, Nghe nhạc", { ...GA, given: "Tài khoản chi nhánh trên điện thoại", steps: "Mở app", expect: "Nút Bán hàng nền đậm chữ trắng, nút khác có viền, đủ hai nút tiện ích" }, async ({ s, page }) => {
+  const { own } = await shop(s, null, CN), n = await mkAcc(s.base, own, { user: "nvq1", role: "branch", br: "b1" }), p = await page({ cookie: n.cookie });
+  const r = await p.run(async () => { await T.until(() => T.q("#brw [data-cnact] button"), 6000, "màn chi nhánh"); await T.sl(500);
+    const sang = (c) => { const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number); return a < 0.5 ? 255 : (r * 299 + g * 587 + b * 114) / 1000; };
+    return { mo: T.qa("#brw [data-cnact] button").filter((b) => { const c = getComputedStyle(b); return Math.abs(sang(getComputedStyle(b.querySelector(".cnl") || b).color) - sang(c.backgroundColor)) < 100 || parseFloat(c.borderTopWidth) < 1; }).map(T.n), tien: ["#ghelp", "#mus"].map((x) => T.vis(document.querySelector(x))) }; });
+  eq(r, { mo: [], tien: [true, true] }, "nút khó đọc, nút tiện ích");
+});
+tc("GDM-53", "CR-062", "Cao", "PDF danh sách kho từ máy tính: tên hàng, bảng size không bị ép, đủ số tổng", { ...GD, vp: "pc", seed: SEEDH(), given: "Màn Kho ở 1440px", steps: "Dựng khung PDF như exportPdf", expect: "Tên rộng trên 150px, bảng không bị cắt, không có vạch trống" }, async ({ p }) => {
+  await san(p); for (const m of ["home", "kho"]) { const r = await p.run(async (m) => { if (m === "kho") document.querySelector('#nav [data-v="kho"]').click(); await T.sl(900);
+    const k = document.querySelector("#v-kho"), c = k.cloneNode(true), b = document.createElement("div"); b.className = "pdfdoc"; c.removeAttribute("id"); c.classList.remove("on"); c.style.display = "block"; c.querySelectorAll("input,select,textarea,.seg,.sbar,.bar,[data-rgw],.btn,.ib,label.chip,.sug,h2,[data-x],[hidden],.md,.nopdf").forEach((e) => e.remove()); b.append(c); document.body.append(b);
+    const o = { ten: [...b.querySelectorAll("#list .nm")].filter((e) => e.offsetWidth < 150).length, bang: [...b.querySelectorAll("#list .wrapx")].filter((e) => e.scrollWidth > e.clientWidth + 1).length, ma: b.querySelectorAll("#list .tag").length > 2, vach: [...b.querySelectorAll(".gdh,.gdkh")].filter((e) => e.offsetHeight).length, so: [...b.querySelectorAll("#kp>*")].filter((e) => !e.offsetHeight).length }; b.remove(); return o; }, m); eq(r, { ten: 0, bang: 0, ma: true, vach: 0, so: 0 }, m); }
+});
+tc("GDM-54", "CR-062", "Cao", "Máy tính hẹp, chữ To và Rất to: số tiền, tiêu đề, nút ở Trang chủ không đè nhau", { ...GD, seed: SEEDH(), given: "Số tiền hàng tỷ", steps: "1024, 1100, 1280 và 320, 360px × ba cỡ chữ", expect: "Không số nào tràn ô, không cuộn ngang" }, async ({ p }) => {
+  await san(p); const L = []; for (const w of [320, 360, 1024, 1100, 1280]) for (const z of ["", "1.12", "1.25"]) { await doi(p, w); const r = await p.run(async (z) => { document.body.style.zoom = z; await T.sl(350); const H = [...document.querySelectorAll("#gdso b,#gdhd h1,#gdnh .btn")].filter(T.vis).map((e) => { const r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(); return [T.n(e), a]; }), o = [];
+    for (let i = 0; i < H.length; i++) for (let j = i + 1; j < H.length; j++) { const [m, a] = H[i], [n, b] = H[j]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(m + " × " + n); }
+    if (document.documentElement.scrollWidth > innerWidth) o.push("cuộn ngang " + (document.documentElement.scrollWidth - innerWidth) + " " + [...document.querySelectorAll("#v-kho *,header *,#nav *")].filter((e) => T.vis(e) && e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => e.tagName + "#" + e.id + "." + e.className).join(" ")); return o; }, z); if (r.length) L.push(`${w}/${z}: ${r.join("; ")}`); }
+  eq(L, [], "chỗ đè, tràn");
+});
+tc("GDM-55", "CR-062", "Cao", "Màn Nhân viên đang sửa dở: mở nhóm menu, tấm Thêm không hỏi và không mất phần đang sửa", { ...GA, vp: "pc", given: "Admin đang sửa quyền một người, chưa lưu", steps: "Bấm nhóm Sản xuất, vải, NVL; ở điện thoại bấm Thêm", expect: "Không có hộp hỏi, phần đang sửa còn nguyên" }, async ({ s, page }) => {
+  const { own, uid } = await shop(s, { p_view: true }, SEEDH()), p = await page({ cookie: own });
+  const r = await p.run(async (u) => { show("nhanvien"); await T.acc(u); const c = T.q("[data-rt]:not(:disabled)"); c.click(); await T.sl(200); document.querySelector('#nav [data-gdg="sx"]').click(); await T.sl(500); const a = [!!T.q("#ov2.on"), !!T.q("[data-kpd]")]; document.querySelector('#nav [data-gdm="them"]').click(); await T.sl(500); return [...a, !!T.q("#ov2.on"), !!T.q("[data-kpd]"), !!T.q("#gdtam")]; }, uid);
+  eq(r, [false, true, false, true, true], "hỏi, còn phần sửa, hỏi, còn phần sửa, tấm Thêm");
+});
+tc("GDM-56", "CR-062", "Cao", "Gõ câu lệnh từng chữ ở Trang chủ thì ở lại Trang chủ; gõ mã thì sang Kho", { ...GD, seed: SEEDH(), given: "Trang chủ", steps: "Gõ từng chữ 'bán cho Khách Một AO-01 đen S 1', có lúc ngừng; xóa, gõ 'AO-01'", expect: "Lệnh: Trang chủ. Mã: Kho" }, async ({ p }) => {
+  await san(p); const go = (t, nghi) => p.run(async (t, nghi) => { const q = document.querySelector("#q"); q.value = ""; for (const c of t) { q.value += c; q.dispatchEvent(new Event("input", { bubbles: true })); await T.sl(c === nghi ? 1100 : 60); } await T.sl(1300); return document.querySelector("#v-kho").dataset.gd; }, t, nghi);
+  eq([await go("bán cho Khách Một AO-01 đen S 1", ""), await go("bán cho Khách Một", "b"), await go("AO-01", "")], ["home", "home", "kho"], "chế độ");
+});
+tc("GDM-57", "CR-062", "Cao", "Ẩn Báo cáo trong Cài đặt thì Trang chủ không hiện Doanh thu hôm nay", { ...GD, seed: { ...SEEDH(), settings: { app: { hide: { views: ["baocao"], types: [] } } } }, given: "Báo cáo bị ẩn", steps: "Mở Trang chủ", expect: "Còn ba số" }, async ({ p }) => {
+  await san(p); eq(await p.run(async () => { await T.sl(2500); return [...document.querySelectorAll("#gdso span")].map(T.n); }), ["Tồn quỹ, tiền đang có", "Khách đang nợ", "Shop đang nợ"], "các số");
+});
+
+/* ---------- lớp dùng chung cho mọi màn (kamy-man.js, man.css) ---------- */
+const MAN = [["Bán", "show('phieu');setType('out')"], ["Nhập", "setType('in')"], ["Khách trả", "setType('ret')"], ["Trả NCC", "setType('rets')"], ["Sắp hàng", "setType('pick')"], ["Sản xuất", "setType('prod')"], ["Chi phí", "setType('inv')"], ["Khách", "show('khach')"], ["Tạo mã", "show('them')"], ["Đơn", "show('don')"], ["Thu chi", "show('tien')"], ["Báo cáo", "show('baocao')"], ["Bàn giao", "show('chat')"], ["Nhân viên", "show('nhanvien')"],
+  ["Chi tiết mã", "openProduct('AO-01')"], ["Sửa mã", "editProduct('AO-01')"], ["Khách Một", "openPartner('k1')"], ["Đơn b2", "viewOrder('b2')"], ["Cài đặt", "openSettings()"], ["Tồn quỹ", "tqView()"], ["Chi nhánh", "brHome()"], ["Kết sổ", "ksView()"], ["Vốn ban đầu", "voView()"], ["Vốn thực tế", "vtView()"], ["Hàng cắt", "cutView()"], ["Thanh lý", "tlView()"], ["Tồn đầu kỳ", "otView()"]];
+for (const [n, w] of [["a", 375], ["b", 1440]]) tc("GDM-60" + n, "CR-062", "Cao", `Mọi màn và bảng trượt ở ${w}px: không emoji, số không đè nhau, không cuộn ngang`, { ...GD, seed: SEEDH(), ms: 90000, given: "Số tiền hàng tỷ, tên dài", steps: MAN.map((x) => x[0]).join(", "), expect: "Không lỗi nào" }, async ({ p }) => {
+  await san(p); await doi(p, w); const L = [];
+  for (const [t, m] of MAN) { await p.ev("sheetDirty=false;close()"); await p.ev(m + ";0"); const r = await p.run(async () => { await T.sl(450); const o = [], g = document.querySelector("#ov.on #sh") || document.querySelector("main>section.on"), W = document.createTreeWalker(g, NodeFilter.SHOW_TEXT);
+    for (let n; (n = W.nextNode());) { const e = n.data.match(/(?![☑☐✕✓✗↗▶◀©®™])\p{Extended_Pictographic}/u); if (e && T.vis(n.parentElement) && !n.parentElement.closest("option,textarea,.nhx,#v-nhac")) o.push("emoji " + n.data.trim().slice(0, 30)); }
+    for (const k of g.querySelectorAll(".kp")) { const B = [...k.querySelectorAll("b")].filter(T.vis).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return [T.n(e), r.getBoundingClientRect()]; }); B.forEach(([s, a], i) => B.slice(i + 1).forEach(([u, b]) => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push("đè " + s + " × " + u); })); }
+    if (document.documentElement.scrollWidth > innerWidth || g.scrollWidth > g.clientWidth + 1) o.push("cuộn ngang"); return [...new Set(o)]; }); if (r.length) L.push(`${t}: ${r.join("; ")}`); }
+  eq(L, [], "các màn");
+});
+tc("GDM-61", "CR-062", "Cao", "Điện thoại: nhóm nút lọc là ô chọn, chọn thì lọc đúng như bấm nút", { ...GD, seed: SEEDH(), given: "Màn Đơn hàng ở 375px", steps: "Chọn Nhập ở ô chọn; đổi về Tất cả; mở máy tính", expect: "Danh sách lọc theo; máy tính vẫn là nhóm nút" }, async ({ p }) => {
+  await san(p); await doi(p, 375); const r = await p.run(async () => { show("don"); await T.sl(400); const s = [...document.querySelectorAll("#v-don select.gdchon")][0], n = () => document.querySelectorAll("#v-don [data-ord]").length, a = n(), chon = async (rx) => { s.selectedIndex = [...s.options].findIndex((o) => rx.test(o.text)); s.dispatchEvent(new Event("change", { bubbles: true })); await T.sl(400); };
+    await chon(/Nhập/); const b = n(), on = T.n(document.querySelector("#v-don .seg button.on")); await chon(/Tất cả/); return [a > b && b > 0, on, n() === a, T.vis(s)]; });
+  eq(r, [true, "Nhập", true, true], "lọc"); await doi(p, 1440); eq(await p.run(async () => { await T.sl(300); return [T.vis(document.querySelector("#v-don select.gdchon")), T.vis(document.querySelector("#v-don .seg"))]; }), [false, true], "máy tính");
+});

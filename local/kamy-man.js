@@ -1,0 +1,62 @@
+/*
+ * Giao diện mới (CR-062), phần dùng chung cho mọi màn và bảng trượt: emoji trong chữ của app thành icon, nhóm nút lọc thành ô chọn trên điện thoại.
+ * Chỉ đổi cách hiện: nút gốc của app giữ nguyên trong trang, ô chọn bấm hộ nút gốc. server.mjs ghép `const ICON = {…}` ở đầu kamy-khung.js.
+ */
+(function () {
+  "use strict";
+  if (!window.kpGd) return;
+  /* ---------- emoji thành icon ---------- */
+  const E = { "🧵": "layers", "🧶": "layers", "⚠": "triangle-alert", "‼": "triangle-alert", "❗": "circle-alert", "🔴": "circle-alert", "🏬": "store", "🛍": "store", "👤": "users", "👥": "users", "🧑": "users", "👑": "user-cog", "✂": "scissors", "🎨": "palette", "🖌": "palette", "🪡": "shirt", "👕": "shirt",
+    "💵": "banknote", "💸": "banknote", "💳": "banknote", "💰": "wallet", "💼": "wallet", "💎": "wallet", "🏦": "landmark", "📥": "inbox", "📤": "upload", "🚚": "truck", "🛵": "truck", "🚀": "truck", "📎": "paperclip", "🧷": "paperclip", "📦": "package", "🛒": "shopping-cart", "📋": "clipboard-list", "📝": "clipboard-list", "📜": "clipboard-list",
+    "🏭": "factory", "🔩": "settings", "🔨": "settings", "⚙": "settings", "📌": "pin", "🧾": "receipt", "📄": "receipt", "⬇": "download", "⬆": "upload", "🔀": "arrow-up-down", "📒": "book-open", "📖": "book-open", "✨": "sparkles", "🤖": "sparkles", "⭐": "sparkles", "🫧": "droplets", "💧": "droplets", "➕": "plus", "➖": "minus", "🔔": "bell", "🔕": "bell", "🔒": "lock", "🔑": "lock",
+    "📊": "chart-column", "📈": "chart-column", "💬": "message-square", "✉": "message-square", "🎤": "mic", "📷": "image", "🖼": "image", "↩": "undo-2", "🏷": "tag", "🔍": "search", "🔎": "search", "🧮": "calculator", "❓": "circle-help", "💡": "circle-help", "🛟": "circle-help", "ℹ": "circle-help", "🎵": "music", "🗑": "trash-2", "📍": "map-pin", "🕘": "history", "✏": "pencil", "📏": "ruler", "⚖": "ruler", "🗂": "filter", "🔢": "calculator" };
+  const RX = new RegExp("(" + Object.keys(E).join("|") + ")\\uFE0F?", "u");
+  // Chữ người dùng gõ (tin nhắn, ô nhập) và chữ trong ô chọn giữ nguyên
+  const BO = "script,style,textarea,select,svg,#toast,.cm,.msg,[contenteditable],.noi18n";
+  function chu(n) {
+    if (!n.data || !RX.test(n.data)) return;
+    const p = n.parentElement; if (!p || p.closest(BO)) return;
+    for (let m; (m = RX.exec(n.data));) {
+      const sau = n.splitText(m.index + m[0].length); n.data = n.data.slice(0, m.index);
+      const t = document.createElement("template"); t.innerHTML = window.kpGd.ic(E[m[1]], "gdem").replace("<svg ", '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" ');
+      sau.before(t.content); sau.data = sau.data.replace(/^\s+/, " "); n = sau;
+    }
+  }
+  function quet(g) {
+    if (g.nodeType === 3) return chu(g);
+    if (g.nodeType !== 1 || g.closest("svg")) return;
+    const w = document.createTreeWalker(g, NodeFilter.SHOW_TEXT), L = []; for (let n; (n = w.nextNode());) if (RX.test(n.data)) L.push(n);
+    L.forEach(chu);
+  }
+  /* ---------- nhóm nút lọc thành ô chọn (dưới 640px) ---------- */
+  const TEN = { ptype: "Loại phiếu", mtab: "Công đoạn", gtab: "Công đoạn", itab: "Mục", kkind: "Nhóm", otype: "Loại đơn", ytype: "Loại thanh toán", ymeth: "Hình thức", "pt-tab": "Loại giao dịch", pkf: "Trạng thái", "kptvf": "Tình trạng" };
+  const tenNhom = (g) => TEN[g.id] || (g.querySelector("[data-rg]") ? "Thời gian" : "");
+  const chuNut = (b) => b.textContent.replace(/\s+/g, " ").trim();
+  const thay = (b) => !b.hidden && getComputedStyle(b).display !== "none";
+  function chon(g) {
+    const B = [...g.children].filter((b) => b.tagName === "BUTTON"); let s = g.previousElementSibling?.classList.contains("gdchon") ? g.previousElementSibling : null;
+    const L = B.length > 3 && B.filter((b) => b.classList.contains("on")).length === 1 && B.every((b) => chuNut(b)) ? B.filter(thay) : [];
+    if (L.length < 4) { s?.remove(); g.classList.remove("gdcoc"); return; }
+    if (!s) {
+      s = document.createElement("select"); s.className = "in gdchon nopdf"; s.setAttribute("aria-label", tenNhom(g) || "Lọc"); s.dataset.nodirty = 1; g.before(s);
+      s.addEventListener("input", (e) => e.stopPropagation());
+      s.addEventListener("change", (e) => { e.stopPropagation(); const b = s._L[s.selectedIndex]; hen(g); b?.click(); });
+    }
+    g.classList.add("gdcoc"); s._L = L;
+    const dau = tenNhom(g) && !["ptype", "gtab", "itab", "kkind"].includes(g.id) ? tenNhom(g) + ": " : "", h = L.map(chuNut).join("\n") + L.map((b) => +b.disabled).join("");
+    if (s._h !== h) { s._h = h; s.replaceChildren(...L.map((b) => { const o = new Option(dau + chuNut(b)); o.disabled = b.disabled; return o; })); }
+    const i = L.findIndex((b) => b.classList.contains("on")); if (s.selectedIndex !== i) s.selectedIndex = i;
+  }
+  let q = 0; const cho = new Set();
+  const hen = (g) => { cho.add(g); q ||= requestAnimationFrame(() => { q = 0; const L = [...cho]; cho.clear(); L.forEach((x) => x.isConnected && chon(x)); }); };
+  const nhom = (n) => { if (n.nodeType !== 1) return; const g = n.closest(".seg"); if (g) hen(g); n.querySelectorAll?.(".seg").forEach(hen); };
+
+  quet(document.body); document.querySelectorAll(".seg").forEach(chon);
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === "characterData") chu(m.target);
+      else if (m.type === "attributes") { if (m.target.parentElement?.classList.contains("seg")) hen(m.target.parentElement); }
+      else m.addedNodes.forEach((n) => { if (n.isConnected) { quet(n); nhom(n); } });
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "disabled", "hidden"] });
+})();

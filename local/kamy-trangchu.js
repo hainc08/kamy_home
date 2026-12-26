@@ -26,7 +26,7 @@
   const O = []; // [chọn, icon, ô thêm hay null, số nhóm]
   let xep = "";
   NHOM.forEach(([t, L], i) => {
-    const d = document.createElement("div"); d.className = "gdh"; d.style.order = (i + 1) * 100; d.innerHTML = `<h2>${t}</h2>`; luoi.append(d); NHOM[i].h = d;
+    const d = document.createElement("div"); d.className = "gdh nopdf"; d.style.order = (i + 1) * 100; d.innerHTML = `<h2>${t}</h2>`; luoi.append(d); NHOM[i].h = d;
     L.forEach(([s, ic, ten], j) => {
       let b = null; const n = (i + 1) * 100 + j + 1;
       if (ten) { b = document.createElement("button"); b.type = "button"; b.className = "btn g gdo"; b.dataset.gdtap = s; b.style.order = n; b.innerHTML = `<i class="gdi">${G.ic(ic)}</i><span class="hgt">${ten}</span>`; luoi.append(b); }
@@ -89,7 +89,7 @@
   /* ---------- bốn số chính ---------- */
   const so = document.createElement("div"); so.id = "gdso"; so.className = "nopdf"; so.hidden = true; $(".krow3", kho)?.prepend(so);
   const SO = [
-    ["Doanh thu hôm nay", (K) => (K.pv.reports && K.pv.partners ? revOf(K.MV, new Date().setHours(0, 0, 0, 0), Infinity, K.MP) : null), async () => { if (!await G.tap("#nav [data-v=baocao]")) return; $("#v-baocao [data-rg=rp][data-d='1']")?.click(); }],
+    ["Doanh thu hôm nay", (K) => (K.pv.reports && K.pv.partners && !tat("#nav [data-v=baocao]") ? revOf(K.MV, new Date().setHours(0, 0, 0, 0), Infinity, K.MP) : null), async () => { if (!await G.tap("#nav [data-v=baocao]")) return; $("#v-baocao [data-rg=rp][data-d='1']")?.click(); }],
     ["Tồn quỹ, tiền đang có", (K) => K.quy(), () => D().moQuy()],
     ["Khách đang nợ", (K) => K.khachNo(), () => D().moKhachNo()],
     ["Shop đang nợ", (K) => K.shopNo(), () => D().moShopNo()],

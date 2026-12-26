@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 635 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 644 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -656,7 +656,7 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
-File `test/ui/z-gdmoi.mjs`, 38 ca.
+File `test/ui/z-gdmoi.mjs`, 47 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -698,6 +698,15 @@ File `test/ui/z-gdmoi.mjs`, 38 ca.
 | GDM-45 | CR-062 | Cao | Kho ở 7 bề rộng: không tràn, đủ vùng chạm, tương phản, không emoji | Tên dài, 12 size, tồn âm | Đo từ 320 đến 1920 | Không lỗi |
 | GDM-50 | CR-062 | Cao | Cùng dữ liệu, giao diện cũ và mới ra cùng tồn, giá vốn, công nợ, tồn quỹ, báo cáo | Hai server cùng dữ liệu bịa, một bật một tắt KAMY_GD | Tính ở cả hai | Bằng nhau |
 | GDM-51 | CR-062, CR-005, CR-058 | Cao | Thay SU-01, MN-08, MN-09: ô Lịch sử chỉnh sửa theo quyền; mục Nguyên vật liệu / chi phí từng bị ẩn vẫn hiện, tên mới, bấm mở đúng màn | Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí, Trả hàng NCC và tên cũ của mục | Admin và nhân viên mở Trang chủ; Admin bật, tắt quyền xem lịch sử; bấm hai ô | Ô hiện, mất theo quyền không cần tải lại; Trả hàng NCC vẫn ẩn; tiêu đề màn là tên mới |
+| GDM-52 | CR-062 | Cao | Chi nhánh: các nút việc đọc được, có khung; vẫn có Hướng dẫn, Nghe nhạc | Tài khoản chi nhánh trên điện thoại | Mở app | Nút Bán hàng nền đậm chữ trắng, nút khác có viền, đủ hai nút tiện ích |
+| GDM-53 | CR-062 | Cao | PDF danh sách kho từ máy tính: tên hàng, bảng size không bị ép, đủ số tổng | Màn Kho ở 1440px | Dựng khung PDF như exportPdf | Tên rộng trên 150px, bảng không bị cắt, không có vạch trống |
+| GDM-54 | CR-062 | Cao | Máy tính hẹp, chữ To và Rất to: số tiền, tiêu đề, nút ở Trang chủ không đè nhau | Số tiền hàng tỷ | 1024, 1100, 1280 và 320, 360px × ba cỡ chữ | Không số nào tràn ô, không cuộn ngang |
+| GDM-55 | CR-062 | Cao | Màn Nhân viên đang sửa dở: mở nhóm menu, tấm Thêm không hỏi và không mất phần đang sửa | Admin đang sửa quyền một người, chưa lưu | Bấm nhóm Sản xuất, vải, NVL; ở điện thoại bấm Thêm | Không có hộp hỏi, phần đang sửa còn nguyên |
+| GDM-56 | CR-062 | Cao | Gõ câu lệnh từng chữ ở Trang chủ thì ở lại Trang chủ; gõ mã thì sang Kho | Trang chủ | Gõ từng chữ 'bán cho Khách Một AO-01 đen S 1', có lúc ngừng; xóa, gõ 'AO-01' | Lệnh: Trang chủ. Mã: Kho |
+| GDM-57 | CR-062 | Cao | Ẩn Báo cáo trong Cài đặt thì Trang chủ không hiện Doanh thu hôm nay | Báo cáo bị ẩn | Mở Trang chủ | Còn ba số |
+| GDM-60a | CR-062 | Cao | Mọi màn và bảng trượt ở 375px: không emoji, số không đè nhau, không cuộn ngang | Số tiền hàng tỷ, tên dài | Bán, Nhập, Khách trả, Trả NCC, Sắp hàng, Sản xuất, Chi phí, Khách, Tạo mã, Đơn, Thu chi, Báo cáo, Bàn giao, Nhân viên, Chi tiết mã, Sửa mã, Khách Một, Đơn b2, Cài đặt, Tồn quỹ, Chi nhánh, Kết sổ, Vốn ban đầu, Vốn thực tế, Hàng cắt, Thanh lý, Tồn đầu kỳ | Không lỗi nào |
+| GDM-60b | CR-062 | Cao | Mọi màn và bảng trượt ở 1440px: không emoji, số không đè nhau, không cuộn ngang | Số tiền hàng tỷ, tên dài | Bán, Nhập, Khách trả, Trả NCC, Sắp hàng, Sản xuất, Chi phí, Khách, Tạo mã, Đơn, Thu chi, Báo cáo, Bàn giao, Nhân viên, Chi tiết mã, Sửa mã, Khách Một, Đơn b2, Cài đặt, Tồn quỹ, Chi nhánh, Kết sổ, Vốn ban đầu, Vốn thực tế, Hàng cắt, Thanh lý, Tồn đầu kỳ | Không lỗi nào |
+| GDM-61 | CR-062 | Cao | Điện thoại: nhóm nút lọc là ô chọn, chọn thì lọc đúng như bấm nút | Màn Đơn hàng ở 375px | Chọn Nhập ở ô chọn; đổi về Tất cả; mở máy tính | Danh sách lọc theo; máy tính vẫn là nhóm nút |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 

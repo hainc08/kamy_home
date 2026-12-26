@@ -1,0 +1,43 @@
+/* Dùng chung cho mọi màn và bảng trượt */
+.gd .gdem{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:2px}
+.gd .btn>.gdem{margin-right:6px}
+.gd h2 .gdem,.gd h3 .gdem{width:20px;height:20px;color:var(--ac);vertical-align:-3px;margin-right:6px}
+/* Nhóm nút lọc: điện thoại là ô chọn */
+.gd select.gdchon{display:none}
+@media(max-width:639px){.gd select.gdchon{display:block;width:100%;margin:8px 0 0}.gd .seg.gdcoc{display:none!important}}
+/* Loại phiếu đã có ở menu: Khu vực sản xuất và Chi phí không lặp lại */
+.gd :is(#v-phieu[data-pt=prod],#v-phieu[data-pt=inv]) :is(#ptype,#ptype+.x,.gdchon[aria-label="Loại phiếu"]){display:none!important}
+/* Tên màn đã có ở thanh đầu điện thoại */
+@media(max-width:1023px){.gd main>section.on>h2,.gd main>section.on>.row:first-child>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}}
+/* Dải số liệu: số tiền hàng tỷ không đè nhau */
+.gd .kp{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.gd .kp>div,.gd .kp>button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+@media(max-width:639px){.gd .kp{grid-template-columns:repeat(2,minmax(0,1fr))}.gd main>section.on .kp b:not(.pos):not(.neg),.gd .kp b,.gd .kp b.big{font-size:17px!important}}
+.gd .kv4 b,.gd .kv4 div{overflow:visible!important;text-overflow:clip!important}
+/* Nút màu riêng, khung màu riêng của bản cũ */
+.gd .icsalb,.gd #sh .icscb[data-isc=sal]{background:var(--nen)!important;color:var(--chu)!important;border:1px solid var(--vien-dam)!important;box-shadow:none!important;font-weight:500!important}
+.gd .btn{text-align:center;justify-content:center}
+/* Lịch sử giao dịch của khách trên điện thoại */
+.gd .hist .pr{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:639px){.gd .pr .nm{overflow-wrap:anywhere}.gd .pr .bl small{font-size:13px}}
+.gd input[type=file]{padding:8px 12px;height:auto}
+/* Luật .bl bốn cột của một form khác lấn vào dòng danh sách */
+.gd .pr>.bl{display:block!important}
+.gd #v-baocao b.money{overflow:visible!important;text-overflow:clip!important}
+@media(max-width:639px){.gd #v-phieu #gtab.gdcoc{display:none!important}.gd #v-baocao span>b.money{font-size:15px!important}}
+/* Khung ghi chú, khối phụ có màu riêng: nền phẳng, viền thường */
+.gd .ndbar,.gd #ndbar{border-style:solid!important}
+/* Khung xuất PDF rộng 720px dù màn hình rộng hơn: danh sách mã xếp dọc như điện thoại */
+.gd .pdfdoc #list{display:block}
+.gd .pdfdoc #list>.tag{display:flex!important;flex-direction:column}
+.gd .pdfdoc #list .hd>div:not(.phw,.kgm){display:block!important}
+.gd .pdfdoc #list .wrapx{overflow:visible;width:100%}
+/* Màn chi nhánh: các nút việc giống ô ở Trang chủ */
+.gd #brw [data-cnact]{gap:8px!important;border:0;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.gd #brw#brw [data-cnact] button{border:1px solid var(--vien)!important;border-radius:8px!important;background:var(--nen)!important;color:var(--chu)!important;box-shadow:none!important;font-size:14px;font-weight:600;padding:10px 6px!important;min-height:80px}
+.gd #brw#brw [data-cnact] button:hover{border-color:var(--ac)!important;background:var(--ac-nhat)!important}
+.gd #brw#brw [data-cnact] button[data-bnew=out]{min-height:52px;background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important;font-size:16px}
+.gd #brw#brw [data-cnact] .cni{background:var(--ac-nhat);color:var(--ac);border-radius:6px}.gd #brw#brw [data-cnact] [data-bnew=out] .cni{background:none;color:#fff}
+.gd #brw .cni .gdem{margin:0;width:20px;height:20px}
+.gd #brw [data-cnact]>.cnh3{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--chu-2)}
+.gd #brw[data-brv=view]{--sc:var(--ac);--sb:var(--nen);--sl:var(--vien);background:var(--nen)!important;border:0!important}

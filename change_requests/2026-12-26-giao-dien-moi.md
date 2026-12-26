@@ -39,3 +39,11 @@ Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệ
 
 - Ca SU-01, MN-08, MN-09 kiểm vị trí và màu nút cũ, chỉ chạy khi tắt giao diện mới (`cu: 1`); GDM-51 kiểm thay phần quyền, mục ẩn, tên, bấm mở.
 - GDM-50: tồn, giá vốn, công nợ, tồn quỹ, báo cáo bằng nhau giữa hai giao diện với cùng dữ liệu.
+
+## Yêu cầu tiếp (26/12/2026)
+
+> giao diện mới đã thay hoàn toàn chưa hay còn phần nào chưa làm thì làm nốt đi để tôi review và cập nhật vào dev
+
+- Đã xong: lớp dùng chung cho mọi màn và bảng trượt (icon thay emoji, ô chọn lọc trên điện thoại, dải số liệu, dòng danh sách, màn chi nhánh).
+- Đã sửa sau lượt soát: nút ở màn chi nhánh khó đọc, PDF kho bị vỡ, số tiền đè nhau ở màn hẹp hoặc chữ lớn, mở menu làm mất phần đang sửa ở màn Nhân viên, gõ câu lệnh bị nhảy sang Kho, chi nhánh mất nút Hướng dẫn và Nghe nhạc, Báo cáo bị ẩn mà vẫn hiện doanh thu (ca GDM-52 đến 57).
+- Còn lại: bố cục từng màn theo mockup (phiếu, đơn hàng, khách, tiền, báo cáo, sản xuất, vải, chi phí, chi nhánh, cài đặt); đăng nhập, màn chờ, trang 404, trang việc, báo cắt của người cắt; phần Bán vải.

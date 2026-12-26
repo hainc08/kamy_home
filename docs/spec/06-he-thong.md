@@ -162,12 +162,13 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 
 - Cuối trang chủ: Chi tiết hàng tồn kho, rồi Theo dõi vải (CR-060, `03` BR-VAI-13).
 - **Giao diện mới, đợt 1 (CR-062)**, chỉ khi server đặt `KAMY_GD=moi`; không đặt thì mọi mục ở trên giữ nguyên:
-  - BR-GD-01. Chỉ đổi cách trình bày. Chức năng, quyền, trường dữ liệu, công thức không đổi; tài khoản chi nhánh, Nhân viên cắt, Nhân viên giao, phần Bán vải giữ giao diện cũ.
+  - BR-GD-01. Chỉ đổi cách trình bày. Chức năng, quyền, trường dữ liệu, công thức không đổi; tài khoản chi nhánh giữ menu riêng của màn chi nhánh, chỉ đổi màu, chữ, nút, icon; Nhân viên cắt, Nhân viên giao, phần Bán vải giữ giao diện cũ.
   - BR-GD-02. Từ 1024 px: menu trái. Nhỏ hơn: thanh dưới gồm Trang chủ, Kho, Lập phiếu, Đơn hàng, Thêm; không được xem Đơn hàng thì ô đó là mục kế tiếp người này được dùng. Mục, tên, ẩn theo quyền và Cài đặt như bản cũ.
   - BR-GD-03. **Trang chủ** và **Kho** là hai màn. Mở app vào Trang chủ. Gõ tìm mã, lọc tồn, Chi tiết hàng tồn kho, lệnh AI về tồn kho thì sang Kho; gõ câu lệnh thì ở lại.
   - BR-GD-04. Trang chủ có bốn số: Doanh thu hôm nay (bằng ô doanh thu ở Báo cáo, kỳ Hôm nay, chỉ kho tổng), Tồn quỹ, Khách đang nợ, Shop đang nợ. Số nào không có quyền xem thì không hiện. Dưới là sáu nhóm mục, nhóm không có mục nào thì ẩn.
   - BR-GD-05. Kho: bốn số (mã hàng, sản phẩm trong kho, chi nhánh, tiền vốn), bộ lọc, danh sách mã, Chi tiết hàng tồn kho, Theo dõi vải. Các nút sản xuất của mỗi mã nằm trong nút **Sản xuất**.
   - BR-GD-06. Các ô Theo dõi từng công đoạn, Hàng cắt chờ giao, Tạo công đoạn chuyển sang thẻ Tổng quan của Khu vực sản xuất.
+  - BR-GD-08. Mọi màn và bảng trượt: emoji trong chữ của app hiện thành icon (chữ người dùng gõ trong tin nhắn giữ nguyên). Dưới 640 px, nhóm từ bốn nút lọc trở lên là một ô chọn, chọn thì bấm hộ đúng nút đó.
   - BR-GD-07. Màu mặc định xanh chàm; shop đã chọn màu riêng trong Cài đặt thì giữ màu đó.
 - Trang chủ, mỗi nút theo quyền: bán, nhập, trả hàng, sắp hàng · Hàng đang sản xuất · Nhập NVL · **Nguyên vật liệu / chi phí / lương công nhân** · **Nhập tồn đầu kỳ** (hai nút này trải hết hàng, CR-058) · Bán thanh lý · Chi nhánh · Kết sổ cuối ngày · Tổng quan kinh doanh · Lịch sử chỉnh sửa; ô Nơi làm việc (CR-009). Khi có việc chờ thì hiện thanh báo: phiếu sắp hàng chờ duyệt, đơn giao chờ xác nhận, đơn chuyển chi nhánh, phiếu thiếu thông tin, khoản chờ đối chiếu.
 - 🎵 Tiện ích: tìm YouTube (mở ngoài), thư viện nhạc trên máy, lối tắt Gmail, Zalo, Google Trang tính, Excel, Facebook, các app AI khác.
