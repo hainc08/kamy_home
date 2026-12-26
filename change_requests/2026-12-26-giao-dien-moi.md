@@ -1,4 +1,4 @@
-# CR-062: Giao diện mới, đợt 1 (nền, menu, Trang chủ, Kho)
+# CR-062: Giao diện mới
 
 - Ngày yêu cầu: 26/12/2026
 - Người yêu cầu: chủ dự án
@@ -28,7 +28,6 @@ Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệ
 - Các thanh việc cần xử lý xếp dọc, không ghép đôi trên máy tính.
 - Bảng Chi tiết hàng tồn kho giữ dạng bảng của app.
 - Khu vực sản xuất không lặp lại năm nút công đoạn, vì các thẻ ngay phía trên đã mở đúng các màn đó.
-- Các màn khác mới đổi màu, chữ, nút; bố cục theo mockup làm ở các đợt sau.
 
 ## Khác yêu cầu cũ, cần chủ dự án xem khi thử
 
@@ -48,4 +47,14 @@ Chỉ đổi giao diện: không thêm, bớt chức năng, trường dữ liệ
 - Đã sửa sau lượt soát: nút ở màn chi nhánh khó đọc, PDF kho bị vỡ, số tiền đè nhau ở màn hẹp hoặc chữ lớn, mở menu làm mất phần đang sửa ở màn Nhân viên, gõ câu lệnh bị nhảy sang Kho, chi nhánh mất nút Hướng dẫn và Nghe nhạc, Báo cáo bị ẩn mà vẫn hiện doanh thu (ca GDM-52 đến 57).
 - Phiếu và Đơn hàng theo mockup (`local/giaodien/phieu.css`): bán, nhập, khách trả, trả NCC, sắp hàng, kiểm tra phiếu, biên lai, chi tiết đơn, danh sách đơn. Ca GDM-62 đến 65. Khác mockup: bước kiểm tra để một cột ở máy tính; mã, màu, size vẫn là ba ô chọn như app; trên điện thoại nút + rồi − nằm trên ô nhập (khách yêu cầu ở CR-052), mã trên 5 size giữ nút thấp như cũ để thấy hai màu cùng lúc (CR-017).
 - Sửa kèm: Chỉ đường từng bước trên điện thoại không mở được bài NVL vì nút đã gom vào ô chọn.
-- Còn lại: bố cục từng màn theo mockup (khách, tiền, báo cáo, sản xuất, vải, chi phí, chi nhánh, cài đặt); đăng nhập, màn chờ, trang 404, trang việc, báo cắt của người cắt; phần Bán vải.
+
+> okie làm tiếp khách, tiền, báo cáo đi nhé
+> làm cho tới khi nào cập nhật giao diện mới xong luôn đi nhé
+
+- Khách, tiền, báo cáo (`tien.css`), sản xuất, vải, NVL, chi phí, chi nhánh, cài đặt, nhân viên (`sanxuat.css`): dải số có số chính, danh sách ngăn bằng đường kẻ, nhóm mục gạch chân. Trên điện thoại, đầu màn còn nút chính và nút Việc khác.
+- Màu và bo góc viết thẳng trong app, trong các script `kamy-*.js` đổi lúc phục vụ (`gdMau`), file gốc không đổi.
+- Đăng nhập, trang không tìm thấy, trang việc của người giao và người cắt (`ngoai.css`), màn chờ, màn cắt riêng `/viec/cat`.
+- Phần Bán vải (`vai.css`, `kamy-vaikhung.js`): menu trái, thanh dưới, tấm Lập phiếu và Thêm; đổi lúc phục vụ, `vai/web` không đổi.
+- Ca GDM-66 đến 72.
+- Khác mockup: Cài đặt vẫn là bảng trượt một cột; danh sách bán nhiều giữ ảnh và vạch tiến độ; màn lập phiếu Bán vải để một cột ở máy tính; ở mỗi mẫu vải không có thêm hai nút Xem mẫu, Bán (bấm cả dòng như cũ).
+- PDF, biên lai xuất ra cũng theo bảng màu mới.

@@ -1,0 +1,34 @@
+/* Trang ngoài app: đăng nhập, trang việc, không tìm thấy trang. Hình chuẩn: design/mockups/dang-nhap.html, viec-*.html, 404.html */
+:root{--ac:#1a56b8;--ac-dam:#123f8a;--ac-nhat:#e9f0fc;--dam:#12233d;--nen:#fff;--nen-2:#f3f5f8;--vien:#dbe0e7;--vien-dam:#7a8494;--chu:#14181f;--chu-2:#525b68;--tot:#176637;--tot-nhat:#e4f3ea;--canh:#7f4b00;--canh-nhat:#fdf0d7;--loi:#b3261e;--loi-nhat:#fce8e6}
+.gd body{font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif;color:var(--chu);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.gd :is(button,input,select,textarea){font-family:inherit;border-radius:6px}.gd button{font-weight:500;border-color:var(--vien-dam);background:var(--nen);color:var(--chu)}
+.gd :is(input,select,textarea){font-size:16px!important;border:1px solid var(--vien-dam)!important}.gd ::placeholder{color:var(--chu-2);opacity:1}
+.gd :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* đăng nhập, 404 */
+.gd[data-kp-page=login] body{background:var(--dam)}.gd[data-kp-page=login] form{width:min(400px,100%);padding:32px 24px;border-radius:8px;box-shadow:none;gap:16px}
+.gd[data-kp-page=login] h1{font-size:28px;font-weight:700}.gd[data-kp-page=login] h1 b{color:inherit;font-weight:700}.gd[data-kp-page=login] h1::after{content:"Đăng nhập";display:block;margin-top:12px;font-size:22px;letter-spacing:0}.gd[data-kp-page=login] form.k404 h1::after{content:"Không tìm thấy trang này"}
+.gd[data-kp-page=login] label{font-weight:500}.gd[data-kp-page=login] input{min-height:44px}
+.gd[data-kp-page=login] :is(form button,.nut){display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--ac);border-radius:6px;background:var(--ac);color:#fff;font-weight:600;text-decoration:none}.gd[data-kp-page=login] :is(button,.nut):hover{background:var(--ac-dam)}
+.gd[data-kp-page=login] .e{font-size:14px;font-weight:500;color:var(--loi)}.gd[data-kp-page=login] small{font-size:14px;color:var(--chu-2)}.gd[data-kp-page=login] p{margin:0}
+.gd[data-kp-page=login] form:has(.e:not(:empty)) input[type=password]{border:2px solid var(--loi)!important}
+/* trang việc */
+.gd[data-kp-page=viec] body{background:var(--nen)}
+.gd header{background:var(--dam);border:0;color:#fff}.gd header div{min-height:56px;padding:6px 16px}.gd h1{font-size:18px;font-weight:700}.gd h1 small{color:#d3dcea}
+.gd a.out{border:1px solid #d3dcea;border-radius:6px;background:none;color:#fff;font-size:15px;font-weight:500}.gd header :focus-visible{outline-color:#fff}
+.gd[data-kp-page=viec] main{padding:16px}.gd h2{margin:32px 0 8px;padding-top:10px;border-top:2px solid var(--chu);font-size:20px;font-weight:700}
+.gd button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}.gd button.p:hover{background:var(--ac-dam)}.gd button:disabled{opacity:1;background:var(--nen-2);border-color:var(--vien);color:var(--chu-2)}
+.gd .tabs{gap:24px;margin:0 0 16px;border-bottom:1px solid var(--vien)}.gd .tabs button.tabs-x,.gd .tabs button{flex:none;padding:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--chu-2);font-size:16px;font-weight:400}.gd .tabs button.on{border-bottom-color:var(--ac);background:none;color:var(--ac);font-weight:600}
+.gd .st{display:block;border-top:1px solid var(--vien)}.gd .st div{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;padding:10px 0;border:0;border-bottom:1px solid var(--vien);border-radius:0;background:none;color:var(--chu-2);font-size:14px;text-align:left}.gd .st b,.gd .st div b{font-size:17px;font-weight:700;color:var(--chu)}
+@media(min-width:640px){.gd .st{display:grid;gap:0;border-bottom:1px solid var(--vien)}.gd .st div{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;border:0}.gd .st b,.gd .st div b{font-size:22px}}
+.gd .card{margin:0;padding:16px 0;border:0;border-bottom:1px solid var(--vien);border-radius:0;background:none}.gd .card .card{padding:12px 0}
+.gd .hd{font-size:16px;font-weight:600}.gd .ln{border-color:var(--vien)}.gd .ln b{font-weight:600}.gd .sub{color:var(--chu-2)}
+.gd .tag{display:inline-flex;align-items:center;gap:6px;border-radius:4px;padding:2px 8px;font-size:14px;font-weight:600;line-height:20px;background:var(--nen-2);color:var(--chu-2)}.gd .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.gd .tag:is(.doing,.open,.wait,.x,.todo){background:var(--canh-nhat);color:var(--canh)}.gd .tag:is(.done,.reported){background:var(--tot-nhat);color:var(--tot)}.gd .tag.cancel{background:var(--loi-nhat);color:var(--loi)}
+.gd .note,.gd .ping{border-radius:6px}.gd .note{background:var(--canh-nhat);color:var(--canh)}.gd .ping{background:var(--tot-nhat);color:var(--tot)}.gd .ping button{min-height:44px;min-width:44px}
+.gd .tel{color:var(--ac);font-weight:600;font-size:16px;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0}.gd .loc{padding:4px 0;border-radius:0;background:none}
+.gd .act button{flex:0 1 auto}@media(max-width:480px){.gd .act button{flex:1 1 auto}}
+.gd .q{border-radius:6px}.gd label.f{font-size:14px;font-weight:500}.gd .seg{gap:0}.gd .seg button{border-radius:0;margin-left:-1px}.gd .seg button:first-child{border-radius:6px 0 0 6px;margin:0}.gd .seg button:last-child{border-radius:0 6px 6px 0}.gd .seg button.on,.gd .mau .on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.gd .pd{border-radius:0;border:0;border-bottom:1px solid var(--vien);padding:12px 0}.gd .pd :is(img,.ph){border-radius:6px;background:var(--nen-2);color:var(--chu-2)}
+.gd .mx :is(th,td){border:0;border-bottom:1px solid var(--vien);padding:8px}.gd .mx th{font-weight:500;color:var(--chu-2)}.gd .mx td.z{color:var(--chu-2)}.gd .mx :is(th,td):first-child{padding-left:0}.gd .gr small{font-size:13px;color:var(--chu-2)}.gd :is(.gr,.gh) input{min-height:44px}
+.gd .gr .ov input,.gd .gh .ov input{border:2px solid var(--loi)!important;background:var(--nen)}.gd .gh .df input{border-color:var(--canh)!important;background:var(--canh-nhat)}
+.gd .ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.gd #off{background:var(--loi)}

@@ -14,7 +14,7 @@ const GUARD = process.argv.includes("--guard"); // bắt buộc mật mã và l�
 // --gd=moi: chạy mọi ca cũ trên giao diện mới (CR-062). Ca cũ tìm nút theo chỗ của bản cũ nên trang mở thêm: bỏ data-gd (Trang chủ và Kho cùng hiện),
 // mở sẵn các khối Sản xuất, hiện đủ nút gốc của #nav ở điện thoại, hiện lại nhóm nút lọc đã thành ô chọn (GDM-61 kiểm ô chọn). Câu kiểm giữ nguyên. Ca có cu:1 kiểm vị trí, màu nút mà CR-062 đã đổi: bỏ qua, GDM-51 kiểm thay. Ca có gd:1 tự lo giao diện mới nên không đụng tới.
 const GD = arg("gd") === "moi", GD_CU = `addEventListener("DOMContentLoaded", () => {
-  document.head.insertAdjacentHTML("afterbegin", "<style>#nav button[data-v]{display:flex!important}.gd .seg.gdcoc.gdcoc:not([hidden]),.gd #v-phieu #gtab.gdcoc.gdcoc{display:flex!important}</style>");
+  document.head.insertAdjacentHTML("afterbegin", "<style>#nav button[data-v]{display:flex!important}.gd .seg.gdcoc.gdcoc:not([hidden]),.gd #v-phieu #gtab.gdcoc.gdcoc{display:flex!important}.gd .gdgom.gdgom.gdgom>.btn:not(.gdvk){display:inline-flex!important}</style>");
   const mo = () => { const k = document.querySelector("#v-kho"); if (!window.kpGd || !k) return; if (k.dataset.gd) delete k.dataset.gd; document.querySelectorAll("#nav .gdan").forEach((b) => b.classList.remove("gdan")); document.querySelectorAll("details.gdsx:not([open])").forEach((d) => { d.open = true; }); };
   new MutationObserver(mo).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-gd", "open"] }); mo();
 });`;

@@ -13,7 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import zlib from "node:zlib";
 import { promisify } from "node:util";
-import { gdOn, gdCss, gdFixed, gdIcon, GD_SCRIPT, GD_DIR, GD_FILES, GD_FONTS, revOf } from "./giaodien.mjs";
+import { gdOn, gdCss, gdFixed, gdMau, gdTrang, gdVai, gdIcon, GD_SCRIPT, GD_SCRIPT_CAT, GD_404, GD_DIR, GD_FILES, GD_FONTS, revOf } from "./giaodien.mjs";
 import { taoKho, conMoi, taoNhatKy } from "./tainhanh.mjs";
 import { MAN_CHO } from "./mancho.mjs";
 import { fileURLToPath } from "node:url";
@@ -239,6 +239,7 @@ const canEnter = (u) => isMember(u) || (!!u?.vai && !u.locked); // đăng nhập
 /* ---------- phần Bán vải (/vai/, CR-037): dữ liệu riêng, dùng chung tài khoản và phiên ---------- */
 const vaiAcc = (u) => { const a = u?.vai ? db[ACCOUNTS]?.[u.uid] || {} : null; return a && { uid: u.uid, username: u.user || u.name, name: u.name || u.user, email: u.email, role: u.vai, locked: u.locked, at: a.at || 0, by: a.by || "" }; };
 const vai = moVai(vaiConfig(process.env, DATA), {
+  gd: gdOn(process.env) ? gdVai : null, // giao diện mới (CR-062)
   who: (req) => vaiAcc(whoAny(req)), get: (uid) => vaiAcc(userByKey(keyOfUid(uid))), sid: (req) => sidOf(req),
   list: () => Object.keys(users).map((k) => vaiAcc(userByKey(k))).filter(Boolean), home: (uid) => isMember(userByKey(keyOfUid(uid))),
 });
@@ -2166,10 +2167,10 @@ const SCRIPT = {
   "/kamy-ungluong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "ungluong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-ungluong.js"))}\n})();\n`, // ứng lương, cùng luật với server (CR-061)
   "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
-  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")) } : {}), // khung giao diện mới (CR-062)
+  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
-const scriptOf = (p) => kho(p, SCRIPT[p]);
+const scriptOf = (p) => kho(p, GD ? () => gdMau(SCRIPT[p]()) : SCRIPT[p]);
 
 // Thay chuỗi trên trang 1,5 MB mất cả giây và chặn mọi máy khác: làm một lần, giữ lại. Dữ liệu riêng của phiếu cắt chèn sau.
 function buildHtml(cut) {
@@ -2179,7 +2180,7 @@ function buildHtml(cut) {
   const end = html.lastIndexOf("</body>");
   if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
-  const gd = GD && !cut; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => GD_SCRIPT + "</body>");
+  const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
     .replace("</head><body>", () => "</head><body>" + MAN_CHO + (gd ? `<style id="gdcss">\n${gdCss()}</style>\n` : "")) // sau bước trên: script của màn chờ không phải chỗ chèn shim
     .replace(/<script src="(\/kamy-[\w-]+\.js)">/g, (m, p) => (Object.hasOwn(SCRIPT, p) ? `<script src="${p}?v=${scriptOf(p).tag}">` : m));
@@ -2212,7 +2213,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...h }); return res.end(x.body);
       }
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(fs.readFileSync(!u ? LOGIN_HTML : VIEC_HTML));
+      return res.end(GD ? kho(!u ? "dang-nhap" : "viec", () => gdTrang(rd(!u ? LOGIN_HTML : VIEC_HTML), !!u)).body : fs.readFileSync(!u ? LOGIN_HTML : VIEC_HTML));
     }
     // CR-011: Nhân viên cắt mở một phiếu của mình, là chính màn cắt hàng của app trên dữ liệu không giá
     if (req.method === "GET" && p === "/viec/cat") {
@@ -2758,6 +2759,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": MIME[file.split(".").pop()] || "application/octet-stream", "Cache-Control": "private, max-age=86400" });
       return fs.createReadStream(file).pipe(res);
     }
+    if (GD && req.method === "GET" && !p.startsWith("/api/") && String(req.headers.accept || "").includes("text/html")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(gdTrang(GD_404)); }
     send(res, 404, { error: "not_found" });
   } catch (e) {
     if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message });

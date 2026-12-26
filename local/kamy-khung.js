@@ -10,6 +10,7 @@
   const nav = $("#nav"), kho = $("#v-kho"), dau = $("header"); if (!nav || !kho || !dau) return;
   const A = () => window.KPAPP, N = () => window.KPTN;
   const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ""}</svg>`;
+  if (window.KPCUT) { window.kpGd = { ic }; return; } // màn cắt của Nhân viên cắt: chỉ dùng icon, không có menu
   const on = (id) => !!$(id)?.classList.contains("on");
   const cur = () => ($("main>section.on")?.id || "v-kho").slice(2);
   const rong = matchMedia("(min-width:1024px)");

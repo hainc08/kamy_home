@@ -8,8 +8,10 @@ import path from "node:path";
 
 export const gdOn = (env) => env.KAMY_GD === "moi";
 export const GD_DIR = path.join(import.meta.dirname, "giaodien");
-const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css"].map((f) => path.join(GD_DIR, f));
-export const GD_FILES = [...CSS, path.join(GD_DIR, "icons.json")]; // tệp đổi thì trang dựng lại
+const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css", "tien.css", "sanxuat.css"].map((f) => path.join(GD_DIR, f));
+const NGOAI = path.join(GD_DIR, "ngoai.css");
+const VAI = ["nen.css", "khung.css", "man.css", "tien.css", "vai.css"].map((f) => path.join(GD_DIR, f));
+export const GD_FILES = [...CSS, NGOAI, VAI.at(-1), path.join(GD_DIR, "icons.json")]; // tệp đổi thì trang dựng lại
 
 const BO = [
   ["vietnamese", "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB"],
@@ -24,6 +26,7 @@ export const gdCss = () => font() + "\n" + CSS.filter((f) => fs.existsSync(f)).m
 
 // Icon Lucide, ghép vào đầu script; script chèn sau mọi script khác của trang
 export const gdIcon = () => `const ICON = ${fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")};\n`;
+export const GD_SCRIPT_CAT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-man.js"></script>\n'; // màn cắt riêng: không có menu, Trang chủ
 export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-man.js"></script>\n';
 // Doanh thu trong khoảng thời gian, đúng cách tính biến rev của renderReport trong app (kể cả bán thanh lý). server.mjs ghép vào đầu kamy-trangchu.js nên không dùng gì bên ngoài.
 export function revOf(moves, from, to, mprod = []) {
@@ -83,11 +86,44 @@ shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtA
     ["SCR.tq.apply(fl);return {el:$('#tonw')", "SCR.tq.apply(fl);window.kpGd?.reveal('#tonw');return {el:$('#tonw')"],
   ],
 };
+// Màu viết thẳng trong app và script đổi về bảng màu của DESIGN.md: đỏ, vàng, xanh lá là trạng thái, màu khác về xanh chàm, xám về bộ xám.
+// Chỉ đổi mã màu #rrggbb và bo góc trên 8px. Giữ dòng THEMES (màu shop chọn), màu hãng khác, và mã màu dùng để so (#d81b60).
+const GIU = new Set(["#d81b60", "#ea4335", "#0068ff", "#1877f2", "#107c41", "#0f9d58", "#8e24aa", "#1e88e5", "#43a047", "#6d4c41", "#c0ca33", "#3949ab", "#f4511e", "#00897b"]);
+export function mauMoi(hex) {
+  const h = hex.toLowerCase(); if (GIU.has(h)) return hex;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m, l = (M + m) / 2;
+  if (h === "#ffffff") return hex;
+  const s = c ? c / (1 - Math.abs(2 * l - 1)) : 0, xam = c < 0.02 || (s < 0.5 && c < 0.17);
+  if (xam) return l < 0.27 ? "#14181f" : l < 0.6 ? "#525b68" : l < 0.78 ? "#7a8494" : l < 0.93 ? "#dbe0e7" : "#f3f5f8";
+  const o = M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4, H = o * 60;
+  const [dam, nhat] = H < 14 || H > 344 ? ["#b3261e", "#fce8e6"] : H < 66 ? ["#7f4b00", "#fdf0d7"] : H < 166 ? ["#176637", "#e4f3ea"] : ["#1a56b8", "#e9f0fc"];
+  return l > 0.92 ? nhat : l > 0.74 ? "#dbe0e7" : dam;
+}
+export const gdMau = (s) => s.split("\n").map((d) => (d.startsWith("const THEMES=") ? d : d.replace(/#[0-9a-f]{6}(?![0-9a-z_-])/gi, mauMoi).replace(/border-radius:([^;}"'`<$]+)/g, (m, v) => "border-radius:" + v.replace(/\b(\d+(?:\.\d+)?)px/g, (x, n) => (+n > 8 ? "8px" : x))))).join("\n");
+// Phần Bán vải (/vai/): đổi lúc phục vụ, tệp trong vai/web giữ nguyên. Nhớ kết quả theo nội dung để không dựng lại mỗi lượt mở.
+const hong = (s) => gdMau(s.replace(/#d81b60/gi, "#1a56b8")), nho = new Map();
+const mot = (k, s, f) => { const x = nho.get(k); if (x?.s === s) return x.r; const r = f(s); nho.set(k, { s, r }); return r; };
+export const gdVai = {
+  css: (s) => mot("css", s, hong), js: (s) => mot("js", s, hong),
+  html: (s) => hong(s).replace(/<link [^>]*fonts\.g[^>]*>/g, "").replace("<html ", '<html class="gd gdv" ').replace("</head>", () => `<style id="gdcss">\n${font()}\n${VAI.map((f) => fs.readFileSync(f, "utf8")).join("\n")}</style>\n</head>`)
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => '<script src="/kamy-vaikhung.js"></script>\n<script src="/kamy-man.js"></script>\n</body>'),
+};
+// Trang ngoài app (đăng nhập, trang việc): thêm lớp gd, phông chữ, ngoai.css; emoji trong trang việc thành icon lúc vẽ.
+const BT = { "📞": "phone", "📍": "map-pin", "🏬": "store", "🏪": "store", "👤": "users", "🚚": "truck", "🔍": "search", "📋": "clipboard-list", "✂": "scissors", "📱": "", "＋": "plus" };
+const btScript = () => {
+  const I = JSON.parse(fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")), B = Object.fromEntries(Object.entries(BT).map(([e, n]) => [e, n && I[n] ? I[n] : ""]));
+  return `<script>(function(){var B=${JSON.stringify(B).replace(/</g, "\\u003c")},R=new RegExp("("+Object.keys(B).join("|")+")\\uFE0F?\\\\s*","u");
+function q(g){var w=document.createTreeWalker(g,NodeFilter.SHOW_TEXT),L=[],n;while(n=w.nextNode())if(R.test(n.data)&&!n.parentElement.closest("script,style,textarea,select"))L.push(n);
+L.forEach(function(n){for(var m;m=R.exec(n.data);){var s=n.splitText(m.index+m[0].length);n.data=n.data.slice(0,m.index);if(B[m[1]]){var t=document.createElement("template");t.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+B[m[1]]+"</svg>";s.before(t.content)}n=s}})}
+q(document.body);new MutationObserver(function(M){M.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.isConnected)q(n)})})}).observe(document.body,{childList:true,subtree:true})})()</script>`;
+};
+export const gdTrang = (html, viec = false) => gdMau(html.replace(/#d81b60|#b3124c/g, "#1a56b8")).replace("<html ", '<html class="gd" ').replace("</head>", () => `<meta name="theme-color" content="#12233d">\n<style>\n${font()}\n${fs.readFileSync(NGOAI, "utf8")}</style>\n</head>`).replace("</body>", () => (viec ? btScript() : "") + "</body>");
+export const GD_404 = '<!DOCTYPE html>\n<html lang="vi" data-kp-page="login">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kamyhome – không tìm thấy trang</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;font-size:16px;line-height:1.5}form{display:grid;background:#fff}h1{margin:0}</style></head>\n<body><form class="k404"><h1>kamyhome</h1><p>Đường dẫn sai hoặc trang đã được chuyển đi.</p><a class="nut" href="/">Về Trang chủ</a></form></body></html>';
 export function gdFixed(html) {
   for (const [nhom, pairs] of Object.entries(GD_FIXES)) for (const [a, b] of pairs) {
     const n = html.split(a).length - 1;
     if (n !== 1) throw new Error(`Giao diện mới, nhóm ${nhom}: chuỗi "${a.slice(0, 60)}" khớp ${n} lần, cần đúng 1`);
     html = html.replace(a, () => b);
   }
-  return html;
+  return gdMau(html);
 }

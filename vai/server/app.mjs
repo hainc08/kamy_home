@@ -649,21 +649,22 @@ async function handle(req, res) {
 
     if (req.method === "GET" && (p === "/" || p === "/index.html")) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-      return res.end(appHtml());
+      return res.end(host?.gd ? host.gd.html(appHtml()) : appHtml()); // host.gd: giao diện mới của Kamyhome (CR-062), chỉ đổi lúc phục vụ
     }
     if (req.method === "GET" && p === "/kamy-shim.js") {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(fs.readFileSync(SHIM));
     }
     if (req.method === "GET" && p === "/app.js") {
-      return sendApp(req, res, STATIC_TYPE.js, appJs());
+      return sendApp(req, res, STATIC_TYPE.js, host?.gd ? host.gd.js(appJs()) : appJs());
     }
     if (req.method === "GET") {
       let name = "";
       try { name = decodeURIComponent(p.slice(1)); } catch {}
       const file = path.join(WEB_DIR, name);
       if (STATIC_NAME.test(name) && path.dirname(file) === WEB_DIR && fs.existsSync(file)) {
-        return sendApp(req, res, STATIC_TYPE[name.split(".").pop().toLowerCase()], fs.readFileSync(file));
+        const css = host?.gd && name === "app.css";
+        return sendApp(req, res, STATIC_TYPE[name.split(".").pop().toLowerCase()], css ? host.gd.css(fs.readFileSync(file, "utf8")) : fs.readFileSync(file));
       }
     }
     if (req.method === "GET" && p === "/robots.txt") {

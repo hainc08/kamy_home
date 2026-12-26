@@ -1,8 +1,13 @@
 // Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
+import path from "node:path";
+import assert from "node:assert/strict";
+import { FIXTURE_DIR } from "../../vai/test/fixtures/shop-basic/index.mjs";
+import { snapshotNumbers } from "../../vai/test/golden/so-lieu.mjs";
 import fs from "node:fs";
 import { ON, shop, only } from "./c-quyen.mjs";
 import { mkAcc } from "../helpers.mjs";
 import { env, PHONE } from "./lib.mjs";
+import { DB as CATDB, team, give } from "./z-nguoicat.mjs";
 import { tc, eq, yes, has, base, prod, units, move } from "./tc.mjs";
 
 const DO = fs.readFileSync(new URL("./do-giaodien.js", import.meta.url), "utf8");
@@ -153,6 +158,15 @@ export const SEEDH = () => { const t = Date.now(), b = VAI(); return { ...b, bra
   moves: { ...b.moves, th1: move("out", [["Đen", "S", 1, 0]], { partner: "k1", at: t - 4000 }), th2: move("out", [["Đen", "M", 1, 0]], { partner: "k1", at: t - 5000 }), cu: move("out", [["Đen", "M", 3, 200000]], { partner: "k1", at: t - 3 * 864e5 }) },
   mprod: { tl: { op: "dmg", kind: "sell", lines: [{ code: "AO-01", color: "Đen", qty: 1 }], total: 150000, at: t - 6000 } },
   picks: { p1: { status: "open", partner: "k1", by: "x", at: t, lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 1 }] }, p2: { status: "open", partner: "k1", by: "x", at: t, lines: [{ code: "AO-01", color: "Đen", size: "M", qty: 1 }] } } }; };
+// Đủ hàng ở xưởng, vải, NVL, khoản chi, thu chi, chi nhánh: dùng cho các màn sản xuất, tiền, chi nhánh
+export const SEEDG = () => { const t = Date.now(), b = SEEDH(), L = (c, q, to, o = {}) => ({ code: "AO-01", color: c, qty: q, to, ...o }), D = 864e5;
+  return { ...b, products: { ...b.products, "AO-01": { ...b.products["AO-01"], bom: undefined } },
+    munits: { ...b.munits, mx: { stage: "may", name: "Xưởng may gia công Hoàng Phát Biên Hòa Đồng Nai" } },
+    mprod: { ...b.mprod, c1: { op: "in", stage: "cat", from: "", lines: [L("Đen", 300, "CUT"), L("Trắng", 120, "CUT")], at: t - 5 * D }, m1: { op: "in", stage: "may", from: "CUT", lines: [L("Đen", 180, "m1", { rate: 22000 }), L("Trắng", 60, "mx", { rate: 22000 })], at: t - 4 * D }, g1: { op: "move", stage: "may", from: "m1", lines: [L("Đen", 90, "g1", { wage: 22000 })], wage: 1980000, at: t - 2 * D } },
+    cutords: { k1: { lines: [{ code: "AO-01", color: "Đen", qty: 50 }], status: "open", at: t - D } },
+    capital: { e1: { kind: "exp", cat: "Điện, nước, mạng", amount: 2450000, paid: false, at: t - D }, e2: { kind: "exp", cat: "Mặt bằng", amount: 18000000, method: "bank", at: t - 9 * D }, v1: { kind: "cap", cat: "Góp vốn", amount: 350000000, method: "bank", at: t - 20 * D }, l1: { kind: "exp", cat: "Lương nhân viên", emp: "Lan", amount: 7800000, method: "cash", at: t - 3 * D } },
+    payments: { y1: { partner: "k1", amount: 300000, dir: "in", method: "cash", at: t - D }, y2: { partner: "kd", amount: 1000000000, dir: "in", method: "bank", at: t - 2 * D }, y3: { partner: "n1", amount: 400000, dir: "out", method: "bank", at: t - 3 * D } },
+    bmoves: { x1: { br: "q1", type: "in", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 26, cost: 100000, unit: 0 }], at: t - 6 * D, by: "x" }, x2: { br: "q1", type: "out", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 4, cost: 100000, unit: 185000 }], paidNow: 740000, method: "cash", at: t - 1000, by: "x" } } }; };
 const O6 = [
   ["Bán hàng", ["Bán / Xuất", "Phiếu sắp hàng", "Đơn hàng", "Khách, nhà cung cấp", "Khách trả hàng", "Bán thanh lý"]],
   ["Kho", ["Kho, mã hàng", "Chi tiết hàng tồn kho", "Nhập hàng", "Trả hàng NCC", "Nhập tồn đầu kỳ"]],
@@ -336,4 +350,68 @@ tc("GDM-64", "CR-062", "Cao", "Kiểm tra phiếu, biên lai: đủ ô, nút Ti�
 });
 tc("GDM-65", "CR-062", "Cao", "Điện thoại: Chỉ đường khoanh ô chọn khi nút nằm trong nhóm đã gom", { ...GD, seed: SEEDH(), given: "Màn Chi phí ở 375px", steps: "Tìm nút Nguyên vật liệu theo cách của Chỉ đường", expect: "Trả ô chọn để khoanh, nút gốc để bấm; máy tính thì không can thiệp" }, async ({ p }) => {
   await san(p); await doi(p, 375); await p.ev("show('phieu');setType('inv');0"); const f = () => p.run(async () => { await T.sl(400); return [kpGd.coc('[data-it="mat"]')?.tagName || "", kpGd.coc('[data-it="mat"]', 1)?.dataset.it || ""]; }); eq(await f(), ["SELECT", "mat"], "điện thoại"); await doi(p, 1440); eq(await f(), ["", ""], "máy tính");
+});
+
+/* ---------- khách, tiền, sản xuất, chi nhánh, trang ngoài app (tien.css, sanxuat.css, ngoai.css) ---------- */
+const PR = (t, o = "out") => `show('phieu');setType('prod');PRD.tab='${t}';PRD.op='${o}';renderProd()`, IV = (t) => `show('phieu');setType('inv');IV.tab='${t}';renderInv()`;
+const DU = [["Khách", "show('khach')"], ["Thu chi", "show('tien')"], ["Báo cáo", "show('baocao')"], ["Nhân viên", "show('nhanvien')"], ["Tạo mã", "show('them')"], ["Bàn giao", "show('chat')"], ["SX tổng quan", PR("all")], ["SX cắt", PR("cat", "in")], ["SX may giao", PR("may", "in") + ";mAdd('AO-01')"], ["SX may trả", PR("may")], ["SX giặt", PR("giat")], ["SX hoàn thiện", PR("ht")],
+  ["CP tổng quan", IV("all")], ["CP khoản chi", IV("cap")], ["CP NVL", IV("mat")], ["CP giá thành", IV("cost")], ["Khách Một", "openPartner('k1')"], ["NCC Một", "openPartner('n1')"], ["Thu tiền", "payForm('k1','in')"], ["Tồn quỹ", "tqView()"], ["Kết sổ", "ksView()"], ["Vốn thực tế", "vtView()"], ["Vốn ban đầu", "voView()"], ["Khách đang nợ", "recvAll()"], ["Shop đang nợ", "debtAll()"],
+  ["Cài đặt", "openSettings()"], ["Các chi nhánh", "brHome()"], ["Một chi nhánh", "brView('q1')"], ["Chi tiết mã", "openProduct('AO-01')"], ["Sửa mã", "editProduct('AO-01')"], ["Tồn đầu kỳ", "otView()"], ["Sửa khách", "editPartner('k1')"]];
+for (const [n, w] of [["a", 375], ["b", 1440]]) tc("GDM-66" + n, "CR-062", "Cao", `Màn khách, tiền, sản xuất, chi nhánh, cài đặt ở ${w}px: vùng chạm, cỡ chữ, bo góc, viền đúng quy tắc`, { ...GD, seed: SEEDG(), ms: 110000, given: "Có hàng ở xưởng, khoản chi, chi nhánh", steps: DU.map((x) => x[0]).join(", "), expect: "Nút từ 44px, chữ từ 13px, bo góc tới 8px, không viền nét đứt, không vạch màu bên trái, không cuộn ngang" }, async ({ p }) => {
+  await san(p); await nap(p); await doi(p, w); const L = [];
+  for (const [t, m] of DU) { await p.ev("sheetDirty=false;close()"); await p.ev(m + ";0"); const r = await p.run(async () => { await T.sl(380); const g = document.querySelector("#ov.on #sh") || document.querySelector("main>section.on"), d = gdDo(g), o = [], X = [...g.querySelectorAll("*")].filter(T.vis), c = (e) => getComputedStyle(e), ten = (e) => e.tagName + "." + (e.id || e.className);
+    if (d.tran || g.scrollWidth > g.clientWidth + 1) o.push("cuộn ngang"); for (const k of ["nho", "tp", "cat", "bo"]) if (d[k].length) o.push(k + " " + d[k].slice(0, 4)); const chu = d.chu.filter((x) => x !== "Đóng 0px"); if (chu.length) o.push("chữ " + chu.slice(0, 4)); // nút đóng là dấu ×, chữ giữ cho máy đọc
+    for (const e of X) { if (c(e).borderTopStyle === "dashed" && parseFloat(c(e).borderTopWidth)) o.push("nét đứt " + ten(e)); if (parseFloat(c(e).borderLeftWidth) > 2 && !e.matches(".sw")) o.push("vạch trái " + ten(e)); } return [...new Set(o)]; }); if (r.length) L.push(`${t}: ${r.join("; ")}`); }
+  eq(L, [], "các màn");
+});
+tc("GDM-67", "CR-062", "Cao", "Điện thoại: đầu màn còn nút chính và Việc khác; bấm thì hiện đủ nút gốc, Chỉ đường vẫn tìm được", { ...GD, seed: SEEDG(), given: "Màn Khách ở 375px", steps: "Bấm Việc khác, bấm Đơn vị vận chuyển; mở máy tính", expect: "Mở đúng màn; máy tính hiện sẵn mọi nút, không có Việc khác" }, async ({ p }) => {
+  await san(p); await doi(p, 375); const r = await p.run(async () => { show("khach"); await T.sl(500); const h = document.querySelector("#v-khach .hrow"), th = () => [...h.children].filter(T.vis).map(T.n), a = th(), n = [...h.querySelectorAll(".btn:not(.gdvk)")].filter((b) => !b.hidden).length, b = [...h.querySelectorAll(".btn")].find((x) => /vận chuyển/.test(x.textContent)); b.id ||= "thu-vc";
+    const c = kpGd.coc("#" + b.id)?.className || "", d = kpGd.coc("#" + b.id, 1) === b; h.querySelector(".gdvk").click(); await T.sl(100); const e = th().length === n + 1; b.click(); await T.sl(500); return [a.length, a.some((x) => /Thêm mới/.test(x)), a.some((x) => /Việc khác/.test(x)), /gdvk/.test(c), d, e, /vận chuyển/i.test(document.querySelector("#sh").innerText)]; });
+  eq(r, [2, true, true, true, true, true, true], "điện thoại"); await p.ev("sheetDirty=false;close()"); await doi(p, 1440);
+  eq(await p.run(async () => { await T.sl(300); const h = document.querySelector("#v-khach .hrow"); return [T.vis(h.querySelector(".gdvk")), [...h.querySelectorAll(".btn:not(.gdvk)")].filter((b) => !b.hidden).every(T.vis)]; }), [false, true], "máy tính");
+});
+tc("GDM-68", "CR-062", "Cao", "Máy tính: màn chi nhánh vẫn có menu trái, bấm mục nào sang đúng màn đó", { ...GD, ...PC, seed: SEEDG(), given: "Chủ shop đang xem Cửa hàng Q1", steps: "Bấm Báo cáo ở menu trái", expect: "Đóng màn chi nhánh, mở Báo cáo" }, async ({ p }) => {
+  await san(p); await co(p); eq(await p.run(async () => { __ev("brView('q1')"); await T.sl(500); const b = document.querySelector('#nav [data-v="baocao"]'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + 20, r.top + 10)?.closest("button") === b; b.click(); await T.sl(500); return [t, __ev("cur()"), !!T.q("#ov.on #brw")]; }), [true, "baocao", false], "menu");
+});
+tc("GDM-69", "CR-062", "Cao", "Đăng nhập, không tìm thấy trang, trang việc giao, việc cắt: đúng màu, đủ vùng chạm, không emoji, không tràn", { ...GA, given: "Có đăng nhập, một phiếu cắt đã giao", steps: "Mở từng trang ở 320, 375, 768, 1440px", expect: "Không lỗi nào" }, async ({ s, page }) => {
+  const t = await team(s, CATDB()), g = await mkAcc(s.base, t.own, { user: "giao", name: "Bạn giao", role: "ship" }); await give(s, t, "k1", "cat1"); const L = [];
+  for (const [ten, url, ck, lam] of [["đăng nhập", "/", ""], ["404", "/khong-co", ""], ["việc giao", "/", g.cookie], ["tìm mã", "/", g.cookie, async () => { await T.sel('[data-tab="kho"]'); await T.until(() => T.q('[data-k="q"]')); T.set('[data-k="q"]', "ao-01"); await T.sel('[data-pd="AO-01"]'); await T.sl(200); }], ["việc cắt", "/", t.cat1.cookie], ["màn cắt", "/viec/cat?id=k1", t.cat1.cookie]]) {
+    const p = await page({ raw: true, ...(ck ? { cookie: ck } : {}) }); await p.goto(url); if (ten === "màn cắt") await p.run(() => T.until(() => document.querySelectorAll("#mlines input").length, 15000, "màn cắt")); else await p.run(() => T.until(() => T.q("form,.st,#m .empty"), 8000, "trang")); await p.run(() => T.sl(400)); if (lam) await p.run(lam); await nap(p);
+    for (const w of [320, 375, 768, 1440]) { await doi(p, w); const r = await p.run(async () => { await T.sl(200); const d = gdDo(document.body), o = []; if (!document.documentElement.classList.contains("gd")) o.push("thiếu lớp gd"); if (d.tran) o.push("tràn " + d.tran); d.nho = d.nho.filter((x) => !x.startsWith("attf ")); for (const k of ["nho", "chu", "tp", "cat", "bo", "emoji"]) if (d[k].length) o.push(k + " " + d[k].slice(0, 4)); if (/216, 27, 96/.test([...document.querySelectorAll("body *")].map((e) => getComputedStyle(e).backgroundColor + getComputedStyle(e).color).join())) o.push("còn màu hồng"); return o; }); if (r.length) L.push(`${ten} ${w}: ${r.join("; ")}`); }
+    if (process.env.GD_ANH) { await doi(p, 375); await p.shot(`${process.env.GD_ANH}/${ten.replace(/\s/g, "-")}-375.png`); await doi(p, 1440); await p.shot(`${process.env.GD_ANH}/${ten.replace(/\s/g, "-")}-1440.png`); }
+  }
+  eq(L, [], "các trang");
+});
+
+/* ---------- phần Bán vải (vai.css, kamy-vaikhung.js) ---------- */
+const GV = { ...GA, env: { ...GA.env, VAI_DB: "file" }, ms: 110000 }, ngu = (ms) => new Promise((r) => setTimeout(r, ms));
+// Mở /vai/ với bộ dữ liệu mẫu shop-basic, quyền Admin
+async function moVai(s, page) {
+  const { own } = await shop(s, null, base()), on = async () => { for (let i = 0; i < 100; i++) { if ((await (await fetch(s.base + "/healthz")).json()).vai === "on") return; await ngu(100); } throw new Error("Bán vải không chạy"); };
+  await on(); const db = path.join(s.dir, "vai", "db"); for (const f of fs.readdirSync(FIXTURE_DIR)) fs.copyFileSync(path.join(FIXTURE_DIR, f), path.join(db, f)); await s.restart(); await on();
+  const p = await page({ cookie: own, raw: true }); await p.S("Page.navigate", { url: s.base + "/vai/" });
+  for (let i = 0; !(await p.run(() => !!window.T && window.__kamy?.loaded === true && document.querySelector("#who").textContent.includes("·")).catch(() => false)); i++) { if (i > 150) throw new Error("Bán vải không nạp xong"); await ngu(100); } await nap(p); return { p, own };
+}
+const VM = [["Kho", "#nav [data-v=kho]"], ["Bán", "[data-go=ban]"], ["Nhập", "[data-go=nhap]"], ["Khách trả", "#hq [data-q=ret]"], ["Trả NCC", "#hq [data-q=rs]"], ["Chốt sổ", "#hq [data-q=close]"], ["Chi nhánh", "#hbr"], ["Số dư kỳ trước", "#fob"], ["Kiểm kê", "#fkk"], ["Thêm mẫu", "#fnew"], ["Chi tiết mẫu", "#klist [data-fab]"], ["Khách", "#nav [data-v=khach]"], ["Phiếu", "#nav [data-v=don]"], ["Thu chi", "#nav [data-v=thuchi]"], ["Báo cáo", "#nav [data-v=baocao]"], ["Bàn giao", "#nav [data-v=bangiao]"], ["Tài khoản", "#nav [data-v=nhanvien]"], ["Cài đặt", "#gear"], ["Tài khoản của tôi", "#who"], ["Hướng dẫn", "#help"]];
+for (const [n, W] of [["a", [320, 375]], ["b", [768, 1440]]]) tc("GDM-70" + n, "CR-062", "Cao", `Bán vải: ${VM.length} màn ở ${W.join(", ")}px đúng quy tắc`, { ...GV, given: "Dữ liệu mẫu Bán vải", steps: VM.map((x) => x[0]).join(", "), expect: "Vùng chạm, cỡ chữ, tương phản, bo góc đạt; không emoji, không tràn, không lỗi" }, async ({ s, page }) => {
+  const { p } = await moVai(s, page), L = [];
+  for (const w of W) { await doi(p, w); for (const [t, q] of VM) { const r = await p.run(async (q) => {
+    document.querySelector("#nav [data-v=kho]").click(); await T.sl(60); const b = document.querySelector(q); if (!b) return ["thiếu " + q]; b.click(); await T.sl(230);
+    const g = document.querySelector("#ov2.on #sh2") || document.querySelector("#ov.on .shw") || document.querySelector("main>section.on"), d = gdDo(g), o = []; if (d.tran || document.documentElement.scrollWidth > innerWidth) o.push("tràn");
+    for (const k of ["nho", "chu", "tp", "cat", "bo", "emoji"]) if (d[k].length) o.push(k + " " + d[k].slice(0, 4)); return o; }, q); if (r.length) L.push(`${w} ${t}: ${r.join("; ")}`); } }
+  eq(L, [], "các màn"); eq(p.errors || [], [], "lỗi trang");
+});
+tc("GDM-71", "CR-062", "Cao", "Bán vải: menu trái, thanh dưới, tấm Lập phiếu và Thêm mở đúng màn như nút gốc", { ...GV, given: "Admin mở Bán vải", steps: "Máy tính bấm từng mục; điện thoại mở Lập phiếu, Thêm", expect: "Đúng màn, đúng mục đang mở, đúng tên trên thanh đầu; Esc đóng tấm và trả focus" }, async ({ s, page }) => {
+  const { p } = await moVai(s, page); await doi(p, 1440);
+  eq(await p.run(async () => { const o = [], cur = () => document.querySelector("main>section.on").id.slice(2), n = (t) => [...document.querySelectorAll("#nav .gdnav")].find((b) => b.textContent.trim() === t && !b.hidden);
+    for (const t of ["Bán vải", "Nhập vải", "Khách trả lại", "Phiếu", "Khách, công nợ", "Thu chi", "Báo cáo", "Bàn giao", "Tài khoản", "Kho vải"]) { n(t).click(); await T.sl(150); o.push([t, cur(), document.querySelector("#nav [aria-current]")?.textContent.trim() === t]); }
+    n("Đơn đặt hàng NCC").click(); await T.sl(250); o.push(["po", cur(), /đặt hàng/i.test(document.querySelector("#ov.on #sh")?.textContent || "")]); document.querySelector('#nav [data-gdg="so"]').click(); await T.sl(50); n("Chốt sổ").click(); await T.sl(250); o.push(["chot", cur(), /Chốt sổ/.test(document.querySelector("#ov.on #sh")?.textContent || "")]); return o; }),
+  [["Bán vải", "ban", true], ["Nhập vải", "nhap", true], ["Khách trả lại", "nhap", true], ["Phiếu", "don", true], ["Khách, công nợ", "khach", true], ["Thu chi", "thuchi", true], ["Báo cáo", "baocao", true], ["Bàn giao", "bangiao", true], ["Tài khoản", "nhanvien", true], ["Kho vải", "kho", true], ["po", "nhap", true], ["chot", "kho", true]], "máy tính");
+  await doi(p, 375);
+  eq(await p.run(async () => { document.querySelector("#nav [data-v=kho]").click(); await T.sl(150); const d = [...document.querySelectorAll("#nav>.gdday")].filter(T.vis).map((b) => b.innerText.trim()), l = document.querySelector('[data-gdm="lap"]'); l.click(); await T.sl(80); const m = [...document.querySelectorAll("#gdtam .gdmuc")].map((b) => b.textContent.trim()); document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); const e = [!document.querySelector("#gdtam"), document.activeElement === l];
+    document.querySelector('[data-gdm="them"]').click(); await T.sl(80); [...document.querySelectorAll("#gdtam .gdmuc")].find((b) => /Báo cáo/.test(b.textContent)).click(); await T.sl(200); return [d, m, e, document.querySelector("main>section.on").id, document.querySelector("#gdten").textContent]; }),
+  [["Kho vải", "Phiếu", "Lập phiếu", "Khách", "Thêm"], ["Bán vải", "Nhập vải", "Khách trả lại", "Trả vải lỗi NCC", "Đơn đặt hàng NCC"], [true, true], "v-baocao", "Báo cáo"], "điện thoại");
+});
+tc("GDM-72", "CR-062", "Cao", "Bán vải giao diện mới: số liệu khớp từng số bản gốc", { ...GV, given: "Dữ liệu mẫu Bán vải", steps: "Mở Bán vải, so bộ số chuẩn", expect: "Tồn, công nợ, quỹ, vốn, lãi lỗ, lương không đổi" }, async ({ s, page }) => {
+  const { p } = await moVai(s, page), want = JSON.parse(fs.readFileSync(new URL("../../vai/test/golden/shop-basic.snapshot.json", import.meta.url), "utf8")), { errors, ...w } = want.chinh; { const { errors: e, ...g } = await p.run(`(${snapshotNumbers})(window.__kamy)`); assert.deepEqual(g, w); }
 });

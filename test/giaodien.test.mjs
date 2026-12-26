@@ -2,7 +2,8 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { startServer } from "./helpers.mjs";
-import { gdCss, gdFixed, gdOn, revOf } from "../local/giaodien.mjs";
+import fs from "node:fs";
+import { gdCss, gdFixed, gdMau, gdOn, gdTrang, mauMoi, revOf } from "../local/giaodien.mjs";
 
 const mo = [];
 const chay = async (env) => { const s = await startServer({ env: { KAMY_AUTH: "none", ...env } }); mo.push(s); return s; };
@@ -27,6 +28,7 @@ test("bật thì CSS nằm thẳng trong trang, sau màn chờ, không tải t�
 test("CSS mới giữ đúng quy tắc", () => {
   const c = gdCss();
   assert.ok(!/gradient|backdrop-filter|light-dark\(|color-mix\(/.test(c));
+  for (const f of ["ngoai.css", "vai.css"]) { const x = fs.readFileSync(new URL("../local/giaodien/" + f, import.meta.url), "utf8"); assert.ok(!/gradient|backdrop-filter|light-dark\(|color-mix\(/.test(x), f); }
   for (const [, n] of c.matchAll(/border-radius:\s*(\d+)px/g)) assert.ok(+n <= 8, "bo góc " + n);
   assert.ok(c.includes("--ac:#1a56b8"));
 });
@@ -56,4 +58,20 @@ test("revOf: doanh thu đúng cách tính của màn Báo cáo", () => {
   assert.equal(revOf(mv, 0, 10), 100);
   assert.equal(revOf(mv, 0, 10, [{ op: "dmg", at: 6, total: 30 }, { op: "dmg", at: 12, total: 9 }, { op: "ot", at: 6, total: 9 }]), 130, "cộng bán thanh lý như Báo cáo");
   assert.equal(revOf([], 0, 10), 0);
+});
+test("mauMoi: đỏ, vàng, xanh lá là trạng thái; màu khác về xanh chàm; xám về bộ xám; giữ màu hãng", () => {
+  for (const [a, b] of [["#dc2626", "#b3261e"], ["#b45309", "#7f4b00"], ["#15803d", "#176637"], ["#a21caf", "#1a56b8"], ["#2563eb", "#1a56b8"], ["#fef2f2", "#fce8e6"], ["#0f172a", "#14181f"], ["#ffffff", "#ffffff"], ["#d81b60", "#d81b60"], ["#0068ff", "#0068ff"]]) assert.equal(mauMoi(a), b, a);
+});
+test("gdMau: chỉ đổi mã màu và bo góc trên 8px, giữ dòng THEMES và id giống mã màu", () => {
+  assert.equal(gdMau("a{color:#dc2626;border-radius:16px 4px}\nconst THEMES=[['#dc2626','Đỏ']]\n$('#abcdef-x')"), "a{color:#b3261e;border-radius:8px 4px}\nconst THEMES=[['#dc2626','Đỏ']]\n$('#abcdef-x')");
+});
+test("404: trình duyệt nhận trang, API vẫn nhận JSON; không bật thì như cũ", async () => {
+  const g = (s, p, a) => fetch(s.base + p, { headers: { Accept: a } });
+  const r = await g(moi, "/khong-co", "text/html"); assert.equal(r.status, 404); assert.match(await r.text(), /Về Trang chủ/);
+  for (const [s, p, a] of [[moi, "/api/khong-co", "text/html"], [moi, "/khong-co", "*/*"], [cu, "/khong-co", "text/html"]]) { const x = await g(s, p, a); assert.equal(x.status, 404); assert.deepEqual(await x.json(), { error: "not_found" }); }
+});
+test("đăng nhập, trang việc: chỉ thêm kiểu, không đụng form và script; không bật thì giống tệp gốc", async () => {
+  const goc = fs.readFileSync(new URL("../local/login.html", import.meta.url), "utf8"), m = gdTrang(goc);
+  assert.match(m, /<html class="gd" lang="vi"|<html class="gd"/); assert.ok(!m.includes("#d81b60"));
+  const s = (h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => x[1]).join(""), f = (h) => h.match(/<form[\s\S]*<\/form>/)[0]; assert.equal(s(m), s(goc)); assert.equal(f(m), f(goc));
 });

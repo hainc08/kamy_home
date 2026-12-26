@@ -342,4 +342,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-059 | Màn chờ lúc mở app | `06` BR-TD-06 đến 08 |
 | CR-060 | Theo dõi vải ở trang chủ | `03` BR-VAI-13 đến 15 |
 | CR-061 | Ứng lương nhân viên | `04` BR-LG-04 đến 08 |
-| CR-062 | Giao diện mới đợt 1 (bật bằng `KAMY_GD=moi`) | `06` BR-GM-01 đến 10 |
+| CR-062 | Giao diện mới (bật bằng `KAMY_GD=moi`) | `06` BR-GM-01 đến 14 |
