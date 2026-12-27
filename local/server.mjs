@@ -2203,7 +2203,18 @@ const HTML_FIXES = {
     ["khi giao hàng cho nhà may, NVL tự trừ theo định mức.", "khi giao may, giao hoàn thiện, NVL tự trừ theo định mức."],
     ["→ <b>${esc(mName(u))}</b>: ${ls.reduce(", "→ <b>${esc(mName(u))}</b>${d.lg?.[u]?' · Lô '+(+d.lg[u]):''}: ${ls.reduce("],
     ["window.salAI=salAI;window.KPTN=", "window.KPNG={get MP(){return MP},get MU(){return MU},get MATS(){return MATS},get BOM(){return BOM},get P(){return P},get PRD(){return PRD},get SORD(){return SORD},get db(){return db},get me(){return me},set dirty(v){sheetDirty=v},R:k=>R(k),qtyIn:v=>qtyIn(v),fq:n=>fq(n),normOf:m=>normOf(m),bomMats:(c,b)=>bomMats(c,b),cmOf:c=>cmOf(c),cmList:(c,o)=>cmList(c,o),cmRows:o=>cmRows(o),mName:u=>mName(u),costOf:c=>costOf(c),toast:(...a)=>toast(...a),writeErr:e=>writeErr(e),invSoon:()=>invSoon(),sheet:x=>sheet(x),close:()=>close(),renderInv:()=>renderInv(),pen0:(c,s)=>penPer(c,s)};\n{const _b=mtBuild,_h=mtHTML,_u=mtUpd,_s=mtSaveBom,_p=penPer,_i=invMats;mtBuild=function(L){return window.kpNg?kpNg.build(L,_b):_b.apply(this,arguments)};mtHTML=function(MT){const r=_h.apply(this,arguments);return window.kpNg?kpNg.html(MT,r):r};mtUpd=function(MT){const r=_u.apply(this,arguments);window.kpNg&&kpNg.upd(MT);return r};mtSaveBom=async function(MT){return window.kpNg?kpNg.save(MT):_s.apply(this,arguments)};KPNG.pen0=(c,s)=>_p(c,s);window.penPer=penPer=function(c,s){const v=_p.apply(this,arguments);return window.kpNg&&v>0?Math.max(0,v-kpNg.cho(c,s)):v};invMats=function(){const r=_i.apply(this,arguments);try{window.kpNg&&kpNg.nhac()}catch{}return r}}\nwindow.salAI=salAI;window.KPTN="],
+  ],  // CR-069: tiền bán lại vải, NVL vào Tồn quỹ, chi tiết Tồn quỹ, Kết sổ (LỆCH-10, Q15); trước đây chỉ vào lãi
+  ban_lai_quy: [
+    ["if(ok(d)&&d.op==='dmg'&&d.kind!=='gift')add(d,+d.total||0)}catch{}", "if(ok(d)&&d.op==='dmg'&&d.kind!=='gift')add(d,+d.total||0)}catch{}try{for(const x of MMV)if(ok(x)&&x.xr?.kind==='sell')add({method:x.xr.method,at:x.at},+x.xr.amount||0)}catch{}"],
+    ["add('Bán thanh lý hàng hỏng',d,+d.total)}catch{}", "add('Bán thanh lý hàng hỏng',d,+d.total)}catch{}try{for(const x of MMV)if(ok(x)&&x.xr?.kind==='sell')add('Bán lại vải, NVL',x.xr,+x.xr.amount||0)}catch{}"],
+    ["o.tl=(o.tl||0)+(+d.total)}", "o.tl=(o.tl||0)+(+d.total)}if(typeof MMV!=='undefined')for(const x of MMV)if(x.xr?.kind==='sell'&&x.status!=='deleted'&&inR(x.at))o.cin[x.xr.method==='transfer'?'transfer':'cash']+=+x.xr.amount||0;"],
   ],
+  // CR-069: ô Đã trả ngay lớn hơn tiền phiếu thì báo; trước đây máy tự cắt bớt nên sửa phiếu giảm là quỹ tự tăng. Phiếu bằng tệ giữ như cũ (tổng tiền đổi theo tỷ giá hôm trả)
+  tra_qua_phieu: [
+    ["PD=type==='buy'?mmPd(T0):0;", "PD=type==='buy'?mmPd(T0):0;if(type==='buy'&&!FULL&&!(TG&&TG.on)&&numIn($('#mmpaid')?.value||'')>T0+1)return ivT('Số tiền trả lớn hơn tiền hàng '+money(T0)+'. Sửa lại số tiền trả; phần trả thêm ghi ở nút Trả tiền nhà cung cấp.',7000);"],
+    ["PD=SID?pd(TS):TS;", "PD=SID?pd(TS):TS;if(SID&&!FULL&&!(TF&&TF.on)&&numIn($('#fbpaid').value)>TS+1)return ivT('Số tiền trả lớn hơn tiền hàng '+money(TS)+'. Sửa lại số tiền trả; phần trả thêm ghi ở nút Trả tiền nhà cung cấp.',7000);"],
+  ],
+
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2253,7 +2264,7 @@ const SCRIPT = {
   "/kamy-nvlgiao.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "nvlgiao.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-nvlgiao.js"))}\n})();\n`, // NVL trừ theo khâu (CR-068)
   "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
-  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
+  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-danhba.js": () => `(function () {\n${rd(path.join(HERE, "danhba.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-danhba.js"))}\n})();\n`, "/kamy-socai.js": () => `(function () {\n${rd(path.join(HERE, "socai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-socai.js"))}\n})();\n`, "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
 const scriptOf = (p) => kho(p, GD ? () => gdMau(SCRIPT[p]()) : SCRIPT[p]);

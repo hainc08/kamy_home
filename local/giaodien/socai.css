@@ -1,0 +1,27 @@
+/* Sổ công nợ dạng bảng (CR-070): kẻ ô như Excel, cuộn ngang trong khung, cột mã hoặc cột ngày đứng yên */
+.gd .sokh{overflow-x:auto;max-width:100%;border:1px solid var(--vien);border-radius:6px;margin:0 0 16px;-webkit-overflow-scrolling:touch}
+.gd .sotb{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.gd .sotb :is(th,td){padding:8px;border-right:1px solid var(--vien);border-bottom:1px solid var(--vien);text-align:left;vertical-align:top;white-space:nowrap;background:var(--nen)}
+.gd .sotb :is(th,td):last-child{border-right:0}.gd .sotb tfoot td{border-bottom:0;font-weight:700;background:var(--nen-2)}
+.gd .sotb thead th{background:var(--dam);color:#fff;font-weight:600;font-size:13px;border-color:var(--dam-2)}
+.gd .sotb :is(th,td).r{text-align:right}.gd .sotb small{display:block;font-size:13px;font-weight:400;color:var(--chu-2);white-space:normal;min-width:88px;max-width:260px}.gd .sotb .r small{margin-left:auto;min-width:0;white-space:nowrap}
+.gd .sotb .dinh{position:sticky;left:0;z-index:1}.gd .sotb .som th{background:var(--ac-nhat);color:var(--chu);font-weight:600}.gd .sotb .som span{position:sticky;left:8px}
+.gd .sotb .sol,.gd .sotb small.sol{color:var(--loi)}.gd .sotb td>b{font-weight:600}
+.gd .sotb :is([data-mdoc2],[data-mpy],[data-ord],[data-payid],[data-ivd],[data-ispd],[data-bdoc]){cursor:pointer}
+@media(hover:hover){.gd .sotb :is(tr[data-mdoc2],tr[data-mpy],tr[data-payid],tbody[data-ord],tbody[data-payid],tbody[data-ivd],tbody[data-ispd],tbody[data-bdoc]):hover td{background:var(--nen-2)}}
+.gd .sotb:not(.het) .soan{display:none}.gd .sotb td .btn{margin-top:4px}
+.gd .sotab{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 12px;border-bottom:1px solid var(--vien-dam)}
+.gd .sotab button{min-height:48px;padding:0 8px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font:inherit;font-size:16px;color:var(--chu-2);cursor:pointer}
+.gd .sotab [aria-selected=true]{color:var(--ac);font-weight:700;border-color:var(--ac)}
+.gd .somoi{border-top:1px solid var(--vien);border-bottom:1px solid var(--vien);margin:12px 0;padding:8px 0}.gd .somoi h3{margin:0 0 4px!important;font-size:14px;font-weight:600;color:var(--chu-2)}
+.gd .somd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;min-height:44px;font-size:15px}.gd .somd[data-mdoc2],.gd .somd[data-mpy],.gd .somd[data-ord],.gd .somd[data-payid],.gd .somd[data-ivd],.gd .somd[data-ispd],.gd .somd[data-bdoc]{cursor:pointer}
+.gd .somd time{color:var(--chu-2);font-size:13px}.gd .somd span{overflow-wrap:anywhere}.gd .somd b{white-space:nowrap;font-weight:600}.gd .somn{font-style:normal;font-size:13px;font-weight:600;color:var(--canh);background:var(--canh-nhat);border-radius:4px;padding:1px 6px}
+.gd .sohis>div.sokh{padding:0}.gd #muv [data-sop]>h3,.gd #muv [data-sop]>div>h3{margin:16px 0 8px!important}
+.gd .pdfdoc .sokh{overflow:visible}.gd .pdfdoc .sotb .dinh{position:static}
+.gd .sonam{font-style:normal}.gd .somd{padding:4px 0}
+@media(max-width:639px){
+  .gd .sotb{font-size:13px;line-height:18px}.gd .sotb :is(th,td){padding:8px 5px}.gd .sotb thead th{white-space:normal;vertical-align:bottom;min-width:34px}.gd .sonam{display:none}
+  .gd .sotb small{min-width:56px;max-width:120px}.gd .sotb .r small{white-space:normal;min-width:0}.gd .sotb :is(th,td).dinh{max-width:112px}.gd .sotb td.dinh>b{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:639px){.gd .sotb :is(th,td){padding:8px 4px}.gd .sotb thead th{min-width:28px}.gd .sotb td.sol,.gd .sotra td{white-space:normal}.gd .sotra :is(td,th).r{white-space:nowrap}}
+.gd .tot>.isep{grid-column:1/-1;height:0}

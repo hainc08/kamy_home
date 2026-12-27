@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 685 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 702 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -612,6 +612,21 @@ File `test/ui/z-congdoan.mjs`, 4 ca.
 | CGD-03 | CR-020 nghiệm thu 3, quy tắc 4 | Cao | Đang cầm hàng ở công đoạn đã bỏ tích thì vẫn hiện; mã chưa khai, chưa từng sản xuất thì hiện đủ | AO-01 chỉ tích May nhưng In Thêu A đang cầm 20 | Hàng cắt giao đi → thêm AO-01 | Vẫn hiện In, thêu |
 | CGD-04 | CR-020 quy tắc 1, 4 | Vừa | Form mã hàng có hàng ô công đoạn; mã cũ chưa khai gợi ý theo công đoạn đã qua; bỏ tích thì ẩn ô giá, lưu thì nhớ | AO-01 chưa khai, đã từng giao nhà may | Sửa mã AO-01 → xem hàng Công đoạn của mã này → bỏ tích Giặt → Lưu | Chỉ May được tích sẵn; ô giá giặt ẩn; mã lưu công đoạn May |
 
+## Rà soát công nợ (CR-069): mỗi loại nợ đi hết vòng đời tạo, sửa, trả tiền, sửa lần trả, xóa, khôi phục. Sau mỗi bước quỹ, nợ, kho đổi đúng số, Vốn thực tế khớp lãi.
+
+File `test/ui/z-congno.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CNO-01 | CR-069 | Cao | Khách và nhà cung cấp hàng: sửa phiếu, trả tiền, sửa và xóa lần trả, khôi phục | Kho có 50 cái giá vốn 90.000 | Bán nợ, sửa phiếu, thu nợ, sửa lần thu, xóa, khôi phục, khách trả hàng rồi sửa, hủy; nhập hàng nợ, sửa, trả nhà cung cấp, sửa, xóa, khôi phục, trả hàng rồi sửa, hủy | Sau từng bước quỹ, kho, nợ đúng số |
+| CNO-02 | CR-069 | Cao | Nhà gia công: tiền công, đền, trả công; sửa, xóa, khôi phục | Xưởng May cầm 30 cái, công 20.000 | Trả 10 cái, sửa tiền công, trả công, xóa lần trả, khôi phục; trả 8 hỏng 2 có đền, xóa phiếu, khôi phục | Nợ xưởng và quỹ đúng từng bước |
+| CNO-03 | CR-069 | Cao | Nhà cung cấp NVL: mua có trả trước một phần, sửa, trả tiền, trả hàng, bán lại; xóa, khôi phục | Chỉ còn 100 cuộn giá 20.000, nợ 2.000.000 | Mua 10 trả 50k, sửa còn 5, trả nợ, xóa lần trả, khôi phục, trả lại NCC 4 cuộn, xóa, khôi phục, bán lại 2, xóa, khôi phục | Nợ, quỹ, NVL đúng từng bước |
+| CNO-04 | CR-069 | Cao | Chi nhánh: bán nợ, sửa, thu nợ, xóa, khôi phục; khách trả hàng rồi sửa | Q1 có 10 cái giá vốn 90.000 | Bán 4 nợ trả 100k, sửa còn 3, thu nợ 200k, xóa, khôi phục, khách trả 1, sửa thành 2, xóa, khôi phục | Nợ, quỹ, tồn chi nhánh đúng từng bước |
+| CNO-05 | CR-069 | Cao | Chi nhánh nhập hàng nhà cung cấp có nợ: sửa, trả nợ, hủy | Q1 có 10 cái | Q1 nhập 5 × 90.000 trả 50.000; sửa còn 4; trả nợ 100.000; hủy phiếu | Nợ nhà cung cấp, quỹ, tồn chi nhánh đúng từng bước |
+| CNO-06 | CR-069 | Cao | Mọi màn hiện cùng một số nợ của từng người | Khách, NCC hàng, NCC NVL, xưởng, khách chi nhánh đều đang nợ | Mở lần lượt danh bạ, chi tiết, tổng công nợ, Vốn thực tế | Cùng một số |
+| CNO-07 | CR-069 | Cao | Ô Đã trả ngay lớn hơn tổng phiếu mua NVL, nhập vải: báo, không tự cắt bớt | Mua 10 cuộn 200.000, đã trả đủ | Sửa phiếu còn 5 cuộn, giữ số đã trả 200.000, Lưu; rồi sửa Đã trả thành 100.000 | Lần đầu báo số trả lớn hơn tiền hàng, phiếu giữ nguyên; lần sau lưu được |
+| CNO-08 | CR-069 | Cao | Đổi khách trên phiếu đã lưu, thanh toán ngay trên phiếu mua, bán và trả vải theo cây | Kho, NVL, vải có sẵn | Bán nợ khách một rồi đổi sang khách hai; mua chỉ nợ, bấm Thanh toán, sửa thêm số lượng, xóa, khôi phục; bán vải, trả vải, xóa, khôi phục | Nợ chuyển đúng người, quỹ và nợ đúng từng bước |
+
 ## CR-041: cước nhập vải nợ bên vận chuyển riêng; nợ nhà cung cấp vải bằng tệ hiện cả tệ và đồng
 
 File `test/ui/z-cuoc.mjs`, 6 ca.
@@ -624,6 +639,22 @@ File `test/ui/z-cuoc.mjs`, 6 ca.
 | CU-04 | CR-041 cước bằng tệ | Cao | Cước 100 tệ nợ Xe Tùng: hiện tệ và đồng, trả theo tỷ giá hôm trả, giá vốn theo tiền thực trả |  | Nhập V1 100 m × 10 tệ × 3.500, cước 100 tệ; trả Xe Tùng 40 tệ × 3.600; mở sửa phiếu, lưu | Nợ NCC 3.500.000, Xe Tùng 350.000 (100 tệ); trả xong quỹ −144.000, còn 60 tệ, giá 38.540; sửa không lệch |
 | CU-05 | CR-041 nghiệm thu 5 | Cao | Phiếu cũ giữ cước trong nợ NCC; sửa phiếu và chọn bên vận chuyển thì mới tách | Phiếu cũ 4.000.000 gồm cước 500.000 | Xem số; mở sửa, lưu không chọn; mở sửa, chọn Xe Hải, lưu | Nợ NCC 4.000.000 tới khi chọn Xe Hải; rồi 3.500.000 và 500.000 |
 | CU-06 | CR-041 trả đủ ngay | TB | Trả đủ cước lúc nhập, không chọn bên vận chuyển: quỹ trừ ngay, không vào chi phí, không sửa thẳng được khoản tiền |  | Nhập vải cước 500.000 bấm Trả đủ cước; mở khoản tiền ở Chi phí, vốn | Quỹ −500.000, chi phí 0, nợ NCC 3.500.000; khoản tiền không có nút Sửa, Xóa |
+
+## Danh bạ dưới Trang chủ, số đỏ giao dịch mới (CR-071)
+
+File `test/ui/z-danhba.mjs`, 9 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SO-01a | CR-070 | Cao | Nhà gia công: mục Đang cầm và Tổng thể, bảng khớp số đang cầm và tiền công (pc) | Xưởng May nhận 100 rồi 50, trả 80, hỏng 2, đã trả 1.300.000, trừ đền 90.000 | Mở nhà gia công; bấm Tổng thể công nợ; bấm một dòng | Mục đầu: còn cầm 68; mục sau: đã trả ở trên, chưa trả ở dưới, tổng 1.620.000; dòng mở phiếu |
+| SO-01b | CR-070 | Cao | Nhà gia công: mục Đang cầm và Tổng thể, bảng khớp số đang cầm và tiền công (phone) | Xưởng May nhận 100 rồi 50, trả 80, hỏng 2, đã trả 1.300.000, trừ đền 90.000 | Mở nhà gia công; bấm Tổng thể công nợ; bấm một dòng | Mục đầu: còn cầm 68; mục sau: đã trả ở trên, chưa trả ở dưới, tổng 1.620.000; dòng mở phiếu |
+| SO-02a | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (pc) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
+| SO-02b | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (phone) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
+| SO-03 | CR-070 | Cao | Nhân viên không có quyền tiền công xưởng: bảng nhà gia công không có tiền | Nhân viên chỉ có quyền xem sản xuất | Mở nhà gia công, mục Tổng thể | Có mã, số lượng, ngày; không có đơn giá, tiền, lần trả tiền |
+| DB-01a | CR-071 | Cao | Danh bạ: đủ khách, chi nhánh, NCC, nhà gia công; có giao dịch mới thì hiện số đỏ và lên đầu, mở xem thì hết (pc) | Đã dùng app từ trước | Bán hai đơn cho Khách Một từ máy khác; bấm vào Khách Một; quay lại | Hiện số 2, đứng đầu; mở xem xong hết số; tải lại trang vẫn hết |
+| DB-01b | CR-071 | Cao | Danh bạ: đủ khách, chi nhánh, NCC, nhà gia công; có giao dịch mới thì hiện số đỏ và lên đầu, mở xem thì hết (phone) | Đã dùng app từ trước | Bán hai đơn cho Khách Một từ máy khác; bấm vào Khách Một; quay lại | Hiện số 2, đứng đầu; mở xem xong hết số; tải lại trang vẫn hết |
+| DB-02 | CR-071 | Cao | Danh bạ theo quyền: không xem khách thì không có khách; không có quyền tiền công thì không hiện tiền | Nhân viên chỉ xem sản xuất | Mở Trang chủ | Chỉ có nhà gia công, không có số tiền |
+| DB-03 | CR-071 | Vừa | Danh bạ dài: kéo xuống thì hiện tiếp, thanh xanh vẫn đứng yên trên đầu | 130 khách | Kéo xuống cuối | Đủ mọi người, thanh xanh ở mép trên |
 
 ## CR-056: màn báo cắt tự chọn lại vải, định mức để trống cho người cắt điền
 
@@ -971,6 +1002,14 @@ File `test/ui/z-sltong.mjs`, 10 ca.
 | SLT-07 | CR-047 | Cao | Chi nhánh bán, khách trả theo size khi màu ở SL tổng | Q1 Đen SL tổng 8 | Bán Đen M 3, khách trả Đen S 1 | SL tổng còn 5 rồi 6; đủ size trên màn |
 | SLT-08 | CR-047, CR-004 | Cao | Chuyển sang chi nhánh theo size, mỗi nơi tính theo cách đang để | Kho Đen SL tổng 30, Q1 Đen S 2 | Chuyển Đen S 10, hai bên xác nhận | Kho SL tổng 20, Q1 Đen S 12 |
 | SLT-09 | CR-046 | Cao | Máy khác bán cùng mã: ô đang gõ không mất con trỏ, màn không nhảy | Đang gõ số ở màn bán | Máy khác bán Trắng S 2 | Con trỏ, số đang gõ giữ nguyên; số còn thành 10 |
+
+## Sổ công nợ dạng bảng ở giao diện mới (CR-070): số trong bảng phải bằng số app đang tính, chỗ bấm cũ còn nguyên
+
+File `test/ui/z-socai.mjs`, 0 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+
 
 ## CR-046: mã sai định dạng báo đúng ký tự sai; mã vải chưa có số lượng sửa được đủ ô như lúc tạo
 

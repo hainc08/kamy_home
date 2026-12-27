@@ -64,3 +64,13 @@
 
 /* Chọn nơi làm việc */
 .gd #cnwork select{font-weight:400;padding:0 12px}.gd #cnwork{gap:0;font-weight:400}
+/* Danh bạ dưới danh sách việc (CR-071) */
+.gd #gddb{flex:0 0 100%;min-width:0;max-width:860px;margin-top:24px}.gd #gddb h2{font-size:19px;margin:0 0 8px}.gd #gddb h3{font-size:14px;font-weight:600;color:var(--chu-2);margin:16px 0 0}
+.gd .gddbn{display:flex;gap:8px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}.gd .gddbn button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);color:var(--chu);font:500 15px var(--font)}
+.gd .gddbn [aria-pressed=true]{background:var(--ac-nhat);border-color:var(--ac);color:var(--ac);font-weight:600}
+.gd #gddb em{min-width:22px;height:22px;padding:0 6px;border-radius:50%;background:#d92d20;color:#fff;font:600 13px/22px var(--font);text-align:center}
+.gd .gddbl>button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;align-content:center;width:100%;min-height:76px;padding:10px 0;border:0;border-bottom:1px solid var(--vien);background:none;color:var(--chu);text-align:left;font-family:var(--font)}
+.gd .gddbl>button:hover{background:var(--nen-2)}.gd .gddbl .gdtron{grid-row:1/4;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--nen-2);color:var(--chu-2)}.gd .gddbl .gdtron .ic{width:22px;height:22px}
+.gd .gddbl .gdtron.kh{background:#e6effb;color:#1a56b8}.gd .gddbl .gdtron.cn{background:#e4f3ea;color:#176637}.gd .gddbl .gdtron.gc{background:#fdeee2;color:#b5420e}
+.gd .gddbl b{grid-column:2;font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}.gd .gddbl .viec b{font-weight:700}.gd .gddbl small{grid-column:2;font-size:14px;line-height:1.4;color:var(--chu-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gd .gddbl .viec small{color:var(--chu)}
+.gd .gddbl time{grid-column:3;grid-row:1;font-size:14px;color:var(--chu-2);text-align:right}.gd .gddbl em{grid-column:3;grid-row:2;justify-self:end}.gd .gddbc{padding:12px 0;font-size:14px;color:var(--chu-2)}

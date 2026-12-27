@@ -9,7 +9,7 @@ import path from "node:path";
 // Trang dev trên Hostinger (KAMY_ENV=production kèm KAMY_NOINDEX=1) mặc định bật, KAMY_GD=cu để tắt. Bản chính thức và máy cá nhân chỉ bật khi KAMY_GD=moi.
 export const gdOn = (env) => { const v = String(env.KAMY_GD ?? "").trim(); return v ? v === "moi" : env.KAMY_ENV === "production" && env.KAMY_NOINDEX === "1"; };
 export const GD_DIR = path.join(import.meta.dirname, "giaodien");
-const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css", "tien.css", "sanxuat.css"].map((f) => path.join(GD_DIR, f));
+const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css", "tien.css", "sanxuat.css", "socai.css"].map((f) => path.join(GD_DIR, f));
 const NGOAI = path.join(GD_DIR, "ngoai.css");
 const VAI = ["nen.css", "khung.css", "man.css", "tien.css", "vai.css"].map((f) => path.join(GD_DIR, f));
 export const GD_FILES = [...CSS, NGOAI, VAI.at(-1), path.join(GD_DIR, "icons.json")]; // tệp đổi thì trang dựng lại
@@ -28,7 +28,7 @@ export const gdCss = () => font() + "\n" + CSS.filter((f) => fs.existsSync(f)).m
 // Icon Lucide, ghép vào đầu script; script chèn sau mọi script khác của trang
 export const gdIcon = () => `const ICON = ${fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")};\n`;
 export const GD_SCRIPT_CAT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-man.js"></script>\n'; // màn cắt riêng: không có menu, Trang chủ
-export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-lo.js"></script>\n<script src="/kamy-man.js"></script>\n';
+export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-lo.js"></script>\n<script src="/kamy-danhba.js"></script>\n<script src="/kamy-socai.js"></script>\n<script src="/kamy-man.js"></script>\n';
 // Doanh thu trong khoảng thời gian, đúng cách tính biến rev của renderReport trong app (kể cả bán thanh lý). server.mjs ghép vào đầu kamy-trangchu.js nên không dùng gì bên ngoài.
 export function revOf(moves, from, to, mprod = []) {
   let r = 0; const trong = (x) => (x.at || 0) >= from && (x.at || 0) <= to;
@@ -63,7 +63,7 @@ export const GD_FIXES = {
   ],
   // Cửa đọc cho kamy-khung.js, kamy-trangchu.js: toàn bộ script app nằm trong một khối { }. Số liệu gọi đúng hàm của app, không tính lại.
   cua_doc: [
-    ["window.salAI=salAI;window.KPTN=", `window.KPGD={lo:{ed:()=>R('m_edit'),done:()=>R('m_done'),when:t=>when(t),units:st=>mUnits(st),hold:u=>Math.max(0,mSum(MH[u])),navMark:(f,a)=>navMark(f,a),sheet:x=>sheet(x),close:()=>close(),toast:(...a)=>toast(...a),trkUnit:u=>trkUnit(u),them:st=>mUnitForm(null,st),boLoc:()=>{PRD.loc=null;renderMLines()},
+    ["window.salAI=salAI;window.KPTN=", `window.KPGD={db:{ok:k=>k==='cong'?!!R('m_pay'):!myBr()&&khOk(k),get me(){return me},get PA(){return PA},get MV(){return MV},get PY(){return PY},get BRS(){return BRS},get BM(){return BM},get BPY(){return BPY},get MSUP(){return MSUP},get MMV(){return MMV},get MSPAY(){return MSPAY},get MU(){return MU},get MP(){return MP},get MPY(){return MPY},get luong(){return SORD},tenCd:k=>STG[k]||'',brLoad:()=>brLoad(),balance:i=>balance(i),brBal:(b,i)=>brBal(b,i),owe:i=>supStat(i).owe,mOwe:i=>mOwe(i),hold:u=>mSum(MH[u]),moKhach:i=>openPartner(i),moKhachCn:(b,i)=>brPartner(b,i),moCn:i=>brView(i),moNcc:i=>supView(i),moXuong:i=>mUnitView(i)},lo:{ed:()=>R('m_edit'),done:()=>R('m_done'),when:t=>when(t),units:st=>mUnits(st),hold:u=>Math.max(0,mSum(MH[u])),navMark:(f,a)=>navMark(f,a),sheet:x=>sheet(x),close:()=>close(),toast:(...a)=>toast(...a),trkUnit:u=>trkUnit(u),them:st=>mUnitForm(null,st),boLoc:()=>{PRD.loc=null;renderMLines()},
 dst:(st,codes)=>{const o={codes:PRD.codes,dst:PRD.dst,all:PRD.kpCdAll};PRD.codes=codes;PRD.dst=[];PRD.kpCdAll=false;try{return mDstOf(st)}finally{PRD.codes=o.codes;PRD.dst=o.dst;PRD.kpCdAll=o.all}},
 giao:async o=>{if(!R('m_edit')||o.tab==='ht'&&!R('m_done'))return toast('Bạn chưa được cấp quyền mục này');if(!await leaveOk('Chuyển trang'))return;try{close()}catch{}show('phieu');setType('prod');mReset();PRD.tab=o.tab;PRD.op='out';PRD.src=o.src;PRD.dst=o.dst?[o.dst]:[];PRD.loc=o.codes||null;if(o.dst)for(const k in o.q||{}){const i=k.lastIndexOf('|'),c=k.slice(0,i),m=k.slice(i+1),n=Math.min(o.q[k],Math.max(0,+((MH[o.src]||{})[c]||{})[m]||0));if(n>0)PRD.q[k+'|'+o.dst]=String(n)}renderProd();const h=$('#v-phieu>h2');if(h)h.textContent=mOpLab(o.tab,'out');scrollTo(0,0)}},get MMV(){return MMV},get MATS(){return MATS},get MU(){return MU},get PA(){return PA},get CO(){slLoad();return CO},mCut:()=>mSum(MH.CUT),flow:()=>SFLOW(),cdTen:k=>cstNm(k),cdRieng:k=>cstIs(k),trk:st=>trkView(st),coList:()=>coList(),cutView:()=>cutView(),nhapTP:async()=>{if(!R('m_edit'))return trkView('ht');if(!await leaveOk('Chuyển trang'))return;try{close()}catch{}show('phieu');setType('prod');mReset();PRD.tab='ht';PRD.op='out';const us=mUnits('ht').filter(([u])=>mSum(MH[u])>0);if(us.length===1)PRD.src=us[0][0];renderProd();const h=$('#v-phieu>h2');if(h)h.textContent=mOpLab('ht','out');scrollTo(0,0)},navs:()=>NAVS.length,kf:()=>KF,xoaTim:()=>{KF='';$('#q').value='';renderKho()},boLoc:()=>{KF='';renderKho()},cmd:t=>isCmd(t),get pv(){return pv},get MV(){return MV},get P(){return P},get PK(){return PK},get MP(){return MP},hong:()=>canType('out')||R('m_edit')?Object.values(dmgPool()).reduce((a,q)=>a+Math.max(0,q),0):0,soKhachNo:()=>pv.partners?rcvRows().filter(r=>r.parts.some(x=>x[1]>0)).length:0,fabLow:()=>fabLow(),get loaded(){return loaded},R:k=>R(k),total:p=>total(p),money:v=>money(v),mTot:()=>mTot(),cut:()=>mSum(MH.CUT),fabL:()=>fabL(),fabCan:()=>fabCan(),
 quy:()=>R('y_fund')&&R('i_view')&&R('r_profit')&&pv.reports&&pv.partners?tqData(Date.now()).all:null,moQuy:()=>tqView(),
@@ -75,6 +75,13 @@ shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtA
   chon_lo: [
     ["function mReset(keepTab){", "function mReset(keepTab){PRD.loc=null;"],
     ["let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();", "let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();if(PRD.loc&&!toks.length){const n=codes.length;codes=codes.filter(c=>PRD.loc.includes(c));if(codes.length<n)$('#msug').innerHTML=`<button type=\"button\" class=\"btn g s\" data-loboloc>Hiện cả ${n-codes.length} mã khác đang ở đây</button>`}"],
+  ],
+  // Sổ công nợ dạng bảng (kamy-socai.js, CR-070): chạy sau khi app vẽ xong màn, đưa đúng dữ liệu app dùng để tính nợ
+  so_cai: [
+    ["try{uvMore(id)}catch{}return r}}", "try{uvMore(id)}catch{}window.kpSo?.xuong({id,docs:MP,pays:MPY.filter(y=>y.unit===id),paid:mPaid(id),nd:ndOf('mu',id),pay:R('m_pay')});return r}}"],
+    ["pdfBtn('Công nợ',()=>partnerPdf(),", "window.kpSo?.khach({id,cust,tab,ms,ys,sgn,amt,loai:TYPES,loc:inR,dau:(cust?1:-1)*paNd(id),dauAt:p.ndAt,ten:y=>PAYLAB[payKind(y)],noi:b=>brName(b)});pdfBtn('Công nợ',()=>partnerPdf(),"],
+    ["pdfBtn('Cong no NCC '+s.name,", "window.kpSo?.ncc({id,mua:B,tra:MMV.filter(x=>x.xr&&x.xr.kind==='ret'&&x.xr.sup===id),pays:P,mats:MATS,sup:mvSup,paid:bPaid,goc:x=>window.kpTg?kpTg.gross(x):'',dau:ndOf('sup',id),dauAt:s.ndAt});pdfBtn('Cong no NCC '+s.name,"],
+    ["pdfBtn('Cong no '+p.name+' '+brName(id),", "window.kpSo?.chiNhanh({id:pid,ms:BM.filter(m=>m.br===id&&m.partner===pid&&m.status!=='deleted'),ys:BPY.filter(y=>y.br===id&&y.partner===pid&&y.status!=='deleted'),amt:bAmt,loai:BRSH,loc:x=>(x.at||0)>=f&&(x.at||0)<=t,dau:p.ndBr===id?Math.round(+p.nd||0):0,dauAt:p.ndAt,xoa:R('y_del')});pdfBtn('Cong no '+p.name+' '+brName(id),"],
   ],
   // Dòng đơn hàng: tách từng phần để máy tính xếp thành cột, điện thoại xếp hai dòng (phieu.css). Chữ và số giữ nguyên.
   don_hang: [

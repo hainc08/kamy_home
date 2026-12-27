@@ -264,7 +264,7 @@ Tình trạng 25/12/2026: MVP-1 xong; MVP-3 đã chạy ở trang dev, chưa d�
 | Q11 | Tên miền chính thức? (Bản demo không đăng nhập đã bỏ từ 19/12/2026) | Chủ shop / PM |
 | Q12 | AI trên bản web đã làm (CR-035, Cloudflare). Còn chờ: dùng thử rồi chốt gói | Chủ dự án |
 | Q13 | Danh sách email chủ shop và nhân viên để tạo tài khoản khi chuyển. | Chủ shop |
-| Q15 [LỆCH-10] | Tiền bán lại vải, NVL đang tính vào lãi nhưng không cộng vào Tồn quỹ (như app gốc). Có cộng vào Tồn quỹ như bán thanh lý không? | Chủ shop |
+| Q15 [LỆCH-10] | Tiền bán lại vải, NVL đang tính vào lãi nhưng không cộng vào Tồn quỹ (như app gốc). Có cộng vào Tồn quỹ như bán thanh lý không? **Đã xử lý 27/12/2026 (CR-069): cộng vào Tồn quỹ, Kết sổ**, theo cho phép "nếu có vấn đề tự sửa và báo cáo lại" của khách | Chủ shop |
 | Q14 | Ảnh trên claude.ai: khách có thể tự tải về (khi còn quyền) để đưa lên web mới không? | Chủ shop + IT |
 
 ## 13. Đề xuất mở rộng (để khách quyết định)
@@ -349,3 +349,6 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-066 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | `06` BR-GM-05, 15, 16 |
 | CR-067 | Trang chủ dạng danh sách, thanh dưới tám mục | `06` BR-GM-02 đến 04, 17 đến 19 |
 | CR-068 | Chọn lô để giao, NVL trừ theo khâu, số lô giặt | `03` BR-SX-07, BR-SX-07b, BR-NVL-05, 05c, 05d; `06` BR-GM-20 |
+| CR-069 | Rà soát công nợ, giao dịch | `03` BR-NVL-04; `05` Tồn quỹ |
+| CR-070 | Sổ công nợ dạng bảng | `06` BR-GM-21 |
+| CR-071 | Danh bạ dưới Trang chủ | `06` BR-GM-22 |

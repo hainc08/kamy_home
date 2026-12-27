@@ -158,3 +158,4 @@ tc("TT-11", "CR-024 câu 1 22/12", "Vừa", "Giá vốn FIFO tính lỗi: hàng 
   eq(await p.ev("(RCOST={err:'giả lập',line:{},imp:{},loss:{},D:{},dmg:{}},Math.round(f14ProdLoss(0,Date.now()+1e6).prod))"), 56000, "hao hụt sản xuất khi rcBuild lỗi (đã trừ tiền đền 40.000)");
   await p.ev("(RCOST=null,1)");
 });
+export { DB2, snap, slip, pr, br, mm, cap, sup, newest, delOrd, delProd, delMat, brd, NUM, diff, FULL }; // dùng lại ở z-congno.mjs

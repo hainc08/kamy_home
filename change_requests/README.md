@@ -73,6 +73,9 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-066](2026-12-26-thanh-xanh-the-ma.md) | 26/12/2026 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | Không đổi công thức | Rồi, 26/12/2026 | Đã merge vào dev — commit ea324a5, ngày 27/12/2026 |
 | [CR-067](2026-12-27-trang-chu-danh-sach.md) | 27/12/2026 | Trang chủ dạng danh sách, thanh dưới tám mục | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit a942c4a, ngày 27/12/2026 |
 | [CR-068](2026-12-27-chon-lo-nvl-theo-khau.md) | 26/12/2026 | Chọn lô để giao, NVL trừ lúc giao may và giao hoàn thiện, số lô giặt | Đổi thời điểm trừ NVL; giá thành không đổi | Rồi, 27/12/2026 | Đã merge vào dev — commit 64167cc, ngày 27/12/2026 |
+| [CR-069](2026-12-27-ra-soat-cong-no.md) | 26/12/2026 | Rà soát công nợ, giao dịch | Tồn quỹ cộng tiền bán lại vải, NVL | Rồi, 27/12/2026 | Chưa merge vào dev |
+| [CR-070](2026-12-27-so-cong-no-dang-bang.md) | 26/12/2026 | Sổ công nợ dạng bảng | Không đổi công thức | Rồi, 27/12/2026 | Chưa merge vào dev |
+| [CR-071](2026-12-27-danh-ba-trang-chu.md) | 26/12/2026 | Danh bạ dưới Trang chủ, số đỏ giao dịch mới | Không đổi công thức | Rồi, 27/12/2026 | Chưa merge vào dev |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -96,6 +99,9 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-066 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-067 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-068 | Đã merge vào dev (27/12/2026) |
+| Chưa xếp đợt | CR-069 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-070 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-071 | Chưa merge vào dev |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 

@@ -114,7 +114,7 @@
     window.kpTc?.hen(); if (!kho.dataset.gd || mode() === "kho") return;
     if (window.KPGD?.kf() || $("#q").value.trim()) mode("kho");
   }
-  const O_HOME = "#gdds,#kpxpick,#kpbbar", O_KHO = "#kp,#list,#tonw,#kptv,#gdbao,.bar,#qpin,#qhint,#gdkhac";
+  const O_HOME = "#gdds,#gddb,#kpxpick,#kpbbar", O_KHO = "#kp,#list,#tonw,#kptv,#gdbao,.bar,#qpin,#qhint,#gdkhac";
   // Chuyển sang chế độ có phần tử đó. Trả phần tử nếu nó là nút ẩn vẫn bấm hộ được, không thì null (người gọi tự đợi nó hiện)
   function reveal(sel) {
     let e = null; try { e = $$(sel).find((x) => !x.hidden) || null; } catch {} if (!e) return null;
