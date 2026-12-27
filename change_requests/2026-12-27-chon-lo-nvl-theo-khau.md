@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 26/12/2026 (mục 51 B)
 - Người yêu cầu: khách, chủ dự án chuyển
 - Spec đã chốt: Rồi (27/12/2026, chủ dự án duyệt đề xuất đợt 3, kể cả cách xử lý NVL cũ chưa tích)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 64167cc, ngày 27/12/2026
 
 ## Yêu cầu (nguyên văn)
 
