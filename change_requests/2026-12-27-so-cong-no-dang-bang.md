@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 26/12/2026 (mục 52, 53)
 - Người yêu cầu: khách, chủ dự án chuyển
 - Spec đã chốt: Rồi (27/12/2026, chủ dự án cho bắt đầu đợt 4)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 1c73400, ngày 27/12/2026
 
 ## Yêu cầu (nguyên văn)
 
