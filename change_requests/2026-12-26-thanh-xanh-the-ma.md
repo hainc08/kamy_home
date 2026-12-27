@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 26/12/2026
 - Người yêu cầu: khách, chủ dự án chuyển (đợt 2 của các mục 51 đến 57: mục 51 C, D, E, mục 55, mục 56; số mục của khách không trùng số CR)
 - Spec đã chốt: Rồi (26/12/2026, chủ dự án duyệt "làm đợt 2")
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit ea324a5, ngày 27/12/2026
 
 ## Yêu cầu (nguyên văn)
 

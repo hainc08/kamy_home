@@ -70,7 +70,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-063](2026-12-26-gia-von-sua-phieu.md) | 26/12/2026 | Số tiền đúng khi sửa giá, hủy, khôi phục phiếu cũ; khoản đền đi theo phiếu | Giá vốn, lãi theo giá mới; phiếu cũ bị lệch nằm ở Cần kiểm tra | Rồi, 26/12/2026 | Đã merge vào dev — commit d252118, 1ce4599, ngày 26/12/2026 |
 | [CR-064](2026-12-26-bat-buoc-gia.md) | 26/12/2026 | Giao xưởng, xưởng trả, mua NVL, vải phải có giá mới xác nhận | Không còn phiếu 0 đồng ngoài ý muốn | Rồi, 26/12/2026 | Đã merge vào dev — commit d252118, ngày 26/12/2026 |
 | [CR-065](2026-12-26-phieu-cho-cat.md) | 26/12/2026 | Phiếu chờ cắt mở ra có sẵn mã, màu, size, vải | Không đổi công thức | Rồi, 26/12/2026 | Đã merge vào dev — commit d252118, ngày 26/12/2026 |
-| [CR-066](2026-12-26-thanh-xanh-the-ma.md) | 26/12/2026 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | Không đổi công thức | Rồi, 26/12/2026 | Chưa merge vào dev |
+| [CR-066](2026-12-26-thanh-xanh-the-ma.md) | 26/12/2026 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | Không đổi công thức | Rồi, 26/12/2026 | Đã merge vào dev — commit ea324a5, ngày 27/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -91,7 +91,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-045 đến CR-049 | Đã code (25/12/2026) |
 | Chưa xếp đợt | CR-050, CR-051, CR-052, CR-053, CR-054, CR-055, CR-056, CR-057, CR-058, CR-059, CR-060, CR-061 | Đã code (25/12/2026) |
 | Chưa xếp đợt | CR-063, CR-064, CR-065 | Đã merge vào dev (26/12/2026) |
-| Chưa xếp đợt | CR-066 | Đã code (26/12/2026) |
+| Chưa xếp đợt | CR-066 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
