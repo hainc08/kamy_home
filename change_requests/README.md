@@ -76,7 +76,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-069](2026-12-27-ra-soat-cong-no.md) | 26/12/2026 | Rà soát công nợ, giao dịch | Tồn quỹ cộng tiền bán lại vải, NVL | Rồi, 27/12/2026 | Đã merge vào dev — commit 1c73400, ngày 27/12/2026 |
 | [CR-070](2026-12-27-so-cong-no-dang-bang.md) | 26/12/2026 | Sổ công nợ dạng bảng | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit 1c73400, ngày 27/12/2026 |
 | [CR-071](2026-12-27-danh-ba-trang-chu.md) | 26/12/2026 | Danh bạ dưới Trang chủ, số đỏ giao dịch mới | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit 1c73400, ngày 27/12/2026 |
-| [CR-072](2026-12-27-quet-ma-qr.md) | 26/12/2026 | Quét mã QR: mã hàng, chuyển khoản ngân hàng | Không đổi công thức | Rồi, 27/12/2026 | Chưa merge vào dev |
+| [CR-072](2026-12-27-quet-ma-qr.md) | 26/12/2026 | Quét mã QR: mã hàng, chuyển khoản ngân hàng | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit 6a00a20, ngày 27/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -103,7 +103,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-069 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-070 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-071 | Đã merge vào dev (27/12/2026) |
-| Chưa xếp đợt | CR-072 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-072 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
