@@ -1,4 +1,4 @@
-/* Trang chủ. Hình chuẩn: design/mockups/trang-chu.html. CSS cũ của #hgo dùng !important nên ở đây cũng phải dùng. */
+/* Trang chủ, phần đầu màn Kho. Bố cục Trang chủ theo ảnh khách gửi 27/12 (CR-067). */
 .gd #v-kho [hidden]{display:none!important}
 .gd #v-kho[data-gd] .krow3>:is(#knew,#kcst,[data-pdf],#kstg){display:none!important}
 .gd #v-kho>.krow3{margin:0!important;gap:0}
@@ -32,27 +32,35 @@
 .gd #kpbbar>.ic,.gd .kpxbar>.ic{order:-1;color:var(--canh)}.gd #kpbbar>span,.gd .kpxbar>span{flex:1;min-width:0}
 /* Đơn mới, phiếu xin hủy ở màn chi nhánh: nền đỏ theo CR-004 */
 .gd .kpxbar.r{border-color:#c81e1e!important;background:#c81e1e!important;color:#fff!important}.gd .kpxbar.r>.ic{color:#fff}
-/* Bốn số chính */
-.gd #gdso{flex:0 0 100%;display:grid;margin-top:20px;border-top:1px solid var(--vien)}
+/* Bốn số chính, ở đầu Báo cáo */
+.gd #gdso{display:grid;margin:12px 0;border-top:1px solid var(--vien)}
 .gd #gdso button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid var(--vien);background:none;text-align:left}
 .gd #gdso span{font-size:14px;color:var(--chu-2)}.gd #gdso b{font-size:18px;font-weight:700;white-space:nowrap}.gd #gdso button:hover b{color:var(--ac)}
 @media(min-width:640px){.gd #gdso{grid-template-columns:1fr 1fr;column-gap:32px}}
 @media(min-width:1024px){.gd #gdso{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.gd #gdso button{display:block;padding:14px 0}.gd #gdso span{display:block}.gd #gdso b{font-size:22px;line-height:1.35}}
-/* Lưới mục */
-.gd #hgo{flex:0 0 100%;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-.gd #hgo>.hgh,.gd #hgo>.hgsep,.gd #hgo .hgi{display:none!important}
-.gd #hgo>.gdh{grid-column:1/-1;margin-top:24px;border-top:2px solid var(--chu);padding-top:10px}.gd #hgo>.gdh h2{margin:0 0 2px;font-size:20px}
-.gd #hgo#hgo>.btn{/* không đặt display: luật ẩn mục của Cài đặt (#setcss) phải thắng */grid-column:auto!important;position:relative;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;min-height:104px!important;padding:12px!important;border:1px solid var(--vien)!important;border-radius:8px!important;background:var(--nen)!important;color:var(--chu)!important;box-shadow:none!important;font-size:15px!important;font-weight:600!important;line-height:1.35!important;text-align:left!important;letter-spacing:0;transform:none!important}
-.gd #hgo#hgo>.btn:hover{border-color:var(--ac)!important;background:var(--ac-nhat)!important}
-.gd #hgo .gdi{display:grid;place-items:center;flex:none;width:36px;height:36px;margin-bottom:8px;border-radius:6px;background:var(--ac-nhat);color:var(--ac)}
-.gd #hgo#hgo>.btn>span{display:block!important;color:var(--chu)!important;overflow:visible;overflow-wrap:anywhere;font-size:15px;max-width:100%}
-.gd #hgo .gdp{margin-top:2px;font-size:14px;font-weight:400;line-height:1.4;color:var(--chu-2)}.gd #hgo .gdp.c{color:var(--canh);font-weight:600}
-@media(min-width:640px){
-  .gd #hgo{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
-  .gd #hgo#hgo>.btn{justify-content:center!important;min-height:72px!important;padding:12px 12px 12px 60px!important}
-  .gd #hgo .gdi{position:absolute;left:12px;top:50%;margin:-18px 0 0}
-}
-@media(min-width:1240px){.gd #hgo{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* Danh sách Trang chủ (CR-067): icon tròn, tên, dòng phụ một dòng; bên phải là lần gần nhất và số phiếu */
+.gd #gdds{flex:0 0 100%;min-width:0;max-width:860px}
+.gd #gdds>button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;align-content:center;width:100%;min-height:76px;padding:10px 0;border:0;border-bottom:1px solid var(--vien);background:none;color:var(--chu);text-align:left}
+.gd #gdds>button:hover{background:var(--nen-2)}.gd #gdds>button:active{background:var(--ac-nhat)}
+.gd #gdds .gdtron{grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e6effb;color:#1a56b8}.gd #gdds .gdtron .ic{width:24px;height:24px}
+.gd #gdds b{font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}@media(min-width:640px){.gd #gdds b{font-size:17px}}
+.gd [data-gd=home]>:is(#kpbbar,.kpxbar){max-width:860px}.gd [data-gd=home]>:is(#kpbbar,.kpxbar)+.krow3{margin-top:8px!important}
+.gd #gdds small{grid-column:2;font-size:14px;line-height:1.4;color:var(--chu-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd #gdds time{grid-column:3;grid-row:1/3;font-size:14px;color:var(--chu-2);text-align:right;white-space:nowrap}
+.gd #gdds em{grid-column:3;grid-row:2;justify-self:end;min-width:22px;height:22px;padding:0 6px;border-radius:50%;background:#d92d20;color:#fff;font:600 13px/22px var(--font);text-align:center}
+.gd #gdds .viec small,.gd #gdds .viec time{color:var(--chu)}.gd #gdds .viec time{grid-row:1}
+.gd #gdds [data-r=out] .gdtron{background:#d6246e;color:#fff}
+.gd #gdds :is([data-r=tp],[data-r=ht]) .gdtron{background:#fdeee2;color:#b5420e}
+.gd #gdds :is([data-r=cat],[data-r=rets]) .gdtron{background:#efe7fd;color:#6d28d9}
+.gd #gdds [data-r=theu] .gdtron{background:#fce7f1;color:#be185d}
+.gd #gdds [data-r=giat] .gdtron{background:#dff5f0;color:#0f766e}
+.gd #gdds :is([data-r=cn],[data-r=vai]) .gdtron{background:#e4f3ea;color:#176637}
+.gd #gdds [data-r=ret] .gdtron{background:#fdf0d7;color:#7f4b00}
+/* Mục khác, ở Kho */
+.gd #gdkhac{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:4px 0 12px;border-top:1px solid var(--vien)}
+.gd #gdkhac button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border:0;border-bottom:1px solid var(--vien);background:none;color:var(--chu);font-size:14px;font-weight:500;line-height:1.3;text-align:left}
+.gd #gdkhac button:hover{color:var(--ac)}.gd #gdkhac .ic{color:var(--ac)}.gd #gdkhac span{min-width:0;overflow-wrap:anywhere}
+@media(min-width:640px){.gd #gdkhac{grid-template-columns:repeat(3,1fr)}}@media(min-width:1024px){.gd #gdkhac{display:none}}
 
 /* Chọn nơi làm việc */
 .gd #cnwork select{font-weight:400;padding:0 12px}.gd #cnwork{gap:0;font-weight:400}

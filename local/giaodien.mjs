@@ -63,7 +63,7 @@ export const GD_FIXES = {
   ],
   // Cửa đọc cho kamy-khung.js, kamy-trangchu.js: toàn bộ script app nằm trong một khối { }. Số liệu gọi đúng hàm của app, không tính lại.
   cua_doc: [
-    ["window.salAI=salAI;window.KPTN=", `window.KPGD={navs:()=>NAVS.length,kf:()=>KF,xoaTim:()=>{KF='';$('#q').value='';renderKho()},boLoc:()=>{KF='';renderKho()},cmd:t=>isCmd(t),get pv(){return pv},get MV(){return MV},get P(){return P},get PK(){return PK},get MP(){return MP},hong:()=>canType('out')||R('m_edit')?Object.values(dmgPool()).reduce((a,q)=>a+Math.max(0,q),0):0,soKhachNo:()=>pv.partners?rcvRows().filter(r=>r.parts.some(x=>x[1]>0)).length:0,fabLow:()=>fabLow(),get loaded(){return loaded},R:k=>R(k),total:p=>total(p),money:v=>money(v),mTot:()=>mTot(),cut:()=>mSum(MH.CUT),fabL:()=>fabL(),fabCan:()=>fabCan(),
+    ["window.salAI=salAI;window.KPTN=", `window.KPGD={get MMV(){return MMV},get MATS(){return MATS},get MU(){return MU},get PA(){return PA},get CO(){slLoad();return CO},mCut:()=>mSum(MH.CUT),flow:()=>SFLOW(),cdTen:k=>cstNm(k),cdRieng:k=>cstIs(k),trk:st=>trkView(st),coList:()=>coList(),cutView:()=>cutView(),nhapTP:async()=>{if(!R('m_edit'))return trkView('ht');if(!await leaveOk('Chuyển trang'))return;try{close()}catch{}show('phieu');setType('prod');mReset();PRD.tab='ht';PRD.op='out';const us=mUnits('ht').filter(([u])=>mSum(MH[u])>0);if(us.length===1)PRD.src=us[0][0];renderProd();const h=$('#v-phieu>h2');if(h)h.textContent=mOpLab('ht','out');scrollTo(0,0)},navs:()=>NAVS.length,kf:()=>KF,xoaTim:()=>{KF='';$('#q').value='';renderKho()},boLoc:()=>{KF='';renderKho()},cmd:t=>isCmd(t),get pv(){return pv},get MV(){return MV},get P(){return P},get PK(){return PK},get MP(){return MP},hong:()=>canType('out')||R('m_edit')?Object.values(dmgPool()).reduce((a,q)=>a+Math.max(0,q),0):0,soKhachNo:()=>pv.partners?rcvRows().filter(r=>r.parts.some(x=>x[1]>0)).length:0,fabLow:()=>fabLow(),get loaded(){return loaded},R:k=>R(k),total:p=>total(p),money:v=>money(v),mTot:()=>mTot(),cut:()=>mSum(MH.CUT),fabL:()=>fabL(),fabCan:()=>fabCan(),
 quy:()=>R('y_fund')&&R('i_view')&&R('r_profit')&&pv.reports&&pv.partners?tqData(Date.now()).all:null,moQuy:()=>tqView(),
 khachNo:()=>!pv.partners?null:Object.values(BRS).some(b=>b.status!=='deleted')?rcvTotal():Object.keys(PA).reduce((a,id)=>a+(PA[id].kind==='customer'?Math.max(0,balance(id)):0),0),moKhachNo:()=>recvAll(),
 shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtAll()};window.salAI=salAI;window.KPTN=`],
@@ -80,6 +80,7 @@ shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtA
   ],
   // Chỉ đường từng bước, lệnh AI: phần đang ở chế độ kia thì chuyển sang trước
   chi_duong: [
+    ["if(cur()!==g)return false;await W(250);continue}", "if(cur()!==g)return false;if(g==='kho'&&go.length===1)window.kpGd?.mode('kho');await W(250);continue}"], // bài chỉ về màn Kho: ô gõ mã, danh sách mã
     ["const e=await waitVis(g,4000);if(!e)return false;e.click();", "const e=window.kpGd?.reveal(g)||await waitVis(g,4000);if(!e)return false;e.click();"],
     ["const e=pickAny(s);if(e)return e;await W(120)", "const e=pickAny(s)||window.kpGd?.coc?.(s,1);if(e)return e;await W(120)"],
     ["if(vis(e)&&!covered(e))return e}catch{}return null};", "if(vis(e)&&!covered(e))return e}catch{}const o=window.kpGd?.coc?.(s);return o&&!covered(o)?o:null};"],

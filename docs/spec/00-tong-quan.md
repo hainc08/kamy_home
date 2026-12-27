@@ -347,3 +347,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-064 | Phiếu phải có giá | `01` BR-PH-17b, `03` BR-SX-05b |
 | CR-065 | Phiếu chờ cắt có sẵn số | `03` BR-CO-07 |
 | CR-066 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | `06` BR-GM-05, 15, 16 |
+| CR-067 | Trang chủ dạng danh sách, thanh dưới tám mục | `06` BR-GM-02 đến 04, 17 đến 19 |

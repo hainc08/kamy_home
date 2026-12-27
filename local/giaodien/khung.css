@@ -1,4 +1,4 @@
-/* Khung: thanh đầu, menu trái từ 1024px, thanh dưới và tấm menu khi nhỏ hơn. Tài khoản chi nhánh (body.bronly) giữ khung cũ. */
+/* Khung: thanh đầu, menu trái từ 1024px, thanh dưới khi nhỏ hơn. Tài khoản chi nhánh (body.bronly) giữ khung cũ. */
 .gd #nav .gdan,.gd #nav [hidden]{display:none!important}
 .gd #nav{padding:0;font-family:var(--font)}
 .gd #nav .gdt{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
@@ -22,7 +22,7 @@
   .gd body:not(.bronly) header:not(.gdhome) :is(#ghelp,#mus,#gdtim,#gdma){display:none}
   /* Thanh xanh của Trang chủ: Tìm kiếm, Cài đặt, Hướng dẫn, Chỉ đường, Nghe nhạc, + */
   .gd header.gdhome{background:var(--ac);padding:0 4px;gap:0}.gd header.gdhome .ib:hover{background:var(--ac-dam)}
-  .gd header.gdhome #gdten{display:none}.gd header.gdhome #gear{order:2}.gd header.gdhome #ghelp{order:3}.gd header.gdhome #tqbtn{order:4}.gd header.gdhome #mus{order:5}
+  .gd header.gdhome:has(#tqbtn) .ib.ib{flex:0 1 44px;min-width:35.5px;margin:0}.gd header.gdhome:has(#tqbtn) #gdtim.ib.ib{flex:1 1 44px}.gd header.gdhome #gdten{display:none}.gd header.gdhome #gear{order:2}.gd header.gdhome #ghelp{order:3}.gd header.gdhome #tqbtn{order:4}.gd header.gdhome #mus{order:5}
   .gd header.gdhome.gdhome #gdtim{flex:1 1 44px;width:auto;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start;overflow:hidden;padding:0 0 0 10px;font-size:16px;text-align:left}
   .gd header.gdhome #gdtim .ic{height:44px;flex:none}.gd header.gdhome #gdtim span{margin-left:8px;line-height:44px;white-space:nowrap} /* hết chỗ thì chữ xuống dòng và khuất, còn icon */
   .gd body:not(.bronly){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
@@ -30,6 +30,10 @@
   .gd #nav>*{display:none}
   .gd #nav>.gdday{display:flex;flex-direction:column;gap:2px;min-height:60px;padding:0 2px;font-size:13px;font-weight:400;letter-spacing:0;color:var(--chu-2);position:relative}
   .gd #nav .gdday .gdt{max-width:100%}
+  /* Tám mục (CR-067): chữ nhỏ hơn 13px, chỗ hẹp thì xuống hai dòng. Bán vải (gdv) giữ năm mục */
+  .gd:not(.gdv) #nav>.gdday{justify-content:flex-start;padding:8px 0 4px;min-width:0;font-size:clamp(10px,2.6vw,13px);letter-spacing:-.03em}.gd:not(.gdv) #nav>.gdday[aria-current]{font-weight:600}
+  .gd:not(.gdv) #nav .gdday .gdt{white-space:normal;line-height:1.2;text-align:center}@media(min-width:375px){.gd:not(.gdv) body:not([style*="zoom: 1."]) #nav .gdday .gdt{white-space:nowrap;overflow:visible}}
+  .gd #nav>[data-gdm=home]{order:1}.gd #nav>[data-v=kho]{order:2}.gd #nav>[data-v=khach]{order:3}.gd #nav>[data-v=don]{order:4}.gd #nav>[data-v=tien]{order:5}.gd #nav>[data-v=baocao]{order:6}.gd #nav>[data-v=chat]{order:7}.gd #nav>[data-v=nhanvien]{order:8}
   .gd #nav .ic{width:22px;height:22px}
   .gd #nav>.gdday[aria-current]{color:var(--ac);font-weight:700}
   .gd #nav [data-gdm=lap]{color:var(--chu);font-weight:600}.gd #nav [data-gdm=lap] .ic{width:52px;height:32px;padding:4px 14px;border-radius:8px;background:var(--ac);color:#fff;stroke-width:2.25}
@@ -72,7 +76,10 @@
 .gd .gdmuc .gddem{background:var(--canh-nhat);color:var(--canh)}
 .gd .gdnhom{padding:16px 0 4px;font-size:14px;font-weight:600;color:var(--chu-2)}
 
-/* Hai chế độ của màn kho */
-.gd #v-kho[data-gd=home] :is(#kp,#list,#tonw,#kptv,#gdbao,.krow3>[data-pdf]){display:none!important}
-.gd #v-kho[data-gd=kho] :is(#hgo,#qpin,#qhint,#kpxpick,#kpbbar,#gdso){display:none!important}
+/* Hai chế độ của màn kho. Nút gốc #hgo luôn ẩn, chỉ được bấm hộ */
+.gd #v-kho[data-gd] #hgo{display:none!important}
+.gd #v-kho[data-gd=home] :is(.bar,#qpin,#qhint,#kp,#list,#tonw,#kptv,#gdbao,#gdkhac,.krow3>[data-pdf]),.gd #v-kho[data-gd=home]>#cnwork{display:none!important}
+.gd #v-kho[data-gd=kho] :is(#gdds,#kpxpick,#kpbbar){display:none!important}
+.gd #v-kho[data-gd=home]:has(#gdds>[data-r=pick]) #kpxpick{display:none!important}
+@media(max-width:1023px){.gd #v-kho[data-gd=home] #gdnh{display:none!important}}
 @media(max-width:1023px){.gd #nav>.gdday.on:not([aria-current]){color:var(--chu-2)}}

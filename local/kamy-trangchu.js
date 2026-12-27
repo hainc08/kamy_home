@@ -1,77 +1,83 @@
 /*
  * Trang chủ và màn Kho của giao diện mới (CR-062), nạp sau kamy-khung.js, chỉ khi KAMY_GD=moi.
- * Lưới mục là chính #hgo của app: nút gốc giữ nguyên chỗ trong trang (quyền, tên, bấm do app lo), ở đây chỉ xếp thứ tự, thêm icon, dòng phụ,
- * và thêm ô bấm hộ (data-gdtap) cho mục trước đây chỉ có ở menu. Mục mới ở trang chủ thì thêm một dòng vào NHOM.
- * Số liệu đọc từ ô app đã tính (#kp, #cbadge, #kpxpick) hoặc gọi hàm của app qua window.KPGD; không có quyền, không có số thì bỏ dòng.
- * server.mjs ghép hàm revOf (local/giaodien.mjs) vào đầu file.
+ * Trang chủ là danh sách dọc (CR-067): mỗi dòng một việc, dòng phụ, lần gần nhất, số đỏ là số phiếu đang chờ. Dòng mới thì thêm vào dong().
+ * Nút gốc của app (#hgo) giữ trong trang nhưng không hiện: quyền, tên, việc bấm vẫn do app lo, dòng chỉ bấm hộ (G.tap). Mục không có dòng thì khai ở KHAC, hiện trong Kho.
+ * Số liệu đọc từ dữ liệu của app qua window.KPGD, không có số tiền; lô hàng ở từng nơi do loOf (local/lohang.mjs) chia từ phiếu sản xuất.
+ * server.mjs ghép hàm revOf (local/giaodien.mjs), loOf vào đầu file.
  */
 (function () {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const G = window.kpGd, kho = $("#v-kho"), luoi = $("#hgo"); if (!G || !kho || !luoi) return;
+  const G = window.kpGd, kho = $("#v-kho"); if (!G || !kho || !$("#hgo")) return;
   const D = () => window.KPGD, thu = (f, d = null) => { try { return f(); } catch { return d; } };
   const dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  const oKp = (s) => { const b = $(`#kp ${s} b`); return b ? b.textContent.trim() : ""; }; // số app đã tính ở dải số của Kho
   const vn = (n) => (+n || 0).toLocaleString("vi-VN");
 
-  /* ---------- lưới sáu nhóm ---------- */
-  // [chọn nút gốc, icon, tên khi nút gốc không nằm trong #hgo]
-  const NHOM = [
-    ["Bán hàng", [["#hgo>[data-ht=out]", "shopping-cart"], ["#hgo>[data-ht=pick]", "clipboard-list"], ["#nav [data-v=don]", "receipt", "Đơn hàng"], ["#nav [data-v=khach]", "users", "Khách, nhà cung cấp"], ["#hgo>[data-ht=ret]", "undo-2"], ["#gtl", "tag"]]],
-    ["Kho", [["#nav [data-v=kho]", "warehouse", "Kho, mã hàng"], ["#tjump", "package"], ["#hgo>[data-ht=in]", "package-plus"], ["#hgo>[data-ht=rets]", "corner-up-left"], ["#gopen", "inbox"]]],
-    ["Sản xuất, vải, nguyên vật liệu", [["#gprod", "factory"], ["#kp [data-cutv]", "scissors", "Hàng cắt giao đi"], ["#gfab", "ruler"], ["#gnvl", "layers"], ["#ginv", "wallet"]]],
-    ["Tiền, sổ sách", [["#nav [data-v=tien]", "banknote", "Thu chi"], ["#nav [data-v=baocao]", "chart-column", "Báo cáo"], ["#tov", "landmark"], ["#gks", "book-open"]]],
-    ["Chi nhánh, nhân viên", [["#gbr", "store"], ["#nav [data-v=chat]", "message-square", "Bàn giao"], ["#nav [data-v=nhanvien]", "user-cog", "Nhân viên"], ["#gkph", "history"]]],
-    ["Trợ giúp, cài đặt", [["#ghelp", "circle-help", "Hướng dẫn sử dụng"], ["#tqbtn", "map-pin", "Chỉ đường từng bước"], ["#mus", "music", "Tiện ích, nghe nhạc"], ["#gear", "settings", "Cài đặt"]]],
-  ];
-  const O = []; // [chọn, icon, ô thêm hay null, số nhóm]
-  let xep = "";
-  NHOM.forEach(([t, L], i) => {
-    const d = document.createElement("div"); d.className = "gdh nopdf"; d.style.order = (i + 1) * 100; d.innerHTML = `<h2>${t}</h2>`; luoi.append(d); NHOM[i].h = d;
-    L.forEach(([s, ic, ten], j) => {
-      let b = null; const n = (i + 1) * 100 + j + 1;
-      if (ten) { b = document.createElement("button"); b.type = "button"; b.className = "btn g gdo"; b.dataset.gdtap = s; b.style.order = n; b.innerHTML = `<i class="gdi">${G.ic(ic)}</i><span class="hgt">${ten}</span>`; luoi.append(b); }
-      else xep += `.gd ${s}{order:${n}!important}`; // hgoTidy của app đặt lại style.order mỗi lần chạy
-      O.push([s, ic, b, i]);
-    });
-  });
-  document.head.insertAdjacentHTML("beforeend", `<style id="gdxep">${xep}</style>`);
-  luoi.addEventListener("click", (e) => { const b = e.target.closest("[data-gdtap]"); if (!b) return; e.stopPropagation(); G.tap(b.dataset.gdtap); });
-
-  const oKp = (s) => { const b = $(`#kp ${s} b`); return b ? b.textContent.trim() : ""; }, duong = (t) => t && !/^0$/.test(t);
-  // Dòng phụ từng ô: [chữ, cần xử lý]
-  function phu() {
-    const K = D(), t0 = new Date().setHours(0, 0, 0, 0), dem = (f) => K.MV.reduce((n, m) => n + ((m.at || 0) >= t0 && f(m) ? 1 : 0), 0), nay = (n) => (n ? [vn(n) + " phiếu hôm nay"] : null), o = {};
-    const dat = (s, f) => { o[s] = thu(f); };
-    dat("#hgo>[data-ht=out]", () => nay(dem((m) => m.type === "out")));
-    dat("#hgo>[data-ht=in]", () => nay(dem((m) => m.type === "in")));
-    dat("#nav [data-v=don]", () => nay(dem((m) => ["out", "in", "ret", "rets"].includes(m.type))));
-    dat("#hgo>[data-ht=pick]", () => { const n = K.PK.filter((k) => k.status !== "done").length; return n ? [vn(n) + " chờ duyệt", 1] : null; });
-    dat("#nav [data-v=khach]", () => { const n = K.soKhachNo(); return n ? [vn(n) + " khách còn nợ"] : null; });
-    dat("#gtl", () => { const n = K.hong(); return n ? [vn(n) + " cái hỏng còn lại"] : null; });
-    dat("#nav [data-v=kho]", () => (oKp("[data-kall]") ? [`${oKp("[data-kall]")} mã · ${oKp("[data-kton]")} cái`] : null));
-    dat("#tjump", () => { const a = oKp('[data-kf="0"]'), b = oKp("[data-kf=low]"), L = []; if (duong(a)) L.push(a + " mã hết"); if (duong(b)) L.push(b + " sắp hết"); return L.length ? [L.join(", "), 1] : null; });
-    dat("#gprod", () => (duong(oKp("[data-mgo]")) ? [oKp("[data-mgo]") + " cái đang làm"] : null));
-    dat("#kp [data-cutv]", () => (duong(oKp("[data-cutv]")) ? [oKp("[data-cutv]") + " cái chờ giao", 1] : null));
-    dat("#gfab", () => { const n = K.fabL().length, x = K.fabLow().length; return x ? [vn(x) + " màu sắp hết", 1] : n ? [vn(n) + " mã vải"] : null; });
-    dat("#gks", () => { const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, c = window.kpRaw("ksclose"); return c && c[k] && c[k].status !== "deleted" ? ["Hôm nay đã chốt"] : ["Hôm nay chưa chốt", 1]; });
-    dat("#gbr", () => { const m = $("#kp [data-brv] span").textContent.match(/(\d+) chi nhánh/); return m && +m[1] ? [`${m[1]} chi nhánh · ${oKp("[data-brv]")} cái`] : null; });
-    dat("#nav [data-v=chat]", () => { const c = $("#cbadge"); return c && !c.hidden && c.textContent.trim() ? [c.textContent.trim() + " tin mới", 1] : null; });
-    return o;
+  /* ---------- danh sách Trang chủ ---------- */
+  const tat = (s) => G.tat($(s)), NGAY = 864e5, hai = (n) => String(n).padStart(2, "0");
+  function gio(at) { // như danh sách tin nhắn: dưới 7 ngày thì đếm, lâu hơn thì ghi ngày
+    const x = Date.now() - at, d = new Date(at); if (!at) return "";
+    if (x >= -6e4 && x < 7 * NGAY) return x < 6e4 ? "Vừa xong" : x < 36e5 ? Math.floor(x / 6e4) + " phút" : x < NGAY ? Math.floor(x / 36e5) + " giờ" : Math.floor(x / NGAY) + " ngày";
+    return hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + (d.getFullYear() === new Date().getFullYear() ? "" : "/" + String(d.getFullYear()).slice(2));
   }
-  const tat = (s) => G.tat($(s));
-  function veLuoi() {
-    const P = D()?.loaded ? phu() : {}, co = {};
-    for (const [s, ic, them, i] of O) {
-      const goc = $(s), b = them || goc; if (!b) continue;
-      if (them) { const x = tat(s); if (b.hidden !== x) b.hidden = x; }
-      else if (!$(".gdi", b)) { const e = document.createElement("i"); e.className = "gdi"; e.innerHTML = G.ic(ic); b.prepend(e); }
-      if (!G.tat(b)) co[i] = 1;
-      if (s === "#gopen") { const h = $(".hgt", b), m = h && h.textContent.match(/^(.*?)\s*\((.*)\)\s*$/); if (m) { h.textContent = m[1]; b.title = m[2]; } } // phần giải thích trong ngoặc đưa vào chú thích
-      const p = P[s]; let e = $(".gdp", b);
-      if (p) { if (!e) { e = document.createElement("small"); b.append(e); } dat(e, p[0]); const c = "gdp" + (p[1] ? " c" : ""); if (e.className !== c) e.className = c; } else e?.remove();
+  // Tên theo ảnh khách duyệt; đã đổi tên trong Cài đặt thì theo tên đó
+  const GOC = { out: "Bán / Xuất", in: "Nhập hàng", pick: "Phiếu sắp hàng", ret: "Khách trả hàng", rets: "Trả hàng NCC" };
+  const tenHt = (t, moi) => { const x = G.ten($(`#hgo>[data-ht=${t}]`)); return x && x !== GOC[t] ? x : moi; };
+  const cai = (m) => (m.lines || []).reduce((a, l) => a + (+l.qty || 0), 0), moi = (L) => L.reduce((a, x) => (x && (x.at || 0) > (a?.at || 0) ? x : a), null), lon = (L) => Math.max(0, ...L.map((x) => x.at || 0));
+  const NOI = { theu: "nơi in, thêu", may: "nhà may", giat: "nơi giặt", ht: "nơi hoàn thiện" }, IC = { theu: "pencil-line", may: "shirt", giat: "droplet", ht: "circle-check" };
+  let nho = {}; // phiếu sản xuất không đổi thì không chia lại lô
+  function lo() { const K = D(); if (nho.a !== K.MP || nho.b !== K.MU) nho = { a: K.MP, b: K.MU, L: loOf(K.MP, (u) => u === "CUT" || !!K.MU[u]) }; return nho.L; }
+  // [khóa, icon, tên, dòng phụ, lúc, số đỏ, bấm]
+  function dong() {
+    const K = D(), L = [], them = (co, ...x) => { if (co) L.push(x); }, ht = (t) => !tat(`#hgo>[data-ht=${t}]`), bam = (s) => () => G.tap(s), t0 = new Date().setHours(0, 0, 0, 0);
+    const ten = (id) => (K.pv.partners && K.PA[id]?.name) || "", gan = (m) => (m ? "Lần gần nhất: " + [ten(m.partner), vn(cai(m)) + " cái"].filter(Boolean).join(" · ") : "");
+    const ban = K.MV.filter((m) => m.type === "out"), nay = ban.filter((m) => (m.at || 0) >= t0);
+    them(ht("out"), "out", "shopping-bag", tenHt("out", "Bán hàng"), nay.length ? `Hôm nay ${vn(nay.length)} đơn bán · ${vn(nay.reduce((a, m) => a + cai(m), 0))} cái` : "Hôm nay chưa có đơn bán", moi(ban)?.at, 0, bam("#hgo>[data-ht=out]"));
+    if (!tat("#gprod")) {
+      const A = lo(), o = (st) => A.filter((x) => K.MU[x.u]?.stage === st), sl = (X) => vn(X.reduce((a, x) => a + x.q, 0)), F = K.flow();
+      const cho = K.CO.filter((k) => k.status === "open"), cat = A.filter((x) => x.u === "CUT"), xong = o("ht"), sau = F.includes("may") ? "may" : F[1];
+      them(1, "tp", "circle-check", "Nhập hàng thành phẩm", xong.length ? `${vn(xong.length)} phiếu hoàn thiện xong chờ nhập kho (${sl(xong)} cái)` : "Chưa có hàng hoàn thiện chờ nhập kho", lon(xong), xong.length, () => K.nhapTP());
+      them(1, "cat", "scissors", K.cdTen("cat"), [cho.length && vn(cho.length) + " phiếu chờ cắt", cat.length && sl(cat) + " cái cắt xong chờ giao"].filter(Boolean).join(" · ") || "Chưa có phiếu chờ cắt", lon([...cho, ...cat]), cho.length, () => (cho.length || !cat.length ? K.coList() : K.cutView()));
+      for (const st of F) {
+        if (st === "cat") continue;
+        const X = o(st), c = st === sau ? cat : [], n = new Set(X.map((x) => x.u)).size, noi = NOI[st] || "nơi " + K.cdTen(st).toLowerCase();
+        them(1, st, IC[st] || "sparkles", K.cdTen(st), [c.length && `${vn(c.length)} phiếu cắt xong chờ giao (${sl(c)} cái)`, X.length && `${vn(X.length)} phiếu đang ở ${n} ${noi} (${sl(X)} cái)`].filter(Boolean).join(" · ") || "Chưa có hàng ở " + noi, lon([...c, ...X]), c.length + X.length, () => K.trk(st));
+      }
+      them(1, "sx", "factory", "Tổng quan hàng đang sản xuất", [cho.length && vn(cho.length) + " phiếu chờ cắt", A.length && `${vn(A.length)} lô, ${sl(A)} cái đang sản xuất`].filter(Boolean).join(" · ") || "Không có hàng đang sản xuất", lon([...cho, ...A]), cho.length + A.length, bam("#gprod"));
     }
-    NHOM.forEach((n, i) => { if (n.h.hidden === !!co[i]) n.h.hidden = !co[i]; });
+    const mua = (vai) => { const m = moi(K.MMV.filter((x) => x.type === "buy" && !x.ot && x.status !== "deleted" && !!x.fab === vai)); if (!m) return ["", 0]; const l = (m.lines || [])[0] || {}, t = K.MATS[l.mat], n = (m.lines || []).length - 1; return [`Lần gần nhất: ${t?.name || "đã xóa"} · ${(+l.qty || 0).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} ${t?.unit || ""}`.trim() + (n > 0 ? ` và ${n} loại khác` : ""), m.at]; };
+    { const [t, a] = mua(false); them(!tat("#gnvl"), "nvl", "cuc-ao", "Nhập NVL", t || "Chưa nhập nguyên vật liệu lần nào", a, 0, bam("#gnvl")); }
+    { const [t, a] = mua(true); them(!tat("#gfab"), "vai", "ruler", "Nhập vải", t || "Chưa nhập vải lần nào", a, 0, bam("#gfab")); }
+    const nhap = moi(K.MV.filter((m) => m.type === "in" && m.reason !== "prod" && !m.toBr)); // hàng xưởng may về đã có dòng Nhập hàng thành phẩm
+    them(ht("in"), "in", "package-plus", tenHt("in", "Nhập hàng"), gan(nhap) || "Chưa nhập hàng lần nào", nhap?.at, 0, bam("#hgo>[data-ht=in]"));
+    const sap = K.PK.filter((k) => k.status !== "done"); them(ht("pick"), "pick", "clipboard-list", tenHt("pick", "Phiếu sắp hàng chờ bán"), sap.length ? vn(sap.length) + " phiếu chờ duyệt" : "Không có phiếu chờ bán", lon(sap), sap.length, bam("#hgo>[data-ht=pick]"));
+    for (const [t, i, n, k] of [["ret", "undo-2", "Khách trả hàng", "Chưa có khách trả hàng"], ["rets", "corner-up-left", "Trả hàng NCC", "Chưa trả hàng nhà cung cấp"]]) { const m = moi(K.MV.filter((x) => x.type === t)); them(ht(t), t, i, tenHt(t, n), gan(m) || k, m?.at, 0, bam(`#hgo>[data-ht=${t}]`)); }
+    { const m = $("#kp [data-brv] span")?.textContent.match(/(\d+) chi nhánh/); them(!tat("#gbr"), "cn", "store", "Chi nhánh cửa hàng", m && +m[1] ? `${m[1]} chi nhánh · ${$("#kp [data-brv] b").textContent.trim()} cái` : "Xem chi nhánh, chuyển hàng", 0, 0, bam("#gbr")); }
+    return L;
   }
+  const ds0 = document.createElement("div"); ds0.id = "gdds"; ds0.className = "nopdf"; ds0.setAttribute("role", "group"); ds0.setAttribute("aria-label", "Việc ở cửa hàng, xưởng"); $(".krow3", kho).prepend(ds0);
+  let BAM = {};
+  ds0.onclick = (e) => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); BAM[b.dataset.r]?.(); } };
+  // Nhớ chữ đã đặt ở _t: màn tiếng Anh dịch lại chữ trong trang, so với chữ đang hiện thì hai bên sửa qua lại mãi
+  const ghi = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
+  function veDong() {
+    if (!D()?.loaded || G.mode() !== "home" || !kho.classList.contains("on")) return;
+    const L = dong(), k = L.map((x) => x[0]).join(); BAM = {};
+    if (ds0._k !== k) { ds0._k = k; ds0.innerHTML = L.map(([r, i]) => `<button type="button" data-r="${r}"><i class="gdtron">${G.ic(i)}</i><b></b><small></small><time></time></button>`).join(""); }
+    L.forEach(([r, , ten, phu, at, n, f], i) => {
+      const b = ds0.children[i]; BAM[r] = f; ghi($("b", b), ten); ghi($("small", b), phu); ghi($("time", b), gio(at)); b.classList.toggle("viec", n > 0);
+      let e = $("em", b); if (n > 0) { if (!e) { e = document.createElement("em"); b.append(e); } ghi(e, n > 999 ? "999+" : String(n)); } else e?.remove();
+    });
+  }
+
+  /* ---------- mục khác: ở Kho, màn nhỏ (máy tính đã có menu trái) ---------- */
+  const KHAC = [["#gtl", "tag"], ["#tjump", "package"], ["#kp [data-cutv]", "scissors", "Hàng cắt giao đi"], ["#ginv", "wallet"], ["#tov", "landmark"], ["#gks", "book-open"], ["#gopen", "inbox"], ["#gkph", "history"]];
+  const khac = document.createElement("div"); khac.id = "gdkhac"; khac.className = "nopdf";
+  khac.innerHTML = KHAC.map(([s, i, t = ""]) => `<button type="button" data-gdtap="${s}">${G.ic(i)}<span>${t}</span></button>`).join("");
+  khac.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };
+  $(".krow3", kho).before(khac);
+  const veKhac = () => KHAC.forEach(([s, , t], i) => { const b = khac.children[i], x = tat(s); if (b.hidden !== x) b.hidden = x; ghi($("span", b), t || G.ten($(s))); });
 
   /* ---------- đầu trang, nút nhanh ---------- */
   const dau = document.createElement("div"); dau.id = "gdhd"; dau.className = "nopdf"; dau.innerHTML = "<h1></h1>"; $(".bar", kho).before(dau);
@@ -87,7 +93,7 @@
   }
 
   /* ---------- bốn số chính ---------- */
-  const so = document.createElement("div"); so.id = "gdso"; so.className = "nopdf"; so.hidden = true; $(".krow3", kho)?.prepend(so);
+  const so = document.createElement("div"); so.id = "gdso"; so.className = "nopdf"; so.hidden = true; $("#v-baocao>.row")?.after(so); // đầu màn Báo cáo (CR-067), Trang chủ không có số tiền
   const SO = [
     ["Doanh thu hôm nay", (K) => (K.pv.reports && K.pv.partners && !tat("#nav [data-v=baocao]") ? revOf(K.MV, new Date().setHours(0, 0, 0, 0), Infinity, K.MP) : null), async () => { if (!await G.tap("#nav [data-v=baocao]")) return; $("#v-baocao [data-rg=rp][data-d='1']")?.click(); }],
     ["Tồn quỹ, tiền đang có", (K) => K.quy(), () => D().moQuy()],
@@ -97,7 +103,7 @@
   so.onclick = (e) => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); SO[+b.dataset.i][2](); } };
   let ton = 0; // thời gian tính lần trước, để shop nhiều dữ liệu không tính dày
   function veSo() {
-    const K = D(); if (!K?.loaded || G.mode() !== "home" || !kho.classList.contains("on")) return;
+    const K = D(); if (!K?.loaded || !$("#v-baocao").classList.contains("on")) return;
     const t0 = performance.now(), L = SO.map(([t, f], i) => { const v = thu(() => f(K)); return v == null ? null : [t, K.money(v), i]; }).filter(Boolean); ton = performance.now() - t0;
     const k = L.map((x) => x[2]).join(); if (so._k !== k) { so._k = k; so.innerHTML = L.map(([t, , i]) => `<button type="button" data-i="${i}"><span>${t}</span><b class="money"></b></button>`).join(""); }
     L.forEach(([, v], i) => dat($("b", so.children[i]), v)); if (so.hidden !== !L.length) so.hidden = !L.length;
@@ -158,12 +164,13 @@
   /* ---------- vẽ ---------- */
   let cho = 0;
   function hen() { if (!cho) cho = setTimeout(() => { cho = 0; ve(); }, 150); }
-  function ve() { thu(veDau); thu(veLuoi); thu(veThanh); thu(veKp); thu(veDs); thu(veSx); thu(veVai); thu(veSo); window.dispatchEvent(new Event("gdve")); }
-  const _t = window.hgoTidy; window.hgoTidy = function () { const r = _t?.apply(this, arguments); thu(veLuoi); hen(); return r; };
+  function ve() { thu(veDau); thu(veDong); thu(veKhac); thu(veThanh); thu(veKp); thu(veDs); thu(veSx); thu(veVai); thu(veSo); window.dispatchEvent(new Event("gdve")); }
+  const _t = window.hgoTidy; window.hgoTidy = function () { const r = _t?.apply(this, arguments); hen(); return r; };
   addEventListener("gdmode", () => { thu(veDau); hen(); }); rong.addEventListener("change", () => thu(veDau));
-  const mo = new MutationObserver(hen); mo.observe(kho, { childList: true }); mo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true }); if ($("#qpin")) mo.observe($("#qpin"), { childList: true, subtree: true });
-  // Tiền thu, chi, công nợ đổi mà app không vẽ lại kho: xem lại định kỳ khi đang ở Trang chủ
-  (function lap() { setTimeout(() => { if (!document.hidden) thu(veSo); lap(); }, Math.max(2000, ton * 50)); })();
+  const mo = new MutationObserver(hen); mo.observe(kho, { childList: true }); mo.observe($("#hgo"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); /* đổi quyền thì nút gốc hiện, ẩn */ mo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true }); if ($("#qpin")) mo.observe($("#qpin"), { childList: true, subtree: true });
+  if ($("#v-baocao")) new MutationObserver(() => thu(veSo)).observe($("#v-baocao"), { attributes: true, attributeFilter: ["class"] });
+  // Phiếu sản xuất, vải, thu chi đổi mà app không vẽ lại kho; giờ, ngày trên từng dòng: xem lại định kỳ phần đang mở
+  (function lap() { setTimeout(() => { if (!document.hidden) { thu(veSo); thu(veDong); } lap(); }, Math.max(2000, ton * 50)); })();
   window.kpTc = { hen, ve, gon, gan, EMO };
   ve();
 })();
