@@ -50,7 +50,7 @@
   /* ---------- thanh đầu ---------- */
   const tenMan = document.createElement("div"); tenMan.id = "gdten"; $("#back").after(tenMan);
   // Tìm kiếm (mở Trò chuyện AI, có nút mở nhanh) và dấu + (tạo mã hàng): điện thoại chỉ hiện ở thanh xanh của Trang chủ, máy tính hiện ở mọi màn (CR-066)
-  tenMan.insertAdjacentHTML("afterend", `<button type="button" id="gdtim" class="ib" aria-label="Tìm kiếm, hỏi AI" title="Tìm kiếm, hỏi AI">${ic("search")}<span>Tìm kiếm</span></button><button type="button" id="gdma" class="ib" aria-label="Tạo mã hàng mới" title="Tạo mã hàng mới">${ic("plus")}</button>`);
+  tenMan.insertAdjacentHTML("afterend", `<button type="button" id="gdtim" class="ib" aria-label="Tìm kiếm, hỏi AI" title="Tìm kiếm, hỏi AI">${ic("search")}<span>Tìm kiếm</span></button><button type="button" id="gdqr" class="ib" aria-label="Quét mã QR" title="Quét mã QR">${ic("scan-qr-code")}</button><button type="button" id="gdma" class="ib" aria-label="Tạo mã hàng mới" title="Tạo mã hàng mới">${ic("plus")}</button>`);
   const tim = $("#gdtim"), ma = $("#gdma");
   // Mở từ Tìm kiếm thì chỉ còn khung hỏi, tìm; đóng lại thì màn Tiện ích trở về như cũ
   const tien = $("#v-nhac"), tieu = () => $(".mushd h2", tien);

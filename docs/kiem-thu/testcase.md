@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 702 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 706 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -867,6 +867,17 @@ File `test/ui/z-mancho.mjs`, 5 ca.
 | MC-03 | CR-059 | Cao | Mất mạng ngay lúc mở: báo liền, bấm Tải lại thì vào được | Lần mở đầu mất mạng, lần sau có mạng | Mở app, bấm Tải lại | Báo ngay, không chờ 8 giây; không để lộ app chưa có dữ liệu; tải lại thì vào bình thường |
 | MC-04 | CR-059 | Cao | Đang dùng mà mất mạng: màn chờ không hiện lại, chỉ có dải báo | App đang mở | Mất mạng rồi có lại | Chỉ hiện dải đỏ trên cùng, vẫn xem được app |
 | MC-05 | CR-059, CR-011 | Trung bình | Nhân viên cắt mở phiếu: cũng có màn chờ rồi vào thẳng phiếu | Phiếu đã giao cho người cắt | Mở phiếu | Màn chờ hiện, xong thì mất và phiếu mở ra |
+
+## Quét mã QR ở giao diện mới (CR-072)
+
+File `test/ui/z-maqr.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| QR-01a | CR-072 | Cao | Quét bằng camera: mã hàng thì mở mã đó, tắt camera (pc) | Tem có mã AO-01 | Bấm nút QR, đưa mã vào khung | Mở mã AO-01, camera tắt |
+| QR-01b | CR-072 | Cao | Quét bằng camera: mã hàng thì mở mã đó, tắt camera (phone) | Tem có mã AO-01 | Bấm nút QR, đưa mã vào khung | Mở mã AO-01, camera tắt |
+| QR-02 | CR-072 | Cao | QR ngân hàng: hiện ngân hàng, số tài khoản, số tiền, nội dung; sao chép đúng số; mã hỏng thì không hiện số | QR chuyển khoản 250.000 đ | Quét; bấm Sao chép; quét mã sai một số | Đủ thông tin; mã hỏng báo lỗi |
+| QR-03 | CR-072 | Cao | Không cho dùng camera: báo rõ, chọn ảnh có mã vẫn đọc được; mã lạ chỉ hiện chữ; đóng bằng phím Esc | Chặn camera | Mở; chọn ảnh QR lạ có đường link | Hiện chữ, không mở link |
 
 ## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
 

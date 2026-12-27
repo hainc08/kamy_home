@@ -1,0 +1,24 @@
+// Quét mã QR ở giao diện mới (CR-072)
+import { tc, eq, has } from "./tc.mjs";
+import { taoQr } from "../ma-qr-gia.mjs";
+import { D } from "./z-socai.mjs";
+const GD = { env: { KAMY_GD: "moi" }, gd: 1, ms: 60000 };
+const crc = (s) => { let c = 0xffff; for (const b of Buffer.from(s)) { c ^= b << 8; for (let i = 0; i < 8; i++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff; } return c.toString(16).toUpperCase().padStart(4, "0"); }, t = (k, v) => k + String(v.length).padStart(2, "0") + v;
+const VQ = ((s) => s + crc(s))(t("00", "01") + t("01", "12") + t("38", t("00", "A000000727") + t("01", t("00", "970436") + t("01", "0071000123456")) + t("02", "QRIBFTTA")) + t("53", "704") + t("54", "250000") + t("58", "VN") + t("62", t("08", "Tien vai")) + "6304");
+// Camera giả: vẽ mã lên canvas rồi phát thành luồng hình; ghi lại lúc tắt
+const cam = (p, s) => p.run((Q) => { window.__ve = (Q, c = document.createElement("canvas")) => { c.width = c.height = 490; const x = c.getContext("2d"), ve = () => { x.fillStyle = "#fff"; x.fillRect(0, 0, 490, 490); x.fillStyle = "#000"; Q.forEach((r, i) => [...r].forEach((v, j) => v === "1" && x.fillRect(40 + j * 10, 40 + i * 10, 10, 10))); }; ve(); c.ve = ve; return c; };
+  navigator.mediaDevices.getUserMedia = async () => { if (!Q) throw new DOMException("x", "NotAllowedError"); const c = __ve(Q), l = c.captureStream(10); setInterval(c.ve, 80); window.__l = l; return l; }; }, s && taoQr(s));
+const mo = (p) => p.run(async () => { await T.until(() => __ev("permReady&&loaded&&!!P['AO-01']") && T.q("#gdqr"), 9000, "dữ liệu"); T.q("#gdqr").click(); });
+for (const vp of ["pc", "phone"]) tc("QR-01" + (vp === "pc" ? "a" : "b"), "CR-072", "Cao", "Quét bằng camera: mã hàng thì mở mã đó, tắt camera (" + vp + ")", { ...GD, vp, seed: D(), given: "Tem có mã AO-01", steps: "Bấm nút QR, đưa mã vào khung", expect: "Mở mã AO-01, camera tắt" }, async ({ p }) => {
+  await cam(p, "https://shop.vn/?ma=AO-01"); await mo(p); await p.run(() => T.until(() => document.querySelector("#ov").classList.contains("on") && /AO-01/.test(T.text("#sh")), 9000, "mở mã")); eq(await p.run(() => [!!T.q("#gdqrv"), __l.getTracks().every((t) => t.readyState === "ended")]), [false, true], "đóng khung, tắt camera");
+});
+tc("QR-02", "CR-072", "Cao", "QR ngân hàng: hiện ngân hàng, số tài khoản, số tiền, nội dung; sao chép đúng số; mã hỏng thì không hiện số", { ...GD, vp: "phone", seed: D(), given: "QR chuyển khoản 250.000 đ", steps: "Quét; bấm Sao chép; quét mã sai một số", expect: "Đủ thông tin; mã hỏng báo lỗi" }, async ({ p }) => {
+  await cam(p, VQ); await p.run(() => { navigator.clipboard.writeText = async (t) => { (window.__c ??= []).push(t); }; }); await mo(p); await p.run(() => T.until(() => T.q(".qrnh"), 9000, "thông tin")); has(await p.run(() => T.text(".qrnh")), /Vietcombank.*0071000123456.*250\.000 đ.*Tien vai/s, "thông tin");
+  if (process.env.SHOT) await p.shot(process.env.SHOT + "/qr-nh.png"); eq(await p.run(async () => { for (const b of T.qa("[data-qrchep]")) b.click(); await T.sl(50); return [__c, __l.getTracks().every((t) => t.readyState === "ended"), document.documentElement.scrollWidth <= innerWidth, T.qa("#gdqrv button").every((b) => b.getBoundingClientRect().height >= 44)]; }), [["0071000123456", "250000", "Tien vai"], true, true, true], "sao chép, camera, bố cục");
+  await cam(p, VQ.replace("0071000123456", "0071000123457")); await p.run(async () => { T.q("[data-qrlai]").click(); await T.until(() => /bị lỗi/.test(T.q("#gdqrv")?.innerText), 9000, "báo hỏng"); }); eq(await p.run(() => /0071000/.test(T.text("#gdqrv"))), false, "không hiện số tài khoản");
+});
+tc("QR-03", "CR-072", "Cao", "Không cho dùng camera: báo rõ, chọn ảnh có mã vẫn đọc được; mã lạ chỉ hiện chữ; đóng bằng phím Esc", { ...GD, seed: D(), given: "Chặn camera", steps: "Mở; chọn ảnh QR lạ có đường link", expect: "Hiện chữ, không mở link" }, async ({ p }) => {
+  await cam(p, null); await mo(p); await p.run(() => T.until(() => /Chưa được phép dùng camera/.test(T.q("#gdqrv")?.innerText), 6000, "báo camera")); if (process.env.SHOT) await p.shot(process.env.SHOT + "/qr-chan.png");
+  await p.run(async (Q) => { const b = await new Promise((r) => __ve(Q).toBlob(r)), d = new DataTransfer(), i = document.querySelector("[data-qranh]"); d.items.add(new File([b], "a.png", { type: "image/png" })); i.files = d.files; i.dispatchEvent(new Event("change", { bubbles: true })); await T.until(() => T.q(".qrchu"), 6000, "nội dung"); }, taoQr("https://la.vn/<b>x"));
+  eq(await p.run(() => [T.text(".qrchu"), T.qa("#gdqrv a").length, T.qa(".qrchu b").length]), ["https://la.vn/<b>x", 0, 0], "chỉ hiện chữ"); eq(await p.run(async () => { document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await T.sl(50); return !!T.q("#gdqrv"); }), false, "đóng");
+});

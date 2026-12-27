@@ -72,7 +72,7 @@
   }
 
   /* ---------- mục khác: ở Kho, màn nhỏ (máy tính đã có menu trái) ---------- */
-  const KHAC = [["#gtl", "tag"], ["#tjump", "package"], ["#kp [data-cutv]", "scissors", "Hàng cắt giao đi"], ["#ginv", "wallet"], ["#tov", "landmark"], ["#gks", "book-open"], ["#gopen", "inbox"], ["#gkph", "history"]];
+  const KHAC = [["#gtl", "tag"], ["#tjump", "package"], ["#kp [data-cutv]", "scissors", "Hàng cắt giao đi"], ["#ginv", "wallet"], ["#tov", "landmark"], ["#gks", "book-open"], ["#gopen", "inbox"], ["#gkph", "history"], ["#mus", "music", "Nghe nhạc"]]; // Nghe nhạc: thanh xanh trên điện thoại nhường chỗ cho Quét QR (CR-072)
   const khac = document.createElement("div"); khac.id = "gdkhac"; khac.className = "nopdf";
   khac.innerHTML = KHAC.map(([s, i, t = ""]) => `<button type="button" data-gdtap="${s}">${G.ic(i)}<span>${t}</span></button>`).join("");
   khac.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };

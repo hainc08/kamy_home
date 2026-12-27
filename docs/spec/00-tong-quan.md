@@ -352,3 +352,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-069 | Rà soát công nợ, giao dịch | `03` BR-NVL-04; `05` Tồn quỹ |
 | CR-070 | Sổ công nợ dạng bảng | `06` BR-GM-21 |
 | CR-071 | Danh bạ dưới Trang chủ | `06` BR-GM-22 |
+| CR-072 | Quét mã QR | `06` BR-GM-23 |

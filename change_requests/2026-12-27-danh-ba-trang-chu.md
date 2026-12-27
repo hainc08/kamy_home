@@ -34,4 +34,4 @@
 
 ## Còn lại
 
-- Quét QR (mục 51 F, 55): iPhone không có sẵn chức năng đọc mã, cần thêm thư viện. Chờ chủ dự án chọn.
+- Quét QR (mục 51 F, 55): làm ở CR-072.
