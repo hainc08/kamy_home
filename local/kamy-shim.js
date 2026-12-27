@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   // Tăng cùng CLIENT_VER ở server.mjs khi trang mở từ trước không được ghi tiếp: server từ chối lần ghi đầu, trang tự tải lại khi không có form mở.
-  const VER = 14;
+  const VER = 15;
   const CUT = window.KPCUT; // trang cắt hàng của Nhân viên cắt (CR-011): dữ liệu đã lọc, lần ghi chỉ nằm trên máy, kamy-cat.js gửi cả gói
   const ORIGIN = Math.random().toString(36).slice(2) + Date.now().toString(36);
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
@@ -241,6 +241,7 @@
       if (r.ok && window.kpTicket && window.kpTicket.id === a.tk && (await r.clone().json()).why) window.kpTicket.used = Date.now();
     } catch { r = null; }
     inflight--; if (!--sending[sk]) delete sending[sk];
+    if (r?.ok && dirty.has(sk)) setTimeout(() => notify(c)); // bản của server (có số lô giặt, CR-068) về trước khi gửi xong: app vừa chép bản của máy này đè lên, đưa lại bản đúng
     if (!r || !r.ok) {
       if (dirty.has(sk)) dirty.delete(sk); // máy khác vừa ghi: bộ nhớ đang giữ đúng bản của server
       else if (prev === undefined) delete t[id]; else t[id] = prev;

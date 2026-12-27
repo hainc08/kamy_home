@@ -63,7 +63,7 @@ Object.assign(window.T, {
   prod: async ({ tab, op = "in", src, dst = [], code = "AO-01", cells = {}, sizes, rate, pen, dry }) => {
     __ev("close()"); document.querySelector("#ov2").classList.remove("on"); __ev("mReset()"); show("phieu"); setType("prod"); await T.sl(80);
     await T.sel(`#prodw [data-mt="${tab}"]`); if (T.q(`#prodw [data-mop="${op}"]`)) await T.sel(`#prodw [data-mop="${op}"]`);
-    if (src) await T.sel(`#prodw [data-msrc="${src}"]`);
+    if (src === "CUT") { __ev("PRD.src='CUT';renderProd()"); await T.sl(80); } else if (src) await T.sel(`#prodw [data-msrc="${src}"]`); // kho cắt nháp không có nút chọn, app mở bằng cutGo
     for (const d of dst) { const b = await T.until(() => T.q(`#prodw [data-mdst="${d}"]`), 3000, "nơi nhận " + d); if (!b.classList.contains("on")) await T.sel(`#prodw [data-mdst="${d}"]`); }
     if (!T.q(`#mlines input`)) { T.set("#gq", code); await T.sel(`#prodw [data-madd="${code}"]`); }
     const find = (k) => [...document.querySelectorAll("#mlines input")].find((i) => i.dataset.k === k || i.dataset.sz === k);

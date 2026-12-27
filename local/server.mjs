@@ -41,6 +41,7 @@ import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs
 import { locSet, canSelfCut, cutCodes, selfCut } from "./viectu.mjs";
 import { cutSnap, cutDone, cutTo, CAT_COLLS, job as catJob } from "./catvai.mjs";
 import { dcSave, dcDrop, dcBlock } from "./doichieu.mjs";
+import { loGiat } from "./nvlgiao.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers, places } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
 import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logDoc } from "./slips.mjs";
@@ -60,7 +61,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 14; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 15; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -2179,6 +2180,30 @@ const HTML_FIXES = {
     ["if('fvadd' in d)return fabForm(id);", "if('fvadd' in d)return fabForm(id);if('fvkk' in d)return fabCount(id);if('fvxo' in d)return fabXOut(id);"],
     [" return icard(when(x.at),'',m2(l.qty)+' m'", " return icard(when(x.at),window.kpTv?kpTv.loai(x):'',m2(l.qty)+' m'"],
   ],
+  // CR-068: báo cắt chỉ trừ vải; NVL trừ lúc giao may, giao hoàn thiện theo hai ô tích của NVL (local/nvlgiao.mjs, kamy-nvlgiao.js); số lô giặt lg do server đánh
+  nvl_theo_khau: [
+    ["const MTon=['cat','theu','may'].includes(t)&&op==='in'&&", "const MTon=(window.kpNg?kpNg.on(t,op,L):['cat','theu','may'].includes(t)&&op==='in')&&"],
+    ["from:op==='in'?'':PRD.src,lines,note:", "from:op==='in'?'':PRD.src,lines,...(window.kpNg?kpNg.dau(op,L):{}),note:"],
+    ["if(d.op==='in'&&d.from!=='CUT'&&['cat','theu','may'].includes(d.stage))try{await matAutoUse(ref.id,d,MN,BC)}", "if(d.nv&&window.kpNg?kpNg.tru(d):d.op==='in'&&d.from!=='CUT'&&['cat','theu','may'].includes(d.stage))try{await matAutoUse(ref.id,d,MN,BC)}"],
+    ["const n=MN||matNeed(d.lines);", "const n=MN||(d.nv&&window.kpNg?kpNg.need(d):matNeed(d.lines));"],
+    ["bycode:BC||mhBC(d.lines),note:d.stage==='cat'?", "bycode:BC||(d.nv&&window.kpNg?kpNg.bc(d):mhBC(d.lines)),note:d.stage==='cat'?"],
+    ["'Giao nhà may: '+[...new Set((d.lines||[]).map(l=>mName(l.to)))].join(', '),at:Date.now()", "'Giao nhà may: '+[...new Set((d.lines||[]).map(l=>mName(l.to)))].join(', '),...(d.nv&&window.kpNg?kpNg.moc(d):{}),at:Date.now()"],
+    ["try{if(d.op==='in'&&d.from!=='CUT'&&['cat','theu','may'].includes(d.stage)&&!MMV.some(", "try{if((d.nv&&window.kpNg?kpNg.tru(d):d.op==='in'&&d.from!=='CUT'&&['cat','theu','may'].includes(d.stage))&&!MMV.some("],
+    ["h.n+=+o.n||0;h.v+=v}", "if(window.kpNg)kpNg.dem(h,x,+o.n||0);else h.n+=+o.n||0;h.v+=v}"],
+    ["x.auto?'Giao nhà may':''", "x.nvp==='ht'?'Giao hoàn thiện':x.auto?'Giao nhà may':''"],
+    ["const need=matNeed(L),sh=mMatShort(need);", "const need=window.kpNg?kpNg.canL(L):matNeed(L),sh=mMatShort(need);"],
+    ["if(!m||!(q>0))continue;if(sh.includes(x.mat))", "if(!m||!(q>0)||window.kpNg&&!kpNg.dung(x))continue;if(sh.includes(x.mat))"],
+    ["['cat','theu','may'].includes(PRD.tab)&&PRD.op==='in'&&INV_FULL", "(window.kpNg?kpNg.xem():['cat','theu','may'].includes(PRD.tab)&&PRD.op==='in')&&INV_FULL"],
+    ["for(const x of bomMats(l.code)){if(!MATS[x.mat])continue;const r=X[x.mat]", "for(const x of bomMats(l.code)){if(!MATS[x.mat]||window.kpNg&&!kpNg.thua(u,x))continue;const r=X[x.mat]"],
+    ["NVL của số hàng này đã trừ lúc báo cắt.", "NVL đã giao kèm số hàng này thì đã trừ kho lúc giao."],
+    ["<label class=\"f\" for=\"imnote\">Ghi chú</label>", "${window.kpNg?kpNg.form(m):''}<label class=\"f\" for=\"imnote\">Ghi chú</label>"],
+    ["if(!name)return ivT('Nhập tên nguyên vật liệu');", "if(!name)return ivT('Nhập tên nguyên vật liệu');if(window.kpNg){const x=kpNg.thieu(m);if(x)return ivT(x)}"],
+    ["note:$('#imnote').value.trim()};", "note:$('#imnote').value.trim(),...(window.kpNg?kpNg.luu(m):{})};"],
+    ["${cvOf(m)?`<div class=\"note\" style=\"margin:0 0 8px\">Mua theo", "${window.kpNg&&!m.fab?`<div class=\"hint\" style=\"margin:0 0 8px\">Giao đi để: ${kpNg.nhan(m)}</div>`:''}${cvOf(m)?`<div class=\"note\" style=\"margin:0 0 8px\">Mua theo"],
+    ["khi giao hàng cho nhà may, NVL tự trừ theo định mức.", "khi giao may, giao hoàn thiện, NVL tự trừ theo định mức."],
+    ["→ <b>${esc(mName(u))}</b>: ${ls.reduce(", "→ <b>${esc(mName(u))}</b>${d.lg?.[u]?' · Lô '+(+d.lg[u]):''}: ${ls.reduce("],
+    ["window.salAI=salAI;window.KPTN=", "window.KPNG={get MP(){return MP},get MU(){return MU},get MATS(){return MATS},get BOM(){return BOM},get P(){return P},get PRD(){return PRD},get SORD(){return SORD},get db(){return db},get me(){return me},set dirty(v){sheetDirty=v},R:k=>R(k),qtyIn:v=>qtyIn(v),fq:n=>fq(n),normOf:m=>normOf(m),bomMats:(c,b)=>bomMats(c,b),cmOf:c=>cmOf(c),cmList:(c,o)=>cmList(c,o),cmRows:o=>cmRows(o),mName:u=>mName(u),costOf:c=>costOf(c),toast:(...a)=>toast(...a),writeErr:e=>writeErr(e),invSoon:()=>invSoon(),sheet:x=>sheet(x),close:()=>close(),renderInv:()=>renderInv(),pen0:(c,s)=>penPer(c,s)};\n{const _b=mtBuild,_h=mtHTML,_u=mtUpd,_s=mtSaveBom,_p=penPer,_i=invMats;mtBuild=function(L){return window.kpNg?kpNg.build(L,_b):_b.apply(this,arguments)};mtHTML=function(MT){const r=_h.apply(this,arguments);return window.kpNg?kpNg.html(MT,r):r};mtUpd=function(MT){const r=_u.apply(this,arguments);window.kpNg&&kpNg.upd(MT);return r};mtSaveBom=async function(MT){return window.kpNg?kpNg.save(MT):_s.apply(this,arguments)};KPNG.pen0=(c,s)=>_p(c,s);window.penPer=penPer=function(c,s){const v=_p.apply(this,arguments);return window.kpNg&&v>0?Math.max(0,v-kpNg.cho(c,s)):v};invMats=function(){const r=_i.apply(this,arguments);try{window.kpNg&&kpNg.nhac()}catch{}return r}}\nwindow.salAI=salAI;window.KPTN="],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2225,9 +2250,10 @@ const SCRIPT = {
   "/kamy-gia.js": () => `(function () {\n${rd(GIAR_JS).replace(/^export /gm, "")}\n${rd(GIA_JS)}\n})();\n`, // giá tự điền theo khách, giá lẻ, giá buôn (CR-008)
   "/kamy-tonexcel.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "tonexcel.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-tonexcel.js"))}\n})();\n`, // luật đọc bảng Excel dùng chung với test (CR-051)
   "/kamy-ungluong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "ungluong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-ungluong.js"))}\n})();\n`, // ứng lương, cùng luật với server (CR-061)
+  "/kamy-nvlgiao.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "nvlgiao.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-nvlgiao.js"))}\n})();\n`, // NVL trừ theo khâu (CR-068)
   "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
-  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
+  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
 const scriptOf = (p) => kho(p, GD ? () => gdMau(SCRIPT[p]()) : SCRIPT[p]);
@@ -2239,7 +2265,7 @@ function buildHtml(cut) {
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
     else console.warn("Nhóm sửa trang không khớp, bỏ qua: " + k);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
@@ -2469,6 +2495,7 @@ const server = http.createServer(async (req, res) => {
       let cat = "";
       if (c === "cutords" && isObj(data) && "catTo" in data) { const { catTo: g, ...rest } = data; data = rest; cat = cutTo(g); }
       if (c === "mprod" && isObj(data) && "kpen" in data) { const { kpen, ...rest } = data; data = rest; } // khoản đền lấy từ nhật ký, không tin bản gửi lên (CR-063)
+      if (c === "mprod" && isObj(data) && ("lg" in data || "lgAt" in data) && !(u.owner && bulk === true) && !isRestore(c, id, data, db)) { const { lg, lgAt, ...rest } = data; data = rest; } // số lô giặt do server đánh (CR-068)
       const prev = Object.hasOwn(db[c] || {}, id) ? db[c][id] : undefined, atBr = brUser(u);
       if (atBr && kind !== "del") data = fill(db, atBr, kind, c, prev, data); // máy chi nhánh không biết giá vốn, phần đã ẩn (CR-009)
       const next = kind === "del" ? undefined : kind === "set" ? data : { ...(isObj(prev) ? prev : {}), ...data };
@@ -2587,7 +2614,12 @@ const server = http.createServer(async (req, res) => {
         if (c === "picks") { const r = deliAssign(db, { id, uid: giao, pick: next }, w); return r.error ? r : { ops: [{ kind: "set", c, id, data: next, auto: false }, ...r.ops] }; }
         const r = shipSplit(db, id, next, giao, w, newId()); return r.error ? r : { ops: [{ kind: "set", c, id, data: r.ship, auto: false }, ...r.ops] };
       };
+      const danhLo = () => { // tính ngay trước lúc ghi: hai máy giao giặt cùng lúc không trùng số
+        const lg = c === "mprod" && kind === "set" && !prev && !data.lg && !(u.owner && bulk === true) ? loGiat(db.mprod || {}, db.munits || {}, data) : null;
+        if (lg) data = { ...data, lg, lgAt: Date.now() }; return !!lg;
+      };
       const catOps = () => { const a = assign({ ...db, cutords: { ...db.cutords, [id]: next } }, { k: "cut", id, uid: cat }, u.uid); return a.error ? a : { ops: [{ kind: "set", c, id, data: next, auto: false }, { kind: "set", c: a.c, id: a.id, data: a.data, auto: false }] }; };
+      if (danhLo()) origin = ""; // có số lô thì máy vừa ghi cũng phải nhận lại bản này
       const r = cat && kind === "set" && !prev && !NO_AUTH ? await xfSerial(() => { const m = catOps(); return m.error ? m : writeMany(m.ops, u, act); })
         : giao && kind !== "del" ? await xfSerial(() => { const m = giaoOps(); return m.error ? m : writeMany(m.ops, u, act); })
         : moved.ops.length

@@ -37,6 +37,8 @@ const CASES = [
   ["sửa khoản đã trả", "update", "capital", "c", { paid: true, method: "cash" }, { paid: true, method: "transfer" }, true],
   ["trả kèm đổi số tiền", "update", "capital", "c", { paid: false, amount: 9 }, { paid: true, amount: 1 }, true],
   ["nhập vải đổi giá, tồn", "update", "mats", "v", { price: 1, stock: 1, name: "" }, { price: 2, lastPrice: 2, stock: 5, name: "Kate" }, false],
+  ["NVL cũ chọn nơi giao lần đầu (CR-068)", "update", "mats", "v", { name: "Cúc" }, { name: "Cúc", nvMay: true, nvHt: false }, false],
+  ["đổi nơi giao NVL (CR-068)", "update", "mats", "v", { name: "Cúc", nvMay: true, nvHt: false }, { name: "Cúc", nvMay: false, nvHt: true }, true],
   ["đổi tên vải", "update", "mats", "v", { name: "Kate" }, { name: "Kaki" }, true],
   ["trả tiền phiếu vải", "update", "matmv", "b", { paid: 0 }, { paid: 5, pays: [1] }, false],
   ["xóa khoản đã trả của phiếu vải", "update", "matmv", "b", { paid: 5, pays: [1] }, { paid: 0, pays: [] }, true],

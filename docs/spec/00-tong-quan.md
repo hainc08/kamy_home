@@ -161,7 +161,7 @@ Ngành của khách không có Báo giá; chuỗi chính là **Sản xuất → 
 ```mermaid
 flowchart LR
   NCCv[NCC vải/NVL] -->|matmv buy| NVL[(Vải, NVL)]
-  NVL -->|tự trừ theo định mức| CAT[Báo cắt]
+  NVL -->|vải trừ lúc báo cắt, NVL trừ lúc giao may, giao hoàn thiện| CAT[Báo cắt]
   CO[Phiếu cắt nháp] --> CAT --> X1[In thêu] --> X2[Nhà may] --> X3[Giặt] --> HT[Hoàn thiện]
   HT -->|done: moves in reason=prod| KHO[(Kho tổng)]
   NCCh[NCC hàng] -->|moves in| KHO
@@ -178,7 +178,7 @@ flowchart LR
 | Bước | Dữ liệu chép sang | Thay đổi | Ai | Khi hủy/sửa ngược |
 | --- | --- | --- | --- | --- |
 | Mua vải/NVL | dòng NVL, giá → `matmv buy` | tồn NVL tăng, giá NVL bình quân lại, nợ NCC vải tăng | f_edit | xóa phiếu: hoàn tồn, giá |
-| Báo cắt | mã, màu, SL → `mprod in` stage cat, `to=CUT` | trừ vải/NVL theo định mức; `cutords.status=done` | m_edit; Nhân viên cắt với phiếu của mình | xóa phiếu xưởng → hoàn NVL (`matAutoUndo`) |
+| Báo cắt | mã, màu, SL → `mprod in` stage cat, `to=CUT` | trừ vải theo định mức (NVL trừ lúc giao may, giao hoàn thiện, CR-068); `cutords.status=done` | m_edit; Nhân viên cắt với phiếu của mình | xóa phiếu xưởng → hoàn NVL (`matAutoUndo`) |
 | Giao/chuyển xưởng | mã, màu, SL, nơi nhận, giá công | số đang giữ của xưởng; tiền công khi xưởng trả | m_edit (+m_pay cho giá) | xóa bị chặn nếu hàng đã chuyển tiếp |
 | Hoàn thiện về kho | màu × size → `moves in reason=prod` | tồn kho tăng, giá vốn | m_done | xóa phiếu done: trừ lại kho, xóa moves đi kèm |
 | Sắp hàng → Bán | dòng hàng, khách, đơn giá → màn bán | pick `done`, `moveId` | s_pickok | hủy phiếu bán thì phiếu sắp hàng mở lại (CR-024) |
@@ -348,3 +348,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-065 | Phiếu chờ cắt có sẵn số | `03` BR-CO-07 |
 | CR-066 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | `06` BR-GM-05, 15, 16 |
 | CR-067 | Trang chủ dạng danh sách, thanh dưới tám mục | `06` BR-GM-02 đến 04, 17 đến 19 |
+| CR-068 | Chọn lô để giao, NVL trừ theo khâu, số lô giặt | `03` BR-SX-07, BR-SX-07b, BR-NVL-05, 05c, 05d; `06` BR-GM-20 |

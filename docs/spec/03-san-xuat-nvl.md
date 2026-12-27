@@ -59,7 +59,8 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 **Hệ quả**
 
 - BR-SX-06. `done` → cộng kho; tạo `moves {type:'in', reason:'prod', note:'Từ hoàn thiện: …'}`, giá vốn = `pcost` hoặc giá lô thực nếu mã có `costLock`. Mã chưa gắn NVL bắt buộc chọn NVL hoặc "Mã này không dùng NVL" (`matskip`).
-- BR-SX-07. Giao `in` ở cat/theu/may (không từ CUT) → tự trừ NVL (3.6).
+- BR-SX-07. Báo cắt → tự trừ vải; hàng tới nhà may → trừ NVL giao may; hàng tới nơi hoàn thiện → trừ NVL giao hoàn thiện (3.6, CR-068). Trước CR-068 báo cắt trừ cả NVL.
+- BR-SX-07b (CR-068). **Số lô giặt**: phiếu giao tới nơi giặt được server đánh `lg {nơi: số}` từ 1 đến 100 rồi quay về 1, chung cho mọi nhà giặt; số máy gửi lên bị bỏ. Sửa, khôi phục phiếu giữ nguyên số. Phiếu cũ không có số.
 - BR-SX-08. Xóa phiếu (m_edit + Toàn quyền hoặc người tạo; done cần m_done; PIN): chặn nếu làm số đang giữ âm — "Không xóa được: hàng của phiếu này đã được chuyển tiếp (…). Hãy xóa phiếu sau trước."; phiếu done trừ lại kho, xóa moves đi kèm; luôn hoàn NVL, ghi log kind `prod`. Phiếu done không khôi phục được.
 
 **Trả tiền công (`mpay`)** — m_pay + m_edit: số tiền (mặc định = đang nợ, "Nhập số tiền"), hình thức, ghi chú. Trường: unit, amount, method, kind, prod, lines, note.
@@ -147,8 +148,10 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-NVL-02. **Mua** (`matmv type:'buy'`): dòng NVL, SL (đv mua), giá (đv mua) → lưu qty = SL × per, price = giá ÷ per. Phải chọn NCC (CR-021): chưa chọn thì báo "Chưa chọn nhà cung cấp. Mua lẻ thì tạo một nhà cung cấp, ví dụ "Mua lẻ chợ".", server trả 422; ô "Hoặc ghi nơi mua lẻ" chỉ còn hiện khi sửa phiếu cũ chưa có NCC; "Đã trả ngay (mặc định chưa thanh toán)", nút Chưa trả / Trả đủ. Lỗi "Chưa có dòng nào đủ NVL và số lượng"; hỏi "Thiếu đơn giá".
 - BR-NVL-03. Giá bình quân: `price = (tồn0 × giá0 + tiền mua) / (tồn0 + SL mua)`; tồn0 ≤ 0 → tiền mua / SL. Lưu `lastPrice`, `pricePrev`.
 - BR-NVL-04. **Xuất dùng** (`type:'use'`): "Tính theo định mức" (mã × số sp); chặn vượt tồn "Không đủ tồn: {code} còn x, cần y"; mục đích Dùng sản xuất / Trả lại NCC (giảm nợ NCC) / Bán lại (tính lãi lỗ, tiền thu không vào Tồn quỹ — [LỆCH-10], Q15).
-- BR-NVL-05. **Tự trừ theo định mức** khi giao cat/theu/may hoặc báo cắt: cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
+- BR-NVL-05. **Tự trừ theo định mức** theo khâu (BR-NVL-05c): cần = Σ SL tốt × (định mức mã `bom.mats` + NVL dùng chung) + định mức theo màu `cmats`. Ghi `matmv {type:'use', auto:true, prod, bycode}`. Phiếu trừ ở khâu may, hoàn thiện có `nvp` (`may`, `ht`). Tồn được âm, báo "Lưu ý: nguyên vật liệu bị âm tồn". Ô đỏ "⚠ Thiếu nguyên vật liệu, cần mua thêm" khi cần − tồn > max(0,01; 2% số cần).
 - BR-NVL-05b. **NVL theo màu trong giá thành** (CR-053): giá thành cộng trung bình tiền `cmats` của các màu, cả khi mã đã có phiếu cắt thật (lúc đó vải lấy theo thực tế). Lưu màn Giá thành giữ nguyên `cmats`. Người cắt tự báo cũng trừ kho phần `cmats`. Đổi quy đổi đơn vị của NVL thì `cmats` tính lại cùng `mats`.
+- BR-NVL-05c (CR-068). **NVL theo khâu**: mã NVL có hai ô `nvMay`, `nvHt`, tạo mới phải tích ít nhất một. Vải trừ lúc báo cắt. NVL chỉ tích hoàn thiện trừ khi hàng tới nơi hoàn thiện; NVL còn lại (giao may, cả hai, chưa tích) trừ khi hàng tới nhà may; hàng nhảy qua khâu may thì trừ ở nơi nhận đầu tiên sau đó. Dòng định mức có `nk:"ht"` thì trừ ở hoàn thiện dù mã tích cả hai. Bảng lúc giao liệt kê mọi NVL của khâu, NVL trong định mức tích sẵn; nhớ định mức chỉ đổi các dòng của khâu đang giao.
+- BR-NVL-05d (CR-068). **Hàng đã trừ NVL từ trước**: phiếu theo luật mới có trường `nv` (số cái mỗi mã, màu đã trừ sẵn được mang theo). Hàng từ phiếu không có `nv` (cắt trước CR-068, tồn đầu kỳ ở xưởng) coi là đã trừ đủ, dùng trước, không trừ lần nữa. Giá trị hàng dở dang và tiền đền bỏ phần NVL chưa giao; giá trị tồn đầu kỳ ở xưởng vẫn tính đủ NVL.
 
 - BR-NVL-06 (CR-030). Ô "Tồn đầu kỳ" ở form tạo mã NVL lưu qua `/api/openstock`: tính vào Vốn ban đầu, hiện ở màn Nhập tồn đầu kỳ. Trước CR-030 ô này ghi thẳng vào tồn, làm chênh lệch vốn tăng giả.
 - BR-SX-13 (CR-030). Form thêm xưởng, nơi gia công có phần "Hàng đang ở đây lúc bắt đầu dùng app": chọn mã, điền số theo màu; giá trị mỗi cái tính như màn Nhập tồn đầu kỳ. Cần `f_edit` và `m_edit`.
@@ -184,7 +187,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-NCCV-01. `owe = Σ tiền mua + nợ đầu kỳ − (đã trả trên phiếu + Σ msupay + giá trị trả hàng)`.
 - BR-NCCV-02. Tiền trả NCC phân bổ FIFO vào phiếu mua cũ nhất. Trả (`msupay`): "Chọn nhà cung cấp", "Nhập số tiền trả"; trả vượt nợ hỏi xác nhận, phần dư là trả trước (trả khi chưa có phiếu nào cũng được, lần mua sau tự trừ). Màn "Shop đang nợ NCC, tiền công" có dòng tổng "Đang trả trước" kèm tên từng nơi (CR-021). Thanh toán một phiếu mua: "Số trả lớn hơn số còn chưa thanh toán".
 
-US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn giá 30.000, Then giá = 25.000. US-NVL-02. Given mã A định mức 0,5 cuộn chỉ/sp, When báo cắt 100 sp mã A, Then tồn chỉ giảm 50 và có `matmv use auto`.
+US-NVL-01. Given chỉ trắng tồn 10 cuộn giá 20.000, When mua 10 cuộn giá 30.000, Then giá = 25.000. US-NVL-02. Given mã A định mức 0,5 cuộn chỉ/sp, When giao 100 sp mã A cho nhà may, Then tồn chỉ giảm 50 (báo cắt chưa trừ, CR-068) và có `matmv use auto`.
 
 ### 3.7a Xóa khi chưa phát sinh (CR-029)
 
@@ -226,7 +229,7 @@ Bấm phiếu thì mở **màn cắt hàng** (`/viec/cat?id=`), chính là màn 
 | --- | --- |
 | BR-GV-07 | Người cắt sửa được mọi ô trước khi xác nhận. Chỉ xong được khi có số lượng, mỗi mã đã chọn vải và có định mức, vải còn cây thì đã chọn cây, tổng size bằng số đã cắt |
 | BR-GV-08 | Vải thừa: hỏi cộng lại vào tồn, đổi hoặc bán, ghi hao hụt như BR-CO-02. Hộp xác nhận có bảng số phiếu ghi và số đã cắt, vải dùng và còn lại |
-| BR-GV-09 | Bấm Xác nhận là **trừ vải, NVL ngay**; phiếu thành Đã cắt, hàng vào kho cắt nháp, Bàn giao có tin "đã cắt xong, chờ chuyển giao". Không còn bước Thủ kho xác nhận. Mọi bản ghi vào cùng một lần; bấm hai lần hoặc gửi lại khi mất mạng chỉ trừ một lần |
+| BR-GV-09 | Bấm Xác nhận là **trừ vải ngay** (NVL trừ lúc giao may, giao hoàn thiện, CR-068); phiếu thành Đã cắt, hàng vào kho cắt nháp, Bàn giao có tin "đã cắt xong, chờ chuyển giao". Không còn bước Thủ kho xác nhận. Mọi bản ghi vào cùng một lần; bấm hai lần hoặc gửi lại khi mất mạng chỉ trừ một lần |
 | BR-GV-10 | Số liệu (tồn, giá vải, định mức, số dư vải) giống từng trường với khi Thủ kho báo cắt trên cùng dữ liệu. Giá do server điền |
 | BR-GV-11 | Máy người cắt không nhận giá, tiền, giá vốn, nhà cung cấp, khách. Chỉ mở được phiếu đang giao cho mình |
 | BR-GV-12 | Vải, định mức hoặc phiếu vừa đổi ở máy khác thì server từ chối (409), số đang điền còn nguyên, xem lại rồi bấm lại. Shop sửa phiếu lúc đang điền: hiện phiếu mới, giữ số người cắt đã gõ |

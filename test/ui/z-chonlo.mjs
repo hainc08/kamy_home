@@ -1,0 +1,31 @@
+// Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
+import { tc, eq, has, yes, near } from "./tc.mjs";
+import { S0 } from "./d-sanxuat.mjs";
+import { LK } from "./z-nvlgiao.mjs";
+
+const L = (code, color, qty, to) => ({ code, color, qty, to }), H = 36e5, GD = { env: { KAMY_GD: "moi" }, gd: 1 };
+const mp = (op, stage, from, lines, gio, o = {}) => ({ op, stage, from, lines, at: Date.now() - gio * H, by: "demo-owner", byName: "Demo", ...o });
+const SEED = (o = {}) => { const b = S0({ settings: { stages: LK } }); return { ...b, products: { ...b.products, "QJ-02": { ...b.products["AO-01"], code: "QJ-02", name: "Quần jean", colors: ["Xanh"], stock: {} } },
+  mprod: { a: mp("in", "cat", "", [L("AO-01", "Đen", 40, "CUT"), L("AO-01", "Trắng", 20, "CUT")], 5), b: mp("in", "cat", "", [L("AO-01", "Đen", 30, "CUT")], 4), c: mp("in", "cat", "", [L("QJ-02", "Xanh", 15, "CUT")], 3), g: mp("in", "may", "", [L("AO-01", "Đen", 25, "m1")], 9) }, ...o }; };
+const san = (p, n = 4) => p.run((n) => T.until(() => __ev(`permReady&&loaded&&MP.length>=${n}&&Object.keys(MU).length>5`) && T.q("#gdds [data-r=cat]"), 9000, "dữ liệu"), n);
+const mo = (p, r) => p.run(async (r) => { __ev("sheetDirty=false;close()"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode("home"); await T.sl(150); document.querySelector(`#gdds [data-r="${r}"]`).click(); await T.until(() => T.q("#loview"), 4000, "màn lô"); await T.sl(120); }, r);
+const doc = (p) => p.run(() => T.qa("#loview .lod:not(.loall)").map((x) => [T.n(x.querySelector(".lom")), T.n(x.querySelector(".lot b"))]));
+const tick = (p, i) => p.run((i) => { const x = typeof i === "number" ? T.qa("#loview .lod:not(.loall) input")[i] : T.q("#loview [data-loall]"); T.set(x, !x.checked); return T.sl(80); }, i);
+
+for (const vp of ["pc", "phone"]) tc("LO-01" + (vp === "pc" ? "a" : "b"), "CR-068", "Cao", "Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (" + vp + ")", { ...GD, vp, seed: SEED(), ms: 60000, given: "Ba lô cắt xong: 60, 30, 15 cái", steps: "Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu", expect: "Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt" }, async ({ s, p }) => {
+  await san(p); await mo(p, "cat"); eq(await doc(p), [["QJ-02Xanh 15", "15 cái"], ["AO-01Đen 30", "30 cái"], ["AO-01Đen 40 · Trắng 20", "60 cái"]], "các lô");
+  eq(await p.run(() => { const e = document.querySelector("#sh"); return [e.scrollWidth > e.clientWidth + 1, T.qa("#loview .lod,#loview .lonha button").every((x) => x.getBoundingClientRect().height >= 44), T.qa("#loview time").every((x) => /\d/.test(x.textContent))]; }), [false, true, true], "không cuộn ngang, đủ chạm, có giờ");
+  await p.run(() => T.sel('#loview [data-log="m1"]')); has(await p.run(() => T.toasts.at(-1).s), /Tích lô/, "chưa tích");
+  await tick(p, 1); await tick(p, 2); has(await p.run(() => T.text("#lodem")), /2 lô, 90 cái/, "đếm"); await p.run(async () => { await T.sel('#loview [data-log="m1"]'); await T.until(() => T.q("#mlines input"), 4000, "phiếu"); });
+  eq(await p.ev("[PRD.tab,PRD.op,PRD.src,PRD.dst.join(),JSON.stringify(PRD.q)]"), ["cat", "out", "CUT", "m1", JSON.stringify({ "AO-01|Đen|m1": "70", "AO-01|Trắng|m1": "20" })], "phiếu điền sẵn"); eq(await p.run(() => [/QJ-02/.test(T.text("#mlines")), T.text("[data-loboloc]")]), [false, "Hiện cả 1 mã khác đang ở đây"], "chỉ hiện mã đã tích");
+  await p.run(async () => { await T.sel("#msave"); await T.asks(2, 250); await T.until(() => T.q("#sh [data-mok]"), 4000, "xác nhận"); if (T.q("#mnw")) T.set("#mnw", true); await T.sel("#sh [data-mok]"); await T.asks(3, 400); await T.sl(700); });
+  const d = s.list("mprod").find((x) => x.from === "CUT"); eq(d.lines.map((l) => [l.code, l.color, l.qty, l.to]), [["AO-01", "Đen", 70, "m1"], ["AO-01", "Trắng", 20, "m1"]], "phiếu đã lưu"); await mo(p, "cat"); eq((await doc(p)).length, 1, "lô còn lại");
+});
+tc("LO-02", "CR-068", "Cao", "Công đoạn: hàng chờ giao đến, tích tất cả rồi bấm tên nhà; không tích thì xem lô của nhà đó", { ...GD, seed: SEED(), ms: 60000, given: "Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25", steps: "Bấm Nhà may; bấm Xưởng May; quay lại, tích tất cả, bấm Xưởng May 2", expect: "Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2" }, async ({ p }) => {
+  await san(p); await mo(p, "may"); has(await p.run(() => T.text("#loview")), /3 lô chờ giao đến.*Xưởng May.*đang cầm 25 cái/, "màn công đoạn"); await p.run(async () => { await T.sel('#loview [data-log="m1"]'); await T.sl(200); }); eq((await doc(p)).map((x) => x[1]), ["25 cái"], "lô của Xưởng May"); has(await p.run(() => T.text("#loview")), /Giao sang giặt.*Giặt A/i, "công đoạn kế tiếp");
+  await mo(p, "may"); await tick(p, "all"); await p.run(async () => { await T.sel('#loview [data-log="m2"]'); await T.until(() => T.q("#mlines input"), 4000, "phiếu"); }); eq(await p.ev("[PRD.dst.join(),Object.values(PRD.q).reduce((a,x)=>a+ +x,0),PRD.src]"), ["m2", 105, "CUT"], "phiếu giao");
+});
+tc("LO-03", "CR-068", "Cao", "Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho", { ...GD, seed: SEED({ mprod: { a: mp("in", "may", "", [L("AO-01", "Đen", 10, "m1")], 5), b: mp("in", "may", "", [L("AO-01", "Đen", 12, "m2")], 4), w: mp("in", "giat", "", [L("AO-01", "Đen", 7, "g1")], 3, { lg: { g1: 42 }, lgAt: 1 }), x: mp("in", "ht", "", [L("AO-01", "Đen", 9, "h1")], 2) } }), ms: 60000, given: "Hai nhà may cùng có hàng chờ giặt", steps: "Mở Giặt, tích lô ở hai nhà; xem Giặt A; mở Hoàn thiện", expect: "Tích nơi thứ hai thì bỏ nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A" }, async ({ p }) => {
+  await san(p); await mo(p, "giat"); await tick(p, 0); await tick(p, 1); eq(await p.run(() => T.qa("#loview .lod input").filter((x) => x.checked).length), 1, "chỉ còn một nơi"); has(await p.run(() => T.toasts.at(-1).s), /Mỗi phiếu giao từ một nơi/, "báo");
+  await mo(p, "giat"); await p.run(async () => { await T.sel('#loview [data-log="g1"]'); await T.sl(200); }); has(await p.run(() => T.text("#loview .lod")), /Lô 42/, "số lô"); await mo(p, "ht"); await p.run(async () => { await T.sel('#loview [data-log="h1"]'); await T.sl(200); await T.sel("#loview [data-lokho]"); await T.until(() => T.q("#mlines input"), 4000, "phiếu"); }); eq(await p.ev("[PRD.tab,PRD.op,PRD.src]"), ["ht", "out", "h1"], "phiếu nhập kho");
+});

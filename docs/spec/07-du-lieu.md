@@ -35,11 +35,11 @@ CREATE TABLE docs (
 | partners | tự sinh | kind, name, phone, address, bank, note, ctype (w là khách buôn), branch, share[], nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
 | picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, pbr, bmove, by, at | →moves, ships, bmoves | 01 §1.6 |
 | munits | tự sinh | stage, name, phone, note, auto, uid (tổ cắt của một Nhân viên cắt, CR-018), nd… | | 03 §3.2 |
-| mprod | tự sinh | op, stage, from, lines[{code, color, size?, qty, to, rate, rc, wage}], extra[], wage, wlog, xwage, moveId, br, cfab, fbal, csz, kind, total, partner, note; dcw (phiếu nhập kho cần đối chiếu), lost (số đã ghi Mất), bu (số thừa đã bù), dc (phiếu bù, mã phiếu nhập kho gốc) | from/to→munits; moveId→moves | 03 §3.3 |
+| mprod | tự sinh | op, stage, from, lines[{code, color, size?, qty, to, rate, rc, wage}], extra[], wage, wlog, xwage, moveId, br, cfab, fbal, csz, kind, total, partner, note; dcw (phiếu nhập kho cần đối chiếu), lost (số đã ghi Mất), bu (số thừa đã bù), dc (phiếu bù, mã phiếu nhập kho gốc); nv (số đã trừ NVL từ trước), lg, lgAt (số lô giặt, CR-068) | from/to→munits; moveId→moves | 03 §3.3 |
 | mpay | tự sinh | unit, amount (âm khi hoàn tiền đền, có `rf`), method, kind, prod, lines, note; khoản do đối chiếu có dc, code, color, mat | →munits, mprod | 03 §3.3 |
 | cutords | tự sinh | lines, note, fabs, fper, fcol, status, prev, cut[], mdoc, self (người cắt tự lập, CR-049), doneAt, doneBy, hist | mdoc→mprod | 03 §3.4 |
 | ships | tự sinh | lines, note, partner, br, fee, status, dist, picks[], hist | →partners, branches, picks | 03 §3.5 |
-| mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, fw (khổ), gsm (gam/m²), note | | 03 §3.6 |
+| mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, fw (khổ), gsm (gam/m²), nvMay, nvHt (giao đi để may, để hoàn thiện, CR-068), note | | 03 §3.6 |
 | matmv | tự sinh | type, lines[{mat, qty, price}], supplier, supId, method, paid, pays[], prod, bycode, auto, loss, fle, fkk, xr, note, fx{rate, ship, sc, cp[]}, fab{nk (NCC đã nhân quy đổi), ref, lo, ship}, frt{car, paid, method} (cước, CR-041) | →mats, msup, mprod, carriers | 03 §3.6 |
 | bom | mã hàng | mats[{mat, qty}], cmats{}, vkh{main[], cols{}} (CR-045), wage, other, lock | →products, mats | 03 §3.6 |
 | msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |

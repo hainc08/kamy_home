@@ -23,6 +23,7 @@ export function renameSlips(db, to, ren) {
     if (k === "bycode") return byCode(o);
     if (k === "fper") return Object.fromEntries(Object.entries(o).map(([f, x]) => [f, isObj(x) ? byCode(x) : x]));
     if (k === "cfab") return byColor(o);
+    if (k === "nv") return Object.fromEntries(Object.entries(o).map(([f, x]) => [f, isObj(x) ? byColor(x) : x])); // số cái đã trừ NVL từ trước (CR-068)
     return o.code === from ? { ...o, code: to, ...(o.color ? { color: color(o.color) } : {}), ...(o.size ? { size: size(o.size) } : {}) } : o;
   };
   const put = (c, id, d) => { const n = walk(d); if (JSON.stringify(n) !== JSON.stringify(d)) ops.push({ kind: "set", c, id, data: n, auto: true }); };

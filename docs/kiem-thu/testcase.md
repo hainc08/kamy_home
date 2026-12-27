@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 674 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 685 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -128,8 +128,8 @@ File `test/ui/e-nvl.mjs`, 13 ca.
 | NVL-01 | 3.6 Mã NVL, BR-NVL quy đổi | Cao | Tạo mã NVL có quy đổi đơn vị mua/dùng | Chưa có NVL | Tạo CUC: mua theo hộp, 1 hộp = 100 cái, giá 50.000/hộp, tồn 3 hộp | Giá lưu 500/cái; tồn 300 cái |
 | NVL-02 | US-NVL-01, BR-NVL-02, 03 | Cao | Mua NVL tính giá bình quân, ghi nợ NCC | Chỉ tồn 10 giá 20.000 | Mua 10 cuộn giá 30.000 từ NCC Chỉ, chưa trả | Tồn 20, giá 25.000, nợ NCC 300.000 |
 | NVL-03 | BR-NVL-04 | Cao | Xuất NVL vượt tồn bị chặn | Chỉ tồn 10 | Xuất dùng 12; rồi 4 | 12 bị chặn “Không đủ tồn”; 4 thì tồn còn 6 |
-| NVL-04 | US-NVL-02, BR-NVL-05 | Cao | Báo cắt tự trừ NVL theo định mức | Chỉ tồn 100, AO-01 định mức 0,5 cuộn/cái | Báo cắt 100 cái AO-01 | Tồn chỉ còn 50, có phiếu xuất tự động gắn phiếu cắt |
-| NVL-05 | BR-SX-08 | Cao | Xóa phiếu cắt thì hoàn lại NVL đã trừ | Đã báo cắt 100, trừ 50 cuộn | Xóa phiếu báo cắt | Tồn chỉ về 100, phiếu xuất tự động bị xóa |
+| NVL-04 | US-NVL-02, BR-NVL-05 | Cao | Giao may tự trừ NVL theo định mức, báo cắt chưa trừ (CR-068) | Chỉ tồn 100, AO-01 định mức 0,5 cuộn/cái | Báo cắt 100 cái AO-01, rồi giao cả 100 cho Xưởng May | Sau báo cắt tồn vẫn 100; sau giao may còn 50, phiếu xuất tự động gắn phiếu giao may |
+| NVL-05 | BR-SX-08 | Cao | Xóa phiếu giao may thì hoàn lại NVL đã trừ | Đã báo cắt 100, giao may 100, trừ 50 cuộn | Xóa phiếu giao may | Tồn chỉ về 100, phiếu xuất tự động bị xóa |
 | NVL-06 | BR-NCCV-01, 02 | Cao | Trả tiền NCC NVL | Nợ NCC Chỉ 300.000 | Trả NCC 200.000 | Còn nợ 100.000 |
 | NVL-07 | BR-NCCV-02 | Vừa | Trả NCC NVL nhiều hơn nợ phải hỏi lại | Nợ NCC Chỉ 300.000 | Trả 500.000 | Có câu hỏi xác nhận trả vượt; đồng ý thì thành trả trước 200.000 |
 | NVL-08 | BR-NVL-04 Trả lại NCC | Vừa | Trả lại NVL cho NCC giảm nợ và giảm tồn | Đã mua 10 cuộn chưa trả 300.000; tồn 10 | Xuất → Trả lại NCC → 4 cuộn giá 30.000 | Tồn 6, nợ 180.000 |
@@ -570,6 +570,24 @@ File `test/ui/z-ai.mjs`, 5 ca.
 | AI-05 | CR-035 | Vừa | Trò chuyện: chữ hiện dần; công cụ trong mục Nghe nhạc chạy được | Đã bật AI | Gọi trò chuyện; hỏi “nhac nhe” | Trả lời đủ câu; công cụ mở nhạc được gọi |
 | AI-06 | CR-035 | Vừa | Lệnh “thêm nhân viên” mở màn Nhân viên và chỉ chỗ làm, không lỗi | Đã bật AI | Gõ “them nhan vien a” | Màn Nhân viên và lời nhắc |
 
+## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
+
+File `test/ui/z-chonlo.mjs`, 11 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NLG-01a | CR-068 | Cao | Giao may: bảng chỉ có NVL giao may, có số cần, tích thêm được; giao hoàn thiện hiện NVL hoàn thiện (pc) | Định mức AO-01: 2 mác (giao may), 1 túi (hoàn thiện); CHI giao may, TEM hoàn thiện chưa có trong định mức; CU chưa chọn | Báo cắt 100; giao may 100, tích thêm CHI; may giao giặt; giặt giao hoàn thiện, bỏ túi còn 90 | Báo cắt không trừ; giao may trừ 200 mác, 100 chỉ; giặt không trừ; hoàn thiện trừ 90 túi |
+| NLG-01b | CR-068 | Cao | Giao may: bảng chỉ có NVL giao may, có số cần, tích thêm được; giao hoàn thiện hiện NVL hoàn thiện (phone) | Định mức AO-01: 2 mác (giao may), 1 túi (hoàn thiện); CHI giao may, TEM hoàn thiện chưa có trong định mức; CU chưa chọn | Báo cắt 100; giao may 100, tích thêm CHI; may giao giặt; giặt giao hoàn thiện, bỏ túi còn 90 | Báo cắt không trừ; giao may trừ 200 mác, 100 chỉ; giặt không trừ; hoàn thiện trừ 90 túi |
+| NLG-02 | CR-068 | Cao | Hàng cắt trước ngày đổi: NVL đã trừ lúc báo cắt, giao may không trừ lần nữa; hàng cắt mới vẫn trừ | 60 cái cắt theo cách cũ, đã trừ 120 mác | Báo cắt mới 40; giao may cả 100 | Chỉ trừ 80 mác cho 40 cái mới |
+| NLG-03 | CR-068 | Cao | Bỏ tích, thêm NVL rồi nhớ cho mã: chỉ đổi định mức của khâu đang giao | Định mức 2 mác, 1 túi | Giao may 50: bỏ mác, tích chỉ 50, nhớ định mức | Định mức còn túi 1, chỉ 1; trường khác giữ nguyên |
+| NLG-04 | CR-068 | Cao | Giá trị hàng dở dang chỉ gồm NVL đã giao; giá thành không đổi | Mỗi cái: 2 mác 1.000, 1 túi 500 | So giá trị một cái ở từng nơi, tổng vốn trước và sau từng bước | Phiếu cắt 0, may 2.000, hoàn thiện 2.500; giá thành 2.500; tổng NVL cộng hàng dở dang không đổi |
+| NLG-05 | CR-068 | Cao | Tạo NVL phải tích nơi giao; NVL cũ có nhắc và bảng chọn nhanh | CU chưa chọn | Tạo NVL không tích, rồi tích; mở Chọn ngay, tích CU | Không tích thì không lưu; hết nhắc sau khi chọn |
+| NLG-06 | CR-068 | Cao | NVL khai riêng theo màu trừ đúng khâu; xóa rồi khôi phục phiếu giao may thì trừ đúng một lần | Đen thêm 3 chỉ (giao may), Trắng thêm 1 tem (hoàn thiện) | Cắt Đen 10, giao may 10; xóa phiếu giao; khôi phục | Trừ 20 mác, 30 chỉ; xóa thì về đủ; khôi phục trừ lại đúng thế |
+| LO-01a | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (pc) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
+| LO-01b | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (phone) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
+| LO-02 | CR-068 | Cao | Công đoạn: hàng chờ giao đến, tích tất cả rồi bấm tên nhà; không tích thì xem lô của nhà đó | Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25 | Bấm Nhà may; bấm Xưởng May; quay lại, tích tất cả, bấm Xưởng May 2 | Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2 |
+| LO-03 | CR-068 | Cao | Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho | Hai nhà may cùng có hàng chờ giặt | Mở Giặt, tích lô ở hai nhà; xem Giặt A; mở Hoàn thiện | Tích nơi thứ hai thì bỏ nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A |
+
 ## Tách tệp khách, đơn vị vận chuyển theo nơi; dùng chung do Admin, Chủ shop tích (CR-014 phần A)
 
 File `test/ui/z-chung.mjs`, 6 ca.
@@ -615,7 +633,7 @@ File `test/ui/z-dinhmuc.mjs`, 11 ca.
 | --- | --- | --- | --- | --- | --- | --- |
 | NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
 | NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
-| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: người cắt báo xong thì trừ kho cả phần đó, giống hệt thủ kho báo | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem trừ 100, cúc trừ 740; mọi phiếu giống nhau từng trường |
+| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: báo cắt chưa trừ NVL (CR-068), người cắt và thủ kho báo giống hệt nhau | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem, cúc còn nguyên, trừ lúc giao may; mọi phiếu giống nhau từng trường |
 | NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
 | NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
 | NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
@@ -883,6 +901,14 @@ File `test/ui/z-nhomnvl.mjs`, 4 ca.
 | NN-02 | CR-032 | Cao | Bấm nhóm: tích sẵn, cộng dồn nhóm thứ hai, lưu theo định mức chung | Nhóm Quần bò có 1 NVL đã xóa; nhóm Áo | Bấm Quần bò, rồi Áo, Lưu | Quần bò tích 3; thêm Áo thành 4, không trùng; số lượng theo định mức chung 2 |
 | NN-03 | CR-032 | Cao | Tạo, sửa, xóa nhóm mà không mất phần đang nhập | Chưa có nhóm | Tích KHUY, KHOA; Tạo nhóm Quần bò; tạo trùng tên; sửa thêm CHI; xóa | Nhóm có đúng NVL; trùng tên bị báo; xóa nhóm không đổi định mức, không mất ô đang tích |
 | NN-04 | CR-032, CR-008 | Cao | Sao lưu, xóa toàn bộ rồi khôi phục giữ nhóm phụ kiện và giá riêng chi nhánh | Có 2 nhóm, 1 giá riêng | Sao lưu; xóa toàn bộ; khôi phục | Hai nhóm và giá riêng còn đủ |
+
+## NVL trừ lúc giao may, giao hoàn thiện; hai ô tích ở mã NVL; số lô giặt (CR-068)
+
+File `test/ui/z-nvlgiao.mjs`, 0 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+
 
 ## Quyền tách ra, vai trò Quản lý sản xuất, Kế toán (CR-031)
 

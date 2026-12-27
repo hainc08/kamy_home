@@ -1,0 +1,49 @@
+// NVL trừ lúc giao may, giao hoàn thiện; hai ô tích ở mã NVL; số lô giặt (CR-068)
+import { tc, eq, has, yes } from "./tc.mjs";
+import { S0 } from "./d-sanxuat.mjs";
+
+const mat = (code, o = {}) => ({ code, name: "Loại " + code, unit: "cái", buyUnit: "cái", per: 1, price: 1000, stock: 1000, norm: 0, createdAt: 1, ...o });
+export const LK = { list: [], order: ["cat", "theu", "may", "giat", "ht"], off: [], links: ["cat|may"] }; // cắt xong giao thẳng nhà may được
+const MAY = { nvMay: true, nvHt: false }, HT = { nvMay: false, nvHt: true };
+const N0 = (o = {}) => S0({ settings: { stages: LK }, matskip: {}, mats: { MAC: mat("MAC", MAY), CHI: mat("CHI", MAY), TUI: mat("TUI", { ...HT, price: 500 }), TEM: mat("TEM", HT), CU: mat("CU") }, bom: { "AO-01": { mats: [{ mat: "MAC", qty: 2 }, { mat: "TUI", qty: 1 }], wage: {}, other: 0, vkh: { giu: 1 } } }, ...o });
+const san = (p) => p.run(() => T.until(() => __ev("permReady&&loaded&&INV_FULL&&Object.keys(MATS).length>=5&&!!BOM['AO-01']"), 8000, "dữ liệu"));
+const ton = (s) => Object.fromEntries(Object.entries(s.all("mats")).map(([k, m]) => [k, m.stock]));
+const cat = (p, n = 100) => p.run((n) => T.prod({ tab: "cat", op: "in", cells: { "Đen|CUT": n } }), n);
+// Mở hộp xác nhận của phiếu giao, trả các dòng NVL: [mã, đã tích, số trong ô, số cần]
+const mo = async (p, o) => { const r = await p.run((o) => T.prod({ ...o, dry: true }), o); await p.run(() => T.until(() => T.q("#sh [data-mok]"), 4000, "hộp xác nhận")); return { ...r, rows: await dong(p) }; };
+const dong = (p) => p.run(() => T.qa("#mtw tr.ngr").map((r) => [T.n(r.querySelector(".ngt b") || r.cells[0]).split(" ")[0], !!r.querySelector("[data-ngt]")?.checked, r.querySelector("[data-mtt]").value, r.querySelector("[data-mtt]").placeholder]));
+const tich = (p, ma, on) => p.run((ma, on) => { const r = T.qa("#mtw tr.ngr").find((x) => T.n(x.querySelector(".ngt")).startsWith(ma)); T.set(r.querySelector("[data-ngt]"), on); return T.sl(80); }, ma, on);
+const luu = (p) => p.run(async () => { const k = T.toasts.length; if (T.q("#mnw")) T.set("#mnw", true); await T.sel("#sh [data-mok]"); await T.asks(3, 400); await T.sl(700); return T.toasts.slice(k).map((x) => x.s).join("|"); });
+const GMAY = (n = 100) => ({ tab: "cat", op: "out", src: "CUT", dst: ["m1"], cells: { "Đen|m1": n } }), GHT = (n = 100) => ({ tab: "may", op: "out", src: "m1", dst: ["g1"], cells: { "Đen|g1": n } });
+
+for (const vp of ["pc", "phone"]) tc("NLG-01" + (vp === "pc" ? "a" : "b"), "CR-068", "Cao", "Giao may: bảng chỉ có NVL giao may, có số cần, tích thêm được; giao hoàn thiện hiện NVL hoàn thiện (" + vp + ")", { vp, seed: N0(), ms: 90000, given: "Định mức AO-01: 2 mác (giao may), 1 túi (hoàn thiện); CHI giao may, TEM hoàn thiện chưa có trong định mức; CU chưa chọn", steps: "Báo cắt 100; giao may 100, tích thêm CHI; may giao giặt; giặt giao hoàn thiện, bỏ túi còn 90", expect: "Báo cắt không trừ; giao may trừ 200 mác, 100 chỉ; giặt không trừ; hoàn thiện trừ 90 túi" }, async ({ s, p }) => {
+  await san(p); await cat(p); eq([ton(s), s.list("matmv").length], [{ MAC: 1000, CHI: 1000, TUI: 1000, TEM: 1000, CU: 1000 }, 0], "sau báo cắt");
+  const a = await mo(p, GMAY()); eq(a.rows.map((r) => r[0]).sort(), ["CHI", "CU", "MAC"], "NVL ở bảng giao may"); eq(a.rows[0], ["MAC", true, "200", "200"], "mác: đã tích, số cần"); eq(a.rows.find((r) => r[0] === "CHI").slice(1, 3), [false, ""], "chỉ: chưa tích");
+  has(await p.run(() => T.text("#mtw")), /Chưa chọn giao may hay hoàn thiện/, "nhắc mã chưa chọn"); eq(await p.run(() => { const e = document.querySelector("#sh"); return [e.scrollWidth > e.clientWidth + 1, T.qa("#mtw .ngt").every((x) => x.getBoundingClientRect().height >= 44)]; }), [false, true], "không cuộn ngang, ô tích đủ to");
+  await tich(p, "CHI", true); await p.run(() => { const r = T.qa("#mtw tr.ngr").find((x) => T.n(x).startsWith("CHI")); T.set(r.querySelector("[data-mtt]"), "100"); }); has(await luu(p), /Đã/, "lưu"); eq(ton(s), { MAC: 800, CHI: 900, TUI: 1000, TEM: 1000, CU: 1000 }, "sau giao may");
+  eq(s.list("matmv").map((x) => [x.nvp, x.auto, /^Giao nhà may: Xưởng May/.test(x.note)]), [["may", true, true]], "phiếu xuất NVL");
+  await p.run((o) => T.prod(o), GHT()); eq([ton(s).MAC, s.list("matmv").length], [800, 1], "giao giặt không trừ NVL"); eq(s.list("mprod").find((d) => (d.lines || []).some((l) => l.to === "g1")).lg, { g1: 1 }, "số lô giặt"); await p.run((id) => T.openProd(id), s.list("mprod").find((d) => d.lg).id); has(await p.run(() => T.text("#sh")), /Giặt A · Lô 1/, "số lô trên phiếu");
+  const b = await mo(p, { tab: "giat", op: "out", src: "g1", dst: ["h1"], cells: { "Đen|h1": 100 } }); eq(b.rows.map((r) => r[0]).sort(), ["CU", "TEM", "TUI"], "NVL ở bảng hoàn thiện"); eq(b.rows[0], ["TUI", true, "100", "100"], "túi");
+  await p.run(() => T.set(T.qa("#mtw tr.ngr").find((x) => T.n(x).startsWith("TUI")).querySelector("[data-mtt]"), "90")); await luu(p); eq([ton(s).TUI, ton(s).MAC, s.list("matmv").map((x) => x.nvp).sort()], [910, 800, ["ht", "may"]], "sau giao hoàn thiện");
+});
+tc("NLG-02", "CR-068", "Cao", "Hàng cắt trước ngày đổi: NVL đã trừ lúc báo cắt, giao may không trừ lần nữa; hàng cắt mới vẫn trừ", { seed: N0({ mprod: { cu: { op: "in", stage: "cat", from: "", lines: [{ code: "AO-01", color: "Đen", qty: 60, to: "CUT" }], at: 5 } }, matmv: { x: { type: "use", auto: true, prod: "cu", lines: [{ mat: "MAC", qty: 120, price: 1000 }], bycode: { "AO-01": { n: 60, m: { MAC: 120 } } }, at: 5 } } }), ms: 60000, given: "60 cái cắt theo cách cũ, đã trừ 120 mác", steps: "Báo cắt mới 40; giao may cả 100", expect: "Chỉ trừ 80 mác cho 40 cái mới" }, async ({ s, p }) => {
+  await san(p); await cat(p, 40); const a = await mo(p, GMAY()); eq(a.rows[0], ["MAC", true, "80", "80"], "số cần"); has(await p.run(() => T.text("#mtw")), /60 cái/, "ghi chú phần đã trừ"); await luu(p); eq([ton(s).MAC, ton(s).TUI], [920, 1000], "tồn mác, túi");
+});
+tc("NLG-03", "CR-068", "Cao", "Bỏ tích, thêm NVL rồi nhớ cho mã: chỉ đổi định mức của khâu đang giao", { seed: N0(), ms: 60000, given: "Định mức 2 mác, 1 túi", steps: "Giao may 50: bỏ mác, tích chỉ 50, nhớ định mức", expect: "Định mức còn túi 1, chỉ 1; trường khác giữ nguyên" }, async ({ s, p }) => {
+  await san(p); await cat(p, 50); await mo(p, GMAY(50)); await tich(p, "MAC", false); await tich(p, "CHI", true); await p.run(() => { T.set(T.qa("#mtw tr.ngr").find((x) => T.n(x).startsWith("CHI")).querySelector("[data-mtt]"), "50"); T.set("#mtsave", true); }); await luu(p);
+  const b = s.all("bom")["AO-01"]; eq([b.mats, b.vkh], [[{ mat: "TUI", qty: 1 }, { mat: "CHI", qty: 1 }], { giu: 1 }], "định mức"); eq([ton(s).MAC, ton(s).CHI], [1000, 950], "tồn");
+});
+tc("NLG-04", "CR-068", "Cao", "Giá trị hàng dở dang chỉ gồm NVL đã giao; giá thành không đổi", { seed: N0(), ms: 60000, given: "Mỗi cái: 2 mác 1.000, 1 túi 500", steps: "So giá trị một cái ở từng nơi, tổng vốn trước và sau từng bước", expect: "Phiếu cắt 0, may 2.000, hoàn thiện 2.500; giá thành 2.500; tổng NVL cộng hàng dở dang không đổi" }, async ({ p }) => {
+  await san(p); const v = () => p.ev("[penPer('AO-01','cat'),penPer('AO-01','may'),penPer('AO-01','ht'),costOf('AO-01').total]"), tong = () => p.ev("vtData().all");
+  const t0 = await tong(); await cat(p); eq(await v(), [0, 2000, 2500, 2500], "một cái"); eq(await tong(), t0, "vốn sau báo cắt"); await p.run((o) => T.prod(o), GMAY()); await p.run(() => T.sl(500)); eq(await tong(), t0, "vốn sau giao may");
+});
+tc("NLG-05", "CR-068", "Cao", "Tạo NVL phải tích nơi giao; NVL cũ có nhắc và bảng chọn nhanh", { seed: N0(), okErr: /428/, ms: 60000, given: "CU chưa chọn", steps: "Tạo NVL không tích, rồi tích; mở Chọn ngay, tích CU", expect: "Không tích thì không lưu; hết nhắc sau khi chọn" }, async ({ s, p }) => {
+  await san(p); await p.run(async () => { __ev("matForm('')"); await T.sl(200); T.set("#imc", "KHOA"); T.set("#imn", "Khóa"); await T.sel("#sh [data-imok]"); await T.toast(/giao đi để may hoặc/); }); yes(!s.all("mats").KHOA, "chưa tích mà đã lưu");
+  await p.run(async () => { T.set('#ngw [data-ngm="nvHt"]', true); await T.sel("#sh [data-imok]"); await T.asks(2); await T.sl(600); }); eq([s.all("mats").KHOA.nvMay, s.all("mats").KHOA.nvHt], [false, true], "đã lưu");
+  await p.run(async () => { __ev("sheetDirty=false;close();show('phieu');setType('inv');IV.tab='mat';renderInv()"); await T.until(() => T.q("#ngnh"), 3000, "dòng nhắc"); }); has(await p.run(() => T.text("#ngnh")), /^1 nguyên vật liệu chưa chọn/, "nhắc");
+  await p.run(async () => { await T.sel("[data-ngchon]"); await T.sl(150); T.set('#sh .ngl[data-ngid="CU"] [data-ngm="nvMay"]', true); await T.sel("#sh [data-ngluu]"); await T.toast(/Đã chọn cho 1/); await T.sl(400); }); eq([s.all("mats").CU.nvMay, s.all("mats").CU.nvHt, await p.run(() => !!T.q("#ngnh"))], [true, false, false], "sau khi chọn");
+});
+tc("NLG-06", "CR-068", "Cao", "NVL khai riêng theo màu trừ đúng khâu; xóa rồi khôi phục phiếu giao may thì trừ đúng một lần", { seed: N0({ bom: { "AO-01": { mats: [{ mat: "MAC", qty: 2 }], cmats: { Đen: [{ mat: "CHI", qty: 3 }], Trắng: [{ mat: "TEM", qty: 1 }] }, wage: {}, other: 0 } } }), ms: 90000, given: "Đen thêm 3 chỉ (giao may), Trắng thêm 1 tem (hoàn thiện)", steps: "Cắt Đen 10, giao may 10; xóa phiếu giao; khôi phục", expect: "Trừ 20 mác, 30 chỉ; xóa thì về đủ; khôi phục trừ lại đúng thế" }, async ({ s, p }) => {
+  await san(p); await cat(p, 10); await p.run((o) => T.prod(o), GMAY(10)); const f = () => { const t = ton(s); return [t.MAC, t.CHI, t.TEM]; }; eq(f(), [980, 970, 1000], "sau giao may"); const id = s.list("mprod").find((d) => d.from === "CUT").id;
+  await p.run(async (id) => { await T.openProd(id); await T.click(/^Xóa/); await T.asks(2); await T.sl(700); }, id); eq(f(), [1000, 1000, 1000], "sau xóa"); await p.run(() => T.restore("xoa")); await p.run(() => T.sl(900)); eq([f(), s.list("matmv").length], [[980, 970, 1000], 1], "sau khôi phục");
+});

@@ -78,3 +78,14 @@
 .gd textarea#kplocin{border-style:solid!important}
 .gd .frg.frg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}.gd .frg.frg .ib[data-froll]{width:44px!important;height:44px!important}.gd :is(#mlines,#prodw) :is(.frg b,.frh,.hint,.hint small){font-size:13px!important}.gd [data-frpick]{border-style:solid!important;border-width:1px!important;border-color:var(--ac)!important;color:var(--ac)!important;font-weight:500!important}
 @media(max-width:639px){.gd #fabvw .tvt button{padding-inline:6px}}
+/* Các lô ở từng công đoạn (kamy-lo.js, CR-068) */
+.gd #loview h3{margin:18px 0 6px;font-size:16px}.gd #loview .lonoi{margin:8px 0 4px;font-weight:600}.gd #loview .lods{border-top:1px solid var(--vien)}
+.gd #loview .lod{display:flex;align-items:flex-start;gap:12px;min-height:52px;margin:0;padding:10px 0;border-bottom:1px solid var(--vien);cursor:pointer}.gd #loview .lod.xem{cursor:default}.gd #loview .lod:has(input:checked){background:var(--ac-nhat)}
+.gd #loview .lod>input{width:22px;height:22px;flex:none;margin:2px 0 0 4px;accent-color:var(--ac)}.gd #loview .loall{align-items:center;background:var(--nen-2)}.gd #loview .loall>input{margin-top:0}
+.gd #loview .lom{flex:1;min-width:0;display:grid;gap:4px;font-weight:400}.gd #loview .loma{display:flex;flex-wrap:wrap;gap:0 12px;font-size:15px;line-height:1.45}.gd #loview .loma>b{font-size:16px;font-weight:700;overflow-wrap:anywhere}.gd #loview .loma>span{min-width:0;color:var(--chu-2);overflow-wrap:anywhere}.gd #loview .loma>span b{color:var(--chu);font-weight:600}
+@media(min-width:640px){.gd #loview .loma{display:grid;grid-template-columns:140px minmax(0,1fr)}}
+.gd #loview .los{justify-self:start;padding:1px 8px;border-radius:4px;background:var(--nen-2);font-size:13px;font-weight:600}
+.gd #loview .lot{flex:none;display:grid;gap:2px;padding-right:4px;text-align:right;font-weight:400}.gd #loview .lot b{font-size:16px;font-weight:700;white-space:nowrap}.gd #loview .lot time{font-size:13px;color:var(--chu-2);white-space:nowrap}
+.gd #loview .lonha{border-top:1px solid var(--vien);margin:0 0 8px}.gd #loview .lonha button{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--vien);background:none;color:var(--chu);text-align:left;font-size:16px;font-weight:600}
+.gd #loview .lonha small{font-size:14px;font-weight:400;color:var(--chu-2)}.gd #loview .lonha .ic{width:20px;height:20px;color:var(--chu-3,var(--chu-2))}.gd #loview .lonha button:hover{background:var(--nen-2)}.gd #loview.co .lonha :is(span,.ic){color:var(--ac)}
+.gd #loview #lodem{margin:12px 0 0;font-size:14px}

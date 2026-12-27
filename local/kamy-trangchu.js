@@ -38,11 +38,11 @@
       const A = lo(), o = (st) => A.filter((x) => K.MU[x.u]?.stage === st), sl = (X) => vn(X.reduce((a, x) => a + x.q, 0)), F = K.flow();
       const cho = K.CO.filter((k) => k.status === "open"), cat = A.filter((x) => x.u === "CUT"), xong = o("ht"), sau = F.includes("may") ? "may" : F[1];
       them(1, "tp", "circle-check", "Nhập hàng thành phẩm", xong.length ? `${vn(xong.length)} phiếu hoàn thiện xong chờ nhập kho (${sl(xong)} cái)` : "Chưa có hàng hoàn thiện chờ nhập kho", lon(xong), xong.length, () => K.nhapTP());
-      them(1, "cat", "scissors", K.cdTen("cat"), [cho.length && vn(cho.length) + " phiếu chờ cắt", cat.length && sl(cat) + " cái cắt xong chờ giao"].filter(Boolean).join(" · ") || "Chưa có phiếu chờ cắt", lon([...cho, ...cat]), cho.length, () => (cho.length || !cat.length ? K.coList() : K.cutView()));
+      them(1, "cat", "scissors", K.cdTen("cat"), [cho.length && vn(cho.length) + " phiếu chờ cắt", cat.length && sl(cat) + " cái cắt xong chờ giao"].filter(Boolean).join(" · ") || "Chưa có phiếu chờ cắt", lon([...cho, ...cat]), cho.length, () => (cat.length ? window.kpLo.noi("CUT") : K.coList()));
       for (const st of F) {
         if (st === "cat") continue;
         const X = o(st), c = st === sau ? cat : [], n = new Set(X.map((x) => x.u)).size, noi = NOI[st] || "nơi " + K.cdTen(st).toLowerCase();
-        them(1, st, IC[st] || "sparkles", K.cdTen(st), [c.length && `${vn(c.length)} phiếu cắt xong chờ giao (${sl(c)} cái)`, X.length && `${vn(X.length)} phiếu đang ở ${n} ${noi} (${sl(X)} cái)`].filter(Boolean).join(" · ") || "Chưa có hàng ở " + noi, lon([...c, ...X]), c.length + X.length, () => K.trk(st));
+        them(1, st, IC[st] || "sparkles", K.cdTen(st), [c.length && `${vn(c.length)} phiếu cắt xong chờ giao (${sl(c)} cái)`, X.length && `${vn(X.length)} phiếu đang ở ${n} ${noi} (${sl(X)} cái)`].filter(Boolean).join(" · ") || "Chưa có hàng ở " + noi, lon([...c, ...X]), c.length + X.length, () => window.kpLo.cd(st));
       }
       them(1, "sx", "factory", "Tổng quan hàng đang sản xuất", [cho.length && vn(cho.length) + " phiếu chờ cắt", A.length && `${vn(A.length)} lô, ${sl(A)} cái đang sản xuất`].filter(Boolean).join(" · ") || "Không có hàng đang sản xuất", lon([...cho, ...A]), cho.length + A.length, bam("#gprod"));
     }

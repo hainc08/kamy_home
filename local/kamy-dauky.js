@@ -18,7 +18,7 @@
   /* ---------- giá trị ---------- */
   // Giá trị một cái đang ở công đoạn: vải, NVL và công các công đoạn trước. ok: đã đủ giá để chốt (định mức đủ giá NVL, hoặc có vải cắt thật).
   function per(code, stage) {
-    const b = g(() => A().BOM[code], null), v = Math.round(g(() => A().penPer(code, stage), 0) || 0);
+    const b = g(() => A().BOM[code], null), v = Math.round(g(() => (window.kpNg?.du || A().penPer)(code, stage), 0) || 0);
     const L = b ? g(() => A().bomMats(code, b), []) : [], cut = g(() => +A().fabCostOf(code).v, 0) > 0;
     const ok = v > 0 && (L.length ? L.every((x) => +A().MATS[x.mat]?.price > 0) : cut);
     return { v: ok ? v : 0, ok };
@@ -143,7 +143,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
   function formH() {
     const K = KIND[form.k], e = errH();
     const line = ([k, l, ph], i) => `<label class="f">${l}</label><input class="in" data-kpof="${k}" value="${h(form.v[k] || "")}" placeholder="${h(ph)}"${/cost|price|phone/.test(k) ? ' inputmode="numeric"' : ""} autocomplete="off">${i ? "" : `<div id="kpofe" class="kpdup" role="alert"${e ? "" : " hidden"}>${e}</div>`}`;
-    return `<div class="card kpof" style="padding:10px;margin:0 0 10px"><b>${K.t}${form.k === "u" ? " · " + h(A().STG[stage]) : ""}</b>${K.f.map(line).join("")}<div class="row" style="margin-top:10px"><button type="button" class="btn" data-kpoadd data-nopin${bad() ? " disabled" : ""}>${form.k === "u" ? "Thêm" : "Tạo mã"}</button><button type="button" class="btn g" data-kpoff data-nopin>Thôi</button></div><div class="hint" style="margin:6px 0 0">Chỉ lưu thật khi bấm Lưu tồn đầu kỳ.</div></div>`;
+    return `<div class="card kpof" style="padding:10px;margin:0 0 10px"><b>${K.t}${form.k === "u" ? " · " + h(A().STG[stage]) : ""}</b>${K.f.map(line).join("")}${form.k === "m" ? `<label class="f">NVL này giao đi đâu (phải tích ít nhất một ô)</label><div class="ngo">${[["nvMay", "Giao đi để may"], ["nvHt", "Giao đi để hoàn thiện"]].map(([k, t]) => `<label><input type="checkbox" data-kpong="${k}"${form.v[k] ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>` : ""}<div class="row" style="margin-top:10px"><button type="button" class="btn" data-kpoadd data-nopin${bad() ? " disabled" : ""}>${form.k === "u" ? "Thêm" : "Tạo mã"}</button><button type="button" class="btn g" data-kpoff data-nopin>Thôi</button></div><div class="hint" style="margin:6px 0 0">Chỉ lưu thật khi bấm Lưu tồn đầu kỳ.</div></div>`;
   }
   function bar(t) {
     const k = kindOf(t), L = [...["products", "mats"].flatMap((c) => Object.keys(N[c]).map((id) => [c, id, id])), ...Object.entries(N.units).map(([id, x]) => ["units", id, x.name])];
@@ -169,9 +169,10 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
       if (!L[f].length) return toast(`Cần ít nhất 1 ${n}`);
       if (new Set(L[f].map((x) => x.toLowerCase())).size < L[f].length || L[f].some((x) => x.includes("__") || x.includes("|") || x.length > 60)) return toast(`Tên ${n} bị trùng hoặc có ký tự lạ`);
     }
+    if (k === "m" && !v.nvMay && !v.nvHt) return toast("Tích NVL này giao đi để may hoặc giao đi để hoàn thiện");
     const code = codeOf(), u = k === "f" ? "m" : String(v.unit || "").trim().slice(0, 30) || "cái";
     if (k === "p") { N.products[code] = { code, name, price: dg(v.price), cost: dg(v.cost), ...L, stock: {}, kpn: ++seq }; openP(code, ""); }
-    else N.mats[code] = { id: code, code, name: name || code, unit: u, buyUnit: u, per: 1, price: dg(v.price), stock: 0, ...(k === "f" ? { fab: true } : {}), ...L, kpn: ++seq };
+    else N.mats[code] = { id: code, code, name: name || code, unit: u, buyUnit: u, per: 1, price: dg(v.price), stock: 0, ...(k === "f" ? { fab: true } : { nvMay: !!v.nvMay, nvHt: !!v.nvHt }), ...L, kpn: ++seq };
     if (k !== "p") O().q = "";
     form = null; A().dirty = true; draw(); show(cellOf(code));
   }
@@ -214,6 +215,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     const t = e.target, d = t.dataset; if (!t.closest?.("#otw")) return;
     if (d.kpoyd !== undefined || d.kpoyk !== undefined) { e.stopPropagation(); return yIn(t); }
     if (d.kposx) { const o = ((sx[unit] ||= {})[d.kposx] ||= {}), v = t.value.trim(), bad = !!v && !sxNum.test(v), q = bad ? 0 : dg(v), K = sxKey(unit, d.kposx, d.c); if (bad) sxBad[K] = { unit, code: d.kposx, c: d.c, v }; else delete sxBad[K]; if (bad) t.setAttribute("aria-invalid", "true"); else t.removeAttribute("aria-invalid"); t.style.borderColor = t.style.color = bad ? "var(--bad)" : ""; if (q) o[d.c] = q; else delete o[d.c]; A().dirty = true; return A().otSum(); }
+    if (d.kpong && form) { form.v[d.kpong] = t.checked; return; }
     if (!d.kpof || !form) return;
     if (d.kpof === "cost" || d.kpof === "price") t.value = dg(t.value) ? vnd(dg(t.value)) : "";
     form.v[d.kpof] = t.value;
@@ -263,7 +265,7 @@ ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàn
     return {
       zero: [...zero], fail, wrong: [...yBad(), ...xBad()], body: {
         rows: R, products: Object.values(N.products).map((x) => pick(x, ["code", "name", "price", "cost", "colors", "sizes"])),
-        mats: Object.values(N.mats).map((x) => pick(x, ["code", "name", "unit", "price", "colors", "fab"])), units: Object.entries(N.units).map(([id, x]) => ({ id, ...pick(x, ["stage", "name", "phone"]) })),
+        mats: Object.values(N.mats).map((x) => pick(x, ["code", "name", "unit", "price", "colors", "fab", "nvMay", "nvHt"])), units: Object.entries(N.units).map(([id, x]) => ({ id, ...pick(x, ["stage", "name", "phone"]) })),
       },
     };
   }

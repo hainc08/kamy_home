@@ -72,6 +72,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-065](2026-12-26-phieu-cho-cat.md) | 26/12/2026 | Phiếu chờ cắt mở ra có sẵn mã, màu, size, vải | Không đổi công thức | Rồi, 26/12/2026 | Đã merge vào dev — commit d252118, ngày 26/12/2026 |
 | [CR-066](2026-12-26-thanh-xanh-the-ma.md) | 26/12/2026 | Thẻ mã gọn, thanh xanh ở Trang chủ, tên KAMY | Không đổi công thức | Rồi, 26/12/2026 | Đã merge vào dev — commit ea324a5, ngày 27/12/2026 |
 | [CR-067](2026-12-27-trang-chu-danh-sach.md) | 27/12/2026 | Trang chủ dạng danh sách, thanh dưới tám mục | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit a942c4a, ngày 27/12/2026 |
+| [CR-068](2026-12-27-chon-lo-nvl-theo-khau.md) | 26/12/2026 | Chọn lô để giao, NVL trừ lúc giao may và giao hoàn thiện, số lô giặt | Đổi thời điểm trừ NVL; giá thành không đổi | Rồi, 27/12/2026 | Chưa merge vào dev |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -94,6 +95,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-063, CR-064, CR-065 | Đã merge vào dev (26/12/2026) |
 | Chưa xếp đợt | CR-066 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-067 | Đã merge vào dev (27/12/2026) |
+| Chưa xếp đợt | CR-068 | Chưa merge vào dev |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 

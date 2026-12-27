@@ -107,3 +107,7 @@ test("CR-040: vải đầu kỳ theo yard: server tự tính mét, giữ số ya
   for (const r of [{ yk: 0 }, { yk: -1 }, { yk: 50 }, { yk: "x" }]) assert.match(bad(r), /quy đổi/);
   for (const x of [{ m: 300 }, { yd: [] }, { yd: undefined }, { yd: [109, 0, 200.5] }, { yd: ["a"] }]) assert.match(bad({ cols: [{ ...c, ...x }] }), /số yard/);
 });
+test("NVL mới giữ hai ô giao may, giao hoàn thiện (CR-068)", () => {
+  const db = DB(); run(db, save(db, S([{ k: "m", mat: "M1", qty: 1 }, { k: "m", mat: "M2", qty: 1 }], { mats: [{ code: "M1", price: 1, nvMay: true, nvHt: false }, { code: "M2", price: 1 }] }), W));
+  assert.deepEqual([db.mats.M1.nvMay, db.mats.M1.nvHt, "nvMay" in db.mats.M2], [true, false, false]);
+});

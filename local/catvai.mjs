@@ -160,7 +160,8 @@ export function cutDone(db, who, b, newId, now = Date.now()) {
   const fper = map(isO(doc.fper) ? doc.fper : {}, (v, f) => (isFab(f) && nums(v, (c) => !!own(db.products, c)) ? v : undefined));
   const frsel = map(isO(doc.frsel) ? doc.frsel : {}, (v, f) => (isFab(f) && Array.isArray(v) ? v.filter((k) => own(roll(f), k)) : undefined));
   const some = (k, o) => (Object.keys(o).length ? { [k]: o } : {});
-  const mp = { op: "in", stage: "cat", from: "", lines, note: str(doc.note, 500), ...some("csz", csz), ...some("cfab", cfab), ...some("fbal", fbal), ...(fabs.length ? { fabs, fper } : {}), ...some("frsel", frsel), ...some("fact", fact), ...base, at: now };
+  const nvl = auto?.lines.some((l) => !isFab(l.mat)); // gói chỉ có vải: NVL trừ khi giao may, giao hoàn thiện (CR-068)
+  const mp = { op: "in", stage: "cat", from: "", lines, ...(nvl ? {} : { nv: {} }), note: str(doc.note, 500), ...some("csz", csz), ...some("cfab", cfab), ...some("fbal", fbal), ...(fabs.length ? { fabs, fper } : {}), ...some("frsel", frsel), ...some("fact", fact), ...base, at: now };
   const n = lines.reduce((a, l) => a + l.qty, 0), ops = [{ kind: "set", c: "mprod", id: pid, data: mp }];
   if (auto) ops.push({ kind: "set", c: "matmv", id: newId(), data: auto });
   for (const x of uses) ops.push({ kind: "set", c: "matmv", id: newId(), data: x });

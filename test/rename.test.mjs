@@ -17,7 +17,8 @@ test("dòng phiếu của mọi nhóm đổi mã, màu, size; mã khác và phi�
   }
 });
 test("phiếu lồng, bảng theo mã, theo mã|màu", () => {
-  const r = run({ bmoves: { x: { lines: [L()], mdata: { lines: [L()] } } }, matmv: { u: { lines: [{ mat: "v", qty: 2 }], bycode: { A: { n: 1, m: { v: 2 } }, C: { n: 1 } } } }, cutords: { k: { lines: [], cut: [L()], fper: { v: { A: "1,2" } }, cfab: { "A|Đen": [1], "C|Đen": [2] } } } });
+  const r = run({ bmoves: { x: { lines: [L()], mdata: { lines: [L()] } } }, matmv: { u: { lines: [{ mat: "v", qty: 2 }], bycode: { A: { n: 1, m: { v: 2 } }, C: { n: 1 } } } }, cutords: { k: { lines: [], cut: [L()], fper: { v: { A: "1,2" } }, cfab: { "A|Đen": [1], "C|Đen": [2] } } }, mprod: { p: { lines: [L()], nv: { may: { "A|Đen": 5, "C|Đen": 2 }, ht: {} } } } });
+  assert.deepEqual(r["set mprod/p"].nv, { may: { "B|Than": 5, "C|Đen": 2 }, ht: {} }); // số đã trừ NVL từ trước (CR-068)
   assert.equal(r["set bmoves/x"].mdata.lines[0].code, "B");
   assert.deepEqual(r["set matmv/u"], { lines: [{ mat: "v", qty: 2 }], bycode: { B: { n: 1, m: { v: 2 } }, C: { n: 1 } } });
   assert.deepEqual([r["set cutords/k"].cut[0].code, r["set cutords/k"].fper, r["set cutords/k"].cfab], ["B", { v: { B: "1,2" } }, { "B|Than": [1], "C|Đen": [2] }]);
