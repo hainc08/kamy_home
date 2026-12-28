@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (28/12/2026, `docs/spec/06-he-thong.md` mục 6.13)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit f3bb221, ngày 28/12/2026 (chưa bật: chờ khai `KAMY_BOT_TOKEN`)
 
 ## Yêu cầu (nguyên văn, phần chính)
 
