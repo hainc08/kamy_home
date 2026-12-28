@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026 (mục 58, 59, 60, phần "làm cho cả hai bên")
 - Người yêu cầu: khách, chủ dự án chuyển
 - Spec đã chốt: Rồi (28/12/2026, chủ dự án: "okie đẩy lên dev đi rồi làm tiếp đợt 4 nhé")
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 20f3603, ngày 28/12/2026
 
 ## Yêu cầu (nguyên văn)
 

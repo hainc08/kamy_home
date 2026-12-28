@@ -83,7 +83,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-076](2026-12-28-thanh-toan-tung-khoan.md) | 28/12/2026 | Thanh toán từng khoản chi phí, ngày trả, ghi bù tháng cũ | Tồn quỹ của tháng cũ tính theo ngày trả; quỹ hôm nay, lãi lỗ không đổi | Rồi, 28/12/2026 | Đã merge vào dev — commit 204c9e5, ngày 28/12/2026 |
 | [CR-077](2026-12-28-cham-cong-luong.md) | 28/12/2026 | Chấm công, tăng ca, lương nhân viên theo tháng | Lương cộng tăng ca, chia theo ngày làm khi vào, nghỉ giữa tháng; khoản cũ không đổi | Rồi, 28/12/2026 | Đã merge vào dev — commit 3faab14, ngày 28/12/2026 |
 | [CR-078](2026-12-28-api-cho-bot.md) | 28/12/2026 | API chỉ đọc cho bot Zalo tra mã, giá lẻ, màu còn hàng | Không đổi công thức | Rồi, 28/12/2026 | Chưa merge vào dev |
-| [CR-079](2026-12-28-luong-chi-phi-ban-vai.md) | 28/12/2026 | Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí | Bán vải: tồn quỹ tính theo ngày trả, khoản chưa trả vào số đang nợ; số cũ không đổi | Rồi, 28/12/2026 | Chưa merge vào dev |
+| [CR-079](2026-12-28-luong-chi-phi-ban-vai.md) | 28/12/2026 | Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí | Bán vải: tồn quỹ tính theo ngày trả, khoản chưa trả vào số đang nợ; số cũ không đổi | Rồi, 28/12/2026 | Đã merge vào dev — commit 20f3603, ngày 28/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -115,7 +115,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-076 | Đã merge vào dev (28/12/2026) |
 | Chưa xếp đợt | CR-077 | Đã merge vào dev (28/12/2026) |
 | Chưa xếp đợt | CR-078 | Đã code (28/12/2026), chưa merge vào dev |
-| Chưa xếp đợt | CR-079 | Đã code (28/12/2026), chưa merge vào dev |
+| Chưa xếp đợt | CR-079 | Đã merge vào dev (28/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
