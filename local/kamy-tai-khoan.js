@@ -21,7 +21,7 @@
   };
   const isOwn = () => !!A().isOwn;
   // Tài khoản Cửa hàng chi nhánh chỉ hiện quyền có tác dụng ở chi nhánh (CR-043). Quyền không hiện thì giữ nguyên khi lưu.
-  const AT_BR = new Set(["f_edit", "s_count", "b_price", "p_cost", "s_in", "s_ret", "b_in", "s_out", "s_pick", "s_pickok", "s_price", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "h_view"]);
+  const AT_BR = new Set(["l_cong", "f_edit", "s_count", "b_price", "p_cost", "s_in", "s_ret", "b_in", "s_out", "s_pick", "s_pickok", "s_price", "k_view", "k_edit", "k_del", "k_pay", "o_view", "o_edit", "o_cancel", "y_del", "r_view", "r_profit", "c_view", "c_send", "x_pdf", "x_tem", "x_ai", "h_view"]);
   const BR_LAB = { f_edit: "Nhập tồn đầu kỳ của chi nhánh", s_in: "Nhập khác (không qua nhà cung cấp)", b_in: "Nhập hàng nhà cung cấp", b_price: "Đổi giá bán", s_ret: "Nhận khách trả hàng" };
 
   async function api(p, body) {

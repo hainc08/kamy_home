@@ -24,7 +24,7 @@
   const NHOM = {
     phieu: ["Bán, nhập hàng", "shopping-cart", [["#hgo [data-ht=out]", "shopping-cart"], ["#hgo [data-ht=in]", "package-plus"], ["#hgo [data-ht=pick]", "clipboard-list"], ["#hgo [data-ht=ret]", "undo-2"], ["#hgo [data-ht=rets]", "corner-up-left"], ["#gtl", "tag"], ["#tjump", "package"]]],
     sx: ["Sản xuất, vải, NVL", "factory", [["#gprod", "factory"], ["#gnvl", "layers"], ["#gfab", "ruler"], ["#ginv", "wallet"]]],
-    so: ["Chi nhánh, sổ sách", "store", [["#tov", "landmark"], ["#gks", "book-open"], ["#gbr", "store"], ["#gopen", "inbox"], ["#gkph", "history"]]],
+    so: ["Chi nhánh, sổ sách", "store", [["#tov", "landmark"], ["#gks", "book-open"], ["#gbr", "store"], ["#glg", "calendar"], ["#gopen", "inbox"], ["#gkph", "history"]]],
   };
   const THU_TU = ["home", "kho", "phieu", "sx", "don", "khach", "tien", "baocao", "so", "chat", "nhanvien"];
   const NGAN = { khach: "Khách" }; // tên ngắn ở thanh dưới; thứ tự ở thanh dưới đặt trong khung.css

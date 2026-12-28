@@ -26,7 +26,7 @@ Nguồn: prototype `index.html` bản 1797494027-ea2c (khách hàng tự làm tr
 | G2 | ≤ 30 người dùng, ≤ 10 người online cùng lúc; ≤ 3.000 mã hàng; ≤ 200.000 bản ghi tổng. | Kiến trúc nạp toàn bộ dữ liệu vào trình duyệt (G6) sẽ chậm; phải phân trang và chuyển tính toán lên server. |
 | G3 | Ngôn ngữ chính tiếng Việt; tiếng Anh, tiếng Trung là bản dịch giao diện. | — |
 | G4 | Không xuất hóa đơn GTGT, không tính thuế trong app; "hóa đơn" là phiếu bán in K80/K58. | Nếu cần HĐĐT phải thêm module thuế (xem §8). |
-| G5 | Lương nhân viên chỉ ở mức "ghi khoản chi lương" (lương tháng − ngày nghỉ); không BHXH, thuế TNCN, chấm công. | Nếu cần bảng lương đầy đủ là dự án con riêng. |
+| G5 | Lương nhân viên gồm chấm công, tăng ca, ứng lương, trả theo tháng (CR-077); không BHXH, thuế TNCN. | Nếu cần bảng lương đầy đủ là dự án con riêng. |
 | G6 | Đợt 1 giữ kiến trúc prototype: toàn bộ dữ liệu tải về trình duyệt, nghiệp vụ tính ở trình duyệt, server lưu tài liệu JSON (hướng A). | Quyền ghi kiểm ở server; quyền xem của nhân viên cửa hàng chính phần lớn vẫn chỉ ẩn trên màn hình (R1). |
 | G7 | Tên trường giữ nguyên camelCase của prototype (`minStock`, `costLock`…) thay vì snake_case, để dữ liệu khách xuất ra nạp thẳng được. | Đổi tên = phải viết lớp chuyển đổi. |
 | G8 | Tiền VND số nguyên; số lượng được phép lẻ tới 3 chữ số thập phân (vải theo m, NVL). | — |
@@ -98,6 +98,7 @@ Bảng dưới là quyền **mẫu** lúc tạo tài khoản, lấy từ `TEMPLA
 |  | m_pay | Tiền công xưởng (xem, trả) | ✔ | — | — | ✔ | ✔ | — |
 | Chi phí | i_view | Xem vốn, chi phí, giá thành | ✔ | — | — | — | ✔ | — |
 |  | i_edit | Ghi vốn, chi phí, lương, trả NCC vải, NVL | ✔ | — | — | — | ✔ | — |
+|  | l_cong | Chấm công nhân viên (CR-077), không kèm số tiền lương | ✔ | — | ✔ | — | ✔ | — |
 | Khách/NCC | k_view | Xem | ✔ | ✔ | — | — | ✔ | ✔ |
 |  | k_edit | Thêm, sửa | ✔ | — | — | — | ✔ | ✔ |
 |  | k_del | Xóa | ✔ | — | — | — | — | — |
@@ -131,7 +132,7 @@ Mỗi tài khoản có một vai trò; tạo xong nhận quyền mẫu của vai
 
 **Mẫu của vai trò Cửa hàng chi nhánh (CR-009, CR-043):** bán, khách trả (`s_ret`), xóa khoản thu (`y_del`), sắp hàng, chuyển phiếu sắp thành phiếu bán, sửa giá bán, khách (xem, sửa, thu tiền), đơn hàng (xem, sửa, hủy), báo cáo và lợi nhuận của chi nhánh, bàn giao, tiện ích. Không có giá vốn, Nhập khác, sản xuất, vải.
 
-**Tài khoản có trước CR-031** chưa có khóa mới thì theo quyền cũ (`SPLIT` ở `local/accounts.mjs`): `f_edit` theo `i_edit`; `s_count` theo `p_edit`; `s_price` theo `s_out`; `s_pickok` theo `s_out` hoặc `s_in`; `y_fund` theo `r_view`; `d_del` theo `i_edit` hoặc `m_edit`; `j_give` theo vai trò Chủ shop, Thủ kho; `y_draw` là Chủ shop có `i_edit`. Không ai mất hay thêm việc.
+**Tài khoản có trước CR-031** chưa có khóa mới thì theo quyền cũ (`SPLIT` ở `local/accounts.mjs`): `f_edit` theo `i_edit`; `l_cong` theo `i_edit` hoặc vai trò Thủ kho; `s_count` theo `p_edit`; `s_price` theo `s_out`; `s_pickok` theo `s_out` hoặc `s_in`; `y_fund` theo `r_view`; `d_del` theo `i_edit` hoặc `m_edit`; `j_give` theo vai trò Chủ shop, Thủ kho; `y_draw` là Chủ shop có `i_edit`. Không ai mất hay thêm việc.
 
 **Quyền suy ra dùng trong các module:** `perm.partners` = k_edit ∨ k_del ∨ k_pay (cho phép thấy/sửa giá và tiền); `pv.partners` = k_view; `canType(t)`: in→s_in, ret→s_ret, out→s_out, rets→s_rets, pick→s_pick, prod→m_view, inv→i_view, khác→p_edit.
 
@@ -270,7 +271,7 @@ Tình trạng 25/12/2026: MVP-1 xong; MVP-3 đã chạy ở trang dev, chưa d�
 ## 13. Đề xuất mở rộng (để khách quyết định)
 
 - E1. Lọc dữ liệu theo quyền xem cho mọi nhân viên cửa hàng chính và chuyển tính tồn kho, công nợ, tồn quỹ lên server (hướng B).
-- E2. Bảng lương đầy đủ (chấm công, BHXH, thuế TNCN) — cần tư vấn kế toán.
+- E2. BHXH, thuế TNCN trong bảng lương (chấm công đã làm ở CR-077) — cần tư vấn kế toán.
 - E3. Kết nối hóa đơn điện tử cho đơn bán cho doanh nghiệp.
 - E4. Nhân viên phụ trách khách và hoa hồng bán hàng.
 - E5. Nhắc nợ qua Zalo OA/ZNS.
@@ -357,3 +358,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-074 | Xuất Excel ở mọi mục | `06` mục 6.7 |
 | CR-075 | Ẩn phần sản xuất | `06` mục 6.7 |
 | CR-076 | Thanh toán từng khoản chi phí, ngày trả | `04` mục 4.2b, `05` mục 5.5 |
+| CR-077 | Chấm công, tăng ca, lương theo tháng | `04` mục 4.3a, `07` |

@@ -134,6 +134,8 @@ US-TT-02. Given đã qua tháng, When ghi bù 3.000.000 ngày 10 tháng trước
 **Mục đích.** Ghi cả tháng chi phí một lần, trong đó có bảng "Lương nhân viên".
 
 - BR-LG-00. Bảng lương mẫu, tên người, lương tháng, ngày nghỉ ở khoản chi lương chỉ gửi xuống máy người có i_view hoặc i_edit. Người khác chỉ nhận số tiền khoản chi (để Tồn quỹ, Kết sổ không sai).
+Từ CR-077 mọi thao tác lương nằm ở màn Lương nhân viên (§4.3a), form chi phí chỉ còn nút mở màn đó. BR-LG-01 và BR-LG-05, 06 dưới đây là cách cũ, giữ để đọc khoản lương ghi trước CR-077.
+
 - BR-LG-01. Mẫu lưu ở `settings/expmulti {cats, emps[{name, base, last, br}], wd}`; wd = ngày công/tháng, mặc định 26.
 - BR-LG-02. Thực nhận = max(0, round(lương tháng − ngày nghỉ × lương tháng ÷ wd)).
 - BR-LG-03. Mỗi nhân viên ghi một `capital {kind:'exp', cat:'Lương nhân viên', emp, salBase, offDays, workDays}`; mỗi hạng mục khác có tiền thành một khoản riêng.
@@ -148,7 +150,29 @@ US-LG-01. Given nhân viên lương 7.800.000, wd 26, When nghỉ 2 ngày, Then 
 
 US-LG-02 (CR-061). Given Lan lương 7.800.000 đã ứng 500.000 và 1.000.000, When lưu lương, Then khoản lương = 6.300.000, tổng chi phí lương của Lan = 7.800.000. Given đã ứng 8.100.000, Then Còn lại hiện -300.000 đ màu đỏ và kỳ sau trừ tiếp 300.000.
 
-Không có BHXH, thuế TNCN, chấm công (G5).
+### 4.3a Chấm công, lương theo tháng (CR-077, `local/luong.mjs`, `local/kamy-luong.js`)
+
+Chỉ ghi qua `POST /api/luong`. Dữ liệu: `emps`, `attend`, `settings/luong` (`07`). Dùng cho cửa hàng chính và từng chi nhánh, danh sách nhân viên tách theo nơi.
+
+- BR-CC-01. Chấm theo ngày: nghỉ sáng, nghỉ chiều (mỗi buổi nửa ngày), tăng ca 0 đến 9 lần. Không có dấu là đi làm đủ. Chấm trước được tới hết tháng sau. Chỉ chấm cho người đang làm ngày đó.
+- BR-CC-02. Cần `l_cong` (hoặc `i_edit`). Nhân viên chi nhánh chỉ chấm nơi mình. Người có `l_cong` mà không có `i_view`, `i_edit` nhận tên và chấm công, không nhận số tiền.
+- BR-CC-03. Lương tháng = round(lương × ngày làm ÷ số ngày của tháng) − round(ngày nghỉ × lương ÷ ngày công) + tăng ca, phần trước tăng ca không dưới 0. Ngày làm đếm theo Bắt đầu và ngày nghỉ việc.
+- BR-CC-04. Lương tháng, ngày công lưu theo mốc tháng; giá tăng ca lưu theo mốc ngày: đổi giá áp từ hôm nay, từ tháng sau hoặc cả tháng đang xem. Giá riêng của một người được ưu tiên hơn giá chung.
+- BR-CC-05. Trả lương ghi `capital` có `eid`, `salm` (tháng của lương). Phải trả = lương tháng − đã trả − trả dư kỳ trước (`trud`) − ứng chưa trừ (`advs`). `at` nằm trong tháng của lương, `paidAt` là ngày trả: lãi lỗ vào tháng của lương, Tồn quỹ trừ ngày trả. Số phải trả đổi giữa chừng thì server từ chối (409).
+- BR-CC-06. Tháng đã qua mà chưa trả đủ được nhắc ở đầu bảng, tính từ `emps.from`. Lương chưa trả không vào chi phí, lãi lỗ, Vốn thực tế.
+- BR-CC-07. Chấm công, lương đổi sau khi trả: thẻ báo Trả thiếu (bấm Trả thêm) hoặc Trả dư (bấm Trừ lần sau, lưu ở `emps.tru`).
+- BR-CC-08. Nghỉ làm phải trả hết lương tới ngày làm việc cuối; người nghỉ ẩn khỏi danh sách, Đi làm lại mở lần làm việc mới. Người đã có chấm công hoặc lương không xóa được.
+- BR-CC-09. Cần mật mã và lý do: xóa; sửa tên, lương, ngày vào làm, ngày công, giá tăng ca đã có; hủy lần trả; bỏ trừ lần sau; sửa chấm công đã ghi của ngày cũ. Thêm người, chấm mới, trả, ứng thì không.
+- BR-CC-10. Khoản trả lương có `eid` không sửa, xóa, khôi phục thẳng (409); hủy ở màn lương, để lại dòng ở Phiếu đã hủy, xóa.
+- BR-CC-11. `settings/expmulti.emps` cũ chuyển một lần thành `emps` (đánh dấu `mv`). Tháng có khoản lương cũ (không `eid`) coi là đã xong.
+
+US-CC-01. Given lương 7.800.000, ngày công 26, tăng ca 50.000, When nghỉ cả ngày và tăng ca một lần, Then lương 7.550.000.
+
+US-CC-02. Given tháng trước chưa trả 7.800.000, When trả hôm nay, Then chi phí tháng trước tăng 7.800.000, tồn quỹ cuối tháng trước không đổi, tồn quỹ hôm nay giảm 7.800.000.
+
+US-CC-03. Given đã trả 7.500.000, When bỏ một ngày nghỉ, Then thẻ báo thiếu 300.000.
+
+Không có BHXH, thuế TNCN (G5).
 
 ## 4.4 Đầu kỳ
 

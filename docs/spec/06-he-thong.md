@@ -87,7 +87,7 @@ Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.1
 
 | Chức năng | Quy tắc |
 | --- | --- |
-| Nội dung sao lưu | 29 nhóm (`BK_COLS`): transfers, recons, delis, ksclose, carriers, carpay, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays, bprice, matgroups + `cfg` (settings/openstock, settings/fundopen). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
+| Nội dung sao lưu | 31 nhóm (`BK_COLS`): emps, attend, transfers, recons, delis, ksclose, carriers, carpay, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays, bprice, matgroups + `cfg` (settings/openstock, settings/fundopen, settings/luong). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
 | Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu. Ngoài ra server tự sao lưu lúc 02:00 mỗi ngày, giữ 14 bản |
 | Loại | auto, manual, before-reset, before-restore, before-thu |
 | Khôi phục | Sao lưu before-restore → xóa sạch 29 nhóm → ghi lại từ bản chọn |

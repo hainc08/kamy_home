@@ -2,6 +2,7 @@
 import { tc, eq, yes, base, units, move } from "./tc.mjs";
 import { mkAcc } from "../helpers.mjs";
 import { ON, shop, SALES } from "./c-quyen.mjs";
+import { lui, nv, mo, the, bam, xong } from "./luong-chung.mjs";
 
 const O = { ...ON, raw: true }, T0 = Date.now() - 9e6;
 const L = (q, o = {}) => [{ code: "AO-01", color: "Đen", size: "S", qty: q, unit: 0, cost: 100000, ...o }];
@@ -90,13 +91,13 @@ tc("CR-08", "CR-009 C, E", "Cao", "Ghi chi phí cho chi nhánh: lãi ròng chi n
   eq(await p.run(async () => { await T.until(() => __ev("CAPS.length"), 4000, "Q1 nhận"); __ev("BRT='rep';brView('b1')"); await T.until(() => window.kpBrc(), 4000, "giá vốn"); __ev("brTab()"); const t = T.text("#brtv"); return [/500\.000 đ ?chi phí/.test(t), /lãi ròng/.test(t), !!T.q("[data-cncapnew]")]; }), [true, true, false], "máy Q1"); eq(await p2.ev("CAPS.length"), 0, "máy Q2 không nhận");
   eq((await s.post("/api/set", { c: "capital", id: "z", data: { kind: "exp", cat: "Điện", amount: 1, br: "b2", at: 1 } }, z)).status, 403, "chi nhánh tự ghi"); eq((await s.post("/api/set", { c: "capital", id: "z", data: { kind: "cap", amount: 1, br: "b2", at: 1 } }, own)).status, 400, "góp vốn ở chi nhánh");
 });
-tc("CR-09", "CR-009 D", "Cao", "Bảng lương riêng từng chi nhánh; trùng người trùng tháng thì hỏi lại", { ...O, given: "Chưa có lương", steps: "Q1 → Ghi lương: Lan 7.800.000, nghỉ 2 ngày; ghi lần nữa ở cửa hàng chính", expect: "Lương 7.200.000, một khoản của Q1; lần hai hỏi lại, bấm hủy thì không ghi" }, async ({ s, page }) => {
-  const { own } = await shop(s, SALES, SEED()), o = await vao(page, own);
-  await o.run(async () => { __ev("BRT='cost';brView('b1')"); await T.sel('[data-cncapnew="sal"]'); await T.until(() => T.q('#exmw [data-exen="0"]'), 3000, "bảng lương"); T.set('#exmw [data-exen="0"]', "Lan"); T.set('#exmw [data-exeb="0"]', "7800000"); T.set('#exmw [data-exeo="0"]', "2"); await T.sel("#sh [data-icok]"); await T.until(() => /7\.200\.000/.test(T.text("#brtv")), 4000, "lương"); });
-  eq(s.list("capital").map((x) => [x.br, x.amount, x.emp, x.cat]), [["b1", 7200000, "Lan", "Lương nhân viên"]], "khoản lương");
-  eq(s.all("settings").expmulti.emps.map((x) => [x.name, x.br]), [["Lan", "b1"]], "danh sách lương ghi theo chi nhánh");
-  const r = await o.run(async () => { __ev("close();capForm('exp')"); await T.until(() => T.q("#exmw"), 3000, "form"); __ev("KPCNA.exOpen()"); const n = T.q('#exmw [data-exen="0"]').value; T.set('#exmw [data-exen="0"]', "lan"); T.set('#exmw [data-exeb="0"]', "5000000"); T.q("#sh [data-icok]").click(); await T.until(() => T.q("#ov2.on #sh2"), 3000, "hỏi trùng"); const q = T.text("#sh2"); T.q("#sh2 [data-n]").click(); await T.sl(500); T.set("#icbr", "b1"); await T.sl(100); return [n, q, T.q('#exmw [data-exen="0"]').value]; });
-  eq([r[0], r[2]], ["", "Lan"], "danh sách cửa hàng chính trống, đổi sang Q1 thì hiện Lan"); yes(/Lan.*7\.200\.000.*Cửa hàng Q1/.test(r[1]), r[1]); eq(s.list("capital").length, 1, "hủy thì không ghi");
+tc("CR-09", "CR-009 D, CR-077", "Cao", "Bảng lương riêng từng chi nhánh; trả rồi không trả trùng", { ...O, given: "Lan làm ở Q1, lương 7.800.000, nghỉ 2 ngày tháng trước", steps: "Q1 → Lương, chấm công → tháng trước → Trả lương; mở lương cửa hàng chính", expect: "Một khoản 7.200.000 của Q1; thẻ báo Đã trả, không còn nút trả; cửa hàng chính không thấy Lan" }, async ({ s, page }) => {
+  const m = lui(1), D = SEED(); D.emps = { a: nv("Lan", 7800000, { br: "b1", from: m }) }; D.attend = Object.fromEntries(["01", "02"].map((d) => [`b1__${m}-${d}`, { br: "b1", day: `${m}-${d}`, s: { a: 1 }, c: { a: 1 }, t: {}, at: 1 }]));
+  const { own } = await shop(s, SALES, D), o = await vao(page, own);
+  await o.run(async () => { await T.until(() => window.kpLg && Object.keys(kpRaw("emps")).length, 6000, "nhân viên"); __ev("BRT='cost';brView('b1')"); await T.sel('[data-cncapnew="sal"]'); await T.until(() => T.q("#kplgw .lge"), 4000, "bảng lương"); });
+  await mo(o, "b1", "luong", m); await bam(o, "Lan", "pay"); await xong(o);
+  eq(s.list("capital").map((x) => [x.br, x.amount, x.emp, x.cat]), [["b1", 7200000, "Lan", "Lương nhân viên"]], "khoản lương"); const t = await the(o, "Lan"); eq(t.st, "Đã trả lương", "thẻ"); eq(await o.run(() => T.qa(`#kplgw .lge [data-lg="mo"][data-k="pay"]`).length), 0, "không còn nút trả");
+  await o.run(async () => { __ev("close()"); kpLg.mo("", "luong"); await T.until(() => T.q("#kplgw"), 4000, "cửa hàng chính"); await T.sl(200); }); eq(await the(o, "Lan"), null, "cửa hàng chính");
 });
 tc("CR-10", "CR-009 C3", "Vừa", "Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí", { ...O, given: "Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính", steps: "Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2", expect: "Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản" }, async ({ s, page }) => {
   const D = SEED(); D.capital = { f1: { kind: "exp", cat: "Chuyển hàng chi nhánh", amount: 30000, paid: true, bmove: "a1", at: T0 + 9000, by: "x" }, e1: { kind: "exp", cat: "Điện", amount: 200000, paid: true, at: T0 + 9000, by: "x" } };

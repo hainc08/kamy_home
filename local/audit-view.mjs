@@ -3,7 +3,7 @@
  * Dòng lịch sử: { at, uid, name, op: add|edit|del|wipe, c, id, ch: [[đường dẫn, cũ, mới]], old, ty, br, why, ... }; cũ, mới là chuỗi JSON.
  */
 const NEED = {
-  capital: "i_view", mats: "i_view", matmv: "i_view", bom: "i_view", msup: "i_view", msupay: "i_view", settings: "i_view",
+  capital: "i_view", mats: "i_view", matmv: "i_view", bom: "i_view", msup: "i_view", msupay: "i_view", settings: "i_view", emps: "i_view", attend: "l_cong",
   mpay: "m_pay", recons: "m_pay", mprod: "m_view", munits: "m_view", cutords: "m_view", payments: "k_view", bpays: "k_view", partners: "k_view", ksclose: "k_view",
 };
 const ADMIN = new Set(["accounts", "staff", "invites", "pin"]);

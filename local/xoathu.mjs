@@ -93,13 +93,14 @@ export function clear(db, pick, who, fab, now = Date.now()) {
 
 /* ---------- xóa dữ liệu báo cáo ---------- */
 // Mọi phiếu, thu chi, công nợ, đơn chờ. Danh mục (mã hàng, vải, NVL, khách, NCC, xưởng, chi nhánh, đơn vị vận chuyển), nhân viên, cài đặt, giá, định mức giữ nguyên.
-export const SLIPS = ["moves", "payments", "picks", "mprod", "mpay", "cutords", "ships", "matmv", "msupay", "capital", "bmoves", "transfers", "bpays", "carpay", "delis", "recons", "cutjobs", "shipjobs", "ksclose", "proofs", "logs", "notifs", "nreads"];
+export const SLIPS = ["moves", "payments", "picks", "mprod", "mpay", "cutords", "ships", "matmv", "msupay", "capital", "attend", "bmoves", "transfers", "bpays", "carpay", "delis", "recons", "cutjobs", "shipjobs", "ksclose", "proofs", "logs", "notifs", "nreads"];
 // Số đang có thành tồn đầu kỳ mới, giá vốn đang mang theo giữ nguyên. cost: kết quả costAll. Số âm về 0.
 export function reset(db, who, fab, cost, now = Date.now()) {
   const n = waiting(db); if (n) return { status: 409, error: busyMsg(n) };
   const W = maker(), rows = [], by = { by: who.uid, byName: who.name }, at = now;
   for (const c of SLIPS) for (const id of Object.keys(db[c] || {})) W.del(c, id);
   for (const c of ["partners", "munits", "msup"]) for (const [id, d] of ent(db[c])) if (+d.nd) W.put(c, id, { ...d, nd: 0 });
+  for (const [id, d] of ent(db.emps)) W.put("emps", id, { ...d, tru: {}, from: new Date(now + 7 * 36e5).toISOString().slice(0, 7) }); // nợ lương tính lại từ tháng này (CR-077)
   if (own(db.settings, "fundopen")) W.del("settings", "fundopen");
   const avg = (L) => { const q = sum(L || [], (x) => +x.q || 0); return q > 0 ? Math.max(0, Math.round(sum(L, (x) => x.q * x.c) / q)) : null; };
   const pc = (p, color) => Math.max(0, Math.round((+p.cost || 0) + (+own(p.cdel, color) || 0)));

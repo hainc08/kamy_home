@@ -54,6 +54,7 @@
     const sap = K.PK.filter((k) => k.status !== "done"); them(ht("pick"), "pick", "clipboard-list", tenHt("pick", "Phiếu sắp hàng chờ bán"), sap.length ? vn(sap.length) + " phiếu chờ duyệt" : "Không có phiếu chờ bán", lon(sap), sap.length, bam("#hgo>[data-ht=pick]"));
     for (const [t, i, n, k] of [["ret", "undo-2", "Khách trả hàng", "Chưa có khách trả hàng"], ["rets", "corner-up-left", "Trả hàng NCC", "Chưa trả hàng nhà cung cấp"]]) { const m = moi(K.MV.filter((x) => x.type === t)); them(ht(t), t, i, tenHt(t, n), gan(m) || k, m?.at, 0, bam(`#hgo>[data-ht=${t}]`)); }
     { const m = $("#kp [data-brv] span")?.textContent.match(/(\d+) chi nhánh/); them(!tat("#gbr"), "cn", "store", "Chi nhánh cửa hàng", m && +m[1] ? `${m[1]} chi nhánh · ${$("#kp [data-brv] b").textContent.trim()} cái` : "Xem chi nhánh, chuyển hàng", 0, 0, bam("#gbr")); }
+    { const C = window.kpLg; if (C?.duoc()) { const [t, a] = C.tom(); them(1, "cong", "calendar", "Chấm công", t ? "Hôm nay " + t : "Hôm nay chưa có ai nghỉ, tăng ca", a, C.moi(), () => C.homNay()); } }
     return L;
   }
   const ds0 = document.createElement("div"); ds0.id = "gdds"; ds0.className = "nopdf"; ds0.setAttribute("role", "group"); ds0.setAttribute("aria-label", "Việc ở cửa hàng, xưởng"); $(".krow3", kho).prepend(ds0);

@@ -12,10 +12,10 @@ import { startServer, seedUsers, login, mkAcc, setPin, call as call0 } from "./h
 const only = (on, ...a) => !lacks((k) => on.includes(k), ...a, {});
 test("bản ghi chưa có khóa mới thì theo quyền cũ; đã có khóa thì giữ đúng khóa", () => {
   const f = (r, role) => { const x = fillRights(r, role); return Object.keys(x).filter((k) => x[k] && !(k in r)).sort(); };
-  assert.deepEqual(f({ i_edit: true }, "sales"), ["d_del", "f_edit"]);
+  assert.deepEqual(f({ i_edit: true }, "sales"), ["d_del", "f_edit", "l_cong"]);
   assert.deepEqual(f({ p_edit: true, s_out: true, r_view: true }, "sales"), ["s_count", "s_pickok", "s_price", "y_fund"]);
-  assert.deepEqual(f({ i_edit: true }, "shop"), ["d_del", "f_edit", "j_give", "y_draw"]);
-  assert.deepEqual(f({}, "stock"), ["j_give"], "Thủ kho đang giao việc được thì vẫn giao được");
+  assert.deepEqual(f({ i_edit: true }, "shop"), ["d_del", "f_edit", "j_give", "l_cong", "y_draw"]);
+  assert.deepEqual(f({}, "stock"), ["j_give", "l_cong"], "Thủ kho đang giao việc được thì vẫn giao được");
   assert.equal(fillRights({ i_edit: true, f_edit: false }, "sales").f_edit, false);
 });
 test("vai trò mẫu: Quản lý sản xuất không bán hàng, thu chi, lãi; Kế toán không sửa kho, phiếu; rút tiền chỉ Chủ shop", () => {

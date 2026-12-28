@@ -77,7 +77,10 @@ CREATE TABLE docs (
 | settings/stages | cố định | list[{k, name, ic, c}], order[], off[], links[], at, by, byName | | 03 §3.1 |
 | settings/fundopen | cố định | rows[], at, by, byName | | 04 §4.4 |
 | settings/openstock | cố định | rows[] | | 04 §4.4 |
-| settings/expmulti | cố định | cats, emps[] (có br), wd | | 04 §4.3 |
+| settings/expmulti | cố định | cats, emps[] (có br), wd, mv (đã chuyển sang `emps`) | | 04 §4.3 |
+| settings/luong | cố định | wd[{f, v}] ngày công, ot[{f, v}] giá tăng ca chung | | 04 §4.3a |
+| emps | tự sinh | name, br, from, per[{s, e}], base[{f, v}], ot[{f, v}], tru, createdAt, at, by | | 04 §4.3a |
+| attend | `<chi nhánh hoặc main>__<ngày>` | br, day, s, c (nghỉ sáng, chiều), t (số lần tăng ca), at, by | | 04 §4.3a |
 | settings/i18n_en, i18n_zh | cố định | {chữ Việt: bản dịch} | | 06 §6.7 |
 
 ## 7.3 ERD (quan hệ logic)
@@ -137,6 +140,7 @@ erDiagram
 | partners.`share`, carriers.`share`, nơi tạo | thành viên | Admin, Chủ shop (`02` BR-KH-06) |
 | bprice | thành viên | người có `b_price`; nhân viên chi nhánh chỉ chi nhánh mình |
 | ksclose | người có `k_view` | người có `k_pay` |
+| emps, attend, settings/luong (CR-077) | `emps`, `attend`: người có `i_view`, `i_edit` hoặc `l_cong` (chỉ có `l_cong` thì `emps` không kèm lương, giá tăng ca, trả dư); `settings/luong`: `i_view`, `i_edit` | chỉ server, qua `/api/luong` |
 | backups, secure, invites | Admin | Admin |
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |
 | audit (lịch sử chỉnh sửa) | `GET /api/audit`: Admin, Chủ shop, người có `h_view` (server lọc dòng, bỏ giá vốn, tiền công) | chỉ server ghi; xóa qua `/api/audit/delete`, `/api/audit/wipe`: Admin, Chủ shop |
@@ -150,6 +154,7 @@ erDiagram
 | bmoves, bpays, transfers, chat | Bản có `br` là chi nhánh đó; không có giá vốn từng dòng, phí chuyển hàng |
 | partners, carriers | Người dùng được ở chi nhánh (`02` §2.1) hoặc đã có phiếu ở đó; không có NCC, không có nợ đầu kỳ ở nơi khác |
 | capital | Chỉ người có `r_profit`: khoản `exp` của chi nhánh, không có tên, lương tháng, ngày nghỉ |
+| emps, attend | Người có `l_cong`: nhân viên, chấm công của chi nhánh, không có số tiền |
 | bprice, branches, staff, members | Của chi nhánh, của chính mình; đồng nghiệp chỉ có tên |
 | munits | Chỉ tên xưởng có trên phiếu gửi lại xưởng của chi nhánh |
 | settings/app, settings/stages, meta, pin; reads, nreads, notifs | Như cũ; ba nhóm sau chỉ của chính mình |
@@ -172,6 +177,7 @@ erDiagram
 | Vốn, chi phí, lương, trả NCC vải, NVL | `i_edit`; rút tiền `y_draw` |
 | Đơn vị vận chuyển | Thêm: `k_edit` hoặc quyền nhập, bán, sắp hàng; sửa `k_edit`; xóa `k_del`; trả nợ `i_edit` |
 | Kết sổ đếm tiền | `k_pay` |
+| Chấm công (CR-077) | `l_cong` hoặc `i_edit`; chi nhánh chỉ nơi mình. Lương: `i_edit`, không thuộc chi nhánh |
 | Giá riêng chi nhánh | `b_price` |
 | Vải, NVL, định mức, nhóm phụ kiện, NCC vải, tồn đầu kỳ | `f_edit` |
 | Xóa vải, NVL, NCC vải, xưởng | Quyền ghi của loại đó, cộng `d_del` |

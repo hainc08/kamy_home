@@ -33,6 +33,7 @@ import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
 import { advBad } from "./ungluong.mjs";
+import { lgStep, lgBlock, lgMigrate } from "./luong.mjs";
 import { costReady, costAll, costOf, fabAll } from "./giavon.mjs";
 import { xtOn, view as xtView, clear as xtClear, reset as xtReset } from "./xoathu.mjs";
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
@@ -61,7 +62,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 15; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 16; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -286,6 +287,7 @@ function canWrite(u, c, id) {
   if (c === "carpay") return false; // lần trả đơn vị vận chuyển: qua /api/vanchuyen (CR-014 B)
   if (c === "recons") return false; // đối chiếu thừa, thiếu: qua /api/doichieu (CR-018)
   if (c === "delis") return false; // đơn giao: qua /api/giao, /api/viec/giao (CR-012)
+  if (c === "emps" || c === "attend" || (c === "settings" && id === "luong")) return false; // chấm công, lương: qua /api/luong (CR-077)
   if (c === "transfers") return false; // phiếu chuyển hàng: qua /api/transfer. Admin ghi thẳng được để khôi phục bản sao lưu
   // Nhân viên, quyền: chỉ qua /api/accounts. meta giữ tên chủ phần mềm. pin: mật mã hỏi khi sửa, xóa.
   if (OWNER_ONLY.has(c) || c === "staff" || c === "meta" || c === "pin") return false;
@@ -419,14 +421,15 @@ function hideOf(u) {
   const h = (k) => hasRight(u, k), w = WRITES.some(h);
   // Quản lý sản xuất (CR-031): không gửi thu chi, vốn, quỹ xuống máy, dù có quyền ghi phiếu
   // Lương từng người: chỉ người xem hoặc ghi vốn, chi phí. Số tiền khoản chi vẫn gửi để Tồn quỹ, Kết sổ trên máy đó không sai.
-  const sal = !h("i_view") && !h("i_edit");
-  if (w) return u.role === "prod" ? { sal, capital: !h("i_view"), payments: !h("k_view") && !h("k_pay"), bpays: !h("k_view") && !h("k_pay"), carpay: !h("i_view"), ksclose: !h("k_view") } : sal ? { sal } : null;
-  return { sal, capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), recons: !h("m_pay"), msupay: !h("i_view"), carpay: !h("i_view"), ksclose: !h("k_view"), cost: !h("p_cost") };
+  const sal = !h("i_view") && !h("i_edit"), cong = sal && !h("l_cong"), C = { emps: cong, attend: cong }; // không chấm công, không xem lương thì không nhận danh sách nhân viên (CR-077)
+  if (w) return u.role === "prod" ? { ...C, sal, capital: !h("i_view"), payments: !h("k_view") && !h("k_pay"), bpays: !h("k_view") && !h("k_pay"), carpay: !h("i_view"), ksclose: !h("k_view") } : sal ? { ...C, sal } : null;
+  return { ...C, sal, capital: !h("i_view"), payments: !h("k_view"), bpays: !h("k_view"), mpay: !h("m_pay"), recons: !h("m_pay"), msupay: !h("i_view"), carpay: !h("i_view"), ksclose: !h("k_view"), cost: !h("p_cost") };
 }
-const SAL_F = ["emp", "salBase", "offDays", "workDays", "adv", "advs"];
+const SAL_F = ["emp", "salBase", "offDays", "workDays", "adv", "advs", "eid", "salm", "lamDays", "otN", "otM", "trud"], EMP_F = ["base", "ot", "tru"];
 function viewOf(H, c, d, id) {
   if (!H) return d;
-  if (H[c] === true || (H.sal && c === "settings" && id === "expmulti")) return undefined;
+  if (H[c] === true || (H.sal && c === "settings" && (id === "expmulti" || id === "luong"))) return undefined;
+  if (H.sal && c === "emps" && isObj(d)) { const x = { ...d }; for (const k of EMP_F) delete x[k]; return x; }
   if (H.sal && c === "capital" && isObj(d) && (d.cat === SAL || d.emp)) { const x = { ...d, note: "" }; for (const k of SAL_F) delete x[k]; return x; }
   if (c === "products" && H.cost && isObj(d)) { const x = { ...d }; for (const k of COST_F) delete x[k]; return x; }
   return d;
@@ -767,6 +770,23 @@ async function reconApi(req, b, whoNow) {
   if (w.error) throw new Deny(w.status, w.error);
   return { ok: true };
 }
+/* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
+async function luongApi(req, b, whoNow) {
+  const u = whoNow(); if (!isMember(u) || isWorker(u)) throw new Deny(403, "permission-denied");
+  const mgr = canManageStaff(u), br = mgr ? "" : branchOf(u), luong = hasRight(u, "i_edit") && !br;
+  const r = lgStep(db, b, { uid: u.uid, name: displayName(u), cong: hasRight(u, "l_cong") || luong, luong, place: mgr || luong ? "*" : br }, Date.now(), newId());
+  if (r.error) throw new Deny(r.status, r.error);
+  if (!r.ops.length) return { ok: true, done: true };
+  const act = withTicket(req, b.act, !!r.need, "emps"); if (!act) throw new Deny(428, "ticket");
+  const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error);
+  return { ok: true, ...(r.id ? { id: r.id } : {}), ...(act[USED] ? { why: true } : {}) };
+}
+// Danh sách lương cũ (settings/expmulti) thành hồ sơ nhân viên: lúc khởi động và sau khi khôi phục bản sao lưu cũ
+async function luongMoi() {
+  const ops = lgMigrate(db, Date.now(), newId); if (!ops.length) return;
+  await store.saveMany(ops); for (const o of ops) { (db[o.c] ||= {})[o.id] = o.data; broadcast({ type: "set", c: o.c, id: o.id, data: o.data }); }
+  console.log(`Đã chuyển ${ops.filter((o) => o.c === "emps").length} nhân viên từ bảng lương cũ sang Lương nhân viên (CR-077)`);
+}
 // Ghi thẳng làm hỏng phiếu đang chuyển: trả câu báo lỗi, "" nếu được.
 function transferBlock(c, id, prev, next) {
   if (c === "products" && prev) {
@@ -799,6 +819,7 @@ const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a
     console.log(`Đã đánh dấu dùng chung cho ${ops.length} khách đã mua ở nhiều nơi (CR-014 A)`);
   }
 }
+await luongMoi();
 // Lúc khởi động: tài khoản đăng nhập bằng email từ trước được đặt tên (phần trước @), giữ nguyên mật khẩu và quyền.
 if (!NO_AUTH) {
   const m = migrateAccounts({ users, docs: db, ownerEmails: ownerEmails() });
@@ -1830,9 +1851,9 @@ const HTML_FIXES = {
     ["['p_edit','Sửa mã'],", "['p_edit','Sửa mã'],['s_count','Kiểm kê, sửa số tồn'],"],
     ["['s_pick','Tạo phiếu sắp hàng']", "['s_pick','Tạo phiếu sắp hàng'],['s_pickok','Chuyển phiếu sắp hàng thành phiếu bán'],['s_price','Sửa giá bán trên phiếu']"],
     ["['m_pay','Tiền công nhà may, giặt (xem, trả)']", "['m_pay','Tiền công nhà may, giặt (xem, trả)'],['f_edit','Vải, NVL, định mức: tạo mã, nhập, xuất; tồn đầu kỳ'],['j_give','Giao việc cắt, giao hàng'],['d_del','Xóa xưởng, vải, NVL, NCC vải chưa phát sinh']"],
-    ["['i_edit','Ghi vốn, chi phí, nguyên vật liệu, giá thành']", "['i_edit','Ghi vốn, chi phí, lương, trả nhà cung cấp vải, NVL'],['y_draw','Rút tiền (chỉ Chủ shop)']"],
+    ["['i_edit','Ghi vốn, chi phí, nguyên vật liệu, giá thành']", "['i_edit','Ghi vốn, chi phí, lương, trả nhà cung cấp vải, NVL'],['l_cong','Chấm công nhân viên'],['y_draw','Rút tiền (chỉ Chủ shop)']"],
     ["['r_profit','Xem lợi nhuận']", "['r_profit','Xem lợi nhuận'],['y_fund','Xem Tồn quỹ, Kết sổ']"],
-    ["if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;", "if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;{const z=rec.rights,ro=window.KPME&&KPME.role,N={f_edit:z.i_edit,s_count:z.p_edit,s_price:z.s_out,s_pickok:z.s_out||z.s_in,y_fund:z.r_view,d_del:z.i_edit||z.m_edit,j_give:ro==='shop'||ro==='stock',y_draw:ro==='shop'&&z.i_edit,b_in:ro==='shop'&&z.s_in};for(const k in N)if(z[k]===undefined)r[k]=!!N[k]}"],
+    ["if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;", "if(rec.rights.b_price===undefined)r.b_price=!!rec.rights.s_out;{const z=rec.rights,ro=window.KPME&&KPME.role,N={f_edit:z.i_edit,s_count:z.p_edit,s_price:z.s_out,s_pickok:z.s_out||z.s_in,y_fund:z.r_view,d_del:z.i_edit||z.m_edit,j_give:ro==='shop'||ro==='stock',y_draw:ro==='shop'&&z.i_edit,b_in:ro==='shop'&&z.s_in,l_cong:z.i_edit||ro==='stock'};for(const k in N)if(z[k]===undefined)r[k]=!!N[k]}"],
     ["function adjust(code,mode){const p=P[code];if(!p)return;", "function adjust(code,mode){const p=P[code];if(!p)return;if(!R('s_count'))return noPerm();"],
     ["function brAdj(id,code){const p=P[code];if(!p||!BRS[id])return;", "function brAdj(id,code){const p=P[code];if(!p||!BRS[id])return;if(!R('s_count'))return noPerm();"],
     ["${open&&R('s_out')?'<button class=\"btn\" data-pkconv>", "${open&&R('s_out')&&R('s_pickok')?'<button class=\"btn\" data-pkconv>"],
@@ -2171,7 +2192,7 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
   ],
   // CR-061: ứng lương trong bảng lương (local/ungluong.mjs, kamy-ungluong.js); đặt cuối vì nối sau chi_phi_noi
   ung_luong: [
-    ["const exRecalc=()=>EXS.emps.forEach(e=>e.amt=exPay(e));", "const exRecalc=()=>{EXS.emps.forEach(e=>e.amt=exPay(e));window.kpUl?.calc(EXS)};"],
+    ["const exRecalc=()=>EXS.emps.forEach(e=>e.amt=exPay(e));", "const exRecalc=()=>{EXS.emps.forEach(e=>e.amt=exPay(e));window.kpUl?.calc?.(EXS)};"],
     ["const exSal=()=>EXS.emps.reduce((t,e)=>t+(+e.amt||0),0);", "const exSal=()=>EXS.emps.reduce((t,e)=>t+Math.max(0,+(e.net??e.amt)||0),0);\nwindow.KPULA={get EXS(){return EXS},get EXM(){return EXM},get CAPS(){return CAPS},set CAPS(v){CAPS=v},get db(){return db},get me(){return me},get dirty(){return sheetDirty},set dirty(v){sheetDirty=v},money,numIn,dateAt,ivT:m=>ivT(m),myNm:()=>myNm(),toast:(...a)=>toast(...a),writeErr:e=>writeErr(e),exRecalc:()=>exRecalc(),exDraw:()=>exDraw(),exTotUpd:()=>exTotUpd(),persist:()=>exmPersist(),renderInv:()=>renderInv()};"],
     ["lương 1 ngày = lương tháng ÷ ${esc(EXS.wd)}</div>${EXS.emps.map(", "lương 1 ngày = lương tháng ÷ ${esc(EXS.wd)}</div>${window.kpUl?.head(EXS)||''}${EXS.emps.map("],
     ["aria-label=\"Bỏ nhân viên\">✕</button></div>\n", "aria-label=\"Bỏ nhân viên\">✕</button></div>${window.kpUl?.note(e)||''}\n"],
@@ -2254,6 +2275,25 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["'Ghi chú','Của nơi']];for(const c of CAPS.filter(c=>(c.at||0)>=f&&(c.at||0)<=t).sort((a,b)=>(b.at||0)-(a.at||0)))", "'Ghi chú','Của nơi','Trạng thái','Ngày trả']];for(const c of (window.kpTt?kpTt.list(CAPS,f,t):CAPS.filter(c=>(c.at||0)>=f&&(c.at||0)<=t)).sort((a,b)=>(b.at||0)-(a.at||0)))"],
     ["c.note||'',window.kpCn?kpCn.placeName(c):''])", "c.note||'',window.kpCn?kpCn.placeName(c):'',capPaid(c)?'Đã trả':'Chưa trả',capPaid(c)?EXD(kpNgayTra(c)):''])"],
     ["window.KPCNA={brAct:", "window.KPTT={payItem:(k,x)=>payItem(k,x),capPaid:x=>capPaid(x),get CAPS(){return CAPS},dat:(i,u)=>{CAPS=CAPS.map(y=>y.id===i?{...y,...u}:y)},money,ymd:d=>ymd(d),dateAt:v=>dateAt(v),renderInv:()=>renderInv(),close:()=>close(),writeErr:e=>writeErr(e)};window.KPCNA={brAct:"],
+  ],
+  // CR-077: chấm công, lương nhân viên (luong.mjs, kamy-luong.js). Bảng lương cũ trong form chi phí thành nút mở màn lương; đặt sau ung_luong, thanh_toan.
+  bang_luong: [
+    ["const exEmps=br=>{", "const exEmps=br=>{if(window.kpLg)return [];"],
+    ["function exSalHTML(i){const n=", "function exSalHTML(i){if(window.kpLg)return kpLg.nut(i,EXS.br);const n="],
+    ["const ebr=EXS.br||'',emps=[...(EXM.emps||[]).filter(e=>e&&(e.br||'')!==ebr),", "const ebr=EXS.br||'',emps=[...(EXM.emps||[]).filter(e=>e&&(window.kpLg||(e.br||'')!==ebr)),"],
+    ["function salAI(r){if(!R('i_edit'))return noPerm();", "function salAI(r){if(!R('i_edit'))return noPerm();if(window.kpLg)return kpLg.ai(r);"],
+    ["if(d.isc==='sal'){close();capForm('exp');", "if(d.isc==='sal'){close();if(window.kpLg)return kpLg.mo('');capForm('exp');"],
+    ["<small>Bảng lương nhiều nhân viên: lương tháng, ngày nghỉ, app tự tính số còn lại</small>", "<small>Chấm công, tăng ca, ứng lương, trả lương từng người</small>"],
+    ["&&!(k==='c'&&x.kind==='frt');", "&&!(k==='c'&&(x.kind==='frt'||window.kpLg&&kpLg.la(x)));"],
+    ["<button class=\"btn r\" data-idel>Xóa</button>':''}<button class=\"btn g\" data-x>Đóng</button></div>${x.auto?", "<button class=\"btn r\" data-idel>Xóa</button>':''}${k==='c'&&window.kpLg?kpLg.nutPhieu(x):''}<button class=\"btn g\" data-x>Đóng</button></div>${x.auto?"],
+    ["$('#gopen')?.addEventListener('click',()=>otView());", "$('#gopen')?.addEventListener('click',()=>otView());\n{const w=$('#hgo');if(w&&!$('#glg'))w.insertAdjacentHTML('beforeend','<button class=\"btn g hgb hgw3\" id=\"glg\" style=\"--hc:var(--ac,#1a56b8);order:20\" hidden><i class=\"hgi\">🕘</i><span class=\"hgt\">Chấm công</span></button>')}window.KPLG={invDoc:i=>invDoc('c',i)};\n{const _g=hgoUpd;hgoUpd=function(){const r=_g.apply(this,arguments);try{window.kpLg?.touch()}catch{}return r}}"],
+    ["const BK_COLS=['transfers','recons',", "const BK_COLS=['transfers','emps','attend','recons',"],
+    ["const BK_CFG=['openstock','fundopen'];", "const BK_CFG=['openstock','fundopen','luong'];"], // ngày công, giá tăng ca
+    ["h('Lương nhân viên hàng loạt')+steps(['Bấm nút tím <b>+ Chi đầu tư / Lương nhân viên</b> → <b>👥 Lương nhân viên</b> (hoặc bấm khung tím Lương nhân viên trong Chi phí hoạt động).','Mỗi nhân viên một dòng: tên (sửa được), <b>Lương tháng</b>, <b>Ngày nghỉ</b>. App tự tính <b>Còn lại</b> = lương tháng − ngày nghỉ × (lương tháng ÷ ngày công).','Ngày công mặc định 26 ngày/tháng, sửa được ở đầu bảng lương. Lương tháng và tên tự nhớ cho lần sau; ngày nghỉ mỗi lần gõ lại.','Nhân viên ứng lương: gõ số tiền vào ô <b>Ứng lương</b>, bấm <b>Xác nhận</b> là lưu ngay. Các lần ứng hiện nhỏ dưới tên, tự trừ vào số Còn lại; ứng quá lương thì số hiện đỏ và trừ tiếp vào kỳ sau.','Bấm <b>+ Thêm nhân viên</b> để thêm, ✕ để bỏ người đã nghỉ (khoản lương cũ vẫn giữ).','Bấm <b>Lưu</b>: mỗi nhân viên ghi thành 1 khoản chi \"Lương nhân viên\" (ghi chú có tên, lương tháng, số ngày nghỉ). Trả xong thì mở khoản đó bấm Thanh toán.'])", "h('Chấm công, lương nhân viên')+steps(['Mở: nút <b>Chấm công</b> ở trang chủ, hoặc <b>+ Chi đầu tư / Lương nhân viên</b> → <b>Lương nhân viên</b>.','Thêm người: điền tên, lương tháng ở cuối bảng lương, bấm <b>Thêm nhân viên</b>.','Thẻ <b>Chấm công</b>: bấm ô Sáng, Chiều, Tăng ca của một ngày, chọn nhiều người một lúc rồi bấm Xác nhận. Bấm ô của từng người để sửa.','Mỗi người có nút <b>Trả lương</b>, <b>Ứng lương</b>, <b>Sửa</b>, <b>Nghỉ làm</b>. Phải trả hết lương mới cho nghỉ làm được.','Tháng chưa trả vẫn giữ lại và báo ở đầu bảng lương. Sửa chấm công sau khi đã trả thì thẻ báo số chênh lệch: bấm <b>Trả thêm</b> hoặc <b>Trừ lần sau</b>.','Bấm <b>Excel bảng lương</b> để tải danh sách, bảng lương, chấm công, chi phí của tháng.'])"],
+    ["trả lương Lan 7,8 triệu nghỉ 2 ngày, Hoa 6,5 triệu\", app mở sẵn bảng lương đã điền để kiểm tra rồi bấm Lưu.", "trả lương nhân viên\", app mở màn Lương nhân viên."],
+    ["{id:'luong',t:'Trả lương nhân viên hàng loạt (lương tháng, ngày nghỉ)',k:'luong nhan vien tra luong bang luong ngay nghi luong thang cham cong chi dau tu',go:['kho','#ginv','[data-icsal]'],steps:[\n   {s:'#sh [data-isc=\"sal\"]',t:'Bấm \"Lương nhân viên\".'},{s:'#icml [data-exen]',t:'Mỗi dòng một nhân viên: sửa tên nếu cần, bấm \"+ Thêm nhân viên\" để thêm người.'},\n   {s:'#icml [data-exeb]',t:'Gõ lương tháng (lần sau app tự điền lại).'},{s:'#icml [data-exeo]',t:'Gõ số ngày nghỉ, app tự tính lương còn lại (lương 1 ngày = lương tháng ÷ ngày công, mặc định 26).'},\n   {s:'#sh [data-pd]',t:'Chọn \"Đã thanh toán\" hoặc \"Chưa thanh toán\".'},{s:'#sh [data-icok]',t:'Bấm \"Lưu\": mỗi nhân viên ghi thành 1 khoản chi lương.'}]},", "{id:'luong',t:'Chấm công, trả lương nhân viên',k:'luong nhan vien tra luong bang luong ngay nghi luong thang cham cong tang ca ung luong',go:['kho','#ginv','[data-icsal]'],steps:[\n   {s:'#sh [data-isc=\"sal\"]',t:'Bấm \"Lương nhân viên\".'},{s:'#lgten',t:'Thêm người: gõ tên, lương tháng rồi bấm \"Thêm nhân viên\".',opt:1},{s:'#kplgw [data-lg=\"tab\"][data-v=\"cong\"]',t:'Bấm \"Chấm công\" để ghi ai nghỉ, ai tăng ca từng ngày.',opt:1},\n   {s:'#kplgw [data-lg=\"mo\"][data-k=\"pay\"]',t:'Bấm \"Trả lương\" ở từng người, chọn hình thức, ngày trả rồi xác nhận.',opt:1}]},"],
+    ["{s:'#icml [data-exsal]',t:'Bấm \"Lương nhân viên\" để mở bảng lương: mỗi nhân viên gõ lương tháng và số ngày nghỉ, app tự tính số còn lại (lương 1 ngày = lương tháng ÷ ngày công, mặc định 26). Sửa tên, thêm, bỏ nhân viên được; lương tháng tự nhớ cho lần sau.',opt:1},", "{s:'#icml [data-lgmo]',t:'Lương nhân viên có màn riêng: bấm để chấm công, ứng lương, trả lương từng người.',opt:1},"],
+    ["Bấm \"Lưu\": mỗi hạng mục có tiền (và mỗi nhân viên) ghi thành 1 khoản chi riêng.", "Bấm \"Lưu\": mỗi hạng mục có tiền ghi thành 1 khoản chi riêng."],
   ],
   // CR-075: shop chỉ mua bán thì ẩn hẳn phần sản xuất. settings/app.hide.parts: sx, vai, nvl, gc, gt.
   // Chỉ chặn chỗ hiện (R('m_view'), fabCan, khOk…). R('m_pay') giữ nguyên vì các tổng công nợ đọc nó: số tiền không được đổi khi ẩn.
@@ -2343,6 +2383,7 @@ const SCRIPT = {
   "/kamy-gia.js": () => `(function () {\n${rd(GIAR_JS).replace(/^export /gm, "")}\n${rd(GIA_JS)}\n})();\n`, // giá tự điền theo khách, giá lẻ, giá buôn (CR-008)
   "/kamy-tonexcel.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "tonexcel.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-tonexcel.js"))}\n})();\n`, // luật đọc bảng Excel dùng chung với test (CR-051)
   "/kamy-excel.js": () => rd(path.join(HERE, "kamy-excel.js")), // nút Xuất Excel (CR-074)
+  "/kamy-luong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "luong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-luong.js"))}\n})();\n`, // chấm công, lương (CR-077)
   "/kamy-thanhtoan.js": () => rd(path.join(HERE, "kamy-thanhtoan.js")), // thanh toán từng khoản chi (CR-076)
   "/kamy-ungluong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "ungluong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-ungluong.js"))}\n})();\n`, // ứng lương, cùng luật với server (CR-061)
   "/kamy-nvlgiao.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "nvlgiao.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-nvlgiao.js"))}\n})();\n`, // NVL trừ theo khâu (CR-068)
@@ -2360,7 +2401,7 @@ function buildHtml(cut) {
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
     else console.warn("Nhóm sửa trang không khớp, bỏ qua: " + k);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
@@ -2631,6 +2672,8 @@ const server = http.createServer(async (req, res) => {
       }
       if (c === "capital" && kind !== "del" && !(u.owner && bulk === true)) { const m = capBad(db, prev, next); if (m) return send(res, 400, { error: m }); } // chi phí thuộc nơi nào (CR-009)
       if (c === "capital" && !(u.owner && bulk === true)) { const m = advBad(db, id, prev, next); if (m) return send(res, 409, { error: m }); } // ứng lương (CR-061)
+      if (!(u.owner && bulk === true)) { const m = lgBlock(c, prev, next); if (m) return send(res, 409, { error: m }); } // khoản trả lương: qua /api/luong (CR-077)
+      if (c === "settings" && id === "expmulti" && next) { if (!(u.owner && bulk === true)) { if (prev?.mv && kind === "set") data = { ...data, mv: 1 }; } else if (!next.mv) setTimeout(() => xfSerial(luongMoi).catch((e) => console.error("Lỗi chuyển bảng lương:", e.message)), 3000).unref(); }
       // Tách tệp theo nơi (CR-014 A): dùng chung chỉ Admin, Chủ shop đổi; phiếu chỉ chọn khách, đơn vị vận chuyển của nơi đó
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const sb = shareBad(db, c, prev, next, canManageStaff(u));
@@ -2758,6 +2801,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/doichieu") {
       const b = await jsonBody(req, 1e6);
       return send(res, 200, await xfSerial(() => reconApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (req.method === "POST" && p === "/api/luong") {
+      const b = await jsonBody(req, 1e6);
+      return send(res, 200, await xfSerial(() => luongApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/openstock") {
       const b = await jsonBody(req, 5e6);
