@@ -305,7 +305,7 @@ Test tự động ở server: từng ca trên theo kiểu `test/bot-api.test.mjs
 | --- | --- | --- | --- |
 | 1 | Hàm tính nhu cầu, giữ, khả dụng, tối đa; test so với app | — | Cao, phần quyết định |
 | 2 | Liên kết, quyền, lịch sử, chặn hai nhóm mới khỏi snapshot | — | Vừa |
-| 3 | API-O2 đến O6 và `vanBan` | 1, 2 | Vừa |
+| 3 | API-O2 đến API-O6 và `vanBan` | 1, 2 | Vừa |
 | 4 | Khung Liên kết Zalo ở app, chi tiết nhân viên | 2 | Vừa |
 | 5 | Tiến trình bot 2: hiểu câu hỏi, lệnh gõ tay | 3 | Vừa |
 | 6 | Màn "Đủ nguyên liệu không?" trong app, dùng chung việc 1 | 1 | Vừa; nên có để đối chiếu số và dùng khi Zalo hỏng |

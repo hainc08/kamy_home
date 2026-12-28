@@ -15,6 +15,7 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 
 ## Để sau: chờ chủ dự án
 
+- [ ] Chốt 6 câu cho hai bot Zalo, rồi mới làm bot chủ shop (CR-081, `docs/zalo-ai-bot-spec/README.md` mục 5).
 - [ ] Bật Bán vải trên trang dev: khai `VAI_MYSQL_*` ở hPanel, rồi chuyển dữ liệu Kamy vải cũ (CR-037, runbook mục 6b).
 - [ ] Khóa Cloudflare để bật AI (CR-035).
 - [ ] Thử trên điện thoại thật: quét QR (CR-072), mở ứng dụng ngân hàng (CR-073), in tem.
