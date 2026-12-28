@@ -28,7 +28,7 @@
  <div class="trbox" id="audit" hidden></div>
  <div class="note" id="pend" hidden></div>
  <div class="go2"><button class="btn g hgb" data-go="nhap" style="--hc:#059669;--hb:#ecfdf5">⬇ Nhập vải</button><button class="btn g hgb" data-go="ban" style="--hc:#e11d48;--hb:#fff1f2">✂ Bán vải</button><button class="btn g hgb" id="hbr" style="--hc:#7c3aed;--hb:#f3effd">🏪 Chi nhánh cửa hàng</button></div>
- <div class="go3" id="hq"><button class="btn g s" data-q="ret">↩ Khách trả lại</button><button class="btn g s" data-q="rs">⚠ Trả vải lỗi NCC</button><button class="btn g s" data-q="close">🔒 Chốt sổ</button></div>
+ <div class="go3" id="hq"><button class="btn g s" data-q="ret">↩ Khách trả lại</button><button class="btn g s" data-q="rs">⚠ Trả vải lỗi NCC</button><button class="btn g s" data-q="close">🔒 Chốt sổ</button><button class="btn g s" id="glg" hidden>🗓 Chấm công</button></div>
  <div id="kkp" class="kp"></div>
  <div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Tồn kho vải</h2><div class="row" style="margin:0;gap:6px"><button class="btn g xp" id="kxp">Xuất file</button><button class="btn g" id="fob" hidden>📥 Số dư kỳ trước</button><button class="btn g" id="fkk">Kiểm kê</button><button class="btn g" id="fkq">Kiểm kê bằng tem</button><button class="btn" id="fnew">+ Thêm mẫu vải</button></div></div>
  <div class="bar cmd" data-kind="k" style="margin-top:10px"><label class="ib att" aria-label="Gắn ảnh hoặc file cho AI" title="Gắn ảnh, PDF, Excel">📎<input type="file" id="kaif" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.txt" multiple hidden></label><textarea id="kq" rows="1" class="grow" placeholder="Tìm vải, hỏi AI hoặc gõ lệnh…" autocomplete="off" enterkeyhint="go"></textarea><button class="ib mic" hidden aria-label="Nói"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="ib go" aria-label="Tìm, hỏi AI"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
@@ -101,7 +101,7 @@
  <div class="row" style="margin:6px 0 8px;gap:6px;flex-wrap:wrap"><button class="btn s" id="eadd">+ Ghi chi phí</button><button class="btn g s" id="esal">👥 Lương nhân viên</button><button class="btn g s" id="efix">Chi phí cố định</button></div>
  <div class="seg" id="eper"></div>
  <div id="ekp" class="kp"></div>
- <div id="efixn"></div><div id="ecat" class="bars"></div><div id="elist"></div>
+ <div id="efixn"></div><div id="ecat" class="bars"></div><div class="seg" id="exf" role="group" aria-label="Lọc theo thanh toán"></div><div id="elist"></div>
  </div>
  <div id="kpart">
  <div id="pkp" class="kp"></div>

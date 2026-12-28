@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026 (mục 58, 59, 60)
 - Người yêu cầu: khách, chủ dự án chuyển
 - Spec đã chốt: Rồi (28/12/2026, chủ dự án: "okie theo đề xuất, làm tiếp đợt 3 đi nhé")
-- Trạng thái dev: Đã merge vào dev — commit f3bb221, ngày 28/12/2026
+- Trạng thái dev: Đã merge vào dev — commit 3faab14, ngày 28/12/2026
 
 ## Yêu cầu (nguyên văn)
 

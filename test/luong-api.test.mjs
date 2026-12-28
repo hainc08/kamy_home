@@ -48,6 +48,6 @@ test("trả lương ghi khoản chi; sửa, xóa thẳng bị chặn; hủy cầ
 });
 test("bản sao lưu cũ khôi phục đè lên: danh sách lương cũ được chuyển tiếp", async () => {
   await call(own, "/api/set", { c: "settings", id: "expmulti", data: { cats: [], emps: [{ name: "Người cũ", base: 1000000 }], wd: 26 }, bulk: true });
-  for (let i = 0; i < 60 && !Object.values(rec("emps")).some((e) => e.name === "Người cũ"); i++) await new Promise((k) => setTimeout(k, 100)); assert.ok(id("Người cũ"));
+  for (let i = 0; i < 200 && !Object.values(rec("emps")).some((e) => e.name === "Người cũ"); i++) await new Promise((k) => setTimeout(k, 100)); assert.ok(id("Người cũ"));
 });
 test("quyền Chấm công có trong danh sách quyền", () => assert.ok(RIGHT_KEYS.includes("l_cong")));

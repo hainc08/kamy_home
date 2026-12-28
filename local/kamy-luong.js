@@ -13,6 +13,7 @@ const R = (k) => g(() => A().R(k) !== false, false), my = () => g(() => A().myBr
 const thay = () => ({ cong: R("l_cong") || (R("i_edit") && !my()), sua: R("i_edit") && !my(), xem: (R("i_view") || R("i_edit")) && !my() });
 const duoc = () => { const q = thay(); return q.cong || q.xem; };
 const toast = (t, ms = 4500) => g(() => A().toast(t, ms)), soGo = (s) => +String(s ?? "").replace(/[^\d]/g, "") || 0;
+const xem = () => my() || g(() => A().noiXem(), "") || ""; // nơi mở sẵn (Bán vải: nơi đang xem)
 const homnay = () => lgDay(Date.now()), dmy = (d) => (d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : ""), my2 = (m) => m.slice(5) + "/" + m.slice(0, 4), ngay = (t) => dmy(lgDay(t));
 const noi = () => { const b = my(); if (b) return [b]; return ["", ...(boss() || thay().sua ? Object.entries(raw("branches")).filter(([, x]) => x && x.status !== "deleted").sort((a, c) => a[1].name.localeCompare(c[1].name, "vi")).map(([k]) => k) : [])]; };
 const tenNoi = (b) => (b ? raw("branches")[b]?.name || "Chi nhánh" : "Cửa hàng chính");
@@ -46,17 +47,17 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 /* ---------- gửi lên server ---------- */
 const HANG = new Set(); // việc đang gửi, đang chờ: bấm đúp thì bỏ, việc khác thì đợi tới lượt
 async function api(b, ok) {
-  const k = JSON.stringify(b); if (HANG.has(k)) return false; HANG.add(k); const p0 = S?.p;
+  const k = JSON.stringify(b); if (HANG.has(k)) return false; HANG.add(k); const p0 = S?.p; let thoi = false; // thoi: bấm Thôi ở hộp mật mã, giữ nguyên số đang gõ
   while (busy) await new Promise((r) => setTimeout(r, 60));
   busy = true; const truoc = van(), act = () => g(() => window.kpAct(), undefined);
-  const send = async () => { let r; try { r = await fetch("/api/luong", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, act: act() }) }); } catch { throw new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."); } const d = await r.json().catch(() => ({})); if (r.status === 401) { location.reload(); throw new Error("Phiên đăng nhập đã hết"); } return { s: r.status, d }; };
+  const send = async () => { let r; try { r = await fetch((window.VAI_BASE || "") + "/api/luong", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, act: act() }) }); } catch { throw new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."); } const d = await r.json().catch(() => ({})); if (r.status === 401) { location.reload(); throw new Error("Phiên đăng nhập đã hết"); } return { s: r.status, d }; };
   try {
     let r = await send();
-    if (r.s === 428) { if (window.kpTicket) window.kpTicket.dead = true; if (!window.kpPinGate || !(await window.kpPinGate("Sửa thông tin lương, chấm công"))) return false; r = await send(); }
+    if (r.s === 428) { if (window.kpTicket) window.kpTicket.dead = true; if (!window.kpPinGate || !(await window.kpPinGate("Sửa thông tin lương, chấm công"))) { thoi = true; return false; } r = await send(); }
     if (r.s !== 200) throw new Error(r.d.error || "Chưa lưu được, thử lại sau");
     if (r.d.why && window.kpTicket) window.kpTicket.used = true;
     if (ok) toast(ok); if (S && S.p === p0) S.p = null; await cho(r.d, truoc); return true;
-  } catch (e) { toast(e.message, 6000); return false; } finally { busy = false; HANG.delete(k); ve(); }
+  } catch (e) { toast(e.message, 6000); return false; } finally { busy = false; HANG.delete(k); if (!thoi) ve(); }
 }
 const cho = async (d, a) => { if (d?.done) return; for (let i = 0; i < 50 && van() === a; i++) await new Promise((k) => setTimeout(k, 60)); }; // chờ dữ liệu mới về máy
 const van = () => { const D = DB(); let n = 0; for (const c of ["emps", "attend"]) for (const x of Object.values(D[c])) n += (+x?.at || 0) + 1; const C = Object.values(D.capital); return [n, D.settings.luong?.at, C.length, C.reduce((a, x) => a + (x?.eid ? (+x.amount || 0) + 1 : x?.salm ? 7 : 0), 0), Object.keys(D.branches).length].join("|"); };
@@ -112,7 +113,7 @@ ${S.p?.id === e.id ? khung(D, e, r) : ""}${lichSu(D, e, r, q)}</div>`;
 function lichSu(D, e, r, q) {
   const U = Object.entries(D.capital).filter(([, x]) => x?.adv && x.status !== "deleted" && (x.eid ? x.eid === e.id : lgNm(x.emp) === lgNm(e.name) && (x.br || "") === (e.br || "")) && lgDay(x.at).slice(0, 7) === S.ym), n = r.pays.length + U.length; if (!n) return "";
   const cach = (x) => (x.method === "transfer" ? "chuyển khoản" : "tiền mặt");
-  return `<details${S.ls?.has(e.id) ? " open" : ""}><summary>Lịch sử trả, ứng của tháng: ${n} lần</summary>${r.pays.map((x) => `<div class="lgls"><span>${ngay(x.paidAt)} · Trả lương <b>${tien(x.amount)}</b>, ${x.no ? "chưa thanh toán" : cach(x)}${x.ung ? `, đã trừ ứng ${tien(x.ung)}` : ""}${x.trud ? `, trừ trả dư ${tien(x.trud)}` : ""}${x.by ? " · " + h(x.by) : ""}</span>${!q.sua ? "" : x.cu ? `<button type="button" class="btn g s" data-lg="cu" data-v="${h(x.id)}">Đây là lương tháng ${my2(lgYm(S.ym, -1))}</button>` : `<button type="button" class="btn g s" data-lg="huy" data-v="${h(x.id)}">Hủy lần trả</button>`}</div>`).join("")}${U.map(([k, x]) => `<div class="lgls"><span>${ngay(x.at)} · Ứng lương <b>${tien(x.amount)}</b>, ${cach(x)}</span><button type="button" class="btn g s" data-lg="phieu" data-v="${h(k)}">Xem phiếu</button></div>`).join("")}</details>`;
+  return `<details${S.ls?.has(e.id) ? " open" : ""}><summary>Lịch sử trả, ứng của tháng: ${n} lần</summary>${r.pays.map((x) => `<div class="lgls"><span>${ngay(x.paidAt)} · Trả lương <b>${tien(x.amount)}</b>, ${x.no ? "chưa thanh toán" : cach(x)}${x.ung ? `, đã trừ ứng ${tien(x.ung)}` : ""}${x.trud ? `, trừ trả dư ${tien(x.trud)}` : ""}${x.by ? " · " + h(x.by) : ""}</span>${!q.sua ? "" : x.cu ? `<button type="button" class="btn g s" data-lg="cu" data-v="${h(x.id)}">Đây là lương tháng ${my2(lgYm(S.ym, -1))}</button>` : `<button type="button" class="btn g s" data-lg="huy" data-v="${h(x.id)}">Hủy lần trả</button>`}</div>`).join("")}${U.map(([k, x]) => `<div class="lgls"><span>${ngay(x.at)} · ${x.am ? "Ứng quá lương lần trước" : "Ứng lương"} <b>${tien(x.amount)}</b>${x.am ? ", trừ vào lần trả sau" : ", " + cach(x)}</span><button type="button" class="btn g s" data-lg="phieu" data-v="${h(k)}">Xem phiếu</button></div>`).join("")}</details>`;
 }
 /* ---------- khung nhập ---------- */
 const oCach = `<div class="cho hai"><label><input type="radio" name="lgm" value="cash" checked>Tiền mặt</label><label><input type="radio" name="lgm" value="transfer">Chuyển khoản</label></div>`;
@@ -181,13 +182,13 @@ function homNay() {
   if (!duoc()) return toast("Bạn chưa được cấp quyền Chấm công"); const L = nayAll(), nhieu = L.length > 1, K = { d: "Nghỉ cả ngày", s: "Nghỉ sáng", c: "Nghỉ chiều" }; g(() => localStorage.setItem(KEY(), String(Math.max(Date.now(), ...L.map((x) => x.at)))));
   const dong1 = (n, t) => `<div class="d"><b>${h(n)}</b><span>${t}</span></div>`, co = L.filter((x) => x.nghi.length + x.tang.length);
   lui(); A().sheet(`<div id="lgnay"><h2 style="margin:0 0 4px">Chấm công hôm nay</h2><p class="hint" style="margin:0 0 8px">${THU[thu(homnay())]} ${dmy(homnay())}. Ai không có tên là đi làm đủ.</p>${co.map((x) => `${nhieu ? `<h3>${h(tenNoi(x.br))}</h3>` : ""}${x.nghi.map((y) => dong1(y.name, K[y.k])).join("")}${x.tang.map((y) => dong1(y.name, `Tăng ca ${y.n} lần`)).join("")}`).join("") || '<div class="empty">Hôm nay chưa có ai nghỉ hoặc tăng ca.</div>'}
-<div class="row" style="margin-top:16px;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-lgmo="${h(my())}" data-t="cong">Mở bảng chấm công</button>${thay().xem ? '<button type="button" class="btn g" data-lgmo="" data-t="luong">Lương nhân viên</button>' : ""}<button type="button" class="btn g" data-lgdong>Đóng</button></div></div>`);
+<div class="row" style="margin-top:16px;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-lgmo="${h(xem())}" data-t="cong">Mở bảng chấm công</button>${thay().xem ? '<button type="button" class="btn g" data-lgmo="' + h(xem()) + '" data-t="luong">Lương nhân viên</button>' : ""}<button type="button" class="btn g" data-lgdong>Đóng</button></div></div>`);
   $("#sh").onclick = null; touch();
 }
 
 /* ---------- Excel ---------- */
 function excel() {
-  const D = DB(), L = lgEmps(D, S.br), M = L.map((e) => [e, lgMonth(D, e.id, S.ym)]), T = `tháng ${my2(S.ym)}`, C = Object.entries(D.capital).filter(([, x]) => x && x.status !== "deleted" && x.kind === "exp" && (g(() => window.kpCn.capBr(x)) ?? (x.br || "")) === S.br && lgDay(x.at).slice(0, 7) === S.ym).sort((a, b) => a[1].at - b[1].at);
+  const D = DB(), L = lgEmps(D, S.br), M = L.map((e) => [e, lgMonth(D, e.id, S.ym)]), T = `tháng ${my2(S.ym)}`, C = g(() => A().chiPhi(S.br, S.ym)) || Object.entries(D.capital).filter(([, x]) => x && x.status !== "deleted" && x.kind === "exp" && (g(() => window.kpCn.capBr(x)) ?? (x.br || "")) === S.br && lgDay(x.at).slice(0, 7) === S.ym).sort((a, b) => a[1].at - b[1].at);
   const tt = (r) => (r.lech ? (r.con > 0 ? "Trả thiếu" : "Trả dư") : { cho: "Chưa trả", xong: "Đã trả", cu: "Đã trả", none: "" }[r.st]), tong = (R) => [...R, ["TỔNG", ...R[0].slice(1).map((_, i) => (R.slice(1).every((x) => typeof x[i + 1] === "number") ? R.slice(1).reduce((a, x) => a + x[i + 1], 0) : ""))]];
   const luong = [["Nhân viên", "Lương tháng", "Ngày công", "Ngày trong biên chế", "Ngày nghỉ", "Ngày được tính lương", "Tiền trừ nghỉ", "Số lần tăng ca", "Tiền tăng ca", "Tổng lương", "Ứng đã trừ", "Trả dư kỳ trước đã trừ", "Tiền đã trả", "Ứng chưa trừ", "Còn lại", "Trạng thái", "Ngày trả"], ...M.filter(([, r]) => r.st !== "none" || r.lam).map(([e, r]) => { const P = r.pays; return [e.name, r.base, r.wd, r.lam, r.off, Math.max(0, r.lam < r.dim ? r.lam - r.off : r.wd - r.off), Math.min(r.truNghi, r.theoNgay), r.ot, r.otm, r.cu ? r.da : r.tong, P.reduce((a, x) => a + x.ung, 0), P.reduce((a, x) => a + x.trud, 0), P.reduce((a, x) => a + x.amount, 0), r.ung, r.pays.length ? r.con : r.hien, tt(r), P.map((x) => ngay(x.paidAt)).join(", ")]; })];
   const nv = [["Nhân viên", "Nơi làm", "Lương tháng", "Bắt đầu", "Nghỉ việc", "Tình trạng", "Giá tăng ca", "Các tháng đã qua chưa trả"], ...L.map((e) => [e.name, tenNoi(e.br), +lgVal(e.base, S.ym) || 0, dmy(e.per.at(-1).s), dmy(e.per.at(-1).e), daNghi(e) ? "Đã nghỉ làm" : "Đang làm", lgOtv(D, e, homnay()), lgNo(D, e.id, Date.now()).reduce((a, r) => a + Math.max(0, r.con), 0)])];

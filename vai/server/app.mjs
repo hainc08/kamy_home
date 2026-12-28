@@ -34,10 +34,12 @@ const SHIM = path.join(HERE, "kamy-shim.js");
  * Dựng app Kamy vải. Chạy riêng: server.mjs. Gắn vào Kamyhome (CR-037): local/vai.mjs của Kamyhome gọi, truyền `host`.
  * @param {object} CFG cấu hình (cau-hinh.mjs)
  * @param {object|null} host tài khoản, phiên do Kamyhome giữ: { base: "/vai", who(req), get(uid), list(), sid(req) };
+ *   luong (tùy chọn): luật chấm công, lương của Kamyhome (CR-079, local/luongvai.mjs) { step, lock, hide, migrate, js() }; không có thì app giữ bảng lương cũ;
  *   ba hàm đầu trả tài khoản { uid, username, name, email, role, locked, at, by }, null khi không được vào Bán vải.
  */
 export async function taoApp(CFG, host = null) {
 const NO_AUTH = CFG.auth === "none";
+const LUONG = host?.luong || null;
 const DATA = dataDirOf(CFG);
 const ASSET_DIR = path.join(DATA, "assets");
 fs.mkdirSync(ASSET_DIR, { recursive: true });
@@ -317,6 +319,13 @@ async function applyOps(u, ops, origin) {
     if (o.base !== undefined && !now.has(key) && o.base !== verOf(key)) return { status: 409, error: "conflict" };
     const prev = now.has(key) ? now.get(key) : db[c]?.[id];
     let data = del ? undefined : o.data;
+    if (LUONG && !(o.raw && w.admin)) {
+      // Chấm công, lương (CR-079): chỉ ghi qua /api/luong; người bị giấu số lương không ghi đè được bản đầy đủ.
+      if (c === "emps" || c === "attend" || (c === "settings" && id === "luong") || (prev && w.member && LUONG.hide(w, c, id, prev) !== prev)) return { status: 403, error: "permission-denied" };
+      const khoa = c === "expenses" ? LUONG.lock(db, { type: o.type, id, data }) : "";
+      if (khoa) return { status: 409, error: khoa };
+      if (!del && c === "settings" && id === "costs" && prev?.staffMv && isObj(data)) data = { ...data, staffMv: prev.staffMv };
+    }
     if (!del && badData(c, data)) return { status: 400, error: "invalid-argument" };
     if (!del && !o.raw && (c === "deliv" || c === "moves") && isObj(data.cut)) {
       const { cut, ...rest } = data;
@@ -404,8 +413,26 @@ async function applyOps(u, ops, origin) {
   if (cuts.error) return { status: cuts.error === "permission-denied" ? 403 : 400, error: cuts.error };
   list.push(...cuts.ops, ...extra);
   const r = await commit(u, list, origin);
+  if (r.ok && LUONG && ops.some((o) => o.raw)) luongSau(); // khôi phục bản sao lưu cũ: chuyển danh sách lương
   return r.ok && Object.keys(d).length ? { ...r, d } : r;
 }
+/* ---------- chấm công, lương (CR-079): luật do Kamyhome truyền vào ---------- */
+async function luongApi(u, b) {
+  const w = rightsOf(db, u);
+  if (!w.member) return { status: 403, error: "permission-denied" };
+  const r = LUONG.step(db, b, { uid: u.uid, name: u.name, cong: w.rights.l_cong || w.rights.e_edit, luong: w.rights.e_edit, place: "*" }, Date.now(), newId());
+  if (!r.ops) return { status: r.status, error: r.error };
+  if (!r.ops.length) return { status: 200, ok: true, ...(r.done ? { done: true } : {}) };
+  // Đổi số đã có ở khu vực lương thì ai cũng phải qua mật mã, kể cả admin; mỗi lần nhập dùng cho một lần sửa.
+  const pin = r.need || intoClosed(r.ops, db, new Map(), Date.now());
+  if (pin && !(pinUntil.get(u.uid) > Date.now())) return { status: 428, error: "pin-required" };
+  const { status, error, ok } = await commit(u, r.ops);
+  if (ok && pin) pinUntil.delete(u.uid);
+  return { status, error, ok, ...(r.id ? { id: r.id } : {}) };
+}
+const luongMoi = () => inTurn(async () => { const ops = LUONG.migrate(db, Date.now(), newId); return ops.length ? commit({ uid: "", name: "Tự động" }, ops) : { ok: true }; }).catch((e) => console.error("Chưa chuyển được danh sách lương:", e.message));
+let luongCho = null;
+function luongSau() { clearTimeout(luongCho); luongCho = setTimeout(luongMoi, 3000); luongCho.unref(); }
 /** Ghi một gói đã kiểm quyền. */
 async function commit(u, list, origin) {
   // Ghi xuống nơi lưu trước, thành công mới cập nhật bộ nhớ và báo cho các máy.
@@ -437,14 +464,17 @@ const isWorker = (u) => workerRole(u.role) || u.role === "viewer";
 // Nhân viên cắt, giao: chỉ việc của mình, đã lọc từng trường (cutView, workView); không phiên bản, không bảng nào khác. staff của mình để máy biết khi đổi vai.
 const workFor = (u) => ({ ...(u.role === "viewer" ? stockView(db) : { work: (u.role === "cutter" ? cutView : workView)(u.uid, db, Date.now()) }), staff: { [u.uid]: { role: u.role } }, $v: { start: START, docs: {} } });
 /** Nhật ký tài khoản và quyền của người khác chỉ dành cho người quản tài khoản (admin, chủ shop). */
-const accLog = (u, c, d) => !u.accounts && c === "logs" && d?.act === "account";
+const accLog = (u, c, d) => c === "logs" && ((!u.accounts && d?.act === "account") || (d?.act === "luong" && !xemLuong(u)));
+const xemLuong = (u) => { const r = rightsOf(db, u).rights; return !!(r.e_edit || r.r_view); };
+/** Người không xem được lương thì nhận bản đã bỏ số lương từng người (CR-079). */
+const hideLuong = (w, c, id, d) => (LUONG ? LUONG.hide(w, c, id, d) : d);
 const hideAcc = (u, c, id, d) => (u.accounts || c !== "staff" || id === u.uid || !d ? d : { role: d.role, name: d.name, ...(d.locked ? { locked: 1 } : {}) });
 function snapshotFor(u) {
   if (isWorker(u)) return workFor(u);
-  const out = {}, read = canRead(u);
+  const out = {}, read = canRead(u), w = rightsOf(db, u);
   for (const [c, docs] of Object.entries(db)) {
     const o = {};
-    if (read) for (const [id, d] of Object.entries(docs)) if (!accLog(u, c, d)) o[id] = hideAcc(u, c, id, hidePin(c, id, d));
+    if (read) for (const [id, d] of Object.entries(docs)) if (!accLog(u, c, d)) o[id] = hideLuong(w, c, id, hideAcc(u, c, id, hidePin(c, id, d)));
     out[c] = o;
   }
   out.$v = versionsFor(u); // "$" không hợp lệ trong tên bảng nên không trùng bảng nào
@@ -469,7 +499,7 @@ function broadcast(list, origin) {
     if (!canRead(u)) continue;
     if (permsChanged) sse(cl.res, "snapshot", snapshotFor(u)); // quyền có thể đổi: gửi lại toàn bộ
     else {
-      const ops = list.filter((o) => !accLog(u, o.c, o.data)).map((o) => ({ ...o, data: hidePin(o.c, o.id, o.data), origin }));
+      const w = rightsOf(db, u), ops = list.filter((o) => !accLog(u, o.c, o.data)).map((o) => ({ ...o, data: hideLuong(w, o.c, o.id, hidePin(o.c, o.id, o.data)), origin }));
       if (ops.length) sse(cl.res, ops.length === 1 ? "op" : "ops", ops.length === 1 ? ops[0] : ops); // cả gói một sự kiện: không máy nào thấy nửa phiếu
     }
   }
@@ -587,6 +617,7 @@ const syncStaff = (by = { uid: "", name: "Kamyhome" }) => inTurn(async () => {
   return ops.length ? commit(by, ops) : { status: 200, ok: true };
 });
 if (host) await syncStaff();
+if (LUONG) await luongMoi();
 setInterval(() => { for (const cl of clients) cl.res.write(": ping\n\n"); }, 25000).unref();
 const purge = () => inTurn(purgeChat).catch((e) => console.error("Chưa tự xóa được tin nhắn:", e.message));
 purge();
@@ -611,7 +642,7 @@ function appHtml() {
   const html = fs.readFileSync(APP_HTML, "utf8");
   const tag = '<script src="/kamy-shim.js"></script>\n';
   if (host) return html.replace('href="/app.css"', `href="${host.base}/app.css"`)
-    .replace('<script src="/app.js"></script>', `<script>window.VAI_BASE=${JSON.stringify(host.base)}</script>\n<script src="${host.base}/kamy-shim.js"></script>\n<script src="${host.base}/app.js"></script>`);
+    .replace('<script src="/app.js"></script>', `<script>window.VAI_BASE=${JSON.stringify(host.base)}${LUONG ? ";window.VAI_LUONG=1" : ""}</script>\n<script src="${host.base}/kamy-shim.js"></script>\n<script src="${host.base}/app.js"></script>${LUONG ? `\n<script src="${host.base}/kamy-luong.js"></script>` : ""}`);
   // Shim phải nạp trước mã app.
   return html.replace('<script src="/app.js"></script>', tag + '<script src="/app.js"></script>');
 }
@@ -655,6 +686,7 @@ async function handle(req, res) {
       res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(fs.readFileSync(SHIM));
     }
+    if (LUONG && req.method === "GET" && p === "/kamy-luong.js") return sendApp(req, res, STATIC_TYPE.js, LUONG.js());
     if (req.method === "GET" && p === "/app.js") {
       return sendApp(req, res, STATIC_TYPE.js, host?.gd ? host.gd.js(appJs()) : appJs());
     }
@@ -748,6 +780,10 @@ async function handle(req, res) {
       pinLimit.reset(u.uid);
       pinUntil.set(u.uid, Date.now() + PIN_TTL);
       return send(res, 200, { ok: true });
+    }
+    if (LUONG && req.method === "POST" && p === "/api/luong") {
+      const b = await jsonBody(req), { status, ...out } = await inTurn(async () => { const now = who(req); return now ? luongApi(now, isObj(b) ? b : {}) : EXPIRED; });
+      return send(res, status, out);
     }
     if (req.method === "POST" && p === "/api/left") { // số mét mới nhất của các cây sắp bán (CR-041)
       if (!isMember(u)) return send(res, 403, { error: "permission-denied" });

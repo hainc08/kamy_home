@@ -4,7 +4,7 @@
 
 import { delivOpen } from './giao.mjs';
 
-export const RIGHT_KEYS = ['k_edit', 'k_cost', 'n_in', 'n_ret', 'b_out', 'b_price', 'p_view', 'p_edit', 'p_pay', 'd_view', 'd_cancel', 'e_edit', 'r_view', 'r_all', 'a_shop'];
+export const RIGHT_KEYS = ['k_edit', 'k_cost', 'n_in', 'n_ret', 'b_out', 'b_price', 'p_view', 'p_edit', 'p_pay', 'd_view', 'd_cancel', 'e_edit', 'r_view', 'r_all', 'l_cong', 'a_shop'];
 
 const STAFF_ROLES = ['sales', 'stock', 'accountant'];
 /** Quyền theo vai của tài khoản: admin, chủ shop, quản lý (CR-034; phần tài khoản do server/tai-khoan.mjs chặn) → mọi quyền; nhân viên → staff/<uid>.rights. */
@@ -311,6 +311,8 @@ export function needsPin(c, data, prev, del, rolls) {
     case 'expenses':
       if (del) return true;
       if (!prev) return false;
+      // Thanh toán khoản đang ghi chưa trả (CR-079): chỉ đổi ngày trả, cách trả.
+      if (prev.paid === false && data?.paid !== false && sameExcept(data, prev, 'paid', 'paidAt', 'paidBy', 'method', 'imgs')) return imgsCut();
       return !sameExcept(data, prev, 'imgs', 'note') || imgsCut();
     case 'holds': return !!del || data?.status === 'cancel' && prev?.status !== 'cancel';
     default: return !!del;

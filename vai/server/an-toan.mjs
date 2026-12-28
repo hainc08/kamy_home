@@ -5,9 +5,12 @@ const day = (t) => new Date(num(t) + 7 * 36e5).toISOString().slice(0, 10).replac
 export const closeKey = (br, t) => (br ? br + "_" : "") + day(t);
 const DATED = new Set(["moves", "payments", "expenses", "funds"]);
 
+/** Lúc tiền vào, ra khỏi két: khoản chi tính theo ngày trả, chưa trả thì chưa đụng két (CR-079). */
+const cashAt = (c, d) => (c !== "expenses" ? num(d?.at) : d?.paid === false ? 0 : num(d?.paidAt) || num(d?.at));
+
 /** Dữ liệu hỏng, trả 400: thời điểm không ra ngày được; đơn đặt hàng có ngày hẹn hay dòng vải sai dạng (chúng hiện ở màn Kho của mọi người). */
 export function badData(c, d) {
-  if (DATED.has(c) && Math.abs(num(d?.at)) > 8e15) return true;
+  if (DATED.has(c) && (Math.abs(num(d?.at)) > 8e15 || Math.abs(num(d?.paidAt)) > 8e15)) return true;
   if (c !== "porders") return false;
   return !(d.eta == null || d.eta === "" || typeof d.eta === "string" && /^\d{4}-\d\d-\d\d$/.test(d.eta))
     || !Array.isArray(d.lines) || d.lines.some((l) => !l || typeof l !== "object" || typeof l.code !== "string");
@@ -21,8 +24,9 @@ export function intoClosed(list, db, swap, now) {
   const same = new Map(); // id phiếu mới -> ngày của phiếu gốc
   for (const o of list) if (o.c === "voids" && swap.has(o.id)) { const m = db.voids?.[o.id]?.m; same.set(o.data.repId, closeKey(m?.br, m?.at)); }
   return list.some((o) => {
-    if (o.type === "del" || !DATED.has(o.c) || db[o.c]?.[o.id] || !(num(o.data?.at) > 0) || day(o.data.at) >= day(now)) return false;
-    const k = closeKey(o.data.br, o.data.at);
+    const cu = db[o.c]?.[o.id], at = cashAt(o.c, o.data);
+    if (o.type === "del" || !DATED.has(o.c) || (cu && !(o.c === "expenses" && cu.paid === false)) || !(at > 0) || day(at) >= day(now)) return false;
+    const k = closeKey(o.data.br, at);
     return !!db.closings?.[k] && same.get(o.c === "moves" ? o.id : o.data.move) !== k;
   });
 }

@@ -56,7 +56,7 @@ test('chỉ admin, chủ shop tạo ba vai mới; vai cố định không tích 
     const { uid } = await tk(ten + '-' + role, role, by);
     assert.equal((await api(s.url, '/api/accounts/' + uid, { cookie: by, body: { rights: { b_out: true, a_shop: true } } })).status, 200);
     const a = (await api(s.url, '/api/accounts', { cookie: by })).json.list.find((x) => x.uid === uid), on = Object.keys(a.rights).filter((k) => a.rights[k]);
-    assert.equal(on.length, { accountant: 2, viewer: 0, manager: 15 }[role], role); // quản lý: luôn đủ quyền, không theo ô tích
+    assert.equal(on.length, { accountant: 2, viewer: 0, manager: 16 }[role], role); // quản lý: luôn đủ quyền, không theo ô tích
   }
   const nv = await tk('banhang', 'sales'); assert.equal((await api(s.url, '/api/accounts', { cookie: nv.cookie, body: { username: 'len', name: 'L', role: 'manager', password: '123456' } })).status, 403);
 }));

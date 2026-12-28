@@ -47,7 +47,7 @@ const RGR=[['Kho vải',[['k_edit','Thêm, sửa mẫu vải, kiểm kho'],['k_c
  ['Bán vải',[['b_out','Bán vải'],['b_price','Sửa giá bán, cho chiết khấu']]],
  ['Khách, công nợ',[['p_view','Xem khách, công nợ'],['p_edit','Thêm, sửa, xóa khách và NCC'],['p_pay','Thu tiền, trả tiền']]],
  ['Phiếu',[['d_view','Xem danh sách phiếu'],['d_cancel','Hủy phiếu']]],
- ['Chi phí, báo cáo, cài đặt',[['e_edit','Ghi chi phí (thuê, lương, vận chuyển…)'],['r_view','Xem báo cáo'],['r_all','Xem báo cáo tổng hợp mọi nơi'],['a_shop','Sửa thông tin cửa hàng']]]];
+ ['Chi phí, báo cáo, cài đặt',[['e_edit','Ghi chi phí (thuê, lương, vận chuyển…)'],['r_view','Xem báo cáo'],['r_all','Xem báo cáo tổng hợp mọi nơi'],['l_cong','Chấm công nhân viên'],['a_shop','Sửa thông tin cửa hàng']]]];
 const RK=RGR.flatMap(g=>g[1].map(x=>x[0]));
 /* quyền mẫu của từng vai nhân viên, giống MEMBER trong server/tai-khoan.mjs */
 const ROLES={manager:['Quản lý',[]],accountant:['Kế toán',['k_cost','p_view','p_edit','p_pay','d_view','e_edit','r_view']],sales:['Bán hàng',['b_out','p_view','d_view']],stock:['Thủ kho',['k_edit','n_in','n_ret','d_view']],viewer:['Chỉ xem kho',[]],cutter:['Nhân viên cắt',[]],shipper:['Nhân viên giao',[]]};

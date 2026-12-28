@@ -3,7 +3,7 @@ let LOGS=[];
 /* logSet trả promise để đi chung một gói ghi với thao tác (hủy phiếu: có lý do thì mới mất phiếu); logIt thì ghi rời */
 const logSet=(act,what,ref,why)=>db.collection('logs').doc().set({act,what:String(what||''),ref:ref||'',at:Date.now(),by:myName||'',...(why?{why}:{})});
 function logIt(act,what,ref){try{if(db)logSet(act,what,ref)}catch{}}
-const LOGA={po:'Đơn đặt hàng',tr:'Chuyển hàng',branch:'Chi nhánh',fund:'Tồn quỹ',open:'Số dư đầu kỳ',cancel:'Hủy phiếu',back:'Khôi phục phiếu',fabstop:'Dừng kinh doanh',fabopen:'Kinh doanh lại',chat:'Nhắn tin',edit:'Sửa phiếu',del:'Xóa',editpay:'Sửa khoản tiền',editexp:'Sửa chi phí',hold:'Giữ hàng',unhold:'Hủy giữ hàng',close:'Chốt sổ',remind:'Nhắc nợ',lost:'Mất số cây',perm:'Phân quyền',account:'Tài khoản',backup:'Sao lưu',restore:'Khôi phục',wipe:'Xóa toàn bộ',link:'Nối tên',pin:'Đổi mật mã'};
+const LOGA={po:'Đơn đặt hàng',tr:'Chuyển hàng',branch:'Chi nhánh',fund:'Tồn quỹ',open:'Số dư đầu kỳ',cancel:'Hủy phiếu',back:'Khôi phục phiếu',fabstop:'Dừng kinh doanh',fabopen:'Kinh doanh lại',chat:'Nhắn tin',edit:'Sửa phiếu',del:'Xóa',editpay:'Sửa khoản tiền',editexp:'Sửa chi phí',luong:'Lương, chấm công',hold:'Giữ hàng',unhold:'Hủy giữ hàng',close:'Chốt sổ',remind:'Nhắc nợ',lost:'Mất số cây',perm:'Phân quyền',account:'Tài khoản',backup:'Sao lưu',restore:'Khôi phục',wipe:'Xóa toàn bộ',link:'Nối tên',pin:'Đổi mật mã'};
 /* o.why = nhãn ô lý do (bắt buộc, CR-012): trả về lý do thay cho true. o.nopin: chỉ hỏi lý do */
 const WHYS=['Nhập sai','Khách đổi ý','Hàng lỗi','Trùng phiếu'];
 function gate(msg,yes='Xác nhận',o={}){return new Promise(res=>{const sh=$('#sh2');

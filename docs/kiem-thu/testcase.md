@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 749 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 759 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -905,6 +905,23 @@ File `test/ui/z-luong.mjs`, 14 ca.
 | LGC-12 | CR-077 | Vừa | Phiếu trả lương mở từ danh sách chi phí: không sửa, xóa thẳng, có nút sang màn lương; form chi phí có nút mở màn lương | Đã trả lương Lan | Mở phiếu; bấm Mở Lương nhân viên; mở + Chi phí | Phiếu không có Sửa, Xóa |
 | LGC-13 | CR-077 | Cao | Sao lưu rồi khôi phục: nhân viên, chấm công, ngày công, giá tăng ca, khoản trả lương về đủ | Lan đã trả lương tháng trước | Tạo bản sao lưu; xóa nhân viên, chấm công, cài đặt lương, khoản trả; khôi phục | Bốn phần dữ liệu y như trước |
 | LGC-14 | CR-077 | Cao | Mạng chậm: bấm việc thứ hai khi việc trước chưa ghi xong vẫn được làm; bấm đúp chỉ trả một lần | Máy chủ trả lời chậm 0,8 giây | Trả Lan, bấm đúp; trả Hoa ngay, rồi mở khung Ứng lương của Tú khi chưa ghi xong | Hai khoản, mỗi người một; khung của Tú vẫn mở |
+
+## Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí (CR-079)
+
+File `test/ui/z-luongvai.mjs`, 10 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| LV-01 | CR-079 | Cao | Bán vải: thêm người, chấm công, tăng ca, ứng, trả lương; tiền trừ quỹ, ngày công mặc định 30 | Bán vải có Lan lương 9.000.000 | Chấm Lan nghỉ một ngày, tăng ca một lần; ứng 500.000; trả lương | Lương 9.000.000 − 300.000 + 50.000 − 500.000; ghi vào chi phí của Bán vải; bên Quần áo không đổi |
+| LV-02 | CR-079 | Cao | Bán vải: sửa lương đã có và hủy lần trả phải qua mật mã, bấm Thôi thì không đổi | Lan đã trả lương tháng này | Sửa lương tháng, Thôi, rồi nhập đúng mật mã; hủy lần trả | Chưa có mật mã thì số giữ nguyên |
+| LV-03 | CR-079 | Cao | Bán vải: ghi chi phí chưa trả, bấm Thanh toán, xem lịch sử trả, hủy lần trả cần mật mã | Bán vải chưa có chi phí | Ghi tiền thuê 2.000.000 Chưa trả; lọc Chưa trả; Thanh toán; Lịch sử trả; Hủy lần trả | Chưa trả thì quỹ chưa trừ, lãi đã trừ; trả rồi hiện Đã trả và ngày |
+| LV-04 | CR-079 | Cao | Bán vải: ghi bù chi phí tháng cũ, ngày trả tháng này: lãi lỗ vào tháng cũ, quỹ trừ ở ngày trả | Bán vải chưa có chi phí | Ghi 1.000.000, Ngày chi 15 tháng trước, Ngày trả hôm nay | Tháng cũ có chi phí; quỹ của tháng cũ không đổi |
+| LV-05 | CR-079 | Cao | Bán vải: người chỉ có quyền Chấm công thấy nút, chấm được, không thấy số lương; người không có quyền thì không thấy nút | Hai tài khoản chỉ Bán vải | Đăng nhập từng người | Không có thẻ Lương, không có số tiền |
+| LV-06 | CR-079 | Cao | Bán vải: khoản lương cũ gộp nhiều người vẫn mở được, tháng đó tính là đã trả; danh sách tên tự chuyển sang | Một khoản lương cũ tháng trước của Lan, Hoa | Khởi động, mở bảng lương tháng trước, mở khoản cũ | Có Lan, Hoa; tháng trước không báo nợ; số tiền khoản cũ giữ nguyên |
+| LV-07 | CR-079 | Vừa | Bán vải: file Excel bảng lương có bảng lương, chấm công, chi phí của tháng | Có lương, một khoản thuê chưa trả | Bấm Excel bảng lương | Bốn trang; khoản chưa trả ghi rõ |
+| LV-08 | CR-079 | Vừa | Bán vải: màn chấm công, lương, chi phí không cuộn ngang từ 320 đến 1920 px; chi nhánh xem riêng | Lan ở cửa hàng chính, Mai ở chi nhánh | Đổi khổ màn; mở ở chi nhánh | Chi nhánh chỉ có Mai; không tràn ngang |
+| LV-09 | CR-079 | Cao | Bán vải: sao lưu, xóa toàn bộ rồi khôi phục: nhân viên, chấm công, cài đặt lương, khoản trả về đủ | Có lương, chấm công, khoản đã trả, khoản chưa trả | Đọc bản sao lưu; Xóa hết; khôi phục từ bản đó | Xóa thì hết sạch; khôi phục thì y như trước |
+| LV-10 | CR-079 | Vừa | Bán vải: ghi nhiều khoản một lần để Chưa trả; ghi lương ngoài bảng lương thì hỏi trước | Có Lan trong danh sách nhân viên | Ghi nhiều khoản, chọn Chưa trả; mở Ghi chi phí, chọn Lương | Các khoản chưa trả, quỹ chưa trừ; loại Lương có nút mở bảng lương |
 
 ## CR-059: màn chờ lúc mở app
 

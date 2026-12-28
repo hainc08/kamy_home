@@ -28,7 +28,8 @@ const TDF=[
  {id:'thu',ic:'💵',t:'Thu chi: thu tiền, trả tiền',k:['thu chi','thu tiền','trả tiền','phiếu thu','phiếu chi','thu nợ','trả nợ'],ok:()=>viewOk('thuchi'),go:()=>show('thuchi'),tour:'thu',h:'tc'},
  {id:'quy',ic:'🏦',t:'Tồn quỹ: tiền mặt, tài khoản',k:['tồn quỹ','tiền mặt','quỹ tiền','sổ quỹ','số dư quỹ','tiền trong két'],ok:canFund,go:()=>fundHist()},
  {id:'chiphi',ic:'💸',t:'Ghi chi phí',k:['chi phí','ghi chi phí','tiền điện','tiền nhà','thuê nhà','tiền thuê'],ok:()=>R('e_edit'),go:()=>expForm(),tour:'cp'},
- {id:'luong',ic:'🧾',t:'Lương nhân viên',k:['lương','bảng lương','trả lương','ứng lương'],ok:()=>R('e_edit'),go:()=>expForm(null,{cat:'salary'})},
+ {id:'luong',ic:'🧾',t:'Lương nhân viên',k:['lương','bảng lương','trả lương','ứng lương'],ok:()=>R('e_edit'),go:()=>salOpen()},
+ {id:'cong',ic:'🗓️',t:'Chấm công nhân viên',k:['chấm công','nghỉ làm','tăng ca','ngày công'],ok:()=>lgOk(),go:()=>window.kpLg?.mo(BR,'cong')},
  {id:'khach',ic:'👥',t:'Khách hàng',k:['khách hàng','danh sách khách','thêm khách'],ok:()=>R('p_view'),go:tdKind('customer'),tour:'kh'},
  {id:'ncc',ic:'🏭',t:'Nhà cung cấp',k:['nhà cung cấp','ncc','danh sách ncc'],ok:()=>R('p_view'),go:tdKind('supplier'),tour:'kh'},
  {id:'don',ic:'🧾',t:'Danh sách phiếu',k:['danh sách phiếu','phiếu','hóa đơn','lịch sử bán','phiếu đã hủy','lịch sử phiếu'],ok:()=>R('d_view'),go:()=>show('don'),h:'phieu'},
@@ -62,12 +63,12 @@ function tdInfo(g){const w=isWorker(myRole);
  if(g.k==='po'){const o=RAW.PO[g.id];if(!o||!R('n_in'))return null;return{ic:'📋',t:'Đơn đặt '+o.no,br:brOf(o),s:S(partyOf(o.partner),poOpen(o)?'đang về':'đã xong',br(o)),open:()=>poView(g.id)}}
  if(g.k==='ex'){const x=RAW.EX.find(e=>e.id===g.id);if(!x||!R('e_edit'))return null;return{ic:'💸',t:x.note||ECAT[x.cat]||'Chi phí',br:brOf(x),s:S(money(Math.abs(+x.amount||0)),fdate(x.at),br(x)),open:()=>expForm(g.id)}}
  if(g.k==='tk'){const a=(TKL||[]).find(x=>x.uid===g.id);if(!a||!viewOk('nhanvien'))return null;return{ic:'🧑‍💼',t:a.name,s:'Tài khoản '+(TKR[a.role]||''),open:()=>{TKV=g.id;show('nhanvien')}}}
- if(g.k==='sal'){if(!R('e_edit'))return null;const e=tdSal().find(x=>x.key===g.id);return e?{ic:'🧾',t:e.name,br:e.br,s:S('Lương nhân viên',BRS.length?brName(e.br):''),open:()=>expForm(null,{cat:'salary'})}:null}
+ if(g.k==='sal'){if(!R('e_edit'))return null;const e=tdSal().find(x=>x.key===g.id);return e?{ic:'🧾',t:e.name,br:e.br,s:S('Lương nhân viên',BRS.length?brName(e.br):''),open:()=>salOpen(e.br)}:null}
  if(g.k==='br'){const o=LOCS().find(l=>l.id===g.id);return o?{ic:'🏪',t:o.name,s:o.id===BR?'Đang làm ở đây':'Chuyển sang nơi này',br:o.id,open:()=>show('kho')}:null}
  return null}
 const partyOf=(id,t)=>RAW.PA[id]?.name||(t==='in'||t==='rs'?'NCC đã xóa':'Khách lẻ');
 /* người có tên trong bảng lương của từng nơi */
-const tdSal=()=>LOCS().flatMap(l=>atPlace(l.id,()=>stRoster().list).map(x=>({name:x.name,br:l.id,key:l.id+'|'+nameKey(x.name)}))).filter(x=>x.name);
+const tdSal=()=>LGON()?Object.entries(EMPS).map(([id,e])=>({name:e.name,br:e.br||'',key:id})):LOCS().flatMap(l=>atPlace(l.id,()=>stRoster().list).map(x=>({name:x.name,br:l.id,key:l.id+'|'+nameKey(x.name)}))).filter(x=>x.name);
 function tdCard(id){const e=[...$$('#wk-l [data-w],#ct-l [data-w]')].find(x=>x.dataset.w===id);if(!e)return;e.scrollIntoView({block:'center'});e.classList.add('tdhit');setTimeout(()=>e.classList.remove('tdhit'),2500)}
 /* Tìm: trả {t, go, tours, see}; go rỗng là không khớp gì */
 function tdFind(text){const q=' '+tdW(text).join(' ')+' ',raw=String(text).toLowerCase().normalize('NFC'),has=p=>q.includes(' '+p+' ');

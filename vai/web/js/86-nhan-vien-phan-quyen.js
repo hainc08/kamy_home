@@ -1,7 +1,7 @@
 /* ================= NHÂN VIÊN, PHÂN QUYỀN ================= */
 function computePerm(){full=!db||isOwn||editor;RT=full?rOf(RK):{...rOf([]),...(ME_ST?.rights||{})};applyPerm()}
 function applyPerm(){for(const v of ['thuchi','bangiao','khach','don','baocao','nhanvien'])$(`#nav [data-v=${v}]`).hidden=!viewOk(v);
- for(const v of ['nhap','ban'])$(`.go2 [data-go=${v}]`).hidden=!viewOk(v);$('#hq [data-q=ret]').hidden=!R('n_ret');$('#hq [data-q=rs]').hidden=!R('n_in');$('#hq [data-q=close]').hidden=!R('p_pay')&&!R('r_view');$('#hq').hidden=[...$('#hq').children].every(b=>b.hidden);$('#hbr').hidden=!R('b_out')&&!R('n_in')&&!R('n_ret')&&!viewOk('thuchi');$('.go2').hidden=[...$('.go2').children].every(b=>b.hidden);
+ for(const v of ['nhap','ban'])$(`.go2 [data-go=${v}]`).hidden=!viewOk(v);$('#hq [data-q=ret]').hidden=!R('n_ret');$('#hq [data-q=rs]').hidden=!R('n_in');$('#hq [data-q=close]').hidden=!R('p_pay')&&!R('r_view');$('#glg').hidden=!lgOk();$('#hq').hidden=[...$('#hq').children].every(b=>b.hidden);$('#hbr').hidden=!R('b_out')&&!R('n_in')&&!R('n_ret')&&!viewOk('thuchi');$('.go2').hidden=[...$('.go2').children].every(b=>b.hidden);
  /* Chỉ xem kho: không có số bán để tính Nên nhập, không ra lệnh bán, nhập được */
  {const v=myRole==='viewer';$('#kf [data-f=re]').hidden=v;$('#khint').hidden=v;if($('#pin-k'))$('#pin-k').hidden=v}
  $('#fnew').hidden=!R('k_edit');$('#fkk').hidden=$('#fkq').hidden=!R('k_edit');$('#gear').hidden=!R('a_shop');$('#kadd').hidden=!R('p_edit');

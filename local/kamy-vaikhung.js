@@ -15,7 +15,7 @@
   // [nút gốc, icon, tên, nút quyết định hiện ẩn (khi khác nút gốc), việc làm thay cho bấm nút gốc]. Đổi loại phiếu nhập đi qua doiNhap của app: đang soạn dở thì hỏi
   const NHOM = {
     phieu: ["Nhập, bán vải", "shopping-cart", [["[data-go=ban]", "scissors", "Bán vải"], ["[data-go=nhap]", "package-plus", "Nhập vải", "", () => vaoNhap(() => $("#nmode [data-m=in]").hidden || KVGD.nhap("in"))], ["#hq [data-q=ret]", "undo-2", "Khách trả lại", "", () => vaoNhap(() => KVGD.nhap("ret"))], ["#hq [data-q=rs]", "corner-up-left", "Trả vải lỗi NCC"], ["#npob", "clipboard-list", "Đơn đặt hàng NCC", "#nmode [data-m=in]", () => vaoNhap(() => KVGD.po())]]],
-    so: ["Chi nhánh, sổ sách", "store", [["#hbr", "store", "Chi nhánh cửa hàng"], ["#hq [data-q=close]", "lock", "Chốt sổ"], ["#fob", "inbox", "Số dư kỳ trước"], ["#fkk", "clipboard-list", "Kiểm kê"]]],
+    so: ["Chi nhánh, sổ sách", "store", [["#hbr", "store", "Chi nhánh cửa hàng"], ["#glg", "calendar", "Chấm công, lương"], ["#hq [data-q=close]", "lock", "Chốt sổ"], ["#fob", "inbox", "Số dư kỳ trước"], ["#fkk", "clipboard-list", "Kiểm kê"]]],
   };
   const vaoNhap = (f) => { $("[data-go=nhap]").click(); f(); };
   const THU_TU = ["kho", "phieu", "don", "khach", "thuchi", "baocao", "so", "bangiao", "nhanvien"];

@@ -33,6 +33,7 @@ show(location.hash.slice(1)||'kho');
  db.collection('payments').onSnapshot(s=>{RAW.PY=s.docs.map(d=>({...d.data(),id:d.id}));scope();soon()},()=>{});
  db.doc('settings/shop').onSnapshot(d=>{SHOP=d.exists?d.data():{};saleFsApply()},()=>{});
  db.collection('expenses').onSnapshot(s=>{RAW.EX=s.docs.map(d=>({...d.data(),id:d.id}));scope();soon()},()=>{});
+ if(LGON()){db.collection('emps').onSnapshot(s=>{EMPS={};s.docs.forEach(d=>EMPS[d.id]=d.data());soon()},()=>{});db.collection('attend').onSnapshot(s=>{ATT={};s.docs.forEach(d=>ATT[d.id]=d.data())},()=>{});db.doc('settings/luong').onSnapshot(d=>{LSET=d.exists?d.data():{}},()=>{})}
  db.collection('funds').onSnapshot(s=>{RAW.FU=s.docs.map(d=>({...d.data(),id:d.id}));scope();soon()},()=>{});
  db.doc('settings/branches').onSnapshot(d=>{const o=d.exists?d.data():null;BRS=o&&Array.isArray(o.list)?o.list.filter(b=>b&&b.id):[];if(BR&&!BRS.some(b=>b.id===BR)){BR='';try{localStorage.setItem('kv_br','')}catch{}}scope();brBar();soon()},()=>{});
  db.collection('holds').onSnapshot(s=>{RAW.H={};s.docs.forEach(d=>RAW.H[d.id]=d.data());scope();soon()},()=>{});

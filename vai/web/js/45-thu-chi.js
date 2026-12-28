@@ -34,7 +34,7 @@ $('#tclist').onclick=e=>{if(e.target.closest('[data-tcmore]')){TCN+=300;return r
 function tcOpen({k,x}){if(k==='fu')return fundHist();const m=x.move&&MV.find(y=>y.id===x.move);if(m&&R('d_view'))return slipView(m.id,m);
  if(k==='ex')return R('e_edit')?expForm(x.id):toast('Bạn chưa được cấp quyền sửa chi phí');if(R('e_edit')&&EX.some(e=>e.id===x.exp))return expForm(x.exp);BKTC=1;payView(x.id)}
 $('#tcb').onclick=e=>{const t=e.target.closest('[data-tc]')?.dataset.tc;if(!t)return;
- ({in:()=>tcWho('in'),out:()=>tcWho('out'),ex:()=>expForm(),many:tcMulti,inc:()=>expForm(null,{cat:'inc'}),sal:()=>expForm(null,{cat:'salary'}),fix:fixForm,fund:()=>fundForm()})[t]()};
+ ({in:()=>tcWho('in'),out:()=>tcWho('out'),ex:()=>expForm(),many:tcMulti,inc:()=>expForm(null,{cat:'inc'}),sal:()=>salOpen(),fix:fixForm,fund:()=>fundForm()})[t]()};
 /* Thu tiền khách, trả tiền NCC và bên vận chuyển: chọn người (người còn nợ nhiều ở trên) rồi mở hộp thu, trả đã có */
 function tcWho(dir){if(!tcAll()||!need())return;const inn=dir==='in',P=Object.entries(PA).filter(([,p])=>inn?p.kind==='customer':isOwe(p.kind)).map(([id,p])=>({id,p,b:balance(id)})).sort((a,b)=>b.b-a.b||String(a.p.name).localeCompare(String(b.p.name),'vi'));
  const draw=()=>{const q=norm($('#tcpq').value),L=P.filter(x=>!q||norm(x.p.name+' '+(x.p.phone||'')).includes(q));
@@ -46,21 +46,21 @@ function tcWho(dir){if(!tcAll()||!need())return;const inn=dir==='in',P=Object.en
 function tcMulti(){if(!R('e_edit'))return;const row=()=>({cat:'other',name:'',amount:''});let rows=[row(),row(),row()],meth='cash';
  const tot=()=>{$('#tcmt').innerHTML=`Tổng: <b>${money(rows.reduce((a,r)=>a+Math.max(0,mon(r.amount)),0))}</b>`};
  const draw=()=>{$('#tcmw').innerHTML=rows.map((r,i)=>`<div class="fxr"><input class="in" data-i="${i}" data-k="name" value="${esc(r.name)}" placeholder="Nội dung" aria-label="Nội dung dòng ${i+1}"><select class="in" data-i="${i}" data-k="cat" aria-label="Loại dòng ${i+1}">${Object.entries(ECAT).filter(([k])=>k!=='inc').map(([k,l])=>`<option value="${k}"${k===r.cat?' selected':''}>${l}</option>`).join('')}</select><input class="in" data-i="${i}" data-k="amount" inputmode="numeric" value="${esc(r.amount)}" placeholder="Số tiền" aria-label="Số tiền dòng ${i+1}"><button class="ib sm" data-rm="${i}" aria-label="Bỏ dòng ${i+1}">✕</button></div>`).join('');tot()};
- sheet(`<h2>Ghi nhiều khoản chi</h2><p class="hint">Mỗi dòng một khoản đã trả tiền. Dòng để trống thì bỏ qua. Khoản ghi nợ hoặc có ảnh chứng từ thì dùng <b>+ Ghi chi phí</b>.</p><div id="tcmw"></div><button class="btn g s" data-add>+ Thêm dòng</button>
+ sheet(`<h2>Ghi nhiều khoản chi</h2><p class="hint">Mỗi dòng một khoản. Dòng để trống thì bỏ qua. Khoản ghi nợ có tên người nhận hoặc có ảnh chứng từ thì dùng <b>+ Ghi chi phí</b>.</p><div id="tcmw"></div><button class="btn g s" data-add>+ Thêm dòng</button>
  <div class="note" id="tcmt" style="margin-top:10px"></div>
- <div class="fbg2"><div><label class="f" for="tcmd">Ngày chi</label><input id="tcmd" class="in" type="date" value="${ymd()}"></div><div><label class="f">Trả bằng</label><div class="seg" id="tcmm" style="margin:0"><button data-m="cash" class="on">Tiền mặt</button><button data-m="transfer">Chuyển khoản</button></div></div></div>
+ <div class="fbg2"><div><label class="f" for="tcmd">Ngày chi</label><input id="tcmd" class="in" type="date" value="${ymd()}"></div><div><label class="f">Trả bằng</label><div class="seg" id="tcmm" style="margin:0"><button data-m="cash" class="on">Tiền mặt</button><button data-m="transfer">Chuyển khoản</button><button data-m="no">Chưa trả</button></div></div><div id="tcmpw"><label class="f" for="tcmp">Ngày trả</label><input id="tcmp" class="in" type="date" value="${ymd()}" max="${ymd()}"></div></div>
  <div class="row" style="margin-top:14px"><button class="btn" data-sv>Lưu tất cả</button><button class="btn back" data-x>Quay lại</button></div>`);draw();
- $('#sh').oninput=$('#sh').onchange=e=>{const d=e.target.dataset;if(d.i==null)return;rows[+d.i][d.k]=e.target.value;tot()};
+ $('#sh').oninput=$('#sh').onchange=e=>{const d=e.target.dataset;if(e.target.id==='tcmp')d.tay=1;if(e.target.id==='tcmd'&&!$('#tcmp').dataset.tay)$('#tcmp').value=e.target.value>ymd()?ymd():e.target.value;if(d.i==null)return;rows[+d.i][d.k]=e.target.value;tot()};
  $('#sh').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if('add' in d){rows.push(row());draw();$(`#tcmw [data-i="${rows.length-1}"]`).focus();return}
   if(d.rm!=null){rows.splice(+d.rm,1);if(!rows.length)rows.push(row());return draw()}
-  if(d.m){meth=d.m;$$('#tcmm button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(d.m){meth=d.m;$$('#tcmm button').forEach(x=>x.classList.toggle('on',x===b));$('#tcmpw').hidden=meth==='no';return}
   if('x' in d){sheetDirty=false;return close()}
   if(!('sv' in d)||!need())return;
   const bad=rows.findIndex(r=>(r.name.trim()||r.amount.trim())&&!(mon(r.amount)>0));if(bad>=0){toast('Dòng '+(bad+1)+' chưa có số tiền');$(`#tcmw [data-i="${bad}"][data-k="amount"]`).focus();return}
   const L=rows.filter(r=>mon(r.amount)>0);if(!L.length)return toast('Nhập ít nhất một khoản');busy(b,true);const di=!L.some(r=>r.cat==='salary')||await stAdvAsk();busy(b,false);if(!di)return;
-  const dv=$('#tcmd').value,at=dv&&dv!==ymd()?new Date(dv+'T12:00:00').getTime():Date.now();if(!await clGate(at,'chi phí'))return;busy(b,true);
-  try{const W=L.map(r=>({ref:db.collection('expenses').doc(),d:{cat:r.cat,amount:mon(r.amount),method:meth,note:r.name.trim(),at,by:myName,partner:''}}));
+  const dv=$('#tcmd').value,at=dv&&dv!==ymd()?new Date(dv+'T12:00:00').getTime():Date.now(),no=meth==='no',pv=$('#tcmp').value;if(!no&&pv>ymd())return toast('Ngày trả không sau hôm nay');const pAt=payAt(dv,pv,at);if(!no&&!await clGate(pAt,'chi phí'))return;busy(b,true);
+  try{const W=L.map(r=>({ref:db.collection('expenses').doc(),d:{cat:r.cat,amount:mon(r.amount),method:no?'cash':meth,note:r.name.trim(),at,by:myName,partner:'',...(no?{paid:false}:pAt!==at?{paidAt:pAt,paidBy:myName}:{})}}));
    await Promise.all(W.map(w=>w.ref.set(w.d)));for(const w of W)upd1(EX,{...w.d,...(BR?{br:BR}:{}),id:w.ref.id});sheetDirty=false;close();toast('Đã lưu '+L.length+' khoản, tổng '+money(L.reduce((a,r)=>a+mon(r.amount),0)));later(render)}
   catch(er){busy(b,false);toast('Chưa lưu được: '+wErr(er))}}}
 $('#tcx').onclick=()=>xpAsk('thu chi',tcSpec);

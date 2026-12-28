@@ -360,3 +360,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-076 | Thanh toán từng khoản chi phí, ngày trả | `04` mục 4.2b, `05` mục 5.5 |
 | CR-077 | Chấm công, tăng ca, lương theo tháng | `04` mục 4.3a, `07` |
 | CR-078 | API cho bot Zalo tra mã hàng | `06` mục 6.13, `07` mục 7.4 |
+| CR-079 | Bán vải: chấm công, lương, thanh toán từng khoản | `06` §6.12, `07` §7.4 |

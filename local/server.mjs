@@ -34,6 +34,7 @@ import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
 import { advBad } from "./ungluong.mjs";
 import { lgStep, lgBlock, lgMigrate } from "./luong.mjs";
+import { lvStep, lvLock, lvHide, lvMigrate } from "./luongvai.mjs";
 import { costReady, costAll, costOf, fabAll } from "./giavon.mjs";
 import { xtOn, view as xtView, clear as xtClear, reset as xtReset } from "./xoathu.mjs";
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
@@ -246,6 +247,7 @@ const canEnter = (u) => isMember(u) || (!!u?.vai && !u.locked); // đăng nhập
 const vaiAcc = (u) => { const a = u?.vai ? db[ACCOUNTS]?.[u.uid] || {} : null; return a && { uid: u.uid, username: u.user || u.name, name: u.name || u.user, email: u.email, role: u.vai, locked: u.locked, at: a.at || 0, by: a.by || "" }; };
 const vai = moVai(vaiConfig(process.env, DATA), {
   gd: gdOn(process.env) ? gdVai : null, // giao diện mới (CR-062)
+  luong: { step: lvStep, lock: lvLock, hide: lvHide, migrate: lvMigrate, js: () => kho("/vai/kamy-luong.js", () => (GD ? gdMau(luongVaiJs()) : luongVaiJs())).body }, // chấm công, lương (CR-079)
   who: (req) => vaiAcc(whoAny(req)), get: (uid) => vaiAcc(userByKey(keyOfUid(uid))), sid: (req) => sidOf(req),
   list: () => Object.keys(users).map((k) => vaiAcc(userByKey(k))).filter(Boolean), home: (uid) => isMember(userByKey(keyOfUid(uid))),
 });
@@ -2352,6 +2354,8 @@ function splitEdit(html) {
 /* ---------- script của trang (CR-057): dựng một lần, địa chỉ kèm phiên bản nên máy chỉ tải lại khi có bản mới ---------- */
 const GD = gdOn(process.env); // giao diện mới (CR-062): KAMY_GD=moi hoặc trang dev
 const rd = (f) => fs.readFileSync(f, "utf8"), kho = taoKho([HERE], [APP_HTML, ...(GD ? GD_FILES : [])]);
+// Màn lương của phần Bán vải (CR-079): cùng luật, cùng màn với /kamy-luong.js, thêm lớp đổi dữ liệu luongvai.mjs
+const luongVaiJs = () => `(function () {\n"use strict";\n${["luong.mjs", "luongvai.mjs"].map((f) => rd(path.join(HERE, f)).replace(/^import .*$/gm, "").replace(/^export /gm, "")).join("\n")}\nwindow.lvDB = lvDB;\n${rd(path.join(HERE, "kamy-luong.js"))}\n})();\n`;
 const SCRIPT = {
   "/kamy-cat.js": () => rd(CAT_JS),
   "/kamy-shim.js": () => rd(SHIM),

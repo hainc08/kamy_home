@@ -19,7 +19,7 @@ const avH=(name,lg)=>`<span class="av${lg?' lg':''}" style="--avh:${avC(name)}">
 function debtList(kind,all,q){if(!R('p_view'))return toast('Bạn chưa được cấp quyền xem công nợ');kind=DKL[kind]?kind:'customer';BK={kind,all:!!all,q:q||'',id:null};
  sheet(`<div class="dbtop"><h2>📒 Sổ công nợ</h2><div class="row" style="margin:0;gap:6px">${full||R('p_edit')?`<button class="btn s" data-dnew>+ Thêm ${kind==='customer'?'khách':kind==='supplier'?'NCC':'mới'}</button>`:''}<button class="btn back s" data-x>Đóng</button></div></div>
  <div class="seg dbseg" id="dl-k">${Object.entries(DKL).map(([k,l])=>`<button data-dk="${k}" class="${k===kind?'on':''}">${l}</button>`).join('')}</div>
- <div id="dl-s" class="kp dbsum"></div>
+ <div id="dl-s" class="kp dbsum"></div>${kind==='service'&&exDue()>0?`<div class="note">Chi phí ghi chưa trả, không có tên người nhận: <b>${money(exDue())}</b>. <button type="button" class="btn g s" data-exdue>Mở danh sách</button></div>`:''}
  <div class="dlsrch"><input id="dl-q" class="in" type="search" placeholder="🔍 Tìm theo tên${kind==='customer'?' khách':kind==='supplier'?' nhà cung cấp':''}, số điện thoại…" value="${esc(BK.q)}" autocomplete="off" enterkeyhint="search"><div class="seg" id="dl-f" style="margin:8px 0 0"></div></div>
  <div id="dl-l" class="dll"></div>`);
  const rows=Object.entries(PA).filter(([,p])=>p.kind===kind).map(([id,p])=>{const B=bookOf(id);return{id,p,B}});
@@ -35,7 +35,7 @@ function debtList(kind,all,q){if(!R('p_view'))return toast('Bạn chưa được
  $('#sh').oninput=e=>{if(e.target.id==='dl-q'){BK.q=e.target.value;drawL()}};
  $('#sh').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='dl-q'){e.preventDefault();e.target.blur()}};
  $('#sh').onclick=e=>{const r=e.target.closest('[data-pid]');if(r)return debtBook(r.dataset.pid);const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('x' in d)return close();if('dnew' in d){const k=BK.kind;return partnerForm(k,null,id=>debtBook(id))}if(d.dk)return debtList(d.dk,BK.all,'');if(d.df!=null){BK.all=d.df==='1';return drawL()}}}
+  if('x' in d)return close();if('exdue' in d)return exDueGo();if('dnew' in d){const k=BK.kind;return partnerForm(k,null,id=>debtBook(id))}if(d.dk)return debtList(d.dk,BK.all,'');if(d.df!=null){BK.all=d.df==='1';return drawL()}}}
 function debtBook(id){const B=bookOf(id);if(!B)return;const {p,sup,svc,cy}=B;if(!BK||BK.kind!==p.kind)BK={kind:p.kind,all:false,q:''};BK.id=id;
  const A=(c,v,neg)=>cy?`<span class="dbd"><b>${neg?'−':''}${cnyF(Math.abs(c))}</b><small>${neg?'−':''}${money(Math.abs(v))}</small></span>`:`<b>${neg?'−':''}${money(Math.abs(v))}</b>`;
  const T=(c,v,neg)=>cy?`<b>${neg?'−':''}${cnyF(Math.abs(c))}</b><small>${neg?'−':''}${money(Math.abs(v))}</small>`:`<b>${neg?'−':''}${money(Math.abs(v))}</b>`;

@@ -1,10 +1,10 @@
 /* ================= SAO LƯU, KHÔI PHỤC, XÓA TOÀN BỘ, QUÊN MẬT MÃ ================= */
-const BKC=['fabrics','rolls','moves','partners','payments','expenses','holds','closings','funds','logs','voids','deliv','cutjobs','chat','porders'];
+const BKC=['fabrics','rolls','moves','partners','payments','expenses','holds','closings','funds','logs','voids','deliv','cutjobs','chat','porders','emps','attend'];
 /* đọc đủ 1 bảng từ máy chủ: bỏ qua bản tạm lưu trên máy (fromCache), vì bản tạm có thể thiếu dòng */
 function bkOne(c){return new Promise(res=>{let done=false,last=null,un=null,tm=0;const fin=(s,ok)=>{if(done)return;done=true;clearTimeout(tm);const r={};(s?.docs||[]).forEach(d=>r[d.id]=d.data());res({r,ok});setTimeout(()=>{try{typeof un==='function'&&un()}catch{}},0)};
  tm=setTimeout(()=>fin(last,false),15000);
  try{un=db.collection(c).onSnapshot(s=>{last=s;if(!s?.metadata?.fromCache)fin(s,true)},()=>fin(last,false))}catch{fin(null,false)}})}
-async function bkData(){const o={},bad=[];for(const c of BKC){const {r,ok}=await bkOne(c);o[c]=r;if(!ok)bad.push(c)}o.settings={};for(const k of ['shop','costs','branches']){try{const d=await db.doc('settings/'+k).get();if(d.exists)o.settings[k]=d.data()}catch{bad.push('settings/'+k)}}o.bad=bad;return o}
+async function bkData(){const o={},bad=[];for(const c of BKC){const {r,ok}=await bkOne(c);o[c]=r;if(!ok)bad.push(c)}o.settings={};for(const k of ['shop','costs','branches','luong']){try{const d=await db.doc('settings/'+k).get();if(d.exists)o.settings[k]=d.data()}catch{bad.push('settings/'+k)}}o.bad=bad;return o}
 /* một ô Excel chứa tối đa 32.767 ký tự, bản ghi dài hơn làm hỏng cả file: cắt ra các cột data, data2… và nối lại khi khôi phục (LT-011) */
 function bkRow(id,v){const s=JSON.stringify(v),o=[id];for(let i=0;i<s.length;){let j=Math.min(s.length,i+32000);if(j<s.length&&/[\ud800-\udbff]/.test(s[j-1]))j--;o.push(s.slice(i,j));i=j}return o}
 const bkVal=r=>JSON.parse(r.slice(1).map(x=>x??'').join(''));
@@ -34,7 +34,7 @@ async function bkRestore(file){if(!isOwn)return toast('Chỉ admin khôi phục 
   await zz(50);await Promise.all(Object.keys(F).filter(id=>F[id].off&&offWhy(id).length).map(id=>{const {off,offBy,...d}=F[id];return db.doc('fabrics/'+id).set(d,{raw:1})}));
   logIt('restore',file.name+' · '+n+' dòng');toast('Đã khôi phục '+n+' dòng dữ liệu',4500);close();later(render)}catch(e){toast(ghi?'Khôi phục dở dang: '+wErr(e)+'. Xóa toàn bộ dữ liệu rồi khôi phục lại từ đầu.':'Không đọc được file sao lưu: '+(e?.message||'lỗi'),ghi?15000:5000)}}
 async function wipeAll(btn){if(!isOwn)return toast('Chỉ admin mới xóa được toàn bộ dữ liệu');
- if(!await gate('Xóa <b>toàn bộ dữ liệu</b>: mẫu vải, cây vải, phiếu, khách, NCC, thu chi, chi phí, tồn quỹ, giữ hàng, chốt sổ, phiếu đã hủy, nhật ký thao tác'+(BRS.length?', ở cửa hàng chính và mọi chi nhánh':'')+'.','Tiếp tục'))return;
+ if(!await gate('Xóa <b>toàn bộ dữ liệu</b>: mẫu vải, cây vải, phiếu, khách, NCC, thu chi, chi phí, tồn quỹ, giữ hàng, chốt sổ, phiếu đã hủy, danh sách nhân viên, chấm công, lương, nhật ký thao tác'+(BRS.length?', ở cửa hàng chính và mọi chi nhánh':'')+'.','Tiếp tục'))return;
  sheet(`<h2 style="color:#dc2626">Xóa toàn bộ dữ liệu</h2><p>Gõ đúng chữ <b>XOA HET</b> rồi bấm <b>Xóa hết</b>.</p>
  <input id="wp-t" class="in" placeholder="Gõ XOA HET" autocomplete="off" style="text-transform:uppercase"><p class="hint">Giữ lại: thông tin cửa hàng, mật mã, tài khoản, danh sách chi nhánh. Muốn giữ bản sao dữ liệu thì bấm <b>Lưu file sao lưu</b> trước (không bắt buộc), sau này khôi phục được từ file đó.</p>
  <div class="row" style="margin-top:12px"><button class="btn r" data-go>🗑 Xóa hết</button><button class="btn g" data-bk>💾 Lưu file sao lưu</button><button class="btn back" data-x>Quay lại</button></div>`);
@@ -42,12 +42,12 @@ async function wipeAll(btn){if(!isOwn)return toast('Chỉ admin mới xóa đư�
   if(norm($('#wp-t').value).replace(/\s+/g,' ').trim()!=='xoa het')return toast('Gõ đúng chữ XOA HET để xác nhận');
   busy(b,true);const lb=b.textContent;try{const r=await wipeRun(k=>{b.textContent='Đang xóa… '+k+' dòng'});b.textContent=lb;wipeLocal();
    if(r.left){busy(b,false);logIt('wipe','Xóa toàn bộ dữ liệu · '+r.n+' dòng, còn '+r.left+' dòng chưa xóa được');toast('Đã xóa '+r.n+' dòng, còn '+r.left+' dòng chưa xóa được. Bấm "Xóa hết" lần nữa để xóa nốt.',7000);later(render);return}
-   F={};RL={};MV=[];PA={};PY=[];EX=[];H={};CL={};COSTS={items:[]};LOGS=[];VO=[];FU=[];COSTA={items:[]};Object.assign(RAW,{RL:{},MV:[],PA:{},PY:[],EX:[],H:{},FU:[],DL:{},CJ:{}});DLV={};
+   F={};RL={};MV=[];PA={};PY=[];EX=[];H={};CL={};COSTS={items:[]};LOGS=[];VO=[];FU=[];COSTA={items:[]};Object.assign(RAW,{RL:{},MV:[],PA:{},PY:[],EX:[],H:{},FU:[],DL:{},CJ:{}});DLV={};EMPS={};ATT={};LSET={};
    close();toast('Đã xóa sạch '+r.n+' dòng dữ liệu.',5000);later(render)}catch(er){b.textContent=lb;busy(b,false);toast('Xóa chưa xong: '+wErr(er)+'. Bấm xóa lại để xóa nốt.',6000);later(render)}}}
 /* xóa từng dòng, mỗi lúc 3 dòng, gặp giới hạn tốc độ thì chờ rồi thử lại; xóa xong đọc lại máy chủ, còn sót thì xóa tiếp */
 const zz=ms=>new Promise(r=>setTimeout(r,ms));
 async function delOne(path){for(let k=0;;k++){try{await db.doc(path).delete({raw:1});return}catch(e){const c=e?.code;if(k>=7||c==='invalid_argument'||c==='revoked'||c==='not_granted'||c==='capability_disabled')throw e;await zz(Math.min(8000,400*2**k)+Math.random()*300)}}}
-async function wipeIds(){const D=await bkData();const ids=[];for(const c of BKC)for(const id of Object.keys(D[c]||{}))ids.push(c+'/'+id);if(D.settings.costs)ids.push('settings/costs');return {ids,bad:D.bad.length}}
+async function wipeIds(){const D=await bkData();const ids=[];for(const c of BKC)for(const id of Object.keys(D[c]||{}))ids.push(c+'/'+id);for(const k of ['costs','luong'])if(D.settings[k])ids.push('settings/'+k);return {ids,bad:D.bad.length}}
 async function wipeRun(prog){let n=0;
  for(let pass=0;pass<6;pass++){const {ids,bad}=await wipeIds();if(!ids.length&&!bad)return {n,left:0};if(!ids.length){await zz(2000);continue}
   let i=0;const work=async()=>{while(i<ids.length){const p=ids[i++];await delOne(p);n++;prog(n)}};await Promise.all([work(),work(),work()]);await zz(600)}

@@ -220,6 +220,10 @@ Toàn bộ app Kamy vải chạy ở `/vai/` trong cùng website. Hai phần ch�
 | BR-GD-05 | Tạo, khóa, xóa, đặt mật khẩu chỉ làm ở màn Nhân viên của Kamyhome, có tác dụng ngay ở cả hai phần. Tài khoản có vào Bán vải: chỉ Admin đặt lại mật khẩu; tài khoản có vai trò Chủ shop bên vải: chỉ Admin sửa |
 | BR-GD-06 | Người chỉ có một phần gọi thẳng API của phần kia: 403, không nhận dữ liệu |
 | BR-GD-07 | Phần Bán vải chưa bật hoặc mất kết nối database: chỉ `/vai/` báo, Kamyhome chạy bình thường |
+| BR-GD-08 | Chấm công, lương ở Bán vải (CR-079) theo đúng luật `04` §4.3a, ngày công mặc định 30. Dữ liệu `emps`, `attend`, `settings/luong` nằm ở database vải, khoản trả, khoản ứng nằm ở `expenses`; chỉ ghi qua `POST /vai/api/luong` |
+| BR-GD-09 | Bán vải: đổi số lương đã có, hủy lần trả, xóa nhân viên cần mật mã, kể cả Admin; mỗi lần nhập dùng cho một lần sửa. Khoản trả lương và khoản ứng đã trừ vào lương không sửa, xóa thẳng (409) |
+| BR-GD-10 | Bán vải: khoản chi không ghi người nhận có `paid:false` là chưa trả: có trong chi phí, lãi lỗ, số đang nợ, Vốn thực tế; không trừ quỹ. Trả rồi thì quỹ trừ ở `paidAt`. Thanh toán không cần mật mã, hủy lần trả cần |
+| BR-GD-11 | Bán vải: quyền `l_cong` chỉ chấm công, không nhận lương, giá tăng ca; ghi chú khoản lương gửi xuống được thay bằng "Lương nhân viên" |
 
 ## 6.13 API cho bot Zalo tra mã hàng (CR-078, `local/bot.mjs`)
 

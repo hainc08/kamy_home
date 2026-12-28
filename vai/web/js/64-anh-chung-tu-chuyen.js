@@ -23,7 +23,7 @@ const DCAT={cin:'Khách trả tiền',dep:'Tiền cọc giữ hàng',cout:'Trả
 function docItems(a,z,cat,onlyT){const L=[];
  for(const y of PY){if(y.at<a||y.at>=z||y.method==='none')continue;const k=PA[y.partner]?.kind;const c=y.hold&&y.dir==='in'?'dep':y.dir==='in'?(k==='supplier'?'sin':'cin'):(k==='supplier'?'sout':k==='service'?(payInv(y)?'inv':'svc'):'cout');
   const m=y.move&&MV.find(x=>x.id===y.move);L.push({col:'payments',id:y.id,at:y.at,cat:c,no:m?.no||'',who:pName(y.partner,k==='supplier'?'in':''),amt:+y.amount||0,sign:y.dir==='in'?1:-1,method:y.method,note:y.note||'',by:y.by||'',imgs:Array.isArray(y.imgs)?y.imgs:[]})}
- for(const e of EX){if(e.at<a||e.at>=z||e.partner||e.hold)continue;L.push({col:'expenses',id:e.id,at:e.at,cat:isCost(e)?'exp':e.cat,no:'',who:ECAT[e.cat]||'Chi phí',amt:incAmt(e),sign:e.cat==='inc'?1:-1,method:e.method,note:e.note||'',by:e.by||'',imgs:Array.isArray(e.imgs)?e.imgs:[]})}
+ for(const e of EX){const t=exAt(e);if(t<a||t>=z||e.partner||e.hold||exOwe(e))continue;L.push({col:'expenses',id:e.id,at:t,cat:isCost(e)?'exp':e.cat,no:'',who:ECAT[e.cat]||'Chi phí',amt:incAmt(e),sign:e.cat==='inc'?1:-1,method:e.method,note:e.note||'',by:e.by||'',imgs:Array.isArray(e.imgs)?e.imgs:[]})}
  return L.filter(x=>(!cat||x.cat===cat)&&(!onlyT||x.method==='transfer'||x.imgs.length)).sort((x,y)=>x.at-y.at)}
 let DOCP='month',DOCC='';
 function docsView(){if(!(R('r_view')||R('p_pay')))return toast('Bạn chưa được cấp quyền xem chứng từ');
