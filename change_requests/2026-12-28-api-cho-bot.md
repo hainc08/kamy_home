@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (28/12/2026, `docs/spec/06-he-thong.md` mục 6.13)
-- Trạng thái dev: Đã merge vào dev — commit f3bb221, ngày 28/12/2026 (khóa đã khai trên trang dev 28/12/2026). Phần bot trong `zalo_bot/`: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit f3bb221, ngày 28/12/2026 (khóa đã khai trên trang dev 28/12/2026). Phần bot trong `zalo_bot/`: Đã merge vào dev — commit 4ac8ff6, ngày 28/12/2026
 
 ## Yêu cầu (nguyên văn, phần chính)
 
