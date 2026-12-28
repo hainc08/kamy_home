@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (28/12/2026)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit d1bf9e1, ngày 28/12/2026
 
 ## Yêu cầu (nguyên văn)
 
