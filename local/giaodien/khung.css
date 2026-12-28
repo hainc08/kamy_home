@@ -78,8 +78,9 @@
 
 /* Hai chế độ của màn kho. Nút gốc #hgo luôn ẩn, chỉ được bấm hộ */
 .gd #v-kho[data-gd] #hgo{display:none!important}
-.gd #v-kho[data-gd=home] :is(.bar,#qpin,#qhint,#kp,#list,#tonw,#kptv,#gdbao,#gdkhac,.krow3>[data-pdf]),.gd #v-kho[data-gd=home]>#cnwork{display:none!important}
-.gd #v-kho[data-gd=kho] :is(#gdds,#gddb,#kpxpick,#kpbbar){display:none!important}
-.gd #v-kho[data-gd=home]:has(#gdds>[data-r=pick]) #kpxpick{display:none!important}
-@media(max-width:1023px){.gd #v-kho[data-gd=home] #gdnh{display:none!important}}
+.gd #v-kho[data-gd=home] :is(#kp,#list,#tonw,#kptv,#gdbao,#gdkhac,.krow3>[data-pdf]),.gd #v-kho[data-gd=home]>#cnwork{display:none!important}
+.gd #v-kho[data-gd=kho] :is(#gdds,#gddb,#gdluoi,#gdso2,#kpxpick,#kpbbar){display:none!important}
+@media(max-width:1023px){.gd #v-kho[data-gd=home]:has(#gdds>[data-r=pick]) #kpxpick,.gd #v-kho[data-gd=home] :is(#gdnh,.bar,#qpin,#qhint,#gdluoi,#gdso2){display:none!important}}
+/* Máy tính (CR-080): Trang chủ là lưới; ô gõ, lệnh ghim hiện ở cả hai chế độ */
+@media(min-width:1024px){.gd #v-kho[data-gd=home] :is(#gdds,.krow3>[data-xl]),.gd #v-kho[data-gd] .krow3>[data-xl]{display:none!important}}
 @media(max-width:1023px){.gd #nav>.gdday.on:not([aria-current]){color:var(--chu-2)}}

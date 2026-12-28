@@ -161,7 +161,7 @@ export const SEEDG = () => { const t = Date.now(), b = SEEDH(), L = (c, q, to, o
     payments: { y1: { partner: "k1", amount: 300000, dir: "in", method: "cash", at: t - D }, y2: { partner: "kd", amount: 1000000000, dir: "in", method: "bank", at: t - 2 * D }, y3: { partner: "n1", amount: 400000, dir: "out", method: "bank", at: t - 3 * D } },
     bmoves: { x1: { br: "q1", type: "in", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 26, cost: 100000, unit: 0 }], at: t - 6 * D, by: "x" }, x2: { br: "q1", type: "out", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 4, cost: 100000, unit: 185000 }], paidNow: 740000, method: "cash", at: t - 1000, by: "x" } } }; };
 // Dữ liệu đúng như ảnh khách gửi (27/12): 2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn
-const SEEDL = () => { const t = Date.now(), D = 864e5, b = VAI(), L = (q, to) => [{ code: "AO-01", color: "Đen", qty: q, to }];
+export const SEEDL = () => { const t = Date.now(), D = 864e5, b = VAI(), L = (q, to) => [{ code: "AO-01", color: "Đen", qty: q, to }];
   return { ...b, moves: { ban: move("out", [["Đen", "S", 2, 200000]], { partner: "k1", at: t - 6.5 * D }), nhap: move("in", [["Đen", "S", 10, 100000]], { partner: "n1", at: t - 6.2 * D }) },
     munits: { th: { stage: "theu", name: "In thêu Sơn" }, m1: { stage: "may", name: "May Hà" }, g1: { stage: "giat", name: "Giặt Bình" }, h1: { stage: "ht", name: "Hoàn thiện Tâm" } },
     cutords: { k1: { lines: [{ code: "AO-01", color: "Đen", qty: 50 }], status: "open", at: t - 1.5 * D }, k2: { lines: [{ code: "AT-2601", color: "Đen", qty: 30 }], status: "open", at: t - 2 * D }, k3: { lines: [{ code: "AO-01", color: "Đen", qty: 9 }], status: "done", at: t } },
@@ -171,8 +171,8 @@ const sanL = (p) => p.run(() => T.until(() => __ev("permReady&&loaded&&MP.length
 // Từng dòng Trang chủ: [tên, dòng phụ, thời gian, số đỏ]
 const dong = (p) => p.run(() => T.qa("#gdds>button").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((b) => [T.n(b.querySelector("b")), T.n(b.querySelector("small")), T.n(b.querySelector("time")), b.querySelector("em") ? T.n(b.querySelector("em")) : ""]));
 const ngay = (k) => { const d = new Date(Date.now() - k * 864e5); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
-for (const [n, vp] of [["a", "pc"], ["b", "phone"]]) tc("GDM-30" + n, "CR-067", "Cao", "Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (" + (vp === "pc" ? "máy tính" : "điện thoại") + ")", { ...GD, vp, seed: SEEDL(), given: "2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn", steps: "Mở app", expect: "Như ảnh khách gửi" }, async ({ p }) => {
-  await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "2", 6000, "phiếu chờ cắt"));
+for (const [n, w] of [["a", 1023], ["b", 375]]) tc("GDM-30" + n, "CR-067", "Cao", "Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (" + w + "px; từ 1024px là lưới, xem GPC-01)", { ...GD, seed: SEEDL(), given: "2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn", steps: "Mở app", expect: "Như ảnh khách gửi" }, async ({ p }) => {
+  await doi(p, w); await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "2", 6000, "phiếu chờ cắt"));
   eq((await dong(p)).slice(0, 11), [
     ["Bán hàng", "Hôm nay chưa có đơn bán", "6 ngày", ""],
     ["Nhập hàng thành phẩm", "2 phiếu hoàn thiện xong chờ nhập kho (80 cái)", ngay(9), "2"],
@@ -196,7 +196,7 @@ tc("GDM-30c", "CR-067", "Cao", "Trang chủ: bấm từng dòng mở đúng màn
     if (r === "tp") eq(await p.ev("[PRD.tab,PRD.op,PRD.src]"), ["ht", "out", "h1"], "màn nhập kho từ hoàn thiện, chọn sẵn nơi đang cầm");
   } eq(bad, [], "dòng mở sai");
 });
-tc("GDM-30d", "CR-067", "Cao", "Mục ẩn, đổi tên, tắt trong Cài đặt: Trang chủ theo đúng", { ...GD, ...PC, seed: { ...SEEDL(), settings: { app: { names: { out: "Xuất bán" }, hide: { views: ["don", "tien"], types: ["rets"] } }, stages: { list: [{ k: "dinh", name: "Đính đá", ic: "💎", c: 0 }], order: ["cat", "theu", "may", "giat", "dinh", "ht"], off: ["theu"] } } }, given: "Đổi tên Bán / Xuất, ẩn Trả hàng NCC, tắt In thêu, thêm công đoạn Đính đá", steps: "Mở app", expect: "Theo Cài đặt" }, async ({ p }) => {
+tc("GDM-30d", "CR-067", "Cao", "Mục ẩn, đổi tên, tắt trong Cài đặt: Trang chủ theo đúng", { ...GD, seed: { ...SEEDL(), settings: { app: { names: { out: "Xuất bán" }, hide: { views: ["don", "tien"], types: ["rets"] } }, stages: { list: [{ k: "dinh", name: "Đính đá", ic: "💎", c: 0 }], order: ["cat", "theu", "may", "giat", "dinh", "ht"], off: ["theu"] } } }, given: "Đổi tên Bán / Xuất, ẩn Trả hàng NCC, tắt In thêu, thêm công đoạn Đính đá", steps: "Mở app", expect: "Theo Cài đặt" }, async ({ p }) => {
   await sanL(p); await co(p); await p.run(() => T.until(() => T.q("#gdds [data-r=dinh]"), 6000, "công đoạn tự tạo")); eq((await dong(p)).map((x) => x[0]), ["Xuất bán", "Nhập hàng thành phẩm", "Cắt hàng", "Nhà may", "Giặt", "Đính đá", "Hoàn thiện", "Tổng quan hàng đang sản xuất", "Nhập NVL", "Nhập vải", "Nhập hàng", "Phiếu sắp hàng chờ bán", "Khách trả hàng", "Chi nhánh cửa hàng", "Chấm công"], "dòng");
 });
 tc("GDM-31", "CR-067", "Cao", "Bốn số tiền chuyển sang đầu màn Báo cáo, bằng đúng số của app, bấm vào mở đúng chỗ", { ...GD, seed: SEEDH(), given: "Có bán hôm nay, 3 ngày trước, bán thanh lý, một chi nhánh", steps: "Mở Báo cáo, đọc số, bấm từng số", expect: "Khớp từng đồng" }, async ({ p }) => {

@@ -1,8 +1,9 @@
 /*
  * Trang chủ và màn Kho của giao diện mới (CR-062), nạp sau kamy-khung.js, chỉ khi KAMY_GD=moi.
- * Trang chủ là danh sách dọc (CR-067): mỗi dòng một việc, dòng phụ, lần gần nhất, số đỏ là số phiếu đang chờ. Dòng mới thì thêm vào dong().
+ * Dưới 1024px, Trang chủ là danh sách dọc (CR-067): mỗi dòng một việc, dòng phụ, lần gần nhất, số đỏ là số phiếu đang chờ. Dòng mới thì thêm vào dong().
+ * Từ 1024px, Trang chủ là lưới ô chia nhóm (CR-080), bốn số tiền #gdso2, ô gõ mã: khai ở LUOI; ô lấy số đỏ, hàm bấm từ cùng dong().
  * Nút gốc của app (#hgo) giữ trong trang nhưng không hiện: quyền, tên, việc bấm vẫn do app lo, dòng chỉ bấm hộ (G.tap). Mục không có dòng thì khai ở KHAC, hiện trong Kho.
- * Số liệu đọc từ dữ liệu của app qua window.KPGD, không có số tiền; lô hàng ở từng nơi do loOf (local/lohang.mjs) chia từ phiếu sản xuất.
+ * Số liệu đọc từ dữ liệu của app qua window.KPGD; danh sách không có số tiền; lô hàng ở từng nơi do loOf (local/lohang.mjs) chia từ phiếu sản xuất.
  * server.mjs ghép hàm revOf (local/giaodien.mjs), loOf vào đầu file.
  */
 (function () {
@@ -13,6 +14,8 @@
   const dat = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   const oKp = (s) => { const b = $(`#kp ${s} b`); return b ? b.textContent.trim() : ""; }; // số app đã tính ở dải số của Kho
   const vn = (n) => (+n || 0).toLocaleString("vi-VN");
+
+  const rong = matchMedia("(min-width:1024px)");
 
   /* ---------- danh sách Trang chủ ---------- */
   const tat = (s) => G.tat($(s)), NGAY = 864e5, hai = (n) => String(n).padStart(2, "0");
@@ -64,12 +67,56 @@
   const ghi = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
   function veDong() {
     if (!D()?.loaded || G.mode() !== "home" || !kho.classList.contains("on")) return;
+    if (rong.matches) return veLuoi();
     const L = dong(), k = L.map((x) => x[0]).join(); BAM = {};
     if (ds0._k !== k) { ds0._k = k; ds0.innerHTML = L.map(([r, i]) => `<button type="button" data-r="${r}"><i class="gdtron">${G.ic(i)}</i><b></b><small></small><time></time></button>`).join(""); }
     L.forEach(([r, , ten, phu, at, n, f], i) => {
       const b = ds0.children[i]; BAM[r] = f; ghi($("b", b), ten); ghi($("small", b), phu); ghi($("time", b), gio(at)); b.classList.toggle("viec", n > 0);
       let e = $("em", b); if (n > 0) { if (!e) { e = document.createElement("em"); b.append(e); } ghi(e, n > 999 ? "999+" : String(n)); } else e?.remove();
     });
+  }
+
+  /* ---------- lưới Trang chủ trên máy tính (CR-080). Hình chuẩn: design/mockups/trang-chu.html ---------- */
+  // [khóa, nút gốc, icon, tên]: không có tên thì lấy tên nút gốc. Chuỗi: dòng của dong(), không có nút gốc riêng. "*" là các công đoạn đang bật
+  const LUOI = [
+    ["Bán hàng", [["out", "#hgo>[data-ht=out]", "shopping-cart"], ["pick", "#hgo>[data-ht=pick]", "clipboard-list"], ["don", "#nav [data-v=don]", "receipt", "Đơn hàng"], ["khach", "#nav [data-v=khach]", "users", "Khách, nhà cung cấp"], ["ret", "#hgo>[data-ht=ret]", "undo-2"], ["tl", "#gtl", "tag"]]],
+    ["Kho", [["kho", "#nav [data-v=kho]", "warehouse", "Kho, mã hàng"], ["ton", "#tjump", "package"], ["in", "#hgo>[data-ht=in]", "package-plus"], "tp", ["rets", "#hgo>[data-ht=rets]", "corner-up-left"], ["dauky", "#gopen", "inbox"]]],
+    ["Sản xuất, vải, nguyên vật liệu", [["sx", "#gprod", "factory"], "cat", "*", ["cutv", "#kp [data-cutv]", "truck", "Hàng cắt giao đi"], ["vai", "#gfab", "ruler"], ["nvl", "#gnvl", "layers"], ["inv", "#ginv", "wallet"]]],
+    ["Tiền, sổ sách", [["tien", "#nav [data-v=tien]", "banknote", "Thu chi"], ["baocao", "#nav [data-v=baocao]", "chart-column", "Báo cáo"], ["tov", "#tov", "landmark"], ["ks", "#gks", "book-open"]]],
+    ["Chi nhánh, nhân viên", [["cn", "#gbr", "store"], "cong", ["chat", "#nav [data-v=chat]", "message-square", "Bàn giao"], ["nhanvien", "#nav [data-v=nhanvien]", "user-cog", "Nhân viên"], ["lsu", "#gkph", "history"]]],
+    ["Trợ giúp, cài đặt", [["help", "#ghelp", "book-help", "Hướng dẫn sử dụng"], ["tq", "#tqbtn", "map-pin", "Chỉ đường từng bước"], ["mus", "#mus", "grid-2x2", "Ứng dụng hay dùng, nghe nhạc"], ["gear", "#gear", "settings", "Cài đặt"]]],
+  ];
+  const KHONG_CD = new Set(LUOI.flatMap(([, X]) => X.map((x) => (Array.isArray(x) ? x[0] : x)))), duong = (t) => t && t !== "0";
+  // Dòng phụ của ô: [chữ, cần xử lý]; ô không có ở đây thì lấy dòng phụ của dong()
+  const PHU = {
+    out: (K, n) => n((m) => m.type === "out"), in: (K, n) => n((m) => m.type === "in"), don: (K, n) => n((m) => ["out", "in", "ret", "rets"].includes(m.type)), ret: () => null, rets: () => null,
+    pick: (K) => { const n = K.PK.filter((k) => k.status !== "done").length; return n ? [vn(n) + " chờ duyệt", 1] : null; },
+    khach: (K) => { const n = K.soKhachNo(); return n ? [vn(n) + " khách còn nợ"] : null; }, tl: (K) => { const n = K.hong(); return n ? [vn(n) + " cái hỏng còn lại"] : null; },
+    kho: () => (oKp("[data-kall]") ? [`${oKp("[data-kall]")} mã · ${oKp("[data-kton]")} cái`] : null),
+    ton: () => { const a = oKp('[data-kf="0"]'), b = oKp("[data-kf=low]"), L = [duong(a) && a + " mã hết", duong(b) && b + " sắp hết"].filter(Boolean); return L.length ? [L.join(", "), 1] : null; },
+    sx: () => (duong(oKp("[data-mgo]")) ? [oKp("[data-mgo]") + " cái đang làm"] : null), cutv: () => (duong(oKp("[data-cutv]")) ? [oKp("[data-cutv]") + " cái chờ giao", 1] : null),
+    vai: (K) => { const n = K.fabL().length, x = K.fabLow().length; return x ? [vn(x) + " màu sắp hết", 1] : n ? [vn(n) + " mã vải"] : null; }, nvl: () => null,
+    ks: () => { const d = new Date(), c = window.kpRaw("ksclose"), x = c && c[`${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}`]; return x && x.status !== "deleted" ? ["Hôm nay đã chốt"] : ["Hôm nay chưa chốt", 1]; },
+    chat: () => { const c = $("#cbadge"); return c && !c.hidden && c.textContent.trim() ? [c.textContent.trim() + " tin mới", 1] : null; },
+  };
+  const luoi = document.createElement("div"); luoi.id = "gdluoi"; luoi.className = "nopdf"; ds0.before(luoi);
+  let BAML = {}, tonL = 0;
+  luoi.onclick = (e) => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); BAML[b.dataset.k]?.(); } };
+  function veLuoi() {
+    const K = D(), h0 = performance.now(), t0 = new Date().setHours(0, 0, 0, 0), Y = K.MV.filter((m) => (m.at || 0) >= t0), dem = (f) => { const n = Y.filter(f).length; return n ? [vn(n) + " phiếu hôm nay"] : null; };
+    const L = dong(), M = new Map(L.map((x) => [x[0], x])); BAML = {};
+    const o = (x) => { // [khóa, icon, tên, dòng phụ, cần xử lý, số đỏ, bấm]
+      if (x === "*") return L.filter((d) => !KHONG_CD.has(d[0])).flatMap((d) => o(d[0]));
+      const co = Array.isArray(x), k = co ? x[0] : x, d = M.get(k); if (co ? tat(x[1]) : !d) return [];
+      const p = PHU[k] ? thu(() => PHU[k](K, dem)) : d ? [d[3]] : null, n = d?.[5] || 0; return [[k, co ? x[2] : d[1], co ? x[3] || G.ten($(x[1])) : d[2], p?.[0] || "", p?.[1] || n > 0, n, co ? () => G.tap(x[1]) : d[6]]];
+    };
+    const N = LUOI.map(([t, X]) => [t, X.flatMap(o)]).filter((x) => x[1].length), k = JSON.stringify(N.map((x) => [x[0], x[1].map((y) => y[0])]));
+    if (luoi._k !== k) { luoi._k = k; luoi.innerHTML = N.map(([t, X]) => `<section><h2>${t}</h2><div>${X.map(([k, i]) => `<button type="button" data-k="${G.esc(k)}"><i>${G.ic(i)}</i><b></b><small></small></button>`).join("")}</div></section>`).join(""); }
+    N.flatMap((x) => x[1]).forEach(([k, , ten, phu, can, n, f], i) => {
+      const b = (luoi._b = luoi._b?.k === luoi._k ? luoi._b : { k: luoi._k, L: $$("button", luoi) }).L[i], s = $("small", b); BAML[k] = f; ghi($("b", b), ten); ghi(s, phu); if (s.hidden !== !phu) s.hidden = !phu; if (b.title !== phu) b.title = phu; b.classList.toggle("viec", !!can);
+      let e = $("em", b); if (n > 0) { if (!e) { e = document.createElement("em"); b.append(e); } ghi(e, n > 999 ? "999+" : String(n)); } else e?.remove();
+    });
+    tonL = performance.now() - h0;
   }
 
   /* ---------- mục khác: ở Kho, màn nhỏ (máy tính đã có menu trái) ---------- */
@@ -86,7 +133,6 @@
   const NUT = [["#v-kho .krow3>[data-pdf]", "file-down", "Xuất PDF", "gdpdf"], ["#v-kho .krow3>[data-xl]", "download", "Xuất Excel", "gdpdf"], ["#knew", "plus", "Tạo mã"], ["#hgo>[data-ht=in]", "package-plus", "", "gdin"], ["#hgo>[data-ht=out]", "shopping-cart", "", "gdchinh"]];
   nhanh.innerHTML = NUT.map(([s, i, t, c = ""]) => `<button type="button" class="btn ${c === "gdchinh" ? "" : "g"} ${c}" data-gdtap="${s}">${G.ic(i)}<span>${t}</span></button>`).join("");
   nhanh.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };
-  const rong = matchMedia("(min-width:1024px)");
   function veDau() {
     dat($("h1", dau), G.mode() === "home" ? "Trang chủ" : "Kho");
     if (rong.matches) { if (nhanh.parentElement !== dau) dau.append(nhanh); } else if (nhanh.parentElement !== kho) $("#qhint").after(nhanh);
@@ -94,20 +140,21 @@
   }
 
   /* ---------- bốn số chính ---------- */
-  const so = document.createElement("div"); so.id = "gdso"; so.className = "nopdf"; so.hidden = true; $("#v-baocao>.row")?.after(so); // đầu màn Báo cáo (CR-067), Trang chủ không có số tiền
+  const so = document.createElement("div"); so.id = "gdso"; so.className = "nopdf"; so.hidden = true; $("#v-baocao>.row")?.after(so); // đầu màn Báo cáo (CR-067)
+  const so2 = so.cloneNode(); so2.id = "gdso2"; luoi.before(so2); // Trang chủ trên máy tính (CR-080); điện thoại không có số tiền ở Trang chủ
   const SO = [
     ["Doanh thu hôm nay", (K) => (K.pv.reports && K.pv.partners && !tat("#nav [data-v=baocao]") ? revOf(K.MV, new Date().setHours(0, 0, 0, 0), Infinity, K.MP) : null), async () => { if (!await G.tap("#nav [data-v=baocao]")) return; $("#v-baocao [data-rg=rp][data-d='1']")?.click(); }],
     ["Tồn quỹ, tiền đang có", (K) => K.quy(), () => D().moQuy()],
     ["Khách đang nợ", (K) => K.khachNo(), () => D().moKhachNo()],
     ["Shop đang nợ", (K) => K.shopNo(), () => D().moShopNo()],
   ];
-  so.onclick = (e) => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); SO[+b.dataset.i][2](); } };
+  so.onclick = so2.onclick = (e) => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); SO[+b.dataset.i][2](); } };
   let ton = 0; // thời gian tính lần trước, để shop nhiều dữ liệu không tính dày
   function veSo() {
-    const K = D(); if (!K?.loaded || !$("#v-baocao").classList.contains("on")) return;
+    const K = D(), so1 = $("#v-baocao").classList.contains("on") ? so : rong.matches && G.mode() === "home" && kho.classList.contains("on") ? so2 : null; if (!K?.loaded || !so1) return;
     const t0 = performance.now(), L = SO.map(([t, f], i) => { const v = thu(() => f(K)); return v == null ? null : [t, K.money(v), i]; }).filter(Boolean); ton = performance.now() - t0;
-    const k = L.map((x) => x[2]).join(); if (so._k !== k) { so._k = k; so.innerHTML = L.map(([t, , i]) => `<button type="button" data-i="${i}"><span>${t}</span><b class="money"></b></button>`).join(""); }
-    L.forEach(([, v], i) => dat($("b", so.children[i]), v)); if (so.hidden !== !L.length) so.hidden = !L.length;
+    const k = L.map((x) => x[2]).join(); if (so1._k !== k) { so1._k = k; so1.innerHTML = L.map(([t, , i]) => `<button type="button" data-i="${i}"><span>${t}</span><b class="money"></b></button>`).join(""); }
+    L.forEach(([, v], i) => dat($("b", so1.children[i]), v)); if (so1.hidden !== !L.length) so1.hidden = !L.length;
   }
 
   /* ---------- thanh việc cần xử lý, lệnh ghim: bỏ emoji, thêm icon ---------- */
@@ -167,11 +214,11 @@
   function hen() { if (!cho) cho = setTimeout(() => { cho = 0; ve(); }, 150); }
   function ve() { thu(veDau); thu(veDong); thu(veKhac); thu(veThanh); thu(veKp); thu(veDs); thu(veSx); thu(veVai); thu(veSo); window.dispatchEvent(new Event("gdve")); }
   const _t = window.hgoTidy; window.hgoTidy = function () { const r = _t?.apply(this, arguments); hen(); return r; };
-  addEventListener("gdmode", () => { thu(veDau); hen(); }); rong.addEventListener("change", () => thu(veDau));
+  addEventListener("gdmode", () => { thu(veDau); hen(); }); rong.addEventListener("change", () => { thu(veDau); hen(); });
   const mo = new MutationObserver(hen); mo.observe(kho, { childList: true }); mo.observe($("#hgo"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); /* đổi quyền thì nút gốc hiện, ẩn */ mo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true }); if ($("#qpin")) mo.observe($("#qpin"), { childList: true, subtree: true });
   if ($("#v-baocao")) new MutationObserver(() => thu(veSo)).observe($("#v-baocao"), { attributes: true, attributeFilter: ["class"] });
   // Phiếu sản xuất, vải, thu chi đổi mà app không vẽ lại kho; giờ, ngày trên từng dòng: xem lại định kỳ phần đang mở
-  (function lap() { setTimeout(() => { if (!document.hidden) { thu(veSo); thu(veDong); } lap(); }, Math.max(2000, ton * 50)); })();
+  (function lap() { setTimeout(() => { if (!document.hidden) { thu(veSo); thu(veDong); } lap(); }, Math.max(2000, (ton + tonL) * 50)); })();
   window.kpTc = { hen, ve, gon, gan, EMO };
   ve();
 })();

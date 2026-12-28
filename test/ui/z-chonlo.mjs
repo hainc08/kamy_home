@@ -7,8 +7,8 @@ const L = (code, color, qty, to) => ({ code, color, qty, to }), H = 36e5, GD = {
 const mp = (op, stage, from, lines, gio, o = {}) => ({ op, stage, from, lines, at: Date.now() - gio * H, by: "demo-owner", byName: "Demo", ...o });
 const SEED = (o = {}) => { const b = S0({ settings: { stages: LK } }); return { ...b, products: { ...b.products, "QJ-02": { ...b.products["AO-01"], code: "QJ-02", name: "Quần jean", colors: ["Xanh"], stock: {} } },
   mprod: { a: mp("in", "cat", "", [L("AO-01", "Đen", 40, "CUT"), L("AO-01", "Trắng", 20, "CUT")], 5), b: mp("in", "cat", "", [L("AO-01", "Đen", 30, "CUT")], 4), c: mp("in", "cat", "", [L("QJ-02", "Xanh", 15, "CUT")], 3), g: mp("in", "may", "", [L("AO-01", "Đen", 25, "m1")], 9) }, ...o }; };
-const san = (p, n = 4) => p.run((n) => T.until(() => __ev(`permReady&&loaded&&MP.length>=${n}&&Object.keys(MU).length>5&&(CST.links||[]).includes("cat|may")`) && T.q("#gdds [data-r=cat]"), 9000, "dữ liệu"), n);
-const mo = (p, r) => p.run(async (r) => { __ev("sheetDirty=false;close()"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode("home"); await T.sl(150); document.querySelector(`#gdds [data-r="${r}"]`).click(); await T.until(() => T.q("#loview"), 4000, "màn lô"); await T.sl(120); }, r);
+const san = (p, n = 4) => p.run((n) => T.until(() => __ev(`permReady&&loaded&&MP.length>=${n}&&Object.keys(MU).length>5&&(CST.links||[]).includes("cat|may")`) && T.q("#gdds [data-r=cat],#gdluoi [data-k=cat]"), 9000, "dữ liệu"), n);
+const mo = (p, r) => p.run(async (r) => { __ev("sheetDirty=false;close()"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode("home"); await T.sl(150); (T.q(`#gdluoi [data-k="${r}"]`) || document.querySelector(`#gdds [data-r="${r}"]`)).click(); await T.until(() => T.q("#loview"), 4000, "màn lô"); await T.sl(120); }, r);
 const doc = (p) => p.run(() => T.qa("#loview .lod:not(.loall)").map((x) => [T.n(x.querySelector(".lom")), T.n(x.querySelector(".lot b"))]));
 const tick = (p, i) => p.run((i) => { const x = typeof i === "number" ? T.qa("#loview .lod:not(.loall) input")[i] : T.q("#loview [data-loall]"); T.set(x, !x.checked); return T.sl(80); }, i);
 

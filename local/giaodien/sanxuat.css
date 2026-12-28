@@ -89,3 +89,17 @@
 .gd #loview .lonha{border-top:1px solid var(--vien);margin:0 0 8px}.gd #loview .lonha button{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--vien);background:none;color:var(--chu);text-align:left;font-size:16px;font-weight:600}
 .gd #loview .lonha small{font-size:14px;font-weight:400;color:var(--chu-2)}.gd #loview .lonha .ic{width:20px;height:20px;color:var(--chu-3,var(--chu-2))}.gd #loview .lonha button:hover{background:var(--nen-2)}.gd #loview.co .lonha :is(span,.ic){color:var(--ac)}
 .gd #loview #lodem{margin:12px 0 0;font-size:14px}
+/* Máy tính (CR-080): hàng đang cầm ở Tổng quan thành bảng: công đoạn, nơi cầm, mã, màu, số lượng. Hình chuẩn: design/mockups/sx-tong-quan.html */
+@media(min-width:1024px){
+  .gd #mov>div[class^="stc-"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);column-gap:24px;border-bottom:1px solid var(--vien)}
+  .gd #mov>div[class^="stc-"]>h3.sthd.sthd{grid-column:1;grid-row:1/span 60;margin:0!important;padding:12px 0!important;border:0!important;font-size:16px!important;font-weight:600;line-height:24px}
+  .gd #mov>div[class^="stc-"]>:not(h3){grid-column:2;margin:0!important}.gd #mov>div[class^="stc-"]>.hint{padding:13px 0;font-size:15px}
+  .gd #mov>div[class^="stc-"]:not(div[class^="stc-"]~div)::before{content:"Đang cầm hàng";grid-column:1/-1;margin-top:32px;padding:10px 0 8px;border-top:2px solid var(--chu);border-bottom:1px solid var(--vien);font-size:20px;font-weight:700;line-height:28px}
+  .gd #mov>div[class^="stc-"]:not(div[class^="stc-"]~div)>h3.sthd.sthd{grid-row:2/span 60}
+  .gd #mov>div[class^="stc-"]>.card.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:24px;align-items:start;padding:8px 0;border:0!important}.gd #mov>div[class^="stc-"]>.card+.card{border-top:1px solid var(--vien)!important}
+  .gd #mov>div[class^="stc-"]>.card>*{grid-column:1;margin:0!important}.gd #mov>div[class^="stc-"]>.card>.row{display:block;padding:4px 0}.gd #mov>div[class^="stc-"]>.card>.row>*{display:block;font-size:15px}.gd #mov>div[class^="stc-"]>.card>.row>span{font-size:14px;color:var(--chu-2)}
+  .gd #mov>div[class^="stc-"]>.card>.wrapx{grid-column:2;grid-row:1/span 5}.gd #mov>div[class^="stc-"]>.card>.btn{justify-self:start}
+  .gd #mov>div[class^="stc-"]>.card table{table-layout:fixed;width:100%}.gd #mov>div[class^="stc-"]>.card thead{display:none}
+  .gd #mov>div[class^="stc-"]>.card :is(td,td:first-child){width:36%;padding:6px 8px 6px 0;border-top:0;text-align:left;white-space:normal;overflow-wrap:anywhere}.gd #mov>div[class^="stc-"]>.card td:last-child{width:28%;text-align:right}.gd #mov>div[class^="stc-"]>.card tr:has(.btn)>td:not(:last-child){width:26%}.gd #mov>div[class^="stc-"]>.card tr:has(.btn)>td:last-child{width:48%}
+  .gd #prodw :is(#gtab,[data-rgw]>.seg){flex-wrap:wrap!important}
+}

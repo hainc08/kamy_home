@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 759 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 769 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -774,8 +774,8 @@ File `test/ui/z-gdmoi.mjs`, 66 ca.
 | GDM-25b | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Trang chủ, nửa 2 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
 | GDM-25c | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Kho, nửa 1 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
 | GDM-25d | CR-062 | Cao | Chỉ đường từng bước mở được mọi màn khi đang ở Kho, nửa 2 | Shop đủ dữ liệu | Chạy lần lượt mọi bài chỉ đường | Không bài nào báo chưa mở được màn |
-| GDM-30a | CR-067 | Cao | Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (máy tính) | 2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn | Mở app | Như ảnh khách gửi |
-| GDM-30b | CR-067 | Cao | Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (điện thoại) | 2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn | Mở app | Như ảnh khách gửi |
+| GDM-30a | CR-067 | Cao | Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (1023px; từ 1024px là lưới, xem GPC-01) | 2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn | Mở app | Như ảnh khách gửi |
+| GDM-30b | CR-067 | Cao | Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (375px; từ 1024px là lưới, xem GPC-01) | 2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn | Mở app | Như ảnh khách gửi |
 | GDM-30c | CR-067 | Cao | Trang chủ: bấm từng dòng mở đúng màn | Chủ shop | Bấm lần lượt 15 dòng | Đúng màn |
 | GDM-30d | CR-067 | Cao | Mục ẩn, đổi tên, tắt trong Cài đặt: Trang chủ theo đúng | Đổi tên Bán / Xuất, ẩn Trả hàng NCC, tắt In thêu, thêm công đoạn Đính đá | Mở app | Theo Cài đặt |
 | GDM-31 | CR-067 | Cao | Bốn số tiền chuyển sang đầu màn Báo cáo, bằng đúng số của app, bấm vào mở đúng chỗ | Có bán hôm nay, 3 ngày trước, bán thanh lý, một chi nhánh | Mở Báo cáo, đọc số, bấm từng số | Khớp từng đồng |
@@ -822,6 +822,23 @@ File `test/ui/z-gdmoi.mjs`, 66 ca.
 | GDM-79 | CR-066 | Cao | Thanh xanh ở mọi bề rộng, cỡ chữ Rất to: không tràn, đủ vùng chạm; máy tính có Tìm kiếm và + ở mọi màn | 320 đến 1440px, cỡ chữ Vừa và Rất to | Đo từng nút | Không tràn, không đè nhau, nút tối thiểu 44px |
 | GDM-80 | CR-066 | Cao | Thanh xanh theo quyền: người không được tạo mã không có dấu +; nhân viên chi nhánh giữ thanh cũ | Bán hàng không có quyền sửa mã; nhân viên chi nhánh | Đăng nhập, xem thanh trên | Không có +; chi nhánh có tên KAMY, không có thanh xanh |
 | GDM-78 | CR-062 | Thường | Shop chọn màu riêng: chữ, viền, nền nhấn viết thẳng trong app đổi theo; không chọn thì vẫn xanh chàm | Màu mặc định rồi màu tím | Mở Báo cáo, đổi màu, tìm chỗ còn xanh chàm | Mặc định có xanh chàm; đổi màu thì không còn |
+
+## Giao diện mới trên máy tính (CR-080): Trang chủ là lưới chức năng, bốn số tiền, ô gõ; dưới 1024px giữ danh sách.
+
+File `test/ui/z-gdpc.mjs`, 10 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GPC-01 | CR-080 | Cao | Máy tính: Trang chủ là lưới chia nhóm, có ô gõ, bốn số tiền; thu nhỏ dưới 1024px thì về danh sách | Chủ shop | Mở app ở 1440px, thu còn 768px, mở rộng lại | Như mockup; điện thoại không đổi |
+| GPC-02 | CR-080 | Cao | Máy tính: bấm từng ô ở Trang chủ mở đúng màn | Chủ shop | Bấm lần lượt mọi ô | Đúng màn |
+| GPC-03 | CR-080 | Cao | Máy tính: bốn số tiền ở Trang chủ bằng đúng số ở Báo cáo; bấm mở đúng chỗ | Có bán hôm nay, một chi nhánh | Đọc, so với Báo cáo, bấm từng số | Khớp từng đồng |
+| GPC-04 | CR-080 | Cao | Máy tính: nhân viên ít quyền không thấy số tiền, không thấy ô ngoài quyền, không có nhóm trống | Nhân viên chỉ nhập hàng, sắp hàng | Đăng nhập | Chỉ có ô được dùng |
+| GPC-05 | CR-080 | Cao | Máy tính: mục ẩn, đổi tên, ẩn phần sản xuất trong Cài đặt thì lưới theo đúng | Đổi tên Bán / Xuất, ẩn Đơn hàng, Trả hàng NCC, phần sản xuất | Mở app | Theo Cài đặt |
+| GPC-06 | CR-080 | Cao | Máy tính: gõ mã ở Trang chủ thì sang Kho đã lọc, chữ đang gõ và con trỏ còn nguyên | Đang ở Trang chủ | Gõ AT-2601 | Ra đúng mã, gõ tiếp được |
+| GPC-07 | CR-080 | Cao | Máy tính: việc cần xử lý xếp một hàng ngang, bấm mở đúng | Hai phiếu thiếu giá, hai phiếu sắp hàng chờ | Xem, bấm phiếu sắp hàng | Hai thanh cùng hàng |
+| GPC-08 | CR-080 | Cao | Máy tính 1024–1920px, ba cỡ chữ: Trang chủ, Sản xuất, Báo cáo, Khách, Kho không tràn, không đè, đủ vùng chạm | Tên dài, tiền hàng tỷ | Đo | Không lỗi |
+| GPC-09 | CR-080 | Cao | Máy tính: Kho chỉ còn một nút Xuất Excel; Khách để nút cùng hàng tiêu đề; Báo cáo, Sản xuất gọn; các nút vẫn bấm được | Chủ shop, 1440px | Xem bốn màn | Như mockup |
+| GPC-10 | CR-080 | Cao | Máy tính: công đoạn tắt thì mất ô, công đoạn tự tạo có ô riêng đúng thứ tự; máy khác chuyển hàng thì số đỏ tự đổi | Tắt In thêu, thêm Đính đá | Mở app; máy khác chuyển 20 cái từ nhà may sang giặt | Theo Cài đặt, số đỏ Giặt tăng |
 
 ## Hỏi tạo mã tiếp, nhớ giá bán theo khách, giá lẻ và giá buôn từng nơi (CR-008)
 
