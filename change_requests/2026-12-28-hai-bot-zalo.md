@@ -1,0 +1,24 @@
+# CR-081: Đặc tả hai bot Zalo, một cho khách, một cho chủ shop
+
+- Ngày yêu cầu: 28/12/2026
+- Người yêu cầu: chủ dự án
+- Spec đã chốt: Chưa (6 câu chờ chốt ở `docs/zalo-ai-bot-spec/README.md` mục 5)
+- Trạng thái dev: Chưa merge vào dev (mới có tài liệu, chưa có code)
+
+## Yêu cầu (nguyên văn, phần chính)
+
+> viết spec tách thành 2 bot
+> 1- hỗ trợ trả lời khách hàng
+> 2- trả lời chủ shop
+
+Kèm bản yêu cầu dài về API cho Zalo AI Bot; bảng đối chiếu từng mục ở `docs/zalo-ai-bot-spec/README.md` mục 8.
+
+## Đã làm
+
+- `docs/zalo-ai-bot-spec/`: phần chung, bot khách hàng, bot chủ shop. Chỉ tài liệu, không đổi code, dữ liệu.
+
+## Tự quyết
+
+- Ba file thay cho chín, để không chép lại `docs/spec/`.
+- Bot chủ shop: AI chỉ hiểu câu hỏi, server tính và soạn câu trả lời.
+- "Đã giữ" gồm phiếu chờ cắt và hàng đã cắt chưa trừ NVL; không cộng hao hụt.
