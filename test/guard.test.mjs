@@ -35,6 +35,7 @@ const CASES = [
   ["sửa phiếu trở hàng", "update", "ships", "k", { status: "open", note: "" }, { status: "open", note: "x" }, true],
   ["trả khoản chi chưa trả", "update", "capital", "c", { paid: false, amount: 9 }, { paid: true, method: "cash", amount: 9, paidAt: 1, paidBy: "u", paidByName: "n" }, false],
   ["sửa khoản đã trả", "update", "capital", "c", { paid: true, method: "cash" }, { paid: true, method: "transfer" }, true],
+  ["hủy lần trả", "update", "capital", "c", { paid: true, paidAt: 5, amount: 9 }, { paid: false, paidAt: null, amount: 9 }, true],
   ["trả kèm đổi số tiền", "update", "capital", "c", { paid: false, amount: 9 }, { paid: true, amount: 1 }, true],
   ["nhập vải đổi giá, tồn", "update", "mats", "v", { price: 1, stock: 1, name: "" }, { price: 2, lastPrice: 2, stock: 5, name: "Kate" }, false],
   ["NVL cũ chọn nơi giao lần đầu (CR-068)", "update", "mats", "v", { name: "Cúc" }, { name: "Cúc", nvMay: true, nvHt: false }, false],

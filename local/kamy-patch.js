@@ -596,16 +596,17 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     },
   };
   // CR-036: sau mỗi lần ghi của máy này, khoản chi nào vừa làm tiền mặt (hoặc tài khoản) thiếu và đã tự trừ sang bên kia thì báo một lần.
-  // Chỉ báo khoản có ngày trong 10 phút gần đây (khoản ghi lùi ngày không báo), mỗi khoản một lần.
+  // Chỉ báo khoản có ngày trong 10 phút gần đây, mỗi khoản một lần. Khoản chi có ngày trả lùi (CR-076) thì so tổng tự trừ trước và sau khi lưu.
   const xfSeen = new Set();
   const xfCheck = () => {
     try {
       if (typeof window.kpTq !== "function") return;
-      const now = Date.now();
-      for (const e of window.kpTq(now + 864e5).xfL || []) {
+      const now = Date.now(), Q = window.kpTq(now + 864e5), X0 = window.kpTt?.xfCu();
+      if (X0) for (const [k, a, b] of [["toCash", "Tiền mặt", "tài khoản"], ["toBank", "Tài khoản", "tiền mặt"]]) { const m = (Q.xf?.[k] || 0) - X0[k]; if (m > 0) A().toast(`${a} không đủ, đã trừ ${vnd(m)} đ từ ${b}.`, 5000); }
+      for (const e of Q.xfL || []) {
         const k = e.at + "|" + e.to + "|" + Math.round(e.m);
         if (xfSeen.has(k)) continue; xfSeen.add(k);
-        if (e.at < now - 600e3 || e.at > now + 6e4) continue;
+        if (X0 || e.at < now - 600e3 || e.at > now + 6e4) continue;
         A().toast(e.to === "cash" ? `Tiền mặt không đủ, đã trừ ${vnd(e.m)} đ từ tài khoản.` : `Tài khoản không đủ, đã trừ ${vnd(e.m)} đ từ tiền mặt.`, 5000);
       }
     } catch {}

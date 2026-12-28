@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 728 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 735 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1076,6 +1076,20 @@ File `test/ui/z-taoma.mjs`, 6 ca.
 | TM-04 | CR-026, CR-006 A | Cao | Mã vải trùng bị khóa; form Nhập vải vẫn nhập thêm được mã cũ | Đã có V1 | Tạo mã vải gõ v1; mở + Nhập vải gõ V1 | Tạo mã: báo đã có, khóa nút. Nhập vải: không khóa |
 | TM-05 | CR-030 | Cao | Tạo NVL có tồn đầu kỳ: tính vào Vốn ban đầu, giữ quy đổi |  | CUC: 1 hộp = 100 cái, 50.000/hộp, tồn đầu kỳ 3 hộp, báo khi còn 50 | Tồn 300 cái giá 500; Vốn ban đầu +150.000, chênh lệch vốn không đổi |
 | TM-06 | CR-030 | Cao | Thêm xưởng kèm hàng đang giữ | AO-01 có định mức | Thêm nhà may Xưởng Hòa, AO-01 Đen 40; thêm Xưởng Bình không có hàng | Xưởng Hòa giữ 40, giá trị 65.000 một cái, không nợ công; Xưởng Bình tạo như cũ |
+
+## Thanh toán từng khoản chi phí, ngày trả, lịch sử trả (CR-076): quỹ trừ theo ngày trả, lãi lỗ theo ngày của khoản chi
+
+File `test/ui/z-thanhtoan.mjs`, 7 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TTC-01 | CR-076 | Cao | Ghi bù chi phí tháng trước, đã trả: quỹ và lãi lỗ tháng trước cùng tự cập nhật | Quỹ 20.000.000 từ đầu tháng trước | Ghi chi phí 3.000.000, ngày 10 tháng trước, Đã thanh toán | Ô Ngày trả tự theo ngày của khoản chi; quỹ cuối tháng trước và hôm nay đều giảm 3.000.000; chi phí tháng trước tăng 3.000.000 |
+| TTC-02 | CR-076 | Cao | Chi phí tháng trước, hôm nay mới trả: quỹ trừ vào hôm nay, lãi lỗ vẫn tháng trước | Khoản 2.000.000 tháng trước, chưa trả | Bấm Thanh toán ngay trên dòng, xác nhận | Dòng hiện Đã trả kèm ngày hôm nay; quỹ cuối tháng trước không đổi, quỹ nay giảm 2.000.000; chi phí tháng trước không đổi |
+| TTC-03 | CR-076 | Cao | Lọc Chưa trả, Lịch sử trả; hủy lần trả phải có mật mã và lý do | Một khoản chưa trả từ tháng trước, một khoản đã trả | Xem tháng này → Chưa trả → Lịch sử trả → mở khoản → Hủy lần trả | Chưa trả hiện cả khoản tháng cũ; lịch sử có người trả, hình thức; hủy hỏi mật mã, xong khoản về chưa trả, tiền về quỹ |
+| TTC-04 | CR-076 | Cao | Mục Chi phí của chi nhánh: trả ngay trên dòng, lọc được, xong quay lại đúng chi nhánh | Chi nhánh Q1 có khoản chưa trả tháng trước, cửa hàng chính cũng có | Q1 → Chi phí → Chưa trả → Thanh toán → Lịch sử trả | Chỉ thấy khoản của Q1; trả xong về mục Chi phí của Q1; khoản cửa hàng chính không đổi |
+| TTC-05 | CR-076 | Vừa | Đã chốt sổ rồi ghi bù: bản chốt giữ nguyên, danh sách hiện số sổ nay | Ngày 15 tháng trước đã chốt 20.000.000; sau đó ghi bù 1.000.000 đã trả ngày 10 | Kết sổ → Các ngày đã chốt | Vẫn 20.000.000, kèm nay 19.000.000 |
+| TTC-06 | CR-076 | Cao | Khoản trả ở chỗ khác không hủy ở đây; người chỉ xem không có nút | Phí vận chuyển đã trả, khoản ứng lương; nhân viên chỉ có quyền xem | Chủ shop mở từng khoản; nhân viên mở danh sách | Không có nút Hủy lần trả ở hai khoản đó; nhân viên không có nút Thanh toán |
+| TTC-07 | CR-076 | Cao | Nút hủy theo từng loại khoản; sửa ngày trả, file Excel có trạng thái | Phí vận chuyển đã trả, ứng lương, khoản thường đã trả hôm nay cho tháng trước | Xem nút hủy; sửa khoản thường, đổi Ngày trả về tháng trước | Chỉ khoản thường có nút hủy; quỹ cuối tháng trước giảm theo ngày trả mới; Excel có cột Trạng thái, Ngày trả |
 
 ## CR-060: mục Theo dõi vải ở cuối trang chủ, trang chi tiết mã vải
 

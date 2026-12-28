@@ -22,7 +22,7 @@
   function list() {
     const L = all().sort((a, b) => (a.day < b.day ? 1 : -1));
     if (!L.length) return '<div class="hint">Chưa chốt ngày nào.</div>';
-    return `<div class="wrapx"><table class="mx"><thead><tr><th>Ngày</th><th>Trên sổ</th><th>Đếm được</th><th>Chênh</th></tr></thead><tbody>${L.map((d) => `<tr><td style="text-align:left"><b>${vnDay(d.day)}</b>${d.byName ? ` <span class="hint">${esc(d.byName)}</span>` : ""}${d.note ? `<div class="hint" style="margin:0">${esc(d.note)}</div>` : ""}</td><td>${vnd(d.book)}</td><td>${vnd(d.counted)}</td><td><b class="money ${mau(+d.diff || 0)}">${chenh(+d.diff || 0)}</b></td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="wrapx"><table class="mx"><thead><tr><th>Ngày</th><th>Trên sổ</th><th>Đếm được</th><th>Chênh</th></tr></thead><tbody>${L.map((d) => `<tr><td style="text-align:left"><b>${vnDay(d.day)}</b>${d.byName ? ` <span class="hint">${esc(d.byName)}</span>` : ""}${d.note ? `<div class="hint" style="margin:0">${esc(d.note)}</div>` : ""}</td><td>${vnd(d.book)}${((n) => (n !== +d.book ? `<div class="hint" style="margin:0">nay ${vnd(n)}</div>` : ""))(Math.round(window.kpTq(+new Date(d.day + "T00:00:00") + 864e5 - 1).cash || 0))}</td><td>${vnd(d.counted)}</td><td><b class="money ${mau(+d.diff || 0)}">${chenh(+d.diff || 0)}</b></td></tr>`).join("")}</tbody></table></div>`;
   }
 
   function mount(r, g) {

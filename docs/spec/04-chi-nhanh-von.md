@@ -117,6 +117,18 @@ Trường: kind, cat, amount ("Nhập số tiền"), method, paid (mặc định
 
 US-CPN-01. Given chi nhánh B, C, When Chủ shop ghi tiền điện 500.000 cho B, Then lãi ròng B giảm 500.000, báo cáo tổng giảm 500.000, C không đổi.
 
+### 4.2b Thanh toán từng khoản (CR-076, `local/kamy-thanhtoan.js`)
+
+- BR-TT-01. Khoản `exp`, `inv` chưa trả có nút Thanh toán ngay trên dòng (cần `i_edit`), ở danh sách cửa hàng chính và mục Chi phí của chi nhánh. Trả xong ghi `paid`, `method`, `paidAt`, `paidBy`, `paidByName`; dòng hiện "Đã trả" kèm ngày. Máy chi nhánh chỉ xem.
+- BR-TT-02. Lọc Tất cả (theo ngày của khoản), Chưa trả (mọi thời gian), Lịch sử trả (theo ngày trả).
+- BR-TT-03. Hủy lần trả là sửa khoản đã trả nên cần mật mã và lý do (server 428). Phí vận chuyển (`car`), ứng lương (`adv`), khoản lương 0 đ không hủy ở đây.
+- BR-TT-04. Ghi mới hoặc sửa với Đã thanh toán có ô Ngày trả, tự theo ngày của khoản tới khi người dùng đổi.
+- BR-TT-05. Lãi lỗ theo `at`; Tồn quỹ theo `paidAt` (thiếu thì `at`).
+
+US-TT-01. Given khoản tháng trước 2.000.000 chưa trả, When hôm nay bấm Thanh toán, Then chi phí tháng trước không đổi, tồn quỹ cuối tháng trước không đổi, tồn quỹ hôm nay giảm 2.000.000.
+
+US-TT-02. Given đã qua tháng, When ghi bù 3.000.000 ngày 10 tháng trước, Đã thanh toán, Then chi phí và tồn quỹ tháng trước cùng tính 3.000.000, các tháng sau theo đó.
+
 ## 4.3 Chi phí nhiều hạng mục và chi lương
 
 **Mục đích.** Ghi cả tháng chi phí một lần, trong đó có bảng "Lương nhân viên".

@@ -52,7 +52,7 @@ async function ung(j, b) {
   if (S.emps.some((x, k) => k !== j && ulNm(x.name) === ulNm(name))) return A().ivT(`Có hai dòng cùng tên ${name}. Sửa cho khác nhau rồi mới ghi khoản ứng`);
   b.disabled = true; const dirty = S.ulDirty, now = Date.now(), M = cach(), W = A();
   try {
-    const d = { kind: "exp", ...(S.br ? { br: S.br } : {}), cat: UL_CAT, amount: n, method: M, note: "Ứng lương " + name, at: W.dateAt($("#icd").value), paid: true, paidAt: now, paidBy: W.me || "", paidByName: W.myNm(), emp: name, adv: 1, by: W.me || "", byName: W.myNm() };
+    const d = { kind: "exp", ...(S.br ? { br: S.br } : {}), cat: UL_CAT, amount: n, method: M, note: "Ứng lương " + name, at: W.dateAt($("#icd").value), paid: true, paidAt: W.dateAt($("#icd").value), paidBy: W.me || "", paidByName: W.myNm(), emp: name, adv: 1, by: W.me || "", byName: W.myNm() };
     const ref = W.db.collection("capital").doc(); await ref.set(d); W.CAPS = [{ ...d, id: ref.id }, ...W.CAPS.filter((y) => y.id !== ref.id)];
     if (!W.EXM.emps.some((x) => ulNm(x.name) === ulNm(name) && (x.br || "") === (S.br || ""))) await W.persist();
     if (W.EXS === S) { W.exRecalc(); W.exDraw(); if (dirty === false) W.dirty = false; S.ulDirty = undefined; }

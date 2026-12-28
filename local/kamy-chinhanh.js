@@ -305,11 +305,12 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
   function closed() { const b = backTo; if (!b) return; backTo = ""; setTimeout(() => { if (!$("#ov.on") && A().BRS[b]) { C().BRT = "cost"; C().brView(b); } }, 0); }
   function costTab(id, q) {
     const [f, t] = C().rng("br"), S = costSum(DB(), caps(), id, f, t), can = !mine() && R("i_edit");
-    const L = S.L.filter((x) => (!CT || (CT === "sal") === (x.cat === SAL)) && (!q || C().norm([x.cat, x.note, x.emp].join(" ")).includes(q))).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const TT = window.kpTt, D0 = DB(), src = TT?.kt ? TT.list(caps().filter((x) => x.kind === "exp" && x.status !== "deleted" && capBr(D0, x) === id), f, t) : S.L;
+    const L = src.filter((x) => (!CT || (CT === "sal") === (x.cat === SAL)) && (!q || C().norm([x.cat, x.note, x.emp].join(" ")).includes(q))); if (TT?.kt !== "paid") L.sort((a, b) => (b.at || 0) - (a.at || 0));
     const chip = (v, l) => `<button data-cncf="${v}" class="${CT === v ? "on" : ""}">${l}</button>`;
     return `${C().dateCtl("br")}<div class="kp"><div><b class="money">${money(S.exp)}</b><span>chi phí</span></div><div><b class="money">${money(S.sal)}</b><span>lương nhân viên</span></div><div><b class="money">${money(S.exp + S.sal)}</b><span>tổng chi của chi nhánh</span></div>${S.due ? `<div><b class="money pos">${money(S.due)}</b><span>chưa thanh toán</span></div>` : ""}</div>
-<div class="row nopdf" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${can ? '<button class="btn" data-cncapnew="exp">+ Ghi chi phí</button><button class="btn g" data-cncapnew="sal">👥 Ghi lương</button>' : ""}<div class="seg">${chip("", "Tất cả")}${chip("exp", "Chi phí")}${chip("sal", "Lương")}</div></div>
-<div class="hint" style="margin:0 0 6px">${vn(L.length)} khoản. Phí chuyển hàng từ kho tổng sang tính cho chi nhánh này.</div>${L.slice(0, 300).map((x) => `<div class="pr" ${mine() ? "" : `data-cncap="${h(x.id)}" role="button" tabindex="0"`} style="width:100%;grid-template-columns:minmax(0,1fr) auto${mine() ? "" : ";cursor:pointer"}"><div><div class="nm">${h(x.cat || "Chi phí")}${x.emp ? " · " + h(x.emp) : ""}</div><div class="sb">${C().capPaid(x) ? "" : '<b class="pos">Chưa thanh toán</b> · '}${C().when(x.at)}${x.note && !x.emp ? " · " + h(x.note) : ""}</div></div><b class="money">${money(x.amount)}</b></div>`).join("") || '<div class="hint">Chưa có khoản nào trong thời gian này.</div>'}`;
+<div class="row nopdf" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${can ? '<button class="btn" data-cncapnew="exp">+ Ghi chi phí</button><button class="btn g" data-cncapnew="sal">👥 Ghi lương</button>' : ""}<div class="seg">${chip("", "Tất cả")}${chip("exp", "Chi phí")}${chip("sal", "Lương")}</div></div>${TT ? TT.loc() : ""}
+<div class="hint" style="margin:0 0 6px">${vn(L.length)} khoản. Phí chuyển hàng từ kho tổng sang tính cho chi nhánh này.</div>${L.slice(0, 300).map((x) => `<div class="pr" ${mine() ? "" : `data-cncap="${h(x.id)}" role="button" tabindex="0"`} style="width:100%;grid-template-columns:minmax(0,1fr) auto${mine() ? "" : ";cursor:pointer"}"><div><div class="nm">${h(x.cat || "Chi phí")}${x.emp ? " · " + h(x.emp) : ""}</div><div class="sb">${TT ? TT.chu(x) : C().capPaid(x) ? "" : '<b class="pos">Chưa thanh toán</b> · '}${C().when(x.at)}${x.note && !x.emp ? " · " + h(x.note) : ""}</div></div>${((b) => (TT ? TT.tien(x, b) : b))(`<b class="money">${money(x.amount)}</b>`)}</div>`).join("") || '<div class="hint">Chưa có khoản nào trong thời gian này.</div>'}`;
   }
   // Ô "Của nơi nào" ở form ghi khoản chi
   function capPlace(E, pre, K) {
@@ -399,7 +400,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     })());
     return false;
   }
-  window.kpCn = { form, nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
+  window.kpCn = { veLai: () => { backTo = C().BRC; }, ve: () => C().brTab(), form, nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
   // Dữ liệu tới trước khi file này chạy: app giữ tạm ở kpCnQ
   for (const [k, L] of Object.entries(window.kpCnQ || {})) k === "picks" ? C().setPK(setPicks(L)) : C().setCM(setChat(L));
   setInterval(() => { g(work); g(tiles); lost(); }, 1500);

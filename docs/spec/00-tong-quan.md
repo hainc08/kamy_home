@@ -356,3 +356,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-073 | Tìm kiếm trên thanh, chọn ngân hàng khi quét QR | `06` BR-GM-24 |
 | CR-074 | Xuất Excel ở mọi mục | `06` mục 6.7 |
 | CR-075 | Ẩn phần sản xuất | `06` mục 6.7 |
+| CR-076 | Thanh toán từng khoản chi phí, ngày trả | `04` mục 4.2b, `05` mục 5.5 |
