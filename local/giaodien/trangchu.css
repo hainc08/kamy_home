@@ -13,7 +13,7 @@
 .gd #gdhd{display:none}
 .gd #gdnh .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 @media(max-width:1023px){
-  .gd #gdnh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gd #gdnh .gdchinh{grid-column:1/-1;order:-3;min-height:48px}.gd #gdnh .gdin{order:-2}.gd #gdnh .gdpdf{grid-column:1/-1;order:1}
+  .gd #gdnh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gd #gdnh .gdchinh{grid-column:1/-1;order:-3;min-height:48px}.gd #gdnh .gdin{order:-2}.gd #gdnh .gdpdf{order:1}
   .gd #v-kho>#cnwork{margin:0 0 4px}
 }
 @media(min-width:1024px){

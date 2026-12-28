@@ -5,7 +5,7 @@
 
 // Tách từ; giữ riêng phần dấu để "lần này" không khớp khách "Lan", "số lượng" không khớp "lương".
 export const words = (s) => (String(s ?? "").normalize("NFC").match(/[\p{L}\p{N}]+/gu) || []).map((w) => {
-  const d = w.normalize("NFD"), f = d.replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+  const d = w.normalize("NFD"), f = d.replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/^([hklmst]|qu)y$/, "$1i"); // "kì" và "kỳ", "lí" và "lý" là một
   return { w, f, m: [...(d.match(/[\u0300-\u036f]/g) || []), ...(/[đĐ]/.test(w) ? ["-"] : [])].sort().join("") };
 });
 // a là chữ người dùng gõ, b là tên đang có: gõ không dấu thì khớp mọi dấu; tên lưu không dấu thì cần từ hai từ trở lên.

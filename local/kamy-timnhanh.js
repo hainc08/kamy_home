@@ -8,6 +8,7 @@ const g = (f, d) => { try { const v = f(); return v === undefined ? d : v; } cat
 const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (s, r = document) => r.querySelector(s), A = () => window.KPAPP, N = () => window.KPTN, C = () => window.KPCNA;
 const R = (k) => !!g(() => A().R(k), false), here = () => g(() => A().myBr(), "") || "", raw = (c) => g(() => window.kpRaw(c), {}) || {};
+const an = (p) => !!window.kpAn?.(p); // phần đang ẩn trong Cài đặt (CR-075)
 const live = (x) => x && x.status !== "deleted" && !x.deleted, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const STAGE = { cat: ["✂️", "Tổ cắt"], theu: ["🪡", "In, thêu"], may: ["🧵", "Nhà may"], giat: ["🫧", "Xưởng giặt"], ht: ["✨", "Hoàn thiện"] };
 
@@ -28,8 +29,8 @@ function ents() {
   }
   if (br) return L; // tài khoản chi nhánh: các loại dưới đây thuộc cửa hàng chính
   if (R("m_view")) for (const [id, u] of Object.entries(g(() => A().MU, {}))) if (live(u) && u.name) { const [ic, t] = STAGE[u.stage] || ["🏭", "Xưởng"]; add("u", id, ic, t, [u.name, u.phone], { hint: [u.stage], all: true, debt: "Công nợ, tiền công " + t.toLowerCase(), open: (no) => (no ? N().debtUnit(id) : N().mUnitView(id)) }); }
-  const fab = g(() => N().fabCan(), false), inv = R("i_view") || R("i_edit");
-  if (fab) for (const [id, m] of Object.entries(g(() => A().MATS, {}))) if (live(m)) add("m", id, m.fab ? "🧵" : "🔩", m.fab ? "Mã vải" : "Nguyên vật liệu", [m.code || id, m.name], { code: true, name: cn(m.code || id, m.name), hint: [m.fab ? "vai" : "nvl"], open: () => (m.fab ? N().fabView(id) : N().matView(id)) });
+  const fab = g(() => N().fabCan(), false), inv = (R("i_view") || R("i_edit")) && !(an("nvl") && an("vai"));
+  if (fab || (!an("nvl") && (R("i_view") || R("f_edit")))) for (const [id, m] of Object.entries(g(() => A().MATS, {}))) if (live(m) && !an(m.fab ? "vai" : "nvl")) add("m", id, m.fab ? "🧵" : "🔩", m.fab ? "Mã vải" : "Nguyên vật liệu", [m.code || id, m.name], { code: true, name: cn(m.code || id, m.name), hint: [m.fab ? "vai" : "nvl"], open: () => (m.fab ? N().fabView(id) : N().matView(id)) });
   if (inv) for (const [id, s] of Object.entries(g(() => A().MSUP, {}))) if (live(s) && s.name) add("s", id, "🏭", "Nhà cung cấp vải, NVL", [s.name, s.phone], { hint: ["ncc"], debt: "Công nợ nhà cung cấp vải, NVL", open: () => N().supView(id) });
   if (g(() => N().brOK(), false)) for (const [id, b] of Object.entries(g(() => A().BRS, {}))) if (live(b) && b.name) add("b", id, "🏬", "Chi nhánh", [b.name], { hint: ["cn"], all: true, open: () => { g(() => { C().BRT = "stock"; }); C().brView(id); } });
   if (R("k_view") || R("i_view")) for (const [id, x] of Object.entries(raw("carriers"))) if (live(x) && x.name) add("v", id, "🚚", "Đơn vị vận chuyển", [x.name, x.phone], { hint: ["vc"], debt: "Công nợ vận chuyển", open: () => window.kpVc.view(id) });
@@ -47,13 +48,17 @@ function slips(text) {
 }
 
 /* ---------- màn hình, tính năng ---------- */
+// Mở Cài đặt rồi cuộn tới phần có tiêu đề khớp
+const cai = (re) => async () => { N().openSettings(); for (let i = 0; i < 20; i++) { await wait(80); const x = [...document.querySelectorAll("#setw h3,#setw h2,#setw summary,#setw #kpchk b")].find((e) => re.test(e.textContent) && e.offsetParent); if (x) { x.closest("details")?.setAttribute("open", ""); return x.scrollIntoView({ block: "start" }); } } };
 const btn = (s) => { const b = $(s); return !!b && !b.hidden; }; // ô ở trang chủ: app đã tự ẩn theo quyền
 function screens() {
   const L = [], br = here(), add = (k, ic, name, ph, ok, open) => { if (g(ok, false)) L.push({ k: "f|" + k, ic, name, sub: "Mở màn", ph: [name, ...ph], open }); };
   const chung = () => {
     add("hd", "📖", "Hướng dẫn sử dụng", ["hướng dẫn", "cách dùng"], () => true, () => N().openGuide());
-    add("cd", "⚙️", "Cài đặt", ["cỡ chữ", "đổi màu", "tên shop", "mật mã", "sao lưu"], () => true, () => N().openSettings());
+    add("cd", "⚙️", "Cài đặt", ["cỡ chữ", "đổi màu", "tên shop", "mật mã", "ngôn ngữ", "tiếng anh", "đăng xuất", "đổi mật khẩu", "ẩn mục", "ẩn các mục không dùng"], () => true, () => N().openSettings());
     add("tb", "🔔", "Lịch sử thông báo", ["thông báo"], () => !br, () => N().ntHist());
+    add("ud", "🧩", "Ứng dụng hay dùng, máy tính", ["ứng dụng", "máy tính", "tiện ích", "zalo", "gmail", "facebook", "google trang tính", "excel"], () => window.musOpen, () => window.musOpen());
+    add("nhac", "🎵", "Nghe nhạc", ["nhạc", "youtube", "mở nhạc"], () => window.musOpen, () => window.musOpen("yt"));
   };
   if (br) { // đúng các ô và menu mà màn chi nhánh đang cho người này thấy
     const w = document.createElement("div"); w.innerHTML = g(() => window.kpCn.nav("stock", br), "");
@@ -65,29 +70,42 @@ function screens() {
   }
   g(() => N().hgoUpd());
   const ty = (t) => () => N().canType(t), slip = (t) => () => { N().show("phieu"); N().setType(t); }, go = (r) => () => N().exGo(r, async (v) => { if (v) N().show(v); return true; }), tap = (s) => () => { N().show("kho"); $(s).click(); };
-  const inv = () => R("i_view") || R("i_edit"), db = (x) => () => N().dbList(x), vw = (v) => () => N().viewOk(v), kv = () => N().pv.partners;
+  const inv = () => R("i_view") || R("i_edit"), nl = () => inv() && !an("nvl"), db = (x) => () => N().dbList(x), vw = (v) => () => N().viewOk(v), kv = () => N().pv.partners;
   add("ban", "🛒", "Bán hàng", ["xuất bán", "lên đơn"], ty("out"), slip("out")); add("nhap", "📥", "Nhập hàng", ["nhập kho"], ty("in"), slip("in"));
   add("tra", "↩️", "Khách trả hàng", ["khách trả", "đổi trả"], ty("ret"), slip("ret")); add("trancc", "📤", "Trả hàng nhà cung cấp", ["trả hàng ncc", "trả ncc"], ty("rets"), slip("rets"));
-  add("sap", "📋", "Phiếu sắp hàng", ["sắp hàng", "soạn hàng"], ty("pick"), slip("pick")); add("tl", "🏷️", "Bán thanh lý", ["thanh lý"], () => btn("#gtl"), tap("#gtl"));
+  add("sap", "📋", "Phiếu sắp hàng", ["sắp hàng", "soạn hàng"], ty("pick"), slip("pick")); add("tl", "🏷️", "Bán thanh lý", ["thanh lý", "kho hàng hỏng", "bán hàng hỏng"], () => btn("#gtl"), tap("#gtl"));
   add("ton", "👕", "Hàng tồn kho", ["tồn kho", "kho hàng", "hàng tồn", "mã hàng"], () => true, () => { N().show("kho"); $("#tjump")?.click(); }); add("mamoi", "➕", "Tạo mã hàng mới", ["tạo mã hàng", "tạo mã", "thêm mã"], () => btn("#knew"), tap("#knew"));
   add("khach", "👤", "Khách hàng, nhà cung cấp", ["khách hàng", "khách", "danh bạ", "ncc", "nhà cung cấp"], vw("khach"), () => N().show("khach")); add("don", "🧾", "Đơn hàng", ["đơn", "lịch sử đơn"], vw("don"), () => N().show("don"));
   add("tien", "💳", "Thanh toán", ["thu chi", "lịch sử thanh toán", "chuyển khoản", "chứng từ"], vw("tien"), () => N().show("tien")); add("bc", "📊", "Báo cáo", ["doanh thu", "lợi nhuận", "lãi lỗ", "bán chạy"], vw("baocao"), () => N().show("baocao"));
-  add("bccat", "✂️", "Báo cáo cắt vải", ["hao hụt vải", "vải thừa"], vw("baocao"), go({ what: "fcut" })); add("ks", "📒", "Kết sổ cuối ngày", ["kết sổ", "chốt sổ", "đếm tiền"], () => btn("#gks"), tap("#gks"));
+  add("bccat", "✂️", "Báo cáo cắt vải", ["hao hụt vải", "vải thừa"], () => N().viewOk("baocao") && !an("vai") && !an("sx"), go({ what: "fcut" })); add("ks", "📒", "Kết sổ cuối ngày", ["kết sổ", "chốt sổ", "đếm tiền"], () => btn("#gks"), tap("#gks"));
   add("bg", "💬", "Bàn giao", ["tin nhắn", "nhắn tin"], vw("chat"), () => N().show("chat")); add("nv", "🧑‍💼", "Nhân viên", ["phân quyền", "tài khoản"], () => A().admin, () => N().show("nhanvien"));
   add("no1", "💵", "Khách đang nợ", ["công nợ khách", "công nợ khách hàng", "khách nợ", "công nợ", "ai đang nợ", "thu nợ"], kv, db("customer")); add("no2", "💵", "Công nợ nhà cung cấp hàng", ["công nợ nhà cung cấp", "công nợ ncc", "nợ ncc", "công nợ"], kv, db("supplier"));
-  add("no3", "💵", "Công nợ nhà cung cấp vải", ["công nợ vải", "nợ vải", "công nợ ncc vải", "công nợ"], () => kv() && inv(), db("fab")); add("no4", "💵", "Công nợ nhà cung cấp phụ liệu", ["công nợ nvl", "công nợ phụ liệu", "công nợ"], () => kv() && inv(), db("npl"));
-  add("no5", "💵", "Công nợ tiền công gia công", ["công nợ nhà may", "công nợ xưởng", "tiền công", "nợ tiền công", "công nợ gia công", "công nợ"], () => kv() && R("m_view"), db("gc")); add("no6", "💵", "Khách chi nhánh đang nợ", ["công nợ chi nhánh"], () => kv() && N().brOK() && Object.values(A().BRS).some(live), db("brc"));
+  add("no3", "💵", "Công nợ nhà cung cấp vải", ["công nợ vải", "nợ vải", "công nợ ncc vải", "công nợ"], () => kv() && inv() && !an("vai"), db("fab")); add("no4", "💵", "Công nợ nhà cung cấp phụ liệu", ["công nợ nvl", "công nợ phụ liệu", "công nợ"], () => kv() && nl(), db("npl"));
+  add("no5", "💵", "Công nợ tiền công gia công", ["công nợ nhà may", "công nợ xưởng", "tiền công", "nợ tiền công", "công nợ gia công", "công nợ"], () => kv() && R("m_view") && !an("gc"), db("gc")); add("no6", "💵", "Khách chi nhánh đang nợ", ["công nợ chi nhánh"], () => kv() && N().brOK() && Object.values(A().BRS).some(live), db("brc"));
   add("sx", "🏭", "Khu vực sản xuất", ["sản xuất", "xưởng"], ty("prod"), go({ what: "prod" }));
   for (const [st, ph] of [["cat", ["cắt hàng", "báo cắt", "kho cắt"]], ["theu", ["in thêu", "in", "thêu"]], ["may", ["nhà may", "xưởng may"]], ["giat", ["giặt", "xưởng giặt"]], ["ht", ["hoàn thiện"]]]) add("sx-" + st, STAGE[st][0], g(() => A().STG[st], STAGE[st][1]), ph, ty("prod"), go({ what: "stage", stage: st }));
   add("pcat", "✂️", "Phiếu cắt hàng", ["phiếu cắt", "chờ cắt"], () => R("m_view"), go({ what: "cut_orders" }));
   add("vai", "🧵", "Vải", ["tồn vải", "kho vải", "cây vải"], () => N().fabCan(), () => N().fabHub("ton")); add("nvai", "🧵", "Nhập vải", ["mua vải"], () => N().fabCan() && R("f_edit"), () => N().fabForm(null));
   add("kkvai", "📏", "Kiểm kê vải", ["kiểm vải"], () => N().fabCan() && R("f_edit"), () => N().fabCount()); add("xvai", "📤", "Trả vải, bán vải", ["trả vải", "bán vải", "xuất vải"], () => N().fabCan() && R("f_edit"), () => N().fabXOut());
-  add("nvl", "🔩", "Nguyên vật liệu", ["nvl", "phụ liệu", "nguyên phụ liệu"], inv, go({ what: "nvl" })); add("nnvl", "🔩", "Nhập NVL", ["nhập nguyên vật liệu", "nhập phụ liệu", "mua nvl", "mua nguyên vật liệu"], () => btn("#gnvl"), tap("#gnvl"));
-  add("ncc2", "🏭", "Nhà cung cấp vải, NVL", ["ncc vải", "ncc nvl", "nhà cung cấp vải", "nhà cung cấp nvl"], inv, go({ what: "sup" })); add("gv", "🧮", "Giá thành, giá vốn", ["giá thành", "giá vốn"], inv, go({ what: "cost" }));
-  add("cp", "💰", "Chi phí, vốn", ["chi phí", "góp vốn", "tồn quỹ", "rút tiền", "vốn"], inv, go({ what: "capital" })); add("luong", "💵", "Lương nhân viên", ["lương", "trả lương", "bảng lương"], () => R("i_edit"), () => N().salAI({}));
+  add("nvl", "🔩", "Nguyên vật liệu", ["nvl", "phụ liệu", "nguyên phụ liệu"], nl, go({ what: "nvl" })); add("nnvl", "🔩", "Nhập NVL", ["nhập nguyên vật liệu", "nhập phụ liệu", "mua nvl", "mua nguyên vật liệu"], () => btn("#gnvl"), tap("#gnvl"));
+  add("ncc2", "🏭", "Nhà cung cấp vải, NVL", ["ncc vải", "ncc nvl", "nhà cung cấp vải", "nhà cung cấp nvl"], nl, go({ what: "sup" })); add("gv", "🧮", "Giá thành, giá vốn", ["giá thành", "giá vốn"], () => inv() && !an("gt"), go({ what: "cost" }));
+  add("cp", "💰", "Chi phí, vốn", ["chi phí", "góp vốn", "rút tiền", "vốn", "khoản chi", "chi đầu tư"], inv, go({ what: "capital" })); add("luong", "💵", "Lương nhân viên", ["lương", "trả lương", "bảng lương"], () => R("i_edit"), () => N().salAI({}));
   add("tq", "📊", "Tổng quan kinh doanh", ["tổng quan", "vốn thực tế", "tài sản"], () => btn("#tov"), tap("#tov")); add("cn", "🏬", "Chi nhánh cửa hàng", ["chi nhánh", "chuyển hàng chi nhánh"], () => btn("#gbr"), tap("#gbr"));
   add("vc", "🚚", "Đơn vị vận chuyển", ["vận chuyển", "nhà xe", "phí ship"], () => window.kpVc && kv(), () => window.kpVc.open());
   add("ph", "🗑️", "Phiếu đã hủy, xóa, sửa", ["phiếu đã hủy", "phiếu đã xóa", "phiếu đã sửa"], () => window.kpPhieu && (A().isOwn || A().admin), () => window.kpPhieu.open());
+  // CR-073: các màn trước đây chỉ vào được bằng nút
+  add("dk", "📥", "Nhập tồn đầu kỳ", ["tồn kho đầu kỳ", "tồn đầu kỳ", "hàng đầu kỳ", "số dư đầu kỳ", "đầu kỳ", "nhập tồn kho", "nhập tồn từ excel"], () => btn("#gopen"), tap("#gopen"));
+  add("nocu", "📒", "Nhập nợ cũ", ["nợ cũ", "nợ đầu kỳ", "công nợ đầu kỳ", "công nợ cũ", "sổ nợ"], () => N().noCu() > 0, () => window.ndBulk());
+  add("quy", "💰", "Tồn quỹ, tiền đang có", ["tồn quỹ", "tiền mặt", "tồn quỹ đầu kỳ", "quỹ đầu kỳ", "tiền đang có"], () => N().quyOk(), () => N().tqView());
+  add("hong", "🧾", "Hàng hỏng, lỗi", ["hàng hỏng", "hàng lỗi", "hao hụt"], () => R("m_view"), () => N().dmgView());
+  add("catdi", "✂️", "Hàng cắt giao đi", ["giao hàng cắt", "hàng cắt xong", "cắt giao đi"], () => R("m_view"), () => N().cutView());
+  add("cay", "🧵", "Từng cây vải", ["cây vải", "danh sách cây vải"], () => N().fabCan(), () => N().fabHub("cay"));
+  add("tv", "🧵", "Theo dõi vải", ["theo dõi vải", "vải đã dùng"], () => btn("#kptv"), async () => { N().show("kho"); g(() => window.kpGd.mode("kho")); await wait(120); $("#kptv").scrollIntoView({ block: "start" }); });
+  add("lsnvl", "📜", "Lịch sử dùng nguyên vật liệu", ["lịch sử nvl", "tiêu hao nvl", "lịch sử tiêu hao"], nl, () => N().matHist(""));
+  add("lscs", "🕘", "Lịch sử chỉnh sửa", ["lịch sử sửa", "nhật ký", "ai sửa"], () => btn("#gkph"), tap("#gkph"));
+  add("kt", "⚠️", "Cần kiểm tra số liệu", ["cần kiểm tra", "số liệu lệch", "kiểm tra số liệu"], () => window.kpCanKT && (A().isOwn || A().admin), cai(/kiểm tra/i));
+  add("sl", "💾", "Sao lưu, khôi phục dữ liệu", ["sao lưu", "khôi phục", "xuất toàn bộ ra excel", "tải dữ liệu"], () => A().isOwn, cai(/sao lưu/i));
+  add("qr", "🔍", "Quét mã QR", ["quét qr", "mã qr", "quét mã"], () => btn("#gdqr"), () => $("#gdqr").click());
   chung(); return L;
 }
 
@@ -111,6 +129,7 @@ async function open(k, src) {
   const inp = [$("#cin"), $("#cnin")].filter((i) => i && i.value), keep = inp.map((i) => i.value); // tin đang viết dở vẫn giữ lại, không hỏi
   inp.forEach((i) => { i.value = ""; }); let ok; try { ok = await A().leaveOk("Tiếp tục"); } finally { inp.forEach((i, n) => { i.value = keep[n]; }); }
   if (!ok) return;
+  if (window.kpTim?.mo()) await window.kpTim.dong();
   if ($("#v-nhac.musov")) { window.musClose(false); await wait(450); } // app lùi lịch sử trình duyệt, đợi xong mới mở màn
   if ($("#ov.on")) A().close();
   BOX.forEach((b) => { b.last = null; b.el.hidden = true; });
@@ -118,17 +137,17 @@ async function open(k, src) {
 }
 
 const BOX = new Map(); // ô nhập → khung nút
-const INP = { mci: 5, cin: 4, cnin: 4 };
+const INP = { mci: 5, cin: 4, cnin: 4, gdti: 14 }; // gdti: ô tìm kiếm trên thanh xanh (kamy-tim.js, CR-073), để trống thì liệt kê mọi mục mở được
 function draw(id) {
   const i = document.getElementById(id); let b = BOX.get(id);
   if (!i || !i.offsetParent) { if (b) { b.last = null; b.el.hidden = true; } return; }
   if (!b || !b.el.isConnected) {
     const el = document.createElement("div"); el.className = "kptnl nopdf"; el.hidden = true; el.dataset.for = id;
-    if (id === "mci") i.closest(".bar").insertAdjacentElement("afterend", el); else { el.classList.add("up"); i.parentElement.style.position ||= getComputedStyle(i.parentElement).position === "static" ? "relative" : ""; i.parentElement.appendChild(el); }
+    if (id === "gdti") $("#gdtkq").prepend(el); else if (id === "mci") i.closest(".bar").insertAdjacentElement("afterend", el); else { el.classList.add("up"); i.parentElement.style.position ||= getComputedStyle(i.parentElement).position === "static" ? "relative" : ""; i.parentElement.appendChild(el); }
     BOX.set(id, (b = { el, last: null }));
   }
   const v = i.value.trim(); if (v === b.last) return; b.last = v;
-  const L = v ? look(v, true) : []; b.el.innerHTML = html(L, INP[id]); b.el.hidden = !L.length; b.el.scrollTop = 0;
+  const L = v ? look(v, true) : id === "gdti" && g(() => A().loaded, false) ? (index(), IX.F.map((x) => item(x.e, false))) : []; b.el.innerHTML = html(L, v ? INP[id] : 99); b.el.hidden = !L.length; b.el.scrollTop = 0;
   if (L.length && id === "mci") { const V = window.visualViewport, end = V ? V.offsetTop + V.height : innerHeight, r = b.el.getBoundingClientRect(), w = $("#v-nhac.musov"); if (w && r.bottom > end) w.scrollTop += r.bottom - end + 8; }
 }
 const redraw = () => { for (const id in INP) { const b = BOX.get(id); if (b) b.last = null; draw(id); } };

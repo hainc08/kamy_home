@@ -1,0 +1,19 @@
+/* Tìm kiếm ngay trên thanh đầu (CR-073). Nằm trên bảng trượt, dưới hộp hỏi (#ov2 40) và thông báo */
+.gd #gdtk{position:fixed;inset:0;z-index:36;background:rgba(18,35,61,.5)}
+.gd .tkhop{display:flex;flex-direction:column;height:100%;background:var(--nen);color:var(--chu)}
+.gd .tkdau{flex:none;display:flex;align-items:center;height:56px;padding:0 4px;background:var(--ac);color:#fff}
+.gd #gdtk .ib{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:6px;background:none;color:inherit}.gd #gdtk [hidden]{display:none!important}
+.gd #gdti{flex:1;min-width:0;height:44px;padding:0 4px;border:0;border-radius:0;background:none;color:#fff;font:400 17px/1.3 var(--font);outline:none;box-shadow:none}.gd #gdti::placeholder{color:#fff;opacity:.85}
+.gd .tkdau :is(button):focus-visible{outline-color:#fff;outline-offset:-3px}
+.gd .tkthan{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.gd .tkthan>*{flex:none}.gd .trong .tkai{order:-1;border-bottom:1px solid var(--vien);margin-bottom:12px}.gd .trong .kptn small{display:none}
+.gd .tkten{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--chu-2)}
+.gd #gdtkq .kptnl{gap:0;margin:0}.gd #gdtkq .kptnl>div:not([hidden]){gap:0}
+.gd #gdtkq .kptn{min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--vien);border-radius:0;background:none;color:var(--chu)}.gd #gdtkq .kptn:hover{background:var(--nen-2)}
+.gd #gdtkq .kptn b{font-weight:500;color:var(--chu)}.gd #gdtkq .kptn :is(small,em){color:var(--chu-2);font-weight:400}.gd #gdtkq .kptn i{color:var(--ac);width:24px;text-align:center}
+.gd #gdtkq .kptnm{min-height:44px;color:var(--ac);font-size:15px}
+.gd .tkkhong{margin:12px 0;font-size:15px}.gd #gdtkq .kptnl:not([hidden])~.tkkhong{display:none}
+.gd .tkai{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;background:none;color:var(--ac);font:500 16px/1.35 var(--font);text-align:left;overflow-wrap:anywhere;cursor:pointer}.gd .tkai svg{flex:none;width:24px;height:22px}.gd .tkai span{min-width:0}
+@media(min-width:1024px){
+  .gd #gdtk{padding:8px 16px 16px}.gd .tkhop{width:min(680px,100%);height:auto;max-height:min(720px,100%);margin:0 auto;border-radius:8px;overflow:hidden}
+}

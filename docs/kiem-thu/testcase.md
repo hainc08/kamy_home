@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 706 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 728 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -570,6 +570,25 @@ File `test/ui/z-ai.mjs`, 5 ca.
 | AI-05 | CR-035 | Vừa | Trò chuyện: chữ hiện dần; công cụ trong mục Nghe nhạc chạy được | Đã bật AI | Gọi trò chuyện; hỏi “nhac nhe” | Trả lời đủ câu; công cụ mở nhạc được gọi |
 | AI-06 | CR-035 | Vừa | Lệnh “thêm nhân viên” mở màn Nhân viên và chỉ chỗ làm, không lỗi | Đã bật AI | Gõ “them nhan vien a” | Màn Nhân viên và lời nhắc |
 
+## Ẩn phần sản xuất, vải, nguyên vật liệu cho shop chỉ mua bán (CR-075)
+
+File `test/ui/z-anmuc.mjs`, 12 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SO-01a | CR-070 | Cao | Nhà gia công: mục Đang cầm và Tổng thể, bảng khớp số đang cầm và tiền công (pc) | Xưởng May nhận 100 rồi 50, trả 80, hỏng 2, đã trả 1.300.000, trừ đền 90.000 | Mở nhà gia công; bấm Tổng thể công nợ; bấm một dòng | Mục đầu: còn cầm 68; mục sau: đã trả ở trên, chưa trả ở dưới, tổng 1.620.000; dòng mở phiếu |
+| SO-01b | CR-070 | Cao | Nhà gia công: mục Đang cầm và Tổng thể, bảng khớp số đang cầm và tiền công (phone) | Xưởng May nhận 100 rồi 50, trả 80, hỏng 2, đã trả 1.300.000, trừ đền 90.000 | Mở nhà gia công; bấm Tổng thể công nợ; bấm một dòng | Mục đầu: còn cầm 68; mục sau: đã trả ở trên, chưa trả ở dưới, tổng 1.620.000; dòng mở phiếu |
+| SO-02a | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (pc) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
+| SO-02b | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (phone) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
+| SO-03 | CR-070 | Cao | Nhân viên không có quyền tiền công xưởng: bảng nhà gia công không có tiền | Nhân viên chỉ có quyền xem sản xuất | Mở nhà gia công, mục Tổng thể | Có mã, số lượng, ngày; không có đơn giá, tiền, lần trả tiền |
+| AMU-01a1 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện mới, có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
+| AMU-01b1 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện cũ, có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
+| AMU-01a2 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện mới, không có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
+| AMU-01b2 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện cũ, không có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
+| AMU-02 | CR-075 | Cao | Cài đặt: Ẩn hết hỏi trước khi còn hàng ở xưởng, còn nợ; lưu xong áp ngay, mở lại Cài đặt vẫn nhớ, bấm lần nữa hiện lại | Còn hàng ở xưởng, còn nợ tiền công | Cài đặt, Ẩn hết phần sản xuất, Lưu | Báo số còn dở, đồng ý mới ẩn |
+| AMU-03 | CR-075 | Cao | Chỉ ẩn Vải: sản xuất, nguyên vật liệu vẫn còn; tìm nhanh không ra màn đã ẩn; ẩn Sản xuất kiểu cũ (types prod) vẫn hiểu | Admin | Ẩn vải; tìm nhập vải | Chỉ vải bị ẩn |
+| AMU-04 | CR-075 | Vừa | Nhân viên mở app khi shop đã ẩn: áp ngay từ lần mở đầu | Shop đã ẩn hết | Nhân viên đăng nhập | Không thấy sản xuất |
+
 ## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
 
 File `test/ui/z-chonlo.mjs`, 11 ca.
@@ -642,15 +661,10 @@ File `test/ui/z-cuoc.mjs`, 6 ca.
 
 ## Danh bạ dưới Trang chủ, số đỏ giao dịch mới (CR-071)
 
-File `test/ui/z-danhba.mjs`, 9 ca.
+File `test/ui/z-danhba.mjs`, 4 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| SO-01a | CR-070 | Cao | Nhà gia công: mục Đang cầm và Tổng thể, bảng khớp số đang cầm và tiền công (pc) | Xưởng May nhận 100 rồi 50, trả 80, hỏng 2, đã trả 1.300.000, trừ đền 90.000 | Mở nhà gia công; bấm Tổng thể công nợ; bấm một dòng | Mục đầu: còn cầm 68; mục sau: đã trả ở trên, chưa trả ở dưới, tổng 1.620.000; dòng mở phiếu |
-| SO-01b | CR-070 | Cao | Nhà gia công: mục Đang cầm và Tổng thể, bảng khớp số đang cầm và tiền công (phone) | Xưởng May nhận 100 rồi 50, trả 80, hỏng 2, đã trả 1.300.000, trừ đền 90.000 | Mở nhà gia công; bấm Tổng thể công nợ; bấm một dòng | Mục đầu: còn cầm 68; mục sau: đã trả ở trên, chưa trả ở dưới, tổng 1.620.000; dòng mở phiếu |
-| SO-02a | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (pc) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
-| SO-02b | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (phone) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
-| SO-03 | CR-070 | Cao | Nhân viên không có quyền tiền công xưởng: bảng nhà gia công không có tiền | Nhân viên chỉ có quyền xem sản xuất | Mở nhà gia công, mục Tổng thể | Có mã, số lượng, ngày; không có đơn giá, tiền, lần trả tiền |
 | DB-01a | CR-071 | Cao | Danh bạ: đủ khách, chi nhánh, NCC, nhà gia công; có giao dịch mới thì hiện số đỏ và lên đầu, mở xem thì hết (pc) | Đã dùng app từ trước | Bán hai đơn cho Khách Một từ máy khác; bấm vào Khách Một; quay lại | Hiện số 2, đứng đầu; mở xem xong hết số; tải lại trang vẫn hết |
 | DB-01b | CR-071 | Cao | Danh bạ: đủ khách, chi nhánh, NCC, nhà gia công; có giao dịch mới thì hiện số đỏ và lên đầu, mở xem thì hết (phone) | Đã dùng app từ trước | Bán hai đơn cho Khách Một từ máy khác; bấm vào Khách Một; quay lại | Hiện số 2, đứng đầu; mở xem xong hết số; tải lại trang vẫn hết |
 | DB-02 | CR-071 | Cao | Danh bạ theo quyền: không xem khách thì không có khách; không có quyền tiền công thì không hiện tiền | Nhân viên chỉ xem sản xuất | Mở Trang chủ | Chỉ có nhà gia công, không có số tiền |
@@ -721,6 +735,21 @@ File `test/ui/z-dot1.mjs`, 11 ca.
 | PC-04 | CR-065 | Vừa | Phiếu cắt in và xem ghi rõ số từng size | Phiếu chờ cắt có size | Mở phiếu | Có S 20 · M 30 |
 | PC-05 | CR-065 | Cao | Trang người cắt: thẻ việc ghi số từng size; màn cắt không có ô chọn công đoạn, ô gõ mã thu thành nút | Phiếu cắt có size giao cho cat1, giao diện mới | Xem thẻ việc; mở phiếu; bấm Thêm mã khác | Thẻ có S 40 · M 60; màn cắt có sẵn size; bấm nút mới hiện ô gõ mã |
 
+## Nút Xuất Excel ở mọi mục có Xuất PDF và ở các danh sách khác (CR-074)
+
+File `test/ui/z-excel.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| EXC-01a1 | CR-074 | Cao | Mỗi màn có nút Xuất Excel, bấm ra file .xlsx có số liệu (giao diện mới, phần 1/2) | Shop đủ dữ liệu | Mở từng màn, bấm Xuất Excel | Lưu một file .xlsx, không ra PDF |
+| EXC-01a2 | CR-074 | Cao | Mỗi màn có nút Xuất Excel, bấm ra file .xlsx có số liệu (giao diện mới, phần 2/2) | Shop đủ dữ liệu | Mở từng màn, bấm Xuất Excel | Lưu một file .xlsx, không ra PDF |
+| EXC-01b1 | CR-074 | Cao | Mỗi màn có nút Xuất Excel, bấm ra file .xlsx có số liệu (giao diện cũ, phần 1/2) | Shop đủ dữ liệu | Mở từng màn, bấm Xuất Excel | Lưu một file .xlsx, không ra PDF |
+| EXC-01b2 | CR-074 | Cao | Mỗi màn có nút Xuất Excel, bấm ra file .xlsx có số liệu (giao diện cũ, phần 2/2) | Shop đủ dữ liệu | Mở từng màn, bấm Xuất Excel | Lưu một file .xlsx, không ra PDF |
+| EXC-02 | CR-074 | Cao | Số trong file đúng: tồn từng ô, tiền vốn, công nợ khách; số điện thoại giữ số 0; theo đúng mã đang tìm | Kho nhiều mã | Xuất Kho, xuất Khách; tìm AO-01 rồi xuất lại | Khớp số của app |
+| EXC-03 | CR-074 | Cao | Không có quyền Xuất file thì không có nút; không có quyền Xem giá vốn thì file không có cột giá vốn | Hai nhân viên | Mở Kho, Đơn hàng | Đúng quyền |
+| EXC-04 | CR-074 | Cao | Nhân viên không có quyền Xuất file không thấy nút Excel nào | Nhân viên bán hàng | Mở Kho, Đơn, Khách, công nợ | Không có nút |
+| EXC-05 | CR-074 | Cao | Bấm Xuất Excel xong thì Xuất PDF vẫn ra PDF; phiếu bán xuất Excel đủ dòng hàng | Một phiếu bán | Mở phiếu, Xuất Excel, rồi Xuất PDF | Mỗi nút ra đúng loại file |
+
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
 File `test/ui/z-gdmoi.mjs`, 66 ca.
@@ -789,7 +818,7 @@ File `test/ui/z-gdmoi.mjs`, 66 ca.
 | GDM-74 | CR-062 | Cao | Bán vải trên điện thoại: hướng dẫn từng bước chỉ đúng nút đã gom; người giao còn nút nghe nhạc; in nhiệt không thêm lề | Màn 375px | Hỏi vị trí của Kiểm kê, nhóm khách; bật chế độ trang việc; bật chế độ in | Trả Việc khác và ô chọn; nút nhạc hiện; lề in bằng 0 |
 | GDM-75 | CR-062 | Cao | Màn cắt của người cắt không thừa lề của menu | Người cắt mở phiếu | Đo lề ở 375 và 1440px | Lề bằng 0 |
 | GDM-76 | CR-062 | Cao | Bán vải: đang soạn Khách trả lại thì mở Đơn đặt hàng NCC không mất gì, bấm Nhập vải thì hỏi trước rồi mới đổi loại | Khách trả lại đã chọn khách, gõ tiền trả | Mở Đơn đặt hàng NCC, đóng; bấm Nhập vải, chọn Không; bấm lại, chọn Bỏ; bấm Khách trả lại khi phiếu trống | Giữ khách và tiền tới khi đồng ý bỏ; phiếu trống thì đổi luôn |
-| GDM-77 | CR-066 | Cao | Thanh xanh Trang chủ: đúng thứ tự, cuộn vẫn đứng yên, bấm mở đúng chỗ; màn khác giữ thanh tiêu đề | Chủ shop, điện thoại 390px | Xem thanh, cuộn xuống, bấm từng nút, sang Kho | Tìm kiếm, Cài đặt, Hướng dẫn, Chỉ đường, Nghe nhạc, + |
+| GDM-77 | CR-066 | Cao | Thanh xanh Trang chủ: đúng thứ tự, cuộn vẫn đứng yên, bấm mở đúng chỗ; màn khác giữ thanh tiêu đề | Chủ shop, điện thoại 390px | Xem thanh, cuộn xuống, bấm từng nút, sang Kho | Tìm kiếm, Cài đặt, Ứng dụng hay dùng, Hướng dẫn, Chỉ đường, Quét QR, + |
 | GDM-79 | CR-066 | Cao | Thanh xanh ở mọi bề rộng, cỡ chữ Rất to: không tràn, đủ vùng chạm; máy tính có Tìm kiếm và + ở mọi màn | 320 đến 1440px, cỡ chữ Vừa và Rất to | Đo từng nút | Không tràn, không đè nhau, nút tối thiểu 44px |
 | GDM-80 | CR-066 | Cao | Thanh xanh theo quyền: người không được tạo mã không có dấu +; nhân viên chi nhánh giữ thanh cũ | Bán hàng không có quyền sửa mã; nhân viên chi nhánh | Đăng nhập, xem thanh trên | Không có +; chi nhánh có tên KAMY, không có thanh xanh |
 | GDM-78 | CR-062 | Thường | Shop chọn màu riêng: chữ, viền, nền nhấn viết thẳng trong app đổi theo; không chọn thì vẫn xanh chàm | Màu mặc định rồi màu tím | Mở Báo cáo, đổi màu, tìm chỗ còn xanh chàm | Mặc định có xanh chàm; đổi màu thì không còn |
@@ -870,13 +899,14 @@ File `test/ui/z-mancho.mjs`, 5 ca.
 
 ## Quét mã QR ở giao diện mới (CR-072)
 
-File `test/ui/z-maqr.mjs`, 4 ca.
+File `test/ui/z-maqr.mjs`, 5 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | QR-01a | CR-072 | Cao | Quét bằng camera: mã hàng thì mở mã đó, tắt camera (pc) | Tem có mã AO-01 | Bấm nút QR, đưa mã vào khung | Mở mã AO-01, camera tắt |
 | QR-01b | CR-072 | Cao | Quét bằng camera: mã hàng thì mở mã đó, tắt camera (phone) | Tem có mã AO-01 | Bấm nút QR, đưa mã vào khung | Mở mã AO-01, camera tắt |
 | QR-02 | CR-072 | Cao | QR ngân hàng: hiện ngân hàng, số tài khoản, số tiền, nội dung; sao chép đúng số; mã hỏng thì không hiện số | QR chuyển khoản 250.000 đ | Quét; bấm Sao chép; quét mã sai một số | Đủ thông tin; mã hỏng báo lỗi |
+| QR-04 | CR-073 | Cao | QR ngân hàng trên điện thoại: danh sách app ngân hàng, bấm thì chép số tài khoản, link không mang số tài khoản, số tiền; nhớ ngân hàng lần trước; máy tính không hiện | QR chuyển khoản | Quét; bấm Techcombank; quét lại | Đã chép số tài khoản; lần sau Techcombank đứng đầu |
 | QR-03 | CR-072 | Cao | Không cho dùng camera: báo rõ, chọn ảnh có mã vẫn đọc được; mã lạ chỉ hiện chữ; đóng bằng phím Esc | Chặn camera | Mở; chọn ảnh QR lạ có đường link | Hiện chữ, không mở link |
 
 ## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
@@ -1059,6 +1089,19 @@ File `test/ui/z-theovai.mjs`, 6 ca.
 | TV-04 | CR-060 | Cao | Nút nhanh ở chi tiết mã vải mở đúng màn, đúng mã vải; quay lại giữ thẻ đang xem | — | V3: Nhập thêm, Kiểm kê, Trả NCC hoặc bán | Mỗi nút mở đúng màn với V3 |
 | TV-05 | CR-060 | Cao | Vừa nhập, vừa dùng vải thì mục tự cập nhật; bản in có đủ mọi thẻ | Đang ở trang chủ | Máy khác ghi thêm 1 lần nhập 40 m cho V2 | Thẻ V2 tự lên 40 m |
 | TV-06 | CR-060 | Cao | Người không xem được nguyên vật liệu thì không thấy mục này | Tắt quyền xem NVL | Mở trang chủ | Không có mục Theo dõi vải |
+
+## Ô Tìm kiếm gõ ngay trên thanh, Ứng dụng hay dùng trên thanh xanh (CR-073)
+
+File `test/ui/z-timkiem.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TIM-01a | CR-073 | Cao | Bấm Tìm kiếm là gõ được ngay trên thanh, kết quả hiện bên dưới, không sang trò chuyện AI (phone) | Trang chủ | Bấm Tìm kiếm; gõ AO-01; bấm kết quả | Ô gõ ở sát mép trên, con trỏ trong ô; bấm mở mã AO-01 |
+| TIM-01b | CR-073 | Cao | Bấm Tìm kiếm là gõ được ngay trên thanh, kết quả hiện bên dưới, không sang trò chuyện AI (pc) | Trang chủ | Bấm Tìm kiếm; gõ AO-01; bấm kết quả | Ô gõ ở sát mép trên, con trỏ trong ô; bấm mở mã AO-01 |
+| TIM-02 | CR-073 | Cao | Ô trống liệt kê mọi mục mở được; “tồn kho đầu kỳ” và các mục mới đều tìm thấy, bấm mở đúng | Admin | Gõ từng tên, bấm | Có nút, mở đúng chỗ, không báo lỗi |
+| TIM-03 | CR-073 | Cao | Đóng bằng nút, Esc, phím Quay lại của điện thoại; Hỏi AI chuyển câu đang gõ sang trò chuyện; đang làm phiếu dở thì hỏi trước | Trang chủ, rồi phiếu bán đang soạn | Mở, đóng bằng từng cách; gõ câu lạ rồi Enter; soạn phiếu, tìm màn khác | Không mất phiếu khi chọn ở lại |
+| TIM-04 | CR-073 | Cao | Nhân viên chỉ tìm thấy mục trong quyền của mình | Nhân viên chỉ bán hàng | Mở tìm kiếm, xem danh sách; gõ tồn quỹ, sao lưu, tồn đầu kỳ | Không ra mục ngoài quyền |
+| TIM-05 | CR-073 | Cao | Ứng dụng hay dùng nằm trên thanh xanh cạnh Cài đặt, bấm mở đúng khối | Điện thoại | Bấm nút lưới cạnh Cài đặt | Thấy Zalo, Gmail, Máy tính ngay đầu màn |
 
 ## Tìm nhanh trong khung trò chuyện (CR-044, docs/spec/06 mục 6.8)
 

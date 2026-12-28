@@ -49,16 +49,16 @@
 
   /* ---------- thanh đầu ---------- */
   const tenMan = document.createElement("div"); tenMan.id = "gdten"; $("#back").after(tenMan);
-  // Tìm kiếm (mở Trò chuyện AI, có nút mở nhanh) và dấu + (tạo mã hàng): điện thoại chỉ hiện ở thanh xanh của Trang chủ, máy tính hiện ở mọi màn (CR-066)
-  tenMan.insertAdjacentHTML("afterend", `<button type="button" id="gdtim" class="ib" aria-label="Tìm kiếm, hỏi AI" title="Tìm kiếm, hỏi AI">${ic("search")}<span>Tìm kiếm</span></button><button type="button" id="gdqr" class="ib" aria-label="Quét mã QR" title="Quét mã QR">${ic("scan-qr-code")}</button><button type="button" id="gdma" class="ib" aria-label="Tạo mã hàng mới" title="Tạo mã hàng mới">${ic("plus")}</button>`);
-  const tim = $("#gdtim"), ma = $("#gdma");
-  // Mở từ Tìm kiếm thì chỉ còn khung hỏi, tìm; đóng lại thì màn Tiện ích trở về như cũ
+  // Tìm kiếm (gõ ngay trên thanh, kamy-tim.js) và dấu + (tạo mã hàng): điện thoại chỉ hiện ở thanh xanh của Trang chủ, máy tính hiện ở mọi màn (CR-066)
+  tenMan.insertAdjacentHTML("afterend", `<button type="button" id="gdtim" class="ib" aria-label="Tìm kiếm" title="Tìm kiếm">${ic("search")}<span>Tìm kiếm</span></button><button type="button" id="gdqr" class="ib" aria-label="Quét mã QR" title="Quét mã QR">${ic("scan-qr-code")}</button><button type="button" id="gdma" class="ib" aria-label="Tạo mã hàng mới" title="Tạo mã hàng mới">${ic("plus")}</button>`);
+  const ma = $("#gdma");
+  // Mở trò chuyện AI từ Tìm kiếm thì chỉ còn khung hỏi; đóng lại thì màn Tiện ích trở về như cũ
   const tien = $("#v-nhac"), tieu = () => $(".mushd h2", tien);
-  tim.onclick = () => { if (!window.musOpen) return; window.musOpen("chat"); tien.classList.add("gdtk"); if (tieu()) tieu().textContent = "Tìm kiếm"; $("#mci").focus(); };
+  const hoiAI = (t) => { if (!window.musOpen) return; window.musOpen("chat"); tien.classList.add("gdtk"); if (tieu()) tieu().textContent = "Trò chuyện AI"; $("#mci").value = t || ""; if (t) window.mcSend(); else $("#mci").focus(); };
   if (tien) new MutationObserver(() => { if (tien.matches(".gdtk:not(.musov)")) { tien.classList.remove("gdtk"); if (tieu()) tieu().textContent = "Tiện ích"; } }).observe(tien, { attributes: true, attributeFilter: ["class"] });
   ma.onclick = () => void tap("#knew");
-  const ve = (id, i) => { const b = $(id); if (b && !b.dataset.gd) { b.dataset.gd = 1; const s = $("span", b); if (id === "#back") $("svg", b).outerHTML = ic(i); else b.innerHTML = ic(i); if (s && id === "#back") b.append(s); } };
-  const dauNut = () => [["#back", "arrow-left"], ["#gear", "settings"], ["#ghelp", "book-help"], ["#mus", "music"], ["#tqbtn", "circle-help"]].forEach(([a, b]) => ve(a, b));
+  const ve = (id, i) => { const b = $(id); if (b && !b.dataset.gd) { b.dataset.gd = 1; const s = $("span", b); if (id === "#back") $("svg", b).outerHTML = ic(i); else b.innerHTML = ic(i); if (id === "#mus") { b.title = "Ứng dụng hay dùng, nghe nhạc"; b.setAttribute("aria-label", b.title); } if (s && id === "#back") b.append(s); } };
+  const dauNut = () => [["#back", "arrow-left"], ["#gear", "settings"], ["#ghelp", "book-help"], ["#mus", "grid-2x2"], ["#tqbtn", "circle-help"]].forEach(([a, b]) => ve(a, b));
   // Nơi làm việc: máy tính ở thanh đầu, điện thoại ở đầu trang
   const noi = () => { const w = $("#cnwork"); if (!w) return; const o = rong.matches ? dau : kho; if (w.parentElement !== o) o === dau ? tenMan.after(w) : o.prepend(w); };
 
@@ -180,6 +180,6 @@
   new MutationObserver(() => { const s = $("#setcss"); if (s && !s._gd) { s._gd = 1; theo.observe(s, { childList: true, characterData: true, subtree: true }); } }).observe(document.head, { childList: true });
   rong.addEventListener("change", hen);
 
-  window.kpGd = { ic, tap, mode, reveal, veKho, sync, esc, tat, ten };
+  window.kpGd = { ic, hoiAI, tap, mode, reveal, veKho, sync, esc, tat, ten };
   kho.dataset.gd = "home"; sync(); setTimeout(sync, 1600);
 })();

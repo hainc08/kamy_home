@@ -9,7 +9,7 @@ import path from "node:path";
 // Trang dev trên Hostinger (KAMY_ENV=production kèm KAMY_NOINDEX=1) mặc định bật, KAMY_GD=cu để tắt. Bản chính thức và máy cá nhân chỉ bật khi KAMY_GD=moi.
 export const gdOn = (env) => { const v = String(env.KAMY_GD ?? "").trim(); return v ? v === "moi" : env.KAMY_ENV === "production" && env.KAMY_NOINDEX === "1"; };
 export const GD_DIR = path.join(import.meta.dirname, "giaodien");
-const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css", "tien.css", "sanxuat.css", "socai.css", "qr.css"].map((f) => path.join(GD_DIR, f));
+const CSS = ["nen.css", "khung.css", "trangchu.css", "kho.css", "man.css", "phieu.css", "tien.css", "sanxuat.css", "socai.css", "qr.css", "tim.css"].map((f) => path.join(GD_DIR, f));
 const NGOAI = path.join(GD_DIR, "ngoai.css");
 const VAI = ["nen.css", "khung.css", "man.css", "tien.css", "vai.css"].map((f) => path.join(GD_DIR, f));
 export const GD_FILES = [...CSS, NGOAI, VAI.at(-1), path.join(GD_DIR, "icons.json")]; // tệp đổi thì trang dựng lại
@@ -28,7 +28,7 @@ export const gdCss = () => font() + "\n" + CSS.filter((f) => fs.existsSync(f)).m
 // Icon Lucide, ghép vào đầu script; script chèn sau mọi script khác của trang
 export const gdIcon = () => `const ICON = ${fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")};\n`;
 export const GD_SCRIPT_CAT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-man.js"></script>\n'; // màn cắt riêng: không có menu, Trang chủ
-export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-lo.js"></script>\n<script src="/kamy-danhba.js"></script>\n<script src="/kamy-qr.js"></script>\n<script src="/kamy-socai.js"></script>\n<script src="/kamy-man.js"></script>\n';
+export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-lo.js"></script>\n<script src="/kamy-danhba.js"></script>\n<script src="/kamy-qr.js"></script>\n<script src="/kamy-tim.js"></script>\n<script src="/kamy-socai.js"></script>\n<script src="/kamy-man.js"></script>\n';
 // Doanh thu trong khoảng thời gian, đúng cách tính biến rev của renderReport trong app (kể cả bán thanh lý). server.mjs ghép vào đầu kamy-trangchu.js nên không dùng gì bên ngoài.
 export function revOf(moves, from, to, mprod = []) {
   let r = 0; const trong = (x) => (x.at || 0) >= from && (x.at || 0) <= to;

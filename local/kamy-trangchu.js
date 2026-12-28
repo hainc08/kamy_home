@@ -72,7 +72,7 @@
   }
 
   /* ---------- mục khác: ở Kho, màn nhỏ (máy tính đã có menu trái) ---------- */
-  const KHAC = [["#gtl", "tag"], ["#tjump", "package"], ["#kp [data-cutv]", "scissors", "Hàng cắt giao đi"], ["#ginv", "wallet"], ["#tov", "landmark"], ["#gks", "book-open"], ["#gopen", "inbox"], ["#gkph", "history"], ["#mus", "music", "Nghe nhạc"]]; // Nghe nhạc: thanh xanh trên điện thoại nhường chỗ cho Quét QR (CR-072)
+  const KHAC = [["#gtl", "tag"], ["#tjump", "package"], ["#kp [data-cutv]", "scissors", "Hàng cắt giao đi"], ["#ginv", "wallet"], ["#tov", "landmark"], ["#gks", "book-open"], ["#gopen", "inbox"], ["#gkph", "history"]];
   const khac = document.createElement("div"); khac.id = "gdkhac"; khac.className = "nopdf";
   khac.innerHTML = KHAC.map(([s, i, t = ""]) => `<button type="button" data-gdtap="${s}">${G.ic(i)}<span>${t}</span></button>`).join("");
   khac.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };
@@ -82,7 +82,7 @@
   /* ---------- đầu trang, nút nhanh ---------- */
   const dau = document.createElement("div"); dau.id = "gdhd"; dau.className = "nopdf"; dau.innerHTML = "<h1></h1>"; $(".bar", kho).before(dau);
   const nhanh = document.createElement("div"); nhanh.id = "gdnh"; nhanh.className = "nopdf";
-  const NUT = [["#v-kho .krow3>[data-pdf]", "file-down", "Xuất PDF", "gdpdf"], ["#knew", "plus", "Tạo mã"], ["#hgo>[data-ht=in]", "package-plus", "", "gdin"], ["#hgo>[data-ht=out]", "shopping-cart", "", "gdchinh"]];
+  const NUT = [["#v-kho .krow3>[data-pdf]", "file-down", "Xuất PDF", "gdpdf"], ["#v-kho .krow3>[data-xl]", "download", "Xuất Excel", "gdpdf"], ["#knew", "plus", "Tạo mã"], ["#hgo>[data-ht=in]", "package-plus", "", "gdin"], ["#hgo>[data-ht=out]", "shopping-cart", "", "gdchinh"]];
   nhanh.innerHTML = NUT.map(([s, i, t, c = ""]) => `<button type="button" class="btn ${c === "gdchinh" ? "" : "g"} ${c}" data-gdtap="${s}">${G.ic(i)}<span>${t}</span></button>`).join("");
   nhanh.onclick = (e) => { const b = e.target.closest("[data-gdtap]"); if (b) { e.stopPropagation(); G.tap(b.dataset.gdtap); } };
   const rong = matchMedia("(min-width:1024px)");

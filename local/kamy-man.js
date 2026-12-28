@@ -62,7 +62,8 @@
   const GOM = ".gdv main>section>.row>h2+.row,main>section>.row:first-child>.hrow,#itop>.row,#gdsx", MO = new Set();
   function gom(r) {
     const B = [...r.children].filter((b) => b.tagName === "BUTTON" && !b.classList.contains("gdvk")), L = B.filter((b) => !b.hidden && b.style.display !== "none"); let v = r.querySelector(":scope>.gdvk");
-    if (L.length < 3) { v?.remove(); r.classList.remove("gdgom", "mo"); B.forEach((b) => b.classList.remove("gdchinh")); return; }
+    if (L.filter((b) => b.dataset.xl == null).length < 3) { // nút Xuất Excel đi cùng Xuất PDF, không tính (CR-074)
+      v?.remove(); r.classList.remove("gdgom", "mo"); B.forEach((b) => b.classList.remove("gdchinh")); return; }
     const c = r.querySelector(":scope>#rks:not([hidden])") || L.filter((b) => !b.matches(".g,.r")).at(r.closest("#itop") ? 0 : -1), k = r.closest("section")?.id + (r.id || "") + (c?.textContent || "");
     B.forEach((b) => { if (b.classList.contains("gdchinh") !== (b === c)) b.classList.toggle("gdchinh", b === c); });
     if (!v) {

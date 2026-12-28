@@ -353,3 +353,6 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-070 | Sổ công nợ dạng bảng | `06` BR-GM-21 |
 | CR-071 | Danh bạ dưới Trang chủ | `06` BR-GM-22 |
 | CR-072 | Quét mã QR | `06` BR-GM-23 |
+| CR-073 | Tìm kiếm trên thanh, chọn ngân hàng khi quét QR | `06` BR-GM-24 |
+| CR-074 | Xuất Excel ở mọi mục | `06` mục 6.7 |
+| CR-075 | Ẩn phần sản xuất | `06` mục 6.7 |

@@ -1,6 +1,7 @@
 /*
  * Quét mã QR (CR-072), chỉ khi KAMY_GD=moi: nút #gdqr cạnh dấu + ở thanh đầu. Quét bằng camera hoặc chọn ảnh có mã.
  * Mã hàng của shop thì mở mã đó; QR chuyển khoản (VietQR) thì hiện ngân hàng, số tài khoản, số tiền, nội dung kèm nút sao chép; mã khác chỉ hiện chữ, không tự mở đường link.
+ * Trên điện thoại có danh sách app ngân hàng (CR-073): bấm thì chép số tài khoản rồi mở app đó qua link của VietQR, link chỉ có mã app.
  * Thư viện đọc mã: local/thuvien/jsqr.js (jsQR 1.4.0, Apache-2.0), chỉ tải khi bấm quét. Ảnh, nội dung mã không rời khỏi máy. Luật đọc ở local/maqr.mjs, server.mjs ghép vào đầu file.
  */
 (function () {
@@ -15,7 +16,7 @@
   function dong() { tat(); if (!o) return; o.remove(); o = null; document.removeEventListener("keydown", phim, true); truoc?.focus?.({ preventScroll: true }); }
   function phim(e) {
     if (e.key === "Escape") { e.stopPropagation(); return dong(); }
-    if (e.key === "Tab") { const L = [...o.querySelectorAll("button,label[tabindex]")].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement); if (L.length) { e.preventDefault(); L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus(); } }
+    if (e.key === "Tab") { const L = [...o.querySelectorAll("button,a[href],label[tabindex]")].filter((b) => b.offsetParent), i = L.indexOf(document.activeElement); if (L.length) { e.preventDefault(); L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus(); } }
   }
   const than = (html) => { o.querySelector(".qrthan").innerHTML = html; }, bao = (t) => { const e = o?.querySelector(".qrbao"); if (e) e.textContent = t; };
   const anh = '<label class="btn g" tabindex="0">Chọn ảnh có mã QR<input type="file" accept="image/*" data-qranh hidden></label>';
@@ -37,13 +38,18 @@
     try { await tai(); const i = new Image(); i.src = u; await i.decode().catch(() => { throw new Error("Không đọc được ảnh này"); }); if (luot !== dang || !o) return; for (const m of [1000, 1800, 500]) { const s = doc(i, i.naturalWidth, i.naturalHeight, m); if (s) return kq(s); } bao("Không thấy mã QR trong ảnh. Chọn ảnh rõ hơn, mã nằm trọn trong ảnh."); }
     catch (e) { if (o) bao(e.message); } finally { URL.revokeObjectURL(u); }
   }
+  const nhoNh = (v) => { try { if (v) localStorage.setItem("kpnh", v); return localStorage.getItem("kpnh") || ""; } catch { return ""; } };
+  function dsNh() {
+    if (matchMedia("(min-width:1024px)").matches) return '<p class="hint">Mở app ngân hàng trên điện thoại rồi quét thẳng mã này, hoặc sao chép từng ô ở trên.</p>';
+    return `<h3 id="qrnht">Chọn ngân hàng của bạn để chuyển</h3><p class="hint">Bấm vào ngân hàng: số tài khoản được sao chép sẵn, app ngân hàng mở ra, bạn dán vào ô số tài khoản.</p><div class="qrds" role="group" aria-labelledby="qrnht">${xepNh(nhoNh()).map(([k, t]) => `<a href="${h(linkNh(k))}" target="_blank" rel="noopener noreferrer" data-qrnh="${h(k)}">${h(t)}</a>`).join("")}</div>`;
+  }
   const lai = '<button type="button" class="btn g" data-qrlai>Quét mã khác</button>';
   function kq(s) {
     tat(); const K = window.KPGD, b = nganHang(s); chep = [];
     if (b?.loi) return than(`<p class="qrbao" role="status">${h(b.loi)}</p><div class="row">${lai}</div>`), dau();
     if (b) {
       const d = (t, v, c = v) => (v ? `<div><span>${t}</span><b>${h(v)}</b><button type="button" class="btn g s" data-qrchep="${chep.push(String(c)) - 1}" aria-label="Sao chép ${t.toLowerCase()}">Sao chép</button></div>` : "");
-      than(`<h3>Chuyển khoản ngân hàng</h3><div class="qrnh"><div><span>Ngân hàng</span><b>${h(b.nh)}</b></div>${d("Số tài khoản", b.stk)}${b.ten ? `<div><span>Tên trên mã</span><b>${h(b.ten)}</b></div>` : ""}${d("Số tiền", b.tien ? vn(b.tien) + " đ" : "", b.tien)}${d("Nội dung", b.nd)}</div><p class="hint">Sao chép rồi mở app ngân hàng của bạn để chuyển. Kiểm lại tên người nhận trong app ngân hàng trước khi xác nhận.</p><div class="row">${lai}</div>`); return dau();
+      than(`<h3>Chuyển khoản ngân hàng</h3><div class="qrnh"><div><span>Ngân hàng</span><b>${h(b.nh)}</b></div>${d("Số tài khoản", b.stk)}${b.ten ? `<div><span>Tên trên mã</span><b>${h(b.ten)}</b></div>` : ""}${d("Số tiền", b.tien ? vn(b.tien) + " đ" : "", b.tien)}${d("Nội dung", b.nd)}</div>${dsNh()}<p class="hint">Kiểm lại tên người nhận trong app ngân hàng trước khi xác nhận.</p><div class="row">${lai}</div>`); return dau();
     }
     const c = K ? maHang(s, Object.keys(K.P)) : ""; if (c) { dong(); return void moMa(c); }
     chep = [s]; than(`<h3>Không có mã hàng này</h3><p class="qrchu">${h(s.slice(0, 500))}</p><div class="row"><button type="button" class="btn g" data-qrchep="0">Sao chép</button>${lai}</div>`); dau();
@@ -57,7 +63,7 @@
   nut.onclick = () => {
     if (o) return; truoc = document.activeElement; o = document.createElement("div"); o.id = "gdqrv"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Quét mã QR");
     o.innerHTML = `<div class="qrhop"><div class="qrdau"><h2>Quét mã QR</h2><button type="button" class="ib" data-qrdong aria-label="Đóng">${G.ic("x")}</button></div><div class="qrthan"></div></div>`;
-    o.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === o || e.target.closest("[data-qrdong]")) return dong(); if (e.target.closest("[data-qrlai]")) return void quet(); const b = e.target.closest("[data-qrchep]"); if (b) saoChep(chep[+b.dataset.qrchep], b); });
+    o.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === o || e.target.closest("[data-qrdong]")) return dong(); if (e.target.closest("[data-qrlai]")) return void quet(); const n = e.target.closest("[data-qrnh]"); if (n) { nhoNh(n.dataset.qrnh); return void saoChep(chep[0], o.querySelector("[data-qrchep]")); } const b = e.target.closest("[data-qrchep]"); if (b) saoChep(chep[+b.dataset.qrchep], b); });
     o.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("label")) { e.preventDefault(); e.target.querySelector("input").click(); } });
     o.addEventListener("change", (e) => { const f = e.target.matches("[data-qranh]") && e.target.files[0]; if (f) tuAnh(f); });
     document.body.append(o); document.addEventListener("keydown", phim, true); o.querySelector("[data-qrdong]").focus(); quet();
