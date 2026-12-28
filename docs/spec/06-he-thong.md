@@ -220,3 +220,24 @@ Toàn bộ app Kamy vải chạy ở `/vai/` trong cùng website. Hai phần ch�
 | BR-GD-05 | Tạo, khóa, xóa, đặt mật khẩu chỉ làm ở màn Nhân viên của Kamyhome, có tác dụng ngay ở cả hai phần. Tài khoản có vào Bán vải: chỉ Admin đặt lại mật khẩu; tài khoản có vai trò Chủ shop bên vải: chỉ Admin sửa |
 | BR-GD-06 | Người chỉ có một phần gọi thẳng API của phần kia: 403, không nhận dữ liệu |
 | BR-GD-07 | Phần Bán vải chưa bật hoặc mất kết nối database: chỉ `/vai/` báo, Kamyhome chạy bình thường |
+
+## 6.13 API cho bot Zalo tra mã hàng (CR-078, `local/bot.mjs`)
+
+`GET /api/bot/hang?ma=<mã>` hoặc `?tim=<từ khóa>`, header `Authorization: Bearer <KAMY_BOT_TOKEN>`. Bot đọc kết quả cho khách của shop.
+
+```json
+{ "items": [ { "ma": "7732", "ten": "Quần jean ống rộng", "gia": 185000,
+    "mau": [ { "mau": "Đen", "con": true, "size": ["M"] }, { "mau": "Kem", "con": true, "size": [] } ] } ],
+  "them": false }
+```
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-BOT-01 | Chỉ trả các trường ở mẫu trên. Không bao giờ trả giá vốn, giá buôn, số lượng tồn, khách, phiếu, công nợ |
+| BR-BOT-02 | Chỉ đọc: không ghi dữ liệu, không tạo phiên đăng nhập. Khóa của bot không dùng được cho API khác |
+| BR-BOT-03 | `ma`: khớp cả mã, bỏ khoảng trắng, không phân biệt hoa thường. Có cả hai thì dùng `ma` |
+| BR-BOT-04 | `tim`: bỏ dấu, mọi từ đều phải có trong mã hoặc tên. Xếp theo mã, tối đa 10; còn nữa thì `them` là true |
+| BR-BOT-05 | Bỏ mã đã dừng kinh doanh. Không thấy mã nào vẫn là 200, `items` rỗng |
+| BR-BOT-06 | `gia` là giá lẻ, làm tròn đồng; chưa có giá lẻ thì null, không thay bằng giá khác |
+| BR-BOT-07 | Chỉ tính tồn cửa hàng chính. `con`: màu có ít nhất một ô tồn > 0, kể cả SL tổng. `size`: các size có tồn > 0; `con` là true mà `size` rỗng là hàng chưa chia size |
+| BR-BOT-08 | Kiểm theo thứ tự: chưa khai khóa hoặc khóa dưới 32 ký tự 404 · không phải GET 404 · thiếu, sai khóa 401 · thiếu cả `ma` và `tim` 400 |

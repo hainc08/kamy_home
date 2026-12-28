@@ -57,6 +57,7 @@ import { matShift } from "./giasualo.mjs";
 import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
+import { traHang, khoaDung } from "./bot.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -2463,6 +2464,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/robots.txt") {
       res.writeHead(200, { "Content-Type": "text/plain" });
       return res.end(NOINDEX ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n");
+    }
+    /* Bot Zalo tra mã hàng (CR-078, bot.mjs): khóa riêng, chỉ đọc, không qua phiên đăng nhập. Chưa khai khóa đủ dài thì coi như không có. */
+    if (p === "/api/bot/hang") {
+      const khoa = process.env.KAMY_BOT_TOKEN || "";
+      if (khoa.length < 32 || req.method !== "GET") return send(res, 404, { error: "not-found" });
+      if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
+      const ma = (url.searchParams.get("ma") || "").trim(), tim = (url.searchParams.get("tim") || "").trim();
+      return ma || tim ? send(res, 200, traHang(db, { ma, tim })) : send(res, 400, { error: "Thiếu ma hoặc tim" });
     }
 
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });

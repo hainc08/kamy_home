@@ -359,3 +359,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-075 | Ẩn phần sản xuất | `06` mục 6.7 |
 | CR-076 | Thanh toán từng khoản chi phí, ngày trả | `04` mục 4.2b, `05` mục 5.5 |
 | CR-077 | Chấm công, tăng ca, lương theo tháng | `04` mục 4.3a, `07` |
+| CR-078 | API cho bot Zalo tra mã hàng | `06` mục 6.13, `07` mục 7.4 |

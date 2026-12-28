@@ -182,6 +182,25 @@ Log có dòng `AI: ...` cho từng lượt (thời gian, lượt đã dùng tron
 | `Cloudflare trả 429 mã 3040` | Cloudflare đang bận, thử lại sau |
 | `Cloudflare trả 401` hoặc `403` | Khóa sai, hết hạn hoặc thiếu quyền Workers AI |
 
+## 6d. Khóa cho bot Zalo tra mã hàng (CR-078)
+
+Biến `KAMY_BOT_TOKEN` là khóa để bot Zalo gọi `GET /api/bot/hang`: tra tên, giá lẻ, màu và size còn hàng. Khóa này không vào được phần nào khác. Để trống hoặc ngắn hơn 32 ký tự thì API tắt (trả 404).
+
+Bật:
+
+1. Tạo khóa: `openssl rand -hex 32`.
+2. hPanel → website → Node.js → biến môi trường: thêm riêng `KAMY_BOT_TOKEN`, lưu, chờ server khởi động lại. **Sửa từng biến trong hPanel, không thay cả bộ qua API: thay cả bộ sẽ mất `DB_*`, app không kết nối được database.**
+3. Đặt cùng khóa đó trên máy chạy bot. Không gửi khóa qua chat, email, không đưa lên git. Trang dev và production dùng hai khóa khác nhau.
+4. Thử: `curl -H "Authorization: Bearer $KAMY_BOT_TOKEN" "https://<domain>/api/bot/hang?ma=<mã>"`.
+
+Lộ khóa: tạo khóa mới, thay ở hPanel trước (khóa cũ hết tác dụng ngay khi server khởi động lại), rồi thay trên máy chạy bot. Giữa hai bước bot nhận 401, không tra được. Cần tắt ngay thì xóa giá trị của biến.
+
+| Bot nhận | Nghĩa |
+| --- | --- |
+| 404 | Server chưa có khóa, khóa ngắn hơn 32 ký tự, hoặc gọi sai đường dẫn, không phải GET |
+| 401 | Khóa của bot khác khóa trên server |
+| 400 | Thiếu cả `ma` và `tim` |
+
 ## 7. Theo dõi và sự cố
 
 - **UptimeRobot** (hoặc tương đương): kiểm `https://<domain>/healthz` mỗi 5 phút, báo về email/Zalo IT khi không trả 200.

@@ -209,6 +209,8 @@ Nhân viên cắt, Nhân viên giao: chỉ `GET /api/viec`, `/api/viec/events`, 
 | `/api/xoathu` | Xóa để thử, chỉ Admin | 06 §6.6 |
 | `/api/accounts/*` | Tài khoản, quyền | 06 §6.2 |
 
+**API cho bot (CR-078):** `GET /api/bot/hang` chỉ đọc nhóm `products`, dùng khóa `KAMY_BOT_TOKEN` thay cho phiên đăng nhập, không trả giá vốn, giá buôn, số lượng tồn (`06` §6.13).
+
 **Mã trả lời khi bị từ chối:** 400 dữ liệu sai · 401 hết phiên · 403 thiếu quyền · 409 trùng, đang bị khóa, đã đổi ở máy khác hoặc trang bản cũ · 422 phiếu thiếu thông tin · 428 thiếu mật mã và lý do.
 
 **Phần Bán vải (CR-037):** database MySQL riêng (`VAI_MYSQL_*`), bảng theo `vai/server/db/`; ảnh, sao lưu hằng ngày ở `KAMY_DATA_DIR/vai`. Không đổi bảng nào của Kamyhome. `accounts` thêm trường `vai` (vai trò bên Bán vải, trống là không được vào). Quyền chi tiết bên vải ở nhóm `staff` trong database Bán vải, server tự đồng bộ theo tài khoản Kamyhome. Bảng tài khoản, phiên của Kamy vải gốc không dùng.
