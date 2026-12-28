@@ -1,0 +1,55 @@
+"""Tra giá lẻ, màu, size còn hàng trên kamy_home (API chỉ đọc GET /api/bot/hang)."""
+import logging
+import os
+
+import requests
+
+log = logging.getLogger("bot")
+
+LOI = {"ok": False, "loi": "Chưa tra được hàng. Nói em chưa tra được và gọi chuyen_nhan_vien, không đoán."}
+
+
+def _env(ten):
+    return os.getenv(ten, "").strip()
+
+
+def co_kamy():
+    return _env("KAMY_URL").startswith("https://") and bool(_env("KAMY_BOT_TOKEN"))
+
+
+def tra_hang(ma="", tim=""):
+    """Trả {"ok": True, "items": [...], "them": bool} hoặc {"ok": False, "loi": str}. Có mã thì bỏ qua tim."""
+    ma, tim = str(ma or "").strip(), str(tim or "").strip()
+    if not ma and not tim:
+        return {"ok": False, "loi": "Thiếu mã hoặc tên hàng, hãy hỏi lại khách."}
+    for _ in range(2):  # lỗi mạng hoặc 5xx thử lại đúng một lần
+        try:
+            r = requests.get(
+                _env("KAMY_URL").rstrip("/") + "/api/bot/hang",
+                params={"ma": ma} if ma else {"tim": tim},
+                headers={"Authorization": "Bearer " + _env("KAMY_BOT_TOKEN")},
+                timeout=20,
+                allow_redirects=False,  # không mang khóa sang địa chỉ khác
+            )
+        except (requests.RequestException, ValueError) as e:  # chỉ ghi tên lỗi, không ghi khóa
+            log.warning("kamy_home: %s", type(e).__name__)
+            continue
+        if r.status_code == 200:
+            return _doc(r)
+        log.warning("kamy_home: HTTP %s", r.status_code)
+        if r.status_code < 500:
+            break
+    return dict(LOI)
+
+
+def _doc(r):
+    try:
+        kq = r.json()
+        items = [dict(x) for x in kq["items"]]
+        for x in items:
+            if not x["gia"]:
+                x["luu_y"] = "Chưa có giá, chuyển nhân viên"
+        return {"ok": True, "items": items, "them": bool(kq.get("them"))}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        log.error("kamy_home: phản hồi sai định dạng")
+        return dict(LOI)

@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (28/12/2026, `docs/spec/06-he-thong.md` mục 6.13)
-- Trạng thái dev: Đã merge vào dev — commit f3bb221, ngày 28/12/2026 (chưa bật: chờ khai `KAMY_BOT_TOKEN`)
+- Trạng thái dev: Đã merge vào dev — commit f3bb221, ngày 28/12/2026 (khóa đã khai trên trang dev 28/12/2026). Phần bot trong `zalo_bot/`: Chưa merge vào dev
 
 ## Yêu cầu (nguyên văn, phần chính)
 
@@ -23,6 +23,8 @@ Yêu cầu ghi mã CR-077; mã đó đã dùng cho chấm công, lương nên vi
 - Bot gửi khóa riêng `KAMY_BOT_TOKEN` trong header, không dùng tài khoản đăng nhập. Chưa khai khóa thì API coi như không có (404).
 - Khóa này không mở được API nào khác.
 - Cách tạo, đổi khóa: `docs/van-hanh/runbook.md` mục 6d.
+- Mã nguồn bot chuyển từ thư mục riêng vào `zalo_bot/` của repo này (chủ dự án yêu cầu 28/12/2026). Bot vẫn chạy riêng.
+- Bot có thêm `zalo_bot/kamy.py` và tool `tra_hang`: khách hỏi mã, giá, màu, size thì tra API trước khi trả lời. Lỗi mạng hoặc 5xx thử lại một lần; không tra được, không thấy mã, chưa có giá, hỏi giá sỉ thì báo nhân viên.
 
 ## Tự quyết
 
@@ -34,8 +36,11 @@ Yêu cầu ghi mã CR-077; mã đó đã dùng cho chấm công, lương nên vi
 
 - `test/bot-api.test.mjs` 9/9: đúng nguyên JSON mẫu (thừa một trường là hỏng), tìm bỏ dấu, 11 mã khớp, các mã lỗi, khóa bot gọi `/api/snapshot` vẫn 401.
 - `npm test`: 698/698.
+- Trang dev sau khi khai khóa: gọi không kèm khóa trả 401.
+- `zalo_bot`: pytest 65/65 (16 ca mới); `kamy.py` gọi server chạy thật trên máy ra đúng giá, màu, size, sai khóa thì báo lỗi.
 
 ## Còn lại
 
-- Khai `KAMY_BOT_TOKEN` trên Hostinger khi đưa lên.
+- Khai `KAMY_URL`, `KAMY_BOT_TOKEN` trong `.env` của bot, gọi thử trang dev bằng khóa thật.
+- `shop.md` còn bảng giá thử và danh sách tồn chép tay: bỏ khi đã đối chiếu giá thật.
 - Chưa tính hàng ở chi nhánh: mã chỉ còn ở chi nhánh thì bot báo hết.

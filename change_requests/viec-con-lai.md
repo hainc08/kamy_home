@@ -5,9 +5,13 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 ## Đang làm: API cho bot Zalo (CR-078)
 
 - [x] API `GET /api/bot/hang` đã có trên trang dev.
-- [ ] Chủ dự án tạo khóa, khai `KAMY_BOT_TOKEN` ở hPanel (runbook mục 6d).
-- [ ] Gọi thử trên trang dev: không kèm khóa phải ra 401, kèm khóa phải ra đúng hàng.
-- [ ] Nối phía bot (thư mục `zalo_bot`, ngoài repo này): chưa có phần gọi API. Kế hoạch: `docs/superpowers/plans/2026-12-28-noi-kamy-home-dev.md` trong thư mục đó, Task 3 và 4.
+- [x] Chủ dự án tạo khóa, khai `KAMY_BOT_TOKEN` ở hPanel (runbook mục 6d).
+- [x] Gọi trang dev không kèm khóa: ra 401.
+- [x] Mã nguồn bot đã vào `zalo_bot/`, đã có phần gọi API.
+- [ ] Điền `KAMY_URL`, `KAMY_BOT_TOKEN` vào `.env` của bot, gọi thử bằng khóa thật, so giá với app.
+- [ ] Đổi khóa Cloudflare của bot (khóa cũ nằm ở dòng ghi chú trong `.env`).
+- [ ] Chuyển `.env`, `bot.db` sang `zalo_bot/`, chạy bot từ đó, bỏ thư mục cũ.
+- [ ] Bỏ bảng giá thử và danh sách tồn chép tay trong `shop.md`.
 
 ## Để sau: chờ chủ dự án
 

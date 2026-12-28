@@ -190,7 +190,7 @@ Bật:
 
 1. Tạo khóa: `openssl rand -hex 32`.
 2. hPanel → website → Node.js → biến môi trường: thêm riêng `KAMY_BOT_TOKEN`, lưu, chờ server khởi động lại. **Sửa từng biến trong hPanel, không thay cả bộ qua API: thay cả bộ sẽ mất `DB_*`, app không kết nối được database.**
-3. Đặt cùng khóa đó trên máy chạy bot. Không gửi khóa qua chat, email, không đưa lên git. Trang dev và production dùng hai khóa khác nhau.
+3. Đặt cùng khóa đó vào `KAMY_BOT_TOKEN`, địa chỉ app vào `KAMY_URL` trong `.env` của `zalo_bot/` trên máy chạy bot, rồi chạy lại bot. Không gửi khóa qua chat, email, không đưa lên git. Trang dev và production dùng hai khóa khác nhau.
 4. Thử: `curl -H "Authorization: Bearer $KAMY_BOT_TOKEN" "https://<domain>/api/bot/hang?ma=<mã>"`.
 
 Lộ khóa: tạo khóa mới, thay ở hPanel trước (khóa cũ hết tác dụng ngay khi server khởi động lại), rồi thay trên máy chạy bot. Giữa hai bước bot nhận 401, không tra được. Cần tắt ngay thì xóa giá trị của biến.

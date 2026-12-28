@@ -1,0 +1,540 @@
+"""Zalo và Gemini đều là giả lập, không gọi API thật."""
+import csv
+import json
+import logging
+
+import pytest
+import requests
+
+import ai
+import bot
+import kamy
+
+STAFF = "nhanvien1"
+KHACH = "khach1"
+TOKEN = "TOKEN-GIA-123"
+
+
+class Resp:
+    def __init__(self, data, status=200):
+        self.data, self.status_code = data, status
+
+    def json(self):
+        return self.data
+
+
+class MayChuGia:
+    """Thay cho requests.post, ghi lại mọi lời gọi."""
+
+    def __init__(self):
+        self.gemini = []       # hàng đợi: message, mã HTTP hoặc exception
+        self.cf = []           # hàng đợi của Cloudflare
+        self.goi_cf = []       # body đã gửi tới Cloudflare
+        self.kamy = []         # hàng đợi của kamy_home: dict, mã HTTP hoặc exception
+        self.goi_kamy = []     # lời gọi tới kamy_home
+        self.updates = []      # hàng đợi phản hồi getUpdates
+        self.goi_gemini = []   # body đã gửi tới Gemini
+        self.da_gui = []       # (chat_id, text)
+        self.gui_loi = set()   # chat_id mà sendMessage bị lỗi
+
+    @staticmethod
+    def tra(kq):
+        if isinstance(kq, Exception):
+            raise kq
+        if isinstance(kq, Resp):
+            return kq
+        return Resp({}, kq) if isinstance(kq, int) else Resp({"choices": [{"message": kq}]})
+
+    def post(self, url, json=None, headers=None, timeout=None):
+        if url.startswith("https://api.cloudflare.com/"):
+            self.goi_cf.append(json)
+            return self.tra(self.cf.pop(0))
+        if url == ai.GEMINI_URL:
+            self.goi_gemini.append({**json, "messages": list(json["messages"])})
+            return self.tra(self.gemini.pop(0))
+        method = url.rsplit("/", 1)[1]
+        if method == "getUpdates":
+            kq = self.updates.pop(0)
+            if isinstance(kq, Exception):
+                raise kq
+            return Resp(kq)
+        if method == "sendMessage":
+            if json["chat_id"] in self.gui_loi:
+                return Resp({"ok": False, "error_code": 410})
+            assert 1 <= len(json["text"]) <= 2000
+            self.da_gui.append((json["chat_id"], json["text"]))
+        return Resp({"ok": True, "result": {}})
+
+    def get(self, url, params=None, headers=None, timeout=None, allow_redirects=True):
+        assert url.startswith("https://kamy.test/")
+        self.goi_kamy.append({"url": url, "params": params, "headers": headers, "timeout": timeout, "chuyen_huong": allow_redirects})
+        kq = self.kamy.pop(0)
+        if isinstance(kq, Exception):
+            raise kq
+        return Resp({}, kq) if isinstance(kq, int) else Resp(kq)
+
+    def gui_toi(self, chat_id):
+        return [t for c, t in self.da_gui if c == chat_id]
+
+
+@pytest.fixture
+def gia(monkeypatch, tmp_path):
+    g = MayChuGia()
+    monkeypatch.setattr(bot.requests, "post", g.post)
+    monkeypatch.setattr(bot.requests, "get", g.get)
+    monkeypatch.setattr(bot.time, "sleep", lambda s: None)
+    monkeypatch.setattr(bot, "SHOP_PATH", tmp_path / "shop.md")
+    bot.SHOP_PATH.write_text("Vải thô: 50.000đ/mét", encoding="utf-8")
+    monkeypatch.setenv("ZALO_BOT_TOKEN", TOKEN)
+    monkeypatch.setenv("GEMINI_API_KEY", "KEY-GIA-456")
+    monkeypatch.setenv("STAFF_CHAT_ID", STAFF)
+    for k in ("GEMINI_MODEL", "CF_ACCOUNT_ID", "CF_AI_TOKEN", "CF_MODEL", "KAMY_URL", "KAMY_BOT_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(ai, "nghi_toi", {"gemini": 0.0, "cloudflare": 0.0})
+    monkeypatch.setattr(ai, "gemini_nghi", {"giay": 60})
+    return g
+
+
+@pytest.fixture
+def cf(monkeypatch):
+    monkeypatch.setenv("CF_ACCOUNT_ID", "a" * 32)
+    monkeypatch.setenv("CF_AI_TOKEN", "CF-GIA-789")
+
+
+@pytest.fixture
+def kamy_on(monkeypatch):
+    monkeypatch.setenv("KAMY_URL", "https://kamy.test")
+    monkeypatch.setenv("KAMY_BOT_TOKEN", "K" * 40)
+
+
+@pytest.fixture
+def db(tmp_path):
+    d = bot.mo_db(tmp_path / "test.db")
+    yield d
+    d.close()
+
+
+so_tin = iter(range(10**6))
+
+
+def tin(text="", chat_id=KHACH, loai="text", mid=None, chat_type="PRIVATE", is_bot=False):
+    msg = {
+        "message_id": mid or f"m{next(so_tin)}",
+        "date": 1750316131602,
+        "from": {"id": chat_id, "display_name": "Chị Lan", "is_bot": is_bot},
+        "chat": {"id": chat_id, "chat_type": chat_type},
+    }
+    if text:
+        msg["text"] = text
+    return {"event_name": f"message.{loai}.received", "message": msg}
+
+
+def noi(text):
+    return {"role": "assistant", "content": text}
+
+
+def goi_tool(ten_tool, **args):
+    return {
+        "role": "assistant",
+        "content": None,
+        "tool_calls": [{
+            "id": "call1",
+            "type": "function",
+            "function": {"name": ten_tool, "arguments": json.dumps(args)},
+            "extra_content": {"google": {"thought_signature": "chu-ky"}},
+        }],
+    }
+
+
+def test_hoi_gia_dung_shop_md_moi_nhat(gia, db):
+    gia.gemini = [noi("Dạ **50.000đ/mét** ạ."), noi("Dạ 60.000đ/mét ạ.")]
+    bot.xu_ly(db, tin("Vải thô giá bao nhiêu?"))
+    body = gia.goi_gemini[0]
+    assert body["model"] == "gemini-3.5-flash-lite"
+    assert "Vải thô: 50.000đ/mét" in body["messages"][0]["content"]
+    assert body["messages"][-1] == {"role": "user", "content": "Vải thô giá bao nhiêu?"}
+    assert gia.gui_toi(KHACH) == ["Dạ 50.000đ/mét ạ."]
+
+    bot.SHOP_PATH.write_text("Vải thô: 60.000đ/mét", encoding="utf-8")
+    bot.xu_ly(db, tin("Còn giờ?"))
+    assert "60.000đ/mét" in gia.goi_gemini[1]["messages"][0]["content"]
+
+
+def test_luu_khach_va_giu_nguyen_chu_ky(gia, db):
+    goi = goi_tool("luu_khach", ten="Lan", sdt="0912 345 678", nhu_cau="10m vải thô")
+    gia.gemini = [goi, noi("Dạ em đã lưu ạ.")]
+    bot.xu_ly(db, tin("Chị Lan 0912 345 678, lấy 10m vải thô"))
+    assert db.execute("SELECT chat_id, ten, sdt, nhu_cau FROM khach").fetchall() == [
+        (KHACH, "Lan", "0912345678", "10m vải thô")
+    ]
+    gui_lai = gia.goi_gemini[1]["messages"]
+    assert gui_lai[-2] == goi
+    assert gui_lai[-1]["role"] == "tool" and gui_lai[-1]["tool_call_id"] == "call1"
+    assert json.loads(gui_lai[-1]["content"]) == {"ok": True}
+
+
+def test_khong_luu_sdt_sai(gia, db):
+    gia.gemini = [goi_tool("luu_khach", ten="Lan", sdt="123", nhu_cau=""), noi("Dạ số chưa đúng ạ.")]
+    bot.xu_ly(db, tin("sđt 123"))
+    assert db.execute("SELECT COUNT(*) FROM khach").fetchone() == (0,)
+    assert json.loads(gia.goi_gemini[1]["messages"][-1]["content"])["ok"] is False
+
+
+@pytest.mark.parametrize("text, so", [
+    ("0912345678", "0912345678"), ("+84 912 345 678", "0912345678"),
+    ("gọi 0912.345.678 nhé", "0912345678"), ("lấy 20 mét", None), ("1500000", None),
+])
+def test_tim_sdt(text, so):
+    assert bot.tim_sdt(text) == so
+
+
+def test_xuat_csv(gia, db, tmp_path):
+    bot.luu_khach(db, KHACH, "Nguyễn Thị Lan", "0912345678", "=1+1")
+    f = tmp_path / "k.csv"
+    assert bot.xuat_csv(db, f) == 1
+    assert f.read_bytes().startswith(b"\xef\xbb\xbf")
+    row = list(csv.reader(f.open(encoding="utf-8-sig", newline="")))[1]
+    assert row[:3] == ["Nguyễn Thị Lan", '="0912345678"', "'=1+1"]
+
+
+def test_chuyen_nhan_vien(gia, db):
+    gia.gemini = [goi_tool("chuyen_nhan_vien", ly_do="Khách khiếu nại"), noi("Dạ em đã báo ạ.")]
+    bot.xu_ly(db, tin("Hàng bị lỗi!"))
+    [bao] = gia.gui_toi(STAFF)
+    assert "Chị Lan" in bao and KHACH in bao and "Khách khiếu nại" in bao
+    assert gia.gui_toi(KHACH) == ["Dạ em đã báo ạ."]
+
+
+def test_hua_chuyen_nhan_vien_ma_quen_goi_tool(gia, db):
+    gia.gemini = [
+        noi("Dạ em chuyển nhân viên kiểm tra ạ."),
+        goi_tool("chuyen_nhan_vien", ly_do="Hỏi giá 8517"),
+        noi("Dạ em đã báo nhân viên ạ."),
+    ]
+    bot.xu_ly(db, tin("8517 giá sao?"))
+    assert "Hỏi giá 8517" in gia.gui_toi(STAFF)[0]
+    assert gia.gui_toi(KHACH) == ["Dạ em đã báo nhân viên ạ."]
+    assert bot.NHAC_GOI_TOOL not in [m["content"] for m in bot.lay_lich_su(db, KHACH)]
+
+
+def test_nhac_nhan_vien_nhung_khong_hua_thi_gui_cau_goc(gia, db):
+    gia.gemini = [noi("Dạ em không phải nhân viên, em là trợ lý tự động ạ."), noi("Câu viết lại")]
+    bot.xu_ly(db, tin("Em là nhân viên à?"))
+    assert gia.gui_toi(KHACH) == ["Dạ em không phải nhân viên, em là trợ lý tự động ạ."]
+    assert gia.gui_toi(STAFF) == []
+
+
+def test_khong_bao_thanh_cong_khi_chua_toi_nhan_vien(gia, db, monkeypatch):
+    monkeypatch.setenv("STAFF_CHAT_ID", "")
+    gia.gemini = [goi_tool("chuyen_nhan_vien", ly_do="x"), noi("Dạ cho em xin số ạ.")]
+    bot.xu_ly(db, tin("Gặp người thật"))
+    assert json.loads(gia.goi_gemini[1]["messages"][-1]["content"])["ok"] is False
+
+
+def test_tl_tam_dung_va_bat_lai(gia, db, monkeypatch):
+    bot.xu_ly(db, tin(f"/tl {KHACH} Chào chị,\nem là Hoa", chat_id=STAFF))
+    assert gia.gui_toi(KHACH) == ["Chào chị,\nem là Hoa"]
+
+    bot.xu_ly(db, tin("Ok em"))
+    bot.xu_ly(db, tin(loai="image"))
+    assert gia.goi_gemini == [] and len(gia.gui_toi(KHACH)) == 1
+
+    bot.xu_ly(db, tin(f"/bat {KHACH}", chat_id=STAFF))
+    gia.gemini = [noi("Dạ")]
+    bot.xu_ly(db, tin("Còn hàng không?"))
+    noi_dung = [m["content"] for m in gia.goi_gemini[0]["messages"]]
+    assert "Chào chị,\nem là Hoa" in noi_dung and "Ok em" in noi_dung
+
+
+def test_tam_dung_het_sau_2_gio(gia, db, monkeypatch):
+    bot.xu_ly(db, tin(f"/tl {KHACH} Chào", chat_id=STAFF))
+    luc_nay = bot.time.time()
+    monkeypatch.setattr(bot.time, "time", lambda: luc_nay + 7100)
+    assert bot.dang_tam_dung(db, KHACH)
+    monkeypatch.setattr(bot.time, "time", lambda: luc_nay + 7201)
+    assert not bot.dang_tam_dung(db, KHACH)
+
+
+def test_tl_gui_loi_thi_bao_va_khong_tam_dung(gia, db):
+    gia.gui_loi = {"saiid"}
+    bot.xu_ly(db, tin("/tl saiid Chào", chat_id=STAFF))
+    assert "Chưa gửi được" in gia.gui_toi(STAFF)[0]
+    assert not bot.dang_tam_dung(db, "saiid")
+
+
+@pytest.mark.parametrize("staff", [STAFF, ""])
+def test_nguoi_la_gui_lenh_bi_bo_qua(gia, db, monkeypatch, staff):
+    monkeypatch.setenv("STAFF_CHAT_ID", staff)
+    bot.xu_ly(db, tin("/tl khach2 lừa đảo", chat_id="nguoila"))
+    bot.xu_ly(db, tin("/bat khach2", chat_id="nguoila"))
+    assert gia.da_gui == [] and gia.goi_gemini == []
+    assert not bot.dang_tam_dung(db, "khach2")
+
+
+def test_tin_trung_va_tin_bot_bi_bo_qua(gia, db):
+    gia.gemini = [noi("Dạ")]
+    bot.xu_ly(db, tin("Alo", mid="trung"))
+    bot.xu_ly(db, tin("Alo", mid="trung"))
+    bot.xu_ly(db, tin("Alo", is_bot=True))
+    assert len(gia.goi_gemini) == 1 and gia.gui_toi(KHACH) == ["Dạ"]
+
+
+@pytest.mark.parametrize("loai", ["image", "voice", "sticker", "unsupported", "file", "link"])
+def test_tin_khong_phai_chu(gia, db, loai):
+    bot.xu_ly(db, tin(loai=loai))
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_KHONG_PHAI_CHU] and gia.goi_gemini == []
+
+
+def tin_nhom(text="", nguoi="u1", ten="Chị Lan", loai="text"):
+    t = tin(text, chat_id="nhom1", chat_type="GROUP", loai=loai)
+    t["message"]["from"].update(id=nguoi, display_name=ten)
+    return t
+
+
+def test_tra_loi_trong_nhom(gia, db):
+    gia.gemini = [noi("Dạ chào chị."), goi_tool("chuyen_nhan_vien", ly_do="Hỏi tồn kho"), noi("Dạ em báo rồi ạ.")]
+    bot.xu_ly(db, tin_nhom("Alo"))
+    bot.xu_ly(db, tin_nhom("Còn hàng không?", "u2", "Anh Nam"))
+    assert gia.gui_toi("nhom1") == ["Dạ chào chị.", "Dạ em báo rồi ạ."]
+    assert "ĐANG CHAT TRONG NHÓM" in gia.goi_gemini[0]["messages"][0]["content"]
+    assert [m["content"] for m in gia.goi_gemini[1]["messages"][1:]] == [
+        "Chị Lan: Alo", "Dạ chào chị.", "Anh Nam: Còn hàng không?"]
+    assert "Anh Nam (trong nhóm)" in gia.gui_toi(STAFF)[0] and "nhom1" in gia.gui_toi(STAFF)[0]
+
+
+def test_nhom_khong_dap_anh_va_khong_nhan_lenh(gia, db):
+    bot.xu_ly(db, tin_nhom(loai="image"))
+    bot.xu_ly(db, tin_nhom("/tl khach2 hi", nguoi=STAFF))
+    assert gia.da_gui == [] and gia.goi_gemini == []
+
+
+def test_nhom_khi_gemini_loi_khong_xin_sdt_cong_khai(gia, db):
+    gia.gemini = [400]
+    bot.xu_ly(db, tin_nhom("Alo"))
+    assert gia.gui_toi("nhom1") == [bot.TRA_LOI_KHI_LOI_NHOM]
+
+
+def test_gemini_429_thu_lai_3_lan_roi_xin_sdt(gia, db):
+    gia.gemini = [429] * 4
+    bot.xu_ly(db, tin("Alo"))
+    assert len(gia.goi_gemini) == 4
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_KHI_LOI]
+
+    gia.gemini = [503] * 4
+    bot.xu_ly(db, tin("Số chị 0912345678"))
+    assert db.execute("SELECT sdt FROM khach").fetchall() == [("0912345678",)]
+    assert "0912345678" in gia.gui_toi(STAFF)[0]
+
+
+def test_gemini_loi_tam_thoi_roi_duoc(gia, db):
+    gia.gemini = [429, requests.ConnectionError("x"), noi("Dạ em đây ạ.")]
+    bot.xu_ly(db, tin("Alo"))
+    assert gia.gui_toi(KHACH) == ["Dạ em đây ạ."]
+
+
+def test_gemini_400_khong_thu_lai(gia, db):
+    gia.gemini = [400]
+    bot.xu_ly(db, tin("Alo"))
+    assert len(gia.goi_gemini) == 1 and gia.gui_toi(KHACH) == [bot.TRA_LOI_KHI_LOI]
+
+
+def test_lich_su_20_tin_rieng_tung_khach_va_con_sau_khoi_dong_lai(gia, tmp_path):
+    d = bot.mo_db(tmp_path / "a.db")
+    for i in range(25):
+        bot.ghi_tin(d, KHACH, "user", f"tin {i}")
+    bot.ghi_tin(d, "khach2", "user", "của người khác")
+    bot.luu_khach(d, KHACH, "Lan", "0912345678", "vải")
+    d.close()
+
+    d = bot.mo_db(tmp_path / "a.db")
+    assert [m["content"] for m in bot.lay_lich_su(d, KHACH)] == [f"tin {i}" for i in range(5, 25)]
+    assert d.execute("SELECT ten FROM khach").fetchall() == [("Lan",)]
+    d.close()
+
+
+def test_getupdates_object_danh_sach_va_loi(gia, db, caplog):
+    caplog.set_level(logging.DEBUG)
+    gia.gemini = [noi("1"), noi("2"), noi("3")]
+    gia.updates = [
+        {"ok": True, "result": tin("a")},
+        {"ok": True, "result": [tin("b"), "rác", tin("c")]},
+        {"ok": False, "error_code": 408},
+        requests.ConnectionError(f"https://bot-api.zaloplatforms.com/bot{TOKEN}/getUpdates"),
+        {"ok": False, "error_code": 503},
+    ]
+    assert [bot.nhan_va_xu_ly(db) for _ in range(5)] == [True, True, True, False, False]
+    assert gia.gui_toi(KHACH) == ["1", "2", "3"]
+    assert TOKEN not in caplog.text and "KEY-GIA" not in caplog.text
+
+
+def test_tin_dai_duoc_cat(gia):
+    dai = "từ " * 1500
+    assert bot.gui_tin(KHACH, dai)
+    assert "".join(gia.gui_toi(KHACH)).replace(" ", "") == dai.replace(" ", "")
+
+
+def test_gemini_429_chuyen_ngay_sang_cloudflare(gia, db, cf):
+    gia.gemini, gia.cf = [429], [noi("<think>x</think>Dạ em đây ạ.")]
+    bot.xu_ly(db, tin("Alo"))
+    assert gia.gui_toi(KHACH) == ["Dạ em đây ạ."]
+    assert len(gia.goi_gemini) == 1 and gia.goi_cf[0]["model"] == "@cf/google/gemma-4-26b-a4b-it"
+
+
+def test_gemini_nghi_60_giay_roi_quay_lai(gia, db, cf, monkeypatch):
+    gia.gemini, gia.cf = [429, noi("gemini")], [noi("dạ 1"), noi("dạ 2")]
+    nay = bot.time.time()
+    monkeypatch.setattr(bot.time, "time", lambda: nay)
+    bot.xu_ly(db, tin("1")); bot.xu_ly(db, tin("2"))
+    monkeypatch.setattr(bot.time, "time", lambda: nay + 61)
+    bot.xu_ly(db, tin("3"))
+    assert gia.gui_toi(KHACH) == ["dạ 1", "dạ 2", "gemini"] and len(gia.goi_gemini) == 2
+
+
+def test_het_luot_giua_chung_khong_chay_lai_tool(gia, db, cf):
+    gia.gemini = [goi_tool("chuyen_nhan_vien", ly_do="Khiếu nại"), 429]
+    gia.cf = [noi("Dạ em đã báo nhân viên ạ.")]
+    bot.xu_ly(db, tin("Hàng lỗi"))
+    assert len(gia.gui_toi(STAFF)) == 1
+    assert "extra_content" not in json.dumps(gia.goi_cf[0]) and gia.goi_cf[0]["messages"][-1]["role"] == "tool"
+
+
+def test_cloudflare_tool_call_dang_object_va_thieu_id(gia, db, cf):
+    gia.gemini = [429]
+    goi = {"role": "assistant", "content": None, "tool_calls": [
+        {"type": "function", "function": {"name": "luu_khach", "arguments": {"ten": "Lan", "sdt": "0912345678", "nhu_cau": "vải"}}}]}
+    gia.cf = [goi, noi("Dạ em đã lưu ạ.")]
+    bot.xu_ly(db, tin("0912345678"))
+    assert db.execute("SELECT sdt FROM khach").fetchall() == [("0912345678",)]
+    assert gia.goi_cf[1]["messages"][-1]["tool_call_id"] == "c0" and len(gia.goi_gemini) == 1
+
+
+def test_ca_hai_het_luot_thi_xin_sdt(gia, db, cf):
+    gia.gemini = [429]
+    gia.cf = [Resp({"errors": [{"code": 3036}]}, 429)]
+    bot.xu_ly(db, tin("Alo"))
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_KHI_LOI] and len(gia.goi_cf) == 1
+    assert ai.nghi_toi["cloudflare"] % 86400 == 0
+
+
+def test_cloudflare_lo_phan_suy_nghi(gia, db, cf):
+    gia.gemini, gia.cf = [429], [noi("thought\n<channel|>Dạ em chưa thấy mã này ạ.")]
+    bot.xu_ly(db, tin("Mã 7737?"))
+    assert gia.gui_toi(KHACH) == ["Dạ em chưa thấy mã này ạ."]
+
+
+def test_khai_thieu_cloudflare_thi_canh_bao(gia, monkeypatch, caplog):
+    monkeypatch.setenv("CF_ACCOUNT_ID", "a" * 32)
+    assert ai.co_cloudflare() is False
+    bot.kiem_cau_hinh()
+    assert "CF_AI_TOKEN" in caplog.text and "a" * 32 not in caplog.text
+
+
+def test_cloudflare_het_luot_thi_thu_lai_gemini_dang_nghi(gia, db, cf):
+    gia.gemini = [429, noi("Dạ em đây ạ.")]
+    gia.cf = [Resp({"errors": [{"code": 3036}]}, 429)]
+    bot.xu_ly(db, tin("1"))
+    bot.xu_ly(db, tin("2"))
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_KHI_LOI, "Dạ em đây ạ."]
+    assert len(gia.goi_cf) == 1
+
+
+def test_loi_cloudflare_khong_lo_khoa(gia, db, cf, caplog):
+    caplog.set_level(logging.DEBUG)
+    gia.gemini = [429]
+    gia.cf = [requests.ConnectionError("https://api.cloudflare.com/" + "a" * 32)] * 3 + [401]
+    bot.xu_ly(db, tin("Alo"))
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_KHI_LOI]
+    assert "a" * 32 not in caplog.text and "CF-GIA" not in caplog.text
+
+
+@pytest.mark.parametrize("hong", ["越", "探した結果、em chưa thấy mã này ạ", "Cần gọi `chuyen_nhan_vien` để báo", "The user wants a price"])
+def test_cloudflare_cau_hong_thi_hoi_lai(gia, db, cf, hong):
+    gia.gemini, gia.cf = [429], [noi(hong), noi("Dạ em chưa thấy mã này ạ.")]
+    bot.xu_ly(db, tin("Mã 7737?"))
+    assert gia.gui_toi(KHACH) == ["Dạ em chưa thấy mã này ạ."]
+
+
+def test_da_bao_nhan_vien_ma_cau_hong_thi_noi_cau_co_san(gia, db, cf):
+    gia.gemini = [429]
+    gia.cf = [goi_tool("chuyen_nhan_vien", ly_do="hỏi mã 7737"), noi("越"), noi("越")]
+    bot.xu_ly(db, tin("Mã 7737?"))
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_DA_BAO]
+
+
+def test_da_bao_nhan_vien_ma_cau_hong_van_luu_sdt(gia, db, cf):
+    gia.gemini = [429]
+    gia.cf = [goi_tool("chuyen_nhan_vien", ly_do="hỏi mã 7737"), noi("越"), noi("越")]
+    bot.xu_ly(db, tin("Mã 7737? Gọi chị 0912345678"))
+    assert gia.gui_toi(KHACH) == [bot.TRA_LOI_DA_CO_SDT]
+    assert db.execute("SELECT sdt FROM khach").fetchall() == [("0912345678",)]
+
+
+HANG = {"them": False, "items": [
+    {"ma": "7732", "ten": "Quần jean", "gia": 185000, "mau": [{"mau": "Đen", "con": True, "size": ["M"]}]},
+]}
+
+
+def test_tra_hang_dua_gia_that_cho_ai(gia, db, kamy_on):
+    gia.gemini = [goi_tool("tra_hang", ma="7732", tim=""), noi("Dạ 185.000đ ạ.")]
+    gia.kamy = [HANG]
+    bot.xu_ly(db, tin("7732 giá sao?"))
+    assert json.loads(gia.goi_gemini[1]["messages"][-1]["content"])["items"][0]["gia"] == 185000
+    he_thong = gia.goi_gemini[0]["messages"][0]["content"]
+    assert "TRA HÀNG" in he_thong and "THÔNG TIN SHOP và kết quả tra_hang" in he_thong
+    assert gia.gui_toi(KHACH) == ["Dạ 185.000đ ạ."]
+
+
+def test_goi_kamy_dung_dia_chi_va_khoa(gia, kamy_on, monkeypatch):
+    monkeypatch.setenv("KAMY_URL", "https://kamy.test/")
+    gia.kamy = [HANG, HANG]
+    assert kamy.tra_hang(ma=7732, tim="quần") == {"ok": True, **HANG}
+    kamy.tra_hang(ma=None, tim=" quần jean ")
+    a, b = gia.goi_kamy
+    assert a == {"url": "https://kamy.test/api/bot/hang", "params": {"ma": "7732"}, "timeout": 20,
+                 "headers": {"Authorization": "Bearer " + "K" * 40}, "chuyen_huong": False}
+    assert b["params"] == {"tim": "quần jean"}
+
+
+def test_kamy_chet_thi_bao_loi_cho_ai_va_khong_lo_khoa(gia, kamy_on, caplog):
+    caplog.set_level(logging.DEBUG)
+    gia.kamy = [requests.ConnectionError("K" * 40), 503]
+    assert kamy.tra_hang(ma="7732")["ok"] is False
+    assert len(gia.goi_kamy) == 2 and "K" * 40 not in caplog.text
+
+
+def test_kamy_loi_mot_lan_roi_duoc(gia, kamy_on):
+    gia.kamy = [requests.Timeout(), HANG]
+    assert kamy.tra_hang(ma="7732")["ok"] is True
+
+
+@pytest.mark.parametrize("kq", [401, 404, 302, {"la": 1}, {"items": ["x"]}, []])
+def test_kamy_tu_choi_hoac_tra_sai_thi_khong_thu_lai(gia, kamy_on, kq):
+    gia.kamy = [kq]
+    assert kamy.tra_hang(ma="7732")["ok"] is False
+    assert len(gia.goi_kamy) == 1
+
+
+def test_khong_co_ma_va_ten_thi_khong_goi(gia, kamy_on):
+    assert kamy.tra_hang(ma=" ", tim="")["ok"] is False
+    assert gia.goi_kamy == []
+
+
+def test_chua_co_gia_thi_nhac_chuyen_nhan_vien(gia, kamy_on):
+    gia.kamy = [{"them": False, "items": [{"ma": "A", "ten": "", "gia": None, "mau": []}]}]
+    assert "chuyển nhân viên" in kamy.tra_hang(ma="A")["items"][0]["luu_y"]
+
+
+def test_khong_khai_kamy_thi_khong_co_tool(gia, db):
+    gia.gemini = [noi("Dạ")]
+    bot.xu_ly(db, tin("Alo"))
+    assert "tra_hang" not in json.dumps(gia.goi_gemini[0]["tools"])
+    assert "tra_hang" not in gia.goi_gemini[0]["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("url, khoa", [("http://kamy.test", "K" * 40), ("https://kamy.test", ""), ("", "K" * 40)])
+def test_khai_thieu_kamy_thi_canh_bao(gia, monkeypatch, caplog, url, khoa):
+    monkeypatch.setenv("KAMY_URL", url)
+    monkeypatch.setenv("KAMY_BOT_TOKEN", khoa)
+    assert kamy.co_kamy() is False
+    bot.kiem_cau_hinh()
+    assert "KAMY_URL" in caplog.text and "K" * 40 not in caplog.text
