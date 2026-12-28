@@ -12,7 +12,7 @@ Khách hỏi giá, màu, size, còn hàng, chính sách thì được trả lờ
 | --- | --- | --- | --- |
 | K01 | Tra theo mã hoặc tên: giá lẻ, màu, size, còn hay hết | `GET /api/bot/hang` | Đã có, chưa bật trên bot đang chạy |
 | K02 | Tính tiền nhiều món theo giá lẻ | K01, AI nhân và nêu cách tính | Đã có |
-| K03 | Thông tin shop, giao hàng, thanh toán, đổi trả, bảng size | `shop.md` | Có chỗ, **nội dung còn trống** |
+| K03 | Thông tin shop, giao hàng, thanh toán, đổi trả, bảng size | `shop.md`; sau này nhập trong app ([03](03-cau-hinh-tu-app.md)) | Có chỗ, **nội dung còn trống** |
 | K04 | Lưu tên, số điện thoại, nhu cầu | Dữ liệu của bot | Đã có |
 | K05 | Chuyển nhân viên; nhân viên trả lời qua `/tl`, bot im 2 giờ | Zalo | Đã có |
 | K06 | Gửi ảnh sản phẩm | `GET /api/bot/hang` thêm trường, và API ảnh | Mới, giai đoạn 3 |
@@ -100,7 +100,7 @@ sequenceDiagram
 
 ## 6. Nội dung shop phải điền
 
-Giờ mở cửa · khu vực, phí, thời gian giao · hình thức thanh toán, đặt cọc · đổi trả · bảng size · khuyến mãi · cắt vải lẻ, gửi mẫu, nhận may, cách giặt. Chỗ nào trống thì bot chuyển nhân viên.
+Giờ mở cửa · khu vực, phí, thời gian giao · hình thức thanh toán, đặt cọc · đổi trả · bảng size · khuyến mãi · cắt vải lẻ, gửi mẫu, nhận may, cách giặt. Chỗ nào trống thì bot chuyển nhân viên. Khi có màn cấu hình thì nhập trong app, không sửa `shop.md` nữa.
 
 Trước khi mở cho khách: bỏ bảng giá thử và danh sách tồn chép tay trong `shop.md`. Bảng này có cả giá sỉ tự đặt.
 

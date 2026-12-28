@@ -1,11 +1,12 @@
 # Đặc tả hai bot Zalo cho Kamyhome
 
-Phiên bản 0.1 | 28/12/2026 | Bản nháp, chờ chủ dự án chốt mục 5. Chưa có code nào theo tài liệu này, trừ phần ghi "Đã có".
+Phiên bản 0.2 | 28/12/2026 | Bản nháp, chờ chủ dự án chốt mục 5. Chưa có code nào theo tài liệu này, trừ phần ghi "Đã có".
 
 | File | Dành cho |
 | --- | --- |
 | [01-bot-khach-hang.md](01-bot-khach-hang.md) | Bot 1: trả lời khách mua hàng |
 | [02-bot-chu-shop.md](02-bot-chu-shop.md) | Bot 2: trợ lý nội bộ cho chủ shop |
+| [03-cau-hinh-tu-app.md](03-cau-hinh-tu-app.md) | Cấu hình hai bot và khóa API ngay trong app |
 
 Quy định chung của hệ thống (dữ liệu, quyền, công thức) nằm ở `docs/spec/`, ở đây chỉ dẫn tới, không chép lại.
 
@@ -42,12 +43,13 @@ flowchart LR
 
 | Mã | Quy tắc |
 | --- | --- |
-| BR-ZL-01 | Hai bot chỉ đọc. Không tạo, sửa, xóa phiếu, tồn, giá |
+| BR-ZL-01 | Hai bot chỉ đọc dữ liệu kinh doanh. Không tạo, sửa, xóa phiếu, tồn, giá. Bot chỉ được ghi liên kết Zalo, người nhận tin, trạng thái của chính nó |
 | BR-ZL-02 | API chép từng trường được phép, không trả cả bản ghi, để trường mới của app mặc định không lộ ra |
 | BR-ZL-03 | Mọi phép tính làm ở server. AI không cộng, nhân số liệu nội bộ |
 | BR-ZL-04 | Không tra được thì nói chưa tra được. Không đoán, không dùng số cũ trong hội thoại |
 | BR-ZL-05 | Khóa tối thiểu 32 ký tự, hai bot hai khóa, dev và bản chính hai bộ khác nhau. Không ghi khóa ra log, chat, git |
 | BR-ZL-06 | Chưa khai khóa thì API tương ứng coi như không có (404) |
+| BR-ZL-07 | Khóa Zalo, Gemini, Cloudflare nhập trong app, chỉ Admin, lưu dạng mã hóa, không xem lại được (03 mục 3) |
 
 ## 4. Hiện trạng đã khảo sát
 
@@ -76,7 +78,7 @@ Tài liệu đang viết theo cột "Đang dùng". Đổi câu nào thì sửa p
 | 1 | "Đã giữ" gồm những gì? | Phiếu chờ cắt, và hàng đã cắt mà chưa trừ chỉ, cúc |
 | 2 | Hao hụt | Không cộng; câu trả lời ghi rõ "chưa tính hao hụt" |
 | 3 | Ai dùng bot 2 | Admin, Chủ shop; người khác khi được bật riêng |
-| 4 | Có được thêm nhóm dữ liệu mới không (không đổi bảng, không đụng dữ liệu cũ)? | Có: `zalolinks`, `zalologs` |
+| 4 | Có được thêm nhóm dữ liệu mới không (không đổi bảng, không đụng dữ liệu cũ)? | Có: `zalolinks`, `zalologs`, `botkeys`, và hai bản cấu hình trong `settings` |
 | 5 | Báo khách số lượng còn bao nhiêu? | Không, chỉ còn hay hết (đã chốt ở CR-078) |
 | 6 | Bot 2 trả lời giá vốn, lãi, công nợ, lương? | Không, ở mọi giai đoạn trong tài liệu này |
 
@@ -95,6 +97,7 @@ Tài liệu đang viết theo cột "Đang dùng". Đổi câu nào thì sửa p
 | Giai đoạn | Nội dung | Xong khi |
 | --- | --- | --- |
 | 1 | Bot 1 chạy với giá thật; điền chính sách; bỏ giá thử | Đạt AC-K01 đến AC-K08 |
+| 1b | Cấu hình bot 1 và khóa API từ app | Đạt AC-H01 đến AC-H14 |
 | 2 | Bot 2: liên kết, quyền, lịch sử; tra hàng, nguyên liệu, định mức; tính nhu cầu; kiểm tra đủ thiếu; nguyên liệu sắp hết | Đạt AC-O01 đến AC-O18 |
 | 3 | Bot 1: gửi ảnh. Bot 2: tiến độ sản xuất, báo cáo bán hàng theo số lượng | Đặc tả bổ sung khi tới |
 | Chưa làm | Tạo lệnh sản xuất, phiếu xuất, đề xuất mua tự động, dự báo; khách tự tra đơn | Cần đặc tả riêng, có bước xác nhận |
@@ -117,4 +120,4 @@ Tài liệu đang viết theo cột "Đang dùng". Đổi câu nào thì sửa p
 | O09 báo cáo | Bot 2: O09, giai đoạn 3 |
 | Mục 3 phân quyền | Bot 2 mục 3 |
 | TC01–TC16 | Ghi cạnh mã AC ở từng bot |
-| 9 file tài liệu | Gộp còn 3 file, phần hiện trạng dẫn tới `docs/spec/` |
+| 9 file tài liệu | Gộp còn 3 file (thêm file 03 cho yêu cầu cấu hình từ app), phần hiện trạng dẫn tới `docs/spec/` |

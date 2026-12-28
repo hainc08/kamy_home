@@ -11,14 +11,18 @@
 > 1- hỗ trợ trả lời khách hàng
 > 2- trả lời chủ shop
 
+> có bổ sung cho tôi đi
+> cấu hình api key trên phần admin luôn nhé
+
 Kèm bản yêu cầu dài về API cho Zalo AI Bot; bảng đối chiếu từng mục ở `docs/zalo-ai-bot-spec/README.md` mục 8.
 
 ## Đã làm
 
-- `docs/zalo-ai-bot-spec/`: phần chung, bot khách hàng, bot chủ shop. Chỉ tài liệu, không đổi code, dữ liệu.
+- `docs/zalo-ai-bot-spec/`: phần chung, bot khách hàng, bot chủ shop, cấu hình và khóa API từ app. Chỉ tài liệu, không đổi code, dữ liệu.
 
 ## Tự quyết
 
 - Ba file thay cho chín, để không chép lại `docs/spec/`.
 - Bot chủ shop: AI chỉ hiểu câu hỏi, server tính và soạn câu trả lời.
 - "Đã giữ" gồm phiếu chờ cắt và hàng đã cắt chưa trừ NVL; không cộng hao hụt.
+- Khóa API: chỉ Admin nhập, lưu mã hóa, không xem lại được, không vào sao lưu. Khóa để bot gọi app và khóa mã hóa vẫn ở biến môi trường.
