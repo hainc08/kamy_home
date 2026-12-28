@@ -77,9 +77,9 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-070](2026-12-27-so-cong-no-dang-bang.md) | 26/12/2026 | Sổ công nợ dạng bảng | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit 1c73400, ngày 27/12/2026 |
 | [CR-071](2026-12-27-danh-ba-trang-chu.md) | 26/12/2026 | Danh bạ dưới Trang chủ, số đỏ giao dịch mới | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit 1c73400, ngày 27/12/2026 |
 | [CR-072](2026-12-27-quet-ma-qr.md) | 26/12/2026 | Quét mã QR: mã hàng, chuyển khoản ngân hàng | Không đổi công thức | Rồi, 27/12/2026 | Đã merge vào dev — commit 6a00a20, ngày 27/12/2026 |
-| [CR-073](2026-12-28-tim-kiem-ngan-hang.md) | 28/12/2026 | Tìm kiếm gõ ngay trên thanh, Ứng dụng hay dùng lên thanh xanh, chọn ngân hàng khi quét QR | Không đổi công thức | Rồi, 28/12/2026 | Chưa merge vào dev |
-| [CR-074](2026-12-28-xuat-excel.md) | 28/12/2026 | Nút Xuất Excel ở mọi mục | Không đổi công thức | Rồi, 28/12/2026 | Chưa merge vào dev |
-| [CR-075](2026-12-28-an-phan-san-xuat.md) | 28/12/2026 | Ẩn phần sản xuất cho shop chỉ mua bán | Không đổi công thức | Rồi, 28/12/2026 | Chưa merge vào dev |
+| [CR-073](2026-12-28-tim-kiem-ngan-hang.md) | 28/12/2026 | Tìm kiếm gõ ngay trên thanh, Ứng dụng hay dùng lên thanh xanh, chọn ngân hàng khi quét QR | Không đổi công thức | Rồi, 28/12/2026 | Đã merge vào dev — commit 3068e89, ngày 28/12/2026 |
+| [CR-074](2026-12-28-xuat-excel.md) | 28/12/2026 | Nút Xuất Excel ở mọi mục | Không đổi công thức | Rồi, 28/12/2026 | Đã merge vào dev — commit 3068e89, ngày 28/12/2026 |
+| [CR-075](2026-12-28-an-phan-san-xuat.md) | 28/12/2026 | Ẩn phần sản xuất cho shop chỉ mua bán | Không đổi công thức | Rồi, 28/12/2026 | Đã merge vào dev — commit 3068e89, ngày 28/12/2026 |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -107,7 +107,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-070 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-071 | Đã merge vào dev (27/12/2026) |
 | Chưa xếp đợt | CR-072 | Đã merge vào dev (27/12/2026) |
-| Chưa xếp đợt | CR-073, CR-074, CR-075 | Đã code (28/12/2026), chưa merge vào dev |
+| Chưa xếp đợt | CR-073, CR-074, CR-075 | Đã merge vào dev (28/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 
