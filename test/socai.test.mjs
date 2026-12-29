@@ -36,3 +36,9 @@ test("tiền đã trả trừ vào phiếu làm trước; còn nợ đầu kỳ 
   assert.deepEqual(c(120), [30, 0, 0]); assert.deepEqual(c(-40), [50, 100, 0]); assert.deepEqual(c(500), [0, 0, 0]);
   const S = [{ ratAt: 5, at: 2, tien: 10 }, { ratAt: 5, at: 1, tien: 10 }]; assert.deepEqual(S.map((x) => conNo(S, 10).get(x)), [10, 0], "cùng phiếu trả: lô nhận trước");
 });
+test("hàng gửi sửa là dòng riêng, hàng trả thường không trừ vào (CR-082)", () => {
+  const l = (qty, to, o = {}) => ({ code: "A", color: "Đen", qty, to, ...o });
+  const D = [{ id: "a", op: "in", at: 1, lines: [l(10, "m1")] }, { id: "s", op: "move", from: "h1", s0: 1, at: 2, lines: [l(3, "m1", { sua: 1 })] }, { id: "c", op: "move", from: "m1", at: 3, wage: 80, lines: [l(8, "g1", { wage: 10 })] }];
+  const r = soXuong(D, "m1"); assert.deepEqual(r.cam.map((x) => [x.vao, x.ma, x.mau, x.q, x.sua || 0]), [["s", "A", { Đen: 3 }, 3, 1], ["a", "A", { Đen: 2 }, 2, 0]]); assert.equal(r.tong.tien, 80);
+  const z = soXuong([...D, { id: "x", op: "move", from: "m1", sx: "s", at: 4, lines: [l(3, "h1", { sua: 1 })] }], "m1"); assert.deepEqual([z.cam.length, z.tong.tien, z.xong[0].sua], [1, 80, 1]);
+});

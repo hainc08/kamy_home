@@ -25,3 +25,7 @@
 }
 @media(max-width:639px){.gd .sotb :is(th,td){padding:8px 4px}.gd .sotb thead th{min-width:28px}.gd .sotb td.sol,.gd .sotra td{white-space:normal}.gd .sotra :is(td,th).r{white-space:nowrap}}
 .gd .tot>.isep{grid-column:1/-1;height:0}
+/* Hàng gửi sửa (CR-082) */
+.gd .sotb tr.sosua>td{background:#fff7ed;cursor:pointer}
+.gd .sotb tr.sosua>td:first-child{box-shadow:inset 4px 0 #ea580c}
+.gd .sosn{display:inline-block;font-style:normal;font-weight:700;color:#fff;background:#c2410c;border-radius:4px;padding:0 6px}

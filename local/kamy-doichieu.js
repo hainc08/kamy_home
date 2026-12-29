@@ -50,7 +50,7 @@
     if (r.kind === "thua" && x) { const b = dcBack(db, u, r.code, r.color, r.qty); sub += b.lost > 0 ? ` · đã báo thiếu ${b.lost}, bù được ${b.max}` : ` · bù được ${b.max}`; }
     const k = `${i}|${u}`;
     return `<div class="kpdcp${lech ? " l" : ""}"${p.more ? " data-more hidden" : ""} data-pl="${h(k)}"><div class="n"><b>${h(nm)}</b>${st ? ` <small>${h(g(() => A().STG[st], "") || "")}</small>` : ""}${lech ? ' <small class="w">nhận và trả lệch nhau</small>' : ""}<div class="hint" style="margin:0">${sub}</div></div>
-      <div class="q">${r.kind === "thieu" ? `<label>Hỏng${inp(k + "|hong", q("hong")?.qty, "0", 56)}</label><label>Mất${inp(k + "|mat", q("mat")?.qty, "0", 56)}</label>` : `<label>Bù${inp(k + "|", S[0]?.qty, "0", 56)}</label>${u === "none" ? "" : `<label>Công / cái${inp(k + "|w", S.length ? S[0].wage : x?.wage, "0", 88)}</label>`}`}</div>
+      <div class="q">${r.kind === "thieu" ? `<label>Hỏng${inp(k + "|hong", q("hong")?.qty, "0", 56)}</label><label>Mất${inp(k + "|mat", q("mat")?.qty, "0", 56)}</label>${x && !["cat", "ht"].includes(st) ? `<label class="su">Sửa${inp(k + "|sua", q("sua")?.qty, "0", 56)}</label>` : ""}` : `<label>Bù${inp(k + "|", S[0]?.qty, "0", 56)}</label>${u === "none" ? "" : `<label>Công / cái${inp(k + "|w", S.length ? S[0].wage : x?.wage, "0", 88)}</label>`}`}</div>
       <div class="a" data-am="${h(k)}"></div></div>`;
   }
   async function open(id, o = {}) {
@@ -90,6 +90,7 @@
       let n = 0;
       for (const p of L) {
         const k = `${i}|${p.to}`, box = $(`#kpdc [data-am="${CSS.escape(k)}"]`); let html = "";
+        if (r.kind === "thieu") { const q = val(`${k}|sua`); n += q; if (q) html += `<div class="su">Gửi ${q} cái về sửa, không trừ tiền</div>`; }
         if (r.kind === "thieu") for (const t of ["hong", "mat"]) {
           const q = val(`${k}|${t}`), kk = `${k}|${t}`; n += q; if (!q || p.to === "shop") continue;
           const per = perOf(db, F, p.to, r.code), auto = per === null ? null : Math.round(per * q), w = CUR.why[kk]; if (w && w.q !== undefined && w.q !== q) { delete w.amt; } if (w) w.q = q;
@@ -114,6 +115,7 @@
       const shares = [];
       for (const p of L) {
         const k = `${i}|${p.to}`;
+        if (r.kind === "thieu" && val(`${k}|sua`)) shares.push({ to: p.to, qty: val(`${k}|sua`), t: "sua" });
         if (r.kind === "thieu") for (const t of ["hong", "mat"]) {
           const q = val(`${k}|${t}`); if (!q) continue; if (p.to === "shop") { shares.push({ to: "shop", qty: q, t }); continue; }
           const per = perOf(db, F, p.to, r.code), auto = per === null ? null : Math.round(per * q), w = CUR.why[`${k}|${t}`], amount = w && w.amt !== undefined ? w.amt : auto;
@@ -136,9 +138,49 @@
     toast(r.error && r.error !== "ticket" ? r.error : r.status ? "Chưa lưu được, thử lại" : "Mất mạng, chưa lưu được", 6000); return false;
   }
 
+  /* ---------- hàng sửa ở nhà gia công (CR-082) ---------- */
+  let SC = null; // nhớ tạm trong một lượt vẽ
+  const suaL = () => { if (!SC) { SC = dcSua(DB()).filter((x) => x.left > 0); setTimeout(() => (SC = null)); } return SC; };
+  const suaTag = (u, c, co) => { const n = suaL().filter((x) => x.unit === u && x.code === c && x.color === co).reduce((a, x) => a + x.left, 0); return n ? ` <span class="kpsut">sửa ${n}</span>` : ""; };
+  const suaHTML = (u) => { const L = suaL().filter((x) => x.unit === u); return L.length ? `<div class="kpsu"><b>Hàng sửa: ${L.reduce((a, x) => a + x.left, 0)} cái</b><small>Bấm vào từng dòng khi sửa xong, hoặc khi báo hỏng.</small>${L.map((x) => `<button type="button" data-kpsua="${h(x.id)}" data-nopin><span><b>${h(x.code)} ${h(x.color)}</b><small>gửi sửa ${day(x.at)} · ${x.qty} cái</small></span><span class="r">còn <b>${x.left}</b> ›</span></button>`).join("")}</div>` : ""; };
+  async function openSua(id, back) {
+    const db = DB(), s = dcSua(db).find((x) => x.id === id); if (!s) return toast("Phiếu gửi sửa này không còn");
+    const p = g(() => window.KPDCA.P[s.code], null), w = dcSuaWage(db, s), tien = R("m_pay"), z = p?.sizes || [], nhap = can() && R("m_done") && s.left > 0, ok = p && (p.colors || []).includes(s.color) && z.length;
+    const xong = Object.entries(db.mprod).filter(([, d]) => d && d.sx === id && d.status !== "deleted" && d.op !== "move" || (d?.sx === id && d.lines?.[0]?.to === "LOSS")).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    const per = g(() => A().penPer(s.code, "ht"), 0) || 0; let how = "";
+    A().sheet(`<div id="kpsua"><h2 style="margin:0 0 4px">Hàng sửa ${h(s.code)} ${h(s.color)}</h2><div class="hint" style="margin:0 0 10px">${h(nameOf(db, s.unit))} · gửi sửa ${day(s.at)}: ${s.qty} cái · còn <b>${s.left}</b> cái</div>
+      ${nhap ? `<h3>Đã sửa xong</h3><div class="hint">Vào thẳng kho chính phẩm. ${w.wage ? `Công ${h(nameOf(db, s.ht))}: <b>${vnd(w.wage)} đ</b> một cái, theo giá của lô này.` : w.nw ? "Lô này không tính công hoàn thiện." : ""} ${h(nameOf(db, s.unit))} không tính thêm công.</div>
+        ${ok ? `<div class="szs">${z.map((x) => `<label>${h(x)}<input class="in" inputmode="numeric" data-sz="${h(x)}" placeholder="0"></label>`).join("")}</div>${w.wage === null ? '<label class="f">Công hoàn thiện một cái (lô này chưa ghi giá)</label><input class="in" inputmode="numeric" data-sw placeholder="0 nếu không tính công">' : ""}<div class="row" style="margin-top:8px"><button class="btn" data-suok data-nopin>Nhập kho hàng sửa</button></div>` : `<div class="note">Mã ${h(s.code)} chưa có màu ${h(s.color)} hoặc chưa có size, sửa mã trước.</div>`}` : ""}
+      ${can() && s.left > 0 ? `<h3 style="margin-top:16px">Không sửa được</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn r" data-suh="1" data-nopin>Hỏng trừ tiền</button><button class="btn g" data-suh="0" data-nopin>Hỏng không trừ tiền</button></div><div data-suf></div>` : ""}
+      ${xong.length ? `<h3 style="margin-top:16px">Đã xử lý</h3>${xong.map(([i, d]) => { const q = d.lines.reduce((a, l) => a + (+l.qty || 0), 0), y = d.pay && db.mpay[d.pay]; return `<div class="kpsud"><span>${day(d.at)} · ${d.op === "done" ? `nhập kho <b>${q}</b> cái` : `hỏng <b>${q}</b> cái, ${y ? (tien ? "trừ " + vnd(y.amount) + " đ" : "có trừ tiền") : "không trừ tiền"}`}</span>${d.op === "done" ? `<button class="btn g s" data-suxem="${h(i)}">Xem phiếu</button>` : can() ? `<button class="btn g s" data-subo="${h(i)}" data-nopin>Bỏ báo hỏng</button>` : ""}</div>`; }).join("")}` : ""}
+      <div class="row" style="margin-top:14px"><button class="btn g" data-dcx>${back ? "‹ Quay lại" : "Đóng"}</button></div></div>`);
+    const sh = $("#sh"), ra = () => { shut(); if (back) setTimeout(back, 250); };
+    sh.oninput = (e) => { if (e.target.closest("#kpsua")) { const v = e.target.value; e.target.value = v.trim() === "" ? "" : vnd(num(v)); g(() => { A().dirty = true; }); } };
+    sh.onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+      if ("dcx" in d) return ra();
+      if (d.suxem) { shut(); return A().viewMDoc({ ...db.mprod[d.suxem], id: d.suxem }); }
+      if (d.subo) { if (await api({ a: "bo", id: d.subo })) { toast("Đã bỏ, hàng về lại " + nameOf(db, s.unit)); shut(); setTimeout(() => openSua(id, back), 250); } return; }
+      if (d.suh) { how = d.suh; $("[data-suf]", sh).innerHTML = `<div class="q"><label>Số cái hỏng<input class="in" inputmode="numeric" data-hq value="${s.left}"></label>${how === "1" ? `<label>Số tiền trừ<input class="in" inputmode="numeric" data-ha value="${per ? vnd(per * s.left) : ""}" placeholder="0"></label>` : ""}</div><div class="hint">${how === "1" ? `Trừ vào công nợ của ${h(nameOf(db, s.unit))}.` : `Công nợ của ${h(nameOf(db, s.unit))} giữ nguyên, shop chịu phần này.`}</div><div class="row" style="margin-top:8px"><button class="btn r" data-suhok data-nopin>Ghi hỏng</button></div>`; return; }
+      if ("suhok" in d) {
+        const qty = num($("[data-hq]", sh).value), amount = how === "1" ? num($("[data-ha]", sh).value) : 0;
+        if (!qty || qty > s.left) return toast(`Điền số cái hỏng, nhiều nhất ${s.left}`); if (how === "1" && !amount) return toast("Điền số tiền trừ, hoặc chọn Hỏng không trừ tiền");
+        b.disabled = true; if (await api({ a: "hong", id, qty, amount })) { toast(amount ? `Đã trừ ${vnd(amount)} đ vào công nợ ${nameOf(db, s.unit)}` : "Đã ghi hỏng, không trừ tiền"); ra(); } else b.disabled = false; return;
+      }
+      if ("suok" in d) {
+        const L = $$("[data-sz]", sh).map((i) => ({ z: i.dataset.sz, q: num(i.value) })).filter((x) => x.q), n = L.reduce((a, x) => a + x.q, 0), o = $("[data-sw]", sh);
+        if (!n) return toast("Điền số cái theo size"); const moi = dcSua(DB()).find((x) => x.id === id)?.left || 0; if (n > moi) return toast(`Chỉ còn ${moi} cái hàng sửa`);
+        if (o && o.value.trim() === "") return toast("Điền công hoàn thiện một cái, 0 nếu không tính công"); const wage = o ? num(o.value) : w.wage || 0;
+        b.disabled = true;
+        const r = await window.KPDCA.luu({ op: "done", stage: "ht", from: s.ht, sx: id, lines: L.map((x) => ({ code: s.code, color: s.color, size: x.z, qty: x.q, to: "KHO", sua: 1, ...(wage ? { wage } : {}) })), note: `Hàng sửa từ ${nameOf(db, s.unit)}`, ...(wage ? { wage: wage * n } : { nw: 1 }) });
+        if (r) ra(); else b.disabled = false;
+      }
+    };
+  }
+
   /* ---------- danh sách ở phần công nợ ---------- */
-  const ST = { wait: ["Chưa xác định", "#b45309"], noprice: ["Chưa có giá thành", "#b45309"], pen: ["Đã trừ", "#b91c1c"], back: ["Đã hoàn", "#15803d"], shop: ["Shop chịu", "#475569"], plus: ["Ghi thừa", "#1d4ed8"] };
-  const line = (db, x) => `<button type="button" class="kpdcl" data-kpdci="${h(x.id)}"><span><b>${h(x.code)} ${h(x.color)}</b> · ${h(x.kind)} <b>${x.qty}</b><small>${day(x.at)} · ${x.unit ? h(nameOf(db, x.unit)) : "chưa chọn nơi"} · phiếu ${h(no(x.id))}</small></span><span class="r"><b>${x.amount ? vnd(Math.abs(x.amount)) : x.wage ? "công " + vnd(x.wage) : ""}</b><small style="color:${ST[x.st][1]}">${ST[x.st][0]}</small></span></button>`;
+  const ST = { wait: ["Chưa xác định", "#b45309"], noprice: ["Chưa có giá thành", "#b45309"], pen: ["Đã trừ", "#b91c1c"], back: ["Đã hoàn", "#15803d"], shop: ["Shop chịu", "#475569"], plus: ["Ghi thừa", "#1d4ed8"], fix: ["Đang sửa", "#c2410c"], fixed: ["Đã xử lý", "#475569"] };
+  const line = (db, x) => `<button type="button" class="kpdcl" data-kpdci="${h(x.id)}"><span><b>${h(x.code)} ${h(x.color)}</b> · ${h(x.kind)} <b>${x.qty}</b><small>${day(x.at)} · ${x.unit ? h(nameOf(db, x.unit)) : "chưa chọn nơi"} · phiếu ${h(no(x.id))}</small></span><span class="r"><b>${x.amount ? vnd(Math.abs(x.amount)) : x.wage ? "công " + vnd(x.wage) : x.left ? "còn " + x.left : ""}</b><small style="color:${ST[x.st][1]}">${ST[x.st][0]}</small></span></button>`;
   const FL = { unit: "", q: "", st: "", from: "", to: "" };
   const picked = (db) => { const q = g(() => A().norm(FL.q), FL.q.toLowerCase()) || "", f = FL.from ? new Date(FL.from + "T00:00").getTime() : 0, t = FL.to ? new Date(FL.to + "T23:59:59").getTime() : Infinity; return dcItems(db).filter((x) => (!FL.unit || x.unit === FL.unit) && (!FL.st || x.st === FL.st) && (!q || (g(() => A().norm(x.code + " " + x.color), "") || "").includes(q)) && x.at >= f && x.at <= t); };
   function body() {
@@ -154,14 +196,19 @@
     const sh = $("#sh"); sh.oninput = (e) => { const k = e.target.dataset?.f; if (!k) return; FL[k] = e.target.value; $("[data-dcb]", sh).innerHTML = body(); };
     sh.onclick = (e) => { if (e.target.closest("[data-dcx]")) shut(); };
   }
-  function view(id, back) { const db = DB(), d = db.mprod[id]; if (dcNeeds(d) && can()) return open(id, { back }); g(() => A().viewMDoc(d ? { ...d, id } : null)); }
+  function view(id, back) { const db = DB(), d = db.mprod[id]; if (d?.s0) return openSua(id, back); if (dcNeeds(d) && can()) return open(id, { back }); g(() => A().viewMDoc(d ? { ...d, id } : null)); }
   document.addEventListener("click", (e) => {
-    const b = e.target.closest?.("[data-kpdci],[data-kpdco],[data-kpdcs]"); if (!b) return; e.stopPropagation();
+    const b = e.target.closest?.("[data-kpdci],[data-kpdco],[data-kpdcs],[data-kpsua]"); if (!b) return; e.stopPropagation();
+    if (b.dataset.kpsua) { const u = dcSua(DB()).find((x) => x.id === b.dataset.kpsua)?.unit, lo = !!b.closest("#loview"); return openSua(b.dataset.kpsua, u ? () => (lo && window.kpLo ? kpLo.noi(u) : window.mUnitView(u)) : null); }
     if (b.dataset.kpdcs != null) return list(b.dataset.kpdcs); if (b.dataset.kpdco) return open(b.dataset.kpdco); view(b.dataset.kpdci, $("#kpdcl") ? () => list() : null);
   }, true);
 
   window.kpDc = {
-    open, list,
+    open, list, openSua, suaTag, suaHTML,
+    // Số đang cầm trừ hàng sửa: phiếu trả hàng thường không được lấy hàng sửa đi
+    bot(u, o) { const L = suaL().filter((x) => x.unit === u); if (!L.length) return o; const r = { ...o }; for (const x of L) if (r[x.code]) r[x.code] = { ...r[x.code], [x.color]: (+r[x.code][x.color] || 0) - x.left }; return r; },
+    wip: (u, c, s) => { const n = suaL().filter((x) => x.unit === u && x.code === c).reduce((a, x) => a + x.left, 0); return n ? n * (g(() => A().penPer(c, "ht"), 0) - g(() => A().penPer(c, s), 0)) : 0; },
+    giu: (id) => { const db = DB(); return dcKeep(db, id); },
     count: () => (can() ? g(() => dcItems(DB()).filter((x) => x.st === "wait" || x.st === "noprice").length, 0) : 0),
     async after(id) {
       for (let i = 0; i < 20 && !raw("mprod")[id]; i++) await new Promise((r) => setTimeout(r, 100));
@@ -174,6 +221,9 @@
     unitHTML(u) { if (!R("m_pay")) return ""; const db = DB(), L = dcItems(db).filter((x) => x.unit === u); return L.length ? `<h3 style="margin:14px 0 6px">⚖️ Thừa, thiếu, đền (${L.length})</h3>${L.slice(0, 60).map((x) => line(db, x)).join("")}` : ""; },
   };
   document.head.insertAdjacentHTML("beforeend", `<style>
+.kpsu{border:2px solid #ea580c;background:#fff7ed;border-radius:12px;padding:10px;margin:10px 0}.kpsu>b{color:#c2410c}.kpsu small{display:block;color:#64748b;font-size:12.5px;font-weight:400}.kpsu button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:6px;padding:8px 10px;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid #fdba74;border-radius:10px;cursor:pointer}.kpsu .r{white-space:nowrap}
+.kpsut{display:inline-block;background:#ea580c;color:#fff;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;white-space:nowrap}#kpdc .su{color:#c2410c;font-weight:700}
+#kpsua .szs{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:8px}#kpsua .szs label,#kpsua .q label{font-size:14px;font-weight:600}#kpsua .szs .in{width:100%;min-width:0;margin:2px 0 0;text-align:right}#kpsua .q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}#kpsua .q .in{width:100%;min-width:0;margin:2px 0 0}#kpsua .kpsud{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e2e8f0;padding:8px 0}
 #kpdc .kpdcc{border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:0 0 10px;background:#fff}#kpdc .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px}#kpdc .thieu{color:#b91c1c}#kpdc .thua{color:#1d4ed8}
 #kpdc .kpdcp{border-top:1px solid #e2e8f0;padding:8px 0}#kpdc .kpdcp.l{background:#fffbeb}#kpdc .kpdcp .w{color:#b45309;font-weight:700}#kpdc .kpdcp small{color:#64748b}
 #kpdc .q{display:flex;gap:12px;margin-top:4px;flex-wrap:wrap}#kpdc .q label{display:flex;align-items:center;gap:6px;font-size:14px}#kpdc .q .in,#kpdc .m .in{margin:0;min-height:44px}

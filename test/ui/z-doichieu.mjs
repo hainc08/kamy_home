@@ -50,3 +50,40 @@ tc("DC-05", "CR-018 nghiệm thu 6, 8; G1", "Cao", "Để sau thì vào Chưa x�
   await p.run(async () => { __ev("close()"); __ev("kpDc.list('wait')"); await T.sl(200); await T.sel("#kpdcl .kpdcl"); await T.until(() => T.q("#kpdc"), 5000, "bảng"); }); await dien(p, { "0|m1|mat": 5 }); await luu(p); eq([pens(s), await p.ev("kpDc.count()")], [[["m1", 400000]], 0], "sau đối chiếu");
   eq((await s.raw("/api/doichieu", body([{ to: "shop", qty: 5, t: "mat" }]), own)).status, 428, "đổi nơi chịu cần mật mã"); eq((await s.post("/api/delete", { c: "mpay", id: s.list("mpay")[0].id }, own)).status, 409, "không xóa thẳng khoản đền");
 });
+
+// ---------- hàng sửa (CR-082) ----------
+const WAGE = SEED(); WAGE.bom["AO-01"].wage.ht = 2000; WAGE.products["AO-01"].mrates = { ht: 2000 };
+const guiSua = async (p, o = { "0|m1|sua": 3, "0|g1|hong": 2 }) => { await ready(p); await nhap(p, { "Đen|S": 95, "Đen|LOSS": 5 }); const t = await dien(p, o); await luu(p); await p.run(async () => { await T.until(() => T.ov2(), 5000, "hộp hỏi NVL hỏng"); T.q("#sh2 [data-n]").click(); await T.sl(300); __ev("sheetDirty=false;close()"); await T.sl(350); }); return t; };
+const moSua = (p, u = "m1") => p.run(async (u) => { __ev(`sheetDirty=false;close();mUnitView('${u}')`); await T.until(() => T.q("#sh [data-kpsua]"), 5000, "khung hàng sửa"); const t = T.text(T.q("#sh .kpsu") ? "#sh .kpsu" : "#sh tr.sosua"); T.q("#sh [data-kpsua]").click(); await T.until(() => T.q("#kpsua"), 5000, "bảng hàng sửa"); await T.sl(150); const x = T.q("#kpsua"); return [t, T.text("#kpsua"), x.scrollWidth - x.clientWidth]; }, u);
+for (const [n, g] of [["a", {}], ["b", { env: { KAMY_GD: "moi" }, gd: 1 }]]) {
+  tc("DC-06" + n, "CR-082", "Cao", "Hàng sửa: gửi về nhà may, sửa xong vào thẳng kho, công hoàn thiện theo giá lô" + (n === "b" ? " (giao diện mới)" : ""), { ...g, given: "Thiếu 5 lúc nhập kho, công hoàn thiện 2.000", steps: "Ở bảng đối chiếu điền Sửa 3 cho Xưởng May, Hỏng 2 cho giặt; mở Xưởng May, bấm dòng hàng sửa, nhập kho 2 cái; xóa phiếu nhập đó", expect: "Nhà may giữ 3, công nợ không đổi; sửa xong kho +2, hoàn thiện thêm 4.000, nhà may không thêm công; xóa phiếu thì về như trước", seed: WAGE, ms: 90000 }, async ({ s, p }) => {
+    await p.vp({ width: 360, height: 780, deviceScaleFactor: 1, mobile: true }); await ready(p); const a = await so(p);
+    has(await guiSua(p), /Gửi 3 cái về sửa/, "gợi ý"); const b = await so(p);
+    eq([b.giu, b.no[1] - a.no[1], b.no[2] - a.no[2], b.cho, st(s)["Đen__S"]], [[0, 3, 0, 0], 0, -168000, 2, 95], "sau khi gửi sửa: đang giữ, nợ may, nợ giặt, chờ thanh lý, kho");
+    const [khung, bang, tran] = await moSua(p); has(khung, /Hàng sửa[\s\S]*3/, "khung"); has(bang, /2\.000 đ/, "giá công của lô"); yes(tran <= 0, "bảng tràn ngang " + tran);
+    await p.run(async () => { const i = T.qa("#kpsua [data-sz]").find((x) => x.dataset.sz === "M"); T.set(i, 2); await T.sel("#kpsua [data-suok]"); await T.sl(1500); });
+    const c = await so(p); eq([c.giu, c.no[1] - b.no[1], c.no[3] - b.no[3], +st(s)["Đen__M"], st(s)["Đen__S"]], [[0, 1, 0, 0], 0, 4000, 2, 95], "sửa xong: đang giữ, nợ may, nợ hoàn thiện, kho M, kho S");
+    const id = s.list("mprod").find((d) => d.op === "done" && d.sx).id;
+    await p.run(async (id) => { __ev("sheetDirty=false;close()"); await T.openProd(id); await T.click(/^Xóa/); await T.asks(2); await T.sl(1000); }, id);
+    const d = await so(p); eq([d.giu, d.no, +st(s)["Đen__M"] || 0], [b.giu, b.no, 0], "xóa phiếu nhập hàng sửa");
+  });
+}
+tc("DC-07", "CR-082", "Cao", "Hàng sửa bị hỏng: không trừ tiền thì công nợ giữ nguyên; trừ tiền thì vào công nợ; bỏ được", { given: "Xưởng May đang giữ 3 cái hàng sửa", steps: "Hỏng không trừ tiền 1; Hỏng trừ tiền 2 với 160.000; bỏ lần sau", expect: "Lần đầu nợ giữ nguyên, còn 2; lần sau trừ 160.000, còn 0; bỏ thì như trước", seed: WAGE, ms: 90000 }, async ({ s, p }) => {
+  await guiSua(p); const a = await so(p);
+  const hong = async (k, q, t) => { await moSua(p); await p.run(async (o) => { await T.sel(`#kpsua [data-suh="${o.k}"]`); T.set(T.q("#kpsua [data-hq]"), o.q); if (o.t) T.set(T.q("#kpsua [data-ha]"), o.t); await T.sel("#kpsua [data-suhok]"); await T.sl(1000); }, { k, q, t }); };
+  await hong("0", 1); const b = await so(p); eq([b.giu[1], b.no[1] - a.no[1]], [2, 0], "không trừ tiền");
+  await hong("1", 1, 80000); const c = await so(p); eq([c.giu[1], c.no[1] - a.no[1]], [1, -80000], "trừ tiền");
+  await moSua(p); await p.run(async () => { await T.sel("#kpsua [data-subo]"); await T.asks(2); await T.sl(1200); }); const d = await so(p); eq([d.giu[1], d.no[1] - a.no[1]], [2, 0], "bỏ báo hỏng");
+});
+tc("DC-08", "CR-082", "Cao", "Phiếu trả hàng thường không lấy hàng sửa; đã báo hỏng thì không xóa được phiếu gốc", { given: "Xưởng May giữ 3 hàng sửa, không còn hàng khác", steps: "Mở phiếu nhà may trả hàng; ghi hỏng 1; xóa phiếu nhập kho gốc", expect: "Phiếu trả không có mã nào; xóa bị chặn, kho không đổi", seed: WAGE, ms: 90000 }, async ({ s, p }) => {
+  await guiSua(p); eq(await p.ev("(PRD.src='m1',Object.values(kpMH('m1')['AO-01']||{}).reduce((a,v)=>a+v,0))"), 0, "số giao được");
+  await moSua(p); await p.run(async () => { await T.sel('#kpsua [data-suh="0"]'); T.set(T.q("#kpsua [data-hq]"), 1); await T.sel("#kpsua [data-suhok]"); await T.sl(1000); });
+  const id = s.list("mprod").find((d) => d.op === "done").id, k = JSON.stringify(st(s));
+  const t = await p.run(async (id) => { __ev("sheetDirty=false;close()"); await T.openProd(id); await T.click(/^Xóa/); await T.asks(2); await T.sl(900); return T.toasts.map((x) => x.s).join("|"); }, id);
+  has(t, /đã nhập kho hoặc đã báo hỏng/, "câu báo"); eq([JSON.stringify(st(s)), s.list("mprod").some((d) => d.id === id)], [k, true], "kho, phiếu gốc");
+});
+tc("DC-09", "CR-082", "Cao", "Giá vốn, vốn thực tế khi gửi sửa, sửa xong", { given: "Thiếu 5, gửi sửa 5", steps: "So giá vốn từng cái và giá trị hàng dở dang qua từng bước", expect: "Gửi sửa không ghi lỗ; 5 cái sửa xong có giá vốn bằng 95 cái đã nhập", seed: WAGE, ms: 90000 }, async ({ s, p }) => {
+  await guiSua(p, { "0|m1|sua": 5 }); const lo = () => p.ev("(()=>{const r=rcBuild();return Math.round(Object.values(r.lost||{}).reduce((a,v)=>a+(+v||0),0))})()"); eq(await lo(), 0, "gửi sửa không phải lỗ");
+  await moSua(p); await p.run(async () => { T.set(T.qa("#kpsua [data-sz]")[0], 5); await T.sel("#kpsua [data-suok]"); await T.sl(1500); });
+const v = await p.ev(`(()=>{const r=rcBuild();return ${JSON.stringify(s.list("mprod").filter((d) => d.op === "done").sort((a, b) => a.at - b.at).map((d) => d.moveId))}.map(i=>Math.round(Object.values(r.imp[i])[0]))})()`); eq([await lo(), v[0], v[1]], [0, v[0], v[0]], "sửa xong không lỗ, giá vốn hai lần nhập bằng nhau"); yes(v[0] > 0, "giá vốn " + v);
+});

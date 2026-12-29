@@ -42,7 +42,7 @@ import { lotOps } from "./nhapvai.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { locSet, canSelfCut, cutCodes, selfCut } from "./viectu.mjs";
 import { cutSnap, cutDone, cutTo, CAT_COLLS, job as catJob } from "./catvai.mjs";
-import { dcSave, dcDrop, dcBlock } from "./doichieu.mjs";
+import { dcSave, dcDrop, dcBlock, dcSuaStep, dcSuaDone } from "./doichieu.mjs";
 import { loGiat } from "./nvlgiao.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers, places } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
@@ -783,7 +783,7 @@ async function reconApi(req, b, whoNow) {
   if (!hasRight(u, "m_pay") || !hasRight(u, "m_edit")) throw new Deny(403, "Bạn chưa được cấp quyền trả công, sửa sản xuất");
   if (!canManageStaff(u) && branchOf(u)) throw new Deny(403, "Nhân viên chi nhánh không đối chiếu hàng sản xuất");
   const workers = Object.fromEntries(Object.entries(db[ACCOUNTS] || {}).filter(([, a]) => a.role === "cut").map(([uid, a]) => [uid, a.name || a.user]));
-  const r = dcSave(db, b, { uid: u.uid, name: displayName(u) }, Date.now(), workers);
+  const w0 = { uid: u.uid, name: displayName(u) }, r = b.a ? dcSuaStep(db, b, w0, Date.now(), newId()) : dcSave(db, b, w0, Date.now(), workers); // a: hàng sửa (CR-082)
   if (r.error) throw new Deny(r.status, r.error);
   if (r.done) return { ok: true, done: true };
   const act = r.change ? withTicket(req, b.act, true, "recons") : isObj(b.act) ? { ...b.act } : {};
@@ -2167,13 +2167,31 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
   // CR-055: trong chi nhánh, sửa mã hàng chỉ còn sửa giá bán của chi nhánh đó (hộp giá ở kamy-gia.js). Nhân viên chi nhánh đi đường nào tới form sửa mã cũng ra hộp giá.
   // CR-068, CR-082: phiếu mở từ mã, lô đã chọn đích danh chỉ hiện đúng mã (PRD.loc có "mã") hoặc đúng màu ("mã|màu"), cả nút điền hết. Gõ ô tìm thì tìm trong mọi mã.
   chon_dich_danh: [
-    ["function mReset(keepTab){", "function kpLocO(o){const L=PRD.loc;if(!L||$('#gq').value.trim())return o;const r={};for(const c in o){if(L.includes(c)){r[c]=o[c];continue}for(const m in o[c])if(L.includes(c+'|'+m))(r[c]||={})[m]=o[c][m]}return r}\nfunction mReset(keepTab){PRD.loc=null;"],
-    ["const mHeldCols=c=>Object.entries((MH[PRD.src]||{})[c]||{})", "const mHeldCols=c=>Object.entries(kpLocO(MH[PRD.src]||{})[c]||{})"],
-    [" const o=MH[PRD.src]||{};let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();", " const kpO=MH[PRD.src]||{},o=kpLocO(kpO);let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();if(o!==kpO){const m=Object.keys(kpO).filter(c=>mSum(kpO[c])>0&&!codes.includes(c)).length,k=codes.reduce((a,c)=>a+Object.keys(kpO[c]).filter(x=>kpO[c][x]>0&&!(x in o[c])).length,0),s=[m?m+' mã':'',k?k+' màu':''].filter(Boolean).join(', ');if(s)$('#msug').innerHTML=`<button type=\"button\" class=\"btn g s\" data-loboloc>Hiện cả ${s} khác đang ở đây</button>`}"],
+    ["function mReset(keepTab){", "function kpMH(u){const o=MH[u]||{};return window.kpDc?kpDc.bot(u,o):o}\nfunction kpLocO(o){const L=PRD.loc;if(!L||$('#gq').value.trim())return o;const r={};for(const c in o){if(L.includes(c)){r[c]=o[c];continue}for(const m in o[c])if(L.includes(c+'|'+m))(r[c]||={})[m]=o[c][m]}return r}\nfunction mReset(keepTab){PRD.loc=null;"],
+    ["const mHeldCols=c=>Object.entries((MH[PRD.src]||{})[c]||{})", "const mHeldCols=c=>Object.entries(kpLocO(kpMH(PRD.src))[c]||{})"],
+    ["const h=(+((MH[PRD.src]||{})[c]||{})[co]||0)+Math.max(0,", "const h=(+((kpMH(PRD.src))[c]||{})[co]||0)+Math.max(0,"],
+    ["if(op==='out'){const o=MH[PRD.src]||{},use={};", "if(op==='out'){const o=kpMH(PRD.src),use={};"],
+    [" const o=MH[PRD.src]||{};let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();", " const kpO=kpMH(PRD.src),o=kpLocO(kpO);let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();if(o!==kpO){const m=Object.keys(kpO).filter(c=>mSum(kpO[c])>0&&!codes.includes(c)).length,k=codes.reduce((a,c)=>a+Object.keys(kpO[c]).filter(x=>kpO[c][x]>0&&!(x in o[c])).length,0),s=[m?m+' mã':'',k?k+' màu':''].filter(Boolean).join(', ');if(s)$('#msug').innerHTML=`<button type=\"button\" class=\"btn g s\" data-loboloc>Hiện cả ${s} khác đang ở đây</button>`}"],
     ["· ${esc(mName(PRD.src))} đang cầm ${mSum(o[c])}</div>", "· ${esc(mName(PRD.src))} đang cầm ${mSum(kpO[c])}</div>"],
     ["$('#gq').oninput=()=>renderMLines();", "$('#gq').oninput=()=>renderMLines();$('#msug').addEventListener('click',e=>{if(e.target.closest('[data-loboloc]')){PRD.loc=null;renderMLines()}});"],
     ["PRD.src=us[0][0];\n $('#gq').value=code;renderProd();", "PRD.src=us[0][0];\n PRD.loc=[code];renderProd();"],
     ["PRD.src='CUT';$('#gq').value=code||'';renderProd();", "PRD.src='CUT';PRD.loc=code?[code]:null;renderProd();"],
+  ],
+  // CR-082: hàng sửa (doichieu.mjs). Giá vốn hàng sửa đi riêng ("mã|màu~s") để không lẫn với hàng mới cùng mã ở nhà gia công; giá trị dở dang tính như ở hoàn thiện.
+  hang_sua: [
+    ["else if(d.from){const t=take(P_(d.from,k),q);", "else if(d.from){const t=take(P_(d.from,l.sua&&!d.s0?k+'~s':k),q);"],
+    ["else P_(l.to,k).push({q,c})});if(HL.length)", "else P_(l.to,l.sua?k+'~s':k).push({q,c})});if(HL.length)"],
+    ["if(l.to!==u||l.code!==code||(color!=null&&l.color!==color))continue;const q=+l.qty||0;if(!q)continue;Q+=q;", "if(l.to!==u||l.sua||l.code!==code||(color!=null&&l.color!==color))continue;const q=+l.qty||0;if(!q)continue;Q+=q;"],
+    ["catch{}wip+=n*pp}}}", "catch{}wip+=n*pp+(window.kpDc?kpDc.wip(u,c,st):0)}}}"],
+    ["catch{}r.wip+=n*pp}}}", "catch{}r.wip+=n*pp+(window.kpDc?kpDc.wip(u,c,st):0)}}}"],
+    ["if(q)rows.push(`<tr><td><b>${esc(c)}</b></td><td>${esc(co)}</td><td><b>${q}</b></td></tr>`);", "if(q)rows.push(`<tr><td><b>${esc(c)}</b></td><td>${esc(co)}</td><td><b>${q}</b>${window.kpDc?kpDc.suaTag(id,c,co):''}</td></tr>`);"],
+    [":'<div class=\"hint\">Không cầm hàng nào.</div>'}\n ${pay?`<h3", ":'<div class=\"hint\">Không cầm hàng nào.</div>'}${window.kpDc?kpDc.suaHTML(id):''}\n ${pay?`<h3"],
+    ["<td><b class=\"${q<0?'neg':''}\">${q}</b></td></tr>`);\n  return `<div class=\"card stc-${st}\"", "<td><b class=\"${q<0?'neg':''}\">${q}</b>${window.kpDc?kpDc.suaTag(u,c,co):''}</td></tr>`);\n  return `<div class=\"card stc-${st}\""],
+    ["mOpLab(d.stage,'out');add(lab,", "(d.s0?'Gửi hàng sửa':mOpLab(d.stage,'out'));add(lab,"],
+    ["mOpLab(d.stage,'out')} · ${q} cái</div><div class=\"sb\">", "(d.s0?'Gửi hàng sửa':mOpLab(d.stage,'out'))} · ${q} cái</div><div class=\"sb\">"],
+    ["mOpLab(d.stage,'out')).toUpperCase())}", "(d.s0?'Gửi hàng sửa':mOpLab(d.stage,'out'))).toUpperCase())}"],
+    ["async function mSaveDoc(d,MN,BC){", "window.KPDCA={luu:d=>{NVL_ADD=null;return mSaveDoc(d)},get P(){return P}};async function mSaveDoc(d,MN,BC){"],
+    ["if(d.op==='ot'){close();return otDel(d.ot)}", "if(d.op==='ot'){close();return otDel(d.ot)}{const s=window.kpDc&&kpDc.giu(d.id);if(s)return toast(s,7000)}"],
   ],
   // CR-082: form sửa mã chỉ chép tồn theo từng size nên bỏ mất hàng chưa chia size (ô SL tổng, khóa "Màu__"). Giữ ô đó theo tên màu mới.
   giu_sl_tong: [
@@ -2770,6 +2788,8 @@ const server = http.createServer(async (req, res) => {
         if (!prev) return { ops: [] };
         const x = dcDrop(db, id); return x.error ? x : { ops: [...x.ops, ...penDrop(db, id)] };
       }, dcd = dcDel();
+      const suaOps = () => (c === "mprod" && kind === "set" && !prev && data.sx && data.op === "done" && !(u.owner && bulk === true) ? dcSuaDone(db, id, data, { uid: u.uid, name: displayName(u) }) : { ops: [] }), sua = suaOps(); // nhập kho hàng sửa (CR-082)
+      if (sua.error) return send(res, sua.status, { error: sua.error });
       if (dcd.error) return send(res, dcd.status, { error: dcd.error });
       const locked = c === "picks" && prev && !(u.owner && bulk === true) ? pickLock(db, id) : ""; // người giao đã giao hoặc đang xin hủy (CR-012)
       if (locked) return send(res, 409, { error: locked });
@@ -2810,6 +2830,7 @@ const server = http.createServer(async (req, res) => {
         : moved.ops.length
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
         : dcd.ops.length ? await xfSerial(() => { const m = dcDel(); return m.error ? m : writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...m.ops], u, act).then((w) => { if (w.status === 200 && kind === "del") keepPens(id, prevPens); return w; }); })
+        : sua.ops.length ? await xfSerial(() => { const m = suaOps(); return m.error ? m : writeMany([{ kind: "set", c, id, data: next, auto: false }, ...m.ops], u, act); })
         : opened().length || freight().length || used().length ? await xfSerial(() => writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...opened(), ...freight(), ...used()], u, act))
         : await writeDoc(kind, c, id, data, origin, u, act);
       if (u.owner && bulk === true) tgTouch(c, u, true);

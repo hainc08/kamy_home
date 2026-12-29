@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 779 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 784 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -700,7 +700,7 @@ File `test/ui/z-dinhmuc.mjs`, 11 ca.
 
 ## CR-018: đối chiếu thừa, thiếu lúc hoàn thiện nhập kho; chọn nơi chịu; danh sách ở phần công nợ
 
-File `test/ui/z-doichieu.mjs`, 5 ca.
+File `test/ui/z-doichieu.mjs`, 10 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -709,6 +709,11 @@ File `test/ui/z-doichieu.mjs`, 5 ca.
 | DC-03 | CR-018 nghiệm thu 3, 7 | Cao | Thừa 3, bù cho nhà may còn giữ 10; xóa phiếu nhập kho thì mọi số về như trước | Nhà may trả 90/100, 10 cái chưa rõ | Hoàn thiện đếm 93, bù thừa 3 cho nhà may; sau đó xóa phiếu nhập kho | Nhà may còn giữ 7 và thêm công 45.000, hoàn thiện 0, kho 93; xóa xong giữ lại 10 và 90, công nợ như trước |
 | DC-04 | CR-018 nghiệm thu 4 | Cao | Nhà may đã đền 5, tìm thấy 2: hoàn đúng tiền của 2 cái | Nhà may trả 95, thiếu 5 đã trừ đền 65.000 một cái | Hoàn thiện đếm được 97, bù 2 cho nhà may, không tính công | Hoàn 130.000; nhà may và hoàn thiện giữ 0 |
 | DC-05 | CR-018 nghiệm thu 6, 8; G1 | Cao | Để sau thì vào Chưa xác định, xử lý sau ra cùng kết quả; người không có quyền trả công bị server chặn | Thiếu 5 lúc nhập kho | Bấm Để sau; Thủ kho không có quyền trả công gọi thẳng server; Chủ mở từ danh sách, chọn nhà may 5, Lưu; sửa sang shop chịu | Kho đã +95, có một khoản Chưa xác định; server trả 403; sau đó nhà may trừ 400.000; sửa thì hỏi mật mã |
+| DC-06a | CR-082 | Cao | Hàng sửa: gửi về nhà may, sửa xong vào thẳng kho, công hoàn thiện theo giá lô | Thiếu 5 lúc nhập kho, công hoàn thiện 2.000 | Ở bảng đối chiếu điền Sửa 3 cho Xưởng May, Hỏng 2 cho giặt; mở Xưởng May, bấm dòng hàng sửa, nhập kho 2 cái; xóa phiếu nhập đó | Nhà may giữ 3, công nợ không đổi; sửa xong kho +2, hoàn thiện thêm 4.000, nhà may không thêm công; xóa phiếu thì về như trước |
+| DC-06b | CR-082 | Cao | Hàng sửa: gửi về nhà may, sửa xong vào thẳng kho, công hoàn thiện theo giá lô (giao diện mới) | Thiếu 5 lúc nhập kho, công hoàn thiện 2.000 | Ở bảng đối chiếu điền Sửa 3 cho Xưởng May, Hỏng 2 cho giặt; mở Xưởng May, bấm dòng hàng sửa, nhập kho 2 cái; xóa phiếu nhập đó | Nhà may giữ 3, công nợ không đổi; sửa xong kho +2, hoàn thiện thêm 4.000, nhà may không thêm công; xóa phiếu thì về như trước |
+| DC-07 | CR-082 | Cao | Hàng sửa bị hỏng: không trừ tiền thì công nợ giữ nguyên; trừ tiền thì vào công nợ; bỏ được | Xưởng May đang giữ 3 cái hàng sửa | Hỏng không trừ tiền 1; Hỏng trừ tiền 2 với 160.000; bỏ lần sau | Lần đầu nợ giữ nguyên, còn 2; lần sau trừ 160.000, còn 0; bỏ thì như trước |
+| DC-08 | CR-082 | Cao | Phiếu trả hàng thường không lấy hàng sửa; đã báo hỏng thì không xóa được phiếu gốc | Xưởng May giữ 3 hàng sửa, không còn hàng khác | Mở phiếu nhà may trả hàng; ghi hỏng 1; xóa phiếu nhập kho gốc | Phiếu trả không có mã nào; xóa bị chặn, kho không đổi |
+| DC-09 | CR-082 | Cao | Giá vốn, vốn thực tế khi gửi sửa, sửa xong | Thiếu 5, gửi sửa 5 | So giá vốn từng cái và giá trị hàng dở dang qua từng bước | Gửi sửa không ghi lỗ; 5 cái sửa xong có giá vốn bằng 95 cái đã nhập |
 
 ## Đơn giao từ phiếu sắp hàng: người giao chốt số thực tế, cửa hàng xác nhận cuối (CR-012)
 

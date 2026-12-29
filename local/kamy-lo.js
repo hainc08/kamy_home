@@ -11,7 +11,8 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], vn = (n) => (+n || 0).toLocaleString("vi-VN"), sum = (X) => X.reduce((a, x) => a + x.q, 0);
   const gop = (X) => { const o = {}; for (const x of X) for (const c in x.ma) for (const k in x.ma[c]) { const i = c + "|" + k; o[i] = (o[i] || 0) + x.ma[c][k]; } return o; };
   const st = (u) => (u === "CUT" ? "cat" : D().MU[u]?.stage || ""), ten = (u) => (u === "CUT" ? "Hàng cắt xong" : D().MU[u]?.name || ""), id = (x) => x.id + "|" + x.u;
-  const los = () => loOf(D().MP, (u) => u === "CUT" || !!D().MU[u]), ma = (X) => [...new Set(X.flatMap((x) => Object.keys(x.ma)))];
+  const los = () => loOf(D().MP, (u) => u === "CUT" || !!D().MU[u]).filter((x) => !x.sua), // hàng gửi sửa hiện ở khung riêng (kpDc.suaHTML)
+    ma = (X) => [...new Set(X.flatMap((x) => Object.keys(x.ma)))];
   const lot = (x) => +D().MP.find((d) => d.id === x.id)?.lg?.[x.u] || 0;
   let chon = new Set(), nay = null; // lô đã tích; màn đang mở
   const DS = {}; let nguon = ""; // danh sách lô đang hiện theo nơi giữ; nơi đang tích
@@ -59,7 +60,7 @@
     const nut = u === "CUT" ? `<div class="row" style="gap:8px;margin:0 0 10px">${cho ? `<button type="button" class="btn g" data-lophieu>${vn(cho)} phiếu chờ cắt</button>` : ""}<button type="button" class="btn g" data-locat>Lịch sử cắt, giao đi</button></div>` : `<div class="row" style="margin:0 0 10px"><button type="button" class="btn g" data-lott="${h(u)}">Xem theo mã, xuất PDF</button></div>`;
     const S = s === "ht" ? [] : L().dst(s, ma(X)), giao = !X.length || !ed ? "" : s === "ht" ? '<h3>Nhập về kho</h3><button type="button" class="btn" data-lokho style="width:100%">Mở phiếu nhập kho</button>' : S.map((k) => `<h3>Giao sang ${h(D().cdTen(k).toLowerCase())}</h3>${nha(k, (v) => L().hold(v))}`).join("");
     const t = s === "ht" ? "Tích mã cần nhập kho, không tích thì hiện hết. Số lượng điền theo size ở phiếu." : "Tích một hoặc nhiều lô, rồi bấm tên nơi nhận.";
-    ve(dau(ten(u), X.length ? `${vn(X.length)} lô · ${vn(sum(X))} cái${u === "CUT" ? " chờ giao" : " · " + h(D().cdTen(s))}` : "Không còn hàng ở đây.", nut) + (X.length ? nhom(u, X, ed) : "") + (giao ? `<div class="hint" id="lodem" data-t="${t}"></div>${giao}` : "") + cuoi);
+    ve(dau(ten(u), X.length ? `${vn(X.length)} lô · ${vn(sum(X))} cái${u === "CUT" ? " chờ giao" : " · " + h(D().cdTen(s))}` : "Không còn hàng ở đây.", nut) + (window.kpDc ? kpDc.suaHTML(u) : "") + (X.length ? nhom(u, X, ed) : "") + (giao ? `<div class="hint" id="lodem" data-t="${t}"></div>${giao}` : "") + cuoi);
   }
   function cd(s, giu) {
     D().lo.navMark(cd, [s]); nay = ["cd", s]; if (!giu) { chon.clear(); nguon = ""; }

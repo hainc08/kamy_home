@@ -93,6 +93,11 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - Mỗi mã, mỗi màu một thẻ: đã cắt, đã nhập kho, từng nơi đã nhận, trả, báo hỏng, báo thừa, đang giữ. Một số lệch chia được cho nhiều nơi, kể cả "Shop chịu"; tổng phải bằng số lệch mới lưu được.
 - **Thiếu**: một cái đền bằng giá trị trước công đoạn đó (`penPer`) cộng công nơi đó đã nhận cho một cái. Thợ cắt chỉ đền vải và NVL. Tiền sửa được, có ghi lý do. Mã chưa có giá thành thì để trống tiền, điền sau. Chọn **Hỏng** thì hàng vào kho chờ thanh lý, **Mất** thì không vào và giá vốn tính vào lỗ, trừ phần đã đền.
 - **Thừa**: bù cho nơi phía trước. Nơi còn giữ hàng thì số đang giữ giảm (phiếu chuyển có `dc`); nơi đã bị trừ đền thì hoàn lại theo đúng giá đã trừ, tối đa bằng số đã trừ. Tiền công của số thừa tự điền, bỏ trống được. Không nơi nào nhận thì ghi thừa ở hoàn thiện như cũ.
+- **Sửa** (CR-082): trả hàng lỗi về nhà gia công từng giữ mã, trước hoàn thiện. Số thiếu trên phiếu nhập kho giảm đúng số đó, nhà gia công cầm thêm, công nợ không đổi. Hàng sửa chỉ ra bằng ba đường, làm từng phần được:
+  - Sửa xong: vào thẳng kho chính phẩm theo size. Công hoàn thiện theo giá trên phiếu nhập kho của lô đó, rồi lần gần nhất của nơi hoàn thiện; không có thì hỏi. Nhà gia công không thêm công.
+  - Hỏng trừ tiền: hao hụt, trừ số tiền đã điền vào công nợ.
+  - Hỏng không trừ tiền: hao hụt, công nợ giữ nguyên, shop chịu lỗ.
+- Hàng sửa đã nhập kho hoặc đã báo hỏng thì không xóa, không đổi được phiếu nhập kho gốc. Phiếu trả hàng thường không lấy được hàng sửa.
 - Hoàn thiện không còn ô "Trừ đền" trên phiếu; các công đoạn giữa giữ ô này. Khoản đã trừ ở công đoạn giữa không bị hỏi lại.
 - Mục "Thừa, thiếu, đền" ở công nợ gia công lọc theo nơi, trạng thái, ngày, mã; sổ từng nơi có cùng danh sách. Mỗi tài khoản Nhân viên cắt gắn với một dòng tổ cắt (`munits.uid`), app tự tạo khi cần.
 - Đổi kết quả đã lưu cần mật mã và lý do. Xóa phiếu nhập kho thì khoản đền, hoàn, bù của phiếu đó cũng bỏ. Không sửa, xóa thẳng các khoản này (409).

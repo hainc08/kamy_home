@@ -29,3 +29,8 @@ test("tổng số cái của các lô bằng số nơi đó đang cầm, kể c�
   const D = [{ id: "c", op: "move", from: "m1", lines: [L("Đen", 3, "g1")], at: 1 }, { id: "a", op: "in", lines: [L("Đen", 10, "m1")], at: 5 }];
   assert.deepEqual(gon(D), [["a", "m1", 7], ["c", "g1", 3]]);
 });
+test("hàng gửi sửa là lô riêng, giao hàng thường không trừ vào; sửa xong thì hết (CR-082)", () => {
+  const D = [{ id: "a", op: "in", lines: [L("Đen", 10, "m1")], at: 1 }, { id: "s", op: "move", from: "h1", s0: 1, lines: [{ ...L("Đen", 3, "m1"), sua: 1 }], at: 2 }, { id: "c", op: "move", from: "m1", lines: [L("Đen", 10, "g1")], at: 3 }];
+  const m = (D) => loOf(D, (u) => u === "m1").map((x) => [x.id, x.q, x.sua || 0]);
+  assert.deepEqual(m(D), [["s", 3, 1]]); assert.deepEqual(m([...D, { id: "x", op: "move", from: "m1", lines: [{ ...L("Đen", 3, "h1"), sua: 1 }], at: 4 }]), []);
+});

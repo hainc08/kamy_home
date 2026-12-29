@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, khách trả lời ngày 29/12/2026 (bảng cuối)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Chưa đẩy: chọn đích danh (`7b7884e`), hàng sửa
 
 ## Yêu cầu (nguyên văn)
 
@@ -51,6 +51,17 @@
 - Trang chủ › Nhập hàng thành phẩm: hiện danh sách lô đang hoàn thiện để tích trước, rồi mới mở phiếu.
 - Mở phiếu từ một mã: chỉ đúng mã đó, 8506 không kéo theo 8506L. Áp dụng cả giao diện cũ.
 - Ca kiểm: LO-04, LO-05, LO-06a, LO-06b.
+
+**Hàng sửa.** Bảng đối chiếu sau khi nhập kho có thêm ô **Sửa** cạnh Hỏng, Mất.
+
+- Điền số ở ô Sửa của nhà nào thì số đó quay lại nhà đó ngay, công nợ không đổi. Chỉ gửi về nhà gia công từng giữ mã đó, trước hoàn thiện.
+- Màn của nhà gia công hiện hàng sửa màu cam. Bấm vào có ba lựa chọn: đã sửa xong, hỏng trừ tiền, hỏng không trừ tiền. Làm từng phần được.
+- Đã sửa xong: điền số theo size, hàng vào thẳng kho chính phẩm. Công hoàn thiện tự tính theo giá trên phiếu nhập kho của lô đó; lô chưa ghi giá thì lấy lần gần nhất của nơi hoàn thiện, không có nữa thì hỏi. Nhà gia công không thêm công.
+- Hỏng trừ tiền: số tiền điền sẵn theo giá thành tới lúc đó, sửa được, trừ vào công nợ. Hỏng không trừ tiền: công nợ giữ nguyên, shop chịu lỗ. Cả hai đều bỏ được, có hỏi mật mã.
+- Phiếu trả hàng thường không lấy được hàng sửa. Giá vốn hàng sửa đi riêng, không lẫn với hàng mới cùng mã.
+- Đã nhập kho hoặc đã báo hỏng thì không xóa, không đổi được phiếu gốc; phải xóa phiếu nhập hàng sửa, bỏ báo hỏng trước.
+- Hàng hỏng ở nhà gia công tính là hao hụt, không vào kho chờ thanh lý.
+- Ca kiểm: DC-06a, DC-06b, DC-07, DC-08, DC-09; luật ở `local/doichieu.mjs`.
 
 ## Kết quả kiểm tra
 
