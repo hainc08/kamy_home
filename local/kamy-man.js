@@ -78,7 +78,7 @@
   const TO = [[".gdv main .kp>*", /khách đang nợ shop/i], ["#kkp>*", /khách cả shop đang nợ|tiền vốn nằm trong kho/i], ["#sh .kp>div", /công nợ hiện tại/i], ["#itop .kp>*", /lợi nhuận ròng/i], ["#prodw .kp>*", /hàng chính phẩm trong kho/i]];
   const to = () => { for (const [s, rx] of TO) document.querySelectorAll(s).forEach((e) => { const o = rx.test(e.textContent); if (e.classList.contains("gdto") !== o) e.classList.toggle("gdto", o); }); };
   // Nút đính kèm: kẹp giấy
-  const kep = (g) => g.querySelectorAll?.(".ib.satt:not([data-gdk])").forEach((b) => { if (!b.querySelector("svg")) return; b.dataset.gdk = 1; b.innerHTML = window.kpGd.ic("paperclip"); });
+  const kep = (g) => [...(g.matches?.(".ib.satt:not([data-gdk])") ? [g] : []), ...(g.querySelectorAll?.(".ib.satt:not([data-gdk])") || [])].forEach((b) => { if (!b.querySelector("svg")) return; b.dataset.gdk = 1; b.innerHTML = window.kpGd.ic("paperclip"); });
   let qt = 0; const henTo = () => { qt ||= requestAnimationFrame(() => { qt = 0; to(); }); };
   let q = 0; const cho = new Set();
   const hen = (g) => { cho.add(g); q ||= requestAnimationFrame(() => { q = 0; const L = [...cho]; cho.clear(); L.forEach((x) => x.isConnected && chon(x)); }); };

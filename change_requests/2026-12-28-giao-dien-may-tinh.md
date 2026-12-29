@@ -45,4 +45,5 @@ Không đổi công thức, dữ liệu, quyền, server. Ô mới chỉ bấm h
 
 ## Còn lại / ghi chú
 
-- Phần Bán vải chưa so với mockup ở máy tính.
+- Bán vải ở máy tính (29/12/2026, chưa merge vào dev): đã so 18 màn với mockup ở 1440 px. Sửa bằng CSS trong `local/giaodien/vai.css`: từ 1024 px nhóm nút vừa chữ, tiêu đề 26 px; từ 1280 px phiếu Bán, phiếu Nhập (cả Khách trả lại) chia hai cột. Điện thoại giữ nguyên. Ca VMT-01.
+- Bán vải còn khác mockup, để nguyên: Cài đặt là bảng trượt một cột; bộ lọc ở Phiếu là nhóm nút, không phải tab; chi tiết mẫu vải một cột.

@@ -85,3 +85,7 @@
 .gd .bl small,.gd table :is(th,small),.gd :is(.mxc,.gvt,.ktb) th{font-size:13px!important}.gd [data-forgot]{display:inline-flex;align-items:center}
 .gd body.work.work header #mus{display:inline-grid!important;place-items:center}
 @media print{.gd body.thon.thon{margin:0;padding:0}}
+/* Máy tính (CR-080): nhóm nút vừa chữ, tiêu đề to như mockup; từ 1280px phiếu Bán, Nhập chia hai cột. Chỗ sang cột cố định nên thêm dòng không làm các ô nhảy cột */
+@media(min-width:1024px){.gd main>section>h2,.gd main>section>.row>h2{font-size:26px!important}
+.gd #nmode,.gd #v-bangiao>.seg{display:inline-flex;width:auto}.gd #nmode button,.gd #v-bangiao>.seg button{flex:none;width:auto;padding-inline:16px}.gd #npob,.gd #v-bangiao>.btn{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:16px}.gd #npob{margin-left:8px}.gd #v-bangiao>.btn{margin-right:12px}.gd :is(#nmode,#npob),.gd #v-bangiao>:is(.seg,.btn){margin-block:0 12px;vertical-align:top}}
+@media(min-width:1280px){.gd #v-ban.on,.gd #nblocks .fblk{column-count:2;column-gap:40px}.gd #v-ban>h2,.gd #v-ban>#bmode{column-span:all}.gd #v-ban>#blines,.gd #nblocks .fbsec~.fbsec:not(.fbsec~.fbsec~.fbsec){break-before:column}.gd #v-ban>*,.gd #nblocks .fblk>:not(.fcol){break-inside:avoid}.gd #nblocks .fbsec~.fbsec:not(.fbsec~.fbsec~.fbsec),.gd #v-ban>#blines{margin-top:0}}

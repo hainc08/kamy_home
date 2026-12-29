@@ -60,6 +60,11 @@ Tệp: `local/kenhban.mjs`, `local/phidon.mjs`, `local/kamy-kenhban.js`, nhóm `
 
 Ba câu đã hỏi: (1) phí vận chuyển ai chịu; (2) đơn đã giảm giá mà khách trả một phần thì hoàn theo giá nào; (3) khách trả hàng thì hoa hồng có trừ lại không.
 
+## Lỗi có từ trước, tìm ra lúc kiểm (29/12/2026, chưa merge vào dev)
+
+- Mạng chậm, phiếu đang lưu mà quay lại rồi bấm lưu lần nữa thì phiếu bị ghi trùng, ở cả cửa hàng chính và chi nhánh. Nhóm `khoa_luu` trong `local/server.mjs` giữ một lần lưu, báo "Phiếu đang lưu, đợi một chút."; khóa tự hết sau 60 giây. Ca KB-08a, KB-08b, KB-10.
+- Nút đính kèm đôi khi hiện dấu + thay vì ghim giấy (`kep` trong `local/kamy-man.js`). Ca KB-09.
+
 ## Rà các mục còn bó buộc (chỉ báo cáo, chưa sửa)
 
 | # | Đang chặn | Đề xuất |

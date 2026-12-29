@@ -2506,6 +2506,13 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["<div id=\"bdv\">${bDocHTML(m)}</div>\n", "<div id=\"bdv\">${bDocHTML(m)}</div>${window.kpKb?kpKb.noi(m):''}\n"],
     ["Tồn chi nhánh sẽ âm: ${esc(neg.join(', '))}</b>.`:''} Khôi phục lại được.`", "Tồn chi nhánh sẽ âm: ${esc(neg.join(', '))}</b>.`:''} Khôi phục lại được.${window.kpVc?kpVc.backMsg('bm-'+m.id):''}`"],
   ],
+  // CR-083: mạng chậm, đang lưu mà quay lại bấm lưu lần nữa thì phiếu ghi trùng. Khóa window.kpLuu (tự hết sau 60 giây) cho phiếu cửa hàng chính và chi nhánh; brCommit giữ đúng phiếu đang lưu. Đặt sau kenh_ban.
+  khoa_luu: [
+    ["t.disabled=true;t.textContent='Đang lưu…';const ok=await apply(C,R);if(ok){", "if(Date.now()-(window.kpLuu||0)<6e4)return toast('Phiếu đang lưu, đợi một chút.',3000);window.kpLuu=Date.now();t.disabled=true;t.textContent='Đang lưu…';let ok=false;try{ok=await apply(C,R)}finally{window.kpLuu=0}if(ok){"],
+    ["else if('back' in t.dataset){C.step='';draw();$('#sh').scrollTop=0}", "else if('back' in t.dataset){if(Date.now()-(window.kpLuu||0)<6e4)return toast('Phiếu đang lưu, đợi một chút.',3000);C.step='';draw();$('#sh').scrollTop=0}"],
+    ["async function brCommit(L,paid){const t=BS.type,", "function brCommit(L,paid){return brCommit0(L,paid,BS)}async function brCommit0(L,paid,BS){const t=BS.type,"],
+    ["$('#sh2').onclick=async e=>{if(e.target.closest('[data-n]')){$('#ov2').classList.remove('on');return}const y=e.target.closest('[data-y]');if(!y)return;y.disabled=true;const id=await brCommit(L,paid);if(id){", "$('#sh2').onclick=async e=>{if(!e.target.closest('[data-n],[data-y]'))return;if(Date.now()-(window.kpLuu||0)<6e4)return toast('Phiếu đang lưu, đợi một chút.',3000);if(e.target.closest('[data-n]')){$('#ov2').classList.remove('on');return}const y=e.target.closest('[data-y]'),B0=BS;window.kpLuu=Date.now();y.disabled=true;let id=null;try{id=await brCommit(L,paid)}finally{window.kpLuu=0}if(id&&BS!==B0)return;if(id){"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.

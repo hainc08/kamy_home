@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 814 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 819 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -802,7 +802,7 @@ File `test/ui/z-excel.mjs`, 8 ca.
 
 ## Giao diện mới (CR-062): KAMY_GD=moi. Nền, menu, Trang chủ, Kho; hình chuẩn ở design/mockups.
 
-File `test/ui/z-gdmoi.mjs`, 66 ca.
+File `test/ui/z-gdmoi.mjs`, 67 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -863,6 +863,7 @@ File `test/ui/z-gdmoi.mjs`, 66 ca.
 | GDM-70a | CR-062 | Cao | Bán vải: 20 màn ở 320, 375px đúng quy tắc | Dữ liệu mẫu Bán vải | Kho, Bán, Nhập, Khách trả, Trả NCC, Chốt sổ, Chi nhánh, Số dư kỳ trước, Kiểm kê, Thêm mẫu, Chi tiết mẫu, Khách, Phiếu, Thu chi, Báo cáo, Bàn giao, Tài khoản, Cài đặt, Tài khoản của tôi, Hướng dẫn | Vùng chạm, cỡ chữ, tương phản, bo góc đạt; không emoji, không tràn, không lỗi |
 | GDM-70b | CR-062 | Cao | Bán vải: 20 màn ở 768, 1440px đúng quy tắc | Dữ liệu mẫu Bán vải | Kho, Bán, Nhập, Khách trả, Trả NCC, Chốt sổ, Chi nhánh, Số dư kỳ trước, Kiểm kê, Thêm mẫu, Chi tiết mẫu, Khách, Phiếu, Thu chi, Báo cáo, Bàn giao, Tài khoản, Cài đặt, Tài khoản của tôi, Hướng dẫn | Vùng chạm, cỡ chữ, tương phản, bo góc đạt; không emoji, không tràn, không lỗi |
 | GDM-71 | CR-062 | Cao | Bán vải: menu trái, thanh dưới, tấm Lập phiếu và Thêm mở đúng màn như nút gốc | Admin mở Bán vải | Máy tính bấm từng mục; điện thoại mở Lập phiếu, Thêm | Đúng màn, đúng mục đang mở, đúng tên trên thanh đầu; Esc đóng tấm và trả focus |
+| VMT-01 | CR-080 | TB | Bán vải ở máy tính: phiếu Bán, Nhập hai cột, nhóm nút vừa chữ; điện thoại vẫn một cột | Dữ liệu mẫu Bán vải | Mở Bán, Nhập, Bàn giao ở 1440, 375 px; chọn một mẫu vải | 1440: khung hàng, khung giá nằm bên phải, không tràn; 375: nằm dưới |
 | GDM-72 | CR-062 | Cao | Bán vải giao diện mới: số liệu khớp từng số bản gốc | Dữ liệu mẫu Bán vải | Mở Bán vải, so bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương không đổi |
 | GDM-73 | CR-062 | Cao | Bán vải: bảng đang nhập dở mà bấm menu trái thì hỏi trước; ở lại giữ nguyên chữ đã gõ | Màn 1440px, đang mở Thêm mẫu vải | Gõ mã, bấm Phiếu, chọn ở lại; bấm Bán vải, chọn Chuyển; mở bảng không gõ, bấm Phiếu | Hỏi khi có chữ, giữ nguyên hoặc chuyển đúng; không gõ thì đi luôn |
 | GDM-74 | CR-062 | Cao | Bán vải trên điện thoại: hướng dẫn từng bước chỉ đúng nút đã gom; người giao còn nút nghe nhạc; in nhiệt không thêm lề | Màn 375px | Hỏi vị trí của Kiểm kê, nhóm khách; bật chế độ trang việc; bật chế độ in | Trả Việc khác và ô chọn; nút nhạc hiện; lề in bằng 0 |
@@ -941,7 +942,7 @@ File `test/ui/z-giaodien.mjs`, 5 ca.
 
 ## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
 
-File `test/ui/z-kenhban.mjs`, 7 ca.
+File `test/ui/z-kenhban.mjs`, 11 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -952,6 +953,10 @@ File `test/ui/z-kenhban.mjs`, 7 ca.
 | KB-05 | CR-083 mục 65 | Cao | Báo cáo theo kênh, Trang chủ báo nợ vận chuyển và nợ sale, Vốn thực tế trừ cả hai | Đơn Facebook có phí 30.000 và hoa hồng 20.000 chưa trả | Mở Báo cáo, Trang chủ | Có dòng Facebook; Trang chủ có Nợ vận chuyển, Nợ nhân viên sale; hủy đơn thì hết |
 | KB-06 | CR-083 mục 65 | TB | Khung báo thiếu và không cho lưu số sai; bỏ dở thì phiếu không đổi | Đang bán 3 áo | Tích sale mà không chọn người; giảm bằng cả tiền hàng | Báo rõ, khung không đóng |
 | KB-07 | CR-083 mục 65 | Cao | Nhân viên bán hàng không có quyền sửa giá: ghi được kênh, phí, hoa hồng; không giảm giá được; thêm nhanh nhân viên sale | Tài khoản nhân viên bán hàng | Bán 3 áo, chọn Zalo, thêm mới sale Lan ngay trong khung, hoa hồng 12.000 | Không có ô giảm giá; đơn lưu được, nợ Lan 12.000 |
+| KB-08a | CR-083 | Cao | Mạng chậm: bấm Xác nhận, Quay lại, Lưu lần nữa thì phiếu chi nhánh chỉ ghi một lần (điện thoại) | Quận 1, mỗi lần ghi mất 1,5 giây | Bán 2 áo thu 100.000, Xác nhận, Quay lại, Lưu, Xác nhận | Một phiếu bán, một khoản thu, đúng khách |
+| KB-08b | CR-083 | Cao | Mạng chậm: bấm Xác nhận, Quay lại, Lưu lần nữa thì phiếu chi nhánh chỉ ghi một lần (máy tính) | Quận 1, mỗi lần ghi mất 1,5 giây | Bán 2 áo thu 100.000, Xác nhận, Quay lại, Lưu, Xác nhận | Một phiếu bán, một khoản thu, đúng khách |
+| KB-09 | CR-062 | TB | Nút đính kèm luôn là ghim giấy, kể cả khi app thêm nút sau khi trang đã vẽ | Giao diện mới | Thêm nút đính kèm vào thanh nhập sau khi mở trang | Nút đổi sang ghim giấy |
+| KB-10 | CR-083 | Cao | Mạng chậm ở cửa hàng chính: đang lưu mà quay lại, lưu lần nữa thì chỉ một phiếu | Mỗi lần ghi mất 1,5 giây | Bán 2 áo, Xác nhận, Quay lại, xem biên lai, Xác nhận | Một phiếu bán, trừ kho một lần |
 
 ## CR-042: Nhân viên giao phải chọn khách hoặc chi nhánh nhận hàng; người duyệt chỉ còn xem giá, ghi được chi phí phát sinh (shop chịu)
 

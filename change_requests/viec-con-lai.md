@@ -32,5 +32,5 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 ## Để sau: làm được ngay khi có yêu cầu
 
 - [x] Mục 61, 63: sửa ngay trên bảng công nợ nhà gia công, khách, NCC, vận chuyển (CR-082).
-- [ ] So phần Bán vải với mockup ở máy tính (CR-080 chưa làm phần này).
-- [ ] Nút đính kèm đôi khi hiện dấu + thay vì ghim giấy, do thứ tự tải trang (`kep` trong `local/kamy-man.js`).
+- [x] So phần Bán vải với mockup ở máy tính (CR-080).
+- [x] Nút đính kèm đôi khi hiện dấu + thay vì ghim giấy, do thứ tự tải trang (`kep` trong `local/kamy-man.js`).
