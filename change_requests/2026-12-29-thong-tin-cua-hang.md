@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: chủ dự án đồng ý ngày 29/12/2026
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 893b1e4, ngày 29/12/2026
 
 ## Yêu cầu (nguyên văn)
 
