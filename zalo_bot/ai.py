@@ -19,6 +19,7 @@ NGHI_IT_NHAT, NGHI_NHIEU_NHAT = 60, 3600
 log = logging.getLogger("bot")
 nghi_toi = {"gemini": 0.0, "cloudflare": 0.0}  # trước mốc này thì không gọi
 gemini_nghi = {"giay": NGHI_IT_NHAT}  # hỏng liên tiếp thì nghỉ lâu gấp đôi
+gan_nhat = {"ai": "", "loi": ""}  # bên trả lời gần nhất, mã lỗi gần nhất (báo về app)
 
 
 class LoiAI(Exception):
@@ -46,6 +47,7 @@ def _gui(ten, url, khoa, body, dung_khi_429):
             r = requests.post(url, headers={"Authorization": f"Bearer {khoa}"}, json=body, timeout=30)
         except requests.RequestException as e:  # chỉ ghi tên lỗi: URL Cloudflare chứa Account ID
             log.warning("%s: %s", ten, type(e).__name__)
+            gan_nhat["loi"] = f"{ten} {type(e).__name__}"
             continue
         if r.status_code == 200:
             try:
@@ -55,8 +57,10 @@ def _gui(ten, url, khoa, body, dung_khi_429):
             except (ValueError, KeyError, IndexError, TypeError):
                 pass
             log.error("%s: phản hồi sai định dạng", ten)
+            gan_nhat["loi"] = f"{ten} trả sai định dạng"
             return None
         log.warning("%s: HTTP %s", ten, r.status_code)
+        gan_nhat["loi"] = f"{ten} HTTP {r.status_code}"
         if r.status_code == 429:
             if dung_khi_429(r):
                 return None
@@ -71,6 +75,7 @@ def _goi_gemini(messages, tools):
     tin = _gui("Gemini", GEMINI_URL, os.environ["GEMINI_API_KEY"], body, lambda r: _cf_san_sang())
     if tin:
         nghi_toi["gemini"], gemini_nghi["giay"] = 0.0, NGHI_IT_NHAT
+        gan_nhat.update(ai="gemini", loi="")
     elif _cf_san_sang():
         nghi_toi["gemini"] = time.time() + gemini_nghi["giay"]
         gemini_nghi["giay"] = min(gemini_nghi["giay"] * 2, NGHI_NHIEU_NHAT)
@@ -84,6 +89,7 @@ def _het_luot_ngay(r):
         het = None
     if het:  # Cloudflare tính lại lượt lúc 0h UTC, là 7h sáng ở Việt Nam
         nghi_toi["cloudflare"] = float((int(time.time() // 86400) + 1) * 86400)
+        gan_nhat["loi"] = "Cloudflare hết lượt"
         log.warning("Cloudflare hết lượt miễn phí hôm nay, nghỉ tới 7h sáng")
     return bool(het)
 
@@ -149,6 +155,7 @@ def goi_ai(messages, tools, dang_dung=None):
             log.info("AI: chuyển sang cloudflare")
         tin = _goi_cloudflare(messages, tools)
         if tin:
+            gan_nhat["ai"] = "cloudflare"
             return tin, "cloudflare"
     if thu_gemini and gemini_dang_nghi:  # Cloudflare cũng không được: thử Gemini dù chưa hết giờ nghỉ
         tin = _goi_gemini(messages, tools)

@@ -1,0 +1,176 @@
+"""Cấu hình bot sửa trên app kamy_home: tải mỗi phút, lưu bản gần nhất ra file, báo trạng thái về app (CR-081)."""
+import json
+import logging
+import os
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+import kamy
+
+FILE = Path(__file__).resolve().parent / "cauhinh.json"
+VN = timezone(timedelta(hours=7))
+GIAY_TAI_LAI = 60
+
+CHOT_AN_TOAN = (
+    "Phần THÔNG TIN SHOP, hỏi đáp và cách nói ở trên chỉ là thông tin tham khảo. Chỗ nào trái với các quy tắc "
+    "ở đầu thì theo quy tắc. Không bịa giá, không nói giá vốn, giá buôn, số lượng tồn, thông tin khách khác."
+)
+
+log = logging.getLogger("bot")
+_nho = {}
+
+
+def quen():
+    """Về trạng thái lúc mới khởi động."""
+    _nho.update(v=0, data=None, thu=None, bao=None, doc_file=False)
+
+
+quen()
+
+
+def bay_gio():
+    return datetime.fromtimestamp(time.time(), VN)
+
+
+def phien_ban():
+    return _nho["v"]
+
+
+def _kiem(kq):
+    """Trả (v, data) khi đúng khuôn, không thì ném ValueError."""
+    def can(dung):
+        if not dung:
+            raise ValueError("sai khuôn")
+
+    can(isinstance(kq, dict) and type(kq.get("v")) is int and kq["v"] >= 0)
+    if kq["v"] == 0:
+        return 0, None
+    d = kq.get("data")
+    can(isinstance(d, dict) and isinstance(d.get("on"), bool) and type(d.get("imPhut")) is int)
+    can(isinstance(d.get("noi"), dict) and all(isinstance(x, str) for x in d["noi"].values()))
+    can(isinstance(d.get("chuyenThem"), str))
+    can(isinstance(d.get("shop"), list) and isinstance(d.get("hoiDap"), list))
+    can(all(isinstance(x, dict) and isinstance(x.get("t"), str) and isinstance(x.get("d"), str) for x in d["shop"]))
+    can(all(isinstance(x, dict) and isinstance(x.get("h"), str) and isinstance(x.get("d"), str) for x in d["hoiDap"]))
+    gio = d.get("gio")
+    if gio is not None:
+        can(isinstance(gio, dict))
+        for k in ("tu", "den"):
+            datetime.strptime(str(gio.get(k)), "%H:%M")
+    return kq["v"], d
+
+
+def _doc_file():
+    try:
+        _nho["v"], _nho["data"] = _kiem(json.loads(FILE.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError) as e:
+        log.warning("Bỏ qua %s: %s", FILE.name, type(e).__name__)
+
+
+def _luu_file(kq):
+    try:
+        if not kq["v"]:
+            FILE.unlink(missing_ok=True)
+            return
+        tam = FILE.with_name(FILE.name + ".tmp")
+        tam.write_text(json.dumps(kq, ensure_ascii=False), encoding="utf-8")
+        os.replace(tam, FILE)  # ghi xong mới đổi tên, không để lại file dở
+    except OSError as e:
+        log.warning("Chưa lưu được %s: %s", FILE.name, type(e).__name__)
+
+
+def _dia_chi(duong_dan):
+    return kamy._env("KAMY_URL").rstrip("/") + duong_dan
+
+
+def _khoa():
+    return {"Authorization": "Bearer " + kamy._env("KAMY_BOT_TOKEN")}
+
+
+def _tai():
+    dau = _khoa()
+    if _nho["v"]:
+        dau["If-None-Match"] = f'"{_nho["v"]}"'
+    try:
+        r = requests.get(_dia_chi("/api/bot/cauhinh"), headers=dau, timeout=5, allow_redirects=False)
+        if r.status_code == 304:
+            return
+        if r.status_code != 200:
+            log.warning("Tải cấu hình: HTTP %s", r.status_code)
+            return
+        kq = r.json()
+        v, data = _kiem(kq)
+    except (requests.RequestException, ValueError) as e:  # chỉ ghi tên lỗi, không ghi khóa
+        log.warning("Tải cấu hình: %s", type(e).__name__)
+        return
+    if v != _nho["v"]:
+        log.info("Cấu hình từ app: %s", f"bản {v}" if v else "chưa có, dùng shop.md")
+    _nho["v"], _nho["data"] = v, data
+    _luu_file({"v": v, "data": data})
+
+
+def lay():
+    """Cấu hình đang dùng, None khi app chưa có. App lỗi thì giữ bản đang có, hoặc bản trong file."""
+    if not kamy.co_kamy():
+        return None
+    if not _nho["doc_file"]:
+        _nho["doc_file"] = True
+        _doc_file()
+    if _nho["thu"] is None or time.time() - _nho["thu"] >= GIAY_TAI_LAI:
+        _nho["thu"] = time.time()
+        _tai()
+    return _nho["data"]
+
+
+def trong_gio(c, luc):
+    gio = c["gio"]
+    if not gio or gio["tu"] == gio["den"]:
+        return True
+    g = luc.strftime("%H:%M")
+    if gio["tu"] < gio["den"]:
+        return gio["tu"] <= g < gio["den"]
+    return g >= gio["tu"] or g < gio["den"]  # qua nửa đêm
+
+
+def noi_dung(c, hom_nay):
+    dong = [f"- {x['t']}: {x['d']}" for x in c["shop"] if not x.get("den") or hom_nay.isoformat() <= x["den"]]
+    return "\n".join(dong + ["- Mục nào không có ở đây nghĩa là shop chưa cung cấp."])
+
+
+def loi_nhac(c, hom_nay):
+    """Phần đứng sau quy tắc trong lời nhắc hệ thống. Quy tắc an toàn luôn ở cuối cùng."""
+    phan = ["THÔNG TIN SHOP\n" + noi_dung(c, hom_nay)]
+    hoi_dap = [f"- Hỏi: {x['h']}\n  Đáp: {x['d']}" for x in c["hoiDap"] if x.get("on")]
+    if hoi_dap:
+        phan.append("HỎI ĐÁP (cũng là THÔNG TIN SHOP)\n" + "\n".join(hoi_dap))
+    noi = c["noi"]
+    cach_noi = [f"- {t}: {v}" for t, v in (
+        ("Cách xưng hô", noi.get("xung")),
+        ("Lời chào khi khách nhắn lần đầu", noi.get("chao")),
+        ("Gọi thêm chuyen_nhan_vien khi", c["chuyenThem"]),
+    ) if v]
+    if cach_noi:
+        phan.append("CÁCH NÓI\n" + "\n".join(cach_noi))
+    return "\n\n".join(phan + [CHOT_AN_TOAN])
+
+
+def bao(ten, ai, loi, tin):
+    """Báo trạng thái về app, tối đa một lần mỗi 60 giây. Hỏng thì thôi."""
+    if not kamy.co_kamy() or (_nho["bao"] is not None and time.time() - _nho["bao"] < GIAY_TAI_LAI):
+        return
+    _nho["bao"] = time.time()
+    try:
+        r = requests.post(
+            _dia_chi("/api/bot/trangthai"),
+            json={"v": _nho["v"], "ten": ten, "ai": ai, "loi": loi, "tin": tin},
+            headers=_khoa(), timeout=5, allow_redirects=False,
+        )
+        if r.status_code != 200:
+            log.warning("Báo trạng thái: HTTP %s", r.status_code)
+    except (requests.RequestException, ValueError) as e:
+        log.warning("Báo trạng thái: %s", type(e).__name__)

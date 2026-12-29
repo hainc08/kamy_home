@@ -17,6 +17,7 @@ import requests
 from dotenv import load_dotenv
 
 import ai
+import cauhinh
 import kamy
 
 THU_MUC = Path(__file__).resolve().parent
@@ -81,6 +82,7 @@ NHAC_GOI_TOOL = (
     "Nếu không hứa thì viết lại y nguyên câu trả lời."
 )
 
+XUNG_HO = '- Xưng "em", gọi khách là "anh/chị".'
 CHI_SHOP = "Chỉ dùng thông tin trong phần THÔNG TIN SHOP."
 
 QUY_TAC_KAMY = """
@@ -90,6 +92,7 @@ TRA HÀNG
 - Giá trong tra_hang là giá lẻ. Khách hỏi giá sỉ, giá buôn: chưa có thông tin, gọi chuyen_nhan_vien.
 - Không thấy mã: nói em chưa thấy mã này và gọi chuyen_nhan_vien, không nói là hết hàng.
 - tra_hang lỗi: nói em chưa tra được và gọi chuyen_nhan_vien, không đoán.
+- Màu có con là false: nói cửa hàng chính đang hết màu đó, hỏi khách có muốn nhân viên kiểm tra thêm không; khách muốn thì gọi chuyen_nhan_vien.
 - Vải không có trong tra_hang: dùng danh sách vải trong THÔNG TIN SHOP."""
 
 QUY_TAC_NHOM = """
@@ -166,6 +169,7 @@ def mo_db(duong_dan=None):
             nhu_cau TEXT, luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
             UNIQUE (chat_id, sdt));
         CREATE TABLE IF NOT EXISTS tam_dung (chat_id TEXT PRIMARY KEY, den REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS moc (khoa TEXT PRIMARY KEY, luc REAL NOT NULL);
         """
     )
     return db
@@ -198,6 +202,24 @@ def lay_lich_su(db, chat_id):
 def dang_tam_dung(db, chat_id):
     row = db.execute("SELECT den FROM tam_dung WHERE chat_id = ?", (chat_id,)).fetchone()
     return row is not None and row[0] > time.time()
+
+
+def lan_dau_hom_nay(db, khoa):
+    """True nếu hôm nay (giờ Việt Nam) chưa ghi mốc này."""
+    row = db.execute("SELECT luc FROM moc WHERE khoa = ?", (khoa,)).fetchone()
+    return row is None or cauhinh.datetime.fromtimestamp(row[0], cauhinh.VN).date() != cauhinh.bay_gio().date()
+
+
+def ghi_moc(db, khoa):
+    with db:
+        db.execute("INSERT OR REPLACE INTO moc VALUES (?, ?)", (khoa, time.time()))
+
+
+def so_tin_hom_nay(db):
+    return db.execute(
+        "SELECT COUNT(*) FROM tin_nhan WHERE vai = 'user' AND date(luc, 'utc', '+7 hours') = ?",
+        (cauhinh.bay_gio().date().isoformat(),),
+    ).fetchone()[0]
 
 
 def xuat_csv(db, duong_dan=None):
@@ -303,18 +325,25 @@ def chay_tool(db, chat_id, ten_khach, ten_tool, tham_so):
 
 # ---------- Soạn câu trả lời ----------
 
-def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False):
+def doc_shop_md():
     try:
-        shop = SHOP_PATH.read_text(encoding="utf-8-sig")
+        return SHOP_PATH.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as e:
         log.error("Không đọc được shop.md: %s", type(e).__name__)
-        shop = "(chưa có thông tin)"
+        return "(chưa có thông tin)"
+
+
+def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
     quy_tac, tools = QUY_TAC, TOOLS
     if kamy.co_kamy():
         quy_tac = QUY_TAC.replace(CHI_SHOP, CHI_SHOP[:-1] + " và kết quả tra_hang.") + QUY_TAC_KAMY
         tools = TOOLS + [TOOL_TRA_HANG]
     quy_tac += QUY_TAC_NHOM if la_nhom else ""
-    messages = [{"role": "system", "content": f"{quy_tac}\n\nTHÔNG TIN SHOP\n{shop}"}]
+    if c and c["noi"].get("xung"):  # quy tắc ở đầu thắng, nên phải nhường chỗ cho cách xưng hô shop đã đặt
+        quy_tac = quy_tac.replace(XUNG_HO, "- Xưng hô theo mục CÁCH NÓI ở dưới.")
+    # Có cấu hình trên app thì không đọc shop.md, không trộn hai nguồn.
+    shop = cauhinh.loi_nhac(c, cauhinh.bay_gio().date()) if c else f"THÔNG TIN SHOP\n{doc_shop_md()}"
+    messages = [{"role": "system", "content": f"{quy_tac}\n\n{shop}"}]
     messages += lay_lich_su(db, chat_id)
 
     ben_ai = None
@@ -355,13 +384,13 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False):
     raise ai.LoiAI("gọi tool quá nhiều vòng")
 
 
-def tra_loi_du_phong(db, chat_id, ten_khach, text, la_nhom=False, da_bao=False):
+def tra_loi_du_phong(db, chat_id, ten_khach, text, la_nhom=False, da_bao=False, cau_ban=""):
     """Khi AI hỏng: xin số điện thoại, hoặc ghi lại luôn nếu khách vừa nhắn số."""
     sdt = tim_sdt(text)
     if not sdt:
         if da_bao:
             return TRA_LOI_DA_BAO
-        return TRA_LOI_KHI_LOI_NHOM if la_nhom else TRA_LOI_KHI_LOI
+        return TRA_LOI_KHI_LOI_NHOM if la_nhom else cau_ban or TRA_LOI_KHI_LOI
     luu_khach(db, chat_id, ten_khach, sdt, text)
     if not da_bao:
         chuyen_nhan_vien(chat_id, ten_khach, f"Bot đang lỗi, khách để lại số {sdt}")
@@ -370,7 +399,13 @@ def tra_loi_du_phong(db, chat_id, ten_khach, text, la_nhom=False, da_bao=False):
 
 # ---------- Xử lý tin ----------
 
-def lenh_nhan_vien(db, staff, text):
+def chu_phut(phut):
+    gio, le = divmod(phut, 60)
+    return " ".join(([f"{gio} giờ"] if gio else []) + ([f"{le} phút"] if le else []))
+
+
+def lenh_nhan_vien(db, staff, text, c=None):
+    giay = c["imPhut"] * 60 if c else GIAY_TAM_DUNG
     phan = text.split(maxsplit=2)
     if phan[0] == "/tl" and len(phan) == 3:
         _, chat_id, noi_dung = phan
@@ -381,15 +416,27 @@ def lenh_nhan_vien(db, staff, text):
         with db:
             db.execute(
                 "INSERT OR REPLACE INTO tam_dung VALUES (?, ?)",
-                (chat_id, time.time() + GIAY_TAM_DUNG),
+                (chat_id, time.time() + giay),
             )
-        gui_tin(staff, f"Đã gửi. Bot ngừng tự trả lời khách này 2 giờ. Bật lại: /bat {chat_id}")
+        gui_tin(staff, f"Đã gửi. Bot ngừng tự trả lời khách này {chu_phut(giay // 60)}. Bật lại: /bat {chat_id}")
     elif phan[0] == "/bat" and len(phan) == 2:
         with db:
             db.execute("DELETE FROM tam_dung WHERE chat_id = ?", (phan[1],))
         gui_tin(staff, f"Đã bật lại bot cho {phan[1]}.")
     else:
         gui_tin(staff, "Cú pháp: /tl <chat_id> <nội dung> hoặc /bat <chat_id>")
+
+
+def khong_tra_loi(db, chat_id, ten_khach, text, c):
+    """Bot đang tắt hoặc ngoài giờ: mỗi ngày báo nhân viên một lần cho mỗi khách, ngoài giờ thì gửi khách câu báo."""
+    ly_do = "Ngoài giờ bot trả lời" if c["on"] else "Bot đang tắt"
+    if lan_dau_hom_nay(db, f"bao:{chat_id}"):
+        if chuyen_nhan_vien(chat_id, ten_khach, f"{ly_do}, khách nhắn: {text[:300]}")["ok"]:
+            ghi_moc(db, f"bao:{chat_id}")
+    cau = c["noi"].get("ngoaiGio")
+    if c["on"] and cau and lan_dau_hom_nay(db, f"ngoaigio:{chat_id}") and gui_tin(chat_id, cau):
+        ghi_moc(db, f"ngoaigio:{chat_id}")
+        ghi_tin(db, chat_id, "assistant", cau)
 
 
 def xu_ly(db, su_kien):
@@ -412,11 +459,12 @@ def xu_ly(db, su_kien):
     text = (msg.get("text") or "").strip()
     la_chu = loai == "message.text.received" and bool(text)
     log.info("Tin mới: %s, %s, chat_id=%s", loai, loai_chat, chat_id)
+    c = cauhinh.lay()
 
     if la_chu and text.split()[0] in ("/tl", "/bat"):
         staff = os.getenv("STAFF_CHAT_ID", "").strip()
         if staff and chat_id == staff:
-            lenh_nhan_vien(db, staff, text)
+            lenh_nhan_vien(db, staff, text, c)
         return  # người lạ gửi lệnh: bỏ qua
 
     if la_nhom and not la_chu:
@@ -425,19 +473,25 @@ def xu_ly(db, su_kien):
     if la_nhom:
         text = f"{ten_khach}: {text}"
         ten_khach = f"{ten_khach} (trong nhóm)"
-    ghi_tin(db, chat_id, "user", text if la_chu else "[Khách gửi tin không phải chữ]")
+    text = text if la_chu else "[Khách gửi tin không phải chữ]"
+    ghi_tin(db, chat_id, "user", text)
     if dang_tam_dung(db, chat_id):
+        return
+    if c and (not c["on"] or (c["gio"] and c["gio"].get("ngoai") == "bao" and not cauhinh.trong_gio(c, cauhinh.bay_gio()))):
+        if not la_nhom:
+            khong_tra_loi(db, chat_id, ten_khach, text, c)
         return
 
     if la_chu:
         goi_zalo("sendChatAction", {"chat_id": chat_id, "action": "typing"})
         try:
-            tra_loi = soan_tra_loi(db, chat_id, ten_khach, la_nhom)
+            tra_loi = soan_tra_loi(db, chat_id, ten_khach, la_nhom, c)
         except ai.LoiAI as e:
             log.error("Dùng câu trả lời dự phòng: %s", e)
-            tra_loi = tra_loi_du_phong(db, chat_id, ten_khach, text, la_nhom, getattr(e, "da_bao", False))
+            tra_loi = tra_loi_du_phong(
+                db, chat_id, ten_khach, text, la_nhom, getattr(e, "da_bao", False), c["noi"].get("ban") if c else "")
     else:
-        tra_loi = TRA_LOI_KHONG_PHAI_CHU
+        tra_loi = (c["noi"].get("anh") if c else "") or TRA_LOI_KHONG_PHAI_CHU
     if gui_tin(chat_id, tra_loi):
         ghi_tin(db, chat_id, "assistant", tra_loi)
 
@@ -473,16 +527,23 @@ def kiem_cau_hinh():
         log.warning("Tra hàng trên kamy_home chưa bật: cần KAMY_URL (bắt đầu bằng https://) và KAMY_BOT_TOKEN")
 
 
+def bao_ve_app(db, ten):
+    cauhinh.bao(ten, ai.gan_nhat["ai"], ai.gan_nhat["loi"], so_tin_hom_nay(db))
+
+
 def chay():
     kiem_cau_hinh()
     me = goi_zalo("getMe")
+    ten = str((me.get("result") or {}).get("account_name") or "") if me.get("ok") else ""
     if me.get("ok"):
-        log.info("getMe thành công: %s", (me.get("result") or {}).get("account_name"))
+        log.info("getMe thành công: %s", ten)
     elif me.get("error_code") == 401:
         sys.exit("ZALO_BOT_TOKEN không hợp lệ hoặc đã hết hạn")
     db = mo_db()
     log.info("Bot đang chạy, nhấn Ctrl+C để dừng")
     while True:
+        cauhinh.lay()
+        bao_ve_app(db, ten)
         if not nhan_va_xu_ly(db):
             time.sleep(5)
 
