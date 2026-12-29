@@ -817,7 +817,6 @@ async function suaSoApi(req, b, whoNow) {
   const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error);
   return { ok: true, n: r.ops.length };
 }
-/* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
 /* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */
 let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ, không vào database, lịch sử
 const botTrangThai = () => (botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null);
@@ -831,6 +830,7 @@ async function botcfApi(req, b, whoNow) {
   okWrite(await writeMany([{ kind: "set", c: BOTCF, id: "khach", data }], u, act));
   return { ok: true, v: data.v, nhac: cfNhac(x.data, db.products), ...(act[USED] ? { why: true } : {}) };
 }
+/* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
 async function luongApi(req, b, whoNow) {
   const u = whoNow(); if (!isMember(u) || isWorker(u)) throw new Deny(403, "permission-denied");
   const mgr = canManageStaff(u), br = mgr ? "" : branchOf(u), luong = hasRight(u, "i_edit") && !br;
@@ -2255,6 +2255,10 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["sheet(`<div id=\"bsw\">", "sheet(`<div id=\"bsw\" data-bt=\"${t}\">"],
     ["function shopName(){", "window.KPCHA={temData:m=>temData(m),no:m=>m.br?brBal(m.br,m.partner):slipOwe(m),shopName:()=>shopName(),ono:x=>ono(x),when:x=>when(x),szT:x=>szT(x),toast:(...a)=>toast(...a),get pv(){return pv},tim:id=>MV.find(x=>x.id===id)||BM.find(x=>x.id===id)};\nfunction shopName(){"],
   ],
+  // CR-081: khung Bot Zalo trong Cài đặt, ngay sau Thông tin cửa hàng; đặt sau cua_hang vì nối vào chuỗi của nhóm đó. Màn hình ở local/kamy-bot.js (window.kpBot).
+  bot_zalo: [
+    ["${window.kpCh?kpCh.muc(X,own,!!assets):''}", "${window.kpCh?kpCh.muc(X,own,!!assets):''}${window.kpBot?kpBot.nut():''}"],
+  ],
   // CR-083 (mục 65): từng ô âm đã đỏ sẵn, số tổng của mã âm thì chưa. Kho, chi tiết mã, danh sách mã ở chi nhánh.
   ton_am: [
     ["còn <b style=\"color:var(--ink)\">${total(p)}</b>", "còn <b${total(p)<0?' class=\"negc\"':''} style=\"color:var(--ink)\">${total(p)}</b>"],
@@ -2607,6 +2611,7 @@ const SCRIPT = {
   "/kamy-tonexcel.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "tonexcel.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-tonexcel.js"))}\n})();\n`, // luật đọc bảng Excel dùng chung với test (CR-051)
   "/kamy-kenhban.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "kenhban.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-kenhban.js"))}\n})();\n`, // kênh bán, chi phí phát sinh, giảm giá trên phiếu bán (CR-083)
   "/kamy-cuahang.js": () => rd(path.join(HERE, "kamy-cuahang.js")), // Thông tin cửa hàng, chữ in trên phiếu (CR-084)
+  "/kamy-bot.js": () => rd(path.join(HERE, "kamy-bot.js")), // màn cài đặt bot Zalo (CR-081)
   "/kamy-excel.js": () => rd(path.join(HERE, "kamy-excel.js")), // nút Xuất Excel (CR-074)
   "/kamy-luong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "luong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-luong.js"))}\n})();\n`, // chấm công, lương (CR-077)
   "/kamy-thanhtoan.js": () => rd(path.join(HERE, "kamy-thanhtoan.js")), // thanh toán từng khoản chi (CR-076)
@@ -2626,7 +2631,7 @@ function buildHtml(cut) {
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
     else console.warn("Nhóm sửa trang không khớp, bỏ qua: " + k);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-kenhban.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n<script src="/kamy-bot.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-kenhban.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')

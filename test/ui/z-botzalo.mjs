@@ -1,0 +1,60 @@
+// Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
+import { tc, eq, has, yes } from "./tc.mjs";
+import { ON, shop, SALES } from "./c-quyen.mjs";
+
+const CR = "CR-081", KHOA = "k".repeat(40), SHOT = process.env.SHOT; // khóa giả, chỉ dùng cho server tạm
+const O = { ...ON, raw: true, env: { ...ON.env, KAMY_GUARD: "on", KAMY_BOT_TOKEN: KHOA } };
+const D = (o = {}) => ({ on: true, gio: null, shop: { ten: "Kamy", phiGiao: "30.000đ" }, kmDen: "", hoiDap: [{ h: "Cắt vải lẻ?", d: "Dạ có", on: true }],
+  noi: { xung: "", chao: "", ban: "", anh: "", ngoaiGio: "" }, imPhut: 120, chuyenThem: "", ...o });
+const vao = async (page, ck, o = {}) => { const p = await page({ cookie: ck, ...o }); await p.run(() => T.until(() => __ev("permReady&&loaded"), 9000, "app")); return p; };
+const mo = (p) => p.run(async () => { __ev("openSettings()"); await T.sel("#kpbotnut [data-kpbot]"); await T.until(() => T.q("#kpbot [data-bz=luu]"), 5000, "khung bot"); await T.sl(150); });
+const bam = (p, k) => p.run(async (k) => { await T.sel(`#kpbot [data-bz=${k}]`); await T.sl(250); }, k);
+const o = (p, k) => p.run((k) => document.querySelector(`#kpbot [data-o="${k}"]`).value, k);
+const go = (p, k, v) => p.run((k, v) => T.set(`#kpbot [data-o="${k}"]`, v), k, v);
+const cf = (s) => s.all("botcf").khach;
+const luuApi = async (s, ck, v, data) => { const r = await s.post("/api/botcauhinh", { v, data }, ck); eq(r.status, 200, "lưu qua API"); };
+const tinHieu = (s, b) => fetch(s.base + "/api/bot/trangthai", { method: "POST", headers: { Authorization: "Bearer " + KHOA, "Content-Type": "application/json" }, body: JSON.stringify(b) });
+
+tc("BZ-01", CR, "Cao", "Chủ shop điền phí giao hàng, thêm hỏi đáp, lưu; mở lại còn đủ", { ...O, given: "Chưa có cấu hình; Cài đặt đã có tên shop", steps: "Cài đặt → Cài đặt bot → điền phí giao, thêm hai câu hỏi đáp, đổi thứ tự → Lưu; đóng, mở lại", expect: "Tên shop điền sẵn; lưu bản 1 không hỏi mật mã; mở lại đủ chữ, đúng thứ tự" }, async ({ s, page }) => {
+  const { own, nv } = await shop(s, { a_staff: true }); await s.post("/api/set", { c: "settings", id: "app", data: { shop: { name: "Kamy Shop", phone: "0912", addr: "1 Hàng Bông" } } }, own);
+  const p = await vao(page, nv); await mo(p); eq([await o(p, "shop.ten"), await o(p, "shop.dienThoai"), await o(p, "shop.diaChi")], ["Kamy Shop", "0912", "1 Hàng Bông"], "điền sẵn");
+  await go(p, "shop.phiGiao", " 30.000đ nội thành "); await bam(p, "them"); await go(p, "hd.0.h", "Cắt vải lẻ?"); await go(p, "hd.0.d", "Dạ có"); await bam(p, "them"); await go(p, "hd.1.h", "Có sỉ không?"); await go(p, "hd.1.d", "Dạ có ạ");
+  await p.run(async () => { await T.sel('#kpbot [data-bz=len][data-i="1"]'); }); if (SHOT) await p.shot(SHOT + "/bz-01.png");
+  await bam(p, "luu"); await p.run(() => T.until(() => /Đã lưu bản 1/.test(T.text("#kpbot")), 5000, "đã lưu")); yes(!(await p.run(() => !!T.q("#kppin"))), "lần đầu hỏi mật mã");
+  const x = cf(s); eq([x.v, x.data.shop.phiGiao, x.data.hoiDap.map((q) => q.h), x.data.on, x.data.imPhut], [1, "30.000đ nội thành", ["Có sỉ không?", "Cắt vải lẻ?"], true, 120], "đã lưu");
+  await bam(p, "dong"); yes(!(await p.run(() => !!T.q("#kpbot"))), "không đóng được"); await mo(p); eq([await o(p, "shop.phiGiao"), await o(p, "hd.0.h"), await o(p, "hd.1.d")], ["30.000đ nội thành", "Có sỉ không?", "Dạ có"], "mở lại");
+});
+tc("BZ-02", CR, "Cao", "Lưu lần hai hỏi mật mã; bấm Hủy thì chữ còn nguyên, chưa lưu; khôi phục bản trước", { ...O, init: "window.__pinTay=1", given: "Đã có bản 1", steps: "Sửa phí giao → Lưu → Hủy ở hộp mật mã → Lưu lại, nhập mật mã; bấm Dùng lại ở bản 1", expect: "Hủy: vẫn bản 1, chữ còn; sau đó lên bản 2; bản 1 đổ vào khung, chưa lưu" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own); await mo(p); await go(p, "shop.phiGiao", "35.000đ"); await bam(p, "luu");
+  await p.run(async () => { await T.until(() => T.q("#kppin [data-no]"), 4000, "hộp mật mã"); document.querySelector("#kppin [data-no]").click(); await T.sl(300); });
+  eq([await o(p, "shop.phiGiao"), cf(s).v], ["35.000đ", 1], "sau khi hủy"); await bam(p, "luu"); await p.run(async () => { await T.until(() => T.q("#kppin"), 4000, "hộp mật mã"); T.pin(); await T.until(() => /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "đã lưu"); });
+  eq([cf(s).v, cf(s).data.shop.phiGiao], [2, "35.000đ"], "bản 2"); await p.run(async () => { const d = document.querySelector("#kpbot details"); d.open = true; await T.sel('#kpbot [data-bz=cu][data-i="0"]'); await T.sl(200); }); eq([await o(p, "shop.phiGiao"), cf(s).v], ["30.000đ", 2], "đổ bản 1, chưa lưu");
+});
+tc("BZ-03", CR, "Cao", "Người khác lưu trước: báo có bản mới, chữ đang gõ còn; Xem bản mới thì thay", { ...O, given: "Hai người cùng mở bản 1", steps: "Người kia lưu bản 2; mình sửa rồi Lưu; bấm Xem bản mới, Không, rồi bấm lại, Đồng ý", expect: "Báo tên người vừa lưu, không mất chữ; hỏi trước khi thay" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own); await mo(p); await go(p, "shop.phiGiao", "40.000đ"); await luuApi(s, own, 1, D({ shop: { phiGiao: "50.000đ" } }));
+  await bam(p, "luu"); await p.run(() => T.until(() => T.q("#kpbot [data-bz=moi]"), 6000, "nút Xem bản mới")); has(await p.run(() => T.text("#kpbot [role=alert]")), /vừa lưu bản khác/, "báo"); eq([await o(p, "shop.phiGiao"), cf(s).v], ["40.000đ", 2], "chữ còn");
+  await bam(p, "moi"); await p.run(async () => { await T.until(() => T.q("#sh2 [data-n]"), 3000, "hỏi"); document.querySelector("#sh2 [data-n]").click(); await T.sl(200); }); eq(await o(p, "shop.phiGiao"), "40.000đ", "bấm Không");
+  await bam(p, "moi"); await p.run(() => T.ok2()); await p.run(() => T.sl(300)); eq(await o(p, "shop.phiGiao"), "50.000đ", "đã thay"); yes(!(await p.run(() => !!T.q("#kpbot [data-bz=moi]"))), "còn báo");
+  await go(p, "shop.phiGiao", "45.000đ"); await bam(p, "luu"); await p.run(() => T.until(() => /Đã lưu bản 3/.test(T.text("#kpbot")), 6000, "lưu tiếp được"));
+});
+tc("BZ-04", CR, "Cao", "Bán hàng không thấy khung Bot Zalo, tìm nhanh không ra", { ...O, given: "Tài khoản bán hàng", steps: "Mở Cài đặt; gõ bot zalo ở Hỏi AI", expect: "Không có khung, không có nút; Admin thì có cả hai" }, async ({ s, page }) => {
+  const { own, nv } = await shop(s, SALES);
+  const xem = async (ck) => { const p = await vao(page, ck); return p.run(async () => { await T.until(() => window.kpTn, 5000, "tìm nhanh"); __ev("openSettings()"); await T.sl(500); const a = !!T.q("#kpbotnut"); __ev("close();musOpen('chat')"); await T.sl(300); T.set("#mci", "bot zalo"); await T.sl(250); return [a, T.qa('.kptnl[data-for="mci"]:not([hidden]) .kptn b').map(T.n).includes("Bot Zalo")]; }); };
+  eq(await xem(nv), [false, false], "bán hàng"); eq(await xem(own), [true, true], "Admin");
+});
+tc("BZ-05", CR, "Cao", "Trạng thái bot: Chưa từng kết nối, rồi Đang chạy kèm bản đang nhận và lỗi gần nhất", { ...O, given: "Bản 1, bot chưa chạy", steps: "Mở khung; bot gửi tín hiệu bản 1; lưu bản 2", expect: "Chưa từng kết nối → Đang chạy, nhận bản 1 → báo bot sẽ nhận trong khoảng một phút" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own), tt = () => p.run(() => T.text("#kpbot [data-bz-tt]")); await mo(p); has(await tt(), /Chưa từng kết nối/, "chưa chạy"); if (SHOT) { await p.run(() => { document.querySelector("#kpbot").style.display = "none"; T.q("#kpbotnut").scrollIntoView({ block: "center" }); }); await p.shot(SHOT + "/bz-05.png"); await p.run(() => { document.querySelector("#kpbot").style.display = ""; }); } await bam(p, "dong");
+  eq((await tinHieu(s, { v: 1, ten: "Kamy bot", ai: "gemini", loi: "Gemini HTTP 429", tin: 7 })).status, 200, "tín hiệu"); await mo(p); const a = await tt(); for (const re of [/Đang chạy, nhận bản 1/, /Kamy bot/, /7 tin/, /Gemini HTTP 429/]) has(a, re, "đang chạy"); yes(!/một phút/.test(a), "bot đã nhận bản mới nhất");
+  await go(p, "shop.phiGiao", "1"); await bam(p, "luu"); await p.run(() => T.until(() => /khoảng một phút/.test(T.text("#kpbot [data-bz-tt]")), 6000, "chờ bot nhận"));
+  await p.run(async () => { await T.sel("#kpbot [data-bz=dong]"); __ev("openSettings()"); await T.until(() => /Đang chạy/.test(T.text("#kpbotnut")), 4000, "trạng thái ở Cài đặt"); });
+});
+tc("BZ-06", CR, "Cao", "375px: không cuộn ngang, nút cao từ 44px; đóng khi chưa lưu thì hỏi; báo ô quá dài", { ...O, given: "Bản 1", steps: "Mở ở 375px; bật giờ hoạt động; gõ dài quá; đóng → Không → đóng → Đồng ý", expect: "Bố cục vừa màn; không mất chữ khi bấm Không; giá cạnh mã hàng được nhắc" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own); if (p.vp) await p.vp({ width: 375, height: 740, deviceScaleFactor: 1, mobile: true }); await mo(p);
+  await p.run(async () => { T.set("#kpbot [data-o=theoGio]", true); await T.sl(100); T.set('#kpbot [data-o="ngoai"][value=bao]', true); await T.sl(100); });
+  const r = await p.run(() => { const b = T.q("#kpbot .kpbox"), t = T.q("#kpbot .bzb"); return { ngang: document.documentElement.scrollWidth > innerWidth + 1 || t.scrollWidth > t.clientWidth + 1, thap: T.qa("#kpbot button,#kpbot summary,#kpbot input:not([type=checkbox]):not([type=radio]),#kpbot select,#kpbot .bzk").filter((e) => e.getBoundingClientRect().height < 43.5).map(T.n), rong: b.getBoundingClientRect().right <= innerWidth }; }); eq(r, { ngang: false, thap: [], rong: true }, "bố cục");
+  if (SHOT) { await p.shot(SHOT + "/bz-06a.png"); for (const [i, y] of [[1, 640], [2, 1900], [3, 99999]].entries()) { await p.run((y) => { T.q("#kpbot .bzb").scrollTop = y; }, y[1]); await p.shot(`${SHOT}/bz-06${"bcd"[i]}.png`); } await p.vp({ width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await p.run(() => { T.q("#kpbot .bzb").scrollTop = 0; }); await p.shot(SHOT + "/bz-06pc.png"); await p.run(() => { T.q("#kpbot .bzb").scrollTop = 1500; }); await p.shot(SHOT + "/bz-06pc2.png"); }
+  await go(p, "shop.phiGiao", "x".repeat(950)); has(await p.run(() => T.text("#kpbot")), /còn 50 ký tự/, "đếm"); await go(p, "shop.phiGiao", "x".repeat(1003)); has(await p.run(() => T.text("#kpbot")), /quá 3 ký tự/, "quá");
+  await bam(p, "dong"); await p.run(async () => { await T.until(() => T.q("#sh2 [data-n]"), 3000, "hỏi khi đóng"); document.querySelector("#sh2 [data-n]").click(); await T.sl(200); }); eq((await o(p, "shop.phiGiao")).length, 1003, "chữ còn");
+  await p.run(() => T.set("#kpbot [data-o=theoGio]", false)); await go(p, "shop.phiGiao", "AO-01 giá 185.000đ"); await bam(p, "luu"); await p.run(() => T.until(() => /Giá mã AO-01 lấy từ mã hàng/.test(T.text("#kpbot")), 6000, "nhắc giá")); eq(cf(s).v, 2, "vẫn lưu");
+  await go(p, "shop.phiGiao", "abc"); await bam(p, "dong"); await p.run(() => T.ok2()); yes(!(await p.run(() => !!T.q("#kpbot"))), "đã đóng"); eq(cf(s).v, 2, "không lưu");
+});
