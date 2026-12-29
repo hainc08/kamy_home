@@ -261,3 +261,4 @@ Khung nhỏ trên phiếu bán (kho chính, chi nhánh), không có ở Xuất k
 - BR-KB-08. Hàng tặng (CR-085): `lines[].tang` là số cái tặng trong `qty` (1 đến qty), chỉ ở phiếu bán (trừ Xuất khác) và khách trả. Giá gốc ở `unit0`, `unit` = giá gốc × (qty − tang) ÷ qty, rồi mới chia giảm giá cả đơn. Tặng hết dòng thì `unit` 0 vẫn lưu được. Tồn, giá vốn tính theo `qty`. Tăng số tặng cần `s_price`.
 - BR-KB-09. Khách lẻ trả thiếu (CR-085): người có `s_price` bấm Bớt thì phần thiếu cộng vào `disc`, sau đó phiếu đạt luật khách lẻ trả đủ (CR-033). Khách chưa trả đồng nào thì không có nút.
 - BR-KB-10. Phiếu khách trả có `tang`: số cái đó về kho, không hoàn tiền.
+- BR-KB-11. Hoa hồng đặt sẵn (CR-086): `carriers.hh` (0 đến 100, chỉ nhân viên sale). Chọn người có `hh` thì tiền hoa hồng = `hh`% × (tiền hàng giá gốc − hàng tặng − giảm giá cả đơn), làm tròn đồng, đổi theo hàng và giảm giá tới khi gõ tay. Phiếu chỉ lưu số tiền (`slf.fee`), sửa phiếu không tự tính lại.

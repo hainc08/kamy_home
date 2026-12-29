@@ -7,7 +7,7 @@
  */
 import { feeBad, feeOps, tripIds, tripDelIds } from "./vanchuyen.mjs";
 import { usableAt, MAIN } from "./share.mjs";
-import { discBad } from "./kenhban.mjs";
+import { discBad, hhBad } from "./kenhban.mjs";
 
 const live = (x) => !!x && typeof x === "object" && x.status !== "deleted";
 const S = (c) => c === "moves" || c === "bmoves", vn = (n) => Math.round(n).toLocaleString("vi-VN"), rnd = (n) => Math.round(+n || 0);
@@ -15,6 +15,7 @@ const J = (x) => JSON.stringify(x || 0);
 
 // Câu báo lỗi của phần kênh bán, giảm giá, phí, hoa hồng; "" nếu được. Chỉ xét phần vừa đổi.
 export function phiBad(db, c, prev, next) {
+  if (c === "carriers" && live(next)) return J(prev?.hh) === J(next.hh) && prev?.kind === next.kind && prev ? "" : hhBad(next); // CR-086
   if (!S(c) || !live(next)) return "";
   const doi = (k) => J(prev?.[k]) !== J(next[k]), ban = next.type === "out" && next.reason !== "other", noi = c === "bmoves" ? next.br || "" : MAIN;
   if (doi("disc") || doi("lines")) { const m = discBad(next); if (m) return m; }

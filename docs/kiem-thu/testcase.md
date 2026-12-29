@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 828 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 836 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -986,6 +986,21 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 | KG-04 | CR-042 câu 1 | Cao | Chở sang chi nhánh: chọn chi nhánh làm nơi nhận, người duyệt chuyển hàng như phiếu chuyển chi nhánh | Chi nhánh Quận 1 | Nhân viên giao tìm “quan 1”, chọn, 2 cái, Lưu; chủ shop bấm Chuyển hàng sang chi nhánh, lưu | Phiếu ghi chi nhánh, không hỏi kênh bán; thành phiếu chuyển 2 cái chờ chi nhánh nhận; trang việc ghi Đã chuyển hàng |
 | KG-05 | CR-042, CR-027 (việc nhỏ) | Cao | Nhân viên giao sửa phiếu đúng lúc người duyệt đang mở: báo và không bán theo số cũ | Chủ shop đang duyệt phiếu 2 cái | Nhân viên giao sửa thành 5 cái; chủ shop bấm xác nhận | Báo “vừa sửa phiếu sắp hàng này”, không có đơn bán, kho không đổi |
 | KG-06 | CR-042 câu 2, CR-012 | Cao | Đơn đã giao cho người đi giao: lúc xác nhận cuối cũng ghi được chi phí phát sinh | Phiếu của Chị Hoà giao cho Bạn giao1, đã giao xong 2 cái | Chủ shop mở đơn giao, chi phí 25.000, Xác nhận | Đơn bán 300.000 và một khoản chi 25.000 đã trả |
+
+## CR-086: Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho từng nhân viên sale
+
+File `test/ui/z-laplai.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| LL-01a | CR-086 | Cao | Phiếu chuyển đã hủy: bấm Lập lại phiếu này thì phiếu mới có sẵn hàng (phone) | Phiếu đã hủy: 3 áo S, 2 áo M sang Quận 1, phí 30.000 | Mở phiếu, bấm Lập lại phiếu này; kiểm tra; gửi | Phiếu mới chờ duyệt, kho trừ 3 và 2, không tự ghi phí; phiếu cũ vẫn Đã hủy |
+| LL-01b | CR-086 | Cao | Phiếu chuyển đã hủy: bấm Lập lại phiếu này thì phiếu mới có sẵn hàng (pc) | Phiếu đã hủy: 3 áo S, 2 áo M sang Quận 1, phí 30.000 | Mở phiếu, bấm Lập lại phiếu này; kiểm tra; gửi | Phiếu mới chờ duyệt, kho trừ 3 và 2, không tự ghi phí; phiếu cũ vẫn Đã hủy |
+| LL-02 | CR-086 | Cao | Lập lại: màu, size, mã không còn thì bỏ ra và báo rõ; hết sạch thì không mở phiếu | Phiếu cũ có size XL và mã đã xóa | Lập lại hai phiếu | Phiếu một chỉ còn 3 áo S, báo tên dòng bị bỏ; phiếu hai chỉ báo |
+| LL-03 | CR-086 | Cao | Nút Lập lại theo quyền; khôi phục phiếu chuyển đã hủy thì mở phiếu để lập lại | Phiếu chuyển đi và phiếu trả về đã hủy | Nhân viên Quận 1 mở hai phiếu; Chủ shop mở phiếu trả về, bấm Khôi phục ở phiếu chi nhánh | Nhân viên chi nhánh chỉ lập lại được phiếu trả về; Khôi phục mở đúng phiếu có nút Lập lại |
+| HHS-01 | CR-086 | Cao | Chọn sale có % đặt sẵn: hoa hồng tự tính trên tiền khách phải trả, đi theo giảm giá và số lượng | Mai 5%; áo 200.000 | Bán 3 áo, chọn Mai; giảm 60.000 ngay trong khung; Xong; tăng lên 4 áo; lưu | 30.000, rồi 27.000, lưu 37.000 (5% của 740.000) |
+| HHS-02 | CR-086 | Cao | Số gõ tay thắng số tự tính; đổi sang sale chưa đặt % thì để trống; bấm Lấy theo % thì tính lại | Mai 5%, Lan chưa đặt | Chọn Mai, gõ 50.000, đổi giảm giá; chọn Lan; chọn lại Mai | 50.000 giữ nguyên; bấm nút về 27.000; Lan thì trống; Mai lại 27.000 |
+| HHS-03 | CR-086 | Cao | Màn Bán hàng chưa có hàng: chọn sale trước, vào bước kiểm tra mới ra số; sửa đơn cũ thì giữ số đã ghi | Mai 5% | Chọn Mai, Trả đủ ở màn Bán hàng rồi nhập 3 áo; lưu; đổi % thành 10; sửa đơn lên 4 áo, lưu | Đơn ghi 30.000 đã trả; sửa đơn vẫn 30.000 |
+| HHS-04 | CR-086 | Cao | Đặt % ở danh bạ sale, dùng ngay ở phiếu bán chi nhánh; số sai thì báo | Lan chưa đặt % | Sửa Lan: gõ 150 rồi 2,5; bán 2 áo 150.000 ở Quận 1, chọn Lan | 150 bị báo; Lan 2,5%; hoa hồng 7.500 |
 
 ## Chấm công, tăng ca, trả lương từng người, nghỉ làm (CR-077)
 

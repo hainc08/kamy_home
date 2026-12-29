@@ -32,6 +32,7 @@ Riêng chuyển từ kho tổng (CR-085): Admin, Chủ shop thấy cảnh báo v
 - BR-CNH-03. Công nợ khách chi nhánh: `brBal = ndBr-nợ đầu kỳ + Σ tiền bán − Σ tiền khách trả − thu + chi`.
 - BR-CNH-04. Phí chuyển hàng (chỉ loại in, TM/CK) → `capital {kind:'exp', cat:'Chuyển hàng chi nhánh', paid:true, bmove}`; ghi lúc hoàn tất, mã `<mã phiếu>-phi`; hủy phiếu thì xóa khoản chi. Chuyển hàng không tính doanh thu.
 - BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`. Không áp dụng cho in, back: hai loại này hủy theo §4.1a, đã hủy thì không khôi phục, lập phiếu mới. Phiếu `wsh` mà xưởng đã chuyển hàng đi thì không xóa được; phiếu sản xuất đi kèm chỉ xóa qua phiếu chi nhánh (CR-024).
+- BR-CNH-05b. Lập lại phiếu chuyển đã hủy (CR-086): nút ở phiếu `transfers` trạng thái `cancel` mở phiếu mới cùng loại, chi nhánh, hàng, ghi chú; không mang theo phí. Quyền như lúc lập phiếu. Dòng có mã, màu, size không còn thì bỏ và báo.
 - BR-CNH-06. Nhân viên chi nhánh bị khóa trong chi nhánh của mình, chỉ chọn khách chi nhánh đó; không lập phiếu nhận hàng từ kho tổng (kho tổng gửi, chi nhánh xác nhận). Mẫu vai trò Cửa hàng chi nhánh không có `m_view` nên không thấy nút Gửi lại xưởng.
 
 US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, B xác nhận đủ và kho tổng xác nhận cuối, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.

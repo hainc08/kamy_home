@@ -64,7 +64,7 @@ CREATE TABLE docs (
 | shipjobs | id đơn bán | title, to, toName, st (todo, done), doneAt, by, at | id→moves; to→accounts | 03 §3.8 |
 | delis | id phiếu sắp hàng | to, toName, st (todo, wait, x, done, cancel), lines[{code, color, size, need, qty}], hold[], no, partner, br, x, moveId, bmove, hist[] | id→picks; to→accounts | 03 §3.8 |
 | bprice | `<chi nhánh>__<mã>` | br, code, r (giá lẻ), w (giá buôn), rAt, wAt, at, by, byName | →branches, products | 01 §1.4 |
-| carriers | tự sinh | kind ("sale" là nhân viên sale, CR-083), name, phone, addr, note, br (nơi tạo), share[] | br→branches | 02 §2.1, 05 §5.5 |
+| carriers | tự sinh | kind ("sale" là nhân viên sale, CR-083), name, phone, hh (% hoa hồng đặt sẵn, CR-086), addr, note, br (nơi tạo), share[] | br→branches | 02 §2.1, 05 §5.5 |
 | carpay | tự sinh | car, amount, method, note, parts[], br, at, by, byName, status | car→carriers; parts→capital | 05 §5.5 |
 | matgroups | tự sinh | name, mats[], at, by | →mats | 03 §3.6 |
 | ksclose | ngày `YYYY-MM-DD` | day, book, counted, diff, note, at, by, byName | | 05 §5.6 |

@@ -122,6 +122,7 @@
     }
     if ((t.st === "x_main" && br) || (t.st === "x_br" && w.main)) { const s = t.st === "x_main" ? thay : ""; btn("agree", "Đồng ý hủy" + s); btn("refuse", "Không đồng ý hủy" + s, "g"); }
     if (["wait_br", "wait_main", "done"].includes(t.st) && mine(w, t) && (!w.boss || w.sell)) btn("cancel", "Hủy phiếu", "g r2");
+    if (!print && t.st === "cancel" && laiDuoc(w, t)) B.push('<button class="btn" data-xlai data-nopin>Lập lại phiếu này</button>');
     const wait = t.st === "wait_br" && !br ? `Đang chờ ${h(brN(t.br))} kiểm hàng và xác nhận.` : (t.st === "wait_main" || t.st === "x_br") && !w.main ? "Đang chờ kho tổng trả lời." : t.st === "x_main" && !br ? `Đang chờ ${h(brN(t.br))} trả lời.` : "";
     return `<div id="kpxd" data-id="${h(id)}" data-st="${t.st}"><button class="btn g s" data-xback data-nopin style="margin-bottom:8px">‹ Phiếu chuyển hàng</button>
 <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">🚚 ${h(ten(t) || title(t))}</h2><div class="hint" style="margin:2px 0 0">${ten(t) ? h(title(t)) + " · " : ""}${t.type === "back" ? (t.dest === "good" ? "Trả hàng tốt" : "Trả hàng lỗi, hỏng") + " · " : ""}${when(t.at)} · 👤 ${h(t.byName || "")}</div></div><span class="kpxst ${tone}">${lab}</span></div>
@@ -135,6 +136,16 @@ ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
   }
   const tot = (t, recv) => `Gửi ${sum(t.lines)}${recv ? ` · Nhận ${sum(recv)}` : ""} cái`;
   const readRecv = (t) => t.lines.map((l, i) => { const e = document.querySelector(`#kpxd [data-rq="${i}"]`), v = e.value.trim(); return { ...l, qty: /^\d+$/.test(v) ? +v : NaN }; });
+  /* Lập lại phiếu đã hủy (CR-086): mở phiếu mới của app có sẵn hàng, ghi chú; phí để trống vì khoản cũ đã bỏ theo phiếu. Quyền giống lúc lập phiếu ở transfer.mjs. */
+  const laiDuoc = (w, t) => (t.type === "in" ? w.boss || (w.sell && !w.branch) : isBr(w, t)) && g(() => A().BRS[t.br].status !== "deleted", false);
+  async function lai(t) {
+    const P = A().P || {}, co = (l) => { const p = P[l.code]; return !!p && (p.colors || []).includes(l.color) && (!l.size || (p.sizes || []).includes(l.size)); };
+    const L = t.lines.filter(co).map((l) => ({ code: l.code, color: l.color, size: l.size, qty: l.qty })), bo = t.lines.filter((l) => !co(l)).map((l) => [l.code, l.color, l.size].filter(Boolean).join(" "));
+    if (!L.length) return toast("Các mã, màu, size của phiếu này không còn nữa nên không lập lại được.", 6000);
+    const B0 = A().BS; await A().brNew(t.type, t.br, { lines: L, note: t.note || "", dest: t.dest || undefined });
+    if (A().BS === B0) return; // chưa mở được phiếu mới (app đã báo)
+    toast(bo.length ? `Không còn ${bo.join(", ")} nên đã bỏ ra. Xem lại số lượng rồi gửi.` : "Đã điền hàng của phiếu cũ. Xem lại số lượng rồi gửi." + (t.fee ? " Phí chuyển hàng điền lại nếu có." : ""), 6000);
+  }
   let from = null; // danh sách đang mở trước khi vào phiếu
   function open(id) {
     const t = XF[id];
@@ -152,6 +163,7 @@ ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
       if ("xclose" in b.dataset) return A().close();
       if ("xback" in b.dataset) return list(from || {});
       if ("xpdf" in b.dataset) return A().exportPdf(docHTML(t, id, true), (ten(t) || "Phiếu chuyển hàng") + " " + g(() => A().ono(id), ""), title(t));
+      if ("xlai" in b.dataset) return lai(t);
       if (b.dataset.xa) await act(id, t, b.dataset.xa, b);
     };
     return true;
@@ -299,7 +311,11 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
       const r = await askCancel(); if (!r.ok) return;
       if (await send({ a: "cancel", id: m.id, st: XF[m.id]?.st || "done", reason: r.reason })) { toast(DONE.cancel, 4000); open(m.id); }
     },
-    noRestore() { toast("Phiếu chuyển hàng đã hủy không khôi phục được. Lập phiếu mới nếu cần chuyển lại.", 6000); },
+    // Khôi phục phiếu chuyển đã hủy: mở phiếu đó để lập lại (CR-086)
+    noRestore(m) {
+      const t = XF[m?.id], nut = t?.st === "cancel" && laiDuoc(me(), t); if (t) open(m.id);
+      toast("Phiếu chuyển hàng đã hủy không khôi phục được. " + (nut ? "Bấm Lập lại phiếu này để mở phiếu mới có sẵn hàng." : "Lập phiếu mới nếu cần chuyển lại."), 6000);
+    },
     // Mã đang có hàng trên đường. Có dòng màu, dòng size của form sửa thì chỉ chặn khi xóa đúng màu, size đang chuyển; đổi tên thì được.
     busy(code, cols, sizes) {
       const K = keysOf(code), kept = (L, v) => (L || []).some((x) => x.orig === v && x.name.trim());

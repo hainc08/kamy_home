@@ -1,7 +1,7 @@
 // CR-083 (mục 65): kênh bán, giảm giá cả đơn, phí vận chuyển và hoa hồng sale ghi nợ theo phiếu bán.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chiaGiam, discBad, kenhOf, kenhList, giaGoc } from "../local/kenhban.mjs";
+import { chiaGiam, hhTinh, discBad, kenhOf, kenhList, giaGoc } from "../local/kenhban.mjs";
 import { phiSync, phiBad } from "../local/phidon.mjs";
 import { carStat, payOps, unpayOps } from "../local/vanchuyen.mjs";
 import { lastSale, priceBad } from "../local/giaban.mjs";
@@ -132,4 +132,15 @@ test("hàng tặng cần quyền sửa giá; giá tự điền lần sau vẫn l
   const db = { ...base(), products: { A: { price: 100000 }, B: { price: 70000 } } }, m = don({ lines: chiaGiam([{ ...L[0], tang: 1 }, { ...L[1], tang: 1 }], 0) });
   assert.match(priceBad(db, "moves", undefined, m), /tặng/); assert.equal(priceBad(db, "moves", m, { ...m, note: "x" }), "");
   assert.equal(lastSale({ MV: [m], partner: "k1", code: "A", color: "Đen", size: "S" }).unit, 100000); assert.equal(lastSale({ MV: [m], partner: "k1", code: "B" }), null);
+});
+
+test("% hoa hồng đặt sẵn của nhân viên sale (CR-086)", () => {
+  const db = base(), b = (o, c = "carriers") => phiBad(db, c, undefined, { name: "Lan", kind: "sale", ...o });
+  for (const hh of [undefined, 0, 5, 2.5, 100]) assert.equal(b({ hh }), "", String(hh));
+  for (const hh of [-1, 101, "5", NaN, null]) assert.match(b({ hh }), /Hoa hồng/, String(hh));
+  assert.match(b({ kind: undefined, hh: 5 }), /nhân viên sale/);
+  const L = [{ qty: 3, unit: 200000, unit0: 200000 }];
+  assert.equal(hhTinh(5, L, 60000), 27000);
+  assert.equal(hhTinh(5, [{ qty: 3, unit: 133333, unit0: 200000, tang: 1 }], 0), 20000); // không tính cái tặng
+  assert.equal(hhTinh(5, [], 0), 0);
 });

@@ -364,3 +364,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-083 | Tồn âm màu đỏ; kênh bán, phí vận chuyển, hoa hồng sale, giảm giá trên phiếu bán | `01` BR-SP-13b, 1.7b; `05` 5.5 |
 | CR-084 | Thông tin cửa hàng: tiêu đề, dòng cuối, số tài khoản, cỡ chữ phiếu bán, tin nhắn gửi khách | `06` mục 6.7, `01` |
 | CR-085 | Chủ shop vẫn chuyển khi kho tổng thiếu; bớt phần lẻ cho khách lẻ; hàng tặng trên từng dòng phiếu bán | `01` mục 1.7b, `04` mục 4.1 |
+| CR-086 | Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho nhân viên sale | `01` mục 1.7b, `04` BR-CNH-05 |
