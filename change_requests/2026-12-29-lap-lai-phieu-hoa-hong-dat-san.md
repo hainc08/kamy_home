@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: chủ dự án, chọn làm trước trong các mục bó buộc ở cuối [CR-083](2026-12-29-kenh-ban-chi-phi-phat-sinh.md) (mục 7 và phần hoa hồng của mục 5)
 - Spec đã chốt: Rồi, theo đề xuất, 29/12/2026
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 56b8491, ngày 29/12/2026
 
 ## Yêu cầu (nguyên văn)
 
