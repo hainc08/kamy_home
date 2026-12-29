@@ -6,7 +6,7 @@ const NEED = {
   capital: "i_view", mats: "i_view", matmv: "i_view", bom: "i_view", msup: "i_view", msupay: "i_view", settings: "i_view", emps: "i_view", attend: "l_cong",
   mpay: "m_pay", recons: "m_pay", mprod: "m_view", munits: "m_view", cutords: "m_view", payments: "k_view", bpays: "k_view", partners: "k_view", ksclose: "k_view",
 };
-const ADMIN = new Set(["accounts", "staff", "invites", "pin"]);
+const ADMIN = new Set(["accounts", "staff", "invites", "pin", "botcf"]);
 const COST = ["cost", "costPrev", "costLock", "cdel", "cfab"], WAGE = ["wage", "xwage", "wlog", "rate", "mrates"];
 const BUY = new Set(["in", "rets", "xin"]); // phiếu nhập, trả NCC: đơn giá chính là giá vốn
 

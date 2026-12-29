@@ -265,7 +265,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     bom: "Định mức", mprod: "Phiếu sản xuất", munits: "Xưởng", mpay: "Trả tiền công", recons: "Đối chiếu thừa, thiếu", capital: "Vốn, chi phí", emps: "Hồ sơ lương", attend: "Chấm công", msup: "NCC nguyên vật liệu",
     msupay: "Trả tiền NCC NVL", branches: "Chi nhánh", bmoves: "Phiếu chi nhánh", transfers: "Phiếu chuyển hàng", delis: "Đơn giao", bpays: "Thu nợ chi nhánh", picks: "Phiếu sắp hàng",
     ships: "Phiếu trở hàng", cutords: "Phiếu cắt hàng", staff: "Nhân viên", invites: "Lời mời nhân viên", settings: "Cài đặt", pin: "Mật mã sửa, xóa",
-    proofs: "Chứng từ", matskip: "Bỏ qua NVL", matgroups: "Nhóm phụ kiện", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:",
+    proofs: "Chứng từ", matskip: "Bỏ qua NVL", matgroups: "Nhóm phụ kiện", accounts: "Tài khoản", cutjobs: "Giao việc:", shipjobs: "Giao việc:", botcf: "Cấu hình bot Zalo",
   };
   const FIELD = {
     name: "Tên", code: "Mã", price: "Giá bán", cost: "Giá vốn", stock: "Tồn", minStock: "Tồn tối thiểu", colors: "Màu", sizes: "Size",
@@ -275,6 +275,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     debt: "Nợ", rows: "Các dòng", email: "Email", role: "Vai trò", supplier: "Nhà cung cấp", kind: "Loại", title: "Tiêu đề", val: "Giá trị",
     restock: "Cộng lại kho", move: "Phiếu", group: "Nhóm", cat: "Danh mục", desc: "Mô tả", hash: "Mật mã",
     user: "Tài khoản", locked: "Khóa", pwAt: "Đặt lại mật khẩu", toName: "Người làm", st: "Tiến độ", cut: "Số đã cắt", doneAt: "Giao lúc",
+    gio: "Giờ hoạt động", shop: "Thông tin shop", hoiDap: "Hỏi đáp", noi: "Cách nói", imPhut: "Số phút bot im", chuyenThem: "Chuyển nhân viên khi", kmDen: "Khuyến mãi đến",
   };
   const MONEY = new Set(["price", "cost", "amount", "total", "paid", "discount", "ship", "debt", "val", "unit"]);
   const RLAB = () => { const o = {}; g(() => A().RGR.forEach((gr) => gr[1].forEach(([k, l]) => (o[k] = gr[0] + ": " + l))), 0); return o; };

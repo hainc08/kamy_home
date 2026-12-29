@@ -61,6 +61,7 @@ import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
+import { SHOP_O, cfSach, cfNhac, cfBot, cfMoi } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -299,9 +300,10 @@ const branchOf = (u) => Object.entries(db.branches || {}).find(([, b]) => b.stat
 const canAssign = (u) => isMember(u) && (u.owner || hasRight(u, "j_give")) && (canManageStaff(u) || !branchOf(u)); // việc cắt, giao là của cửa hàng chính
 const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
-const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, ...JOB_COLLS]);
+const BOTCF = "botcf"; // cấu hình bot Zalo (CR-081): không gửi cho máy nào, kể cả Admin; đọc ghi qua /api/botcauhinh
+const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, BOTCF, ...JOB_COLLS]);
 function canRead(u, c, id) {
-  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS) return false;
+  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS || c === BOTCF) return false;
   if (c === "logs") return canManageStaff(u); // có giá vốn: người khác xem qua /api/slips đã lọc quyền
   return !OWNER_ONLY.has(c) || u.owner;
 }
@@ -418,6 +420,7 @@ const auditId = (at) => at.toString(36).padStart(8, "0") + "-" + (auditSeq++ % 3
 async function audit(u, act, kind, c, id, prev, next) {
   if (!u || AUDIT_SKIP.has(c)) return;
   if (c === "pin") { prev = prev && { at: prev.at }; next = next && { at: next.at }; } // mã băm mật mã không vào lịch sử
+  if (c === BOTCF) { prev = prev?.data; next = next?.data; } // chỉ nội dung đã đổi, không chép các bản cũ
   const op = kind === "del" ? "del" : prev === undefined ? "add" : "edit";
   const ch = op === "del" ? [] : auditDiff(op === "add" ? {} : prev, next, c);
   if (op === "edit" && !ch.length) return;
@@ -815,6 +818,17 @@ async function suaSoApi(req, b, whoNow) {
   return { ok: true, n: r.ops.length };
 }
 /* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
+/* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */
+async function botcfApi(req, b, whoNow) {
+  const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied");
+  const x = cfSach(b.data); must(x.error);
+  const cu = db[BOTCF]?.khach;
+  if (b.v !== (cu?.v || 0)) throw new Deny(409, `${cu?.byName || "Người khác"} vừa lưu bản khác. Chữ bạn đang gõ vẫn còn, tải bản mới để so lại.`);
+  const act = withTicket(req, b.act, !!cu, BOTCF); if (!act) throw new Deny(428, "ticket");
+  const data = cfMoi(cu, x.data, { uid: u.uid, name: displayName(u) }, Date.now());
+  okWrite(await writeMany([{ kind: "set", c: BOTCF, id: "khach", data }], u, act));
+  return { ok: true, v: data.v, nhac: cfNhac(x.data, db.products), ...(act[USED] ? { why: true } : {}) };
+}
 async function luongApi(req, b, whoNow) {
   const u = whoNow(); if (!isMember(u) || isWorker(u)) throw new Deny(403, "permission-denied");
   const mgr = canManageStaff(u), br = mgr ? "" : branchOf(u), luong = hasRight(u, "i_edit") && !br;
@@ -3034,6 +3048,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/suaso") {
       const b = await jsonBody(req, 1e6);
       return send(res, 200, await xfSerial(() => suaSoApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (p === "/api/botcauhinh") {
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], o: SHOP_O }); }
+      if (req.method === "POST") { const b = await jsonBody(req, 1e6); return send(res, 200, await xfSerial(() => botcfApi(req, isObj(b) ? b : {}, () => { still(); return u; }))); }
     }
     if (req.method === "POST" && p === "/api/luong") {
       const b = await jsonBody(req, 1e6);
