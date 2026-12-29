@@ -819,6 +819,8 @@ async function suaSoApi(req, b, whoNow) {
 }
 /* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
 /* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */
+let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ, không vào database, lịch sử
+const botTrangThai = () => (botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null);
 async function botcfApi(req, b, whoNow) {
   const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied");
   const x = cfSach(b.data); must(x.error);
@@ -2695,6 +2697,21 @@ const server = http.createServer(async (req, res) => {
       const ma = (url.searchParams.get("ma") || "").trim(), tim = (url.searchParams.get("tim") || "").trim();
       return ma || tim ? send(res, 200, traHang(db, { ma, tim })) : send(res, 400, { error: "Thiếu ma hoặc tim" });
     }
+    // Bot tải cấu hình, báo trạng thái (CR-081): cùng khóa, cùng thứ tự kiểm như trên
+    if (p === "/api/bot/cauhinh" || p === "/api/bot/trangthai") {
+      const khoa = process.env.KAMY_BOT_TOKEN || "", tai = p === "/api/bot/cauhinh";
+      if (khoa.length < 32 || req.method !== (tai ? "GET" : "POST")) return send(res, 404, { error: "not-found" });
+      if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
+      const x = cfBot(db[BOTCF]?.khach), tag = `"${x.v}"`;
+      if (tai) {
+        if (req.headers["if-none-match"] === tag) { res.writeHead(304, { ETag: tag, "Cache-Control": "no-store" }); return res.end(); }
+        return send(res, 200, x, { ETag: tag });
+      }
+      let b; try { b = await jsonBody(req, 2048); } catch (e) { return send(res, e.message === "too_large" ? 413 : 400, { error: "bad-request" }); }
+      const chu = (s) => (typeof s === "string" ? s.slice(0, 80) : ""), so = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
+      botTT = { at: Date.now(), v: so(b?.v), ten: chu(b?.ten), ai: chu(b?.ai), loi: chu(b?.loi), tin: so(b?.tin) };
+      return send(res, 200, { ok: true, v: x.v });
+    }
 
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });
     if (p === "/vai" || p.startsWith("/vai/")) return await vai.route(req, res, url, !!whoAny(req));
@@ -3051,7 +3068,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/botcauhinh") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
-      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], o: SHOP_O }); }
+      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O }); }
       if (req.method === "POST") { const b = await jsonBody(req, 1e6); return send(res, 200, await xfSerial(() => botcfApi(req, isObj(b) ? b : {}, () => { still(); return u; }))); }
     }
     if (req.method === "POST" && p === "/api/luong") {

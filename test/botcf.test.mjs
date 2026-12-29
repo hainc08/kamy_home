@@ -73,3 +73,40 @@ test("nhắc khi ghi giá cạnh mã hàng có thật", () => {
   assert.deepEqual(cfNhac(D({ shop: { phiGiao: "30.000đ", khac: "Hỏi mã 7732" } }), P), []);
   assert.deepEqual(cfNhac(D({ shop: { khac: "Mã 7732 còn hàng\nPhí 30.000đ" } }), P), []); assert.deepEqual(cfNhac(D({ shop: { dienThoai: "0977320000 phí 30k" } }), P), []);
 });
+
+/* ---------- phía bot ---------- */
+const bot = (p, o = {}) => fetch(s.base + p, { headers: KEY, ...o });
+const bao = (b, h = KEY) => fetch(s.base + "/api/bot/trangthai", { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: typeof b === "string" ? b : JSON.stringify(b) });
+test("cfBot: bỏ ô trống, đúng thứ tự, khuyến mãi có hạn thì mang ngày cuối; chưa có cấu hình thì v 0", () => {
+  const { data } = cfSach(D({ shop: { khuyenMai: "Giảm 10%", ten: "Kamy", diaChi: " " }, kmDen: "2026-12-31" }));
+  assert.deepEqual(cfBot({ v: 4, data }).data.shop, [{ t: "Tên shop", d: "Kamy" }, { t: "Khuyến mãi", d: "Giảm 10%", den: "2026-12-31" }]);
+  assert.deepEqual(cfBot(undefined), { v: 0, data: null });
+});
+test("bot nhận đúng phần cần, không có người sửa, bản cũ; không đổi thì 304", async () => {
+  const r = await bot("/api/bot/cauhinh"), j = await r.json();
+  assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("etag"), '"14"');
+  assert.deepEqual(Object.keys(j).sort(), ["data", "v"]); assert.equal(j.v, 14);
+  assert.deepEqual(Object.keys(j.data).sort(), ["chuyenThem", "gio", "hoiDap", "imPhut", "noi", "on", "shop"]);
+  assert.deepEqual(j.data.shop, [{ t: "Tên shop", d: "Kamy" }, { t: "Phí giao hàng", d: "30.000đ" }]);
+  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": r.headers.get("etag") } })).status, 304);
+  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": '"13"' } })).status, 200);
+});
+test("trạng thái hiện ở màn cấu hình, không ghi vào dữ liệu", async () => {
+  const dem = async () => (await (await fetch(s.base + "/healthz")).json()).docs, n = await dem();
+  assert.equal((await doc(shop)).tt, null);
+  const r = await bao({ v: 13, ten: "Kamy bot", ai: "gemini", loi: "x".repeat(200), tin: 7, la: "bí mật" });
+  assert.deepEqual([r.status, await r.json()], [200, { ok: true, v: 14 }]);
+  const { at, ...tt } = (await doc(shop)).tt;
+  assert.ok(Date.now() - at < 5000); assert.deepEqual(tt, { song: true, v: 13, ten: "Kamy bot", ai: "gemini", loi: "x".repeat(80), tin: 7 });
+  await bao({ v: "a", ten: { a: 1 }, tin: -3 }); const t2 = (await doc(shop)).tt; assert.deepEqual([t2.v, t2.ten, t2.tin], [0, "", 0]);
+  assert.equal(await dem(), n); assert.equal((await bao("{")).status, 400); assert.equal((await bao({ ten: "x".repeat(3000) })).status, 413);
+});
+test("sai khóa 401, sai method 404, chưa khai khóa 404, khóa bot không lưu được cấu hình", async () => {
+  const sai = { Authorization: "Bearer " + "a".repeat(64) };
+  assert.equal((await bot("/api/bot/cauhinh", { headers: sai })).status, 401); assert.equal((await bot("/api/bot/cauhinh", { headers: {} })).status, 401); assert.equal((await bao({}, sai)).status, 401);
+  assert.equal((await bot("/api/bot/cauhinh", { method: "POST" })).status, 404); assert.equal((await bot("/api/bot/trangthai")).status, 404);
+  assert.equal((await bot("/api/botcauhinh")).status, 401);
+  assert.equal((await fetch(s.base + "/api/botcauhinh", { method: "POST", headers: { ...KEY, "Content-Type": "application/json" }, body: JSON.stringify({ v: 14, data: D() }) })).status, 401);
+  const x = await startServer();
+  try { for (const p of ["/api/bot/cauhinh", "/api/bot/trangthai"]) assert.equal((await fetch(x.base + p, { method: p.endsWith("i") ? "POST" : "GET", headers: KEY })).status, 404); } finally { await x.stop(); }
+});
