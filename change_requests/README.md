@@ -125,7 +125,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 | Chưa xếp đợt | CR-081 | Đã chốt 28/12/2026, có kế hoạch, chủ dự án để làm sau |
-| Chưa xếp đợt | CR-082 | Xong, đã merge vào dev — commit HASHMOI, ngày 29/12/2026 |
+| Chưa xếp đợt | CR-082 | Xong, đã merge vào dev — commit 611a62b, ngày 29/12/2026 |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

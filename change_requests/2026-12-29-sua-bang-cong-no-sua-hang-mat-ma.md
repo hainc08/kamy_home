@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, khách trả lời ngày 29/12/2026 (bảng cuối)
-- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Cùng ngày: chọn đích danh (`7b7884e`), hàng sửa (`ef964a6`), sửa trên bảng nhà gia công (`fa22e4f`), sửa trên bảng khách, NCC, vận chuyển (HASHMOI)
+- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Cùng ngày: chọn đích danh (`7b7884e`), hàng sửa (`ef964a6`), sửa trên bảng nhà gia công (`fa22e4f`), sửa trên bảng khách, NCC, vận chuyển (`611a62b`)
 
 ## Yêu cầu (nguyên văn)
 
