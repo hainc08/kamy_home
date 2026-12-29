@@ -72,6 +72,7 @@ export function brBlock(db, br, uid, c, id, prev, next) {
     case "bmoves": case "bpays": case "chat": return !all((x) => x.br === br);
     case "picks": return !all((x) => x.pbr === br && !x.br);
     case "partners": return !all((x) => x.kind === "customer" && x.branch === br);
+    case "carriers": return !all((x) => x.br === br); // đơn vị vận chuyển, nhân viên sale của chi nhánh (CR-083)
     case "products": return !prev || !next || [...new Set([...Object.keys(prev), ...Object.keys(next)])].some((k) => k !== "loc_" + br && k !== "updatedAt" && JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
     case "bprice": return !id.startsWith(br + "__");
     case "members": case "reads": case "nreads": return id !== uid;
@@ -90,6 +91,7 @@ export function fill(db, br, kind, c, prev, data) {
   const put = (o) => { d = { ...d, ...o }; };
   if (!prev && c === "chat") put({ br });
   if (!prev && c === "picks") put({ pbr: br });
+  if (!prev && c === "carriers" && !d.br) put({ br });
   if (!prev && c === "partners" && !d.branch) put({ branch: br });
   if (c === "bmoves" && Array.isArray(d.lines)) put({ lines: costLines(db, d.lines, prev?.lines) });
   if (kind === "set" && prev) {

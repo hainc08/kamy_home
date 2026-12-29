@@ -58,6 +58,7 @@
     for (const [t, i, n, k] of [["ret", "undo-2", "Khách trả hàng", "Chưa có khách trả hàng"], ["rets", "corner-up-left", "Trả hàng NCC", "Chưa trả hàng nhà cung cấp"]]) { const m = moi(K.MV.filter((x) => x.type === t)); them(ht(t), t, i, tenHt(t, n), gan(m) || k, m?.at, 0, bam(`#hgo>[data-ht=${t}]`)); }
     { const m = $("#kp [data-brv] span")?.textContent.match(/(\d+) chi nhánh/); them(!tat("#gbr"), "cn", "store", "Chi nhánh cửa hàng", m && +m[1] ? `${m[1]} chi nhánh · ${$("#kp [data-brv] b").textContent.trim()} cái` : "Xem chi nhánh, chuyển hàng", 0, 0, bam("#gbr")); }
     { const C = window.kpLg; if (C?.duoc()) { const [t, a] = C.tom(); them(1, "cong", "calendar", "Chấm công", t ? "Hôm nay " + t : "Hôm nay chưa có ai nghỉ, tăng ca", a, C.moi(), () => C.homNay()); } }
+    if (window.kpVc?.no && (window.KPAPP.R("k_view") || window.KPAPP.R("i_view"))) for (const [k, kd, i, t, d] of [["vc", "", "truck", "Nợ vận chuyển", "đơn vị"], ["sale", "sale", "users", "Nợ nhân viên sale", "nhân viên sale"]]) { const x = window.kpVc.no(kd); them(x.n > 0, k, i, t, `${vn(x.n)} ${d} chưa trả hết`, x.at, x.n, () => window.kpVc.open(kd)); } // CR-083: chỉ hiện khi còn nợ
     return L;
   }
   const ds0 = document.createElement("div"); ds0.id = "gdds"; ds0.className = "nopdf"; ds0.setAttribute("role", "group"); ds0.setAttribute("aria-label", "Việc ở cửa hàng, xưởng"); $(".krow3", kho).prepend(ds0);
@@ -79,7 +80,7 @@
   /* ---------- lưới Trang chủ trên máy tính (CR-080). Hình chuẩn: design/mockups/trang-chu.html ---------- */
   // [khóa, nút gốc, icon, tên]: không có tên thì lấy tên nút gốc. Chuỗi: dòng của dong(), không có nút gốc riêng. "*" là các công đoạn đang bật
   const LUOI = [
-    ["Bán hàng", [["out", "#hgo>[data-ht=out]", "shopping-cart"], ["pick", "#hgo>[data-ht=pick]", "clipboard-list"], ["don", "#nav [data-v=don]", "receipt", "Đơn hàng"], ["khach", "#nav [data-v=khach]", "users", "Khách, nhà cung cấp"], ["ret", "#hgo>[data-ht=ret]", "undo-2"], ["tl", "#gtl", "tag"]]],
+    ["Bán hàng", [["out", "#hgo>[data-ht=out]", "shopping-cart"], ["pick", "#hgo>[data-ht=pick]", "clipboard-list"], ["don", "#nav [data-v=don]", "receipt", "Đơn hàng"], ["khach", "#nav [data-v=khach]", "users", "Khách, nhà cung cấp"], "vc", "sale", ["ret", "#hgo>[data-ht=ret]", "undo-2"], ["tl", "#gtl", "tag"]]],
     ["Kho", [["kho", "#nav [data-v=kho]", "warehouse", "Kho, mã hàng"], ["ton", "#tjump", "package"], ["in", "#hgo>[data-ht=in]", "package-plus"], "tp", ["rets", "#hgo>[data-ht=rets]", "corner-up-left"], ["dauky", "#gopen", "inbox"]]],
     ["Sản xuất, vải, nguyên vật liệu", [["sx", "#gprod", "factory"], "cat", "*", ["cutv", "#kp [data-cutv]", "truck", "Hàng cắt giao đi"], ["vai", "#gfab", "ruler"], ["nvl", "#gnvl", "layers"], ["inv", "#ginv", "wallet"]]],
     ["Tiền, sổ sách", [["tien", "#nav [data-v=tien]", "banknote", "Thu chi"], ["baocao", "#nav [data-v=baocao]", "chart-column", "Báo cáo"], ["tov", "#tov", "landmark"], ["ks", "#gks", "book-open"]]],

@@ -238,3 +238,23 @@ US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then
 | Hóa đơn K80 / K58 | rộng 80 mm (288 px) / 58 mm (200 px); PDF hoặc PNG; nhớ lựa chọn trên máy | x_tem |
 | Tem dán gói hàng 100 mm | người nhận; "Thu hộ (COD)" = phần còn nợ | x_tem |
 | PDF danh sách đơn | #, Ngày giờ, Loại, Khách / NCC, Người làm, Mã hàng, SL, Tiền hàng, Đã trả, Còn nợ | x_pdf |
+
+## 1.7b Kênh bán / chi phí phát sinh (CR-083)
+
+Khung nhỏ trên phiếu bán (kho chính, chi nhánh), không có ở Xuất khác. Luật `local/kenhban.mjs`, `local/phidon.mjs`; màn hình `local/kamy-kenhban.js`.
+
+| Trường trên phiếu | Ý nghĩa |
+| --- | --- |
+| kenh | Tên kênh ngoài Tại cửa hàng, Online. Ở kho chính kênh này đi kèm `reason: "online"` |
+| disc | Tiền giảm cả đơn (đ), nhỏ hơn tiền hàng |
+| lines[].unit0, unit | Giá gốc và giá sau khi chia phần giảm theo tiền hàng (có thể lẻ) |
+| vcf, slf | Phí vận chuyển, hoa hồng: {car, fee, paid, method} |
+| slr | Ở phiếu khách trả: hoa hồng trừ lại {car, amount, mv} |
+
+- BR-KB-01. Phí và hoa hồng là shop chịu: vào chi phí ngày bán, không cộng vào tiền khách nợ. Chưa trả thì là nợ của đơn vị, của nhân viên sale.
+- BR-KB-02. Tiền phiếu, doanh thu, lãi, công nợ khách tính theo giá sau giảm. Phiếu in và tin nhắn gửi khách ghi giá gốc, dòng Giảm giá, số phải trả; không ghi phí, hoa hồng.
+- BR-KB-03. Tăng tiền giảm cần quyền sửa giá bán (`s_price`). Giá gần nhất của khách (CR-008) lấy theo giá gốc.
+- BR-KB-04. Khách trả hàng hoàn theo giá gốc; chọn được giá sau giảm. Hoa hồng giữ nguyên; chọn được trừ lại, gợi ý = hoa hồng × tiền hàng trả ÷ tiền hàng của đơn bán gần nhất, sửa được.
+- BR-KB-05. Hoa hồng trừ lại là khoản chi âm của ngày trả hàng. Người đó đã nhận đủ thì phần trừ là shop trả trước, bù vào lần trả sau.
+- BR-KB-06. Nhân viên sale là bản ghi `carriers` có `kind: "sale"`, dùng chung luật nơi dùng, trả nợ, sửa trên bảng với đơn vị vận chuyển, không lẫn danh sách.
+- BR-KB-07. Báo cáo theo kênh và theo nhân viên sale: số đơn, số cái, doanh thu, giảm giá, phí, hoa hồng. Doanh thu chưa trừ hàng khách trả.

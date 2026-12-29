@@ -22,8 +22,8 @@ export function codeTaken(db, c, code, except) {
   for (const [id, d] of Object.entries(db[c] || {})) if (id !== except && codeKey(d?.code || id) === k) return { id, name: d?.name || "" };
   return null;
 }
-// Bốn loại: khách; nhà cung cấp (hàng ở partners, vải và NPL ở msup); đơn vị vận chuyển (carriers); đơn vị gia công trong cùng công đoạn.
-const kindOf = (c, d) => (c === "carriers" ? "vc" : c === "msup" ? "ncc" : c === "munits" ? "u:" + (d?.stage || "") : c === "partners" ? (d?.kind === "supplier" ? "ncc" : "khach") : "");
+// Năm loại: nhân viên sale (carriers kind sale, CR-083); khách; nhà cung cấp (hàng ở partners, vải và NPL ở msup); đơn vị vận chuyển (carriers); đơn vị gia công trong cùng công đoạn.
+const kindOf = (c, d) => (c === "carriers" ? (d?.kind === "sale" ? "sale" : "vc") : c === "msup" ? "ncc" : c === "munits" ? "u:" + (d?.stage || "") : c === "partners" ? (d?.kind === "supplier" ? "ncc" : "khach") : "");
 export function namesLike(db, c, doc, except) {
   const k = nameKey(doc?.name), kind = kindOf(c, doc), out = []; if (!k || !kind) return out;
   for (const t of kind === "ncc" ? ["partners", "msup"] : [c])

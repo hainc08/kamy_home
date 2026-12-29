@@ -5,6 +5,7 @@
  * Trả nợ trừ vào chuyến cũ nhất trước; trả một phần thì tách khoản đó làm hai (tổng chi phí không đổi). Một lần trả ghi ở carpay.
  * Cước nhập vải (CR-041): tiền nợ tính từ phiếu matmv có frt (tygia.mjs); tiền đã trả là khoản capital {kind:'frt', car}, chỉ trừ Tồn quỹ,
  * không vào chi phí vì cước đã nằm trong giá vốn vải. Trả ngay lúc ghi phiếu: khoản fr-<mã phiếu> có mm, đi cùng một lần trả ở carpay.
+ * Nhân viên sale (carriers.kind "sale", CR-083) dùng chung các hàm này; khoản ghi theo phiếu bán ở phidon.mjs.
  * trip: mã phiếu chuyển hàng chi nhánh, hoặc "mv-<mã phiếu bán>" với phí trở hàng cho khách.
  */
 import { frtOf, carLedger, oweOf, r2 } from "./tygia.mjs"; // server.mjs bỏ dòng này khi ghép cho màn hình
@@ -108,7 +109,7 @@ export function payOps(db, { car, amount, cny, rate, method, note = "", now, who
   if (!(amount > 0)) return { status: 400, error: "Nhập số tiền trả" };
   if (!fx && amount > st.owe) return { status: 409, error: `Đang nợ ${vn(Math.max(0, st.owe))} đ, không trả quá số đó` };
   const m = method === "transfer" ? "transfer" : "cash", pay = { paid: true, paidAt: now, method: m, paidBy: who.uid, paidByName: who.name, carpay: id };
-  const due = fx ? [] : [...caps(db).filter(([, x]) => x.car === car && x.paid === false).map(([cid, x]) => ({ cid, x, at: x.at || 0, a: rnd(x.amount) })), ...st.trips.filter((t) => t.mm && t.owe > 0).map((t) => ({ cid: t.trip, at: t.at, a: t.owe }))].sort((a, b) => a.at - b.at || (a.cid < b.cid ? -1 : 1));
+  const due = fx ? [] : [...caps(db).filter(([, x]) => x.car === car && x.paid === false).map(([cid, x]) => ({ cid, x, at: x.at || 0, a: rnd(x.amount) })), ...st.trips.filter((t) => t.mm && t.owe > 0).map((t) => ({ cid: t.trip, at: t.at, a: t.owe }))].sort((a, b) => (a.a < 0 ? 0 : 1) - (b.a < 0 ? 0 : 1) || a.at - b.at || (a.cid < b.cid ? -1 : 1)); // số âm (hoa hồng trừ lại, CR-083) bù trước
   const ops = [], parts = [];
   let left = fx ? 0 : amount, frt = fx ? amount : 0;
   for (const { cid, x, a } of due) {
@@ -162,6 +163,7 @@ export function carFix(db, b, who, now, nid) {
   for (const r of R) {
     const L = caps(D).filter(([, x]) => x.car === b.car && x.trip && x.trip === r?.trip), sum = L.reduce((a, [, x]) => a + rnd(x.amount), 0);
     if (!L.length) return bad(409, "Chuyến này không sửa được ở đây, mở phiếu để sửa");
+    if (sum < 0) return bad(409, "Hoa hồng trừ lại thì sửa ở phiếu khách trả hàng");
     if (sum !== r.was) return bad(409, "Phí chuyến này vừa đổi ở máy khác, mở lại bảng rồi sửa");
     if (!ok(r.fee)) return bad(400, "Phí phải lớn hơn 0. Muốn bỏ phí thì sửa ở phiếu");
     let d = r.fee - sum; const no = L.filter(([, x]) => x.paid === false), ngay = L.filter(([, x]) => x.paid !== false && !x.carpay);
@@ -169,6 +171,8 @@ export function carFix(db, b, who, now, nid) {
     else if (d > 0) { const x = { ...L[0][1], amount: d, paid: false }; for (const k of [...PAYF, "splitOf"]) delete x[k]; put([{ kind: "set", c: "capital", id: `${L[0][0].slice(0, 120)}-${nid}`, data: x }]); }
     else for (const [id, x] of [...no, ...ngay]) { if (!d) break; const a = rnd(x.amount), t = Math.min(a, -d); d += t; put([t === a ? { kind: "del", c: "capital", id } : { kind: "set", c: "capital", id, data: { ...x, amount: a - t } }]); }
     if (d < 0) return bad(409, `Chuyến này đã trả ${vn(r.fee - d)} đ ở mục Các lần trả, phí không thấp hơn số đó được. Sửa lần trả trước`);
+    const pm = /^(mv|bm|sl)-(.+)$/.exec(r.trip), mk = pm?.[1] === "sl" ? "slf" : "vcf"; // phí, hoa hồng ghi trên phiếu bán: số trên phiếu theo bảng (CR-083)
+    if (pm) for (const c of ["moves", "bmoves"]) { const m = Object.hasOwn(db[c] || {}, pm[2]) ? db[c][pm[2]] : null; if (m?.[mk] && +m[mk].fee > 0) put([{ kind: "set", c, id: pm[2], data: { ...m, [mk]: { ...m[mk], fee: r.fee, paid: Math.min(+m[mk].paid || 0, r.fee) } } }]); }
     for (const c of ["bmoves", "transfers"]) { const m = Object.hasOwn(db[c] || {}, r.trip) ? db[c][r.trip] : null; if (m && +m.fee > 0) put([{ kind: "set", c, id: r.trip, data: { ...m, fee: r.fee } }]); }
   }
   const P = Y.map((y) => ({ y, p: typeof y?.id === "string" && Object.hasOwn(D.carpay, y.id) ? D.carpay[y.id] : null }));

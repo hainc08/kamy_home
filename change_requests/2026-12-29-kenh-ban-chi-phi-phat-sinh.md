@@ -2,8 +2,8 @@
 
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
-- Spec đã chốt: Chưa, chờ khách trả lời 3 câu ở cuối
-- Trạng thái dev: Phần tồn âm đã merge vào dev — commit db614b3, ngày 29/12/2026; phần kênh bán, chi phí phát sinh chưa làm
+- Spec đã chốt: Rồi, khách trả lời 3 câu ngày 29/12/2026 (cuối file)
+- Trạng thái dev: Phần tồn âm đã merge vào dev — commit db614b3, ngày 29/12/2026; phần kênh bán, chi phí phát sinh: Chưa merge vào dev
 
 ## Yêu cầu (nguyên văn)
 
@@ -31,29 +31,45 @@
 
 **Tồn âm màu đỏ.** Ô màu × size âm đã đỏ sẵn từ trước. Nay số tổng của mã cũng đỏ khi âm: thẻ mã ở Kho, chi tiết mã, danh sách mã ở chi nhánh. Nhóm `ton_am` trong `HTML_FIXES`, ca kiểm AM-01.
 
-## Hiện trạng
+**Khung Kênh bán / chi phí phát sinh.** Nút nằm cạnh ô bán tại cửa hàng ở màn Bán hàng, ở bước kiểm tra trước khi lưu và ở phiếu bán của chi nhánh. Một khung nhỏ có bốn mục; đóng lại hiện dòng tóm tắt.
 
-| Phần | Đang có | Thiếu |
+| Mục | Cách làm |
+| --- | --- |
+| Kênh bán | 7 kênh có sẵn và "+ Kênh khác" gõ tên tự tạo; kênh đã dùng một lần thì lần sau có sẵn. "Xuất khác (hỏng, tặng)" vẫn riêng và không có khung |
+| Phí vận chuyển | Tích, chọn hoặc thêm mới đơn vị, điền tiền phí và số đã trả. Shop chịu: vào chi phí, chưa trả thì là nợ của đơn vị |
+| Nhân viên sale | Tích, chọn hoặc thêm mới người, điền hoa hồng và số đã trả. Danh bạ, bảng nợ, trả tiền, sửa trên bảng, Excel giống đơn vị vận chuyển |
+| Giảm giá | Điền số tiền hoặc %, trừ vào tiền khách phải trả, doanh thu và lãi. Phiếu in giữ giá gốc từng dòng, thêm dòng Giảm giá. Cần quyền sửa giá bán |
+
+- Đơn làm từ phiếu sắp hàng: phí vận chuyển vẫn ghi ở ô Chi phí phát sinh có từ CR-042, khung mới không hỏi lại.
+- Phí, hoa hồng của đơn ở chi nhánh tính vào chi phí của chi nhánh đó. Phiếu chuyển hàng sang chi nhánh không có sale.
+- Phí, hoa hồng chỉ hiện cho shop ở chi tiết đơn, không in lên phiếu của khách.
+- Khách trả hàng: "Hoàn theo" Giá gốc (mặc định) hoặc Giá sau giảm; "Hoa hồng sale" Giữ nguyên (mặc định) hoặc Trừ lại. Trừ lại thì app gợi ý số tiền theo phần hàng trả, sửa được.
+- Hủy đơn: phần phí, hoa hồng ghi lúc bán bị bỏ theo; khoản đã trả riêng ở bảng công nợ thì giữ lại.
+- Báo cáo có bảng theo kênh và theo nhân viên sale (kho chính và từng chi nhánh). Vốn thực tế có dòng Nhân viên sale. Trang chủ có Nợ vận chuyển, Nợ nhân viên sale, chỉ hiện khi còn nợ.
+- Đơn có giảm giá thì không sửa thẳng trên bảng công nợ khách; bấm vào dòng để mở phiếu mà sửa.
+
+Tệp: `local/kenhban.mjs`, `local/phidon.mjs`, `local/kamy-kenhban.js`, nhóm `kenh_ban`. Ca kiểm KB-01 đến KB-06, `test/kenhban.test.mjs`, `test/kenhban-api.test.mjs`.
+
+## Khách trả lời (29/12/2026)
+
+> 1 shop chịu
+> 2 hoàn theo mã giá gốc, thêm nút tuy chọn để lựa chọn cho cơ động,
+> 3 cũng sẽ cho tuỳ chọn để lựa chọn cho phù hợp va cơ động,
+>
+> Kt xem còn mục nào bị bó buộc và không cơ động báo cáo lại
+
+Ba câu đã hỏi: (1) phí vận chuyển ai chịu; (2) đơn đã giảm giá mà khách trả một phần thì hoàn theo giá nào; (3) khách trả hàng thì hoa hồng có trừ lại không.
+
+## Rà các mục còn bó buộc (chỉ báo cáo, chưa sửa)
+
+| # | Đang chặn | Đề xuất |
 | --- | --- | --- |
-| Kênh bán | Phiếu bán kho chính chọn Bán tại cửa hàng, Bán online, Xuất khác | 6 kênh còn lại, tự tạo kênh, báo cáo theo kênh; chi nhánh chưa có kênh |
-| Phí vận chuyển | Danh bạ đơn vị, công nợ, trả tiền, sửa trên bảng (CR-014, CR-082); ghi được khi bán từ phiếu sắp hàng | Phiếu bán thường, phiếu bán ở chi nhánh |
-| Hoa hồng sale | Chưa có gì | Danh bạ sale, công nợ, trả tiền, báo cáo |
-| Chiết khấu cả đơn | Chưa có; khách bỏ ở CR-033, muốn bớt thì sửa giá từng dòng | Ô giảm giá, trừ vào nợ khách, doanh thu, lãi |
-
-## Cách làm dự kiến
-
-- Phiếu bán có nút "Kênh bán / chi phí phát sinh" cạnh ô bán tại cửa hàng. Bấm mở khung nhỏ có đủ bốn mục; đóng lại thì hiện tóm tắt một dòng. Phiếu bán ở chi nhánh dùng chung khung này. Phiếu chuyển hàng sang chi nhánh không có mục sale.
-- Kênh "Xuất khác (hỏng, tặng)" giữ riêng, vì loại này không tính doanh thu.
-- Nhân viên sale có danh bạ riêng như đơn vị vận chuyển, vì người bán hộ có thể không nằm trong bảng lương.
-- Hoa hồng là số tiền điền tay cho từng đơn, tính vào chi phí ngày bán, chưa trả thì là nợ. Trả tiền trừ Tồn quỹ ngày trả.
-- Màn công nợ sale giống màn đơn vị vận chuyển: từng đơn, từng lần trả, sửa trên bảng, xuất Excel.
-- Phí và hoa hồng của đơn ở chi nhánh tính vào lãi của chi nhánh đó.
-- Hủy đơn thì phần phí, hoa hồng chưa trả bị bỏ theo; phần đã trả giữ lại, như phí vận chuyển đang làm.
-- Báo cáo thêm bảng theo kênh (số đơn, doanh thu, giảm giá, phí, hoa hồng) và theo nhân viên sale.
-- Trang chủ thêm dòng Nợ vận chuyển, Nợ nhân viên sale; chỉ hiện khi có số.
-
-## Câu hỏi cho khách
-
-1. Phí vận chuyển ghi ở phiếu bán là **shop chịu** (tính vào chi phí) hay có lúc **khách trả** (cộng vào tiền khách nợ)? Đề xuất: shop chịu, như phí trở hàng hiện nay.
-2. Đơn đã giảm giá mà khách trả lại một phần hàng thì hoàn theo **giá sau giảm** hay **giá gốc**? Đề xuất: giá sau giảm, chia đều phần giảm theo tiền hàng.
-3. Khách trả lại hàng thì hoa hồng của sale có **trừ lại** không? Đề xuất: giữ nguyên, muốn trừ thì chủ shop sửa số hoa hồng trên bảng.
+| 1 | Chuyển hàng sang chi nhánh: kho tổng thiếu hàng là không cho lập phiếu, trong khi bán hàng thì cho âm (`local/transfer.mjs`) | Cho Chủ shop bấm "Vẫn chuyển", tồn âm màu đỏ |
+| 2 | Trả tiền đơn vị vận chuyển, nhân viên sale không được quá số đang nợ (`local/vanchuyen.mjs`), trong khi nhà cung cấp thì trả trước được | Cho trả trước, phần dư bù vào chuyến, đơn sau |
+| 3 | Khách lẻ phải trả đủ đúng số tiền (CR-033) | Cho Chủ shop bấm "Bớt phần lẻ", ghi thành giảm giá |
+| 4 | Đơn bán có dòng giá 0 (hàng tặng kèm) không lưu được, phải tách phiếu Xuất khác (CR-064) | Thêm ô "Tặng" ở từng dòng của phiếu bán |
+| 5 | Một đơn chỉ một đơn vị vận chuyển, một nhân viên sale; hoa hồng điền tay | Cho đặt sẵn % hoa hồng của từng người, app tự điền, vẫn sửa được |
+| 6 | Hủy phiếu nhập hàng nhà cung cấp ở chi nhánh khi hàng đã bán bớt thì bị chặn (`local/nhapcn.mjs`) | Cho Chủ shop hủy, tồn âm màu đỏ |
+| 7 | Phiếu chuyển hàng đã hủy không khôi phục được, phải lập phiếu mới (CR-004) | Thêm nút "Lập lại phiếu này", điền sẵn hàng |
+| 8 | Đơn bằng tệ, đơn có giảm giá không sửa thẳng trên bảng công nợ (CR-082, CR-083) | Giữ: sửa ở phiếu mới thấy đủ số |
+| 9 | Nhập hàng phải chọn nhà cung cấp (CR-021); báo cắt phải có định mức vải (CR-056); sửa, hủy phải có mật mã và lý do (CR-005) | Giữ: khách đã yêu cầu; mật mã tắt tạm 2 giờ được |

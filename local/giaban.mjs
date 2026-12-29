@@ -40,9 +40,9 @@ export function lastSale({ MV, BM, br, partner, code, color, size, any }) {
     if (m.type !== "out" || (!any && m.partner !== partner) || (any && m.reason === "other") || m.status === "deleted" || /^Bán thanh lý/.test(String(m.note || ""))) continue;
     const t = tOf(m);
     for (const l of m.lines || []) {
-      if (l.code !== code || !(+l.unit > 0)) continue;
+      if (l.code !== code || !(+l.unit > 0)) continue; const u = +(l.unit0 ?? l.unit); // unit0: giá trước khi giảm cả đơn (CR-083)
       const lv = color != null && l.color === color ? (size != null && l.size === size ? 3 : 2) : 1;
-      if (!best || lv > best.lv || (lv === best.lv && t > best.at)) best = { unit: Math.round(+l.unit), at: t, lv };
+      if (!best || lv > best.lv || (lv === best.lv && t > best.at)) best = { unit: Math.round(u), at: t, lv };
     }
   }
   return best;
@@ -79,11 +79,12 @@ export function bpriceBad(db, id, prev, next, { place, boss, right }) {
 // hoặc giá đã có trên chính phiếu đang sửa. Giá 0 của phiếu xuất khác (tặng, mẫu) không tính. Trả câu báo, "" nếu được.
 export function priceBad(db, c, prev, next) {
   if (!next || next.type !== "out" || next.status === "deleted" || (c !== "moves" && c !== "bmoves")) return "";
-  const br = c === "bmoves" ? next.br || "" : "", partner = next.partner || "", at = (l) => [l.code, l.color, l.size || "", Math.round(+l.unit || 0)].join("|");
+  const br = c === "bmoves" ? next.br || "" : "", partner = next.partner || "", at = (l) => [l.code, l.color, l.size || "", Math.round(+(l.unit0 ?? l.unit) || 0)].join("|");
+  if ((+next.disc || 0) > (+prev?.disc || 0)) return "Bạn chưa được cấp quyền sửa giá bán nên không giảm giá cả đơn được"; // CR-083
   const old = new Set((prev?.lines || []).map(at)), src = { P: db.products, MV: Object.values(db.moves || {}), BM: Object.values(db.bmoves || {}), PA: db.partners, BP: db.bprice };
   const pk = new Set(Object.values(db.picks || {}).filter((k) => k && k.status !== "done" && (k.partner || "") === partner).flatMap((k) => (k.lines || []).filter((l) => +l.unit > 0).map((l) => l.code + "|" + Math.round(+l.unit))));
   for (const l of next.lines || []) {
-    const u = Math.round(+l.unit || 0);
+    const u = Math.round(+(l.unit0 ?? l.unit) || 0);
     if (old.has(at(l)) || pk.has(l.code + "|" + u) || (!u && next.reason !== "store" && next.reason !== "online")) continue;
     const s = salePrice({ ...src, br, partner, code: l.code, color: l.color, size: l.size });
     if (s && u !== s.unit && u !== s.tier.price) return `Bạn chưa được cấp quyền sửa giá bán. ${[l.code, l.color, l.size].filter(Boolean).join(" ")}: giá là ${s.unit.toLocaleString("vi-VN")}`;

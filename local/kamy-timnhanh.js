@@ -33,7 +33,7 @@ function ents() {
   if (fab || (!an("nvl") && (R("i_view") || R("f_edit")))) for (const [id, m] of Object.entries(g(() => A().MATS, {}))) if (live(m) && !an(m.fab ? "vai" : "nvl")) add("m", id, m.fab ? "🧵" : "🔩", m.fab ? "Mã vải" : "Nguyên vật liệu", [m.code || id, m.name], { code: true, name: cn(m.code || id, m.name), hint: [m.fab ? "vai" : "nvl"], open: () => (m.fab ? N().fabView(id) : N().matView(id)) });
   if (inv) for (const [id, s] of Object.entries(g(() => A().MSUP, {}))) if (live(s) && s.name) add("s", id, "🏭", "Nhà cung cấp vải, NVL", [s.name, s.phone], { hint: ["ncc"], debt: "Công nợ nhà cung cấp vải, NVL", open: () => N().supView(id) });
   if (g(() => N().brOK(), false)) for (const [id, b] of Object.entries(g(() => A().BRS, {}))) if (live(b) && b.name) add("b", id, "🏬", "Chi nhánh", [b.name], { hint: ["cn"], all: true, open: () => { g(() => { C().BRT = "stock"; }); C().brView(id); } });
-  if (R("k_view") || R("i_view")) for (const [id, x] of Object.entries(raw("carriers"))) if (live(x) && x.name) add("v", id, "🚚", "Đơn vị vận chuyển", [x.name, x.phone], { hint: ["vc"], debt: "Công nợ vận chuyển", open: () => window.kpVc.view(id) });
+  if (R("k_view") || R("i_view")) for (const [id, x] of Object.entries(raw("carriers"))) if (live(x) && x.name) add("v", id, x.kind === "sale" ? "🧑‍💼" : "🚚", x.kind === "sale" ? "Nhân viên sale" : "Đơn vị vận chuyển", [x.name, x.phone], { hint: [x.kind === "sale" ? "sale" : "vc"], debt: x.kind === "sale" ? "Công nợ hoa hồng" : "Công nợ vận chuyển", open: () => window.kpVc.view(id) });
   for (const x of staff()) add("n", x.uid, "🧑‍💼", "Nhân viên", [x.name, x.user], { hint: ["nv"], open: () => openStaff(x.uid) });
   return L;
 }
@@ -92,6 +92,7 @@ function screens() {
   add("cp", "💰", "Chi phí, vốn", ["chi phí", "góp vốn", "rút tiền", "vốn", "khoản chi", "chi đầu tư"], inv, go({ what: "capital" })); add("luong", "💵", "Lương nhân viên", ["lương", "trả lương", "bảng lương", "ứng lương"], () => window.kpLg?.thay().xem, () => window.kpLg.mo("", "luong")); add("cong", "🕘", "Chấm công", ["chấm công", "nghỉ phép", "tăng ca", "ngày công"], () => window.kpLg?.duoc(), () => window.kpLg.mo("", "cong"));
   add("tq", "📊", "Tổng quan kinh doanh", ["tổng quan", "vốn thực tế", "tài sản"], () => btn("#tov"), tap("#tov")); add("cn", "🏬", "Chi nhánh cửa hàng", ["chi nhánh", "chuyển hàng chi nhánh"], () => btn("#gbr"), tap("#gbr"));
   add("vc", "🚚", "Đơn vị vận chuyển", ["vận chuyển", "nhà xe", "phí ship"], () => window.kpVc && kv(), () => window.kpVc.open());
+  add("sale", "🧑‍💼", "Nhân viên sale", ["hoa hồng", "nhân viên sale", "công nợ sale"], () => window.kpVc && kv(), () => window.kpVc.open("sale"));
   add("ph", "🗑️", "Phiếu đã hủy, xóa, sửa", ["phiếu đã hủy", "phiếu đã xóa", "phiếu đã sửa"], () => window.kpPhieu && (A().isOwn || A().admin), () => window.kpPhieu.open());
   // CR-073: các màn trước đây chỉ vào được bằng nút
   add("dk", "📥", "Nhập tồn đầu kỳ", ["tồn kho đầu kỳ", "tồn đầu kỳ", "hàng đầu kỳ", "số dư đầu kỳ", "đầu kỳ", "nhập tồn kho", "nhập tồn từ excel"], () => btn("#gopen"), tap("#gopen"));

@@ -52,7 +52,7 @@
   const THEM = [
     ["#pkw:not([hidden])", () => "Phiếu sắp hàng", () => X().sap(), (e) => ["beforebegin", $("#pkf", e)]],
     ["#dblw", (e) => $("h2", e).textContent, () => X().no()], ["#dbdw", (e) => $("h2", e).textContent], ["#colw", () => "Phiếu cắt hàng", () => X().cat()],
-    ["#kps", () => "Phiếu đã hủy, xóa, sửa"], ["#mhw", () => "Lịch sử dùng nguyên vật liệu"], ["#sh:has(.tqk)", () => "Tồn quỹ"], ["#sh:has(#kpvcf)", () => "Đơn vị vận chuyển"], ["#v-nhanvien", () => "Danh sách nhân viên"],
+    ["#kps", () => "Phiếu đã hủy, xóa, sửa"], ["#mhw", () => "Lịch sử dùng nguyên vật liệu"], ["#sh:has(.tqk)", () => "Tồn quỹ"], ["#sh:has([data-kpvcl])", (e) => $("h2", e).textContent], ["#sh[data-kpvc]:has([data-kpvchome])", (e) => $("h2", e).textContent], ["#v-nhanvien", () => "Danh sách nhân viên"],
   ];
   const nut = (cls) => { const b = document.createElement("button"); b.type = "button"; b.className = cls.replace(/\b(gdchinh|gdpdf)\b/g, "").trim(); b.textContent = "Xuất Excel"; b.dataset.nopin = ""; return b; };
   function ve() {

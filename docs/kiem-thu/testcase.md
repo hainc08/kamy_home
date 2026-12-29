@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 807 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 814 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -938,6 +938,20 @@ File `test/ui/z-giaodien.mjs`, 5 ca.
 | GD-03 | CR-037 | Cao | Người không được vào Bán vải không thấy dòng Giao diện; người chỉ có Bán vải mở app là vào thẳng, không có nút chuyển | Một Bán hàng, một Chỉ Bán vải | Mỗi người mở app | Đúng phần, không có nút chuyển |
 | GD-04 | CR-037 | Cao | Admin cho một người vào Bán vải ở màn Nhân viên; tạo tài khoản Chỉ Bán vải; bên Bán vải chỉ sửa quyền | Admin ở màn Nhân viên | Chọn vai trò ở khối Phần Bán vải rồi lưu; tạo tài khoản Chỉ Bán vải; sang mục Tài khoản của Bán vải | Lưu đúng; danh sách ghi vai trò Bán vải; bên Bán vải không có nút tạo, khóa, đặt mật khẩu |
 | GD-05 | CR-037 | Cao | Số liệu Bán vải chạy trong Kamyhome bằng đúng bản Kamy vải gốc; bên Kamyhome không đổi | Bộ dữ liệu mẫu của Kamy vải nạp vào phần Bán vải | Mở Bán vải ở cửa hàng chính rồi chi nhánh; so với bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương khớp từng số; dữ liệu Kamyhome giữ nguyên |
+
+## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
+
+File `test/ui/z-kenhban.mjs`, 7 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| KB-01 | CR-083 mục 65 | Cao | Bán hàng: chọn kênh, phí vận chuyển, hoa hồng, giảm giá trong một khung; công nợ, chi phí, số khách nợ đúng | Áo 200.000 đ | Bán 3 áo, mở khung: Shopee, Xe Tùng 30.000 chưa trả, Mai 20.000 trả đủ, giảm 60.000, Lưu | Khách phải trả 540.000; phiếu giữ giá gốc và tiền giảm; nợ Xe Tùng 30.000; hoa hồng đã trả 20.000 |
+| KB-02 | CR-083 mục 65 | Cao | Kênh tự tạo và giảm theo %; sửa đơn giữ nguyên kênh, phí, hoa hồng, giảm giá | Đơn 3 áo | Thêm kênh Lazada, giảm 10%, hoa hồng Mai 15.000 chưa trả; mở Sửa đơn, lưu lại không đổi | Phiếu và khoản chi như cũ, không sinh thêm khoản nào; lần sau Lazada có sẵn trong khung |
+| KB-03 | CR-083 câu 2, 3 khách trả lời | Cao | Khách trả hàng: mặc định hoàn giá gốc, giữ hoa hồng; bấm nút thì hoàn giá sau giảm, trừ lại hoa hồng | Đơn 3 áo giảm 60.000, hoa hồng Mai 30.000 chưa trả | Khách trả 1 áo; chọn Giá sau giảm, Trừ lại; Lưu | Giá trả 200.000 thành 180.000; gợi ý trừ 10.000; hoa hồng còn nợ 20.000 |
+| KB-04 | CR-083 mục 65 | Cao | Phiếu bán ở chi nhánh có cùng khung, ghi công nợ và báo cáo của chi nhánh | Quận 1 có 50 áo | Bán 2 áo giá 150.000 ở Quận 1: TikTok, Xe Tùng 25.000, Mai 10.000, giảm 20.000 | Khách nợ 280.000, khoản chi có nơi là Quận 1, báo cáo chi nhánh có kênh TikTok |
+| KB-05 | CR-083 mục 65 | Cao | Báo cáo theo kênh, Trang chủ báo nợ vận chuyển và nợ sale, Vốn thực tế trừ cả hai | Đơn Facebook có phí 30.000 và hoa hồng 20.000 chưa trả | Mở Báo cáo, Trang chủ | Có dòng Facebook; Trang chủ có Nợ vận chuyển, Nợ nhân viên sale; hủy đơn thì hết |
+| KB-06 | CR-083 mục 65 | TB | Khung báo thiếu và không cho lưu số sai; bỏ dở thì phiếu không đổi | Đang bán 3 áo | Tích sale mà không chọn người; giảm bằng cả tiền hàng | Báo rõ, khung không đóng |
+| KB-07 | CR-083 mục 65 | Cao | Nhân viên bán hàng không có quyền sửa giá: ghi được kênh, phí, hoa hồng; không giảm giá được; thêm nhanh nhân viên sale | Tài khoản nhân viên bán hàng | Bán 3 áo, chọn Zalo, thêm mới sale Lan ngay trong khung, hoa hồng 12.000 | Không có ô giảm giá; đơn lưu được, nợ Lan 12.000 |
 
 ## CR-042: Nhân viên giao phải chọn khách hoặc chi nhánh nhận hàng; người duyệt chỉ còn xem giá, ghi được chi phí phát sinh (shop chịu)
 

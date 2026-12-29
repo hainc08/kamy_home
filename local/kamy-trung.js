@@ -25,7 +25,7 @@
     { id: "isn", btn: "#sh [data-isok]", tel: "#isp", of: (i) => ({ c: "msup", except: i.dataset.dx, doc: {} }) },
     ...[["mmsn", "mmsok", "#mmsp"], ["fsn", "fsok", "#fsp"], ["fbsnn", "fbsok", "#fbsnp"]].map(([id, b, tel]) => ({ id, btn: `#sh [data-${b}]`, tel, use: "again", of: () => ({ c: "msup", doc: {} }) })),
     { id: "mu-n", btn: "#sh2 [data-y]", tel: "#mu-p", of: (i) => ({ c: "munits", except: i.dataset.dx, doc: { stage: i.dataset.ds } }) },
-    { id: "vc-n", btn: "[data-kpvcsave]", tel: "#vc-p", of: (i) => ({ c: "carriers", except: i.dataset.dx, doc: {} }) }, // đơn vị vận chuyển (kamy-vanchuyen.js)
+    { id: "vc-n", btn: "[data-kpvcsave]", tel: "#vc-p", of: (i) => ({ c: "carriers", except: i.dataset.dx, doc: i.dataset.kd ? { kind: i.dataset.kd } : {} }) }, // đơn vị vận chuyển, nhân viên sale (kamy-vanchuyen.js)
   ];
   function look(F, i) { // null: không trùng
     const v = i.value;

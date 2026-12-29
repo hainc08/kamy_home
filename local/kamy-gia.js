@@ -108,7 +108,7 @@
   };
   const bsOwn = (BS, c, co) => (co != null ? BS.prc?.[c + "|" + co] : undefined);
   function bsLoad(BS, lines) { // mở phiếu cũ có màu khác giá: giữ đúng giá từng màu
-    for (const l of lines || []) if (l.unit != null && l.unit !== "" && BS.pr[l.code] != null && +l.unit !== BS.pr[l.code]) (BS.prc ||= {})[l.code + "|" + l.color] = +l.unit;
+    for (const l of lines || []) { const u = +(l.unit0 ?? l.unit); if (l.unit != null && l.unit !== "" && BS.pr[l.code] != null && u !== BS.pr[l.code]) (BS.prc ||= {})[l.code + "|" + l.color] = u; } // unit0: giá trước giảm (CR-083)
   }
   function bsSync(BS, L, price) {
     for (const c of BS.codes) {

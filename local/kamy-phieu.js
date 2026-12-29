@@ -192,13 +192,13 @@ ${has ? table(r.c, old, r.tab === "sua" && !r.gone ? now || {} : null) : ""}${lo
     if (!cur || cur.status === "deleted") return toast("Phiếu này vừa bị hủy hoặc xóa. Khôi phục ở thẻ Đã hủy, Đã xóa trước.");
     const [lines, bad] = usable(r.c, old.lines), id = r.id, X = A(), gone = old.partner && !g(() => X.PA[old.partner]), partner = gone ? "" : old.partner || "";
     if (old.lines?.length && !lines.length) return toast(`Không mở được: ${bad.join(", ")} không còn trong danh mục.`, 7000);
-    const k = { ...cur, id };
+    const k = { ...cur, id }, kbCu = (o, m) => { if (!window.kpKb) return undefined; const b = window.kpKb.of({ ...o, id, type: m.type, br: m.br }); b.cu = window.kpKb.of(m).cu; return b; }; // kênh, phí, hoa hồng, giảm giá của bản cũ (CR-083)
     if (r.c === "moves") {
       const pays = X.PY.filter((y) => y.move === id), m = X.MV.find((x) => x.id === id); if (!m) return toast("Phiếu chưa tải xong, thử lại.");
-      X.openConfirm({ edit: m, type: m.type, reason: old.reason || "store", partner, restock: old.restock !== false, note: old.note || "", items: lines.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: +l.qty || 0, price: +l.unit || 0 })), paid: pays.reduce((a, y) => a + (+y.amount || 0), 0), method: pays[0]?.method || "cash" });
+      X.openConfirm({ edit: m, type: m.type, reason: old.reason || "store", partner, restock: old.restock !== false, note: old.note || "", kb: kbCu(old, m), items: lines.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: +l.qty || 0, price: +(l.unit0 ?? l.unit) || 0 })), paid: pays.reduce((a, y) => a + (+y.amount || 0), 0), method: pays[0]?.method || "cash" });
     } else if (r.c === "bmoves") {
       const m = await wait(() => X.BM.find((x) => x.id === id)); if (!m) return toast("Phiếu chưa tải xong, thử lại.");
-      await X.brNew(m.type, m.br, { edit: id, partner, lines, note: old.note || "", restock: old.restock !== false, paid: X.bPaidOf(m), method: X.BPY.find((y) => y.bmove === id && y.status !== "deleted")?.method });
+      await X.brNew(m.type, m.br, { edit: id, partner, lines, kb: kbCu(old, m), note: old.note || "", restock: old.restock !== false, paid: X.bPaidOf(m), method: X.BPY.find((y) => y.bmove === id && y.status !== "deleted")?.method });
     } else if (r.c === "payments") { X.viewPay(id); put("vp-a", numT(old.amount)); put("vp-n", old.note || ""); tap(`#vp-m [data-m="${old.method === "transfer" ? "transfer" : "cash"}"]`); }
     else if (r.c === "capital") {
       X.capForm(old.kind, { id }); tap(`#ick [data-k="${CSS.escape(old.kind || "exp")}"]`); tap(`#icm [data-m="${old.method === "transfer" ? "transfer" : "cash"}"]`);
