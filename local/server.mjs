@@ -43,6 +43,7 @@ import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs
 import { locSet, canSelfCut, cutCodes, selfCut } from "./viectu.mjs";
 import { cutSnap, cutDone, cutTo, CAT_COLLS, job as catJob } from "./catvai.mjs";
 import { dcSave, dcDrop, dcBlock, dcSuaStep, dcSuaDone } from "./doichieu.mjs";
+import { ssSave } from "./suaso.mjs";
 import { loGiat } from "./nvlgiao.mjs";
 import { khoList, pickAct, myPicks, canPick, imgOk, customers, places } from "./viecpick.mjs";
 import { renameSlips, leftOver, dropBlock } from "./rename.mjs";
@@ -791,6 +792,17 @@ async function reconApi(req, b, whoNow) {
   const w = await writeMany(r.ops, u, act);
   if (w.error) throw new Deny(w.status, w.error);
   return { ok: true };
+}
+/* ---------- sửa ngay trên bảng công nợ nhà gia công (CR-082, suaso.mjs): luôn cần mật mã ---------- */
+async function suaSoApi(req, b, whoNow) {
+  const u = whoNow();
+  if (!hasRight(u, "m_pay") || !hasRight(u, "m_edit")) throw new Deny(403, "Bạn chưa được cấp quyền trả công, sửa sản xuất");
+  if (!canManageStaff(u) && branchOf(u)) throw new Deny(403, "Nhân viên chi nhánh không sửa công nợ nhà gia công");
+  const r = ssSave(db, b, { uid: u.uid, name: displayName(u), all: canManageStaff(u), done: hasRight(u, "m_done") }, Date.now());
+  if (r.error) throw new Deny(r.status, r.error);
+  const act = withTicket(req, b.act, true, "mprod"); if (!act) throw new Deny(428, "ticket");
+  const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error);
+  return { ok: true, n: r.ops.length };
 }
 /* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
 async function luongApi(req, b, whoNow) {
@@ -2193,6 +2205,11 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["async function mSaveDoc(d,MN,BC){", "window.KPDCA={luu:d=>{NVL_ADD=null;return mSaveDoc(d)},get P(){return P}};async function mSaveDoc(d,MN,BC){"],
     ["if(d.op==='ot'){close();return otDel(d.ot)}", "if(d.op==='ot'){close();return otDel(d.ot)}{const s=window.kpDc&&kpDc.giu(d.id);if(s)return toast(s,7000)}"],
   ],
+  // CR-082: số lượng phiếu nhập kho sửa trên bảng công nợ không đổi tồn, dòng nhớ số đã vào kho ở kq (suaso.mjs): xóa phiếu trừ đúng số đó, giá vốn cũng tính theo số đó.
+  sua_tren_bang: [
+    ["if(l.to==='KHO')addD(D,l.code,l.color,l.size,-l.qty);const r=await stockApply(D,{});if(r.short)return toast(shortMsg(r.short),6000);if(d.moveId)", "if(l.to==='KHO')addD(D,l.code,l.color,l.size,-(l.kq??l.qty));const r=await stockApply(D,{});if(r.short)return toast(shortMsg(r.short),6000);if(d.moveId)"],
+    ["o.q+=q;o.v+=q*c}else P_(l.to,", "const kq=+l.kq||q;o.q+=kq;o.v+=kq*c}else P_(l.to,"],
+  ],
   // CR-082: form sửa mã chỉ chép tồn theo từng size nên bỏ mất hàng chưa chia size (ô SL tổng, khóa "Màu__"). Giữ ô đó theo tên màu mới.
   giu_sl_tong: [
     ["if(!row||!zr)lost+=+old[k]||0}", "if(!row||(s&&!zr))lost+=+old[k]||0}"],
@@ -2446,7 +2463,7 @@ const SCRIPT = {
   "/kamy-nvlgiao.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "nvlgiao.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-nvlgiao.js"))}\n})();\n`, // NVL trừ theo khâu (CR-068)
   "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
-  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-jsqr.js": () => rd(path.join(HERE, "thuvien", "jsqr.js")), "/kamy-qr.js": () => `(function () {\n${rd(path.join(HERE, "maqr.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-qr.js"))}\n})();\n`, "/kamy-danhba.js": () => `(function () {\n${rd(path.join(HERE, "danhba.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-danhba.js"))}\n})();\n`, "/kamy-socai.js": () => `(function () {\n${rd(path.join(HERE, "socai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-socai.js"))}\n})();\n`, "/kamy-tim.js": () => rd(path.join(HERE, "kamy-tim.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
+  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-jsqr.js": () => rd(path.join(HERE, "thuvien", "jsqr.js")), "/kamy-qr.js": () => `(function () {\n${rd(path.join(HERE, "maqr.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-qr.js"))}\n})();\n`, "/kamy-danhba.js": () => `(function () {\n${rd(path.join(HERE, "danhba.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-danhba.js"))}\n})();\n`, "/kamy-socai.js": () => `(function () {\n${rd(path.join(HERE, "socai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "suaso.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-socai.js"))}\n})();\n`, "/kamy-tim.js": () => rd(path.join(HERE, "kamy-tim.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
 const scriptOf = (p) => kho(p, GD ? () => gdMau(SCRIPT[p]()) : SCRIPT[p]);
@@ -2875,6 +2892,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/doichieu") {
       const b = await jsonBody(req, 1e6);
       return send(res, 200, await xfSerial(() => reconApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (req.method === "POST" && p === "/api/suaso") {
+      const b = await jsonBody(req, 1e6);
+      return send(res, 200, await xfSerial(() => suaSoApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/luong") {
       const b = await jsonBody(req, 1e6);

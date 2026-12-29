@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 784 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 788 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -578,7 +578,7 @@ File `test/ui/z-ai.mjs`, 5 ca.
 
 ## Ẩn phần sản xuất, vải, nguyên vật liệu cho shop chỉ mua bán (CR-075)
 
-File `test/ui/z-anmuc.mjs`, 12 ca.
+File `test/ui/z-anmuc.mjs`, 16 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -587,6 +587,10 @@ File `test/ui/z-anmuc.mjs`, 12 ca.
 | SO-02a | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (pc) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
 | SO-02b | CR-070 | Cao | Khách, nhà cung cấp hàng, NCC vải và NVL, khách chi nhánh: bảng có số nợ sau từng giao dịch (phone) | Mỗi người có mua, trả, thanh toán, khách một có nợ đầu kỳ | Mở từng người | Mới nhất trên cùng; Còn nợ dòng đầu bằng công nợ app tính; tổng thành tiền trừ đã trả cũng bằng số đó |
 | SO-03 | CR-070 | Cao | Nhân viên không có quyền tiền công xưởng: bảng nhà gia công không có tiền | Nhân viên chỉ có quyền xem sản xuất | Mở nhà gia công, mục Tổng thể | Có mã, số lượng, ngày; không có đơn giá, tiền, lần trả tiền |
+| SO-07a | CR-082 | Cao | Nhà gia công: sửa số lượng, đơn giá, tiền đã trả ngay trên bảng (pc) | Xưởng May trả Đen 70 × 20.000, Trắng 10 × 22.000, đã trả 1.300.000 | Tổng thể công nợ › Sửa số lượng, đơn giá; mật mã; Đen 65 × 21.000, đã trả 1.200.000; Lưu | Tiền công 1.585.000, còn nợ 295.000; kho và các phiếu khác giữ nguyên |
+| SO-07b | CR-082 | Cao | Nhà gia công: sửa số lượng, đơn giá, tiền đã trả ngay trên bảng (phone) | Xưởng May trả Đen 70 × 20.000, Trắng 10 × 22.000, đã trả 1.300.000 | Tổng thể công nợ › Sửa số lượng, đơn giá; mật mã; Đen 65 × 21.000, đã trả 1.200.000; Lưu | Tiền công 1.585.000, còn nợ 295.000; kho và các phiếu khác giữ nguyên |
+| SO-08 | CR-082 | Cao | Hoàn thiện: sửa số nhập kho trên bảng không đổi tồn; xóa phiếu sau đó trừ đúng số đã vào kho | Hoàn thiện nhập kho 20 cái | Sửa 20 thành 18 trên bảng; xóa phiếu nhập kho | Công 36.000, tồn như cũ, giá vốn không đổi; xóa phiếu thì kho trừ 20 |
+| SO-09 | CR-082 | Cao | Sửa trên bảng: máy khác vừa sửa thì không ghi đè; server luôn đòi mật mã | Đang mở bảng sửa | Gọi server không có vé; gửi số cũ sai | 428; 409 |
 | AMU-01a1 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện mới, có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
 | AMU-01b1 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện cũ, có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
 | AMU-01a2 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện mới, không có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |

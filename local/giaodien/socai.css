@@ -29,3 +29,8 @@
 .gd .sotb tr.sosua>td{background:#fff7ed;cursor:pointer}
 .gd .sotb tr.sosua>td:first-child{box-shadow:inset 4px 0 #ea580c}
 .gd .sosn{display:inline-block;font-style:normal;font-weight:700;color:#fff;background:#c2410c;border-radius:4px;padding:0 6px}
+/* Sửa ngay trên bảng (CR-082) */
+.gd .sosuab .in{width:72px;min-width:0;min-height:44px;margin:0;padding:4px 8px;text-align:right}.gd .sosuab .in.gia{width:88px}.gd .sosuab .in.tien{width:132px}.gd .sosuab td{vertical-align:middle}
+.gd .sosuab tr.doi>td{background:var(--canh-nhat)}
+.gd .sosuac{position:sticky;bottom:0;z-index:2;background:var(--nen);border-top:1px solid var(--vien-dam);padding:8px 0;box-shadow:0 48px 0 var(--nen)}.gd .sosuac .row{margin-top:8px}.gd [data-ssloc]{margin:8px 0}
+@media(max-width:639px){.gd .sosuab .in{width:52px;padding:4px}.gd .sosuab .in.gia{width:76px}.gd .sosuab .in.tien{width:104px}}

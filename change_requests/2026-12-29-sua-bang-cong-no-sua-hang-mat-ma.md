@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, khách trả lời ngày 29/12/2026 (bảng cuối)
-- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Chưa đẩy: chọn đích danh (`7b7884e`), hàng sửa
+- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Chưa đẩy: chọn đích danh (`7b7884e`), hàng sửa (`ef964a6`), sửa trên bảng công nợ nhà gia công
 
 ## Yêu cầu (nguyên văn)
 
@@ -63,6 +63,15 @@
 - Hàng hỏng ở nhà gia công tính là hao hụt, không vào kho chờ thanh lý.
 - Ca kiểm: DC-06a, DC-06b, DC-07, DC-08, DC-09; luật ở `local/doichieu.mjs`.
 
+**Sửa ngay trên bảng công nợ nhà gia công** (giao diện mới). Mục "Tổng thể công nợ" có nút "Sửa số lượng, đơn giá", bấm vào hỏi mật mã.
+
+- Mỗi dòng hàng đã trả có ô số lượng và đơn giá; mỗi lần trả tiền công có ô số tiền. Dưới bảng hiện số nợ trước và sau khi sửa. Lưu một lần cho mọi dòng.
+- Chỉ phiếu của dòng đó và công nợ đổi theo. Tồn kho, NVL, phiếu ở khâu sau giữ nguyên (khách chốt câu 1). Số "đang cầm" của hai nhà ở hai đầu phiếu lệch theo, muốn khớp thì sửa tiếp phiếu liên quan.
+- Phiếu hoàn thiện nhập kho: sửa số lượng không đổi tồn. Phiếu nhớ số đã thực vào kho, xóa phiếu thì trừ đúng số đó, giá vốn không đổi.
+- Máy khác vừa sửa cùng phiếu thì báo mở lại bảng, không ghi đè. Nhân viên chỉ sửa được phiếu mình lập.
+- Chưa sửa trên bảng: đổi sang mã, màu khác; số nhận; khoản trừ đền; hàng hỏng, thiếu; hàng sửa. Vẫn mở phiếu để làm.
+- Ca kiểm: SO-07a, SO-07b, SO-08, SO-09; luật ở `local/suaso.mjs`, API `POST /api/suaso`.
+
 ## Kết quả kiểm tra
 
 | Việc | Kết quả |
@@ -73,8 +82,8 @@
 | Trang chủ › Nhập hàng thành phẩm | Đã sửa (trên) |
 | Mở phiếu từ mã hàng, "Giao từng phần" | Đã sửa (trên) |
 | Bảng công nợ khách, nhà cung cấp, vải, NVL | Bấm dòng mở phiếu, sửa được số lượng, giá; chưa sửa ngay trên bảng |
-| Bảng công nợ nhà gia công | Chỉ sửa được tiền công. Số lượng phải xóa phiếu, hàng đã chuyển tiếp thì không xóa được |
-| Phiếu hoàn thiện nhập kho, tiền đã trả nhà gia công | Chưa sửa được, chỉ xóa rồi làm lại |
+| Bảng công nợ nhà gia công | Đã sửa (trên) |
+| Phiếu hoàn thiện nhập kho, tiền đã trả nhà gia công | Sửa được trên bảng công nợ (trên) |
 
 ## Khách trả lời 29/12/2026 (nguyên văn)
 

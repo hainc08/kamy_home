@@ -103,6 +103,13 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - Đổi kết quả đã lưu cần mật mã và lý do. Xóa phiếu nhập kho thì khoản đền, hoàn, bù của phiếu đó cũng bỏ. Không sửa, xóa thẳng các khoản này (409).
 - App theo dõi hàng theo mã và màu: hai đợt cắt cùng mã, cùng màu chạy song song thì bảng hiện số gộp.
 
+### Sửa ngay trên bảng công nợ nhà gia công (CR-082)
+
+- Giao diện mới, mục Tổng thể công nợ. Cần quyền trả công và sửa sản xuất, luôn hỏi mật mã. Nhân viên chỉ sửa phiếu mình lập; phiếu nhập kho cần thêm quyền hoàn thiện.
+- Sửa được số lượng, đơn giá của hàng tốt đã trả, và số tiền từng lần trả công. Số lượng từ 1, muốn bỏ thì xóa phiếu.
+- Tiền công và công nợ tính lại ngay. Tồn kho, NVL, phiếu ở khâu sau giữ nguyên.
+- Phiếu nhập kho đã sửa số: xóa phiếu trừ đúng số đã vào kho lúc đầu (`kq`), không phải số sau khi sửa.
+
 ## 3.4 Phiếu cắt (`cutords`) và kho cắt nháp
 
 | Trạng thái | Nhãn | Từ → đến | Ai |

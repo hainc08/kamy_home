@@ -45,6 +45,44 @@
   // Các lần trả tiền: dùng cho nhà gia công và mục Chuyển tiền của khách, NCC
   const bangTra = (Y, dau, tong = "Tổng đã trả") => (Y.length || dau ? khung(`${dauBang([["Ngày"], ["Cách trả"], ["Ghi chú"], ["Số tiền", "r"]])}<tbody>${Y.map((y, i) => `<tr ${y.attr}${an(i)}><td>${ngay(y.at)}</td><td>${h(y.cach)}</td><td>${h(y.ghi || "")}</td><td class="r"><b>${tien(y.v)}</b></td></tr>`).join("")}</tbody>${them(Y.length, 4)}<tfoot><tr><td colspan="3">${tong}</td><td class="r">${tien(Y.reduce((a, y) => a + y.v, 0))}</td></tr></tfoot>`, "sotra") : '<div class="hint">Chưa có lần nào.</div>');
 
+  /* ---------- sửa ngay trên bảng của nhà gia công (CR-082, suaso.mjs) ---------- */
+  const A = () => window.KPAPP || {}, toast = (t, ms = 5000) => { try { A().toast(t, ms); } catch { /* chưa mở app */ } }, quyen = (k) => { try { return A().R(k) !== false; } catch { return false; } };
+  const so0 = (s) => +String(s).replace(/[^\d]/g, "") || 0;
+  async function guiSua(b) {
+    const go = async () => { try { const r = await fetch("/api/suaso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, act: window.kpAct ? window.kpAct() : {} }) }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; } catch { return { status: 0 }; } };
+    let r = await go();
+    if (r.status === 428 && window.kpPinGate) { if (window.kpTicket) window.kpTicket.dead = true; if (!(await window.kpPinGate("sửa bảng công nợ"))) return false; r = await go(); }
+    if (r.status === 200) { if (window.kpTicket) window.kpTicket.used = Date.now(); return true; }
+    toast(r.error && r.error !== "ticket" ? r.error : r.status ? "Chưa lưu được, thử lại" : "Mất mạng, chưa lưu được", 6000); return false;
+  }
+  function suaBang(o, w, S) {
+    const L = ssRows(o.docs, o.id), Y = ssPays(o.pays).sort((a, b) => b.at - a.at), no = S.tong.tien + (+o.nd || 0) - (+o.paid || 0), g = (v) => (v ? tien(v) : "");
+    const p = $('[data-sop="tong"]', w), cu = [...p.children]; cu.forEach((e) => (e.hidden = true));
+    const f = document.createElement("div"); f.className = "sosua0"; f.dataset.sosua = "";
+    f.innerHTML = `<h3>Sửa ngay trên bảng</h3><div class="hint">Chỉ phiếu của dòng đó và công nợ đổi theo. Tồn kho và phiếu ở khâu sau giữ nguyên.</div>
+      ${L.length > 12 ? '<input class="in" type="search" data-ssloc placeholder="Tìm mã, màu" aria-label="Tìm mã, màu">' : ""}
+      ${L.length ? khung(`${dauBang([["Ngày trả"], ["Mã hàng", "dinh"], ["SL trả", "r"], ["Đơn giá", "r"], ["Thành tiền", "r"]])}<tbody>${L.map((x, i) => `<tr data-ss="${i}"${an(i)}><td>${ngay(x.at)}</td><td class="dinh"><b>${h(x.ma)}</b><small>${h([x.mau || "không màu", x.size].filter(Boolean).join(" · "))}</small></td><td class="r"><input class="in" inputmode="numeric" data-ssq value="${vn(x.q)}" aria-label="Số lượng ${h(x.ma)} ${h(x.mau)}"></td><td class="r"><input class="in gia" inputmode="numeric" data-ssg value="${g(x.gia)}" placeholder="0" aria-label="Đơn giá ${h(x.ma)} ${h(x.mau)}"></td><td class="r"><b data-sst>${tien(x.q * x.gia)}</b></td></tr>`).join("")}</tbody>${them(L.length, 5)}`, "sosuab") : '<div class="hint">Chưa có lần trả hàng nào.</div>'}
+      ${Y.length ? `<h3>Tiền công đã trả</h3>${khung(`${dauBang([["Ngày"], ["Cách trả"], ["Số tiền", "r"]])}<tbody>${Y.map((y, i) => `<tr data-ssy="${i}"><td>${ngay(y.at)}</td><td>${h(CACH[y.method] || y.method || "")}${y.note ? `<small>${h(y.note)}</small>` : ""}</td><td class="r"><input class="in tien" inputmode="numeric" data-ssa value="${tien(y.amount)}" aria-label="Số tiền đã trả"></td></tr>`).join("")}</tbody>`, "sosuab")}` : ""}
+      <div class="sosuac"><div data-ssn></div><div class="row"><button type="button" class="btn" data-ssok data-nopin>Lưu</button><button type="button" class="btn g" data-sshuy data-nopin>Hủy</button></div></div>`;
+    p.append(f);
+    const doc = () => { // dòng có đổi, và số nợ sau khi sửa
+      let d = 0; const rows = [], pays = [];
+      $$("[data-ss]", f).forEach((r) => { const x = L[+r.dataset.ss], q = so0($("[data-ssq]", r).value), iG = $("[data-ssg]", r), gia = iG.dataset.doi ? so0(iG.value) : x.gia, doi = q !== x.q || gia !== x.gia; r.classList.toggle("doi", doi); $("[data-sst]", r).textContent = tien(q * gia); if (doi) { d += q * gia - x.q * x.gia; rows.push({ id: x.id, i: x.i, code: x.ma, color: x.mau, was: [x.q, x.gia], qty: q, gia }); } });
+      $$("[data-ssy]", f).forEach((r) => { const y = Y[+r.dataset.ssy], v = so0($("[data-ssa]", r).value), doi = v !== +y.amount; r.classList.toggle("doi", doi); if (doi) { d -= v - y.amount; pays.push({ id: y.id, was: +y.amount || 0, amount: v }); } });
+      $("[data-ssn]", f).innerHTML = rows.length + pays.length ? `Đổi ${rows.length + pays.length} dòng. Còn nợ ${tien(no)} → <b>${tien(no + d)} đ</b>` : `Còn nợ <b>${tien(no)} đ</b>`; return { rows, pays };
+    };
+    const sach = (v) => { try { A().dirty = v; } catch { /* bỏ qua */ } }; doc();
+    f.addEventListener("input", (e) => { const i = e.target; if (i.dataset.ssloc !== undefined) { const t = i.value.trim().toLowerCase(); $(".sosuab", f).classList.toggle("het", !!t); $$("[data-ss]", f).forEach((r) => (r.hidden = !!t && !r.cells[1].textContent.toLowerCase().includes(t))); return; }
+      if (i.dataset.ssg !== undefined) i.dataset.doi = 1; const v = i.value.replace(/[^\d]/g, ""); i.value = v ? vn(+v) : ""; const k = doc(); sach(k.rows.length + k.pays.length > 0); });
+    const dong = () => { f.remove(); cu.forEach((e) => (e.hidden = false)); sach(false); };
+    f.addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return; if ("sshuy" in b.dataset) return dong(); if (!("ssok" in b.dataset)) return;
+      const k = doc(); if (!k.rows.length && !k.pays.length) return dong(); if (k.rows.some((r) => !r.qty)) return toast("Số lượng phải từ 1. Muốn bỏ hẳn thì mở phiếu rồi xóa");
+      b.disabled = true; if (!(await guiSua({ unit: o.id, ...k }))) { b.disabled = false; return; }
+      sach(false); toast(`Đã sửa ${k.rows.length + k.pays.length} dòng, công nợ đã tính lại`); nho = { id: o.id, t: "tong" }; setTimeout(() => window.mUnitView(o.id), 350);
+    });
+  }
+
   function xuong(o) {
     const w = $("#muv"), u = $("#uvx"); if (!w || w.dataset.so) return; w.dataset.so = 1;
     const S = soXuong(o.docs, o.id), dau = w.children[1], uvt = $(".uvt", u), nd = $(".ndbar", w), H = $$("h3", u), i = H.findIndex((x) => /Thừa, thiếu, hỏng/.test(x.textContent));
@@ -56,10 +94,10 @@
     if (uvt) v.append(uvt); gan(v, moi(X)); if (nd) v.append(nd);
     const t = nho?.id === o.id ? nho.t : "cam", nut = (k, s) => `<button type="button" role="tab" data-sotab="${k}" aria-selected="${t === k}">${s}</button>`;
     gan(v, `<div class="sotab nopdf" role="tablist">${nut("cam", `Đang cầm ${vn(S.tong.cam)} cái`)}${nut("tong", "Tổng thể công nợ")}</div><div data-sop="cam"><h3>Đang cầm ${vn(S.tong.cam)} cái chưa trả</h3>${S.cam.some((x) => x.sua) ? '<div class="hint">Dòng màu cam là hàng sửa, bấm vào khi sửa xong hoặc khi báo hỏng.</div>' : ""}${bangCam(S)}</div>
-      <div data-sop="tong"><h3>Nhận hàng, trả hàng${o.pay ? ", tiền công" : ""}</h3>${bangTong(S, o)}${o.pay ? `<h3>Các lần trả tiền, trừ đền (${o.pays.length})</h3>${bangTra(o.pays.slice().sort((a, b) => b.at - a.at).map((y) => ({ at: y.at, attr: `data-mpy="${h(y.id)}"`, cach: CACH[y.method] || y.method || "", ghi: y.note, v: y.amount })), 0)}` : ""}</div>`);
+      <div data-sop="tong">${o.pay && quyen("m_edit") && (ssRows(o.docs, o.id).length || ssPays(o.pays).length) ? '<div class="row nopdf" style="margin:0 0 4px"><button type="button" class="btn g" data-ssmo data-nopin>Sửa số lượng, đơn giá</button></div>' : ""}<h3>Nhận hàng, trả hàng${o.pay ? ", tiền công" : ""}</h3>${bangTong(S, o)}${o.pay ? `<h3>Các lần trả tiền, trừ đền (${o.pays.length})</h3>${bangTra(o.pays.slice().sort((a, b) => b.at - a.at).map((y) => ({ at: y.at, attr: `data-mpy="${h(y.id)}"`, cach: CACH[y.method] || y.method || "", ghi: y.note, v: y.amount })), 0)}` : ""}</div>`);
     $('[data-sop="tong"]', w).append(phan);
     const chon = (k) => { $$("[data-sotab]", w).forEach((b) => b.setAttribute("aria-selected", b.dataset.sotab === k)); $$("[data-sop]", w).forEach((s) => (s.hidden = s.dataset.sop !== k)); }; chon(t);
-    w.addEventListener("click", (e) => { const b = e.target.closest("[data-sotab]"); if (b) { nho = { id: o.id, t: b.dataset.sotab }; chon(nho.t); } }); hetDong(w);
+    w.addEventListener("click", async (e) => { if (e.target.closest("[data-ssmo]")) { if (!window.kpPinGate || (await window.kpPinGate("sửa bảng công nợ"))) { if (w.isConnected && !$("[data-sosua]", w)) suaBang(o, w, S); } return; } const b = e.target.closest("[data-sotab]"); if (b) { nho = { id: o.id, t: b.dataset.sotab }; chon(nho.t); } }); hetDong(w);
   }
 
   /* ---------- khách, nhà cung cấp ---------- */

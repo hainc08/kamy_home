@@ -45,3 +45,23 @@ tc("SO-03", "CR-070", "Cao", "Nhân viên không có quyền tiền công xưở
   const { nv } = await shop(s, only("m_view"), D()), p = await page({ cookie: nv }); await p.run(() => T.until(() => __ev("permReady&&loaded&&MP.length>=3&&!!MU.m1"), 9000, "dữ liệu"));
   await mo(p, "mUnitView('m1')"); await p.run(() => T.sel("#muv [data-sotab=tong]")); const t = await p.run(() => T.text("#muv")); eq([/1\.620\.000|20\.000|1\.300\.000|Đơn giá|trả tiền/i.test(t), /AO-01/.test(t)], [false, true], "không lộ tiền");
 });
+
+// ---------- sửa ngay trên bảng (CR-082) ----------
+const moSuaBang = (p, u) => p.run(async (u) => { __ev("sheetDirty=false;close()"); __ev(`mUnitView('${u}')`); await T.sl(400); await T.sel("#muv [data-sotab=tong]"); await T.sel("#muv [data-ssmo]"); await T.until(() => T.q("[data-sosua]"), 6000, "bảng sửa"); await T.sl(150); }, u);
+for (const vp of ["pc", "phone"]) tc("SO-07" + (vp === "pc" ? "a" : "b"), "CR-082", "Cao", "Nhà gia công: sửa số lượng, đơn giá, tiền đã trả ngay trên bảng (" + vp + ")", { ...GD, vp, seed: D(), given: "Xưởng May trả Đen 70 × 20.000, Trắng 10 × 22.000, đã trả 1.300.000", steps: "Tổng thể công nợ › Sửa số lượng, đơn giá; mật mã; Đen 65 × 21.000, đã trả 1.200.000; Lưu", expect: "Tiền công 1.585.000, còn nợ 295.000; kho và các phiếu khác giữ nguyên" }, async ({ s, p }) => {
+  await san(p); const kho = JSON.stringify(s.all("products")["AO-01"].stock), n1 = JSON.stringify(s.all("mprod").n1); await moSuaBang(p, "m1"); if (process.env.SHOT) await p.shot(`${process.env.SHOT}/so-sua-${vp}.png`);
+  eq(await p.run(() => T.qa("[data-ss]").map((r) => [T.n(r.cells[1]), r.querySelector("[data-ssq]").value, r.querySelector("[data-ssg]").value])), [["AO-01Đen", "70", "20.000"], ["AO-01Trắng", "10", "22.000"]], "các dòng"); eq(await gon(p), [true, true, true], "vừa màn, đủ chạm");
+  has(await p.run(async () => { const r = T.q('[data-ss="0"]'); T.set(r.querySelector("[data-ssq]"), 65); T.set(r.querySelector("[data-ssg]"), 21000); T.set(T.q("[data-ssa]"), 1200000); await T.sl(100); return T.text("[data-ssn]"); }), /Đổi 2 dòng\. Còn nợ 230\.000 → 295\.000/, "xem trước");
+  await p.run(async () => { await T.sel("[data-ssok]"); await T.sl(1300); });
+  eq([await p.ev("Math.round(mOwe('m1'))"), s.all("mprod").t1.wage, s.all("mpay").a.amount, JSON.stringify(s.all("products")["AO-01"].stock) === kho, JSON.stringify(s.all("mprod").n1) === n1], [295000, 1585000, 1200000, true, true], "nợ app tính, tiền công, đã trả, tồn, phiếu giao");
+  has(await p.run(() => T.text("#muv [data-sop=tong]")), /1\.585\.000/, "bảng mở lại ở mục Tổng thể");
+});
+tc("SO-08", "CR-082", "Cao", "Hoàn thiện: sửa số nhập kho trên bảng không đổi tồn; xóa phiếu sau đó trừ đúng số đã vào kho", { ...GD, seed: (() => { const d = D(); d.mprod.k = mp("done", "ht", "h1", [{ ...l("Đen", 20, "KHO", { wage: 2000 }), size: "S" }], 2, { wage: 40000, moveId: "kk" }); d.mprod.w = mp("move", "giat", "g1", [l("Đen", 20, "h1", { wage: 4000 })], 2.5, { wage: 80000 }); d.moves.kk = { type: "in", reason: "prod", partner: "", restock: null, lines: [h("S", 20, 0)], at: Date.now() - 2 * N, ...B }; return d; })(), given: "Hoàn thiện nhập kho 20 cái", steps: "Sửa 20 thành 18 trên bảng; xóa phiếu nhập kho", expect: "Công 36.000, tồn như cũ, giá vốn không đổi; xóa phiếu thì kho trừ 20" }, async ({ s, p }) => {
+  await san(p); const ton = () => +s.all("products")["AO-01"].stock["Đen__S"] || 0, gv = () => p.ev("(RCOST=null,Math.round(Object.values(rcBuild().imp.kk||{})[0]||0))"), t0 = ton(), g0 = await gv(); await moSuaBang(p, "h1");
+  await p.run(async () => { T.set(T.q("[data-ssq]"), 18); await T.sel("[data-ssok]"); await T.sl(1300); }); eq([await p.ev("Math.round(mOwe('h1'))"), ton(), await gv()], [36000, t0, g0], "công, tồn, giá vốn");
+  await p.run(async () => { __ev("sheetDirty=false;close()"); await T.openProd("k"); await T.click(/^Xóa/); await T.asks(2); await T.sl(1000); }); eq([!!s.all("mprod").k, ton()], [false, t0 - 20], "xóa phiếu");
+});
+tc("SO-09", "CR-082", "Cao", "Sửa trên bảng: máy khác vừa sửa thì không ghi đè; server luôn đòi mật mã", { ...GD, ...ON, seed: undefined, raw: true, given: "Đang mở bảng sửa", steps: "Gọi server không có vé; gửi số cũ sai", expect: "428; 409" }, async ({ s }) => {
+  const { own } = await shop(s, null, D()), b = (o) => ({ unit: "m1", rows: [{ id: "t1", i: 0, code: "AO-01", color: "Đen", was: [70, 20000], qty: 65, gia: 20000, ...o }] });
+  eq((await s.raw("/api/suaso", b(), own)).status, 428, "không vé"); eq((await s.raw("/api/suaso", b({ was: [71, 20000] }), own)).status, 409, "số cũ sai"); eq(s.all("mprod").t1.lines[0].qty, 70, "chưa đổi");
+});
