@@ -542,8 +542,11 @@ def chay():
     db = mo_db()
     log.info("Bot đang chạy, nhấn Ctrl+C để dừng")
     while True:
-        cauhinh.lay()
-        bao_ve_app(db, ten)
+        try:
+            cauhinh.lay()
+            bao_ve_app(db, ten)
+        except Exception as e:  # ví dụ bot.db đang bị khóa: vẫn phải nhận tin của khách
+            log.error("Lỗi khi tải cấu hình, báo trạng thái: %s", type(e).__name__)
         if not nhan_va_xu_ly(db):
             time.sleep(5)
 

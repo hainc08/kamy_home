@@ -82,7 +82,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
   }
   function veChan() {
     const { x, bao, ban } = S;
-    $(".bzf").innerHTML = `${bao ? `<div class="bzbao${bao.ok ? " ok" : ""}" role="alert">${h(bao.t)}${bao.moi ? '<br><button type="button" class="btn g s" data-bz="moi" data-nopin>Xem bản mới</button>' : ""}</div>` : ""}<p>${x.v ? `Bản ${x.v}, ${luc(x.at)}${x.byName ? ", " + h(x.byName) : ""}` : "Chưa lưu lần nào"}</p><button type="button" class="btn" data-bz="luu" data-nopin${ban ? " disabled" : ""}>${ban ? "Đang lưu…" : "Lưu"}</button>`;
+    $(".bzf").innerHTML = `${bao ? `<div class="bzbao${bao.ok ? " ok" : ""}" role="alert">${h(bao.t)}${bao.moi ? '<br><button type="button" class="btn g s" data-bz="de" data-nopin>Lưu bản của tôi</button> <button type="button" class="btn g s" data-bz="moi" data-nopin>Xem bản mới</button>' : ""}</div>` : ""}<p>${x.v ? `Bản ${x.v}, ${luc(x.at)}${x.byName ? ", " + h(x.byName) : ""}` : "Chưa lưu lần nào"}</p><button type="button" class="btn" data-bz="luu" data-nopin${ban ? " disabled" : ""}>${ban ? "Đang lưu…" : "Lưu"}</button>`;
   }
   const v = (k) => $(`[data-o="${k}"]`), chu = (k) => v(k).value.trim();
   const docHoi = () => { S.L = S.L.map((q, i) => ({ h: v(`hd.${i}.h`).value, d: v(`hd.${i}.d`).value, on: v(`hd.${i}.on`).checked })); };
@@ -126,7 +126,25 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     if (S !== me || !song() || (doi() && !(await hoi("Thay chữ bạn đang gõ bằng bản mới vừa lưu?", "Thay bằng bản mới")))) return;
     me.x = x; me.bao = null; veThan(x.data || trong()); giuGoc(); veChan();
   }
-  async function dong() { if (doi() && !(await hoi("Bạn có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?", "Đóng, không lưu"))) return; clearInterval(S.nhip); S.el.remove(); S = null; }
+  // Giữ chữ mình gõ, lưu chồng lên bản người kia; bản đó vẫn nằm trong Bản trước.
+  async function luuDe() {
+    const me = S; let x; try { x = await doc(); } catch (e) { me.bao = { t: e.message, moi: true }; return veChan(); }
+    if (S !== me || !song() || !(await hoi(`Lưu nội dung bạn đang gõ? Bản ${x.v}${x.byName ? " của " + h(x.byName) : ""} sẽ chuyển vào Bản trước, dùng lại được.`, "Lưu bản của tôi"))) return;
+    me.x = x; return luu();
+  }
+  let boQua = false, dangHoi = false; // boQua: lần quay lại do chính khung này gọi khi đóng
+  async function dong() {
+    if (dangHoi) return; dangHoi = true;
+    try { if (doi() && !(await hoi("Bạn có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?", "Đóng, không lưu"))) return; } finally { dangHoi = false; }
+    if (!S) return; clearInterval(S.nhip); S.el.remove(); S = null;
+    if (history.state?.kpbot) { boQua = true; history.back(); }
+  }
+  const moc = () => { try { history.pushState({ kpbot: 1 }, "", location.hash); } catch { } };
+  addEventListener("popstate", (e) => { // nút Quay lại của điện thoại: đóng khung này, không động tới Cài đặt ở dưới
+    if (boQua) { boQua = false; return e.stopImmediatePropagation(); }
+    if (!song()) return; e.stopImmediatePropagation(); moc(); dong();
+  }, true);
+  addEventListener("beforeunload", (e) => { if (song() && doi()) { e.preventDefault(); e.returnValue = ""; } });
 
   async function mo() {
     if (!duoc()) return; if (song()) return;
@@ -135,7 +153,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     if (song()) return; // bấm hai lần liền
     const el = document.createElement("div"); el.id = "kpbot"; el.className = "kpov on";
     el.innerHTML = '<div class="kpbox" role="dialog" aria-modal="true" aria-label="Cài đặt bot Zalo" tabindex="-1"><div class="bzd"><h2>Bot Zalo</h2><button type="button" class="btn g s" data-bz="dong" data-nopin>Đóng</button></div><div class="bzb"></div><div class="bzf"></div></div>';
-    document.body.appendChild(el); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el });
+    document.body.appendChild(el); moc(); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el });
     veThan(x.data || trong()); giuGoc(); veChan(); el.firstChild.focus();
     me.nhip = setInterval(() => (el.isConnected ? !document.hidden && capNhat(me) : clearInterval(me.nhip)), 20000);
     el.addEventListener("input", (e) => { if (e.target.dataset.max) dem([e.target]); });
@@ -143,7 +161,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("#kppin,#ov2.on")) { e.stopPropagation(); dong(); } });
     el.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-bz]"); if (!b) return; const k = b.dataset.bz, i = +b.dataset.i;
-      if (k === "dong") return dong(); if (k === "luu") return luu(); if (k === "moi") return banMoi();
+      if (k === "dong") return dong(); if (k === "luu") return luu(); if (k === "moi") return banMoi(); if (k === "de") return luuDe();
       if (k === "cu") { const c = me.x.cu[i]; if (doi() && !(await hoi(`Thay chữ bạn đang gõ bằng bản ${c.v}?`, "Dùng bản " + c.v))) return; veThan(c.data); me.bao = { ok: true, t: `Đang xem bản ${c.v}, chưa lưu. Bấm Lưu để dùng lại.` }; veChan(); $(".bzb").scrollTop = 0; return; }
       docHoi();
       if (k === "them") { if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: "", d: "", on: true }); veLaiHoi(); return v(`hd.${S.L.length - 1}.h`).focus(); }

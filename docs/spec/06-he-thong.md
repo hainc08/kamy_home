@@ -258,14 +258,14 @@ Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa 
 | --- | --- |
 | BR-BCF-01 | Chỉ Admin, Chủ shop đọc và sửa, qua `/api/botcauhinh`. Dữ liệu `botcf` không gửi về máy nào khác, kể cả Admin ghi thẳng cũng bị chặn (403) |
 | BR-BCF-02 | Lần lưu đầu không cần mật mã, từ lần hai cần mật mã và lý do. Lịch sử chỉnh sửa ghi ô đã đổi, chỉ Admin xem được |
-| BR-BCF-03 | Mỗi lần lưu tăng số bản. Người khác vừa lưu thì bị từ chối (409), chữ đang gõ còn nguyên. Giữ 10 bản trước để dùng lại |
+| BR-BCF-03 | Mỗi lần lưu tăng số bản. Người khác vừa lưu thì bị từ chối (409), chữ đang gõ còn nguyên; chọn Xem bản mới, hoặc Lưu bản của tôi (bản kia vào Bản trước). Giữ 10 bản trước để dùng lại. Quay lại, tải lại trang khi chưa lưu thì hỏi trước |
 | BR-BCF-04 | Mỗi ô tối đa 1.000 ký tự, riêng Vải đang có 4.000, Thông tin khác 2.000; tối đa 50 câu hỏi đáp (hỏi 200, đáp 1.000); câu gửi khách 500, cách xưng hô 50; bot im 15 phút đến 24 giờ |
 | BR-BCF-05 | Ghi giá cùng dòng với một mã hàng có thật thì vẫn lưu, nhưng nhắc: giá lấy từ mã hàng |
-| BR-BCF-06 | Khuyến mãi có ngày hết hạn thì qua ngày đó bot tự bỏ. Ô trống nghĩa là chưa có thông tin, bot báo nhân viên |
+| BR-BCF-06 | Khuyến mãi có ngày hết hạn thì bot nói kèm ngày đó, qua ngày thì tự bỏ. Ô trống nghĩa là chưa có thông tin, bot báo nhân viên |
 | BR-BCF-07 | Giờ hoạt động theo giờ Việt Nam, qua nửa đêm được; giờ bắt đầu bằng giờ kết thúc là cả ngày. Ngoài giờ: vẫn trả lời, hoặc chỉ gửi câu báo một lần mỗi ngày cho mỗi khách |
 | BR-BCF-08 | Bot tắt hoặc ngoài giờ: tin vẫn được ghi, không gọi AI, báo nhân viên một lần mỗi ngày cho mỗi khách; trong nhóm thì im. Lệnh `/tl`, `/bat` của nhân viên vẫn chạy |
-| BR-BCF-09 | App chưa có cấu hình thì bot dùng `shop.md`. Đã có thì không đọc `shop.md` nữa; app chết thì bot dùng bản gần nhất đã lưu ở máy bot |
+| BR-BCF-09 | App chưa có cấu hình thì bot dùng `shop.md`. Đã có thì không đọc `shop.md` nữa; app chết thì bot dùng bản gần nhất đã lưu ở máy bot. Đổi `KAMY_URL` sang app khác thì bỏ bản đã lưu |
 | BR-BCF-10 | Quy tắc an toàn (không bịa giá, không nói giá vốn, giá buôn, số tồn, thông tin khách khác) luôn đứng cuối lời nhắc gửi AI, nội dung nhập trong app không thay được |
 | BR-BCF-11 | Bot báo về mỗi phút: bản đang dùng, tên bot, AI đang dùng, mã lỗi gần nhất, số tin hôm nay; không có nội dung chat. Quá 3 phút không có tín hiệu thì màn hình ghi giờ mất tín hiệu. Server chỉ giữ trong bộ nhớ: khởi động lại thì ghi Chưa từng kết nối cho tới tín hiệu kế tiếp |
 
-API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag`, trả 304 khi chưa đổi), `POST /api/bot/trangthai`.
+API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và giờ lưu, trả 304 khi chưa đổi), `POST /api/bot/trangthai`.

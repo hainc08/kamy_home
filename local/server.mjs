@@ -2707,9 +2707,9 @@ const server = http.createServer(async (req, res) => {
       const khoa = process.env.KAMY_BOT_TOKEN || "", tai = p === "/api/bot/cauhinh";
       if (khoa.length < 32 || req.method !== (tai ? "GET" : "POST")) return send(res, 404, { error: "not-found" });
       if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
-      const x = cfBot(db[BOTCF]?.khach), tag = `"${x.v}"`;
+      const x = cfBot(db[BOTCF]?.khach), tag = `"${x.v}-${db[BOTCF]?.khach?.at || 0}"`; // kèm giờ lưu: app khác hoặc sau khi khôi phục sao lưu có thể trùng số bản
       if (tai) {
-        if (req.headers["if-none-match"] === tag) { res.writeHead(304, { ETag: tag, "Cache-Control": "no-store" }); return res.end(); }
+        if (String(req.headers["if-none-match"] || "").replace(/^W\//, "") === tag) { res.writeHead(304, { ETag: tag, "Cache-Control": "no-store" }); return res.end(); }
         return send(res, 200, x, { ETag: tag });
       }
       let b; try { b = await jsonBody(req, 2048); } catch (e) { return send(res, e.message === "too_large" ? 413 : 400, { error: "bad-request" }); }

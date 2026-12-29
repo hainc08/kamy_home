@@ -25,7 +25,7 @@ _nho = {}
 
 def quen():
     """Về trạng thái lúc mới khởi động."""
-    _nho.update(v=0, data=None, thu=None, bao=None, doc_file=False)
+    _nho.update(v=0, data=None, tag="", thu=None, bao=None, doc_file=False)
 
 
 quen()
@@ -65,7 +65,12 @@ def _kiem(kq):
 
 def _doc_file():
     try:
-        _nho["v"], _nho["data"] = _kiem(json.loads(FILE.read_text(encoding="utf-8")))
+        kq = json.loads(FILE.read_text(encoding="utf-8"))
+        v, data = _kiem(kq)
+        if kq.get("nguon", _env_url()) != _env_url():  # bot vừa chuyển sang app khác: nội dung cũ không còn đúng
+            log.warning("Bỏ qua %s: lưu từ app khác", FILE.name)
+            return
+        _nho.update(v=v, data=data, tag=str(kq.get("tag") or ""))
     except FileNotFoundError:
         pass
     except (OSError, ValueError) as e:
@@ -84,8 +89,12 @@ def _luu_file(kq):
         log.warning("Chưa lưu được %s: %s", FILE.name, type(e).__name__)
 
 
+def _env_url():
+    return kamy._env("KAMY_URL").rstrip("/")
+
+
 def _dia_chi(duong_dan):
-    return kamy._env("KAMY_URL").rstrip("/") + duong_dan
+    return _env_url() + duong_dan
 
 
 def _khoa():
@@ -94,8 +103,8 @@ def _khoa():
 
 def _tai():
     dau = _khoa()
-    if _nho["v"]:
-        dau["If-None-Match"] = f'"{_nho["v"]}"'
+    if _nho["v"] and _nho["tag"]:
+        dau["If-None-Match"] = _nho["tag"]  # gửi lại nguyên văn, gồm cả giờ lưu
     try:
         r = requests.get(_dia_chi("/api/bot/cauhinh"), headers=dau, timeout=5, allow_redirects=False)
         if r.status_code == 304:
@@ -110,8 +119,8 @@ def _tai():
         return
     if v != _nho["v"]:
         log.info("Cấu hình từ app: %s", f"bản {v}" if v else "chưa có, dùng shop.md")
-    _nho["v"], _nho["data"] = v, data
-    _luu_file({"v": v, "data": data})
+    _nho.update(v=v, data=data, tag=r.headers.get("ETag") or "")
+    _luu_file({"v": v, "data": data, "tag": _nho["tag"], "nguon": _env_url()})
 
 
 def lay():
@@ -138,7 +147,10 @@ def trong_gio(c, luc):
 
 
 def noi_dung(c, hom_nay):
-    dong = [f"- {x['t']}: {x['d']}" for x in c["shop"] if not x.get("den") or hom_nay.isoformat() <= x["den"]]
+    def han(x):
+        return f" (đến hết ngày {'/'.join(reversed(x['den'].split('-')))})" if x.get("den") else ""
+
+    dong = [f"- {x['t']}: {x['d']}{han(x)}" for x in c["shop"] if not x.get("den") or hom_nay.isoformat() <= x["den"]]
     return "\n".join(dong + ["- Mục nào không có ở đây nghĩa là shop chưa cung cấp."])
 
 

@@ -84,12 +84,13 @@ test("cfBot: bỏ ô trống, đúng thứ tự, khuyến mãi có hạn thì ma
 });
 test("bot nhận đúng phần cần, không có người sửa, bản cũ; không đổi thì 304", async () => {
   const r = await bot("/api/bot/cauhinh"), j = await r.json();
-  assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("etag"), '"14"');
+  assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); const tag = r.headers.get("etag"); assert.match(tag, /^"14-\d+"$/);
   assert.deepEqual(Object.keys(j).sort(), ["data", "v"]); assert.equal(j.v, 14);
   assert.deepEqual(Object.keys(j.data).sort(), ["chuyenThem", "gio", "hoiDap", "imPhut", "noi", "on", "shop"]);
   assert.deepEqual(j.data.shop, [{ t: "Tên shop", d: "Kamy" }, { t: "Phí giao hàng", d: "30.000đ" }]);
-  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": r.headers.get("etag") } })).status, 304);
-  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": '"13"' } })).status, 200);
+  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": tag } })).status, 304);
+  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": "W/" + tag } })).status, 304); // proxy nén có thể thêm W/
+  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": '"14-1"' } })).status, 200); // cùng số bản nhưng của app khác, hoặc trước khi khôi phục sao lưu
 });
 test("trạng thái hiện ở màn cấu hình, không ghi vào dữ liệu", async () => {
   const dem = async () => (await (await fetch(s.base + "/healthz")).json()).docs, n = await dem();

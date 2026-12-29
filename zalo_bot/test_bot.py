@@ -17,8 +17,8 @@ TOKEN = "TOKEN-GIA-123"
 
 
 class Resp:
-    def __init__(self, data, status=200):
-        self.data, self.status_code = data, status
+    def __init__(self, data, status=200, headers=None):
+        self.data, self.status_code, self.headers = data, status, headers or {}
 
     def json(self):
         return self.data
@@ -34,6 +34,7 @@ class MayChuGia:
         self.kamy = []         # hàng đợi của kamy_home: dict, mã HTTP hoặc exception
         self.goi_kamy = []     # lời gọi tới kamy_home
         self.cauhinh = []      # hàng đợi của /api/bot/cauhinh; hết thì trả "app chưa có cấu hình"
+        self.tag = '"3-100"'   # ETag kèm cấu hình
         self.goi_cauhinh = []  # headers đã gửi khi tải cấu hình
         self.trang_thai = []   # (url, body, headers) đã báo về app
         self.updates = []      # hàng đợi phản hồi getUpdates
@@ -81,7 +82,7 @@ class MayChuGia:
             kq = self.cauhinh.pop(0) if self.cauhinh else {"v": 0, "data": None}
             if isinstance(kq, Exception):
                 raise kq
-            return Resp({}, kq) if isinstance(kq, int) else Resp(kq)
+            return Resp({}, kq) if isinstance(kq, int) else Resp(kq, headers={"ETag": self.tag})
         self.goi_kamy.append({"url": url, "params": params, "headers": headers, "timeout": timeout, "chuyen_huong": allow_redirects})
         kq = self.kamy.pop(0)
         if isinstance(kq, Exception):
@@ -664,9 +665,24 @@ def test_tai_lai_sau_60_giay_va_giu_khi_304(gia, kamy_on, monkeypatch):
     assert len(gia.goi_cauhinh) == 1 and "If-None-Match" not in gia.goi_cauhinh[0]
     monkeypatch.setattr(bot.time, "time", lambda: nay + 61)
     assert cauhinh.lay()["imPhut"] == 120
-    assert gia.goi_cauhinh[1]["If-None-Match"] == '"3"'
+    assert gia.goi_cauhinh[1]["If-None-Match"] == '"3-100"'
     monkeypatch.setattr(bot.time, "time", lambda: nay + 122)
     assert cauhinh.lay()["imPhut"] == 30
+
+
+def test_khoi_dong_lai_gui_dung_etag_da_nhan(gia, kamy_on):
+    gia.cauhinh = [cf_app(), 304]
+    cauhinh.lay()
+    cauhinh.quen()
+    assert cauhinh.lay()["imPhut"] == 120 and gia.goi_cauhinh[1]["If-None-Match"] == '"3-100"'
+
+
+def test_doi_sang_app_khac_thi_bo_ban_da_luu(gia, kamy_on, monkeypatch):
+    gia.cauhinh = [cf_app(), 503]
+    cauhinh.lay()
+    cauhinh.quen()
+    monkeypatch.setenv("KAMY_URL", "https://kamy.test/khac")
+    assert cauhinh.lay() is None and "If-None-Match" not in gia.goi_cauhinh[1]
 
 
 def test_tat_bot_thi_im_bao_nhan_vien_mot_lan(gia, db, kamy_on, monkeypatch):
@@ -745,7 +761,7 @@ def test_ngoai_gio_van_tra_loi_neu_chon_traloi(gia, db, kamy_on, monkeypatch):
 def test_khuyen_mai_het_han_thi_bo():
     c = cf_app(shop=[{"t": "Khuyến mãi", "d": "Giảm 10%", "den": "2026-12-31"}])["data"]
     ngay = cauhinh.datetime(2026, 12, 31).date()
-    assert "Giảm 10%" in cauhinh.noi_dung(c, ngay)
+    assert "- Khuyến mãi: Giảm 10% (đến hết ngày 31/12/2026)" in cauhinh.noi_dung(c, ngay)
     s = cauhinh.noi_dung(c, ngay.replace(year=2027, month=1, day=1))
     assert "Giảm 10%" not in s and s.endswith("- Mục nào không có ở đây nghĩa là shop chưa cung cấp.")
 
@@ -810,6 +826,22 @@ def test_bao_trang_thai_loi_thi_bot_van_chay(gia, db, kamy_on, monkeypatch):
         raise requests.ConnectionError("x")
     monkeypatch.setattr(bot.requests, "post", hong)
     bot.bao_ve_app(db, "Kamy bot")
+
+
+def test_loi_database_luc_bao_trang_thai_khong_lam_bot_dung(gia, db, kamy_on, monkeypatch):
+    monkeypatch.setattr(bot, "mo_db", lambda: db)
+    monkeypatch.setattr(bot, "kiem_cau_hinh", lambda: None)
+
+    def hong(_):
+        raise bot.sqlite3.OperationalError("database is locked")
+
+    def nhan(_):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(bot, "so_tin_hom_nay", hong)
+    monkeypatch.setattr(bot, "nhan_va_xu_ly", nhan)
+    with pytest.raises(KeyboardInterrupt):
+        bot.chay()
 
 
 def test_vong_lap_tai_cau_hinh_ca_khi_khong_co_tin(gia, db, kamy_on, monkeypatch):

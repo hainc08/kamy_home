@@ -58,3 +58,15 @@ tc("BZ-06", CR, "Cao", "375px: không cuộn ngang, nút cao từ 44px; đóng k
   await p.run(() => T.set("#kpbot [data-o=theoGio]", false)); await go(p, "shop.phiGiao", "AO-01 giá 185.000đ"); await bam(p, "luu"); await p.run(() => T.until(() => /Giá mã AO-01 lấy từ mã hàng/.test(T.text("#kpbot")), 6000, "nhắc giá")); eq(cf(s).v, 2, "vẫn lưu");
   await go(p, "shop.phiGiao", "abc"); await bam(p, "dong"); await p.run(() => T.ok2()); yes(!(await p.run(() => !!T.q("#kpbot"))), "đã đóng"); eq(cf(s).v, 2, "không lưu");
 });
+tc("BZ-07", CR, "Cao", "Người khác lưu trước: Lưu bản của tôi thì giữ chữ mình gõ, bản kia vào Bản trước", { ...O, given: "Hai người cùng mở bản 1, người kia lưu bản 2", steps: "Lưu → Lưu bản của tôi → Đồng ý", expect: "Lên bản 3 theo chữ mình gõ; bản 2 của người kia còn trong Bản trước" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own); await mo(p); await go(p, "shop.phiGiao", "40.000đ"); await luuApi(s, own, 1, D({ shop: { phiGiao: "50.000đ" } }));
+  await bam(p, "luu"); await bam(p, "de"); await p.run(() => T.ok2()); await p.run(() => T.until(() => /Đã lưu bản 3/.test(T.text("#kpbot")), 6000, "đã lưu")); eq([cf(s).v, cf(s).data.shop.phiGiao, cf(s).cu[0].v, cf(s).cu[0].data.shop.phiGiao], [3, "40.000đ", 2, "50.000đ"], "dữ liệu");
+});
+tc("BZ-08", CR, "Cao", "Nút Quay lại của điện thoại, tải lại trang khi chưa lưu: hỏi trước, không mất chữ", { ...O, given: "Bản 1", steps: "Gõ phí giao → Quay lại → Không → Quay lại → Đồng ý; mở lại, đóng bằng nút", expect: "Khung còn khi bấm Không; chỉ đóng khung bot, Cài đặt vẫn mở; tải lại trang thì trình duyệt hỏi" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own); await mo(p); const tai = () => p.run(() => { const e = new Event("beforeunload", { cancelable: true }); dispatchEvent(e); return e.defaultPrevented; }), lui = () => p.run(async () => { history.back(); await T.sl(400); });
+  const con = () => p.run(() => [!!T.q("#kpbot"), T.q("#ov.on") ? !!T.q("#setw") : false]);
+  eq(await tai(), false, "chưa sửa thì không hỏi"); await go(p, "shop.phiGiao", "40.000đ"); eq(await tai(), true, "đang sửa thì hỏi");
+  await lui(); await p.run(async () => { await T.until(() => T.q("#sh2 [data-n]"), 3000, "hỏi khi quay lại"); document.querySelector("#sh2 [data-n]").click(); await T.sl(200); }); eq([await o(p, "shop.phiGiao"), await con()], ["40.000đ", [true, true]], "bấm Không");
+  await lui(); await p.run(() => T.ok2()); await p.run(() => T.sl(400)); eq(await con(), [false, true], "đóng khung, còn Cài đặt"); await p.run(() => T.sel("#kpbotnut [data-kpbot]")); await p.run(() => T.until(() => T.q("#kpbot"), 4000, "mở lại")); await lui(); eq(await con(), [false, true], "chưa sửa thì đóng luôn");
+  await p.run(() => T.sel("#kpbotnut [data-kpbot]")); await p.run(() => T.until(() => T.q("#kpbot"), 4000, "mở lần ba")); await bam(p, "dong"); await p.run(() => T.sl(400)); eq([await con(), await p.run(() => !!history.state?.kpbot)], [[false, true], false], "đóng bằng nút không để lại mốc quay lại"); eq(cf(s).v, 1, "không lưu gì");
+});
