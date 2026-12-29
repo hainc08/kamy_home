@@ -38,12 +38,12 @@
       if ("x" in d) return L().close();
       if ("lophieu" in d) return D().coList(); if ("locat" in d) return D().cutView(); if ("lott" in d) return L().trkUnit(d.lott);
       if (d.lothem) { const [f, a] = nay; if (await L().them(d.lothem)) (f === "cd" ? cd : noi)(a, 1); return; }
-      if ("lokho" in d) { const { X } = tinh(); return L().giao({ tab: "ht", src: nay[1], codes: X.length ? ma(X) : null }); }
+      if ("lokho" in d) { const { X } = tinh(); return L().giao({ tab: "ht", src: nay[1], codes: X.length ? Object.keys(gop(X)) : null }); }
       if (!d.log) return; const { X } = tinh(), u = d.log;
       if (!X.length) return nay[0] === "cd" ? noi(u) : D().lo.toast("Tích lô cần giao trước");
       if (!L().ed()) return D().lo.toast("Bạn chưa được cấp quyền mục này");
       const moi = los().filter((x) => x.u === nguon && chon.has(id(x))); if (moi.length < X.length || sum(moi) !== tinh().q) { D().lo.toast("Số hàng vừa đổi ở máy khác, xem lại rồi bấm tiếp", 5000); return nay[0] === "cd" ? cd(nay[1], 1) : noi(nay[1], 1); }
-      L().giao({ tab: st(nguon), src: nguon, dst: u, codes: ma(moi), q: gop(moi) });
+      L().giao({ tab: st(nguon), src: nguon, dst: u, codes: Object.keys(gop(moi)), q: gop(moi) });
     };
   }
   document.addEventListener("change", (e) => {
@@ -68,6 +68,5 @@
       + (cho.length ? `<h3>Chờ giao đến ${h(D().cdTen(s).toLowerCase())}</h3>${noiG.map((u) => `<div class="hint lonoi">${h(ten(u))}</div>${nhom(u, cho.filter((x) => x.u === u), L().ed())}`).join("")}` : "")
       + `<h3>Nơi ${h(D().cdTen(s).toLowerCase())}</h3><div class="hint" id="lodem" data-t="Bấm tên để xem các lô đang cầm${cho.length && L().ed() ? ", hoặc tích lô ở trên rồi bấm tên để giao" : ""}."></div>${nha(s, (v) => L().hold(v))}` + cuoi);
   }
-  document.addEventListener("click", (e) => { if (e.target.closest?.("[data-loboloc]")) { e.stopPropagation(); L().boLoc(); } }, true);
   window.kpLo = { noi, cd };
 })();

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 775 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 779 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -597,7 +597,7 @@ File `test/ui/z-anmuc.mjs`, 12 ca.
 
 ## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
 
-File `test/ui/z-chonlo.mjs`, 11 ca.
+File `test/ui/z-chonlo.mjs`, 15 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -612,6 +612,10 @@ File `test/ui/z-chonlo.mjs`, 11 ca.
 | LO-01b | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (phone) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
 | LO-02 | CR-068 | Cao | Công đoạn: hàng chờ giao đến, tích tất cả rồi bấm tên nhà; không tích thì xem lô của nhà đó | Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25 | Bấm Nhà may; bấm Xưởng May; quay lại, tích tất cả, bấm Xưởng May 2 | Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2 |
 | LO-03 | CR-068 | Cao | Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho | Hai nhà may cùng có hàng chờ giặt | Mở Giặt, tích lô ở hai nhà; xem Giặt A; mở Hoàn thiện | Tích nơi thứ hai thì bỏ nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A |
+| LO-04 | CR-082 | Cao | Tích lô một màu: phiếu chỉ có màu đó, nút chuyển hết không lấy màu khác | AO-01: lô Đen 40; lô Trắng 20 cùng mã AO-01L | Tích lô Đen, giao Xưởng May; bấm nút tất cả hai lần; bấm Hiện cả | Chỉ có Đen 40; bấm Hiện cả thì đủ mã, đủ màu |
+| LO-05 | CR-082 | Cao | Trang chủ › Nhập hàng thành phẩm có bước chọn lô, phiếu chỉ hiện lô đã tích | Hoàn Thiện A cầm Đen 9, Trắng 7 | Bấm Nhập hàng thành phẩm; tích lô Trắng; Mở phiếu nhập kho | Hiện danh sách lô; phiếu chỉ có Trắng |
+| LO-06a | CR-082 | Cao | Mở phiếu từ một mã: mã có tên dài hơn không lọt vào | Kho cắt và Xưởng May có cả AO-01 và AO-01L | Giao từng phần AO-01; Nhà may trả hàng AO-01; gõ ô tìm | Chỉ có AO-01; gõ tìm thì vẫn ra AO-01L |
+| LO-06b | CR-082 | Cao | Mở phiếu từ một mã: mã có tên dài hơn không lọt vào | Kho cắt và Xưởng May có cả AO-01 và AO-01L | Giao từng phần AO-01; Nhà may trả hàng AO-01; gõ ô tìm | Chỉ có AO-01; gõ tìm thì vẫn ra AO-01L |
 
 ## Tách tệp khách, đơn vị vận chuyển theo nơi; dùng chung do Admin, Chủ shop tích (CR-014 phần A)
 

@@ -31,6 +31,5 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 ## Để sau: làm được ngay khi có yêu cầu
 
 - [ ] Mục 61: ô Sửa hàng ở bảng bù trừ, sửa ngay trên bảng công nợ; khách đã chốt 29/12/2026 (CR-082).
-- [ ] Phiếu chuyển công đoạn chỉ hiện đúng màu đã tích, đúng mã đã chọn; bước chọn lô cho Nhập hàng thành phẩm (CR-082).
 - [ ] So phần Bán vải với mockup ở máy tính (CR-080 chưa làm phần này).
 - [ ] Nút đính kèm đôi khi hiện dấu + thay vì ghim giấy, do thứ tự tải trang (`kep` trong `local/kamy-man.js`).

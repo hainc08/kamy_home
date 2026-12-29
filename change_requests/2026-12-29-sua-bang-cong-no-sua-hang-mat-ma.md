@@ -45,15 +45,22 @@
 - Xóa lịch sử vẫn hỏi mật mã. Phần Bán vải có mật mã riêng, không đổi.
 - API `POST /api/pin/off`, luật ở `local/guard.mjs`. Ca kiểm: LD-20a, LD-20b, LD-21.
 
-## Kết quả kiểm tra, chưa sửa
+**Chọn đích danh thì phiếu chỉ hiện đúng thứ đã chọn.**
+
+- Tích lô một màu: phiếu chỉ hiện màu đó, nút "Tất cả sang…" không lấy màu khác. Có nút "Hiện cả … khác đang ở đây" để mở rộng.
+- Trang chủ › Nhập hàng thành phẩm: hiện danh sách lô đang hoàn thiện để tích trước, rồi mới mở phiếu.
+- Mở phiếu từ một mã: chỉ đúng mã đó, 8506 không kéo theo 8506L. Áp dụng cả giao diện cũ.
+- Ca kiểm: LO-04, LO-05, LO-06a, LO-06b.
+
+## Kết quả kiểm tra
 
 | Việc | Kết quả |
 | --- | --- |
 | Đổi tên nhân viên | Đã đúng từ CR-077: khoản lương, tiền ứng cũ theo tên mới. Bán vải cũng vậy (CR-079) |
 | Tích lô rồi giao: cắt, may, giặt, hoàn thiện | Phiếu chỉ hiện mã đã tích |
-| Tích lô một màu | Phiếu vẫn hiện các màu khác của mã đó. Nút "Tất cả sang…" điền luôn màu không tích |
-| Trang chủ › Nhập hàng thành phẩm | Mở thẳng phiếu, hiện mọi mã đang hoàn thiện, không có bước chọn |
-| Mở phiếu từ mã hàng, "Giao từng phần" | Lọc theo chữ gần giống: mã 8506 kéo theo 8506L |
+| Tích lô một màu | Đã sửa (trên) |
+| Trang chủ › Nhập hàng thành phẩm | Đã sửa (trên) |
+| Mở phiếu từ mã hàng, "Giao từng phần" | Đã sửa (trên) |
 | Bảng công nợ khách, nhà cung cấp, vải, NVL | Bấm dòng mở phiếu, sửa được số lượng, giá; chưa sửa ngay trên bảng |
 | Bảng công nợ nhà gia công | Chỉ sửa được tiền công. Số lượng phải xóa phiếu, hàng đã chuyển tiếp thì không xóa được |
 | Phiếu hoàn thiện nhập kho, tiền đã trả nhà gia công | Chưa sửa được, chỉ xóa rồi làm lại |

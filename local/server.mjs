@@ -2165,6 +2165,16 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["Ẩn các mục không dùng</h3><div class=\"hint\" style=\"margin:0 0 8px\">Ẩn với mọi người dùng gian hàng này. Bật lại lúc nào cũng được.", "Ẩn các mục không dùng</h3><div class=\"hint\" style=\"margin:0 0 8px\">Ô có dấu ☑ là mục <b>đang ẩn</b>, áp cho mọi người dùng gian hàng này. Bấm lần nữa để hiện lại."],
   ],
   // CR-055: trong chi nhánh, sửa mã hàng chỉ còn sửa giá bán của chi nhánh đó (hộp giá ở kamy-gia.js). Nhân viên chi nhánh đi đường nào tới form sửa mã cũng ra hộp giá.
+  // CR-068, CR-082: phiếu mở từ mã, lô đã chọn đích danh chỉ hiện đúng mã (PRD.loc có "mã") hoặc đúng màu ("mã|màu"), cả nút điền hết. Gõ ô tìm thì tìm trong mọi mã.
+  chon_dich_danh: [
+    ["function mReset(keepTab){", "function kpLocO(o){const L=PRD.loc;if(!L||$('#gq').value.trim())return o;const r={};for(const c in o){if(L.includes(c)){r[c]=o[c];continue}for(const m in o[c])if(L.includes(c+'|'+m))(r[c]||={})[m]=o[c][m]}return r}\nfunction mReset(keepTab){PRD.loc=null;"],
+    ["const mHeldCols=c=>Object.entries((MH[PRD.src]||{})[c]||{})", "const mHeldCols=c=>Object.entries(kpLocO(MH[PRD.src]||{})[c]||{})"],
+    [" const o=MH[PRD.src]||{};let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();", " const kpO=MH[PRD.src]||{},o=kpLocO(kpO);let codes=Object.keys(o).filter(c=>mSum(o[c])>0).sort();if(o!==kpO){const m=Object.keys(kpO).filter(c=>mSum(kpO[c])>0&&!codes.includes(c)).length,k=codes.reduce((a,c)=>a+Object.keys(kpO[c]).filter(x=>kpO[c][x]>0&&!(x in o[c])).length,0),s=[m?m+' mã':'',k?k+' màu':''].filter(Boolean).join(', ');if(s)$('#msug').innerHTML=`<button type=\"button\" class=\"btn g s\" data-loboloc>Hiện cả ${s} khác đang ở đây</button>`}"],
+    ["· ${esc(mName(PRD.src))} đang cầm ${mSum(o[c])}</div>", "· ${esc(mName(PRD.src))} đang cầm ${mSum(kpO[c])}</div>"],
+    ["$('#gq').oninput=()=>renderMLines();", "$('#gq').oninput=()=>renderMLines();$('#msug').addEventListener('click',e=>{if(e.target.closest('[data-loboloc]')){PRD.loc=null;renderMLines()}});"],
+    ["PRD.src=us[0][0];\n $('#gq').value=code;renderProd();", "PRD.src=us[0][0];\n PRD.loc=[code];renderProd();"],
+    ["PRD.src='CUT';$('#gq').value=code||'';renderProd();", "PRD.src='CUT';PRD.loc=code?[code]:null;renderProd();"],
+  ],
   // CR-082: form sửa mã chỉ chép tồn theo từng size nên bỏ mất hàng chưa chia size (ô SL tổng, khóa "Màu__"). Giữ ô đó theo tên màu mới.
   giu_sl_tong: [
     ["if(!row||!zr)lost+=+old[k]||0}", "if(!row||(s&&!zr))lost+=+old[k]||0}"],
