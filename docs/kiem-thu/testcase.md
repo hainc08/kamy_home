@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 828 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 834 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -615,6 +615,19 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 | AMU-02 | CR-075 | Cao | Cài đặt: Ẩn hết hỏi trước khi còn hàng ở xưởng, còn nợ; lưu xong áp ngay, mở lại Cài đặt vẫn nhớ, bấm lần nữa hiện lại | Còn hàng ở xưởng, còn nợ tiền công | Cài đặt, Ẩn hết phần sản xuất, Lưu | Báo số còn dở, đồng ý mới ẩn |
 | AMU-03 | CR-075 | Cao | Chỉ ẩn Vải: sản xuất, nguyên vật liệu vẫn còn; tìm nhanh không ra màn đã ẩn; ẩn Sản xuất kiểu cũ (types prod) vẫn hiểu | Admin | Ẩn vải; tìm nhập vải | Chỉ vải bị ẩn |
 | AMU-04 | CR-075 | Vừa | Nhân viên mở app khi shop đã ẩn: áp ngay từ lần mở đầu | Shop đã ẩn hết | Nhân viên đăng nhập | Không thấy sản xuất |
+
+## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
+
+File `test/ui/z-botzalo.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| BZ-01 | CR-081 | Cao | Chủ shop điền phí giao hàng, thêm hỏi đáp, lưu; mở lại còn đủ | Chưa có cấu hình; Cài đặt đã có tên shop | Cài đặt → Cài đặt bot → điền phí giao, thêm hai câu hỏi đáp, đổi thứ tự → Lưu; đóng, mở lại | Tên shop điền sẵn; lưu bản 1 không hỏi mật mã; mở lại đủ chữ, đúng thứ tự |
+| BZ-02 | CR-081 | Cao | Lưu lần hai hỏi mật mã; bấm Hủy thì chữ còn nguyên, chưa lưu; khôi phục bản trước | Đã có bản 1 | Sửa phí giao → Lưu → Hủy ở hộp mật mã → Lưu lại, nhập mật mã; bấm Dùng lại ở bản 1 | Hủy: vẫn bản 1, chữ còn; sau đó lên bản 2; bản 1 đổ vào khung, chưa lưu |
+| BZ-03 | CR-081 | Cao | Người khác lưu trước: báo có bản mới, chữ đang gõ còn; Xem bản mới thì thay | Hai người cùng mở bản 1 | Người kia lưu bản 2; mình sửa rồi Lưu; bấm Xem bản mới, Không, rồi bấm lại, Đồng ý | Báo tên người vừa lưu, không mất chữ; hỏi trước khi thay |
+| BZ-04 | CR-081 | Cao | Bán hàng không thấy khung Bot Zalo, tìm nhanh không ra | Tài khoản bán hàng | Mở Cài đặt; gõ bot zalo ở Hỏi AI | Không có khung, không có nút; Admin thì có cả hai |
+| BZ-05 | CR-081 | Cao | Trạng thái bot: Chưa từng kết nối, rồi Đang chạy kèm bản đang nhận và lỗi gần nhất | Bản 1, bot chưa chạy | Mở khung; bot gửi tín hiệu bản 1; lưu bản 2 | Chưa từng kết nối → Đang chạy, nhận bản 1 → báo bot sẽ nhận trong khoảng một phút |
+| BZ-06 | CR-081 | Cao | 375px: không cuộn ngang, nút cao từ 44px; đóng khi chưa lưu thì hỏi; báo ô quá dài | Bản 1 | Mở ở 375px; bật giờ hoạt động; gõ dài quá; đóng → Không → đóng → Đồng ý | Bố cục vừa màn; không mất chữ khi bấm Không; giá cạnh mã hàng được nhắc |
 
 ## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
 

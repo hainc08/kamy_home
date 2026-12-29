@@ -15,7 +15,8 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 
 ## Để sau: chờ chủ dự án
 
-- [ ] Bot khách hàng: cấu hình từ app, đã có kế hoạch `docs/superpowers/plans/2026-12-28-bot-khach-cau-hinh-tu-app.md`, chủ dự án để làm sau (CR-081).
+- [x] Bot khách hàng: cấu hình từ app, xong trên nhánh `zalo-bot` (CR-081).
+- [ ] Đưa nhánh `zalo-bot` vào `dev`. Sau đó chép nội dung `shop.md` vào Cài đặt → Bot Zalo rồi lưu, chạy bot từ `zalo_bot/`.
 - [ ] Bật Bán vải trên trang dev: khai `VAI_MYSQL_*` ở hPanel, rồi chuyển dữ liệu Kamy vải cũ (CR-037, runbook mục 6b).
 - [ ] Khóa Cloudflare để bật AI (CR-035).
 - [ ] Thử trên điện thoại thật: quét QR (CR-072), mở ứng dụng ngân hàng (CR-073), in tem.

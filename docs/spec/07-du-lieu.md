@@ -68,6 +68,7 @@ CREATE TABLE docs (
 | carpay | tự sinh | car, amount, method, note, parts[], br, at, by, byName, status | car→carriers; parts→capital | 05 §5.5 |
 | matgroups | tự sinh | name, mats[], at, by | →mats | 03 §3.6 |
 | ksclose | ngày `YYYY-MM-DD` | day, book, counted, diff, note, at, by, byName | | 05 §5.6 |
+| botcf | `khach` | v, data{on, gio{tu, den, ngoai}, shop{…}, kmDen, hoiDap[{h, d, on}], noi{xung, chao, ban, anh, ngoaiGio}, imPhut, chuyenThem}, at, by, byName, cu[10 bản trước] | | 06 §6.14 |
 | audit | tự sinh theo thời gian | ai, lúc nào, nút bấm, lý do, trường cũ → mới, was (bản trước khi sửa) | → bản ghi bất kỳ | 06 §6.9 |
 | invites | email | email, name, rights, levels, perms, at (bản cũ; nay không còn tạo mới) | | 06 §6.2 |
 | meta/owner | cố định | uid, name | | |
@@ -140,6 +141,7 @@ erDiagram
 | partners.`share`, carriers.`share`, nơi tạo | thành viên | Admin, Chủ shop (`02` BR-KH-06) |
 | bprice | thành viên | người có `b_price`; nhân viên chi nhánh chỉ chi nhánh mình |
 | ksclose | người có `k_view` | người có `k_pay` |
+| botcf | không gửi cho máy nào; Admin, Chủ shop đọc qua `/api/botcauhinh`, bot đọc qua `/api/bot/cauhinh` | chỉ server, qua `/api/botcauhinh` (Admin, Chủ shop) |
 | emps, attend, settings/luong (CR-077) | `emps`, `attend`: người có `i_view`, `i_edit` hoặc `l_cong` (chỉ có `l_cong` thì `emps` không kèm lương, giá tăng ca, trả dư); `settings/luong`: `i_view`, `i_edit` | chỉ server, qua `/api/luong` |
 | backups, secure, invites | Admin | Admin |
 | pin | thành viên, chỉ thấy "đã đặt", không thấy mã băm | Admin |

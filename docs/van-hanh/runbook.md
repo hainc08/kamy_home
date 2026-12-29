@@ -184,7 +184,7 @@ Log có dòng `AI: ...` cho từng lượt (thời gian, lượt đã dùng tron
 
 ## 6d. Khóa cho bot Zalo tra mã hàng (CR-078)
 
-Biến `KAMY_BOT_TOKEN` là khóa để bot Zalo gọi `GET /api/bot/hang`: tra tên, giá lẻ, màu và size còn hàng. Khóa này không vào được phần nào khác. Để trống hoặc ngắn hơn 32 ký tự thì API tắt (trả 404).
+Biến `KAMY_BOT_TOKEN` là khóa để bot Zalo gọi `GET /api/bot/hang` (tra tên, giá lẻ, màu và size còn hàng), `GET /api/bot/cauhinh` (tải nội dung trả lời khách sửa trong app) và `POST /api/bot/trangthai` (báo đang chạy). Khóa này không vào được phần nào khác. Để trống hoặc ngắn hơn 32 ký tự thì API tắt (trả 404).
 
 Bật:
 
@@ -200,6 +200,10 @@ Lộ khóa: tạo khóa mới, thay ở hPanel trước (khóa cũ hết tác d�
 | 404 | Server chưa có khóa, khóa ngắn hơn 32 ký tự, hoặc gọi sai đường dẫn, không phải GET |
 | 401 | Khóa của bot khác khóa trên server |
 | 400 | Thiếu cả `ma` và `tim` |
+
+Nội dung bot trả lời (CR-081): Admin, Chủ shop sửa ở Cài đặt → Bot Zalo, bot nhận trong khoảng một phút, không khởi động lại. Kiểm bot còn sống: xem dòng trạng thái ở đó. "Chưa từng kết nối" ngay sau khi server khởi động lại là bình thường, chờ một phút. Còn ghi mãi thì xem bảng trên và log của bot.
+
+Lần đầu lưu trên app là bot thôi đọc `shop.md`: chép đủ nội dung `shop.md` vào các ô rồi mới lưu.
 
 ## 7. Theo dõi và sự cố
 

@@ -1,6 +1,8 @@
 # Cấu hình bot và khóa API từ app
 
-Đọc [README.md](README.md) trước. Dùng cho cả bot 1 (khách hàng) và bot 2 (chủ shop). Chưa có code.
+Đọc [README.md](README.md) trước. Dùng cho cả bot 1 (khách hàng) và bot 2 (chủ shop).
+
+**Đã làm (CR-081):** cấu hình bot 1 và trạng thái bot 1, tức việc 1 và phần trạng thái của việc 2 ở mục 8; quy tắc đang chạy ghi ở `docs/spec/06-he-thong.md` mục 6.14. **Chưa làm:** người nhận tin bằng mã (BR-CH-07), thanh báo mất tín hiệu ở Trang chủ, hỏi thử, khóa API, cấu hình bot 2.
 
 ## 1. Mục tiêu
 
@@ -14,7 +16,7 @@ Hai phần tách nhau vì mức nguy hiểm khác nhau:
 | Ai sửa | Admin, Chủ shop | **Chỉ Admin** |
 | Xem lại được | Có | Không, chỉ thấy 4 ký tự cuối |
 | Khi lưu | Mật mã và lý do như các thao tác sửa khác | Mật khẩu bảo mật |
-| Lưu ở | `settings/botkhach`, `settings/botchu` | `botkeys`, đã mã hóa |
+| Lưu ở | `botcf/khach`, `botcf/chu` | `botkeys`, đã mã hóa |
 
 ## 2. Cấu hình bot
 
@@ -164,10 +166,10 @@ API-H6 trả khóa thật nên: chỉ GET qua HTTPS, `Cache-Control: no-store`, 
 
 | Nhóm | Nội dung | Gửi về trình duyệt | Sao lưu |
 | --- | --- | --- | --- |
-| `settings/botkhach`, `settings/botchu` | Cấu hình, `v`, 10 bản cũ | Chỉ qua API-H1 | Có |
+| `botcf/khach`, `botcf/chu` | Cấu hình, `v`, 10 bản cũ | Chỉ qua API-H1 | Có |
 | `botkeys` | `{bot}_{ten}`: bản mã, IV, thẻ xác thực, 4 ký tự cuối, at, by, kết quả kiểm | Không | Không |
 
-Không đổi bảng, không đụng dữ liệu cũ. `settings` hiện gửi cho mọi thành viên, nên hai bản cấu hình phải được loại riêng vì có Chat ID nhân viên.
+Không đổi bảng, không đụng dữ liệu cũ. Cấu hình nằm ở nhóm riêng `botcf`, không ở `settings`: `settings` gửi cho mọi thành viên và Admin ghi thẳng được, còn `botcf` chỉ cần chặn một lần ở `canRead` và `SERVER_ONLY`.
 
 ## 7. Tiêu chí nghiệm thu
 
