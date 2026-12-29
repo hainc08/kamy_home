@@ -2,14 +2,14 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 769 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 772 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
 
 ## Kho, mã hàng, phiếu nhập xuất, phiếu sắp hàng, đơn hàng (docs/spec/01)
 
-File `test/ui/a-kho.mjs`, 33 ca.
+File `test/ui/a-kho.mjs`, 36 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -46,6 +46,9 @@ File `test/ui/a-kho.mjs`, 33 ca.
 | KHO-41 | BR-SP-03, CR-016 | Cao | Còn hàng thì không đổi được mã; đổi tên màu thì tồn chi nhánh, hàng ở xưởng, tồn đầu kỳ đổi theo | AO-01 Đen S: Q1 có 10, xưởng may giữ 5; có định mức và dòng tồn đầu kỳ | Mở sửa AO-01, thử đổi thành AO-09; trả mã cũ, đổi màu Đen thành Than → Lưu | Ô mã bị khóa, báo còn ở đâu; Q1 có 10 và xưởng giữ 5 ở màu Than |
 | KHO-42 | CR-016 | Cao | Xóa màu, size còn hàng thì bị chặn | AO-01: Đen còn ở kho tổng; Q1 còn 4 Trắng size M, kho tổng hết Trắng | Sửa AO-01, bỏ màu Trắng → Lưu | Báo màu Trắng còn ở Q1, không hỏi xóa số tồn, mã giữ nguyên |
 | KHO-43 | CR-015 | Cao | Đổi tên màu thì phiếu cũ đổi theo, đổi chéo hai tên cũng đúng | AO-01 hết hàng, màu Đen, Trắng; đơn cũ bán 3 Đen S và 2 Trắng M | Sửa mã: Đen → Trắng, Trắng → Đen → Lưu | Đơn cũ thành 3 Trắng S và 2 Đen M, không trộn |
+| KHO-44a | CR-082 | Cao | Đổi tên màu, thêm màu, đổi tên hàng khi hàng còn ở ô SL tổng: không hỏi xóa, không mất số nào | AO-01: Đen S 5, Trắng 40 chưa chia size; AO-02: Đen −3 ở SL tổng, Trắng S 7 | AO-01: Trắng → Kem rồi lưu; thêm màu Xanh rồi lưu; AO-02: đổi tên hàng rồi lưu | AO-01 vẫn Đen S 5, Kem 40; phiếu cũ thành màu Kem, số lượng, tiền giữ nguyên; AO-02 không đổi số nào |
+| KHO-44b | CR-082 | Cao | Đổi tên màu, thêm màu, đổi tên hàng khi hàng còn ở ô SL tổng: không hỏi xóa, không mất số nào | AO-01: Đen S 5, Trắng 40 chưa chia size; AO-02: Đen −3 ở SL tổng, Trắng S 7 | AO-01: Trắng → Kem rồi lưu; thêm màu Xanh rồi lưu; AO-02: đổi tên hàng rồi lưu | AO-01 vẫn Đen S 5, Kem 40; phiếu cũ thành màu Kem, số lượng, tiền giữ nguyên; AO-02 không đổi số nào |
+| KHO-45 | CR-082, CR-016 | Cao | Xóa màu còn hàng ở ô SL tổng vẫn bị chặn | AO-01 còn 40 Trắng chưa chia size | Sửa mã, bỏ màu Trắng, lưu | Báo còn hàng, không lưu |
 
 ## Khách, NCC, công nợ, thanh toán, chứng từ (docs/spec/02)
 

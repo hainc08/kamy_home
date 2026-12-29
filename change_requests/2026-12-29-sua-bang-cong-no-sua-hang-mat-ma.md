@@ -1,0 +1,65 @@
+# CR-082: Mục 61, 63: sửa ngay trên bảng, hàng sửa, tắt bật mật mã, sửa màu mất tồn
+
+- Ngày yêu cầu: 29/12/2026
+- Người yêu cầu: khách hàng (chủ dự án chuyển lại)
+- Spec đã chốt: Rồi, khách trả lời ngày 29/12/2026 (bảng cuối)
+- Trạng thái dev: Chưa merge vào dev
+
+## Yêu cầu (nguyên văn)
+
+**Mục 61**
+
+> Ở mục bảng mã hàng của tất cả khách hàng nhà cung cấp bên vận chuyển những mục liên quan đến công nợ và chi phí đều có thể sửa trực tiếp số lượng mã hàng đơn giá được để điều chỉnh và thay đổi cho hợp lý, tất cả các mã hàng được điều chỉnh những phiếu nào liên quan sẽ tự cập nhập lại cho đúng với số phiếu ngày hôm đó ví dụ công nợ của mỗi bên nhà may đến cuối tháng bắt đầu xuất sổ phát sinh số lượng và giá bị sai mặc dù hàng đã chuyển trong và làm xong khi sửa lại phiếu của mã hàng bị sửa đấy sẽ tự động theo số liệu mới và sửa của ngày hôm đó tiền tổng nợ lại với nhà phân phối hoặc khách hàng đều sẽ được cộng đổi theo chỗ sửa mọi số lượng đều điều chỉnh nếu tăng lên hoặc giảm đi đều sẽ tự động tăng lên và giảm đi ở khó tồn
+>
+> Khi bấm sửa phải qua 1 lớp mật mã mới sửa được
+>
+> Ở trong thanh cài đặt của chủ shop thêm 1 nút công năng tắt và bật mật mã để khi cần sửa nhiều có thể tắt đi cho dễ làm việc xong việc thì lại bật lên chức năng mật mã đối với các thao tác sửa phiếu và xóa lại bình thường
+>
+> Sau khi hoàn thành đơn nhập hàng chính phẩm từ hoàn thiện về bắt buộc sẽ hiện lên bảng bù trừ thiếu hàng thừa để điều chỉnh bù trừ lại lúc này thêm 1 ô sửa hàng ở gần mục Thiếu hỏng để điền vào đó khi các nhà gia công được điền vào ô sữa thì lập tức số lượng hàng sửa đó sẽ quay lại nhà gia công đó lúc này ở giao diện nhà gia công sẽ hiện lên số hàng sửa đó như bình thường và mã đó xác định sẽ chỉ có thể chuyển về cho xưởng hoàn thiện để hoàn thiện lại lúc này giá cả sẽ không phát sinh thêm trường hợp nhà gia công không hoàn trả lại mã đó hoặc bảo hỏng chủ shop có thể vào bảng mã hàng của nhà gia công đó click vào mã hàng sửa đó và mã hàng sữa đó sẽ hiện lên chữ hỏng trừ tiền và chữ hỏng không trừ tiền nếu bấm vào chữ hỏng không trừ tiền thì mọi số lượng giữ nguyên nếu bấm vào chữ hỏng trừ tiền thì ở bảng ưu tiên sẽ điền số tiền bị trừ và công nợ lưu ý các mã hàng chuyển về nhà gia công để sửa lại sẽ hiện màu khác biệt nổi bật hơn so với bình thường để tiện theo dõi
+>
+> Đổi tên nhân viên: mất lịch sử trả lương và tiền ứng, tháng đã trả lại hiện chưa trả, dễ trả trùng. Sửa: đổi tên luôn trên các khoản cũ.
+
+**Mục 63**
+
+> Khi chuyên công đoạn hàng hoá hoặc chuyển vào hàng chính phẩm, các mã đã được chọn đích danh thì sang màn giao diện bên kia sẽ chỉ hiện các mã đó thôi, kt xem còn lỗi vặt như vậy ở các khâu nào nữa không báo cáo lại
+>
+> Tôi muốn điền và sửa trực tiếp trên bảng mã hàng , đang hơi mất thời gian bởi việc quay lai phiếu để sửa, khi sửa trên bảng mã hàng hệ thống tự sửa lại phiếu và cộng trừ phù hợp
+>
+> Khi  sửa tên mầu  của mã hàng hoặc thêm mầu mới của mã hàng đã có số lượng ở các mầu khác, app đang bắt xoá luôn tất cả số lượng của mầu đó và các mã khác, sửa lai việc này nhé, các phiếu có mầu liên quan từ trước đã được chỉnh sửa từ trước giữ nguyên, coi như phát sinh thêm việc này ko ảnh hưởng gì cả,
+
+## Đã đổi
+
+**Sửa mã hàng không còn mất hàng chưa chia size.** Lỗi có từ bản gốc: lưu form sửa mã thì app chỉ chép tồn theo từng size, bỏ mất số ở ô SL tổng. Đổi tên màu, thêm màu, hay chỉ đổi tên hàng đều bị. App hỏi "Các màu/size bạn đã xóa còn N sản phẩm… sẽ bị xóa khỏi kho", đồng ý là mất số, không có phiếu nào ghi lại.
+
+- Nay ô SL tổng giữ nguyên, đổi tên màu thì đi theo tên mới, không hỏi xóa. Nhóm `giu_sl_tong` trong `HTML_FIXES`.
+- Trang đang mở từ trước bị server từ chối ghi và tự tải lại (`VER` 17).
+- Xóa màu còn hàng vẫn bị chặn như CR-016.
+- Phiếu cũ hiện tên màu mới, số lượng và tiền giữ nguyên (BR-SP-03).
+- Ca kiểm: KHO-44a, KHO-44b, KHO-45.
+
+## Kết quả kiểm tra, chưa sửa
+
+| Việc | Kết quả |
+| --- | --- |
+| Đổi tên nhân viên | Đã đúng từ CR-077: khoản lương, tiền ứng cũ theo tên mới. Bán vải cũng vậy (CR-079) |
+| Tích lô rồi giao: cắt, may, giặt, hoàn thiện | Phiếu chỉ hiện mã đã tích |
+| Tích lô một màu | Phiếu vẫn hiện các màu khác của mã đó. Nút "Tất cả sang…" điền luôn màu không tích |
+| Trang chủ › Nhập hàng thành phẩm | Mở thẳng phiếu, hiện mọi mã đang hoàn thiện, không có bước chọn |
+| Mở phiếu từ mã hàng, "Giao từng phần" | Lọc theo chữ gần giống: mã 8506 kéo theo 8506L |
+| Bảng công nợ khách, nhà cung cấp, vải, NVL | Bấm dòng mở phiếu, sửa được số lượng, giá; chưa sửa ngay trên bảng |
+| Bảng công nợ nhà gia công | Chỉ sửa được tiền công. Số lượng phải xóa phiếu, hàng đã chuyển tiếp thì không xóa được |
+| Phiếu hoàn thiện nhập kho, tiền đã trả nhà gia công | Chưa sửa được, chỉ xóa rồi làm lại |
+
+## Khách trả lời 29/12/2026 (nguyên văn)
+
+> 1. Không sửa theo nhé, chấp nhận thất thoát ở đó, nếu muốn sửa thì tự vào lại lịch sửa của mã đó liên quan rồi tự sửa,
+> 2. Hàng sửa xong sẽ chuyển giao vào thẳng hàng thành phẩm, tiền gia công sẽ tự động tính cho bên hoàn thiện theo giá của lô đó đã được ghi từ trước.
+> 3 .đúng
+> 4. Ok tự bật lại sau 2 giờ hoặc chủ động bật luôn nếu muốn
+
+| Việc | Cách làm đã chốt |
+| --- | --- |
+| Sửa số lượng ở bảng công nợ nhà gia công | Chỉ đổi phiếu đó và công nợ của phiếu đó. Phiếu ở khâu sau và tồn kho giữ nguyên, phần chênh coi là thất thoát, muốn khớp thì tự sửa từng phiếu |
+| Hàng sửa làm xong | Vào thẳng kho thành phẩm. Công hoàn thiện tự tính theo giá đã ghi của lô đó |
+| "Hỏng không trừ tiền" | Công nợ giữ nguyên, hàng rời số nhà gia công đang cầm, shop chịu lỗ |
+| Tắt mật mã | Chỉ Admin, Chủ shop; nhập mật mã để tắt; chỉ tài khoản đó; tự bật lại sau 2 giờ hoặc bấm bật lại bất cứ lúc nào |

@@ -148,3 +148,18 @@ tc("KHO-43", "CR-015", "Cao", "Đổi tên màu thì phiếu cũ đổi theo, đ
   await p.run(async () => { await T.until(() => __ev("MV.length===1")); __ev("editProduct('AO-01')"); await T.sl(250); __ev("{const a=fCol.find(x=>x.orig==='Đen'),b=fCol.find(x=>x.orig==='Trắng');a.name='Trắng';b.name='Đen'}"); await T.sel("#fsave"); await T.asks(2); await T.sl(600); });
   eq(s.all("moves").m1.lines.map((l) => [l.color, l.size, l.qty]), [["Trắng", "S", 3], ["Đen", "M", 2]], "đơn cũ");
 });
+// Hàng chưa chia size nằm ở ô SL tổng (khóa "Trắng__"): form sửa mã phải giữ nguyên (CR-082)
+const SLT = () => { const b = base({ "Đen__S": 5, "Đen__M": 0, "Trắng__": 40 }); b.products["AO-02"] = { ...b.products["AO-01"], code: "AO-02", stock: { "Đen__": -3, "Trắng__S": 7 } }; return { ...b, moves: { m1: move("out", [["Trắng", "S", 2, 200000]]) } }; };
+const suaMa = (p, ma, viec) => p.run(async (ma, v) => { await T.until(() => __ev("permReady&&loaded&&MV.length===1&&!!P['AO-02']"), 9000, "dữ liệu"); __ev(`editProduct('${ma}')`); await T.sl(250);
+  if (v.doi) T.set(`#fcl [data-ci="${v.doi[0]}"]`, v.doi[1]); if (v.them) { T.set("#fcolx", v.them); await T.sel("#fcoladd"); } if (v.ten) T.set("#fname", v.ten);
+  await T.sel("#fsave"); const hoi = await T.asks(2); await T.sl(700); return JSON.stringify(hoi || []); }, ma, viec);
+for (const [n, env] of [["a", {}], ["b", { env: { KAMY_GD: "moi" }, gd: 1 }]]) tc("KHO-44" + n, "CR-082", "Cao", "Đổi tên màu, thêm màu, đổi tên hàng khi hàng còn ở ô SL tổng: không hỏi xóa, không mất số nào", { ...env, seed: SLT(), given: "AO-01: Đen S 5, Trắng 40 chưa chia size; AO-02: Đen −3 ở SL tổng, Trắng S 7", steps: "AO-01: Trắng → Kem rồi lưu; thêm màu Xanh rồi lưu; AO-02: đổi tên hàng rồi lưu", expect: "AO-01 vẫn Đen S 5, Kem 40; phiếu cũ thành màu Kem, số lượng, tiền giữ nguyên; AO-02 không đổi số nào" }, async ({ s, p }) => {
+  const co = (ma) => Object.fromEntries(Object.entries(s.all("products")[ma].stock).filter(([, v]) => v)), hoi = [await suaMa(p, "AO-01", { doi: [1, "Kem"] })];
+  eq(co("AO-01"), { "Đen__S": 5, "Kem__": 40 }, "đổi tên màu"); hoi.push(await suaMa(p, "AO-01", { them: "Xanh" })); eq([co("AO-01"), s.all("products")["AO-01"].colors], [{ "Đen__S": 5, "Kem__": 40 }, ["Đen", "Kem", "Xanh"]], "thêm màu");
+  hoi.push(await suaMa(p, "AO-02", { ten: "Áo hai" })); eq([co("AO-02"), s.all("products")["AO-02"].name], [{ "Đen__": -3, "Trắng__S": 7 }, "Áo hai"], "đổi tên hàng");
+  eq(/sẽ bị xóa khỏi kho/.test(hoi.join()), false, "không hỏi xóa tồn"); eq(s.all("moves").m1.lines.map((l) => [l.color, l.size, l.qty, l.unit]), [["Kem", "S", 2, 200000]], "phiếu cũ");
+});
+tc("KHO-45", "CR-082, CR-016", "Cao", "Xóa màu còn hàng ở ô SL tổng vẫn bị chặn", { seed: SLT(), given: "AO-01 còn 40 Trắng chưa chia size", steps: "Sửa mã, bỏ màu Trắng, lưu", expect: "Báo còn hàng, không lưu" }, async ({ s, p }) => {
+  await p.run(async () => { await T.until(() => __ev("permReady&&loaded&&!!P['AO-02']"), 9000, "dữ liệu"); __ev("editProduct('AO-01')"); await T.sl(250); __ev("fCol.splice(1,1)"); await T.sel("#fsave"); await T.asks(2); await T.sl(600); });
+  eq([s.all("products")["AO-01"].colors, s.all("products")["AO-01"].stock["Trắng__"]], [["Đen", "Trắng"], 40], "giữ nguyên");
+});

@@ -64,7 +64,7 @@ import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./bac
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
 const SHIM = path.join(HERE, "kamy-shim.js");
-const CLIENT_VER = 16; // bằng VER trong kamy-shim.js
+const CLIENT_VER = 17; // bằng VER trong kamy-shim.js
 const PATCH = path.join(HERE, "kamy-patch.js"); // tính năng thêm chạy sau script của app (lý do sửa tồn âm, lịch sử thay đổi)
 const ACC_JS = path.join(HERE, "kamy-tai-khoan.js"); // màn Nhân viên theo tài khoản, giao việc, đăng xuất (bản có đăng nhập)
 const PH_JS = path.join(HERE, "kamy-phieu.js"); // phiếu đã hủy, xóa, sửa (CR-015)
@@ -2146,6 +2146,11 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["Ẩn các mục không dùng</h3><div class=\"hint\" style=\"margin:0 0 8px\">Ẩn với mọi người dùng gian hàng này. Bật lại lúc nào cũng được.", "Ẩn các mục không dùng</h3><div class=\"hint\" style=\"margin:0 0 8px\">Ô có dấu ☑ là mục <b>đang ẩn</b>, áp cho mọi người dùng gian hàng này. Bấm lần nữa để hiện lại."],
   ],
   // CR-055: trong chi nhánh, sửa mã hàng chỉ còn sửa giá bán của chi nhánh đó (hộp giá ở kamy-gia.js). Nhân viên chi nhánh đi đường nào tới form sửa mã cũng ra hộp giá.
+  // CR-082: form sửa mã chỉ chép tồn theo từng size nên bỏ mất hàng chưa chia size (ô SL tổng, khóa "Màu__"). Giữ ô đó theo tên màu mới.
+  giu_sl_tong: [
+    ["if(!row||!zr)lost+=+old[k]||0}", "if(!row||(s&&!zr))lost+=+old[k]||0}"],
+    ["+(c.orig&&z.orig?(+old[K(c.orig,z.orig)]||0):0)}}\n", "+(c.orig&&z.orig?(+old[K(c.orig,z.orig)]||0):0)}const z0=c.orig?old[K(c.orig,'')]:undefined;if(z0!==undefined)st[K(nm,'')]=(st[K(nm,'')]||0)+(+z0||0)}\n"],
+  ],
   sua_gia_cn: [
     ["const ed=(typeof R==='function'?R('p_edit'):perm.products);row.insertAdjacentHTML", "const ed=!!window.kpGia&&kpGia.canBr(id);row.insertAdjacentHTML"],
     ["data-bpe>Sửa mã, màu, size</button>", "data-bpe>💰 Sửa giá bán</button>"],
