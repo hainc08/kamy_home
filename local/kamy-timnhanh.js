@@ -55,7 +55,7 @@ function screens() {
   const L = [], br = here(), add = (k, ic, name, ph, ok, open) => { if (g(ok, false)) L.push({ k: "f|" + k, ic, name, sub: "Mở màn", ph: [name, ...ph], open }); };
   const chung = () => {
     add("hd", "📖", "Hướng dẫn sử dụng", ["hướng dẫn", "cách dùng"], () => true, () => N().openGuide());
-    add("cd", "⚙️", "Cài đặt", ["cỡ chữ", "đổi màu", "tên shop", "mật mã", "ngôn ngữ", "tiếng anh", "đăng xuất", "đổi mật khẩu", "ẩn mục", "ẩn các mục không dùng"], () => true, () => N().openSettings());
+    add("cd", "⚙️", "Cài đặt", ["cỡ chữ", "đổi màu", "tên shop", "thông tin cửa hàng", "số tài khoản", "tiêu đề phiếu bán", "mật mã", "ngôn ngữ", "tiếng anh", "đăng xuất", "đổi mật khẩu", "ẩn mục", "ẩn các mục không dùng"], () => true, () => N().openSettings());
     add("tb", "🔔", "Lịch sử thông báo", ["thông báo"], () => !br, () => N().ntHist());
     add("ud", "🧩", "Ứng dụng hay dùng, máy tính", ["ứng dụng", "máy tính", "tiện ích", "zalo", "gmail", "facebook", "google trang tính", "excel"], () => window.musOpen, () => window.musOpen());
     add("nhac", "🎵", "Nghe nhạc", ["nhạc", "youtube", "mở nhạc"], () => window.musOpen, () => window.musOpen("yt"));

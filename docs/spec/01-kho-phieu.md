@@ -229,7 +229,7 @@ US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then
 
 **Danh sách đơn:** lọc ngày (Hôm nay, 7 ngày, 30 ngày, Tất cả, Chọn ngày), loại (Tất cả, Nhập, Bán / Xuất, Khách trả, Trả NCC, Sửa tồn), chữ (tên, SĐT, ghi chú, mã màu size), "Chỉ đơn còn nợ" (nợ theo phiếu > 0). Hiện tối đa 300 dòng.
 
-**Màn đơn / hóa đơn:** tiêu đề theo Cài đặt hoặc mặc định ("HÓA ĐƠN BÁN HÀNG", "PHIẾU NHẬP HÀNG"…); đơn giá chỉ hiện khi có `k_view`; chỗ ký khi xuất PDF.
+**Màn đơn / hóa đơn:** phiếu bán lấy tiêu đề, số tài khoản, dòng cuối ở Thông tin cửa hàng, mặc định "PHIẾU TẠM TÍNH" (CR-084); phiếu khác theo tên mục trong Cài đặt hoặc mặc định ("PHIẾU NHẬP HÀNG"…); đơn giá chỉ hiện khi có `k_view`; chỗ ký khi xuất PDF.
 
 **In:**
 

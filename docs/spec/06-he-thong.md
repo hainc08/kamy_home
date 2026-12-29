@@ -105,6 +105,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 ## 6.7 Cài đặt
 
 - `settings/app` (Admin, Chủ shop ghi): `names` (đổi tên 12 nhãn: tab phiếu, công đoạn, tiêu đề hóa đơn), `shop {name, addr, phone, logo}`, `theme` (8 màu, mặc định #d81b60), `hide {views[], types[]}` (ẩn phieu, khach, don, tien, baocao, chat và các tab phiếu; giữ ≥ 1), `def {method, colors[], sizes[]}`.
+- **Thông tin cửa hàng (CR-084)**: mục riêng trong Cài đặt, bấm mới mở; Admin, Chủ shop sửa. `shop` thêm `foot` dòng cuối, `bank` số tài khoản, `tSale` tiêu đề phiếu bán (trống: Phiếu tạm tính), `tMove` tiêu đề phiếu chuyển hàng đi chi nhánh (trống: Hàng trung chuyển nội bộ). Áp cho phiếu xem, PDF, giấy nhiệt, cả phiếu cũ và phiếu bán ở chi nhánh. Phiếu chuyển nội bộ không in số tài khoản. Cỡ chữ màn bán, phiếu bán 70–160%, nhớ theo máy, ai cũng chỉnh được. Nút Chép tin nhắn ở phiếu bán chép nội dung phiếu, số còn nợ tính tới lúc bấm.
 - Theo từng máy: ngôn ngữ vi/en/zh; cỡ chữ Nhỏ 0,9 / Vừa 1 / To 1,12 / Rất to 1,25.
 - Đa ngôn ngữ: từ điển có sẵn; phần thiếu "Dịch nốt bằng AI" → `settings/i18n_{lang}`.
 - localStorage (theo máy): bản nháp, cài đặt máy, cache đầu kỳ, câu hỏi AI gần nhất (30), chuông, mốc đã đọc, đếm sai PIN, khổ tem. Nhạc người dùng trong IndexedDB.

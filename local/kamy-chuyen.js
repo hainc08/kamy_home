@@ -45,6 +45,7 @@
     if (t.st === "x_main") return ["Kho tổng xin hủy, chờ chi nhánh trả lời", "r"];
     return t.st === "done" ? ["Hoàn tất", "g"] : ["Đã hủy", ""];
   }
+  const ten = (t) => (t.type === "in" && window.kpCh ? window.kpCh.tieuDe("in") : ""); // CR-084: tiêu đề phiếu chuyển đi chi nhánh, sửa ở Cài đặt
   const title = (t) => (t.type === "in" ? `Kho tổng → ${brN(t.br)}` : `${brN(t.br)} → Kho tổng`);
 
   /* ---------- gửi lên server ---------- */
@@ -123,7 +124,7 @@
     if (["wait_br", "wait_main", "done"].includes(t.st) && mine(w, t) && (!w.boss || w.sell)) btn("cancel", "Hủy phiếu", "g r2");
     const wait = t.st === "wait_br" && !br ? `Đang chờ ${h(brN(t.br))} kiểm hàng và xác nhận.` : (t.st === "wait_main" || t.st === "x_br") && !w.main ? "Đang chờ kho tổng trả lời." : t.st === "x_main" && !br ? `Đang chờ ${h(brN(t.br))} trả lời.` : "";
     return `<div id="kpxd" data-id="${h(id)}" data-st="${t.st}"><button class="btn g s" data-xback data-nopin style="margin-bottom:8px">‹ Phiếu chuyển hàng</button>
-<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">🚚 ${h(title(t))}</h2><div class="hint" style="margin:2px 0 0">${t.type === "back" ? (t.dest === "good" ? "Trả hàng tốt" : "Trả hàng lỗi, hỏng") + " · " : ""}${when(t.at)} · 👤 ${h(t.byName || "")}</div></div><span class="kpxst ${tone}">${lab}</span></div>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><h2 style="margin:0">🚚 ${h(ten(t) || title(t))}</h2><div class="hint" style="margin:2px 0 0">${ten(t) ? h(title(t)) + " · " : ""}${t.type === "back" ? (t.dest === "good" ? "Trả hàng tốt" : "Trả hàng lỗi, hỏng") + " · " : ""}${when(t.at)} · 👤 ${h(t.byName || "")}</div></div><span class="kpxst ${tone}">${lab}</span></div>
 ${t.x && t.st !== "done" ? `<div class="note" style="margin-top:10px">${t.st === "cancel" ? "Đã hủy" : t.x.side === "br" ? "Chi nhánh xin hủy" : "Kho tổng xin hủy"}: <b>${h(t.x.reason)}</b> · 👤 ${h(t.x.byName)} · ${when(t.x.at)}</div>` : ""}
 ${wait ? `<div class="note" style="margin-top:10px">${wait}</div>` : ""}${edit ? '<div class="hint" style="margin:10px 0 0">Đếm hàng rồi sửa cột Nhận nếu khác số gửi.</div>' : ""}
 <div class="wrapx" style="margin-top:10px"><table class="inv-tb"><thead><tr><th>Mã · màu · size</th><th class="r">Gửi</th>${show ? '<th class="r">Nhận</th>' : ""}</tr></thead><tbody>${rows}</tbody></table></div>
@@ -150,7 +151,7 @@ ${t.note ? `<div class="hint">Ghi chú: ${h(t.note)}</div>` : ""}
       const b = e.target.closest("button"); if (!b) return;
       if ("xclose" in b.dataset) return A().close();
       if ("xback" in b.dataset) return list(from || {});
-      if ("xpdf" in b.dataset) return A().exportPdf(docHTML(t, id, true), "Phiếu chuyển hàng " + g(() => A().ono(id), ""), title(t));
+      if ("xpdf" in b.dataset) return A().exportPdf(docHTML(t, id, true), (ten(t) || "Phiếu chuyển hàng") + " " + g(() => A().ono(id), ""), title(t));
       if (b.dataset.xa) await act(id, t, b.dataset.xa, b);
     };
     return true;

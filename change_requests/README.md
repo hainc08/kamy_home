@@ -90,6 +90,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-081](2026-12-28-hai-bot-zalo.md) | 28/12/2026 | Đặc tả hai bot Zalo: trả lời khách hàng, trợ lý chủ shop | Không đổi | Rồi, 28/12/2026 | Chưa merge vào dev, mới có tài liệu |
 | [CR-082](2026-12-29-sua-bang-cong-no-sua-hang-mat-ma.md) | 29/12/2026 | Mục 61, 63: sửa ngay trên bảng công nợ, hàng sửa ở bảng bù trừ, tắt bật mật mã, sửa màu mất tồn | Sửa lỗi mất ô SL tổng; tắt, bật mật mã; chọn đích danh; ô Sửa hàng; sửa trên bảng công nợ nhà gia công, khách, NCC, vận chuyển | Rồi, 29/12/2026 | Đã merge một phần, 29/12/2026 (`9e69729`, `20992c8`) |
 | [CR-083](2026-12-29-kenh-ban-chi-phi-phat-sinh.md) | 29/12/2026 | Mục 65: kênh bán, phí vận chuyển, hoa hồng sale, chiết khấu trên phiếu bán; tồn âm màu đỏ | Tồn âm màu đỏ đã làm; phần còn lại chờ khách trả lời 3 câu |
+| [CR-084](2026-12-29-thong-tin-cua-hang.md) | 29/12/2026 | Mục 66: Thông tin cửa hàng in lên hóa đơn và tin nhắn gửi khách | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -128,6 +129,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-081 | Đã chốt 28/12/2026, có kế hoạch, chủ dự án để làm sau |
 | Chưa xếp đợt | CR-082 | Xong, đã merge vào dev — commit 611a62b, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-083 | Chưa merge vào dev. Tồn âm màu đỏ xong ở máy; kênh bán, chi phí phát sinh chờ khách trả lời |
+| Chưa xếp đợt | CR-084 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

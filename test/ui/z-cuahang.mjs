@@ -1,0 +1,44 @@
+// Thông tin cửa hàng trong Cài đặt, chữ in trên phiếu bán, phiếu chuyển chi nhánh, tin nhắn gửi khách (CR-084 mục 66)
+import { tc, eq, has, yes, base } from "./tc.mjs";
+import { shop, ON, SALES } from "./c-quyen.mjs";
+const B = { by: "demo-owner", byName: "Demo" }, AT = Date.now() - 9e5;
+const l = (qty) => ({ code: "AO-01", color: "Đen", size: "S", qty, unit: 200000, cost: 100000 });
+const SEED = (x) => ({ ...base(), branches: { b1: { name: "Cửa hàng Q1", addr: "12 Lê Lợi", phone: "0909", at: 1 } },
+  moves: { a: { type: "out", reason: "store", partner: "k1", lines: [l(2)], at: AT, ...B }, r: { type: "ret", reason: "", partner: "k1", restock: true, lines: [l(1)], at: AT + 1, ...B } },
+  payments: { y: { partner: "k1", amount: 100000, dir: "in", method: "cash", move: "a", at: AT, ...B } },
+  bmoves: { bn: { br: "b1", type: "in", partner: "", lines: [l(5)], at: AT + 2, ...B }, bb: { br: "b1", type: "out", partner: "k1", lines: [l(1)], at: AT + 3, ...B } },
+  ...(x ? { settings: { app: { shop: x, names: { out: "Bán lẻ" } } } } : {}) });
+const san = (p) => p.run(() => T.until(() => __ev("permReady&&loaded&&!!P['AO-01']&&MV.length===2&&BM.length===2&&BPY&&!!BRS.b1"), 9000, "dữ liệu"));
+const FULL = { name: "Kamy Shop", phone: "0912 345 678", addr: "1 Hàng Bông", foot: "Hẹn gặp lại quý khách", bank: "Vietcombank 0123456789 - Kamy", tSale: "Phiếu giao hàng", tMove: "Phiếu xuất nội bộ" };
+for (const gd of ["", "moi"]) for (const vp of ["pc", "phone"]) tc(`SHP-01${gd ? "m" : "c"}${vp === "pc" ? "a" : "b"}`, "CR-084", "Cao", `Điền Thông tin cửa hàng: phiếu bán, giấy nhiệt, phiếu chi nhánh đổi theo (${gd ? "giao diện mới" : "giao diện cũ"}, ${vp})`, { vp, env: gd ? { KAMY_GD: gd } : {}, ...(gd ? { gd: 1 } : {}), seed: SEED(), given: "Chưa điền gì, có phiếu bán, phiếu trả, phiếu chi nhánh", steps: "Cài đặt → Thông tin cửa hàng → điền đủ → Lưu; mở từng phiếu", expect: "Mặc định là Phiếu tạm tính, Hàng trung chuyển nội bộ; lưu xong mọi phiếu bán đổi tiêu đề, có số tài khoản, dòng cuối; phiếu trả giữ nguyên" }, async ({ s, p }) => {
+  await san(p);
+  const doc = () => p.run(async () => { const o = {}, x = (c) => { __ev(c); return T.text("#sh .inv"); }; o.ban = x("viewOrder('a')"); o.tra = x("viewOrder('r')"); o.cnb = x("brDoc('bb')"); o.cnn = x("brDoc('bn')");
+    const d = document.createElement("div"); d.innerHTML = __ev("temBill(MV.find(m=>m.id==='a'))"); o.tem = d.textContent; d.innerHTML = __ev("temBill(BM.find(m=>m.id==='bb'))"); o.temcn = d.textContent; __ev("close()"); return o; });
+  let d = await doc();
+  for (const k of ["ban", "cnb", "tem", "temcn"]) has(d[k], /PHIẾU TẠM TÍNH/, k + " mặc định"); has(d.cnn, /HÀNG TRUNG CHUYỂN NỘI BỘ/, "phiếu chuyển mặc định"); has(d.tem, /Cảm ơn quý khách!/, "giấy nhiệt mặc định"); yes(!/Chuyển khoản:/.test(d.ban), "chưa điền mà có số tài khoản");
+  await p.run(async (F) => { __ev("openSettings()"); await T.sl(300); const e = T.q("#sh .kpch"); if (e.open) throw new Error("mục mở sẵn"); T.q("#sh .kpch>summary").click(); await T.sl(200); for (const [k, v] of Object.entries(F)) T.set(`#sh [data-sh=${k}]`, v); await T.sl(100); }, FULL);
+  if (process.env.SHOT) { await p.run(() => T.q("#sh .kpch").scrollIntoView()); await p.shot(`${process.env.SHOT}/shp-cd-${gd || "cu"}-${vp}.png`); }
+  await p.run(async () => { await T.sel("#sh [data-setok]"); await T.toast(/Đã lưu cài đặt/); }); eq(s.all("settings").app.shop, FULL, "đã lưu");
+  d = await doc();
+  for (const k of ["ban", "cnb", "tem", "temcn"]) { has(d[k], /PHIẾU GIAO HÀNG/, k); has(d[k], /Chuyển khoản: Vietcombank 0123456789 - Kamy/, k); has(d[k], /Hẹn gặp lại quý khách/, k); has(d[k], /Kamy Shop/, k); }
+  has(d.cnn, /PHIẾU XUẤT NỘI BỘ/, "phiếu chuyển"); yes(!/Vietcombank/.test(d.cnn), "phiếu chuyển có số tài khoản"); yes(!/Vietcombank|GIAO HÀNG/.test(d.tra), "phiếu trả bị đổi"); has(d.temcn, /12 Lê Lợi/, "địa chỉ chi nhánh");
+  if (process.env.SHOT) { await p.run(() => { __ev("viewOrder('a')"); }); await p.shot(`${process.env.SHOT}/shp-ban-${gd || "cu"}-${vp}.png`); }
+});
+tc("SHP-02", "CR-084", "Cao", "Cỡ chữ: lưu ngay ở máy, phiếu bán, màn bán và PDF to theo, phiếu khác giữ nguyên", { seed: SEED(FULL), okErr: /./, given: "Cỡ 100%", steps: "Kéo lên 150% → Đóng → mở phiếu bán, phiếu trả, màn bán, màn nhập; xuất PDF", expect: "Không hỏi thay đổi chưa lưu; chỉ phiếu bán, màn bán to 1,5 lần; tải lại vẫn nhớ" }, async ({ p }) => {
+  await san(p); const z = () => p.run(async () => { const g = (s) => +getComputedStyle(T.q(s)).zoom, o = []; __ev("viewOrder('a')"); o.push(g("#sh .inv")); __ev("viewOrder('r')"); o.push(g("#sh .inv")); __ev("brDoc('bb')"); o.push(g("#sh .inv")); __ev("close()"); __ev("show('phieu')"); __ev("setType('out')"); o.push(g("#v-phieu")); __ev("setType('in')"); o.push(g("#v-phieu")); __ev("brNew('out','b1')"); await T.sl(200); o.push(g("#bsw")); __ev("brNew('in','b1')"); await T.sl(200); o.push(g("#bsw")); __ev("sheetDirty=false;close()"); return o; });
+  eq(await z(), [1, 1, 1, 1, 1, 1, 1], "trước");
+  await p.run(async () => { __ev("openSettings()"); await T.sl(300); T.q("#sh .kpch>summary").click(); await T.sl(100); T.set("#kpfs", "150"); await T.sl(100); if (T.text("#kpfsv") !== "150%") throw new Error(T.text("#kpfsv")); await T.sel("#sh [data-x]"); await T.sl(300); if (document.querySelector("#ov").classList.contains("on")) throw new Error("bị hỏi hoặc chưa đóng"); });
+  eq(await z(), [1.5, 1, 1.5, 1.5, 1, 1.5, 1], "sau");
+  const f = await p.run(() => { const d = document.createElement("div"); d.className = "pdfdoc"; d.innerHTML = __ev("invoiceHTML(MV.find(m=>m.id==='a'))+invoiceHTML(MV.find(m=>m.id==='r'))"); document.body.appendChild(d); const g = () => [...d.querySelectorAll(".inv-t")].map((e) => parseFloat(getComputedStyle(e).fontSize)); const a = g(); kpCh.phong(d, ".kpban"); const b = g(), zz = +getComputedStyle(d.querySelector(".kpban")).zoom, tran = d.querySelector(".kpban").scrollWidth - d.querySelector(".kpban").clientWidth; d.remove(); return [b[0] / a[0], b[1] / a[1], zz, tran <= 1]; });
+  eq(f, [1.5, 1, 1, true], "bản PDF: phiếu bán, phiếu trả, zoom, không tràn"); await p.open(); await san(p); eq((await z())[0], 1.5, "tải lại");
+  if (process.env.SHOT) { await p.run(async () => { __ev("show('phieu')"); __ev("setType('out')"); __ev("addLine('AO-01')"); await T.sl(400); }); await p.shot(process.env.SHOT + "/shp-manban-150.png"); }
+});
+tc("SHP-03", "CR-084", "Cao", "Chép tin nhắn gửi khách: đủ mã, tiền, còn nợ, số tài khoản", { seed: SEED(FULL), given: "Phiếu 2 cái 200.000, đã trả 100.000, sau đó trả lại 1 cái", steps: "Mở phiếu bán → Chép tin nhắn; mở phiếu bán chi nhánh → Chép tin nhắn; mở phiếu trả", expect: "Nội dung đúng số; phiếu trả không có nút" }, async ({ p }) => {
+  await san(p); const c = await p.run(async () => { const o = []; navigator.clipboard.writeText = async (t) => { o.push(t); }; __ev("viewOrder('a')"); await T.sel("#sh [data-kptin]"); await T.toast(/Đã chép/); __ev("brDoc('bb')"); await T.sel("#sh [data-kptin]"); await T.sl(200); __ev("viewOrder('r')"); o.push(!!T.q("#sh [data-kptin]")); return o; });
+  for (const x of ["Kamy Shop\nPhiếu giao hàng", "Khách: Khách Một\n\n- AO-01 Đen S: 2 x 200.000 = 400.000\n\nTổng số lượng: 2\nTổng tiền: 400.000 đ\nĐã trả: 100.000 đ\nĐã trừ thêm sau đó: 200.000 đ\nCòn nợ: 100.000 đ\nChuyển khoản: Vietcombank 0123456789 - Kamy\nHẹn gặp lại quý khách\nSĐT: 0912 345 678"]) has(c[0], x, "tin nhắn"); has(c[1], "Còn nợ: 200.000 đ", "phiếu chi nhánh"); eq(c[2], false, "phiếu trả có nút");
+});
+tc("SHP-04", "CR-084", "Cao", "Nhân viên chỉ chỉnh được cỡ chữ; phiếu đang chờ chuyển mang tiêu đề mới", { ...ON, raw: true, ms: 90000, given: "Nhân viên bán hàng", steps: "Mở Cài đặt → Thông tin cửa hàng; Admin chuyển hàng sang Q1", expect: "Các ô khóa, cỡ chữ kéo được; phiếu chờ ghi Hàng trung chuyển nội bộ" }, async ({ s, page }) => {
+  const { own, nv } = await shop(s, SALES); await s.post("/api/set", { c: "branches", id: "b1", data: { name: "Cửa hàng Q1", staff: [], at: 1 } }, own);
+  const q = await page({ cookie: nv }), r = await q.run(async () => { await T.until(() => __ev("permReady&&loaded"), 9000, "dữ liệu"); __ev("openSettings()"); await T.sl(400); T.q("#sh .kpch>summary").click(); await T.sl(100); return [T.qa("#sh .kpch [data-sh]").every((e) => e.disabled), T.q("#kpfs").disabled, !!T.q("#sh [data-logo]"), !!T.q("#kpfs").closest(".lock")]; }); eq(r, [true, false, false, false], "ô khóa, cỡ chữ, logo, vùng khóa");
+  const p = await page({ cookie: own }); await p.run(() => T.until(() => __ev("!!BRS.b1&&!!P['AO-01']"), 9000, "dữ liệu")); await p.run((o) => T.br(o), { type: "in", cells: { "Đen|S": 5 } }); const id = s.list("transfers")[0].id; await p.run((id) => T.xfOpen(id), id); has(await p.run(() => T.text("#kpxd h2")), /Hàng trung chuyển nội bộ/, "tiêu đề phiếu chờ"); has(await p.run(() => T.text("#kpxd")), /Kho tổng → Cửa hàng Q1/, "nơi nhận");
+});

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 800 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 807 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -676,6 +676,20 @@ File `test/ui/z-congno.mjs`, 8 ca.
 | CNO-06 | CR-069 | Cao | Mọi màn hiện cùng một số nợ của từng người | Khách, NCC hàng, NCC NVL, xưởng, khách chi nhánh đều đang nợ | Mở lần lượt danh bạ, chi tiết, tổng công nợ, Vốn thực tế | Cùng một số |
 | CNO-07 | CR-069 | Cao | Ô Đã trả ngay lớn hơn tổng phiếu mua NVL, nhập vải: báo, không tự cắt bớt | Mua 10 cuộn 200.000, đã trả đủ | Sửa phiếu còn 5 cuộn, giữ số đã trả 200.000, Lưu; rồi sửa Đã trả thành 100.000 | Lần đầu báo số trả lớn hơn tiền hàng, phiếu giữ nguyên; lần sau lưu được |
 | CNO-08 | CR-069 | Cao | Đổi khách trên phiếu đã lưu, thanh toán ngay trên phiếu mua, bán và trả vải theo cây | Kho, NVL, vải có sẵn | Bán nợ khách một rồi đổi sang khách hai; mua chỉ nợ, bấm Thanh toán, sửa thêm số lượng, xóa, khôi phục; bán vải, trả vải, xóa, khôi phục | Nợ chuyển đúng người, quỹ và nợ đúng từng bước |
+
+## Thông tin cửa hàng trong Cài đặt, chữ in trên phiếu bán, phiếu chuyển chi nhánh, tin nhắn gửi khách (CR-084 mục 66)
+
+File `test/ui/z-cuahang.mjs`, 7 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SHP-01ca | CR-084 | Cao | Điền Thông tin cửa hàng: phiếu bán, giấy nhiệt, phiếu chi nhánh đổi theo (giao diện cũ, pc) | Chưa điền gì, có phiếu bán, phiếu trả, phiếu chi nhánh | Cài đặt → Thông tin cửa hàng → điền đủ → Lưu; mở từng phiếu | Mặc định là Phiếu tạm tính, Hàng trung chuyển nội bộ; lưu xong mọi phiếu bán đổi tiêu đề, có số tài khoản, dòng cuối; phiếu trả giữ nguyên |
+| SHP-01cb | CR-084 | Cao | Điền Thông tin cửa hàng: phiếu bán, giấy nhiệt, phiếu chi nhánh đổi theo (giao diện cũ, phone) | Chưa điền gì, có phiếu bán, phiếu trả, phiếu chi nhánh | Cài đặt → Thông tin cửa hàng → điền đủ → Lưu; mở từng phiếu | Mặc định là Phiếu tạm tính, Hàng trung chuyển nội bộ; lưu xong mọi phiếu bán đổi tiêu đề, có số tài khoản, dòng cuối; phiếu trả giữ nguyên |
+| SHP-01ma | CR-084 | Cao | Điền Thông tin cửa hàng: phiếu bán, giấy nhiệt, phiếu chi nhánh đổi theo (giao diện mới, pc) | Chưa điền gì, có phiếu bán, phiếu trả, phiếu chi nhánh | Cài đặt → Thông tin cửa hàng → điền đủ → Lưu; mở từng phiếu | Mặc định là Phiếu tạm tính, Hàng trung chuyển nội bộ; lưu xong mọi phiếu bán đổi tiêu đề, có số tài khoản, dòng cuối; phiếu trả giữ nguyên |
+| SHP-01mb | CR-084 | Cao | Điền Thông tin cửa hàng: phiếu bán, giấy nhiệt, phiếu chi nhánh đổi theo (giao diện mới, phone) | Chưa điền gì, có phiếu bán, phiếu trả, phiếu chi nhánh | Cài đặt → Thông tin cửa hàng → điền đủ → Lưu; mở từng phiếu | Mặc định là Phiếu tạm tính, Hàng trung chuyển nội bộ; lưu xong mọi phiếu bán đổi tiêu đề, có số tài khoản, dòng cuối; phiếu trả giữ nguyên |
+| SHP-02 | CR-084 | Cao | Cỡ chữ: lưu ngay ở máy, phiếu bán, màn bán và PDF to theo, phiếu khác giữ nguyên | Cỡ 100% | Kéo lên 150% → Đóng → mở phiếu bán, phiếu trả, màn bán, màn nhập; xuất PDF | Không hỏi thay đổi chưa lưu; chỉ phiếu bán, màn bán to 1,5 lần; tải lại vẫn nhớ |
+| SHP-03 | CR-084 | Cao | Chép tin nhắn gửi khách: đủ mã, tiền, còn nợ, số tài khoản | Phiếu 2 cái 200.000, đã trả 100.000, sau đó trả lại 1 cái | Mở phiếu bán → Chép tin nhắn; mở phiếu bán chi nhánh → Chép tin nhắn; mở phiếu trả | Nội dung đúng số; phiếu trả không có nút |
+| SHP-04 | CR-084 | Cao | Nhân viên chỉ chỉnh được cỡ chữ; phiếu đang chờ chuyển mang tiêu đề mới | Nhân viên bán hàng | Mở Cài đặt → Thông tin cửa hàng; Admin chuyển hàng sang Q1 | Các ô khóa, cỡ chữ kéo được; phiếu chờ ghi Hàng trung chuyển nội bộ |
 
 ## CR-041: cước nhập vải nợ bên vận chuyển riêng; nợ nhà cung cấp vải bằng tệ hiện cả tệ và đồng
 
