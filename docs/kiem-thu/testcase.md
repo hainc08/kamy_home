@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 796 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 800 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -575,6 +575,17 @@ File `test/ui/z-ai.mjs`, 5 ca.
 | AI-04 | CR-035 | Cao | Gửi ảnh phiếu: ảnh tới AI, phiếu nhập được điền sẵn | Một ảnh PNG đính kèm ở ô tìm | Đính kèm ảnh, gõ “nhap theo anh phieu” rồi gửi | AI nhận đúng một ảnh; phiếu nhập có 7 cái, chưa lưu |
 | AI-05 | CR-035 | Vừa | Trò chuyện: chữ hiện dần; công cụ trong mục Nghe nhạc chạy được | Đã bật AI | Gọi trò chuyện; hỏi “nhac nhe” | Trả lời đủ câu; công cụ mở nhạc được gọi |
 | AI-06 | CR-035 | Vừa | Lệnh “thêm nhân viên” mở màn Nhân viên và chỉ chỗ làm, không lỗi | Đã bật AI | Gõ “them nhan vien a” | Màn Nhân viên và lời nhắc |
+
+## Tồn âm hiện số âm, chữ đỏ ở ô màu × size và ở tổng của mã (CR-083 mục 65)
+
+File `test/ui/z-am.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| AM-01ca | CR-083 | Cao | Tồn âm: số âm màu đỏ ở kho, chi tiết mã, phiếu bán, chi nhánh (giao diện cũ, pc) | AO-01: Đen S −3, Đen M 1, Trắng SL tổng −4; chi nhánh âm Đen S | Mở Kho, chi tiết mã, phiếu bán, mã ở chi nhánh | Ô âm hiện −3, −4 màu đỏ; tổng −6 màu đỏ |
+| AM-01cb | CR-083 | Cao | Tồn âm: số âm màu đỏ ở kho, chi tiết mã, phiếu bán, chi nhánh (giao diện cũ, phone) | AO-01: Đen S −3, Đen M 1, Trắng SL tổng −4; chi nhánh âm Đen S | Mở Kho, chi tiết mã, phiếu bán, mã ở chi nhánh | Ô âm hiện −3, −4 màu đỏ; tổng −6 màu đỏ |
+| AM-01ma | CR-083 | Cao | Tồn âm: số âm màu đỏ ở kho, chi tiết mã, phiếu bán, chi nhánh (giao diện mới, pc) | AO-01: Đen S −3, Đen M 1, Trắng SL tổng −4; chi nhánh âm Đen S | Mở Kho, chi tiết mã, phiếu bán, mã ở chi nhánh | Ô âm hiện −3, −4 màu đỏ; tổng −6 màu đỏ |
+| AM-01mb | CR-083 | Cao | Tồn âm: số âm màu đỏ ở kho, chi tiết mã, phiếu bán, chi nhánh (giao diện mới, phone) | AO-01: Đen S −3, Đen M 1, Trắng SL tổng −4; chi nhánh âm Đen S | Mở Kho, chi tiết mã, phiếu bán, mã ở chi nhánh | Ô âm hiện −3, −4 màu đỏ; tổng −6 màu đỏ |
 
 ## Ẩn phần sản xuất, vải, nguyên vật liệu cho shop chỉ mua bán (CR-075)
 

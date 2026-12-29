@@ -24,6 +24,7 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 
 ## Để sau: chờ khách trả lời
 
+- [ ] Mục 65: kênh bán, phí vận chuyển, hoa hồng sale, chiết khấu trên phiếu bán: 3 câu ở cuối file CR-083.
 - [ ] Lương chưa trả có tính vào chi phí của tháng không (CR-077, CR-079).
 - [ ] Ngày công mặc định một tháng là 26 hay 30 (CR-077).
 - [ ] Khóa máy sau 15 phút không dùng, email báo cáo hằng ngày: có cần không (CR-003).

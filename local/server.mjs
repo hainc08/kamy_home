@@ -2219,6 +2219,18 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["if(l.to==='KHO')addD(D,l.code,l.color,l.size,-l.qty);const r=await stockApply(D,{});if(r.short)return toast(shortMsg(r.short),6000);if(d.moveId)", "if(l.to==='KHO')addD(D,l.code,l.color,l.size,-(l.kq??l.qty));const r=await stockApply(D,{});if(r.short)return toast(shortMsg(r.short),6000);if(d.moveId)"],
     ["o.q+=q;o.v+=q*c}else P_(l.to,", "const kq=+l.kq||q;o.q+=kq;o.v+=kq*c}else P_(l.to,"],
   ],
+  // CR-083 (mục 65): từng ô âm đã đỏ sẵn, số tổng của mã âm thì chưa. Kho, chi tiết mã, danh sách mã ở chi nhánh.
+  ton_am: [
+    ["còn <b style=\"color:var(--ink)\">${total(p)}</b>", "còn <b${total(p)<0?' class=\"negc\"':''} style=\"color:var(--ink)\">${total(p)}</b>"],
+    ["\"tt\">Còn <b>${total(p)}</b>", "\"tt\">Còn <b${total(p)<0?' class=\"negc\"':''}>${total(p)}</b>"],
+    ["<b>${brSum(S[c])}</b><button class=\"brsua\"", "<b${brSum(S[c])<0?' class=\"negc\"':''}>${brSum(S[c])}</b><button class=\"brsua\""],
+    ["Tồn ở ${esc(brName(id))}: ${brSum(S)} cái</h3>", "Tồn ở ${esc(brName(id))}: <span${brSum(S)<0?' class=\"negc\"':''}>${brSum(S)}</span> cái</h3>"],
+    ["Kho chính phẩm: ${total(p)} cái</h3>", "Kho chính phẩm: <span${total(p)<0?' class=\"negc\"':''}>${total(p)}</span> cái</h3>"],
+    ["${L.length} chi nhánh: ${all.toLocaleString('vi-VN')} cái</b>", "${L.length} chi nhánh: <span${all<0?' class=\"negc\"':''}>${all.toLocaleString('vi-VN')}</span> cái</b>"],
+    ["các chi nhánh: ${all.toLocaleString('vi-VN')} cái</b>", "các chi nhánh: <span${all<0?' class=\"negc\"':''}>${all.toLocaleString('vi-VN')}</span> cái</b>"],
+    ["has.map(x=>`<h3 style=\"margin:10px 0 6px\">🏬 ${esc(x.b.name)}: ${x.n} cái</h3>", "has.map(x=>`<h3 style=\"margin:10px 0 6px\">🏬 ${esc(x.b.name)}: <span${x.n<0?' class=\"negc\"':''}>${x.n}</span> cái</h3>"],
+    ["some(v=>v)).map(x=>`<h3 style=\"margin:10px 0 6px\">🏬 ${esc(x.b.name)}: ${x.n} cái</h3>", "some(v=>v)).map(x=>`<h3 style=\"margin:10px 0 6px\">🏬 ${esc(x.b.name)}: <span${x.n<0?' class=\"negc\"':''}>${x.n}</span> cái</h3>"],
+  ],
   // CR-082: form sửa mã chỉ chép tồn theo từng size nên bỏ mất hàng chưa chia size (ô SL tổng, khóa "Màu__"). Giữ ô đó theo tên màu mới.
   giu_sl_tong: [
     ["if(!row||!zr)lost+=+old[k]||0}", "if(!row||(s&&!zr))lost+=+old[k]||0}"],

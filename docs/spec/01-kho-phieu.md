@@ -73,6 +73,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 
 **Tổng thực tế một mã (CR-007):** người có quyền Xem sản xuất (`m_view`) thấy trên thẻ mã, ở bảng gợi ý mã và ở ô Gõ mã hàng khu sản xuất một dòng gọn "Kho 40 · Chi nhánh 25 · Đang chuyển 10 · Đang làm 230 · Chờ cắt 120 · Tổng thực tế 305"; khâu bằng 0 thì ẩn, chỉ có kho chính thì không hiện dòng. Chi tiết mã có bảng "Hàng đang ở đâu" và bảng theo màu (nơi đang cầm, màu, số). Luật ở `local/tong.mjs`, màn hình `local/kamy-tong.js`; chỉ đổi phần hiển thị.
 - BR-SP-13. Đang làm = đã cắt chưa giao (kho cắt nháp CUT) + mọi xưởng đang cầm, gồm công đoạn tự tạo. Tổng thực tế = kho chính + chi nhánh + đang chuyển + đang làm. Chờ cắt (phiếu cắt `open`) để dòng riêng, không cộng. Phiếu cắt đã xóa, hàng hao hụt, lỗi không tính. Số âm hiện màu đỏ.
+- BR-SP-13b. Tồn âm hiện đúng số âm, chữ đỏ: ở ô màu × size và ở số tổng của mã (Kho, chi tiết mã, phiếu bán, chi nhánh). [CR-083]
 - BR-SP-14. Còn hàng đã cắt chưa giao thì luôn có nhắc màu cam. Dòng phiếu cắt ghi số trên phiếu, số đã cắt, số chưa giao (số chưa giao của từng màu chia cho phiếu cắt xong gần nhất trước); dòng Chờ cắt ghi số trên phiếu, người cắt, tình trạng (chưa làm, đang cắt). Bấm vào mở phiếu cắt.
 - BR-SP-15. Nhân viên chi nhánh chỉ thấy số kho chính và chi nhánh mình. Không có `m_view` thì thấy như cũ.
 - US-SP-13. Given phiếu cắt A01 120 cái chưa cắt, When tìm A01, Then thấy "Chờ cắt 120", Tổng thực tế không đổi; báo đã cắt 118 thì Chờ cắt mất, "Đã cắt, chưa giao" 118, Tổng thực tế tăng 118.
