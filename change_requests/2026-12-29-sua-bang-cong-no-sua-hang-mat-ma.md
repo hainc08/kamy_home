@@ -37,6 +37,14 @@
 - Phiếu cũ hiện tên màu mới, số lượng và tiền giữ nguyên (BR-SP-03).
 - Ca kiểm: KHO-44a, KHO-44b, KHO-45.
 
+**Tắt, bật mật mã.** Cài đặt có thẻ "Tạm tắt mật mã", chỉ Admin và Chủ shop thấy.
+
+- Tắt luôn phải gõ mật mã. Trong 2 giờ, tài khoản đó sửa, hủy, xóa không bị hỏi mật mã và lý do; tài khoản khác không đổi.
+- Tự bật lại sau 2 giờ, khi bấm "Bật lại mật mã", khi đổi mật mã, hoặc khi server khởi động lại.
+- Lịch sử chỉnh sửa vẫn ghi đủ, lý do là "Đang tắt mật mã".
+- Xóa lịch sử vẫn hỏi mật mã. Phần Bán vải có mật mã riêng, không đổi.
+- API `POST /api/pin/off`, luật ở `local/guard.mjs`. Ca kiểm: LD-20a, LD-20b, LD-21.
+
 ## Kết quả kiểm tra, chưa sửa
 
 | Việc | Kết quả |

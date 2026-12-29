@@ -140,3 +140,12 @@ test("tạo lại mã NVL trùng mã đã xóa không phải là khôi phục, t
   assert.equal(isRestore("mats", "VAI01", { code: "VAI01", name: "Đũi", price: 5 }, db), false);
   assert.equal(isRestore("mats", "VAI01", d, db), true);
 });
+
+test("tắt mật mã: chỉ tài khoản đó, tự bật lại sau 2 giờ, bật lại hoặc đổi mật mã thì hết ngay (CR-082)", () => {
+  const { c, g } = clock();
+  assert.equal(g.off("u1"), 0);
+  g.setOff("u1"); assert.equal(g.off("u1"), 120 * MIN); assert.equal(g.off("u2"), 0);
+  c.t += 119 * MIN; assert.equal(g.off("u1"), MIN); c.t += MIN; assert.equal(g.off("u1"), 0);
+  g.setOff("u1"); g.setOn("u1"); assert.equal(g.off("u1"), 0);
+  g.setOff("u1"); g.relock(); assert.equal(g.off("u1"), 0);
+});

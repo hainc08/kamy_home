@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 772 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 775 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -298,7 +298,7 @@ File `test/ui/l-taikhoan.mjs`, 26 ca.
 
 ## Mật mã và lý do khi sửa, hủy, xóa; màn Lịch sử chỉnh sửa; xóa lịch sử (CR-005, CR-010)
 
-File `test/ui/m-matma.mjs`, 21 ca.
+File `test/ui/m-matma.mjs`, 24 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -323,6 +323,9 @@ File `test/ui/m-matma.mjs`, 21 ca.
 | SU-06 | CR-010 | Cao | Xóa tất cả lịch sử: tải về trước, cần mật khẩu bảo mật | Đã hủy một phiếu có lý do | Đặt mật khẩu bảo mật; Xóa tất cả → tải về → sai mật khẩu → đúng | File tải có đủ dòng; sai thì không xóa; đúng thì chỉ còn dấu vết |
 | SU-07 | CR-005 | Vừa | Bố cục màn lịch sử ở 360 px | Đã hủy một phiếu có lý do | Mở lịch sử | Không tràn ngang |
 | SU-08 | CR-005 | Vừa | Bố cục màn lịch sử ở 1440 px | Đã hủy một phiếu có lý do | Mở lịch sử | Không tràn ngang |
+| LD-20a | CR-082 | Cao | Chủ shop tắt mật mã trong Cài đặt: hủy phiếu không hỏi gì; bật lại thì hỏi như cũ; nhân viên không có nút | Admin, một Chủ shop, đã đặt mật mã | Chủ shop mở Cài đặt › Tắt mật mã 2 giờ, gõ sai rồi gõ đúng; hủy đơn a; Bật lại mật mã; hủy đơn b | Gõ sai thì báo; đơn a hủy ngay, lịch sử ghi Đang tắt mật mã; đơn b hiện hộp mật mã |
+| LD-20b | CR-082 | Cao | Chủ shop tắt mật mã trong Cài đặt: hủy phiếu không hỏi gì; bật lại thì hỏi như cũ; nhân viên không có nút | Admin, một Chủ shop, đã đặt mật mã | Chủ shop mở Cài đặt › Tắt mật mã 2 giờ, gõ sai rồi gõ đúng; hủy đơn a; Bật lại mật mã; hủy đơn b | Gõ sai thì báo; đơn a hủy ngay, lịch sử ghi Đang tắt mật mã; đơn b hiện hộp mật mã |
+| LD-21 | CR-082 | Vừa | Nhân viên không thấy nút tắt mật mã | Nhân viên bán hàng | Mở Cài đặt | Không có thẻ Tạm tắt mật mã |
 
 ## Chuyển hàng hai bên xác nhận (CR-004, docs/spec/04 mục 4.1): hai máy, đăng nhập thật, bấm nút như người dùng
 

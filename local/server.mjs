@@ -23,7 +23,7 @@ import { checkConfig, effectiveEnv } from "./config-check.mjs";
 import { hashPw } from "./auth.mjs";
 import { ROLES, MEMBER, WORKER, NO_STAFF, VAI_ROLES, RIGHT_KEYS, SPLIT, fillRights, cleanRights, overGrant, staffDoc, normUser, checkUser, checkEmail, checkPw, migrateAccounts } from "./accounts.mjs";
 import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.mjs";
-import { needTicket, checkHash, makeGuard, autoColl, freeColl, isRestore } from "./guard.mjs";
+import { needTicket, checkHash, makeGuard, OFF_WHY, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
 import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, frtBad, frtSync } from "./vanchuyen.mjs";
@@ -195,19 +195,38 @@ const pinSerial = (fn) => { const p = pinChain.then(fn); pinChain = p.catch(() =
 async function pinTicket(req, u, b) {
   const sid = sidOf(req), d = db.pin?.main;
   if (!d?.hash) return [409, { error: "pin-unset" }];
+  if (b.strict !== true && pinOff(u)) return [200, { ticket: guard.issue(sid, u.uid, OFF_WHY, true), free: guard.free(sid), off: pinOff(u) }];
   const wait = guard.locked(u.uid);
   if (wait) return [423, { error: "pin-locked", wait }];
   const r = typeof b.reason === "string" ? b.reason.trim() : "";
   if (!r || r.length > 300) return [400, { error: "reason" }];
-  if (!guard.free(sid)) {
-    if (!b.pin) return [403, { error: "pin-needed" }];
-    if (!(await checkHash(String(b.pin).slice(0, 50), d))) {
-      const f = guard.fail(u.uid);
-      return f.wait ? [423, { error: "pin-locked", wait: f.wait }] : [403, { error: "pin-wrong", left: f.left }];
-    }
-    guard.reset(u.uid); guard.passed(sid);
+  if (!guard.free(sid) || (b.strict === true && pinOff(u))) {
+    const bad = await pinBad(u, b.pin, d);
+    if (bad) return bad;
+    guard.passed(sid);
   }
   return [200, { ticket: guard.issue(sid, u.uid, r), free: guard.free(sid) }];
+}
+async function pinBad(u, pin, d) {
+  if (!pin) return [403, { error: "pin-needed" }];
+  if (!(await checkHash(String(pin).slice(0, 50), d))) {
+    const f = guard.fail(u.uid);
+    return f.wait ? [423, { error: "pin-locked", wait: f.wait }] : [403, { error: "pin-wrong", left: f.left }];
+  }
+  guard.reset(u.uid);
+}
+// Tạm tắt mật mã (CR-082): Admin, Chủ shop, cho riêng tài khoản đó, tự bật lại sau 2 giờ. Tắt luôn phải nhập mật mã, kể cả vừa nhập xong.
+const pinOff = (u) => (canManageStaff(u) ? guard.off(u.uid) : 0);
+async function pinSwitch(u, b) {
+  if (!canManageStaff(u)) return [403, { error: "permission-denied" }];
+  if (b.off !== true) { guard.setOn(u.uid); return [200, { off: 0 }]; }
+  const d = db.pin?.main, wait = guard.locked(u.uid);
+  if (!d?.hash) return [409, { error: "pin-unset" }];
+  if (wait) return [423, { error: "pin-locked", wait }];
+  const bad = await pinBad(u, b.pin, d);
+  if (bad) return bad;
+  guard.setOff(u.uid);
+  return [200, { off: guard.off(u.uid) }];
 }
 
 // Các dòng lịch sử được chọn, kèm dòng khác của cùng một lần bấm (cùng người, cùng act, cách nhau dưới 20 giây): màn hình có thể đang ẩn phần app tự cập nhật.
@@ -2786,7 +2805,13 @@ const server = http.createServer(async (req, res) => {
       if (u.owner && bulk === true) tgTouch(c, u, true);
       return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
     }
-    if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)) }) : send(res, 403, { error: "permission-denied" });
+    if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)), off: pinOff(u) }) : send(res, 403, { error: "permission-denied" });
+    if (req.method === "POST" && p === "/api/pin/off") {
+      const b = await jsonBody(req, 1e4);
+      still();
+      const [st, out] = await pinSerial(() => pinSwitch(u, isObj(b) ? b : {}));
+      return send(res, st, out);
+    }
     if (req.method === "POST" && p === "/api/pin/ticket") {
       const b = await jsonBody(req, 1e5);
       still();
@@ -2986,7 +3011,7 @@ const server = http.createServer(async (req, res) => {
         ids = [...new Set((Array.isArray(b?.ids) ? b.ids : []).map(String))].filter((x) => x && x.length < 60 && !x.endsWith("_keep"));
         if (!ids.length || ids.length > 500) return send(res, 400, { error: "invalid-argument" });
         const act = withTicket(req, b.act, true);
-        if (!act) return send(res, 428, { error: "ticket" });
+        if (!act || guard.lax(b.act?.tk)) return send(res, 428, { error: "ticket" });
         why = act[WHY] || "";
         ids = await auditCluster(ids);
       }

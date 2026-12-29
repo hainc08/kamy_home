@@ -87,24 +87,25 @@ export async function checkHash(text, d) {
   return want.length === got.length && crypto.timingSafeEqual(want, got);
 }
 
-export const TICKET_MS = 60 * 60000, FREE_MS = 5 * 60000, LOCK_MS = 5 * 60000, FAILS = 5, REASON_MAX = 300;
+export const TICKET_MS = 60 * 60000, FREE_MS = 5 * 60000, LOCK_MS = 5 * 60000, OFF_MS = 120 * 60000, OFF_WHY = "Đang tắt mật mã", FAILS = 5, REASON_MAX = 300;
 // Vé thao tác, miễn hỏi lại, đếm sai. Chỉ trong bộ nhớ: server khởi động lại thì hỏi lại.
 export function makeGuard({ now = Date.now } = {}) {
-  const tickets = new Map(), free = new Map(), fails = new Map(); // vé -> {session, uid, reason, until}; phiên -> hạn; tài khoản -> {n, until}
+  const tickets = new Map(), free = new Map(), fails = new Map(), offs = new Map(); // vé -> {session, uid, reason, until}; phiên -> hạn; tài khoản -> {n, until}
   const left = (t) => Math.max(0, (t || 0) - now());
   return {
-    issue(session, uid, reason) {
+    // lax: vé cấp khi chủ shop đang tắt mật mã (CR-082), hết hiệu lực khi bật lại, không dùng để xóa lịch sử.
+    issue(session, uid, reason, lax = false) {
       const r = typeof reason === "string" ? reason.replace(/\s+/g, " ").trim() : "";
       if (!r || r.length > REASON_MAX) throw new RangeError("reason");
       for (const [k, t] of tickets) if (!left(t.until)) tickets.delete(k);
       for (const [k, t] of free) if (!left(t)) free.delete(k);
       const id = crypto.randomBytes(18).toString("base64url");
-      tickets.set(id, { session, uid, reason: r, until: now() + TICKET_MS });
+      tickets.set(id, { session, uid, reason: r, lax, until: now() + TICKET_MS });
       return id;
     },
     take(session, id) {
       const t = typeof id === "string" ? tickets.get(id) : null;
-      return t && t.session === session && left(t.until) ? t.reason : null;
+      return t && t.session === session && left(t.until) && !(t.lax && !left(offs.get(t.uid))) ? t.reason : null;
     },
     // Thao tác (act) đã dùng vé: phần app tự cập nhật trong cùng thao tác cũng ghi lý do.
     mark(id, act) { const t = tickets.get(id); if (t && act) t.act = act; },
@@ -112,7 +113,11 @@ export function makeGuard({ now = Date.now } = {}) {
     marked: (id, act) => !!act && tickets.get(id)?.act === act,
     free: (session) => left(free.get(session)),
     passed(session) { free.set(session, now() + FREE_MS); },
-    relock() { free.clear(); }, // đổi mật mã: mọi máy nhập lại
+    lax: (id) => !!tickets.get(id)?.lax,
+    off: (uid) => left(offs.get(uid)),
+    setOff(uid) { offs.set(uid, now() + OFF_MS); },
+    setOn(uid) { offs.delete(uid); },
+    relock() { free.clear(); offs.clear(); }, // đổi mật mã: mọi máy nhập lại
     fail(uid) {
       const f = fails.get(uid), n = (f && !(f.until && !left(f.until)) ? f.n : 0) + 1;
       fails.set(uid, { n, until: n >= FAILS ? now() + LOCK_MS : 0 });

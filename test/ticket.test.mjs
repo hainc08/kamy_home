@@ -23,7 +23,7 @@ before(async () => {
 after(() => s?.stop());
 
 test("chưa đặt mật mã: bán hàng được, sửa và xin vé thì không", async () => {
-  assert.deepEqual((await call(own, "/api/pin")).body, { set: false, free: 0 });
+  assert.deepEqual((await call(own, "/api/pin")).body, { set: false, free: 0, off: 0 });
   assert.equal((await price(own, 101)).status, 428);
   const r = await call(own, "/api/pin/ticket", { pin: PIN, reason: "x" });
   assert.deepEqual([r.status, r.body.error], [409, "pin-unset"]);
@@ -221,4 +221,25 @@ test("xóa tất cả: cần mật khẩu bảo mật đúng; sai 5 lần khóa;
   for (let i = 0; i < 4; i++) assert.equal((await wipe(own, "sai")).status, 403);
   assert.equal((await wipe(own, "sai")).status, 423);
   assert.equal((await wipe(own, OPW)).status, 423, "đang khóa thì đúng cũng không được");
+});
+
+test("tắt mật mã (CR-082): Admin, Chủ shop, phải nhập mật mã; chỉ tài khoản đó; xóa lịch sử vẫn hỏi; bật lại thì hỏi như cũ", async () => {
+  await setPin(s.base, own, PIN); // đổi mật mã: mọi máy hỏi lại từ đầu
+  const boss = (await mkAcc(s.base, own, { user: "chushop", role: "shop", email: "cs@t.vn" })).cookie, off = (ck, b) => call(ck, "/api/pin/off", b);
+  assert.equal((await off(A.stock.cookie, { off: true, pin: PIN })).status, 403);
+  await ticket(s.base, boss, PIN, "Sai giá"); // vừa nhập đúng, còn trong 5 phút: tắt vẫn phải nhập
+  assert.deepEqual([(await off(boss, { off: true })).body.error, (await off(boss, { off: true, pin: "0000" })).body.error], ["pin-needed", "pin-wrong"]);
+  const r = await off(boss, { off: true, pin: PIN }); assert.equal(r.status, 200); assert.ok(r.body.off > 119 * 60000);
+  assert.ok((await call(boss, "/api/pin")).body.off > 119 * 60000); assert.equal((await call(own, "/api/pin")).body.off, 0);
+  assert.equal((await price(boss, 700)).status, 428, "vẫn cần vé");
+  const k = await call(boss, "/api/pin/ticket", {}); assert.equal(k.status, 200); assert.equal((await price(boss, 700, k.body.ticket)).status, 200);
+  const L = (await call(own, "/api/audit")).body.items; assert.equal(L.find((e) => e.id === "A1").why, "Đang tắt mật mã");
+  const del = (tk) => call(boss, "/api/audit/delete", { ids: [L[0].aid], act: { id: "xoa", tk } });
+  assert.equal((await del(k.body.ticket)).status, 428, "vé cấp lúc tắt không xóa được lịch sử");
+  assert.equal((await call(boss, "/api/pin/ticket", { strict: true, reason: "x" })).body.error, "pin-needed");
+  assert.equal((await del((await call(boss, "/api/pin/ticket", { strict: true, pin: PIN, reason: "x" })).body.ticket)).status, 200);
+  assert.equal((await call(own, "/api/pin/ticket", {})).status, 400, "tài khoản khác vẫn phải có lý do");
+  assert.equal((await off(boss, { off: false })).status, 200); assert.equal((await call(boss, "/api/pin")).body.off, 0);
+  assert.equal((await price(boss, 701, k.body.ticket)).status, 428, "bật lại: vé cấp lúc tắt hết hiệu lực");
+  assert.equal((await call(boss, "/api/pin/ticket", {})).status, 400);
 });

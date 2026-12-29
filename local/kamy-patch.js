@@ -132,14 +132,19 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
   };
   let opening = false;
   // Hỏi mật mã (trừ khi vừa nhập trong 5 phút) và lý do. Trả true khi server đã cấp vé (window.kpTicket).
-  async function pinGate(what) {
+  // strict: xóa lịch sử, hỏi cả khi chủ shop đang tạm tắt mật mã (CR-082).
+  async function pinGate(what, strict) {
     if (opening) return false; // bấm hai lần liền: chỉ một hộp
     opening = true;
     try {
       for (;;) {
         const st = await api("/api/pin");
         if (st.status !== 200) { g(() => A().toast("Chưa kết nối được server, thử lại sau.", 3500)); return false; }
-        if (st.set) return await askPin(what, st.free > 5000);
+        if (st.set && st.off > 0 && strict !== true) {
+          const r = await api("/api/pin/ticket", {});
+          if (r.status === 200) { window.kpTicket = { id: r.ticket, reason: "", at: Date.now(), used: 0 }; return true; }
+        }
+        if (st.set) return await askPin(what, st.free > 5000 && !(st.off > 0), strict === true);
         if (!g(() => A().isOwn, false)) return await pinNote();
         if (!(await new Promise((r) => window.pinSet(r)))) return false;
       }
@@ -156,7 +161,7 @@ ${neg.map((l) => { const o = +st[K(l.color, l.size)] || 0; return `<div class="k
     const ov = overlay(`<h2>Chưa sửa được</h2><p class="hint">Chưa đặt mật mã. Nhờ Admin đặt mật mã trong Cài đặt.</p><div class="row"><button class="btn" data-no data-nopin>Đã hiểu</button></div>`);
     ov.querySelector("[data-no]").onclick = () => { ov.remove(); done(false); };
   });
-  const askPin = (what, free) => new Promise((done) => {
+  const askPin = (what, free, strict) => new Promise((done) => {
     const old = window.kpTicket && !window.kpTicket.used ? window.kpTicket.reason : ""; // vé trước chưa dùng: điền sẵn lý do cũ
     const ov = overlay(`<h2>🔒 ${free ? "Ghi lý do" : "Mật mã và lý do"}</h2><p class="hint" style="margin:0">Để <b>${h(what || "sửa, hủy hoặc xóa")}</b>.</p>
 ${free ? "" : '<label for="kppinin">Mật mã</label><input id="kppinin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">'}
@@ -178,10 +183,10 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
       if (!why.value.trim()) { er.textContent = "Chưa ghi lý do"; return; }
       const ok = q("[data-ok]"); if (ok.disabled) return;
       ok.disabled = true; er.textContent = "";
-      const r = await api("/api/pin/ticket", { pin: pin ? pin.value.trim() : undefined, reason: why.value });
+      const r = await api("/api/pin/ticket", { pin: pin ? pin.value.trim() : undefined, reason: why.value, strict: strict || undefined });
       ok.disabled = false;
       if (r.status === 200) { window.kpTicket = { id: r.ticket, reason: why.value.trim(), at: Date.now(), used: 0 }; return fin(true); }
-      if (r.error === "pin-needed" && !pin) { ov.remove(); return done(askPin(what, false)); } // vừa hết 5 phút
+      if (r.error === "pin-needed" && !pin) { ov.remove(); return done(askPin(what, false, strict)); } // vừa hết 5 phút
       if (r.error === "pin-unset") { fin(false); g(() => A().toast("Mật mã vừa bị gỡ. Nhờ Admin đặt lại trong Cài đặt.", 4000)); return; }
       er.textContent = pinErr[r.error] ? pinErr[r.error](r) : "Chưa kết nối được server, thử lại sau.";
       if (pin && /^pin/.test(r.error || "")) { pin.value = ""; pin.focus(); }
@@ -191,7 +196,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
     ov.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); fin(false); } else if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); go(); } };
     if (q("[data-forgot]")) q("[data-forgot]").onclick = () => {
       if (!g(() => A().isOwn, false)) { er.textContent = "Nhờ Admin đặt lại mật mã trong Cài đặt."; return; }
-      ov.remove(); window.pinSet(() => done(askPin(what, false)));
+      ov.remove(); window.pinSet(() => done(askPin(what, false, strict)));
     };
     setTimeout(() => (pin || why).focus(), 50);
   });
@@ -215,8 +220,42 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   }, true);
   (function pinOn() { // server bật chặn thì thay hộp mật mã của app
     if (!window.KPME) return setTimeout(pinOn, 30);
-    if (window.KPME.guard) { window.kpPinGate = pinGate; window.kpPinAsk = pinAsk; }
+    if (window.KPME.guard) { window.kpPinGate = pinGate; window.kpPinAsk = pinAsk; offCard(); }
   })();
+  /* Cài đặt › Tắt, bật mật mã (CR-082): Admin, Chủ shop; chỉ tài khoản này, tự bật lại sau 2 giờ. */
+  function offCard() {
+    const sh = document.querySelector("#sh"); if (!sh) return;
+    const hm = (ms) => new Date(Date.now() + ms).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    const draw = async (box) => {
+      const st = await api("/api/pin"); if (!box.isConnected) return;
+      if (st.status !== 200 || !st.set) return void (box.hidden = true);
+      box.hidden = false;
+      box.innerHTML = `<h3>Tạm tắt mật mã</h3><p class="hint" style="margin:4px 0 8px">${st.off > 0 ? `<b>Mật mã đang tắt</b>, tự bật lại lúc ${hm(st.off)}. Sửa, hủy, xóa không hỏi mật mã và lý do.` : "Khi cần sửa nhiều phiếu: sửa, hủy, xóa không hỏi mật mã và lý do. Chỉ áp dụng cho tài khoản của bạn, tự bật lại sau 2 giờ. Lịch sử chỉnh sửa vẫn ghi đủ."}</p><button type="button" class="btn ${st.off > 0 ? "" : "g"} s" data-kpoff="${st.off > 0 ? 0 : 1}" data-nopin>${st.off > 0 ? "Bật lại mật mã" : "Tắt mật mã 2 giờ"}</button>`;
+      box.querySelector("button").onclick = async (e) => {
+        if (e.currentTarget.dataset.kpoff === "1") { if (await askOff()) A().toast("Đã tắt mật mã, tự bật lại sau 2 giờ", 3500); }
+        else { const r = await api("/api/pin/off", { off: false }); A().toast(r.status === 200 ? "Đã bật lại mật mã" : "Chưa bật lại được, thử lại", 3000); }
+        draw(box);
+      };
+    };
+    const fit = () => {
+      const w = sh.querySelector("#setw"); if (!w || w.querySelector("#kpoffc") || !g(() => window.kpBoss(), false)) return;
+      const box = document.createElement("div"); box.id = "kpoffc"; box.className = "sec"; box.dataset.nodirty = ""; box.hidden = true; w.appendChild(box); draw(box);
+    };
+    new MutationObserver(fit).observe(sh, { childList: true, subtree: true });
+  }
+  const askOff = () => new Promise((done) => {
+    const ov = overlay(`<h2>🔒 Tắt mật mã</h2><p class="hint" style="margin:0">Trong 2 giờ, tài khoản này sửa, hủy, xóa không cần mật mã.</p><label for="kppinin">Mật mã</label><input id="kppinin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><div class="kpe" role="alert"></div><div class="row"><button class="btn" data-ok data-nopin>Tắt mật mã</button><button class="btn g" data-no data-nopin>Hủy</button></div>`);
+    const pin = ov.querySelector("[name=pin]"), er = ov.querySelector(".kpe"), ok = ov.querySelector("[data-ok]"), fin = (v) => { ov.remove(); done(v); };
+    ok.onclick = async () => {
+      if (ok.disabled) return; ok.disabled = true; er.textContent = "";
+      const r = await api("/api/pin/off", { off: true, pin: pin.value.trim() }); ok.disabled = false;
+      if (r.status === 200) return fin(true);
+      er.textContent = pinErr[r.error] ? pinErr[r.error](r) : "Chưa kết nối được server, thử lại sau."; pin.value = ""; pin.focus();
+    };
+    ov.querySelector("[data-no]").onclick = () => fin(false);
+    ov.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); fin(false); } else if (e.key === "Enter" && e.target === pin) { e.preventDefault(); ok.click(); } };
+    setTimeout(() => pin.focus(), 50);
+  });
 
   /* =====================================================================
      2. Lịch sử chỉnh sửa
@@ -461,7 +500,7 @@ ${free ? "" : '<button class="kplnk" data-forgot data-nopin>Quên mật mã?</bu
   const tell = (s) => g(() => A().toast(s, 4000));
   async function delGroup(gr) {
     if (!gr) return;
-    if (window.kpPinGate ? !(await pinGate("xóa mục lịch sử này")) : !confirm("Xóa mục lịch sử này?")) return;
+    if (window.kpPinGate ? !(await pinGate("xóa mục lịch sử này", true)) : !confirm("Xóa mục lịch sử này?")) return;
     const r = await api("/api/audit/delete", { ids: gr.items.map((e) => e.aid), act: window.kpAct() });
     tell(r.status === 200 ? "Đã xóa mục lịch sử" : r.status === 428 ? "Chưa xóa được: cần mật mã và lý do" : "Chưa xóa được, thử lại");
     if (window.kpTicket) window.kpTicket.used = Date.now();

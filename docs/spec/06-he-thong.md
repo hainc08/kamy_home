@@ -62,6 +62,8 @@ US-NV-01. Given Admin tạo kho_1 vai trò Thủ kho, When người đó đăng 
 
 US-PIN-01. Given đã đặt mật mã, When nhân viên bấm "Hủy phiếu" và nhập sai 5 lần, Then tài khoản đó bị khóa nhập 5 phút; When nhập đúng và ghi lý do, Then được thao tác, trong 5 phút sau chỉ hỏi lý do.
 
+US-PIN-02 (CR-082). Given Admin hoặc Chủ shop cần sửa nhiều phiếu, When bấm "Tắt mật mã 2 giờ" trong Cài đặt và gõ đúng mật mã, Then trong 2 giờ tài khoản đó sửa, hủy, xóa không bị hỏi mật mã và lý do, lịch sử ghi lý do "Đang tắt mật mã". Tự bật lại khi hết 2 giờ, khi bấm bật lại, đổi mật mã hoặc server khởi động lại. Xóa lịch sử vẫn hỏi.
+
 **Mật mã và lý do (CR-005).**
 
 - BR-PIN-01. Sửa, hủy, xóa, khôi phục dữ liệu đã lưu phải có mật mã và lý do (1–300 ký tự), nhập chung một hộp. Tạo mới, xem, in, nhắn tin không hỏi. Kiểm kê hàng, kiểm kê vải, sửa số tồn tính là sửa. Ghi lại một bản đã xóa hẳn (có trong Nhật ký hủy xóa) tính là khôi phục.
