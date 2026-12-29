@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, khách trả lời ngày 29/12/2026 (bảng cuối)
-- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Chưa đẩy: chọn đích danh (`7b7884e`), hàng sửa (`ef964a6`), sửa trên bảng công nợ nhà gia công
+- Trạng thái dev: Đã merge vào dev, ngày 29/12/2026: sửa màu mất tồn (`9e69729`), tắt mật mã (`20992c8`). Cùng ngày: chọn đích danh (`7b7884e`), hàng sửa (`ef964a6`), sửa trên bảng nhà gia công (`fa22e4f`), sửa trên bảng khách, NCC, vận chuyển (HASHMOI)
 
 ## Yêu cầu (nguyên văn)
 
@@ -72,6 +72,18 @@
 - Chưa sửa trên bảng: đổi sang mã, màu khác; số nhận; khoản trừ đền; hàng hỏng, thiếu; hàng sửa. Vẫn mở phiếu để làm.
 - Ca kiểm: SO-07a, SO-07b, SO-08, SO-09; luật ở `local/suaso.mjs`, API `POST /api/suaso`.
 
+**Sửa ngay trên bảng công nợ khách, nhà cung cấp, bên vận chuyển.** Mục 63 "bảng mã hàng" cũng là các bảng này. Có hỏi mật mã như bảng nhà gia công, dưới bảng hiện số nợ trước và sau khi sửa.
+
+- Khách, nhà cung cấp hàng, khách chi nhánh (giao diện mới): mỗi phiếu có ô số lượng, đơn giá từng dòng và ô Đã trả; mỗi lần trả riêng có ô số tiền. Lưu thì phiếu đổi theo, tồn kho, giá vốn, công nợ tự cộng trừ, giống hệt mở phiếu ra sửa. Số lượng 0 là bỏ dòng đó.
+- Khác bảng nhà gia công: ở đây tồn kho có đổi theo số lượng.
+- Nhà cung cấp NVL: sửa số lượng, đơn giá, tiền trả. Vải mua bằng đồng: sửa đơn giá; số lượng ghi theo từng cây nên sửa ở phiếu.
+- Bên vận chuyển (cả hai giao diện): nút "Sửa phí, tiền đã trả". Phí mới thấp hơn số đã trả ở một lần trả riêng thì phải sửa lần trả trước. Sửa lần trả là hủy lần cũ, ghi lần mới cùng ngày, nên lần cũ còn hiện chữ "đã hủy".
+- Bán vượt tồn thì hỏi lại. Máy khác vừa sửa cùng phiếu thì không ghi đè.
+- Sửa nhiều phiếu một lần: lưu từng phiếu, phiếu nào không lưu được thì dừng ở đó và báo đã lưu mấy chỗ.
+- Có nút "Sửa phiếu" ngay trên dòng thay cho ô nhập: phiếu bằng tệ, phiếu vải bằng tệ, phiếu trả bằng nhiều cách, phiếu có mã hoặc màu đã đổi.
+- Chưa sửa trên bảng: đổi sang mã, màu khác, thêm dòng mới, phiếu từ khu sản xuất, phiếu trả hàng NVL, cước nhập vải.
+- Ca kiểm: SO-10a, SO-10b, SO-11, SO-12, SO-13, SO-14, VC-20a, VC-20b; màn hình `local/kamy-bangsua.js`, luật phí vận chuyển `carFix` ở `local/vanchuyen.mjs`.
+
 ## Kết quả kiểm tra
 
 | Việc | Kết quả |
@@ -81,7 +93,7 @@
 | Tích lô một màu | Đã sửa (trên) |
 | Trang chủ › Nhập hàng thành phẩm | Đã sửa (trên) |
 | Mở phiếu từ mã hàng, "Giao từng phần" | Đã sửa (trên) |
-| Bảng công nợ khách, nhà cung cấp, vải, NVL | Bấm dòng mở phiếu, sửa được số lượng, giá; chưa sửa ngay trên bảng |
+| Bảng công nợ khách, nhà cung cấp, vải, NVL | Đã sửa (trên) |
 | Bảng công nợ nhà gia công | Đã sửa (trên) |
 | Phiếu hoàn thiện nhập kho, tiền đã trả nhà gia công | Sửa được trên bảng công nợ (trên) |
 

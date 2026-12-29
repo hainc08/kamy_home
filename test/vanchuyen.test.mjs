@@ -1,7 +1,7 @@
 // CR-014 phần B: phí vận chuyển, công nợ từng đơn vị vận chuyển, trả nợ chuyến cũ trước.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { feeBad, feeOps, carStat, payOps, unpayOps, tripIds, tripDelIds } from "../local/vanchuyen.mjs";
+import { feeBad, feeOps, carStat, payOps, unpayOps, tripIds, tripDelIds, carFix } from "../local/vanchuyen.mjs";
 
 const who = { uid: "u1", name: "Lan" };
 const apply = (db, ops) => { for (const o of ops) { const t = (db[o.c] ||= {}); if (o.kind === "del") delete t[o.id]; else t[o.id] = o.data; } return db; };
@@ -87,4 +87,47 @@ test("tripDelIds: hủy chuyến xóa phần chưa trả và phần trả lúc g
     "a-phi-n-p1": { kind: "exp", trip: "a", car: "xt", amount: 20, paid: true, carpay: "p1" }, "a-phi-q": { kind: "exp", trip: "a", car: "xt", amount: 9, paid: true, carpay: "p2" }, b: { kind: "exp", trip: "b", amount: 1 } };
   db.carpay = { p1: { car: "xt" }, p2: { car: "xt", status: "deleted" } };
   assert.deepEqual(tripDelIds(db, "a").sort(), ["a-phi", "a-phi-n", "a-phi-q"]);
+});
+
+// CR-082: sửa phí chuyến, tiền đã trả ngay trên bảng của đơn vị vận chuyển
+const phi = (db, trip, fee, paid, at) => apply(db, feeOps(trip, trip, { fee, paid, method: "cash", car: "xt", at, cat: "Vận chuyển trở hàng", note: "n", who }));
+const sua = (db, b) => { const r = carFix(db, { car: "xt", ...b }, who, 999, "N"); if (r.ops) apply(db, r.ops); return r; };
+
+test("carFix: đổi phí chuyến chưa trả, trả một phần, trả đủ: chi phí và nợ theo, tiền đã trả giữ nguyên", () => {
+  let db = phi(base(), "A", 200000, 0, 100);
+  assert.ok(!sua(db, { rows: [{ trip: "A", was: 200000, fee: 250000 }] }).error); assert.deepEqual([chi(db), quy(db), carStat(db, "xt").owe], [250000, 0, 250000]);
+  db = phi(base(), "A", 200000, 50000, 100);
+  sua(db, { rows: [{ trip: "A", was: 200000, fee: 120000 }] }); assert.deepEqual([chi(db), quy(db), carStat(db, "xt").owe], [120000, 50000, 70000]);
+  db = phi(base(), "A", 200000, 200000, 100);
+  sua(db, { rows: [{ trip: "A", was: 200000, fee: 230000 }] }); assert.deepEqual([chi(db), quy(db), carStat(db, "xt").owe], [230000, 200000, 30000]);
+  const n = Object.values(db.capital).find((x) => x.paid === false); assert.deepEqual([n.trip, n.paidAt, n.car, n.at], ["A", undefined, "xt", 100]);
+});
+
+test("carFix: phí mới thấp hơn số đã trả: bớt phần trả lúc ghi phiếu, không đụng lần trả riêng", () => {
+  let db = phi(base(), "A", 200000, 200000, 100);
+  sua(db, { rows: [{ trip: "A", was: 200000, fee: 180000 }] }); assert.deepEqual([chi(db), quy(db), carStat(db, "xt").owe], [180000, 180000, 0]);
+  db = phi(base(), "A", 200000, 0, 100); apply(db, payOps(db, { car: "xt", amount: 150000, method: "cash", now: 200, who, id: "P" }).ops);
+  const r = sua(db, { rows: [{ trip: "A", was: 200000, fee: 120000 }] }); assert.equal(r.status, 409); assert.match(r.error, /đã trả 150.000/i); assert.equal(chi(db), 200000);
+});
+
+test("carFix: phí ghi trên phiếu chuyển chi nhánh đổi theo", () => {
+  const db = phi({ ...base(), bmoves: { A: { type: "in", br: "b1", fee: 200000, lines: [] } } }, "A", 200000, 0, 100);
+  sua(db, { rows: [{ trip: "A", was: 200000, fee: 90000 }] }); assert.equal(db.bmoves.A.fee, 90000); assert.equal(db.bmoves.A.br, "b1");
+});
+
+test("carFix: sửa số tiền một lần trả: giữ ngày, cách trả; nợ tính lại từ chuyến cũ nhất", () => {
+  const db = phi(phi(base(), "A", 200000, 0, 100), "B", 100000, 0, 150); apply(db, payOps(db, { car: "xt", amount: 250000, method: "transfer", note: "ck", now: 200, who, id: "P" }).ops);
+  const r = sua(db, { pays: [{ id: "P", was: 250000, amount: 220000 }] }); assert.ok(!r.error, r.error);
+  assert.deepEqual([chi(db), quy(db), carStat(db, "xt").owe], [300000, 220000, 80000]);
+  const L = Object.values(db.carpay).filter((x) => x.status !== "deleted"); assert.deepEqual([L.length, L[0].amount, L[0].at, L[0].method, L[0].note], [1, 220000, 200, "transfer", "ck"]);
+  assert.ok(Object.values(db.capital).filter((x) => x.paid).every((x) => x.paidAt === 200));
+  const id = Object.keys(db.carpay).find((k) => db.carpay[k].status !== "deleted"); const r2 = carFix(db, { car: "xt", pays: [{ id, was: 220000, amount: 300000 }] }, who, 1000, "M"); apply(db, r2.ops);
+  assert.deepEqual([chi(db), quy(db), carStat(db, "xt").owe], [300000, 300000, 0], "sửa lần hai không mất, không nhân đôi khoản nào");
+});
+
+test("carFix: trả quá nợ, số cũ sai, cước nhập vải, trả bằng tệ thì từ chối", () => {
+  const db = phi(base(), "A", 200000, 0, 100); apply(db, payOps(db, { car: "xt", amount: 50000, method: "cash", now: 200, who, id: "P" }).ops); db.carpay.F = { car: "xt", amount: 10, mm: "z", at: 1 }; db.carpay.T = { car: "xt", amount: 10, cny: 1, rate: 10, at: 1 };
+  const k = JSON.stringify(db), st = (b) => carFix(db, { car: "xt", ...b }, who, 9, "N").status;
+  assert.deepEqual([st({ pays: [{ id: "P", was: 50000, amount: 900000 }] }), st({ pays: [{ id: "P", was: 1, amount: 40000 }] }), st({ rows: [{ trip: "A", was: 1, fee: 5 }] }), st({ rows: [{ trip: "mm-z", was: 1, fee: 5 }] }), st({ pays: [{ id: "F", was: 10, amount: 5 }] }), st({ pays: [{ id: "T", was: 10, amount: 5 }] }), st({ rows: [{ trip: "A", was: 200000, fee: 0 }] }), st({})], [409, 409, 409, 409, 409, 409, 400, 400]);
+  assert.equal(JSON.stringify(db), k, "không đổi dữ liệu");
 });

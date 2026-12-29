@@ -120,21 +120,23 @@
     const ev = [...o.ms.map((m) => { const Y = o.ys.filter((y) => y.move === m.id); return { at: m.at, hang: 1, attr: `data-ord="${h(m.id)}"`, loai: h(o.loai[m.type] || m.type), phu: [m.toBr ? "cho chi nhánh " + h(o.noi(m.toBr)) : "", h(m.note || "")].filter(Boolean).join(" · "), L: hang(m), no: d * (o.sgn[m.type] || 0) * o.amt(m), tra: Y.reduce((a, y) => a + tra(y), 0) }; }),
       ...o.ys.filter((y) => !co.has(y.move)).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, loai: h(o.ten(y)), phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y) }))];
     w.innerHTML = o.tab === "tien" ? bangTra(o.ys.filter(o.loc).sort((a, b) => b.at - a.at).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, cach: `${o.ten(y)} · ${CACH[y.method] || ""}`, ghi: [y.note, y.move ? "kèm đơn hàng" : ""].filter(Boolean).join(" · "), v: tra(y) })), 0, "Tổng") : bangSo(ev, { dau: o.dau, dauAt: o.dauAt, loc: (x) => o.loc(x) && (o.tab !== "hang" || x.hang || !x.loai) });
-    w.classList.add("sohis"); $("#sh>.kp,#sh .kp")?.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w);
+    w.classList.add("sohis"); $("#sh>.kp,#sh .kp")?.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.khach(o, w, conLai(ev, o.dau)));
   }
+  // Nút sửa ngay trên bảng (kamy-bangsua.js, CR-082). Lỗi ở đó không làm hỏng bảng.
+  const conLai = (ev, dau) => ev.reduce((a, x) => a + (+x.no || 0) - (+x.tra || 0), +dau || 0), suaDuoc = (f) => { try { f(); } catch (e) { console.error("Sửa trên bảng:", e); } };
   function ncc(o) {
     const w = $("#isvw"), H = w && $$("h3", w).find((x) => /Lịch sử mua và trả tiền/.test(x.textContent)); if (!H) return;
     const ev = [...o.mua.map((x) => ({ at: x.at, attr: `data-ivd="m:${h(x.id)}"`, loai: "Mua hàng", phu: [o.goc(x), x.frt ? "chưa gồm cước vận chuyển" : "", h(x.note || "")].filter(Boolean).join(" · "), L: (x.lines || []).map((l) => { const q = +(l.bq || l.qty) || 0; return { ma: o.mats[l.mat]?.code || "?", mau: h(l.color || ""), q, dv: l.bu || o.mats[l.mat]?.unit || "", gia: q ? (+l.price || 0) * (+l.qty || 0) / q : 0 }; }), no: o.sup(x), tra: o.paid(x) })),
       ...o.tra.map((x) => ({ at: x.at, attr: `data-ivd="m:${h(x.id)}"`, loai: "Trả lại hàng", phu: h(x.note || ""), L: (x.lines || []).map((l) => ({ ma: o.mats[l.mat]?.code || "?", mau: h(l.color || ""), q: Math.abs(+l.qty || 0), dv: o.mats[l.mat]?.unit || "" })), no: -(+x.xr.amount || 0) })),
       ...o.pays.map((p) => ({ at: p.at, attr: `data-ispd="${h(p.id)}"`, loai: "Trả tiền", phu: h([CACH[p.method], p.note].filter(Boolean).join(" · ")), tra: +p.amount || 0 }))];
-    bo(H.nextSibling); H.insertAdjacentHTML("afterend", bangSo(ev, { dau: o.dau, dauAt: o.dauAt })); $(".tot", w).insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w);
+    bo(H.nextSibling); H.insertAdjacentHTML("afterend", bangSo(ev, { dau: o.dau, dauAt: o.dauAt })); $(".tot", w).insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.ncc(o, H.nextElementSibling, conLai(ev, o.dau)));
   }
   function chiNhanh(o) {
     const w = $("#bpv"), t = w && $(".tot", w), H = t && $$("h3", w).find((x) => /^\s*Phiếu/.test(x.textContent)); if (!H) return;
     const co = new Set(o.ms.map((m) => m.id)), tra = (y) => (y.dir === "in" ? 1 : -1) * (+y.amount || 0);
     const ev = [...o.ms.map((m) => ({ at: m.at, attr: `data-bdoc="${h(m.id)}"`, loai: h(o.loai[m.type] || m.type), phu: h(m.note || ""), L: hang(m), no: (m.type === "out" ? 1 : m.type === "ret" ? -1 : 0) * o.amt(m), tra: o.ys.filter((y) => y.bmove === m.id).reduce((a, y) => a + tra(y), 0) })),
       ...o.ys.filter((y) => !co.has(y.bmove)).map((y) => ({ at: y.at, loai: y.dir === "in" ? "Khách trả nợ" : "Trả lại khách", phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y), nut: o.xoa ? `<button type="button" class="btn g s nopdf" data-bydel="${h(y.id)}">Xóa</button>` : "" }))];
-    bo(H); gan(w, `<h3>Lịch sử giao dịch</h3>${bangSo(ev, { dau: o.dau, dauAt: o.dauAt, loc: o.loc })}`); t.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w);
+    bo(H); gan(w, `<h3>Lịch sử giao dịch</h3>${bangSo(ev, { dau: o.dau, dauAt: o.dauAt, loc: o.loc })}`); t.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.chiNhanh(o, w.lastElementChild, conLai(ev, o.dau)));
   }
   const an1 = (f, k) => (o) => { try { f(o); window.kpDb?.xem(k + ":" + o.id); } catch (e) { console.error("Bảng công nợ:", e); } };
   window.kpSo = { xuong: an1(xuong, "mu"), khach: an1(khach, "pa"), ncc: an1(ncc, "sup"), chiNhanh: an1(chiNhanh, "pa") };

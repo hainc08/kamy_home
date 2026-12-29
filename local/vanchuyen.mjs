@@ -149,3 +149,40 @@ export function unpayOps(db, id, who, now) {
   ops.push({ kind: "set", c: "carpay", id, data: { ...p, status: "deleted", delAt: now, delBy: who.uid, delByName: who.name } });
   return { ops };
 }
+
+// Sửa ngay trên bảng của một đơn vị (CR-082). b: { car, rows: [{ trip, was, fee }], pays: [{ id, was, amount }] }; was: số đang hiện lúc mở bảng.
+// Phí tăng: phần tăng là nợ. Phí giảm: bớt phần chưa trả trước, rồi phần trả ngay lúc ghi phiếu; phần đã trả ở một lần trả riêng thì không tự bớt.
+// Sửa lần trả: hủy lần cũ, ghi lần mới cùng ngày, cùng cách trả, nên tiền vẫn trừ chuyến cũ nhất trước. nid: đầu mã các bản mới.
+export function carFix(db, b, who, now, nid) {
+  const bad = (status, error) => ({ status, error }), R = Array.isArray(b.rows) ? b.rows : [], Y = Array.isArray(b.pays) ? b.pays : [], ops = [];
+  if (!R.length && !Y.length) return bad(400, "Chưa đổi số nào");
+  if (R.length + Y.length > 500) return bad(400, "Sửa nhiều dòng quá, chia làm nhiều lần");
+  const D = { ...db, capital: { ...db.capital }, carpay: { ...db.carpay } }, ok = (v) => Number.isInteger(v) && v > 0 && v <= 1e12, vn = (n) => n.toLocaleString("vi-VN");
+  const put = (L) => { for (const o of L) { ops.push(o); if (o.c === "capital" || o.c === "carpay") { if (o.kind === "del") delete D[o.c][o.id]; else D[o.c][o.id] = o.data; } } };
+  for (const r of R) {
+    const L = caps(D).filter(([, x]) => x.car === b.car && x.trip && x.trip === r?.trip), sum = L.reduce((a, [, x]) => a + rnd(x.amount), 0);
+    if (!L.length) return bad(409, "Chuyến này không sửa được ở đây, mở phiếu để sửa");
+    if (sum !== r.was) return bad(409, "Phí chuyến này vừa đổi ở máy khác, mở lại bảng rồi sửa");
+    if (!ok(r.fee)) return bad(400, "Phí phải lớn hơn 0. Muốn bỏ phí thì sửa ở phiếu");
+    let d = r.fee - sum; const no = L.filter(([, x]) => x.paid === false), ngay = L.filter(([, x]) => x.paid !== false && !x.carpay);
+    if (d > 0 && no.length) put([{ kind: "set", c: "capital", id: no[0][0], data: { ...no[0][1], amount: rnd(no[0][1].amount) + d } }]);
+    else if (d > 0) { const x = { ...L[0][1], amount: d, paid: false }; for (const k of [...PAYF, "splitOf"]) delete x[k]; put([{ kind: "set", c: "capital", id: `${L[0][0].slice(0, 120)}-${nid}`, data: x }]); }
+    else for (const [id, x] of [...no, ...ngay]) { if (!d) break; const a = rnd(x.amount), t = Math.min(a, -d); d += t; put([t === a ? { kind: "del", c: "capital", id } : { kind: "set", c: "capital", id, data: { ...x, amount: a - t } }]); }
+    if (d < 0) return bad(409, `Chuyến này đã trả ${vn(r.fee - d)} đ ở mục Các lần trả, phí không thấp hơn số đó được. Sửa lần trả trước`);
+    for (const c of ["bmoves", "transfers"]) { const m = Object.hasOwn(db[c] || {}, r.trip) ? db[c][r.trip] : null; if (m && +m.fee > 0) put([{ kind: "set", c, id: r.trip, data: { ...m, fee: r.fee } }]); }
+  }
+  const P = Y.map((y) => ({ y, p: typeof y?.id === "string" && Object.hasOwn(D.carpay, y.id) ? D.carpay[y.id] : null }));
+  for (const { y, p } of P) {
+    if (!live(p) || p.car !== b.car || p.mm || p.cny) return bad(409, "Lần trả này không sửa được ở đây");
+    if (rnd(p.amount) !== y.was) return bad(409, "Lần trả này vừa đổi ở máy khác, mở lại bảng rồi sửa");
+    if (!ok(y.amount)) return bad(400, "Số tiền trả phải lớn hơn 0. Muốn bỏ thì bấm Hủy lần trả");
+    const r = unpayOps(D, y.id, who, now); if (r.error) return r; put(r.ops);
+  }
+  P.sort((a, c) => (a.p.at || 0) - (c.p.at || 0));
+  for (const [i, { y, p }] of P.entries()) {
+    const r = payOps(D, { car: b.car, amount: y.amount, method: p.method, note: p.note, now: p.at, who: { uid: p.by, name: p.byName }, id: `${nid}-${i}` });
+    if (r.error) return r; put(r.ops);
+  }
+  const last = new Map(ops.map((o) => [o.c + "/" + o.id, o])); // một bản đổi nhiều lần trong lượt này thì chỉ ghi lần cuối
+  return { ops: [...last.values()].filter((o) => o.kind !== "del" || Object.hasOwn(db[o.c] || {}, o.id)) };
+}

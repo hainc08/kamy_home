@@ -75,8 +75,33 @@ shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtA
   so_cai: [
     ["try{uvMore(id)}catch{}return r}}", "try{uvMore(id)}catch{}window.kpSo?.xuong({id,docs:MP,pays:MPY.filter(y=>y.unit===id),paid:mPaid(id),nd:ndOf('mu',id),pay:R('m_pay')});return r}}"],
     ["pdfBtn('Công nợ',()=>partnerPdf(),", "window.kpSo?.khach({id,cust,tab,ms,ys,sgn,amt,loai:TYPES,loc:inR,dau:(cust?1:-1)*paNd(id),dauAt:p.ndAt,ten:y=>PAYLAB[payKind(y)],noi:b=>brName(b)});pdfBtn('Công nợ',()=>partnerPdf(),"],
-    ["pdfBtn('Cong no NCC '+s.name,", "window.kpSo?.ncc({id,mua:B,tra:MMV.filter(x=>x.xr&&x.xr.kind==='ret'&&x.xr.sup===id),pays:P,mats:MATS,sup:mvSup,paid:bPaid,goc:x=>window.kpTg?kpTg.gross(x):'',dau:ndOf('sup',id),dauAt:s.ndAt});pdfBtn('Cong no NCC '+s.name,"],
-    ["pdfBtn('Cong no '+p.name+' '+brName(id),", "window.kpSo?.chiNhanh({id:pid,ms:BM.filter(m=>m.br===id&&m.partner===pid&&m.status!=='deleted'),ys:BPY.filter(y=>y.br===id&&y.partner===pid&&y.status!=='deleted'),amt:bAmt,loai:BRSH,loc:x=>(x.at||0)>=f&&(x.at||0)<=t,dau:p.ndBr===id?Math.round(+p.nd||0):0,dauAt:p.ndAt,xoa:R('y_del')});pdfBtn('Cong no '+p.name+' '+brName(id),"],
+    ["pdfBtn('Cong no NCC '+s.name,", "window.kpSo?.ncc({id,amt:mvAmt,mua:B,tra:MMV.filter(x=>x.xr&&x.xr.kind==='ret'&&x.xr.sup===id),pays:P,mats:MATS,sup:mvSup,paid:bPaid,goc:x=>window.kpTg?kpTg.gross(x):'',dau:ndOf('sup',id),dauAt:s.ndAt});pdfBtn('Cong no NCC '+s.name,"],
+    ["pdfBtn('Cong no '+p.name+' '+brName(id),", "window.kpSo?.chiNhanh({br:id,id:pid,ms:BM.filter(m=>m.br===id&&m.partner===pid&&m.status!=='deleted'),ys:BPY.filter(y=>y.br===id&&y.partner===pid&&y.status!=='deleted'),amt:bAmt,loai:BRSH,loc:x=>(x.at||0)>=f&&(x.at||0)<=t,dau:p.ndBr===id?Math.round(+p.nd||0):0,dauAt:p.ndAt,xoa:R('y_del')});pdfBtn('Cong no '+p.name+' '+brName(id),"],
+  ],
+  // Sửa ngay trên bảng công nợ khách, NCC (kamy-bangsua.js, CR-082): mỗi phiếu lưu bằng đúng hàm sửa phiếu của app, không viết lại luật tồn, giá vốn.
+  // matSaveEdit nhận b.kpIm: không hỏi lại, không đóng khung, trả true khi lưu xong.
+  sua_so: [
+    ["if(!await ask(`Lưu thay đổi phiếu ${ono(x.id)}?", "if(!b.kpIm&&!await ask(`Lưu thay đổi phiếu ${ono(x.id)}?"],
+    ["await matReprice([...(x.lines||[]).map(l=>l.mat),...ls.map(l=>l.mat)],before,MMV,snap);sheetDirty=false;close();", "await matReprice([...(x.lines||[]).map(l=>l.mat),...ls.map(l=>l.mat)],before,MMV,snap);if(b.kpIm){invSoon();return true}sheetDirty=false;close();"],
+    ["window.KPGD={db:{", `window.KPSS={set dirty(v){sheetDirty=v},toast:(...a)=>toast(...a),loi:e=>writeErr(e),sua:k=>!!R(k),moKhach:(i,t)=>openPartner(i,t),moNcc:i=>supView(i),moKhachCn:(b,i)=>brPartner(b,i,true),moNvl:x=>matEdit(x),
+khoaPy:()=>R('k_pay')&&perm.partners?'':'Bạn chưa có quyền sửa',
+moi:(m,L)=>{const x=L.find(y=>y.id===m.id),k=y=>JSON.stringify([y?.status||'',y?.partner||'',y?.lines,y?.paid??null,y?.amount??null]);if(x&&k(x)===k(m))return x;toast('Phiếu này vừa đổi ở máy khác. Mở lại bảng rồi sửa.',6000);return null},
+pays:(L,m,k)=>{const Y=L.filter(y=>y[k]===m.id&&y.status!=='deleted'),dir=m.type==='out'||m.type==='rets'?'in':'out';return {Y,ok:Y.every(y=>y.dir===dir&&y.method===Y[0].method&&(y.partner||'')===(m.partner||'')&&!y.cny)}},
+khoaMv:m=>{const f=()=>editOrder(m.id);if(m.reason==='prod')return {t:'Hàng từ khu sản xuất'};if(m.toBr)return {t:'Phiếu nhập cho chi nhánh'};if(!['in','out','ret','rets'].includes(m.type)||!canType(m.type)||!R('o_edit')||!(full||m.by===me))return {t:'Bạn chưa có quyền sửa phiếu này'};
+ if(m.fx)return {t:'Phiếu bằng tệ',sua:f};if(!KPSS.pays(PY,m,'move').ok)return {t:'Trả bằng nhiều cách',sua:f};if((m.lines||[]).some(l=>!(P[l.code]?.colors||[]).includes(l.color)))return {t:'Mã, màu đã đổi',sua:f};return null},
+luuMv:async(m0,L,paid)=>{const m=KPSS.moi(m0,MV);if(!m)return false;const Y=KPSS.pays(PY,m,'move').Y,C={edit:m,type:m.type,reason:m.reason||'store',partner:m.partner||'',pname:'',restock:m.restock!==false,note:m.note||'',method:Y[0]?.method||'cash',paid:paid===undefined?Y.reduce((a,y)=>a+(+y.amount||0),0):paid,paidTouched:true,fx:{}};
+ if(C.type==='out'){const w=validate(C.type,L,m,C.restock).filter(isW);if(w.length&&!await ask('<b>Bán vượt số lượng tồn kho:</b><br>'+w.map(x=>esc(x.slice(2))).join('<br>')+'<br><br>Kho sẽ bị âm. Vẫn lưu?','Vẫn lưu','⚠ Cảnh báo bán âm kho'))return false}return !!await apply(C,L)},
+khoaBm:m=>{const f=()=>brDoc(m.id);if(!R('o_edit')||!(canType('out')||canType('in')))return {t:'Bạn chưa có quyền sửa phiếu này'};if(!KPSS.pays(BPY,m,'bmove').ok)return {t:'Trả bằng nhiều cách',sua:f};const S=new Set((m.lines||[]).map(l=>l.code+'|'+K(l.color,l.size)));if(S.size!==(m.lines||[]).length||(m.lines||[]).some(l=>!P[l.code]))return {t:'Mã, màu đã đổi',sua:f};return null},
+luuBm:async(m0,L0,paid)=>{const m=KPSS.moi(m0,BM);if(!m)return false;const g=BS,Y=KPSS.pays(BPY,m,'bmove').Y,k=l=>l.code+'|'+K(l.color,l.size),gia={};
+ BS={br:m.br,type:m.type,partner:m.partner||'',q:{},pr:{},codes:[],paid:'',method:Y[0]?.method||'cash',note:m.note||'',dest:'dmg',unit:'',restock:m.restock!==false,edit:m.id,from:'',sup:'',supName:''};
+ for(const l of L0){if(!BS.codes.includes(l.code))BS.codes.push(l.code);(BS.q[l.code]=BS.q[l.code]||{})[K(l.color,l.size)]=l.qty;gia[k(l)]=l.unit}
+ try{const L=bsLines().map(l=>({...l,unit:gia[k(l)]??l.unit}));if(!window.kpBsStop||kpBsStop(m.type,L))return false;if(m.type==='out'){const s=zShort(L,brSrcStock(),m);if(s.length&&!await ask('<b>Bán vượt tồn chi nhánh:</b><br>'+s.map(esc).join('<br>')+'<br><br>Tồn sẽ bị âm. Vẫn lưu?','Vẫn lưu','⚠ Cảnh báo bán âm kho'))return false}
+  return !!await brCommit(L,paid===undefined?Y.reduce((a,y)=>a+(+y.amount||0),0):paid)}finally{BS=g}},
+luuNvl:async(x0,R_,paid,vai)=>{const x=KPSS.moi(x0,MMV);if(!x)return false;const doc={note:x.note||'',at:x.at,supplier:x.supplier||'',...(x.supId?{supId:x.supId}:{}),...(paid===undefined?{}:{paid})};let ls;
+ if(vai){const l=x.lines[0],p=R_[0].gia,f=x.fab,vnd=Math.round((f.nk?+l.qty:+f.q)*p),T=vnd+(+f.ship||0);if(!(p>0))return toast('Chưa nhập đơn giá'),false;ls=[{...l,price:T/l.qty,...(l.bq?{bp:T/l.bq}:{})}];doc.fab={...f,cny:p,vnd,total:T}}
+ else{if(R_.some(r=>!(r.gia>0)))return toast('Chưa nhập đơn giá'),false;ls=R_.map(r=>{const l=r.goc;if(!r.doi)return l;const per=l.bq?l.qty/l.bq:1;return {...l,qty:Math.round(r.q*per*1e6)/1e6,price:r.gia/per,...(l.bq?{bq:r.q,bp:r.gia}:{})}})}
+ const D={},BP={};for(const l of ls){D[l.mat]=(D[l.mat]||0)+l.qty;BP[l.mat]=(BP[l.mat]||0)+l.qty*l.price}return !!await matSaveEdit(x,ls,D,BP,doc,{kpIm:1})},
+luuTien:async(c,y0,v)=>{const y=KPSS.moi(y0,{payments:PY,msupay:MSPAY,bpays:BPY}[c]);if(!y)return false;try{await db.doc(c+'/'+y.id).update({amount:v,editedAt:Date.now(),editedBy:me||'',editedByName:myNm()});return true}catch(e){toast(writeErr(e),6000);return false}}};window.KPGD={db:{`],
   ],
   // Dòng đơn hàng: tách từng phần để máy tính xếp thành cột, điện thoại xếp hai dòng (phieu.css). Chữ và số giữ nguyên.
   don_hang: [

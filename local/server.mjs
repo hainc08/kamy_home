@@ -26,7 +26,7 @@ import { JOB_COLLS, cutList, shipList, assign, workerAct, vnDay } from "./jobs.m
 import { needTicket, checkHash, makeGuard, OFF_WHY, autoColl, freeColl, isRestore } from "./guard.mjs";
 import { lacks } from "./rightcheck.mjs";
 import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPending } from "./transfer.mjs";
-import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, frtBad, frtSync } from "./vanchuyen.mjs";
+import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, carFix, frtBad, frtSync } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
@@ -755,6 +755,15 @@ async function carrierApi(req, b, whoNow) {
     const m = typeof b.move === "string" ? db.moves?.[b.move] : null;
     if (m && m.status !== "deleted") throw new Deny(409, "Phiếu bán này vẫn còn");
     ops = tripDelIds(db, "mv-" + b.move).map((id) => ({ kind: "del", c: "capital", id }));
+  } else if (b.a === "fix") { // CR-082: sửa phí, tiền đã trả ngay trên bảng
+    if (!has("i_edit")) throw new Deny(403, "Bạn chưa được cấp quyền ghi chi phí, trả tiền");
+    if (!canManageStaff(u) && branchOf(u)) throw new Deny(403, "Nhân viên chi nhánh không sửa công nợ vận chuyển, báo cửa hàng chính");
+    if (!okName(b.id) || b.id.length > 40) throw new Deny(400, "invalid-argument");
+    const r = carFix(db, b, who, now, b.id);
+    if (r.error) throw new Deny(r.status, r.error);
+    act = withTicket(req, b.act, true, "capital");
+    if (!act) throw new Deny(428, "ticket");
+    ops = r.ops;
   } else if (b.a === "pay" || b.a === "unpay") {
     if (!has("i_edit")) throw new Deny(403, "Bạn chưa được cấp quyền ghi chi phí, trả tiền");
     if (!canManageStaff(u) && branchOf(u)) throw new Deny(403, "Nhân viên chi nhánh không trả nợ vận chuyển, báo cửa hàng chính trả");
@@ -2463,7 +2472,7 @@ const SCRIPT = {
   "/kamy-nvlgiao.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "nvlgiao.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-nvlgiao.js"))}\n})();\n`, // NVL trừ theo khâu (CR-068)
   "/kamy-theovai.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "theovai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-theovai.js"))}\n})();\n`, // Theo dõi vải (CR-060)
   ...(XT_ON ? { "/kamy-xoathu.js": () => rd(path.join(HERE, "kamy-xoathu.js")) } : {}), // CR-050, chỉ có khi đang bật
-  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-jsqr.js": () => rd(path.join(HERE, "thuvien", "jsqr.js")), "/kamy-qr.js": () => `(function () {\n${rd(path.join(HERE, "maqr.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-qr.js"))}\n})();\n`, "/kamy-danhba.js": () => `(function () {\n${rd(path.join(HERE, "danhba.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-danhba.js"))}\n})();\n`, "/kamy-socai.js": () => `(function () {\n${rd(path.join(HERE, "socai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "suaso.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-socai.js"))}\n})();\n`, "/kamy-tim.js": () => rd(path.join(HERE, "kamy-tim.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
+  ...(GD ? { "/kamy-khung.js": () => gdIcon() + rd(path.join(HERE, "kamy-khung.js")), "/kamy-trangchu.js": () => revOf + "\n" + loOf + "\n" + rd(path.join(HERE, "kamy-trangchu.js")), "/kamy-lo.js": () => loOf + "\n" + rd(path.join(HERE, "kamy-lo.js")), "/kamy-jsqr.js": () => rd(path.join(HERE, "thuvien", "jsqr.js")), "/kamy-qr.js": () => `(function () {\n${rd(path.join(HERE, "maqr.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-qr.js"))}\n})();\n`, "/kamy-danhba.js": () => `(function () {\n${rd(path.join(HERE, "danhba.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-danhba.js"))}\n})();\n`, "/kamy-socai.js": () => `(function () {\n${rd(path.join(HERE, "socai.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "suaso.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-socai.js"))}\n${rd(path.join(HERE, "kamy-bangsua.js"))}\n})();\n`, "/kamy-tim.js": () => rd(path.join(HERE, "kamy-tim.js")), "/kamy-man.js": () => rd(path.join(HERE, "kamy-man.js")), "/kamy-vaikhung.js": () => gdIcon() + rd(path.join(HERE, "kamy-vaikhung.js")) } : {}), // khung giao diện mới (CR-062)
   "/kamy-xoa.js": () => `(function () {\n${rd(USE_JS).replace(/^export /gm, "")}\nwindow.kpUse = { usedBy, useText };\n})();\nconst { usedBy, useText } = window.kpUse;\n` + rd(XOA_JS), // luật xóa khi chưa phát sinh dùng chung một bản với server (CR-029)
 };
 const scriptOf = (p) => kho(p, GD ? () => gdMau(SCRIPT[p]()) : SCRIPT[p]);

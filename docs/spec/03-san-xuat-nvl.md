@@ -103,6 +103,14 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - Đổi kết quả đã lưu cần mật mã và lý do. Xóa phiếu nhập kho thì khoản đền, hoàn, bù của phiếu đó cũng bỏ. Không sửa, xóa thẳng các khoản này (409).
 - App theo dõi hàng theo mã và màu: hai đợt cắt cùng mã, cùng màu chạy song song thì bảng hiện số gộp.
 
+### Sửa ngay trên bảng công nợ khách, nhà cung cấp, vận chuyển (CR-082)
+
+- Sửa số lượng, đơn giá, số đã trả của từng phiếu ngay trên bảng; cần mật mã. Kết quả phải bằng đúng việc mở phiếu đó ra sửa: tồn, giá vốn, công nợ, Tồn quỹ theo số mới, ngày phiếu giữ nguyên.
+- Bảng nhà gia công thì ngược lại: chỉ đổi phiếu và công nợ, tồn giữ nguyên (mục dưới).
+- Vải mua bằng đồng chỉ sửa đơn giá trên bảng. Phiếu bằng tệ, phiếu trả bằng nhiều cách thì mở phiếu.
+- Phí vận chuyển: phí tăng thì phần tăng là nợ; phí giảm thì bớt phần chưa trả trước, rồi phần trả lúc ghi phiếu; không thấp hơn phần đã trả ở lần trả riêng.
+- Người sửa phải có đúng quyền sửa loại phiếu đó: `o_edit` cho phiếu kho, `i_edit` cho NVL và phí vận chuyển, `k_pay` cho lần trả.
+
 ### Sửa ngay trên bảng công nợ nhà gia công (CR-082)
 
 - Giao diện mới, mục Tổng thể công nợ. Cần quyền trả công và sửa sản xuất, luôn hỏi mật mã. Nhân viên chỉ sửa phiếu mình lập; phiếu nhập kho cần thêm quyền hoàn thiện.

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 788 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 796 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -578,7 +578,7 @@ File `test/ui/z-ai.mjs`, 5 ca.
 
 ## Ẩn phần sản xuất, vải, nguyên vật liệu cho shop chỉ mua bán (CR-075)
 
-File `test/ui/z-anmuc.mjs`, 16 ca.
+File `test/ui/z-anmuc.mjs`, 22 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -591,6 +591,12 @@ File `test/ui/z-anmuc.mjs`, 16 ca.
 | SO-07b | CR-082 | Cao | Nhà gia công: sửa số lượng, đơn giá, tiền đã trả ngay trên bảng (phone) | Xưởng May trả Đen 70 × 20.000, Trắng 10 × 22.000, đã trả 1.300.000 | Tổng thể công nợ › Sửa số lượng, đơn giá; mật mã; Đen 65 × 21.000, đã trả 1.200.000; Lưu | Tiền công 1.585.000, còn nợ 295.000; kho và các phiếu khác giữ nguyên |
 | SO-08 | CR-082 | Cao | Hoàn thiện: sửa số nhập kho trên bảng không đổi tồn; xóa phiếu sau đó trừ đúng số đã vào kho | Hoàn thiện nhập kho 20 cái | Sửa 20 thành 18 trên bảng; xóa phiếu nhập kho | Công 36.000, tồn như cũ, giá vốn không đổi; xóa phiếu thì kho trừ 20 |
 | SO-09 | CR-082 | Cao | Sửa trên bảng: máy khác vừa sửa thì không ghi đè; server luôn đòi mật mã | Đang mở bảng sửa | Gọi server không có vé; gửi số cũ sai | 428; 409 |
+| SO-10a | CR-082 | Cao | Khách: sửa số lượng, đơn giá, tiền đã trả ngay trên bảng, tồn và công nợ theo (pc) | Khách một mua 940.000, trả hàng 230.000, đã trả 350.000, nợ 460.000 | Mở khách › Sửa số lượng, đơn giá; đơn mua: Đen S 2 thành 1, giá 220.000, đã trả 350.000; lần trả riêng 50.000 thành 60.000; Lưu | Nợ 160.000, kho Đen S cộng 1; ngày đơn, đơn khác giữ nguyên |
+| SO-10b | CR-082 | Cao | Khách: sửa số lượng, đơn giá, tiền đã trả ngay trên bảng, tồn và công nợ theo (phone) | Khách một mua 940.000, trả hàng 230.000, đã trả 350.000, nợ 460.000 | Mở khách › Sửa số lượng, đơn giá; đơn mua: Đen S 2 thành 1, giá 220.000, đã trả 350.000; lần trả riêng 50.000 thành 60.000; Lưu | Nợ 160.000, kho Đen S cộng 1; ngày đơn, đơn khác giữ nguyên |
+| SO-11 | CR-082 | Cao | Nhà cung cấp hàng: sửa trên bảng thì tồn, giá vốn, nợ theo; số lượng 0 là bỏ dòng; phiếu từ sản xuất không sửa ở đây | Nhập S 10 × 100.000, M 5 × 80.000 | S thành 12 × 110.000, M thành 0; Lưu | Nợ tăng 1.320.000 − 1.400.000, kho S +2, M −5, giá vốn đổi như sửa phiếu |
+| SO-12 | CR-082 | Cao | NCC NVL và vải: sửa số lượng, đơn giá, tiền trả trên bảng; vải sửa đơn giá, số cây giữ nguyên | Chỉ 10 × 20.000 trả 50.000, trả riêng 70.000; vải 100 m × 35.000 + cước 500.000 | Chỉ thành 8 × 25.000, trả riêng 60.000; vải 36.000 | Tồn chỉ −2; nợ NCC Chỉ +10.000; phiếu vải 4.100.000, vẫn 100 m; giá bình quân tính lại |
+| SO-13 | CR-082 | Cao | Khách chi nhánh: sửa trên bảng, tồn chi nhánh và nợ theo | Chi nhánh bán 1 × 210.000, khách trả riêng 60.000 | Thành 2 × 200.000, đã trả 100.000, trả riêng 50.000 | Nợ 250.000, tồn chi nhánh giảm 1 |
+| SO-14 | CR-082 | Cao | Bảng sửa: máy khác vừa sửa đơn thì không ghi đè; Hủy thì về bảng cũ | Đang mở bảng sửa của khách | Đơn đổi ở máy khác rồi Lưu; mở lại, sửa rồi Hủy | Báo vừa đổi, số máy kia còn nguyên; Hủy không đổi gì |
 | AMU-01a1 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện mới, có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
 | AMU-01b1 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện cũ, có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
 | AMU-01a2 | CR-075 | Cao | Ẩn hết phần sản xuất: không màn nào còn nút hay ô về sản xuất, vải, NVL; số tiền không đổi; hiện lại thì đủ như cũ (giao diện mới, không có dữ liệu sản xuất) | Shop có dữ liệu sản xuất | Ẩn hết, mở từng màn, hiện lại | Sạch chữ, số giữ nguyên |
@@ -1260,7 +1266,7 @@ File `test/ui/z-vaima.mjs`, 8 ca.
 
 ## Đơn vị vận chuyển, công nợ vận chuyển (CR-014 phần B): phí mặc định chưa trả, nợ từng đơn vị, trả chuyến cũ trước
 
-File `test/ui/z-vanchuyen.mjs`, 6 ca.
+File `test/ui/z-vanchuyen.mjs`, 8 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1270,6 +1276,8 @@ File `test/ui/z-vanchuyen.mjs`, 6 ca.
 | VC-04 | CR-014 B mục Công nợ điều 4, 8 | Cao | Không trả quá số nợ; hủy một lần trả cần mật mã và lý do | Nợ Xe Tùng 200.000 | Thanh toán 300.000; rồi trả 120.000; rồi bấm Hủy lần trả đó | 300.000 bị từ chối, nợ vẫn 200.000; trả 120.000 còn 80.000; hủy xong nợ lại 200.000, Tồn quỹ như ban đầu |
 | VC-05 | CR-014 B điều 2, 4; C | Vừa | Phiếu trở hàng cho khách có ô phí shop trả và đơn vị vận chuyển; tên đơn vị vận chuyển trùng thì không lưu | Có Xe Tùng, khách Khách Một | Thêm đơn vị “xe  tùng”; thêm “Xe Tùng 2”. Lập phiếu trở hàng cho Khách Một, phí 30.000, chọn Xe Tùng, lưu | “xe  tùng” báo trùng, nút Lưu khóa; “Xe Tùng 2” lưu được. Phiếu trở hàng lưu phí 30.000, Xe Tùng, chưa trả |
 | VC-06 | CR-014 B điều 7 | Cao | Phiếu sắp hàng có phí trở hàng thành phiếu bán: phí vào chi phí, còn nợ Xe Tùng | Phiếu sắp hàng 2 cái cho Khách Một, phí 30.000 Xe Tùng chưa trả | Mở phiếu sắp hàng → chuyển thành phiếu bán → lưu | Có khoản chi 30.000 Vận chuyển trở hàng, chưa trả; nợ Xe Tùng 30.000; công nợ khách chỉ có tiền hàng |
+| VC-20a | CR-082 | Cao | Đơn vị vận chuyển: sửa phí từng chuyến, tiền đã trả ngay trên bảng (pc) | Hai chuyến 200.000 và 100.000, đã trả 150.000 | Mở Xe Tùng › Sửa phí, tiền đã trả; chuyến 100.000 thành 130.000, lần trả 150.000 thành 120.000; Lưu | Chi phí 330.000, Tồn quỹ trừ 120.000, nợ 210.000 |
+| VC-20b | CR-082 | Cao | Đơn vị vận chuyển: sửa phí từng chuyến, tiền đã trả ngay trên bảng (phone) | Hai chuyến 200.000 và 100.000, đã trả 150.000 | Mở Xe Tùng › Sửa phí, tiền đã trả; chuyến 100.000 thành 130.000, lần trả 150.000 thành 120.000; Lưu | Chi phí 330.000, Tồn quỹ trừ 120.000, nợ 210.000 |
 
 ## Việc nhỏ còn lại của CR-001, CR-003, CR-004, CR-029 (24/12/2026)
 
