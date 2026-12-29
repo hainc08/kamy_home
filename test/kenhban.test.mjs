@@ -113,3 +113,23 @@ test("phiBad: sai người, thiếu người, trả quá, sai loại phiếu, ng
   assert.equal(b({ kenh: "Zalo", vcf: { car: "xt", fee: 5000, paid: 0 }, slf: { car: "sm", fee: 5000, paid: 0 } }), "");
   assert.equal(b({ br: "b1", slf: { car: "sb", fee: 5000, paid: 0 } }, "bmoves"), "");
 });
+
+// CR-085: hàng tặng trên từng dòng phiếu bán, phiếu khách trả
+const tien = (R) => Math.round(R.reduce((a, l) => a + l.qty * l.unit, 0));
+test("hàng tặng: không tính tiền, giữ giá gốc; cộng được với giảm giá cả đơn", () => {
+  const T = [{ ...L[0], tang: 1 }, L[1]], R = chiaGiam(T, 0);
+  assert.equal(tien(R), 270000); assert.deepEqual([R[0].unit0, R[0].tang, "unit0" in R[1]], [100000, 1, false]); assert.equal(discBad({ type: "out", lines: R }), "");
+  const D = chiaGiam(T, 20000); assert.equal(tien(D), 250000); assert.equal(discBad({ type: "out", lines: D, disc: 20000 }), "");
+  const F = chiaGiam([{ ...L[1], tang: 1 }], 0); assert.deepEqual([F[0].unit, F[0].unit0], [0, 70000]); assert.equal(discBad({ type: "out", lines: F }), "");
+  assert.deepEqual(chiaGiam(R.map((l) => ({ ...l, tang: 0 })), 0), L); // bỏ tặng: về như cũ
+});
+test("hàng tặng sai: quá số lượng, số lẻ, tiền dòng không khớp, sai loại phiếu", () => {
+  const R = chiaGiam([{ ...L[0], tang: 1 }], 0), p = (o, q = {}) => discBad({ type: "out", lines: [{ ...R[0], ...o }], ...q });
+  assert.match(p({ tang: 4 }), /tặng/); assert.match(p({ tang: 0.5 }), /tặng/); assert.match(p({ tang: -1 }), /tặng/); assert.match(p({ unit: 10 }), /không khớp/);
+  assert.match(p({}, { type: "in" }), /tặng/); assert.match(p({}, { reason: "other" }), /tặng/); assert.equal(p({}, { type: "ret" }), "");
+});
+test("hàng tặng cần quyền sửa giá; giá tự điền lần sau vẫn là giá gốc; cái tặng không làm giá 0", () => {
+  const db = { ...base(), products: { A: { price: 100000 }, B: { price: 70000 } } }, m = don({ lines: chiaGiam([{ ...L[0], tang: 1 }, { ...L[1], tang: 1 }], 0) });
+  assert.match(priceBad(db, "moves", undefined, m), /tặng/); assert.equal(priceBad(db, "moves", m, { ...m, note: "x" }), "");
+  assert.equal(lastSale({ MV: [m], partner: "k1", code: "A", color: "Đen", size: "S" }).unit, 100000); assert.equal(lastSale({ MV: [m], partner: "k1", code: "B" }), null);
+});

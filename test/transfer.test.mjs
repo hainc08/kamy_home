@@ -144,3 +144,16 @@ test("CR-014 A: phiếu chuyển hàng ở kho tổng không chọn được đ�
   bad(db, () => gui(db, 10, { fee: 200000, feePd: 0, car: "xb" }), 400, /Xe B1 không dùng/);
   ok(gui(db, 10, { fee: 200000, feePd: 0, car: "xs" }));
 });
+
+// CR-085: Chủ shop chuyển khi kho tổng thiếu
+test("kho tổng thiếu: chỉ Admin, Chủ shop chuyển được khi đã đồng ý; tồn âm, hủy thì về như cũ", () => {
+  const db = mk();
+  bad(db, () => gui(db, 25, { force: true }), 409, /Kho tổng không đủ/); bad(db, () => gui(db, 25, {}, BOSS), 409);
+  ok(gui(db, 25, { force: true }, BOSS)); assert.equal(kho(db), -5); assert.match(T(db).hist[0].txt, /kho tổng âm/);
+  ok(do_(db, "cancel", BOSS, { reason: "nhầm", side: "main" })); ok(do_(db, "agree", B1)); assert.equal(kho(db), 20);
+});
+test("kho tổng đang âm vì chuyển thiếu: chi nhánh nhận đủ, kho xác nhận bình thường; nhận nhiều hơn số gửi thì vẫn chặn", () => {
+  const db = mk(); ok(gui(db, 25, { force: true }, BOSS)); bad(db, () => do_(db, "accept", B1, { recv: L(26) }), 409);
+  ok(do_(db, "accept", B1, { recv: L(23) })); ok(do_(db, "confirm", KHO)); assert.equal(kho(db), -3); assert.equal(db.bmoves.t1.lines[0].qty, 23);
+});
+test("chi nhánh trả hàng về vượt tồn chi nhánh: có force vẫn chặn", () => { const db = mk(); bad(db, () => run(db, { a: "create", type: "back", br: "b1", dest: "good", lines: L(6), force: true }, BOSS), 409); });

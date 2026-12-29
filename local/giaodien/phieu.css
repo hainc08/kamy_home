@@ -98,7 +98,7 @@
 .gd #ct-lines .ln .em{font-size:14px;font-weight:500}
 @media(min-width:900px){
   .gd #ct-lines .ln{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.gd #ct-lines :is(.ln1,.ln2){display:contents}
-  .gd #ct-lines .ln1>label{flex:1 1 104px;min-width:0}.gd #ct-lines .ln1>label select{width:100%;min-width:0}.gd #ct-lines .ln2>label{flex:0 1 120px;min-width:0}.gd #ct-lines .ln2>label:first-child{flex-basis:140px}.gd #ct-lines .stp{display:flex;gap:0}.gd #ct-lines .ln2 input{width:100%!important;min-width:0}
+  .gd #ct-lines .ln1>label{flex:1 1 104px;min-width:0}.gd #ct-lines .ln1>label select{width:100%;min-width:0}.gd #ct-lines .ln2>label{flex:0 1 120px;min-width:0}.gd #ct-lines .ln2>label:first-child{flex-basis:140px}.gd #ct-lines .ln:has(.kpqt) .ln1>label{flex-basis:84px}.gd #ct-lines .ln:has(.kpqt) .ln2>label{flex-basis:120px}.gd #ct-lines .ln:has(.kpqt) .ln2>label:first-child{flex-basis:132px}.gd #ct-lines .ln .ln2>label.kpqt{flex-basis:72px}.gd #ct-lines .stp{display:flex;gap:0}.gd #ct-lines .ln2 input{width:100%!important;min-width:0}
   .gd #ct-lines [data-del]{order:5;margin:0!important;width:44px;padding:0}.gd #ct-lines .ln>:not(.ln1,.ln2){order:6;flex:1 0 100%;margin:0}
 }
 @media(max-width:899px){

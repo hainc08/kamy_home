@@ -27,7 +27,7 @@ export function slipMiss(c, d, products = {}) {
   const free = c === "moves" && d.type === "out" && d.reason === "other", L = Array.isArray(d.lines) ? d.lines : [], out = []; // xuất khác: app tính 0 đ
   L.forEach((l, i) => {
     const p = products?.[l?.code] || {}, has = (v) => v !== null && v !== undefined && v !== "";
-    const miss = !has(l?.code) ? "code" : p.colors?.length && !has(l.color) ? "color" : p.sizes?.length && (l.size === null || l.size === undefined) ? "size" : !(+l.qty > 0) ? "qty" : !free && !(+l.unit > 0) ? "price" : "";
+    const miss = !has(l?.code) ? "code" : p.colors?.length && !has(l.color) ? "color" : p.sizes?.length && (l.size === null || l.size === undefined) ? "size" : !(+l.qty > 0) ? "qty" : !free && !(+l.unit > 0) && !(+l.tang >= +l.qty && ["out", "ret"].includes(d.type)) ? "price" : "";
     if (miss) out.push({ i, code: l?.code || "", color: l?.color || "", size: l?.size || "", miss });
   });
   if (!L.length) out.push({ i: -1, code: "", color: "", size: "", miss: "qty" });

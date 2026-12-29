@@ -74,7 +74,7 @@ export function branchStock(db, br) {
 const name = (l, left) => `${l.code} ${l.color} ${l.size ? "size " + l.size : "SL tổng"} (còn ${left})`;
 
 // Cộng trừ kho tổng. list: [dòng, số cộng (âm là trừ)]. Trả { ops } hoặc lỗi thiếu hàng. Mã, màu, size không còn thì bỏ qua, như app.
-export function stockOps(db, list, now) {
+export function stockOps(db, list, now, neg = false) { // neg: cho tồn âm (CR-085)
   const D = new Map();
   const add = (l, size, v) => { if (v) { const k = full({ ...l, size }); const o = D.get(k) || { l: { ...l, size }, v: 0 }; o.v += v; D.set(k, o); } };
   for (const [l, v] of list) {
@@ -89,8 +89,8 @@ export function stockOps(db, list, now) {
     st[key(l)] = have + v;
     if (v < 0 && have + v < 0) short.push(name(l, have));
   }
-  if (short.length) return bad(409, "Kho tổng không đủ: " + short.join(", "));
-  return { ops: Object.entries(next).map(([id, st]) => ({ kind: "set", c: "products", id, data: { ...db.products[id], stock: st, updatedAt: now } })) };
+  if (short.length && !neg) return bad(409, "Kho tổng không đủ: " + short.join(", "));
+  return { ops: Object.entries(next).map(([id, st]) => ({ kind: "set", c: "products", id, data: { ...db.products[id], stock: st, updatedAt: now } })), short: short.length };
 }
 
 const FROM = { accept: ["wait_br"], confirm: ["wait_main"], recheck: ["wait_main"], refuse_back: ["wait_main"], cancel: ["wait_br", "wait_main", "done"], agree: ["x_br", "x_main"], refuse: ["x_br", "x_main"] };
@@ -128,7 +128,11 @@ export function step(db, b, who, now = Date.now()) {
       br: b.br, type: b.type, dest: b.type === "back" ? (b.dest === "good" ? "good" : "dmg") : "", st: b.type === "in" ? "wait_br" : "wait_main", lines: sent0, recv: null, hold: b.type === "in" ? sent0 : [],
       note: String(b.note || "").slice(0, 300), fee: Math.round(fee), feeM: b.feeM === "transfer" ? "transfer" : "cash", ...(fee ? { feePd, ...(car ? { car } : {}) } : {}), by: who.uid, byName: who.name, at: now, x: null, hist: H(null, "Lập phiếu", sum(lines) + " cái", b.type === "back" && who.branch !== b.br),
     };
-    if (b.type === "in") { const r = stockOps(db, sent0.map((l) => [l, -l.qty]), now); return r.error ? r : { ops: [...r.ops, set("transfers", id, t)], doc: t }; }
+    if (b.type === "in") { // CR-085: kho tổng thiếu thì chỉ Admin, Chủ shop đã bấm "Vẫn chuyển" (force) mới chuyển được, tồn âm như bán âm
+      const r = stockOps(db, sent0.map((l) => [l, -l.qty]), now, b.force === true && !!who.boss); if (r.error) return r;
+      if (r.short) t.hist = H(null, "Lập phiếu", sum(lines) + " cái, kho tổng âm");
+      return { ops: [...r.ops, set("transfers", id, t)], doc: t };
+    }
     const short = [...cells(sent0, "z0")].filter(([k, q]) => (S.get(k) || 0) < q);
     if (short.length) return bad(409, "Chi nhánh không đủ: " + short.map(([k]) => `${cellName(k)} (còn ${S.get(k) || 0})`).join(", "));
     const m = { br: b.br, type: "back", partner: "", lines: sent0, restock: null, dest: t.dest, unit: "", note: t.note, by: t.by, byName: t.byName, at: now, hist: t.hist, xf: 1 };

@@ -43,7 +43,7 @@
     const no = d.owe > 0 && m.partner ? Math.min(d.owe, Math.max(0, +a.no(m) || 0)) : d.owe, sau = d.owe > no ? `Đã trừ thêm sau đó: ${v(d.owe - no)} đ` : "";
     const tra = d.pd > 0 ? `Đã trả: ${v(d.pd)} đ` : "", con = no > 0 ? `Còn nợ: ${v(no)} đ` : d.owe < 0 ? `Trả dư: ${v(-d.owe)} đ` : "Đã thanh toán đủ";
     return [a.shopName(), `${tieuDe("out")} ${a.ono(m.id)} · ${a.when(m.at)}`, `Khách: ${d.pa ? d.pa.name : "Khách lẻ"}`, "",
-      ...(m.lines || []).map((l) => `- ${l.code} ${l.color} ${a.szT(l.size)}: ${l.qty}${mo ? ` x ${v(l.unit0 ?? l.unit)} = ${v(l.qty * (+(l.unit0 ?? l.unit) || 0))}` : ""}`), "",
+      ...(m.lines || []).map((l) => `- ${l.code} ${l.color} ${a.szT(l.size)}: ${l.qty}${mo ? ` x ${v(l.unit0 ?? l.unit)} = ${v(l.qty * (+(l.unit0 ?? l.unit) || 0))}` : ""}${l.tang > 0 ? ` (tặng ${l.tang})` : ""}`), "",
       `Tổng số lượng: ${d.qty}`, ...(mo ? [...(window.kpKb ? window.kpKb.dongTin(m) : []), `Tổng tiền: ${v(d.tot)} đ`, tra, sau, con] : []), x.bank ? `Chuyển khoản: ${x.bank}` : "", x.foot || "", x.phone ? `SĐT: ${x.phone}` : ""]
       .filter((s, i, L) => s || (i === 3 || L[i - 1]?.startsWith("- "))).join("\n");
   }

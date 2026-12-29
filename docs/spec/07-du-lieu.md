@@ -30,7 +30,7 @@ CREATE TABLE docs (
 | Nhóm | Khóa | Trường chính | Tham chiếu | Đặc tả |
 | --- | --- | --- | --- | --- |
 | products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, priceW, priceAt, priceWAt, stages[], stop{}, loc_<nơi>, cfab, createdAt, updatedAt | | 01 §1.1 |
-| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?}], paidNow (khách lẻ trả đủ, CR-033), by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ), toBr (chi nhánh nhận, CR-009) | partner→partners; lines.code→products | 01 §1.4 |
+| moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?, unit0?, tang? (số cái tặng, CR-085)}], paidNow (khách lẻ trả đủ, CR-033), by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ), toBr (chi nhánh nhận, CR-009) | partner→partners; lines.code→products | 01 §1.4 |
 | payments | tự sinh | partner, amount, cny, rate (trả bằng tệ), method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
 | partners | tự sinh | kind, name, phone, address, bank, note, ctype (w là khách buôn), branch, share[], nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
 | picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, pbr, bmove, by, at | →moves, ships, bmoves | 01 §1.6 |

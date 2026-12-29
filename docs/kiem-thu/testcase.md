@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 819 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 828 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -150,7 +150,7 @@ File `test/ui/f-chinhanh.mjs`, 17 ca.
 | --- | --- | --- | --- | --- | --- | --- |
 | CNH-01 | 4.1 | Vừa | Thêm chi nhánh, bắt buộc có tên | Chưa có chi nhánh | Thêm chi nhánh: để trống tên → Lưu; nhập tên → Lưu | Báo “Cần nhập tên chi nhánh”; lần hai lưu được |
 | CNH-02 | US-CNH-01, BR-CNH-04 | Cao | Chuyển hàng từ kho tổng sang chi nhánh, có phí | Kho tổng AO-01 Đen S 20 | Chi nhánh Q1 → Nhận hàng từ kho tổng → 10 cái, phí 30.000 tiền mặt → Lưu | Kho tổng 10, chi nhánh 10, chi phí “Chuyển hàng chi nhánh” 30.000 đã trả, doanh thu không đổi |
-| CNH-03 | 4.1 (vượt tồn) | Cao | Chuyển quá tồn kho tổng bị chặn | Kho tổng 20 | Chuyển 25 cái sang Q1 | Báo vượt tồn kho tổng, không lưu |
+| CNH-03 | 4.1 (vượt tồn), CR-085 | Cao | Chuyển quá tồn kho tổng: Chủ shop phải bấm Vẫn chuyển, kho tổng âm | Kho tổng 20 | Chuyển 25 cái sang Q1, Vẫn chuyển | Kho tổng −5, có phiếu chờ chi nhánh nhận (nhân viên bị chặn: CTB-02) |
 | CNH-04 | BR-CNH-02 | Cao | Chi nhánh bán cho khách lẻ: mặc định trả đủ | Q1 có 10 cái | Bán 3 cái giá 200.000, khách lẻ, để trống ô trả tiền | Q1 còn 7; khoản thu 600.000; kho tổng không đổi |
 | CNH-05 | BR-CNH-02, 03 | Cao | Chi nhánh bán cho khách quen: mặc định ghi nợ | Q1 có 10 cái | Bán 3 cái cho Khách Một, để trống trả tiền; rồi thu nợ 250.000 | Nợ ở chi nhánh 600.000 rồi còn 350.000; nợ kho tổng vẫn 0 |
 | CNH-06 | 4.1 (bán vượt tồn) | Cao | Chi nhánh bán quá tồn: cảnh báo, vẫn lưu được | Q1 có 10 cái | Bán 12 cái | Có cảnh báo “tồn chi nhánh sẽ âm”; đồng ý thì tồn −2 |
@@ -650,6 +650,22 @@ File `test/ui/z-chung.mjs`, 6 ca.
 | CHG-04 | CR-014 A điều 5; nghiệm thu 13, 14 | Cao | Danh bạ đơn vị vận chuyển ở cửa hàng chính lọc theo nơi; tổng Tất cả bằng các nơi cộng lại | Xe Tùng (cửa hàng chính) nợ 100.000, Xe Q1 (Q1) nợ 200.000, Xe Q2 (Q2) nợ 50.000 | Mở 🚚 Đơn vị vận chuyển; bấm Tất cả, Cửa hàng chính, Q1, Q2 | Tất cả 350.000; Cửa hàng chính 100.000; Q1 200.000; Q2 50.000; mỗi dòng ghi nơi |
 | CHG-05 | CR-014 A điều 5; nghiệm thu 14 | Trung bình | Danh bạ khách ở cửa hàng chính: ô Khách cả shop đang nợ bằng khách kho chính cộng khách các chi nhánh | Chị Hoa nợ 300.000 ở cửa hàng chính, Lan Q1 nợ 200.000 ở Q1 | Mở Khách / nhà cung cấp | Khách xưởng đang nợ 300.000, khách chi nhánh đang nợ 200.000, khách cả shop đang nợ 500.000 |
 | CHG-06 | CR-014 A điều 3 (soát 23/12) | Cao | Phiếu bán chi nhánh chọn khách dùng chung của cửa hàng chính: khách vẫn thuộc cửa hàng chính | Chị Hoa (cửa hàng chính) dùng chung cho Q1 | Lập phiếu bán ở Q1, bấm chọn khách, chọn Chị Hoa | Ô chọn của Q1 có Chị Hoa; chọn xong Chị Hoa vẫn thuộc cửa hàng chính (không bị gán sang Q1), vẫn hiện ở Khách xưởng |
+
+## CR-085: Chủ shop vẫn chuyển khi kho tổng thiếu, bớt phần lẻ cho khách lẻ, hàng tặng trên từng dòng phiếu bán
+
+File `test/ui/z-codong.mjs`, 9 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CTB-01a | CR-085 | Cao | Chủ shop chuyển hàng khi kho tổng thiếu: có cảnh báo, bấm Vẫn chuyển thì kho âm (phone) | Kho tổng 20 | Chủ shop chuyển 25 cái sang Quận 1; quay lại; làm lại rồi Vẫn chuyển; hai bên xác nhận | Quay lại thì chưa lưu; Vẫn chuyển thì kho −5, chi nhánh nhận đủ 25 |
+| CTB-01b | CR-085 | Cao | Chủ shop chuyển hàng khi kho tổng thiếu: có cảnh báo, bấm Vẫn chuyển thì kho âm (pc) | Kho tổng 20 | Chủ shop chuyển 25 cái sang Quận 1; quay lại; làm lại rồi Vẫn chuyển; hai bên xác nhận | Quay lại thì chưa lưu; Vẫn chuyển thì kho −5, chi nhánh nhận đủ 25 |
+| CTB-02 | CR-085 | Cao | Nhân viên chuyển quá tồn kho tổng vẫn bị chặn | Kho tổng 20 | Nhân viên bán hàng chuyển 25 cái | Báo vượt tồn, nhờ Chủ shop; không lưu |
+| CTB-03a | CR-085 | Cao | Tặng 1 trong 3 áo: không tính tiền cái tặng, vẫn trừ đủ kho; sửa đơn giữ nguyên (phone) | Áo 200.000 | Bán Chị Hoà 3 áo S, điền Tặng 1; quay lại bổ sung rồi tiếp; lưu; mở phiếu; sửa, lưu không đổi | Khách phải trả 400.000, kho trừ 3, phiếu ghi (tặng 1) |
+| CTB-03b | CR-085 | Cao | Tặng 1 trong 3 áo: không tính tiền cái tặng, vẫn trừ đủ kho; sửa đơn giữ nguyên (pc) | Áo 200.000 | Bán Chị Hoà 3 áo S, điền Tặng 1; quay lại bổ sung rồi tiếp; lưu; mở phiếu; sửa, lưu không đổi | Khách phải trả 400.000, kho trừ 3, phiếu ghi (tặng 1) |
+| CTB-04 | CR-085 | Cao | Khách lẻ trả thiếu phần lẻ: bấm Bớt thì thành giảm giá, lưu được; tặng hết phiếu thì không phải trả | Áo 200.000 | Khách lẻ mua 3 áo trả 595.000, bấm Bớt 5.000; phiếu sau tặng cả 1 áo | Giảm giá 5.000, tiền thu 595.000; phiếu tặng 0 đ |
+| CTB-05 | CR-085 | Cao | Chi nhánh: hàng tặng và bớt phần lẻ như cửa hàng chính | Quận 1 có 10 áo | Khách lẻ lấy 4 áo giá 150.000, tặng 1, trả 445.000, bấm Bớt 5.000, Xác nhận | Giảm giá 5.000, thu 445.000, tồn chi nhánh 6 |
+| CTB-06 | CR-085 | Cao | Khách trả lại cái được tặng: nhắc, điền Tặng thì không hoàn tiền, hàng về kho | Chị Hoà mua 3 áo, 1 cái tặng | Trả lại 1 áo, điền Tặng 1 | Có câu nhắc; nợ giữ 400.000; kho cộng 1 |
+| CTB-07 | CR-085 | Cao | Nhân viên không có quyền sửa giá: không có ô Tặng, không có nút Bớt | Nhân viên bán hàng, tắt Sửa giá bán | Soạn phiếu khách lẻ trả thiếu 5.000 | Không thấy Tặng, Bớt; phải trả đủ |
 
 ## Mỗi mã hàng chỉ hiện công đoạn của mã đó (CR-020)
 

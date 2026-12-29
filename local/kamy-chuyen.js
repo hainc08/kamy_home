@@ -273,10 +273,11 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
   }
 
   window.kpXf = {
+    boss: () => me().boss, // CR-085: kho tổng thiếu, chỉ Admin, Chủ shop vẫn chuyển được
     // Gọi từ brCommit: gửi phiếu mới. Trả mã phiếu, null nếu chưa lưu được (phiếu đang soạn giữ nguyên).
     async create(BS, L) {
       if (BS.pick && window.kpGh && kpGh.locked(BS.pick)) { toast("Phiếu sắp hàng này người giao vừa xử lý, mở đơn giao để xem.", 6000); return null; }
-      const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash", ...(BS.type === "in" && +BS.fee > 0 ? { car: BS.car || "", feePd: +BS.feePd || 0 } : {}) }; // CR-014 B: đơn vị vận chuyển, số đã trả
+      const b = { a: "create", type: BS.type, br: BS.br, dest: BS.type === "back" ? BS.dest : "", lines: L, note: BS.note || "", fee: BS.type === "in" ? +BS.fee || 0 : 0, feeM: BS.feeM || "cash", ...(BS.type === "in" && BS.force ? { force: true } : {}), ...(BS.type === "in" && +BS.fee > 0 ? { car: BS.car || "", feePd: +BS.feePd || 0 } : {}) }; // CR-014 B: đơn vị vận chuyển, số đã trả
       const k = JSON.stringify(b); // gửi lại đúng phiếu đó do mất mạng thì giữ mã cũ, server không trừ kho lần hai
       if (BS.kpKey !== k) { BS.kpKey = k; BS.kpId = newId(); }
       const id = BS.kpId, was = (BS.kpLost || []).filter((x) => x !== id);

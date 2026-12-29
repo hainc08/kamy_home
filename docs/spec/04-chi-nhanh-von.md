@@ -23,6 +23,8 @@
 
 Lỗi chặn: "Không lưu được: vượt tồn {kho tổng | chi nhánh} (…)".
 
+Riêng chuyển từ kho tổng (CR-085): Admin, Chủ shop thấy cảnh báo và nút "Vẫn chuyển", kho tổng âm; server chỉ nhận `force` của hai cấp này. Chi nhánh nhận nhiều hơn số gửi mà kho tổng không đủ thì vẫn chặn.
+
 **Trường `bmoves`:** br, type, partner, lines, restock, dest, unit, note, mdoc, mdata, status, hist, xf.
 
 - BR-CNH-01. Quyền theo từng loại phiếu, server chặn (BR-CNR-09). Nút Gửi lại xưởng (wsh) cần thêm `m_view`. Phiếu in, back đi theo quyền ở §4.1a.

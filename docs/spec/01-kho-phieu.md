@@ -258,3 +258,6 @@ Khung nhỏ trên phiếu bán (kho chính, chi nhánh), không có ở Xuất k
 - BR-KB-05. Hoa hồng trừ lại là khoản chi âm của ngày trả hàng. Người đó đã nhận đủ thì phần trừ là shop trả trước, bù vào lần trả sau.
 - BR-KB-06. Nhân viên sale là bản ghi `carriers` có `kind: "sale"`, dùng chung luật nơi dùng, trả nợ, sửa trên bảng với đơn vị vận chuyển, không lẫn danh sách.
 - BR-KB-07. Báo cáo theo kênh và theo nhân viên sale: số đơn, số cái, doanh thu, giảm giá, phí, hoa hồng. Doanh thu chưa trừ hàng khách trả.
+- BR-KB-08. Hàng tặng (CR-085): `lines[].tang` là số cái tặng trong `qty` (1 đến qty), chỉ ở phiếu bán (trừ Xuất khác) và khách trả. Giá gốc ở `unit0`, `unit` = giá gốc × (qty − tang) ÷ qty, rồi mới chia giảm giá cả đơn. Tặng hết dòng thì `unit` 0 vẫn lưu được. Tồn, giá vốn tính theo `qty`. Tăng số tặng cần `s_price`.
+- BR-KB-09. Khách lẻ trả thiếu (CR-085): người có `s_price` bấm Bớt thì phần thiếu cộng vào `disc`, sau đó phiếu đạt luật khách lẻ trả đủ (CR-033). Khách chưa trả đồng nào thì không có nút.
+- BR-KB-10. Phiếu khách trả có `tang`: số cái đó về kho, không hoàn tiền.

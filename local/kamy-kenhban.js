@@ -3,6 +3,7 @@
  * Một khung dùng cho ba chỗ: màn Bán hàng (cạnh #preason), bước kiểm tra (cạnh #ct-r), phiếu bán ở chi nhánh (#bsw).
  * Số đang nhập là kb = { kenh, disc, pct, vc, sl, giam, tru }; vc, sl = { on, car, fee, paid, method, all }. App giữ ở C.kb (openConfirm), BS.kb (chi nhánh).
  * Dòng hàng trên màn hình luôn là giá gốc; lúc lưu chia() mới đưa giảm giá vào đơn giá. put() trả các trường ghi lên phiếu, công nợ do server ghi (phidon.mjs).
+ * Hàng tặng, bớt phần lẻ cho khách lẻ (CR-085): R[i].tang ở kho chính, BS.tg["mã|Màu__Size"] ở chi nhánh; giam() gồm cả tiền hàng tặng.
  * Khách trả hàng: tra() là hai lựa chọn hoàn theo giá gốc hay giá sau giảm, giữ hay trừ hoa hồng.
  * HTML_FIXES.kenh_ban nối app vào window.kpKb.
  */
@@ -26,14 +27,16 @@
   }
   const ban = (o) => o?.type === "out" && o.reason !== "other";
   const tinh = (kb, g) => (kb.pct ? Math.round((g * kb.pct) / 100) : +kb.disc || 0);
-  const giam = (o, L) => (o?.kb && ban(o) ? tinh(o.kb, tienGoc(L)) : 0); // số giảm của phiếu đang soạn
-  const chia = (o, L) => { const d = giam(o, L); return d || L.some((l) => l.unit0 !== undefined) ? chiaGiam(L, d) : L; };
+  const coTang = (o) => ban(o) || o?.type === "ret";
+  const giamDon = (o, L) => (o?.kb && ban(o) ? tinh(o.kb, tienGoc(L)) : 0); // giảm cả đơn của phiếu đang soạn
+  const giam = (o, L) => (coTang(o) ? giamDon(o, L) + tienTang(L) : 0); // mọi khoản trừ khỏi tiền hàng: tặng, giảm cả đơn
+  const chia = (o, L) => { const d = giamDon(o, L); if (!coTang(o)) L = L.map(({ tang, ...l }) => l); return d || L.some((l) => l.unit0 !== undefined || l.tang !== undefined) ? chiaGiam(L, d) : L; };
   const zPut = (z, co) => (z.on && z.fee > 0 ? { car: z.car, fee: z.fee, paid: z.paid, method: z.method } : co ? { car: "", fee: 0, paid: 0 } : null);
   function put(o, L) {
     const k = o.kb || (o.edit ? of(typeof o.edit === "string" ? A().BM.find((m) => m.id === o.edit) : o.edit) : null); if (!k) return {};
     if (o.type === "ret") return k.tru.on && k.tru.amount > 0 ? { slr: { car: k.tru.car, amount: k.tru.amount, mv: k.tru.mv } } : k.cu.slr ? { slr: null } : {};
     if (!ban(o)) return {};
-    const d = o.kb ? giam(o, L) : k.disc, vc = k.cu.vcf || goc1(k.vc) !== k.cu.vc0 ? zPut(k.vc, true) : null, sl = zPut(k.sl, k.cu.slf);
+    const d = o.kb ? giamDon(o, L) : k.disc, vc = k.cu.vcf || goc1(k.vc) !== k.cu.vc0 ? zPut(k.vc, true) : null, sl = zPut(k.sl, k.cu.slf);
     return { ...(k.kenh || k.cu.kenh ? { kenh: k.kenh } : {}), ...(d || k.cu.disc ? { disc: d } : {}), ...(vc ? { vcf: vc } : {}), ...(sl ? { slf: sl } : {}) };
   }
   // Câu báo khi chưa lưu được, "" nếu được
@@ -45,7 +48,7 @@
     if (k.sl.on && !k.sl.fee) return "Điền số tiền hoa hồng, hoặc bỏ tích";
     if (k.sl.on && !k.sl.car) return "Chọn nhân viên sale nhận hoa hồng";
     const m = (k.vc.on && V()?.feeBad(k.vc)) || (k.sl.on && V()?.feeBad(k.sl).replace(/phí vận chuyển/i, "hoa hồng")) || ""; if (m) return m;
-    const g = L ? tienGoc(L) : 0; return g > 0 && giam(o, L) >= g ? "Tiền giảm phải nhỏ hơn tiền hàng" : "";
+    const g = L ? tienGoc(L) : 0; return g > 0 && giamDon(o, L) >= g ? "Tiền giảm phải nhỏ hơn tiền hàng" : "";
   }
 
   /* ---------- nút mở khung và dòng tóm tắt ---------- */
@@ -54,14 +57,14 @@
   const kenhDang = (o) => ("reason" in o ? kenhOf({ reason: o.reason, kenh: o.kb.kenh }) : kenhOf({ kenh: o.kb.kenh }));
   const noTxt = (z) => (z.paid >= z.fee ? "đã trả" : `còn nợ ${vnd(z.fee - z.paid)} đ`);
   function tom(o, L) {
-    const k = o.kb, d = L ? giam(o, L) : +k.disc || 0;
+    const k = o.kb, d = L ? giamDon(o, L) : +k.disc || 0;
     return [kenhDang(o), k.vc.on && k.vc.fee && `Vận chuyển ${vnd(k.vc.fee)} đ${V()?.name(k.vc.car) ? " · " + V().name(k.vc.car) : ""}, ${noTxt(k.vc)}`, k.sl.on && k.sl.fee && `Hoa hồng ${vnd(k.sl.fee)} đ${V()?.name(k.sl.car) ? " · " + V().name(k.sl.car) : ""}, ${noTxt(k.sl)}`, k.pct ? `Giảm giá ${String(k.pct).replace(".", ",")}%${d ? ` (${vnd(d)} đ)` : ""}` : d ? `Giảm giá ${vnd(d)} đ` : ""].filter(Boolean);
   }
   const tomH = (o, L) => tom(o, L).map((x) => `<span>${h(x)}</span>`).join("");
   function nut(o, L, ve, pick) {
     if (!o.kb || !ban(o)) return "";
     O = { o, L, ve, pick }; const m = bad(o, L());
-    return `<button type="button" class="btn g kpkbn" data-kpkb data-nopin>📂 ${TEN}</button><div class="kpkbt" id="kpkbt">${tomH(o, L())}${m ? `<b class="em">${h(m)}</b>` : ""}</div>`;
+    return `<button type="button" class="btn g kpkbn" data-kpkb data-nopin>📂 ${TEN}</button><div class="kpkbt" id="kpkbt">${tomH(o, L())}${m ? `<b class="em">${h(m)}</b>` : ""}</div>${"br" in o ? nutTang(L()) : ""}`;
   }
   // Màn Bán hàng: ô chọn cửa hàng, online có sẵn của app; nút nằm cạnh
   function veP(t, coHang) {
@@ -113,9 +116,9 @@ ${c.pick ? '<h3>🚚 Phí vận chuyển</h3><div class="hint">Đơn này làm t
       const t = { ...o, kb: B }; if ("reason" in o) { t.reason = kenh === "Tại cửa hàng" ? "store" : "online"; B.kenh = kenh === "Tại cửa hàng" || kenh === "Online" ? "" : kenh; } else B.kenh = kenh === "Tại cửa hàng" ? "" : kenh;
       const m = bad(t, L()); if (m) return toast(m);
       // Khách đang trả đủ thì số trả đi theo tổng mới
-      const T0 = L() ? tienGoc(L()) - giam(o, L()) : 0, du = T0 > 0 && (typeof o.paid === "string" ? num(o.paid) : +o.paid || 0) === Math.round(T0);
+      const T0 = L() ? tienGoc(L()) - giamDon(o, L()) : 0, du = T0 > 0 && (typeof o.paid === "string" ? num(o.paid) : +o.paid || 0) === Math.round(T0);
       Object.assign(o.kb, B); if ("reason" in o) o.reason = t.reason;
-      if (du) { const T1 = Math.round(tienGoc(L()) - giam(o, L())); o.paid = typeof o.paid === "string" ? String(T1) : T1; }
+      if (du) { const T1 = Math.round(tienGoc(L()) - giamDon(o, L())); o.paid = typeof o.paid === "string" ? String(T1) : T1; }
       ov.remove(); c.ve();
     });
     document.body.append(ov); ve();
@@ -131,10 +134,11 @@ ${c.pick ? '<h3>🚚 Phí vận chuyển</h3><div class="hint">Đơn này làm t
     }
     return hit;
   }
-  const giaTra = (l) => (O?.o.type === "ret" && O.o.kb?.giam ? Math.round(+l.unit || 0) : giaGoc(l)); // app gọi khi tự điền giá trả
+  const giaSau = (l) => { const q = +l.qty || 0, g = tangOf(l); return q > g ? Math.round(((+l.unit || 0) * q) / (q - g)) : giaGoc(l); }; // giá sau giảm của một cái không phải hàng tặng
+  const giaTra = (l) => (O?.o.type === "ret" && O.o.kb?.giam ? giaSau(l) : giaGoc(l)); // app gọi khi tự điền giá trả
   // Hoa hồng gợi ý: theo phần tiền hàng trả lại trên đơn bán gần nhất có sale
   function goiY(o, L) {
-    const S = new Map(); for (const l of L) { const x = lanBan(o, l.code, l.color, l.size); if (x && +x.m.slf?.fee > 0) { const s = S.get(x.m) || { t: 0 }; s.t += (+l.qty || 0) * giaGoc(x.l); S.set(x.m, s); } }
+    const S = new Map(); for (const l of L) { const x = lanBan(o, l.code, l.color, l.size); if (x && +x.m.slf?.fee > 0) { const s = S.get(x.m) || { t: 0 }; s.t += ((+l.qty || 0) - tangOf(l)) * giaGoc(x.l); S.set(x.m, s); } }
     const [m, s] = [...S.entries()].sort((a, b) => (b[0].at || 0) - (a[0].at || 0))[0] || []; if (!m) return null;
     return { car: m.slf.car, mv: m.id, amount: Math.min(+m.slf.fee, Math.round((+m.slf.fee * s.t) / (tienGoc(m.lines) || 1))) };
   }
@@ -142,10 +146,10 @@ ${c.pick ? '<h3>🚚 Phí vận chuyển</h3><div class="hint">Đơn này làm t
   function goiYTru(o, L) { const k = o.kb.tru, g = k.on && !k.tay && goiY(o, L); if (g) Object.assign(k, g); }
   function tra(o, L, ve) {
     const k = o.kb; if (o.type !== "ret" || !k) return ""; O = { o, L, ve };
-    const D = L(), coGiam = D.some((l) => lanBan(o, l.code, l.color, l.size)?.l.unit0 !== undefined), coSale = V()?.cars(true, "sale").length || k.tru.on;
+    const D = L(), coGiam = D.some((l) => +lanBan(o, l.code, l.color, l.size)?.m.disc > 0), tangCu = [...new Set(D.filter((l) => !tangOf(l) && tangOf(lanBan(o, l.code, l.color, l.size)?.l)).map((l) => l.code))], coSale = V()?.cars(true, "sale").length || k.tru.on;
     goiYTru(o, D);
     const seg = (n, v, X) => `<div class="seg" style="margin:0">${X.map(([id, l]) => `<button type="button" data-kptra="${n}" data-v="${id}" data-nopin class="${v === id ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    return `<div class="kpkbtra" id="kpkbtra">${coGiam ? `<div><span>Hoàn theo</span>${seg("gia", k.giam ? "giam" : "goc", [["goc", "Giá gốc"], ["giam", "Giá sau giảm"]])}</div>` : ""}${coSale ? `<div><span>Hoa hồng sale</span>${seg("hh", k.tru.on ? "tru" : "giu", [["giu", "Giữ nguyên"], ["tru", "Trừ lại"]])}</div>${k.tru.on ? `<div><button type="button" class="btn g" data-kptra="ai" data-nopin>🧑‍💼 ${V().name(k.tru.car) ? h(V().name(k.tru.car)) + ' <span class="hint">· đổi</span>' : "Chọn nhân viên sale"}</button><input class="in" id="kptru" inputmode="numeric" value="${k.tru.amount ? vnd(k.tru.amount) : ""}" placeholder="Số tiền trừ" aria-label="Số hoa hồng trừ lại"></div><div class="hint">Trừ vào hoa hồng đang nợ, giảm chi phí ngày trả hàng. Đã trả hết hoa hồng thì thành trả trước, bù vào đơn sau.</div>` : ""}` : ""}${bad(o, D) ? `<b class="em">${h(bad(o, D))}</b>` : ""}</div>`;
+    return `${"br" in o ? nutTang(D) : ""}<div class="kpkbtra" id="kpkbtra">${tangCu.length ? `<div class="hint kpkbtc">Lần bán gần nhất có tặng ${h(tangCu.join(", "))}. Khách trả lại cái được tặng thì điền số cái đó vào Tặng để không hoàn tiền.</div>` : ""}${coGiam ? `<div><span>Hoàn theo</span>${seg("gia", k.giam ? "giam" : "goc", [["goc", "Giá gốc"], ["giam", "Giá sau giảm"]])}</div>` : ""}${coSale ? `<div><span>Hoa hồng sale</span>${seg("hh", k.tru.on ? "tru" : "giu", [["giu", "Giữ nguyên"], ["tru", "Trừ lại"]])}</div>${k.tru.on ? `<div><button type="button" class="btn g" data-kptra="ai" data-nopin>🧑‍💼 ${V().name(k.tru.car) ? h(V().name(k.tru.car)) + ' <span class="hint">· đổi</span>' : "Chọn nhân viên sale"}</button><input class="in" id="kptru" inputmode="numeric" value="${k.tru.amount ? vnd(k.tru.amount) : ""}" placeholder="Số tiền trừ" aria-label="Số hoa hồng trừ lại"></div><div class="hint">Trừ vào hoa hồng đang nợ, giảm chi phí ngày trả hàng. Đã trả hết hoa hồng thì thành trả trước, bù vào đơn sau.</div>` : ""}` : ""}${bad(o, D) ? `<b class="em">${h(bad(o, D))}</b>` : ""}</div>`;
   }
   document.addEventListener("input", (e) => {
     if (e.target.id !== "kptru" || !O) return; e.stopPropagation(); const n = num(e.target.value), t = O.o.kb.tru, doi = !n !== !t.amount; e.target.value = n ? vnd(n) : ""; Object.assign(t, { amount: n, tay: true });
@@ -168,12 +172,39 @@ ${c.pick ? '<h3>🚚 Phí vận chuyển</h3><div class="hint">Đơn này làm t
     c.ve();
   }, true);
 
+  /* ---------- hàng tặng, bớt phần lẻ (CR-085) ---------- */
+  const thu = (o, l) => (+l.qty || 0) - (coTang(o) ? tangOf(l) : 0); // số cái có tính tiền
+  const oTang = (o, r, i) => (!coTang(o) || (!R("s_price") && !tangOf(r)) ? "" : `<label class="kpqt">Tặng<input type="number" min="0" max="${+r.qty || 0}" inputmode="numeric" data-i="${i}" data-f="tang" value="${tangOf(r) || ""}" placeholder="0"${R("s_price") ? "" : " readonly"}></label>`);
+  const nhan = (l) => (tangOf(l) ? ` <b class="kpqtn">(tặng ${tangOf(l)})</b>` : "");
+  const nutTang = (L) => { const n = L.reduce((a, l) => a + tangOf(l), 0); return R("s_price") || n ? `<div class="kpkbt"><button type="button" class="btn g s" data-kptang data-nopin>🎁 Hàng tặng</button>${n ? `<span>Tặng ${n} cái, trừ ${vnd(tienTang(L))} đ</span>` : ""}</div>` : ""; };
+  const kTang = (l) => l.code + "|" + l.color + "__" + (l.size || "");
+  function moTang(c) {
+    const L = c.L(), B = { ...(c.o.tg || {}) }, ov = document.createElement("div"); if (!L.length) return toast("Điền số lượng trước, rồi chọn cái nào tặng"); if (!R("s_price")) return toast("Bạn chưa được cấp quyền sửa giá bán nên không đổi hàng tặng được");
+    ov.className = "kpov"; ov.id = "kpqtov";
+    ov.innerHTML = `<div class="kpbox kpkbb" role="dialog" aria-label="Hàng tặng"><h2>🎁 Hàng tặng</h2><div class="hint">Điền số cái tặng trong số lượng của từng dòng. Cái tặng vẫn trừ kho, không tính tiền.</div>${L.map((l, i) => `<label class="kpqtr"><span><b>${h(l.code)}</b> ${h(l.color)} · ${h(l.size || "SL tổng")} · có ${l.qty} cái</span><input class="in" type="number" min="0" max="${l.qty}" inputmode="numeric" data-tg="${i}" value="${tangOf({ ...l, tang: B[kTang(l)] }) || ""}" placeholder="0"></label>`).join("")}<div class="row kpkbf"><button type="button" class="btn" data-xong>Xong</button><button type="button" class="btn g" data-bo>Đóng, không đổi</button></div></div>`;
+    for (const t of ["input", "change"]) ov.addEventListener(t, (e) => e.stopPropagation());
+    ov.addEventListener("keydown", (e) => { if (e.key === "Escape") ov.remove(); });
+    ov.addEventListener("click", (e) => {
+      e.stopPropagation(); if (e.target === ov || e.target.closest("[data-bo]")) return ov.remove(); if (!e.target.closest("[data-xong]")) return;
+      for (const i of $$("[data-tg]", ov)) { const l = L[i.dataset.tg], n = +i.value || 0; if (n < 0 || !Number.isInteger(n) || n > l.qty) { i.focus(); return toast(`${l.code} ${l.color} ${l.size}: số tặng phải từ 0 đến ${l.qty}`); } B[kTang(l)] = n; }
+      c.o.tg = Object.fromEntries(Object.entries(B).filter(([, n]) => n > 0)); ov.remove(); c.ve();
+    });
+    document.body.append(ov);
+  }
+  document.addEventListener("click", (e) => { if (!e.target.closest?.("[data-kptang]")) return; e.stopPropagation(); e.preventDefault(); if (O) moTang(O); }, true);
+  // Khách lẻ trả thiếu phần lẻ: nút ghi phần thiếu thành giảm giá cả đơn. Cùng quyền với giảm giá.
+  const botHut = (o, tot, paid) => { const x = Math.round(tot) - Math.round(+paid || 0); return o?.kb && ban(o) && !o.partner && R("s_price") && +paid > 0 && x > 0 ? x : 0; };
+  const nutBot = (o, tot, paid) => { const x = botHut(o, tot, paid); return x ? `<button type="button" class="btn g s kpbot" data-kpbot="${x}" data-nopin>Bớt ${vnd(x)} đ cho khách, ghi vào Giảm giá</button>` : ""; };
+  const bot = (o, L, x) => { o.kb.disc = Math.round(giamDon(o, L) + +x); o.kb.pct = 0; };
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("#sh [data-kpbot]"); if (!b || !O?.o.kb) return; e.stopPropagation(); e.preventDefault(); bot(O.o, O.L(), b.dataset.kpbot); O.ve(); }, true);
+
   /* ---------- in phiếu, xem phiếu ---------- */
-  const goc = (m) => tienGoc(m.lines);
-  const dong = (m) => (+m?.disc > 0 ? `<span>Tiền hàng</span><b class="money">${vnd(goc(m))} đ</b><span>Giảm giá</span><b class="money">−${vnd(m.disc)} đ</b>` : "");
-  const dongC = (o, L) => { const d = giam(o, L); return d ? dong({ lines: L, disc: d }) : ""; };
-  const dongTem = (m) => (+m?.disc > 0 ? `<div class="t-tln"><span>Tiền hàng</span><b>${vnd(goc(m))}</b></div><div class="t-tln"><span>Giảm giá</span><b>−${vnd(m.disc)}</b></div>` : "");
-  const dongTin = (m) => (+m?.disc > 0 ? [`Tiền hàng: ${vnd(goc(m))} đ`, `Giảm giá: ${vnd(m.disc)} đ`] : []);
+  const goc = (m) => tienGoc(m.lines) + tienTang(m.lines), coTru = (m) => +m?.disc > 0 || (m?.lines || []).some((l) => tangOf(l));
+  const tru = (m) => { const n = (m.lines || []).reduce((a, l) => a + tangOf(l), 0); return [["Tiền hàng", vnd(goc(m))], ...(n ? [[`Hàng tặng (${n} cái)`, "−" + vnd(tienTang(m.lines))]] : []), ...(+m.disc > 0 ? [["Giảm giá", "−" + vnd(m.disc)]] : [])]; };
+  const dong = (m) => (coTru(m) ? tru(m).map(([a, b]) => `<span>${a}</span><b class="money">${b} đ</b>`).join("") : "");
+  const dongC = (o, L) => { return giam(o, L) ? dong({ lines: L, disc: giamDon(o, L) }) : ""; };
+  const dongTem = (m) => (coTru(m) ? tru(m).map(([a, b]) => `<div class="t-tln"><span>${a}</span><b>${b}</b></div>`).join("") : "");
+  const dongTin = (m) => (coTru(m) ? tru(m).map(([a, b]) => `${a}: ${b.replace("−", "")} đ`) : []);
   // Phần nội bộ dưới phiếu, không in ra cho khách
   function noi(m) {
     const k = of(m), L = [];
@@ -209,10 +240,11 @@ ${br && br.length === 1 && !A().myBr?.() && (R("k_view") || R("i_view")) ? `<div
   const css = document.createElement("style"); css.textContent = `.kpkbn{white-space:normal;text-align:left}.kpkbt{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 2px;font-size:14px;color:var(--mut)}.kpkbt .em,.kpkbtra .em{color:#c62828;font-size:13px;width:100%}
 .kpkbb{max-width:520px;width:100%;max-height:90vh;overflow:auto}.kpkbb h2{margin:0;font-size:20px}.kpkbb h3{margin:14px 0 6px;font-size:16px}.kpkbk{display:flex;flex-wrap:wrap;gap:6px}.kpkbk button{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:var(--ink);font:inherit}.kpkbk .on{border-color:var(--ac);background:var(--acs);font-weight:700}
 .kpkbx{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-weight:700;font-size:16px}.kpkbx input{width:20px;height:20px;flex:none}.kpkbc{display:grid;gap:8px}.kpkb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kpkb2 label{font-size:14px;min-width:0}.kpkb2 input{width:100%;margin-top:4px}.kpkbf{gap:8px;margin-top:16px;position:sticky;bottom:0;background:var(--card,#fff);padding:8px 0}
-.kpkbtra{display:grid;gap:8px;margin:10px 0}.kpkbtra>div:not(.hint){display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kpkbtra>div>span:first-child{min-width:110px;font-weight:700}#kptru{width:150px}.kpkbnoi{max-width:560px;margin:10px auto 0}.kpkbtb td,.kpkbtb th{white-space:nowrap}`;
+.kpkbtra{display:grid;gap:8px;margin:10px 0}.kpkbtra>div:not(.hint){display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kpkbtra>div>span:first-child{min-width:110px;font-weight:700}#kptru{width:150px}.kpqtr{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}.kpqtr span{flex:1;min-width:0}.kpqtr input{width:84px}.kpqtn{white-space:nowrap}.kpbot{white-space:normal;margin-top:6px}.kpkbnoi{max-width:560px;margin:10px auto 0}.kpkbtb td,.kpkbtb th{white-space:nowrap}`;
   document.head.append(css);
 
   window.kpKb = {
+    thu, oTang, nhan, nutBot, bot, coTru, tangB: (o, c, k) => o.tg?.[c + "|" + k] > 0 ? { tang: o.tg[c + "|" + k] } : {},
     of, giam, chia, put, bad, nut, veP, tra, giaTra, dong, dongC, dongTem, dongTin, noi, bang, baoCao, giaGoc,
     P: () => P.kb, xoa: () => { P.kb = of(null); veP(); }, lay: (k) => { if (k) { P.kb = { ...of(null), ...k }; veP(); } },
     ten: (m) => kenhOf(m), tenC: (o) => (ban(o) && o.kb ? kenhDang(o) : kenhOf(o)),

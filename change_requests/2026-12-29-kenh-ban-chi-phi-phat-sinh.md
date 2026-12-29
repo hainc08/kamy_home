@@ -65,7 +65,9 @@ Ba câu đã hỏi: (1) phí vận chuyển ai chịu; (2) đơn đã giảm gi�
 - Mạng chậm, phiếu đang lưu mà quay lại rồi bấm lưu lần nữa thì phiếu bị ghi trùng, ở cả cửa hàng chính và chi nhánh. Nhóm `khoa_luu` trong `local/server.mjs` giữ một lần lưu, báo "Phiếu đang lưu, đợi một chút."; khóa tự hết sau 60 giây. Ca KB-08a, KB-08b, KB-10.
 - Nút đính kèm đôi khi hiện dấu + thay vì ghim giấy (`kep` trong `local/kamy-man.js`). Ca KB-09.
 
-## Rà các mục còn bó buộc (chỉ báo cáo, chưa sửa)
+## Rà các mục còn bó buộc
+
+Mục 1, 3, 4 đã làm ở [CR-085](2026-12-29-chuyen-thieu-bot-le-hang-tang.md). Các mục khác chưa sửa.
 
 | # | Đang chặn | Đề xuất |
 | --- | --- | --- |

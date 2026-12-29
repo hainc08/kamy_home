@@ -91,6 +91,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-082](2026-12-29-sua-bang-cong-no-sua-hang-mat-ma.md) | 29/12/2026 | Mục 61, 63: sửa ngay trên bảng công nợ, hàng sửa ở bảng bù trừ, tắt bật mật mã, sửa màu mất tồn | Sửa lỗi mất ô SL tổng; tắt, bật mật mã; chọn đích danh; ô Sửa hàng; sửa trên bảng công nợ nhà gia công, khách, NCC, vận chuyển | Rồi, 29/12/2026 | Đã merge một phần, 29/12/2026 (`9e69729`, `20992c8`) |
 | [CR-083](2026-12-29-kenh-ban-chi-phi-phat-sinh.md) | 29/12/2026 | Mục 65: kênh bán, phí vận chuyển, hoa hồng sale, chiết khấu trên phiếu bán; tồn âm màu đỏ | Đã làm; khách trả lời 3 câu ngày 29/12/2026 |
 | [CR-084](2026-12-29-thong-tin-cua-hang.md) | 29/12/2026 | Mục 66: Thông tin cửa hàng in lên hóa đơn và tin nhắn gửi khách | Đã làm |
+| [CR-085](2026-12-29-chuyen-thieu-bot-le-hang-tang.md) | 29/12/2026 | Vẫn chuyển khi kho tổng thiếu, bớt phần lẻ cho khách lẻ, hàng tặng trên phiếu bán | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -130,6 +131,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-082 | Xong, đã merge vào dev — commit 611a62b, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-083 | Tồn âm màu đỏ đã merge vào dev — commit db614b3, ngày 29/12/2026; kênh bán, chi phí phát sinh: Đã merge vào dev — commit 0d1d27c, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-084 | Đã merge vào dev — commit 893b1e4, ngày 29/12/2026 |
+| Chưa xếp đợt | CR-085 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

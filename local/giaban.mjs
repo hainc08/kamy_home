@@ -81,6 +81,7 @@ export function priceBad(db, c, prev, next) {
   if (!next || next.type !== "out" || next.status === "deleted" || (c !== "moves" && c !== "bmoves")) return "";
   const br = c === "bmoves" ? next.br || "" : "", partner = next.partner || "", at = (l) => [l.code, l.color, l.size || "", Math.round(+(l.unit0 ?? l.unit) || 0)].join("|");
   if ((+next.disc || 0) > (+prev?.disc || 0)) return "Bạn chưa được cấp quyền sửa giá bán nên không giảm giá cả đơn được"; // CR-083
+  const tg = (m) => (m?.lines || []).reduce((a, l) => a + (+l.tang || 0), 0); if (tg(next) > tg(prev)) return "Bạn chưa được cấp quyền sửa giá bán nên không tặng hàng được"; // CR-085
   const old = new Set((prev?.lines || []).map(at)), src = { P: db.products, MV: Object.values(db.moves || {}), BM: Object.values(db.bmoves || {}), PA: db.partners, BP: db.bprice };
   const pk = new Set(Object.values(db.picks || {}).filter((k) => k && k.status !== "done" && (k.partner || "") === partner).flatMap((k) => (k.lines || []).filter((l) => +l.unit > 0).map((l) => l.code + "|" + Math.round(+l.unit))));
   for (const l of next.lines || []) {

@@ -46,3 +46,8 @@ test("phiếu báo cắt thiếu định mức (CR-056)", () => {
   for (const o of [{ cfab: undefined }, { op: "ot" }, { stage: "may" }, { status: "deleted" }, { cfab: { "A|Đen": [{ f: "C1" }] }, fper: {} }]) assert.equal(cutMiss("mprod", d(o), M), "");
   assert.equal(cutMiss("cutords", d({ fper: {} }), M), "");
 });
+
+test("CR-085: dòng tặng hết thì giá 0 được, tặng một phần vẫn phải có giá", () => {
+  const l = { code: "A", color: "Đen", size: "S", qty: 2, unit: 0 }, f = (tang, type = "out") => slipMiss("moves", { type, reason: "store", lines: [{ ...l, tang }] }, {}).map((x) => x.miss);
+  assert.deepEqual([f(2), f(2, "ret"), f(1), f(0), f(2, "in")], [[], [], ["price"], ["price"], ["price"]]);
+});
