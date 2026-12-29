@@ -128,7 +128,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
 | Chưa xếp đợt | CR-081 | Đã chốt 28/12/2026, có kế hoạch, chủ dự án để làm sau |
 | Chưa xếp đợt | CR-082 | Xong, đã merge vào dev — commit 611a62b, ngày 29/12/2026 |
-| Chưa xếp đợt | CR-083 | Tồn âm màu đỏ đã merge vào dev — commit db614b3, ngày 29/12/2026; kênh bán, chi phí phát sinh: Chưa merge vào dev |
+| Chưa xếp đợt | CR-083 | Tồn âm màu đỏ đã merge vào dev — commit db614b3, ngày 29/12/2026; kênh bán, chi phí phát sinh: Đã merge vào dev — commit 0d1d27c, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-084 | Đã merge vào dev — commit 893b1e4, ngày 29/12/2026 |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):

@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách hàng (chủ dự án chuyển lại)
 - Spec đã chốt: Rồi, khách trả lời 3 câu ngày 29/12/2026 (cuối file)
-- Trạng thái dev: Phần tồn âm đã merge vào dev — commit db614b3, ngày 29/12/2026; phần kênh bán, chi phí phát sinh: Chưa merge vào dev
+- Trạng thái dev: Phần tồn âm đã merge vào dev — commit db614b3, ngày 29/12/2026; phần kênh bán, chi phí phát sinh: Đã merge vào dev — commit 0d1d27c, ngày 29/12/2026
 
 ## Yêu cầu (nguyên văn)
 
