@@ -59,7 +59,7 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 - BR-NCN-02. Phiếu có nhà cung cấp, số lượng, giá nhập (bắt buộc, một mã một giá), số trả ngay từ 0 đến tổng tiền, để trống là ghi nợ hết. Chỉ nhập mã đã có. Giá gợi ý là giá lần nhập gần nhất của chính chi nhánh.
 - BR-NCN-03. Một lần lưu ghi cùng lúc `moves/<id>` (nhập mua, `toBr` là chi nhánh), `payments` nếu có trả, `bmoves/<id>` (type `in`, `buy:1`). Nợ nhà cung cấp, Tồn quỹ, báo cáo tổng tính theo công thức sẵn có. Tồn và giá vốn bình quân ở cửa hàng chính không đổi.
 - BR-NCN-04. Giá vốn: lô vào thẳng hàng đợi FIFO của chi nhánh (`rcBuild1` vá ở nhóm `nhap_chi_nhanh`), không lấy lô của cửa hàng chính.
-- BR-NCN-05. Sửa (`o_edit`), hủy (`o_cancel`) cần mật mã và lý do, đổi đủ cả ba bản. Bớt số hàng đã bán hoặc xuất đi thì bị chặn (409); chỉ đổi giá thì được. Hủy ghi một dòng nhật ký, không khôi phục được.
+- BR-NCN-05. Sửa (`o_edit`), hủy (`o_cancel`) cần mật mã và lý do, đổi đủ cả ba bản. Bớt số hàng đã bán hoặc xuất đi thì bị chặn (409); chỉ đổi giá thì được. Hủy ghi một dòng nhật ký, không khôi phục được. Hủy khi hàng đã bán bớt: Admin, Chủ shop bấm Vẫn hủy thì được, tồn chi nhánh âm, hàng đã bán giữ giá vốn lúc bán; người khác bị chặn (CR-088).
 - BR-NCN-06. Chỉ ghi qua `POST /api/nhapcn`; ghi thẳng `moves`, `bmoves` của phiếu này bị từ chối (409), trừ sao lưu, khôi phục của Admin. Ở cửa hàng chính, Sửa hoặc Hủy phiếu mua này mở phiếu bên chi nhánh.
 - BR-NCN-07. Máy chi nhánh chỉ nhận tên nhà cung cấp, không nhận số nợ, điện thoại. Người không có `b_in`, không xem lãi chỉ thấy số lượng, không thấy giá nhập và nhà cung cấp.
 

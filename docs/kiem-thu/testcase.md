@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 841 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 842 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -922,7 +922,7 @@ File `test/ui/z-giaban.mjs`, 6 ca.
 
 ## CR-055: trong chi nhánh, sửa mã hàng chỉ còn sửa giá bán của chi nhánh
 
-File `test/ui/z-giacn.mjs`, 17 ca.
+File `test/ui/z-giacn.mjs`, 18 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -937,6 +937,7 @@ File `test/ui/z-giacn.mjs`, 17 ca.
 | CR-09 | CR-009 D, CR-077 | Cao | Bảng lương riêng từng chi nhánh; trả rồi không trả trùng | Lan làm ở Q1, lương 7.800.000, nghỉ 2 ngày tháng trước | Q1 → Lương, chấm công → tháng trước → Trả lương; mở lương cửa hàng chính | Một khoản 7.280.000 của Q1; thẻ báo Đã trả, không còn nút trả; cửa hàng chính không thấy Lan |
 | CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
 | CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
+| CR-88 | CR-088 | Cao | Chủ shop hủy phiếu nhập ở chi nhánh khi hàng đã bán bớt: hỏi lại, tồn âm màu đỏ, nợ và quỹ về như chưa nhập | Q1 nhập 10 cái giá 100.000 đã trả 400.000, rồi bán hết tồn cũ và 4 cái của phiếu | Tài khoản Q1 hủy; Chủ shop hủy: Quay lại, rồi Vẫn hủy | Q1 bị chặn. Chủ shop thấy câu hỏi nêu mã, số còn; Quay lại thì phiếu còn nguyên; Vẫn hủy thì tồn Q1 −4, quỹ, nợ NCC về như cũ; giá vốn hàng đã bán giữ 100.000 |
 | CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
 | CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
 | GCN-01 | Yêu cầu 45 | Cao | Nhân viên chi nhánh sửa mã hàng: chỉ sửa được giá bán, giá mặc định điền sẵn | Nhân viên Q1 có quyền Sửa mã và Đổi giá bán; AO-01 giá lẻ 200.000 | Q1 → AO-01 → Sửa giá bán → 180.000 → Lưu | Ô giá có sẵn 200.000; lưu xong Q1 bán 180.000, cửa hàng chính vẫn 200.000; không thấy giá vốn, màu, size |

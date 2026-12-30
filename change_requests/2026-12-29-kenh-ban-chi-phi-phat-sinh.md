@@ -67,7 +67,7 @@ Ba câu đã hỏi: (1) phí vận chuyển ai chịu; (2) đơn đã giảm gi�
 
 ## Rà các mục còn bó buộc
 
-Mục 1, 3, 4 đã làm ở [CR-085](2026-12-29-chuyen-thieu-bot-le-hang-tang.md); mục 7 và % hoa hồng đặt sẵn của mục 5 đã làm ở [CR-086](2026-12-29-lap-lai-phieu-hoa-hong-dat-san.md). Các mục khác chưa sửa.
+Mục 1, 3, 4 đã làm ở [CR-085](2026-12-29-chuyen-thieu-bot-le-hang-tang.md); mục 7 và % hoa hồng đặt sẵn của mục 5 đã làm ở [CR-086](2026-12-29-lap-lai-phieu-hoa-hong-dat-san.md). Mục 6 đã làm ở [CR-088](2026-12-30-huy-phieu-nhap-da-ban.md). Mục 2 và phần còn lại của mục 5: khách trả lời ngày 30/12/2026 là giữ như cũ.
 
 | # | Đang chặn | Đề xuất |
 | --- | --- | --- |

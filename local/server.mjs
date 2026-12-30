@@ -704,7 +704,7 @@ async function buyApi(req, b, whoNow) {
   return withLocks(codes, async () => {
     const u = whoNow(), boss = canManageStaff(u), at = brUser(u), who = { uid: u.uid, name: displayName(u), boss, branch: boss ? "" : branchOf(u), ok: hasRight(u, "b_in"), edit: hasRight(u, "o_edit"), cancel: hasRight(u, "o_cancel") };
     const r = buyStep(db, { ...b, log: newId(), reason: "" }, who);
-    if (r.error) throw new Deny(r.status, r.error);
+    if (r.error) throw new Deny(r.status, r.error, r.short ? { short: r.short } : undefined);
     const act = withTicket(req, b.act, b.a !== "save");
     if (!act) throw new Deny(428, "ticket");
     if (act[WHY]) for (const o of r.ops) if (o.c === "logs") o.data.why = act[WHY];
@@ -896,7 +896,7 @@ if (!NO_AUTH) {
 // Mọi thay đổi tài khoản chạy lần lượt: hai người tạo cùng một tên thì chỉ một người được.
 let accChain = Promise.resolve();
 const serial = (fn) => { const p = accChain.then(fn); accChain = p.catch(() => {}); return p; };
-class Deny extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class Deny extends Error { constructor(status, msg, more) { super(msg); this.status = status; this.more = more; } } // more: trường gửi kèm câu báo
 const must = (msg, status = 400) => { if (msg) throw new Deny(status, msg); }; // msg rỗng hoặc false: hợp lệ
 const okWrite = (r) => { if (r.status !== 200) throw new Deny(r.status, "Chưa lưu được, thử lại sau"); };
 
@@ -3249,7 +3249,7 @@ const server = http.createServer(async (req, res) => {
     if (GD && req.method === "GET" && !p.startsWith("/api/") && String(req.headers.accept || "").includes("text/html")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(gdTrang(GD_404)); }
     send(res, 404, { error: "not_found" });
   } catch (e) {
-    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message });
+    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message, ...e.more });
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: "server_error" });
   }

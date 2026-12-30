@@ -216,6 +216,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
       r = await go();
     }
     if (r.status === 200) { if (need && window.kpTicket) window.kpTicket.used = Date.now(); return r; }
+    if (r.status === 409 && r.short) return r; // CR-088: Chủ shop được hỏi "Vẫn hủy"
     toast(r.status === 0 ? "Chưa kết nối được server, thử lại sau." : r.status === 401 ? "Phiên đăng nhập đã hết, tải lại trang rồi đăng nhập lại." : r.error && !/^[a-z_-]+$/.test(r.error) ? r.error : "Chưa lưu được, thử lại sau.", 7000);
     return null;
   }
@@ -257,7 +258,11 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
       if ("cnbed" in d) return A().brNew("buy", m.br, { edit: m.id, sup: m.sup, supName: m.supName, lines: m.lines, note: m.note, paid: +m.sPaid || 0, method: m.payM });
       if ("cnbx" in d) {
         if (!(await A().ask(`Hủy phiếu nhập ${vn(qty(m))} cái của <b>${h(m.supName)}</b>? Hàng trừ khỏi tồn chi nhánh, khoản đã trả và nợ của phiếu được bỏ đi. Không khôi phục được.`, "Hủy phiếu"))) return;
-        const r = await api({ a: "cancel", id: m.id }, "hủy phiếu nhập hàng"); if (!r) return;
+        let r = await api({ a: "cancel", id: m.id }, "hủy phiếu nhập hàng"); if (!r) return;
+        if (r.short) {
+          if (!(await A().ask(`Hàng của phiếu đã bán hoặc xuất đi: <b>${h(r.short)}</b>. Vẫn hủy thì tồn chi nhánh âm, hiện màu đỏ, tới khi nhập bù. Hàng đã bán giữ nguyên giá vốn lúc bán. Không khôi phục được.`, "Vẫn hủy"))) return buyDoc(m.id);
+          r = await api({ a: "cancel", id: m.id, force: true }, "hủy phiếu nhập hàng"); if (!r) return;
+        }
         put(m.id, r.doc); toast("Đã hủy phiếu nhập hàng"); buyDoc(m.id);
       }
     };

@@ -49,8 +49,9 @@ export function step(db, b, who, now = Date.now()) {
   }
   if (b.a === "cancel") {
     const s = lack(db, br, old.lines, []);
-    if (s) return bad(409, "Không hủy được: hàng của phiếu đã bán hoặc xuất đi. " + s + ". Hãy sửa phiếu cho đúng số.");
-    const doc = { ...old, status: "deleted", delAt: now, delBy: who.uid, hist: H("Hủy phiếu", sum(old.lines) + " cái") };
+    // CR-088: Admin, Chủ shop bấm "Vẫn hủy" (force) thì hủy được, tồn chi nhánh âm. short: màn hình dùng để hỏi.
+    if (s && !(b.force === true && who.boss)) return { ...bad(409, "Không hủy được: hàng của phiếu đã bán hoặc xuất đi. " + s + ". Hãy sửa phiếu cho đúng số."), ...(who.boss ? { short: s } : {}) };
+    const doc = { ...old, status: "deleted", delAt: now, delBy: who.uid, hist: H("Hủy phiếu", sum(old.lines) + " cái" + (s ? ", tồn chi nhánh âm" : "")) };
     return { doc, ops: [set("bmoves", id, doc), ...(mv ? [{ kind: "del", c: "moves", id }] : []), ...pays.map(([i]) => ({ kind: "del", c: "payments", id: i })), ...(mv && b.log ? [set("logs", b.log, {
       kind: "move", title: `Nhập hàng nhà cung cấp ở ${own(db.branches, br)?.name || "chi nhánh"} · ${own(db.partners, mv.partner)?.name || old.supName || ""}`, detail: old.lines.map((l) => `${nm(l)} × ${l.qty}`).join(", ").slice(0, 1000),
       data: { move: { ...mv, id }, pays: pays.map(([i, y]) => ({ ...y, id: i })) }, by: who.uid, byName: who.name, at: now, ...(b.reason ? { why: b.reason } : {}) })] : [])] };
