@@ -1,0 +1,45 @@
+# CR-092: Bot Zalo trả lời câu khách hay hỏi
+
+- Ngày yêu cầu: 29/12/2026
+- Người yêu cầu: chủ dự án
+- Spec đã chốt: Rồi, 30/12/2026 (`docs/superpowers/specs/2026-12-29-api-bot-cau-hoi-khach-design.md`)
+- Trạng thái dev: Chưa merge vào dev (đã làm trên nhánh `zalo-bot`)
+
+## Yêu cầu (nguyên văn, phần chính)
+
+> Khách hay hỏi
+> - Có bao nhiêu mầu
+> - Bao nhiêu size
+> - giá
+> - chiều dài : sẽ cập nhập trên mã hàng để pot đọc
+> - vòng bụng : để êm S 31-32 , M 33-34 , L 35-36 , cái này mặc định
+> - vòng mông cũng sẽ mặc định
+> - trả hàng lỗi , mặc cả giá
+
+> vòng êm là Để cả vòng sẽ là như thế này nhưng nhân 2 lên là 64
+
+> Tôi sẽ ghi hết, mã nào không ghi bạn có thể trả lời khách : e sẽ báo lại sớm nhất có thể
+
+## Đã làm
+
+- `GET /api/bot/hang` trả thêm số màu, số size, danh sách size, nội dung ô Thông số (chiều dài, chất vải) và số đo theo size của mã quần, chân váy, đã tính sẵn cả vòng. Quy tắc ở `docs/spec/06-he-thong.md` mục 6.13.
+- Cài đặt → Bot Zalo có bảng **Số đo theo size**: nhập số đo ngang một mặt, màn hình hiện luôn cả vòng; có sẵn vòng bụng S, M, L theo yêu cầu. Mục 6.14.
+- Bot đọc số đo, chiều dài; thiếu thông tin thì nói "em sẽ báo lại anh/chị sớm nhất có thể" và báo nhân viên; hàng lỗi thì hỏi mã và lỗi trước rồi mới báo; mặc cả thì nhắc giá trước, khách xin tiếp mới báo; không tự chọn size cho khách.
+
+## Đã kiểm
+
+- `npm test` 774/774; `pytest` trong `zalo_bot/` 127/127; ca giao diện `BZ-`, `VT-` 18/18, `BZ-` trên giao diện mới 10/10.
+- Hỏi AI thật (Gemini và Cloudflare) bằng dữ liệu bịa, phần gửi Zalo là giả: số màu, size, giá, chiều dài, số đo đều đúng. Lượt đầu bắt được bốn chỗ AI làm sai ý (tự chọn size, đọc bảng chung cho mã cụ thể, báo nhân viên ngay lần mặc cả đầu, tự thêm size khách không nói), đã siết quy tắc và hỏi lại thì đúng.
+
+## Còn lại / ghi chú
+
+- Chờ số vòng mông S, M, L đo ngang. Chưa có thì bot nói sẽ báo lại.
+- Ô Thông số (CR-089) chỉ có sau khi gộp với `dev`. Bot đọc cả ô này cho khách nên không ghi chuyện nội bộ vào đó.
+- Gộp với `dev` đang xung đột ở `local/server.mjs` và `docs/kiem-thu/testcase.md`; xem lại số CR lúc gộp.
+- Khi đưa lên chạy thật: cập nhật **bot trước, app sau**. Bot cũ gặp app mới sẽ chuyển trường mới cho AI khi chưa có quy tắc dùng.
+- AI không nói đúng từng chữ câu mẫu mỗi lần, nhưng nhân viên vẫn nhận tin.
+
+## Tự quyết
+
+- Mã nào có số đo do server xét theo tên: có "quần" hoặc "chân váy", không có "áo", "đầm", "bộ". Mã không ghi tên coi như chưa có thông tin.
+- Ghi số quá 55 cm thì hỏi có phải số cả vòng không. Bản cấu hình cũ chưa có bảng thì giữ bảng đang lưu.

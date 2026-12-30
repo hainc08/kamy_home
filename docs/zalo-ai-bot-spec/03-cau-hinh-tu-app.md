@@ -26,6 +26,7 @@ Hai phần tách nhau vì mức nguy hiểm khác nhau:
 | --- | --- | --- |
 | Bật, tắt | Bật bot; giờ hoạt động; ngoài giờ thì vẫn trả lời, hoặc gửi câu báo ngoài giờ | Giờ Việt Nam, qua nửa đêm được |
 | Thông tin shop | Tên, địa chỉ, điện thoại, giờ mở cửa, giao hàng, phí, thanh toán, đặt cọc, đổi trả, bảng size, khuyến mãi (có ngày hết hạn) | Mỗi ô tối đa 1.000 ký tự. Để trống là chưa có thông tin |
+| Số đo theo size (CR-092) | Size, vòng bụng, vòng mông đo ngang; bot nhận cả vòng đã nhân đôi | 15 đến 80 cm, tối đa 20 size; quá 55 thì hỏi lại |
 | Hỏi đáp | Cặp câu hỏi, câu trả lời; kéo để xếp; tắt từng câu | Tối đa 50 câu; hỏi 200, đáp 1.000 ký tự |
 | Cách nói | Xưng hô, lời chào, câu khi bận, câu khi khách gửi ảnh | Câu gửi khách tối đa 500 ký tự |
 | Nhân viên | Người nhận tin, thời gian bot im sau khi nhân viên trả lời, trường hợp chuyển thêm | 1–5 người; 15 phút đến 24 giờ, mặc định 2 giờ |

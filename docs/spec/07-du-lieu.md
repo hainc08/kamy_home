@@ -68,7 +68,7 @@ CREATE TABLE docs (
 | carpay | tự sinh | car, amount, method, note, parts[], br, at, by, byName, status | car→carriers; parts→capital | 05 §5.5 |
 | matgroups | tự sinh | name, mats[], at, by | →mats | 03 §3.6 |
 | ksclose | ngày `YYYY-MM-DD` | day, book, counted, diff, note, at, by, byName | | 05 §5.6 |
-| botcf | `khach` | v, data{on, gio{tu, den, ngoai}, shop{…}, kmDen, hoiDap[{h, d, on}], noi{xung, chao, ban, anh, ngoaiGio}, imPhut, chuyenThem}, at, by, byName, cu[10 bản trước] | | 06 §6.14 |
+| botcf | `khach` | v, data{on, gio{tu, den, ngoai}, shop{…}, kmDen, hoiDap[{h, d, on}], noi{xung, chao, ban, anh, ngoaiGio}, imPhut, chuyenThem, soDo[{size, bung, mong}]}, at, by, byName, cu[10 bản trước] | | 06 §6.14 |
 | audit | tự sinh theo thời gian | ai, lúc nào, nút bấm, lý do, trường cũ → mới, was (bản trước khi sửa) | → bản ghi bất kỳ | 06 §6.9 |
 | invites | email | email, name, rights, levels, perms, at (bản cũ; nay không còn tạo mới) | | 06 §6.2 |
 | meta/owner | cố định | uid, name | | |

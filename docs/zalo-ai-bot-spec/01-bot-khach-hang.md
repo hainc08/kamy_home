@@ -45,7 +45,7 @@ BR-K-05 thêm so với bot hiện tại (đang nói "hết").
 
 ### API-K1. Tra hàng: `GET /api/bot/hang` (đã có)
 
-Đặc tả đầy đủ: `docs/spec/06-he-thong.md` mục 6.13 (BR-BOT-01 đến 08). Không đổi các trường đang có.
+Đặc tả đầy đủ: `docs/spec/06-he-thong.md` mục 6.13 (BR-BOT-01 đến 11). Không đổi các trường đang có. CR-092 đã thêm số màu, số size, thông số, số đo.
 
 Giai đoạn 3 thêm trường `anh`: tối đa 3 đường dẫn, ảnh chính trước, không có ảnh thì mảng rỗng.
 

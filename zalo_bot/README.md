@@ -53,10 +53,12 @@ Nếu Excel dồn hết vào một cột, dùng Data > From Text/CSV và chọn 
 
 ## Nối kamy_home
 
-Có đủ hai biến dưới đây trong `.env` thì mỗi lần khách hỏi mã, giá, màu, size, bot tra trên kamy_home rồi mới trả lời. Thiếu một trong hai thì bot chỉ dùng `shop.md`, không nhận cấu hình từ app.
+Có đủ hai biến dưới đây trong `.env` thì mỗi lần khách hỏi mã, giá, màu, size, chiều dài, số đo, bot tra trên kamy_home rồi mới trả lời. Thiếu một trong hai thì bot chỉ dùng `shop.md`, không nhận cấu hình từ app.
 
 - `KAMY_URL`: địa chỉ app, bắt đầu bằng `https://`, ví dụ `https://kamy-home-dev.manabihub.me`.
 - `KAMY_BOT_TOKEN`: giống hệt khóa khai trên Hostinger. Tạo và đổi khóa: `docs/van-hanh/runbook.md` mục 6d của repo.
+
+Cập nhật cả bot lẫn app thì cập nhật bot trước, app sau.
 
 Sửa `.env` xong phải chạy lại bot. Lúc khởi động, màn hình ghi `Tra hàng trên kamy_home: đã bật`.
 

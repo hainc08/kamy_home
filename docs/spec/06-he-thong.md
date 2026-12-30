@@ -235,7 +235,9 @@ Toàn bộ app Kamy vải chạy ở `/vai/` trong cùng website. Hai phần ch�
 
 ```json
 { "items": [ { "ma": "7732", "ten": "Quần jean ống rộng", "gia": 185000,
-    "mau": [ { "mau": "Đen", "con": true, "size": ["M"] }, { "mau": "Kem", "con": true, "size": [] } ] } ],
+    "soMau": 2, "mau": [ { "mau": "Đen", "con": true, "size": ["M"] }, { "mau": "Kem", "con": true, "size": [], "chuaRoSize": true } ],
+    "soSize": 2, "size": ["S", "M"], "thongSo": "Dài: S 95cm, M 96cm",
+    "soDo": [ { "size": "S", "bungNgang": "31-32", "bungCaVong": "62-64" } ] } ],
   "them": false }
 ```
 
@@ -247,8 +249,11 @@ Toàn bộ app Kamy vải chạy ở `/vai/` trong cùng website. Hai phần ch�
 | BR-BOT-04 | `tim`: bỏ dấu, mọi từ đều phải có trong mã hoặc tên. Xếp theo mã, tối đa 10; còn nữa thì `them` là true |
 | BR-BOT-05 | Bỏ mã đã dừng kinh doanh. Không thấy mã nào vẫn là 200, `items` rỗng |
 | BR-BOT-06 | `gia` là giá lẻ, làm tròn đồng; chưa có giá lẻ thì null, không thay bằng giá khác |
-| BR-BOT-07 | Chỉ tính tồn cửa hàng chính. `con`: màu có ít nhất một ô tồn > 0, kể cả SL tổng. `size`: các size có tồn > 0; `con` là true mà `size` rỗng là hàng chưa chia size |
+| BR-BOT-07 | Chỉ tính tồn cửa hàng chính. `con`: màu có ít nhất một ô tồn > 0, kể cả SL tổng. `size`: các size có tồn > 0; `chuaRoSize`: màu còn hàng ở SL tổng, chưa rõ size nào |
 | BR-BOT-08 | Kiểm theo thứ tự: chưa khai khóa hoặc khóa dưới 32 ký tự 404 · không phải GET 404 · thiếu, sai khóa 401 · thiếu cả `ma` và `tim` 400 |
+| BR-BOT-09 | `soMau`, `soSize` đếm màu, size đã khai ở mã, kể cả đang hết, cộng màu, size lạ còn tồn; chưa khai thì null, không trả 0 (CR-092) |
+| BR-BOT-10 | `thongSo`: nguyên văn ô Thông số của mã (`products.specs`), gồm chiều dài; chưa nhập thì null. Bot đọc cho khách nên không ghi chuyện nội bộ vào ô này |
+| BR-BOT-11 | `soDo`: chỉ mã có chữ "quần" hoặc "chân váy" trong tên và không có "áo", "đầm", "bộ"; chỉ gồm size mã này có. Server tính sẵn cả vòng = số đo ngang × 2 |
 
 ## 6.14 Cấu hình bot Zalo trả lời khách (CR-081, `local/botcf.mjs`)
 
@@ -267,5 +272,7 @@ Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa 
 | BR-BCF-09 | App chưa có cấu hình thì bot dùng `shop.md`. Đã có thì không đọc `shop.md` nữa; app chết thì bot dùng bản gần nhất đã lưu ở máy bot. Đổi `KAMY_URL` sang app khác thì bỏ bản đã lưu |
 | BR-BCF-10 | Quy tắc an toàn (không bịa giá, không nói giá vốn, giá buôn, số tồn, thông tin khách khác) luôn đứng cuối lời nhắc gửi AI, nội dung nhập trong app không thay được |
 | BR-BCF-11 | Bot báo về mỗi phút: bản đang dùng, tên bot, AI đang dùng, mã lỗi gần nhất, số tin hôm nay; không có nội dung chat. Quá 3 phút không có tín hiệu thì màn hình ghi giờ mất tín hiệu. Server chỉ giữ trong bộ nhớ: khởi động lại thì ghi Chưa từng kết nối cho tới tín hiệu kế tiếp |
+| BR-BCF-12 | Bảng Số đo theo size (CR-092): số đo ngang một mặt, cm, dạng `32` hoặc `31-32`, từ 15 đến 80, tối đa 20 size, không trùng; quá 55 thì hỏi có phải số cả vòng không. Mặc định vòng bụng S 31-32, M 33-34, L 35-36, vòng mông trống. Gửi lên thiếu bảng thì giữ bảng đang lưu, bảng rỗng là xóa hết |
+| BR-BCF-13 | Bot thiếu thông tin thì nói sẽ báo lại sớm nhất có thể và báo nhân viên; hứa mà chưa báo thì bị nhắc báo. Hàng lỗi: hỏi mã và lỗi trước, có đủ mới báo. Mặc cả: lần đầu chỉ nhắc giá, xin tiếp mới báo. Không tự giảm giá, không tự hứa đổi trả, không chọn size thay khách |
 
-API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và giờ lưu, trả 304 khi chưa đổi), `POST /api/bot/trangthai`.
+API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và mã băm nội dung, trả 304 khi chưa đổi; `soDo` nằm ngang hàng `v`, `data`), `POST /api/bot/trangthai`.
