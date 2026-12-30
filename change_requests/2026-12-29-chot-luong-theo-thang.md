@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: khách, trả lời hai câu hỏi còn treo của CR-077, CR-079
 - Spec đã chốt: Rồi (29/12/2026)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit d9a644c, ngày 30/12/2026
 
 ## Yêu cầu (nguyên văn)
 
