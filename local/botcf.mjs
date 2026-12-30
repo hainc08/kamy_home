@@ -19,6 +19,42 @@ const so = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, "."), GIO = /^([01]\d|2[
 const dai = (t, v, max) => (v.length > max ? `${t} tối đa ${so(max)} ký tự` : "");
 const ngay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
+/*
+ * Bảng số đo theo size (CR-092), dùng chung cho mọi quần, chân váy. Số lưu là đo ngang một mặt khi đặt quần nằm phẳng, cm; cả vòng = × 2.
+ * Bản ghi thiếu soDo là chưa ai sửa bảng, dùng SO_DO_GOC; soDo rỗng là shop cố ý xóa hết.
+ */
+export const SO_DO_GOC = [{ size: "S", bung: "31-32", mong: "" }, { size: "M", bung: "33-34", mong: "" }, { size: "L", bung: "35-36", mong: "" }];
+const SD_MAX = 20, SD_O = [["bung", "vòng bụng"], ["mong", "vòng mông"]];
+const sdSo = (n) => +n.replace(",", "."), sdChu = (n) => String(n).replace(".", ",");
+export const sizeKey = (s) => String(s ?? "").normalize("NFC").replace(/\s+/g, "").toUpperCase();
+// "31 - 32 cm" → "31-32"; ô trống → ""; sai dạng → null
+function sdDoc(v) {
+  const s = S(v).toLowerCase().replace(/cm|\s/g, "").replace("–", "-"); if (!s) return S(v) ? null : "";
+  const L = s.split("-"); if (L.length > 2 || !L.every((n) => /^\d{1,3}([.,]\d{1,2})?$/.test(n))) return null;
+  const N = L.map(sdSo); return N.every((n) => n >= 15 && n <= 80) && N[0] <= N[N.length - 1] ? N.map(sdChu).join("-") : null;
+}
+function sdSach(L) {
+  if (!Array.isArray(L)) return { error: "Bảng số đo không hợp lệ" };
+  if (L.length > SD_MAX) return { error: `Bảng số đo tối đa ${SD_MAX} size` };
+  const ra = [], co = new Set();
+  for (const [i, x] of L.entries()) {
+    const size = S(x?.size), k = sizeKey(size), r = { size };
+    if (!size) return { error: `Bảng số đo dòng ${i + 1}: điền tên size` };
+    if (size.length > 20) return { error: `Bảng số đo dòng ${i + 1}: tên size tối đa 20 ký tự` };
+    if (co.has(k)) return { error: `Bảng số đo bị trùng size ${size}` };
+    co.add(k);
+    for (const [o, t] of SD_O) if ((r[o] = sdDoc(x[o])) === null) return { error: `Size ${size}: ${t} ghi dạng 32 hoặc 31-32, từ 15 đến 80 cm, đo ngang` };
+    ra.push(r);
+  }
+  return { rows: ra };
+}
+/** Bảng gửi cho bot: đã tính sẵn cả vòng, ô trống bỏ trường, dòng không có số nào thì bỏ. */
+export function soDoBot(rows = SO_DO_GOC) {
+  const haiLan = (s) => s.split("-").map((n) => sdChu(sdSo(n) * 2)).join("-");
+  return rows.filter((x) => x.bung || x.mong).map((x) => ({ size: x.size,
+    ...(x.bung ? { bungNgang: x.bung, bungCaVong: haiLan(x.bung) } : {}), ...(x.mong ? { mongNgang: x.mong, mongCaVong: haiLan(x.mong) } : {}) }));
+}
+
 /** Giữ đúng trường trong khuôn, cắt khoảng trắng hai đầu. Trả { data } hoặc { error }. */
 export function cfSach(d) {
   if (!obj(d)) return { error: "Dữ liệu không hợp lệ" };
@@ -34,6 +70,7 @@ export function cfSach(d) {
     if ((e = dai(`${t}: câu hỏi`, h, 200) || dai(`${t}: câu trả lời`, a, 1000))) return { error: e };
     hoiDap.push({ h, d: a, on: x.on !== false });
   }
+  const sd = d.soDo === undefined ? null : sdSach(d.soDo); if (sd?.error) return { error: sd.error };
   let gio = null;
   if (d.gio) {
     const { tu, den, ngoai } = d.gio;
@@ -46,7 +83,7 @@ export function cfSach(d) {
   const kmDen = S(d.kmDen), chuyenThem = S(d.chuyenThem);
   if (kmDen && !ngay(kmDen)) return { error: "Ngày hết khuyến mãi không đúng" };
   if ((e = dai("Trường hợp chuyển nhân viên thêm", chuyenThem, 500))) return { error: e };
-  return { data: { on: d.on === true, gio, shop, kmDen, hoiDap, noi, imPhut: d.imPhut, chuyenThem } };
+  return { data: { on: d.on === true, gio, shop, kmDen, hoiDap, noi, imPhut: d.imPhut, chuyenThem, ...(sd ? { soDo: sd.rows } : {}) } };
 }
 
 const TIEN = /\d{1,3}(?:[.,]\d{3})+(?!\d)|\d+\s*(?:k|đ|đồng|vnd|vnđ|nghìn|ngàn|triệu|tr)(?![\p{L}\d])/iu;
@@ -60,11 +97,11 @@ export function cfNhac(data, products) {
   });
 }
 
-/** Phần gửi cho bot: không có người sửa, bản cũ; ô trống bỏ đi, khuyến mãi có hạn thì kèm ngày cuối. */
+/** Phần gửi cho bot: không có người sửa, bản cũ; ô trống bỏ đi, khuyến mãi có hạn thì kèm ngày cuối. Số đo nằm ngoài data để app chưa cấu hình vẫn gửi bảng mặc định. */
 export function cfBot(doc) {
-  if (!doc?.data) return { v: 0, data: null };
-  const { shop, kmDen, ...x } = doc.data;
-  return { v: doc.v, data: { ...x, shop: SHOP_O.filter((o) => shop?.[o.k]).map((o) => ({ t: o.t, d: shop[o.k], ...(o.k === "khuyenMai" && kmDen ? { den: kmDen } : {}) })) } };
+  if (!doc?.data) return { v: 0, data: null, soDo: soDoBot() };
+  const { shop, kmDen, soDo, ...x } = doc.data;
+  return { v: doc.v, data: { ...x, shop: SHOP_O.filter((o) => shop?.[o.k]).map((o) => ({ t: o.t, d: shop[o.k], ...(o.k === "khuyenMai" && kmDen ? { den: kmDen } : {}) })) }, soDo: soDoBot(soDo) };
 }
 
 /** Bản ghi mới từ bản đang lưu: tăng phiên bản, đẩy bản cũ vào danh sách khôi phục. */

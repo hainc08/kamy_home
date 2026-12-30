@@ -61,7 +61,7 @@ import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
-import { SHOP_O, cfSach, cfNhac, cfBot, cfMoi } from "./botcf.mjs";
+import { SHOP_O, SO_DO_GOC, cfSach, cfNhac, cfBot, cfMoi } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -826,6 +826,7 @@ async function botcfApi(req, b, whoNow) {
   const cu = db[BOTCF]?.khach;
   if (b.v !== (cu?.v || 0)) throw new Deny(409, `${cu?.byName || "Người khác"} vừa lưu bản khác. Chữ bạn đang gõ vẫn còn, tải bản mới để so lại.`);
   const act = withTicket(req, b.act, !!cu, BOTCF); if (!act) throw new Deny(428, "ticket");
+  if (!("soDo" in x.data) && cu?.data?.soDo) x.data.soDo = cu.data.soDo; // trang mở từ trước, bản cũ chưa có bảng số đo: giữ bảng đang lưu (CR-092)
   const data = cfMoi(cu, x.data, { uid: u.uid, name: displayName(u) }, Date.now());
   okWrite(await writeMany([{ kind: "set", c: BOTCF, id: "khach", data }], u, act));
   return { ok: true, v: data.v, nhac: cfNhac(x.data, db.products), ...(act[USED] ? { why: true } : {}) };
@@ -2707,7 +2708,7 @@ const server = http.createServer(async (req, res) => {
       const khoa = process.env.KAMY_BOT_TOKEN || "", tai = p === "/api/bot/cauhinh";
       if (khoa.length < 32 || req.method !== (tai ? "GET" : "POST")) return send(res, 404, { error: "not-found" });
       if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
-      const x = cfBot(db[BOTCF]?.khach), tag = `"${x.v}-${db[BOTCF]?.khach?.at || 0}"`; // kèm giờ lưu: app khác hoặc sau khi khôi phục sao lưu có thể trùng số bản
+      const x = cfBot(db[BOTCF]?.khach), tag = `"${x.v}-${crypto.createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16)}"`; // theo nội dung: app khác, sau khi khôi phục sao lưu có thể trùng số bản; bản app mới thêm trường thì bot cũng tải lại
       if (tai) {
         if (String(req.headers["if-none-match"] || "").replace(/^W\//, "") === tag) { res.writeHead(304, { ETag: tag, "Cache-Control": "no-store" }); return res.end(); }
         return send(res, 200, x, { ETag: tag });
@@ -3073,7 +3074,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/botcauhinh") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
-      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O }); }
+      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O, sd: SO_DO_GOC }); }
       if (req.method === "POST") { const b = await jsonBody(req, 1e6); return send(res, 200, await xfSerial(() => botcfApi(req, isObj(b) ? b : {}, () => { still(); return u; }))); }
     }
     if (req.method === "POST" && p === "/api/luong") {

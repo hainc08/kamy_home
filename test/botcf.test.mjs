@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, login, call, mkAcc, seedUsers, newPw, tmpDir, setPin, ticket } from "./helpers.mjs";
-import { cfSach, cfNhac, cfBot, SHOP_O } from "../local/botcf.mjs";
+import { cfSach, cfNhac, cfBot, soDoBot, SHOP_O, SO_DO_GOC } from "../local/botcf.mjs";
 
 const PW = newPw(), PIN = "48213", dir = tmpDir(), TOKEN = crypto.randomBytes(32).toString("hex"), KEY = { Authorization: "Bearer " + TOKEN };
 let s, admin, shop, sales;
@@ -74,23 +74,41 @@ test("nhắc khi ghi giá cạnh mã hàng có thật", () => {
   assert.deepEqual(cfNhac(D({ shop: { khac: "Mã 7732 còn hàng\nPhí 30.000đ" } }), P), []); assert.deepEqual(cfNhac(D({ shop: { dienThoai: "0977320000 phí 30k" } }), P), []);
 });
 
+test("bảng số đo: chuẩn hóa, báo lỗi đúng dòng, thiếu bảng khác bảng rỗng", () => {
+  const sd = (...L) => cfSach(D({ soDo: L.map(([size, bung, mong = ""]) => ({ size, bung, mong })) }));
+  assert.deepEqual(sd([" S ", "31 - 32 cm", "31.5"], ["M", "33", ""]).data.soDo, [{ size: "S", bung: "31-32", mong: "31,5" }, { size: "M", bung: "33", mong: "" }]);
+  for (const b of ["32-31", "14", "81", "abc", "31-32-33", "-5"]) assert.match(sd(["S", b]).error, /^Size S: vòng bụng/, b);
+  assert.match(sd(["S", "31", "9"]).error, /^Size S: vòng mông/);
+  assert.match(sd(["S", "31"], ["s ", "32"]).error, /trùng size/i);
+  assert.ok(sd(["", "31"]).error); assert.ok(sd(["x".repeat(21), "31"]).error); for (const x of ["a", null, {}, [null]]) assert.ok(cfSach(D({ soDo: x })).error, JSON.stringify(x));
+  assert.ok(sd(...Array.from({ length: 21 }, (_, i) => ["Z" + i, "31"])).error);
+  assert.equal("soDo" in cfSach(D()).data, false); assert.deepEqual(cfSach(D({ soDo: [] })).data.soDo, []);
+});
+test("số đo gửi bot: nhân 2 sẵn, ô trống bỏ trường, chưa cấu hình vẫn có bảng mặc định", () => {
+  assert.deepEqual(soDoBot([{ size: "S", bung: "31,5-32", mong: "" }, { size: "M", bung: "", mong: "45" }, { size: "L", bung: "", mong: "" }]),
+    [{ size: "S", bungNgang: "31,5-32", bungCaVong: "63-64" }, { size: "M", mongNgang: "45", mongCaVong: "90" }]);
+  assert.deepEqual(soDoBot([{ size: "S", bung: "31,25", mong: "" }]), [{ size: "S", bungNgang: "31,25", bungCaVong: "62,5" }]);
+  assert.deepEqual(soDoBot().map((x) => [x.size, x.bungNgang, x.bungCaVong]), [["S", "31-32", "62-64"], ["M", "33-34", "66-68"], ["L", "35-36", "70-72"]]);
+  assert.deepEqual(cfBot({ v: 2, data: { ...D(), soDo: [] } }).soDo, []); assert.equal("soDo" in cfBot({ v: 2, data: { ...D(), soDo: [] } }).data, false);
+});
+
 /* ---------- phía bot ---------- */
 const bot = (p, o = {}) => fetch(s.base + p, { headers: KEY, ...o });
 const bao = (b, h = KEY) => fetch(s.base + "/api/bot/trangthai", { method: "POST", headers: { "Content-Type": "application/json", ...h }, body: typeof b === "string" ? b : JSON.stringify(b) });
 test("cfBot: bỏ ô trống, đúng thứ tự, khuyến mãi có hạn thì mang ngày cuối; chưa có cấu hình thì v 0", () => {
   const { data } = cfSach(D({ shop: { khuyenMai: "Giảm 10%", ten: "Kamy", diaChi: " " }, kmDen: "2026-12-31" }));
   assert.deepEqual(cfBot({ v: 4, data }).data.shop, [{ t: "Tên shop", d: "Kamy" }, { t: "Khuyến mãi", d: "Giảm 10%", den: "2026-12-31" }]);
-  assert.deepEqual(cfBot(undefined), { v: 0, data: null });
+  assert.deepEqual(cfBot(undefined), { v: 0, data: null, soDo: soDoBot() });
 });
 test("bot nhận đúng phần cần, không có người sửa, bản cũ; không đổi thì 304", async () => {
   const r = await bot("/api/bot/cauhinh"), j = await r.json();
-  assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); const tag = r.headers.get("etag"); assert.match(tag, /^"14-\d+"$/);
-  assert.deepEqual(Object.keys(j).sort(), ["data", "v"]); assert.equal(j.v, 14);
+  assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); const tag = r.headers.get("etag"); assert.match(tag, /^"14-[0-9a-f]{16}"$/);
+  assert.deepEqual(Object.keys(j).sort(), ["data", "soDo", "v"]); assert.equal(j.v, 14); assert.deepEqual(j.soDo, soDoBot());
   assert.deepEqual(Object.keys(j.data).sort(), ["chuyenThem", "gio", "hoiDap", "imPhut", "noi", "on", "shop"]);
   assert.deepEqual(j.data.shop, [{ t: "Tên shop", d: "Kamy" }, { t: "Phí giao hàng", d: "30.000đ" }]);
   assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": tag } })).status, 304);
   assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": "W/" + tag } })).status, 304); // proxy nén có thể thêm W/
-  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": '"14-1"' } })).status, 200); // cùng số bản nhưng của app khác, hoặc trước khi khôi phục sao lưu
+  assert.equal((await bot("/api/bot/cauhinh", { headers: { ...KEY, "If-None-Match": '"14-1735000000000"' } })).status, 200); // khóa kiểu cũ (số bản, giờ lưu) không khớp nữa nên bot tự tải lại; cùng số bản nhưng của app khác, hoặc trước khi khôi phục sao lưu
 });
 test("trạng thái hiện ở màn cấu hình, không ghi vào dữ liệu", async () => {
   const dem = async () => (await (await fetch(s.base + "/healthz")).json()).docs, n = await dem();
@@ -110,4 +128,14 @@ test("sai khóa 401, sai method 404, chưa khai khóa 404, khóa bot không lưu
   assert.equal((await fetch(s.base + "/api/botcauhinh", { method: "POST", headers: { ...KEY, "Content-Type": "application/json" }, body: JSON.stringify({ v: 14, data: D() }) })).status, 401);
   const x = await startServer();
   try { for (const p of ["/api/bot/cauhinh", "/api/bot/trangthai"]) assert.equal((await fetch(x.base + p, { method: p.endsWith("i") ? "POST" : "GET", headers: KEY })).status, 404); } finally { await x.stop(); }
+});
+test("bảng số đo: bot nhận cả vòng; trang mở từ trước gửi thiếu bảng thì giữ bảng đang lưu, bảng rỗng là xóa hết", async () => {
+  const tk = await ticket(s.base, shop, PIN), tai = async () => { const r = await bot("/api/bot/cauhinh"); return [r.headers.get("etag"), (await r.json()).soDo]; };
+  assert.deepEqual((await doc(shop)).sd, SO_DO_GOC);
+  const [t0] = await tai();
+  assert.equal((await luu(shop, 14, D({ soDo: [{ size: "S", bung: "40", mong: "" }] }), tk)).body.v, 15);
+  const [t1, x1] = await tai(); assert.notEqual(t1, t0); assert.deepEqual(x1, [{ size: "S", bungNgang: "40", bungCaVong: "80" }]);
+  assert.equal((await luu(shop, 15, D({ imPhut: 90 }), tk)).body.v, 16);
+  assert.deepEqual((await tai())[1], x1); assert.deepEqual((await doc(shop)).data.soDo, [{ size: "S", bung: "40", mong: "" }]);
+  assert.equal((await luu(shop, 16, D({ soDo: [] }), tk)).body.v, 17); assert.deepEqual((await tai())[1], []);
 });
