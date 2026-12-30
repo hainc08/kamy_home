@@ -28,8 +28,9 @@
 
 ## Đã kiểm
 
-- `npm test` 774/774; `pytest` trong `zalo_bot/` 127/127; ca giao diện `BZ-`, `VT-` 18/18, `BZ-` trên giao diện mới 10/10.
+- `npm test` 774/774; `pytest` trong `zalo_bot/` 147/147; ca giao diện `BZ-`, `VT-` 18/18, `BZ-` trên giao diện mới 10/10.
 - Hỏi AI thật (Gemini và Cloudflare) bằng dữ liệu bịa, phần gửi Zalo là giả: số màu, size, giá, chiều dài, số đo đều đúng. Lượt đầu bắt được bốn chỗ AI làm sai ý (tự chọn size, đọc bảng chung cho mã cụ thể, báo nhân viên ngay lần mặc cả đầu, tự thêm size khách không nói), đã siết quy tắc và hỏi lại thì đúng.
+- Soát độc lập: sửa hai lỗi. Bot hứa báo lại mà AI quên báo thì chương trình tự báo nhân viên, tin không tới được thì xin số điện thoại; size đang hết không còn bị hiểu là còn. Hỏi lại AI thật thấy thêm một lỗi: AI lấy bảng số đo chung trả lời cho mã không có số đo, đã gắn lưu ý thẳng vào kết quả tra hàng.
 
 ## Còn lại / ghi chú
 
@@ -37,6 +38,9 @@
 - Ô Thông số (CR-089) chỉ có sau khi gộp với `dev`. Bot đọc cả ô này cho khách nên không ghi chuyện nội bộ vào đó.
 - Gộp với `dev` đang xung đột ở `local/server.mjs` và `docs/kiem-thu/testcase.md`; xem lại số CR lúc gộp.
 - Khi đưa lên chạy thật: cập nhật **bot trước, app sau**. Bot cũ gặp app mới sẽ chuyển trường mới cho AI khi chưa có quy tắc dùng.
+- Lúc gộp với `dev`: thêm chữ nhắc "Bot Zalo đọc ô này cho khách" ở ô Thông số, vì ai sửa được ô Vị trí cũng ghi được vào đó.
+- Việc nhỏ để sau: xóa một dòng size chưa hỏi lại; size khai lệch hoa thường (`S`, `s`) bị đếm hai lần; dấu gạch dài "31—32" bị báo sai dạng.
+- Khi hỏi dồn, Gemini báo hết lượt và bot chuyển sang Cloudflare.
 - AI không nói đúng từng chữ câu mẫu mỗi lần, nhưng nhân viên vẫn nhận tin.
 
 ## Tự quyết

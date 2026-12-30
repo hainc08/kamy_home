@@ -11,6 +11,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 import requests
@@ -50,6 +51,9 @@ TRA_LOI_DA_CO_SDT = (
     "Em đã ghi lại số điện thoại để nhân viên liên hệ hỗ trợ mình."
 )
 
+TRA_LOI_XIN_SDT = "Dạ em chưa có thông tin này ạ. Anh/chị cho em xin số điện thoại để nhân viên liên hệ hỗ trợ mình nhé."
+TRA_LOI_XIN_SDT_NHOM = "Dạ em chưa có thông tin này ạ. Anh/chị nhắn riêng cho em số điện thoại để nhân viên liên hệ hỗ trợ mình nhé."
+
 QUY_TAC = """Bạn là trợ lý tự động chăm sóc khách hàng qua Zalo của một shop bán vải và quần áo.
 
 GIỌNG VĂN
@@ -59,7 +63,7 @@ GIỌNG VĂN
 THÔNG TIN
 - Chỉ dùng thông tin trong phần THÔNG TIN SHOP. Không được bịa hay đoán giá, tồn kho, khuyến mãi, thời gian giao hàng.
 - Chỗ còn để trong ngoặc vuông như [..] hoặc [giá] nghĩa là shop CHƯA cung cấp. Coi như không có thông tin, không đọc ngoặc vuông cho khách.
-- Thiếu thông tin để trả lời thì gọi tool chuyen_nhan_vien, ghi rõ mã hàng và điều khách hỏi, không tự thêm size, màu mà khách không nói. Sau đó luôn nói đủ câu: em chưa có thông tin này, em sẽ báo lại anh/chị sớm nhất có thể ạ. Không đoán.
+- Thiếu thông tin để trả lời thì gọi tool chuyen_nhan_vien, ghi rõ mã hàng và điều khách hỏi, không tự thêm size, màu mà khách không nói. Sau đó luôn nói đủ câu: em chưa có thông tin này, em sẽ báo lại anh/chị sớm nhất có thể ạ. Tool báo lỗi thì xin số điện thoại, không hứa báo lại. Không đoán.
 
 BÁO GIÁ
 - Cần biết đủ loại hàng và số lượng. Thiếu thì hỏi lại, chưa tính tổng.
@@ -88,7 +92,17 @@ NHAC_GOI_TOOL = (
     "Nếu không hứa thì viết lại y nguyên câu trả lời."
 )
 
-CAN_NHAN_VIEN = re.compile("nhân viên|báo lại|phản hồi lại", re.I)  # câu có thể đang hứa: phải kiểm đã gọi tool chưa
+# Câu bot tự hứa trả lời sau, hoặc nói đã nhờ nhân viên. Câu mời khách "anh/chị báo lại giúp em" và câu hỏi thì không tính.
+HUA = re.compile(
+    r"\b(?:em|shop|bên|sẽ|để)\b.{0,40}?(?<!chị )(?<!anh )(?<!mình )(?<!bạn )"
+    r"\b(?:(?:báo|phản hồi|trả lời|liên hệ|nhắn)\b.{0,30}?\b(?:lại|sau|sớm)\b|(?:chuyển|báo|nhờ)\b.{0,20}?\bnhân viên\b)", re.I)
+
+
+def co_hua(text):
+    cau = re.split(r"(?<=[.?!\n])", unicodedata.normalize("NFC", text))
+    return any(HUA.search(c) for c in cau if not c.endswith("?"))
+
+
 
 XUNG_HO = '- Xưng "em", gọi khách là "anh/chị".'
 CHI_SHOP = "Chỉ dùng thông tin trong phần THÔNG TIN SHOP."
@@ -103,6 +117,7 @@ TRA HÀNG
 - Màu có con là false: nói cửa hàng chính đang hết màu đó, hỏi khách có muốn nhân viên kiểm tra thêm không; khách muốn thì gọi chuyen_nhan_vien.
 - Vải không có trong tra_hang: dùng danh sách vải trong THÔNG TIN SHOP.
 - soMau, soSize là số màu, số size của mã, kể cả đang hết. Màu có chuaRoSize là còn hàng nhưng chưa rõ size nào: không nói hết size hay đủ size, coi là thiếu thông tin về size.
+- size của mã là các size có làm, kể cả size đang hết. Còn hàng size nào chỉ xem size trong từng màu của mau; size không có trong màu đó thì nói cửa hàng chính đang hết size đó của màu đó, trừ khi màu có chuaRoSize.
 - thongSo là thông số của mã, gồm chiều dài. Chiều dài giữ nguyên, không nhân đôi. Hỏi chiều dài mà chưa nói mã thì hỏi mã.
 - soDo là số đo của quần, chân váy, không phải của người. Nói cả hai số, ví dụ: size S đo ngang 31-32 cm, cả vòng khoảng 62-64 cm.
 - Khách đưa số đo người (eo, mông, cân nặng, chiều cao) và hỏi mặc size nào: Mục Bảng size trong THÔNG TIN SHOP có cách chọn thì theo đó. Không có thì đọc số đo của tất cả các size trong soDo để khách tự so, và coi việc chọn size là thiếu thông tin: gọi chuyen_nhan_vien kèm số đo khách đưa. Không nói size nào vừa hay nên chọn size nào.
@@ -359,6 +374,7 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
     so_do = cauhinh.loi_nhac_so_do()
     messages = [{"role": "system", "content": "\n\n".join(x for x in (quy_tac, so_do, shop) if x)}]
     messages += lay_lich_su(db, chat_id)
+    khach_nhan = messages[-1]["content"]
 
     ben_ai = None
     da_goi_nhan_vien = False
@@ -374,10 +390,13 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
             text = (tra_loi.get("content") or "").replace("**", "").strip()
             if not text:
                 raise ai.LoiAI("câu trả lời rỗng")
-            if da_goi_nhan_vien or not CAN_NHAN_VIEN.search(text):
+            hua = co_hua(cau_cho_gui or text)
+            if da_bao or not (hua or "nhân viên" in text.lower()):
                 return cau_cho_gui or text
-            if cau_cho_gui:
-                return cau_cho_gui
+            if cau_cho_gui or da_goi_nhan_vien:  # đã nhắc mà vẫn chưa báo, hoặc đã gọi mà tin không tới
+                if not hua or (not da_goi_nhan_vien and chuyen_nhan_vien(chat_id, ten_khach, f"Bot hẹn báo lại. Khách nhắn: {khach_nhan[:300]}")["ok"]):
+                    return cau_cho_gui or text
+                return TRA_LOI_XIN_SDT_NHOM if la_nhom else TRA_LOI_XIN_SDT
             cau_cho_gui = text
             messages += [tra_loi, {"role": "user", "content": NHAC_GOI_TOOL}]
             continue

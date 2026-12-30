@@ -489,7 +489,8 @@ def test_da_bao_nhan_vien_ma_cau_hong_van_luu_sdt(gia, db, cf):
 
 
 HANG = {"them": False, "items": [
-    {"ma": "7732", "ten": "Quần jean", "gia": 185000, "mau": [{"mau": "Đen", "con": True, "size": ["M"]}]},
+    {"ma": "7732", "ten": "Quần jean", "gia": 185000, "mau": [{"mau": "Đen", "con": True, "size": ["M"]}],
+     "soDo": [{"size": "M", "bungNgang": "33-34", "bungCaVong": "66-68"}]},
 ]}
 
 
@@ -941,6 +942,51 @@ def test_quy_tac_siet_sau_khi_hoi_ai_that(gia, db, kamy_on):
     for cau in ("Không nói size nào vừa hay nên chọn size nào", "Chỉ dùng bảng này khi khách chưa nói mã",
                 "Lần đầu khách xin bớt: chỉ nhắc lại", "không tự thêm size, màu mà khách không nói", "luôn nói đủ câu"):
         assert cau in s, cau
+
+
+@pytest.mark.parametrize("cau", [
+    "Dạ em sẽ báo lại anh/chị sớm nhất có thể ạ.", "Dạ em sẽ báo anh/chị sớm nhất có thể ạ.", "Dạ em sẽ báo anh/chị lại sau ạ.",
+    "Dạ em kiểm tra rồi trả lời anh/chị sau ạ.", "Dạ em sẽ thông báo cho mình sớm ạ.", "Dạ em đã chuyển nhân viên kiểm tra ạ.",
+])
+@pytest.mark.parametrize("sau", ["y nguyên", "Dạ vâng ạ."])
+def test_hua_ma_nhac_roi_van_khong_goi_thi_code_tu_bao(gia, db, cau, sau):
+    gia.gemini = [noi(cau), noi(cau if sau == "y nguyên" else sau)]
+    bot.xu_ly(db, tin("Vòng mông 7732?"))
+    assert len(gia.gui_toi(STAFF)) == 1 and "Vòng mông 7732?" in gia.gui_toi(STAFF)[0]
+    assert gia.gui_toi(KHACH) == [cau]
+
+
+@pytest.mark.parametrize("cau", [
+    "Dạ anh/chị báo lại giúp em mã hàng và lỗi gì ạ.", "Dạ màu này đang hết, anh/chị có muốn em nhờ nhân viên kiểm tra thêm không ạ?",
+    "Dạ em không phải nhân viên, em là trợ lý tự động ạ.", "Dạ em chưa rõ, chị báo lại giúp em mã hàng ạ.",
+])
+def test_cau_khong_hua_thi_khong_tu_bao(gia, db, cau):
+    gia.gemini = [noi(cau), noi(cau)]
+    bot.xu_ly(db, tin("Quần bị lỗi"))
+    assert gia.gui_toi(STAFF) == [] and gia.gui_toi(KHACH) == [cau]
+
+
+@pytest.mark.parametrize("ai_goi", [True, False])
+def test_khong_toi_duoc_nhan_vien_thi_xin_so_dien_thoai_khong_hua(gia, db, ai_goi):
+    gia.gui_loi = {STAFF}
+    hua = noi("Dạ em sẽ báo lại anh/chị sớm nhất có thể ạ.")
+    gia.gemini = [goi_tool("chuyen_nhan_vien", ly_do="x"), hua] if ai_goi else [hua, hua]
+    bot.xu_ly(db, tin("Vòng mông 7732?"))
+    assert len(gia.gui_toi(KHACH)) == 1 and "số điện thoại" in gia.gui_toi(KHACH)[0] and "báo lại" not in gia.gui_toi(KHACH)[0]
+
+
+def test_ma_khong_co_so_do_thi_dan_khong_lay_bang_chung(gia, kamy_on):
+    co = {"ma": "A", "gia": 1, "mau": [], "soDo": SO_DO}
+    gia.kamy = [{"items": [co, {"ma": "B", "gia": 1, "mau": []}, {"ma": "C", "gia": 1, "mau": [], "soDo": []}], "them": False}]
+    a, b, c = kamy.tra_hang(tim="x")["items"]
+    assert a == co
+    assert all("không lấy bảng số đo chung" in x["luu_y_so_do"] for x in (b, c))
+
+
+def test_quy_tac_size_dang_het(gia, db, kamy_on):
+    gia.gemini = [noi("Dạ")]
+    bot.xu_ly(db, tin("7732 còn size L không?"))
+    assert "Còn hàng size nào chỉ xem size trong từng màu của mau" in he_thong(gia)
 
 
 def test_hang_loi_hoi_truoc_roi_moi_bao_nhan_vien(gia, db):

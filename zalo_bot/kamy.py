@@ -49,6 +49,8 @@ def _doc(r):
         for x in items:
             if not x["gia"]:
                 x["luu_y"] = "Chưa có giá, chuyển nhân viên"
+            if not x.get("soDo"):  # chỉ dặn trong lời nhắc thì AI vẫn có lúc lấy bảng chung (hỏi AI thật 30/12/2026)
+                x["luu_y_so_do"] = "Chưa có vòng bụng, vòng mông của mã này, không lấy bảng số đo chung. Khách hỏi thì coi là thiếu thông tin, gọi chuyen_nhan_vien"
         return {"ok": True, "items": items, "them": bool(kq.get("them"))}
     except (ValueError, KeyError, TypeError, AttributeError):
         log.error("kamy_home: phản hồi sai định dạng")
