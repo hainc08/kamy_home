@@ -77,3 +77,41 @@ tc("VT-06", "CR-019 điều 2 (soát lại)", "Vừa", "Đang gõ dở thì đó
   await p.run(async () => { const i = T.q("#kplocin"); i.focus(); T.set(i, "Kệ 10"); __ev("close()"); await T.until(() => kpRaw("products")["AO-01"]?.loc_main === "Kệ 10", 4000, "lưu khi đóng thẻ"); });
   eq(loc(s, "loc_main"), "Kệ 10", "server");
 });
+
+/* ---------- CR-089: ô thông số cạnh ô vị trí, hiện trên góc trái ảnh ---------- */
+const PNG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="#b45309"/></svg>');
+const IMG = (v) => { const d = SEED("Kệ 3"); Object.assign(d.products["AO-01"], { imageId: "x1", images: ["x1"], ...(v ? { specs: v } : {}) }); return d; };
+const writeTs = (p, v) => p.run(async (v) => { const i = T.q("#kptsin"); i.focus(); T.set(i, v); i.blur(); await T.sl(50); }, v);
+const photo = (p) => p.run(async (u) => { const im = T.q("#sh > img.big"); im.src = u; await T.until(() => im.naturalWidth === 600, 4000, "ảnh"); await T.sl(200); }, PNG);
+const fitTs = () => { const im = T.q("#sh > img.big"), a = im.getBoundingClientRect(), l = T.q("#kptsa .kptsl").getBoundingClientRect(), k = Math.min(a.width / 600, a.height / 800), w = 600 * k, h = 800 * k, x = a.left + (a.width - w) / 2, y = a.top + (a.height - h) / 2; return { dx: Math.round(l.left - x), dy: Math.round(l.top - y), in: l.right <= x + w && l.bottom <= y + h, sw: document.documentElement.scrollWidth <= innerWidth, sh: T.q("#sh").scrollWidth <= T.q("#sh").clientWidth + 1, hit: document.elementFromPoint(l.left + 5, l.top + 5) === im }; };
+
+tc("VT-07", "CR-089", "Cao", "Ghi thông số cạnh ô vị trí: không hỏi mật mã, hiện ngay ở góc trái trên ảnh, tải lại vẫn còn; xóa chữ thì hết", { ...G, given: "AO-01 có ảnh, chưa có thông số", steps: "Mở AO-01, gõ “Vải: cotton”, “Form rộng” vào ô Thông số, bấm ra ngoài; tải lại; xóa trắng ô", expect: "Hai dòng nằm gọn trong ảnh ở góc trái trên, bấm vào vẫn mở ảnh; ô vị trí không đổi; xóa trắng thì ảnh sạch", seed: IMG() }, async ({ s, p }) => {
+  await ready(p); await openA(p); await photo(p);
+  eq(await p.run(() => !!T.q("#kptsa")), false, "chưa ghi thì ảnh sạch");
+  await writeTs(p, "Vải: cotton\nForm rộng");
+  await p.run(() => T.until(() => kpRaw("products")["AO-01"]?.specs, 5000, "đã lưu"));
+  eq(await p.run(() => !!T.q("#kppin")), false, "hộp mật mã");
+  eq([loc(s, "specs"), loc(s, "loc_main")], ["Vải: cotton\nForm rộng", "Kệ 3"], "server");
+  eq(await p.run(fitTs), { dx: 8, dy: 8, in: true, sw: true, sh: true, hit: true }, "chỗ đặt");
+  await p.open(); await ready(p); await openA(p);
+  eq(await p.run(() => [...T.qa("#kptsa .kptsl div")].map((x) => x.textContent)), ["Vải: cotton", "Form rộng"], "sau khi tải lại");
+  await writeTs(p, "");
+  eq(await p.run(() => !!T.q("#kptsa")), false, "xóa trắng");
+});
+
+tc("VT-08", "CR-089", "Cao", "Mã chưa có ảnh: có thông số thì hiện khung bìa mang mã hàng; nhân viên chi nhánh sửa được, cửa hàng chính thấy ngay", { ...ON, given: "AO-01 chưa có ảnh; nhân viên thuộc Q1", steps: "Nhân viên Q1 ghi thông số; Chủ shop đang mở AO-01", expect: "Hai máy cùng thấy khung bìa có mã AO-01 và thông số", raw: true }, async ({ s, page }) => {
+  const { own, nv, uid } = await shop(s, SALES, SEED());
+  await s.post("/api/update", { c: "branches", id: "b1", data: { staff: [uid] } }, own);
+  const a = await page({ cookie: own }), p = await page({ cookie: nv }); await ready(a); await ready(p);
+  await p.run(() => T.until(() => __ev("myBr()==='b1'"), 6000, "nhân viên được gán Q1"));
+  await openA(a); await openA(p);
+  await writeTs(p, "Vải: <b>lụa</b>");
+  for (const [x, w] of [[p, "Q1"], [a, "chủ shop"]]) eq(await x.run(async () => { await T.until(() => T.q("#kptsc"), 5000, "khung bìa"); return [T.q("#kptsc .kptsm b").textContent, T.q("#kptsc .kptsl").textContent]; }), ["AO-01", "Vải: <b>lụa</b>"], w);
+  eq(loc(s, "specs"), "Vải: <b>lụa</b>", "server");
+});
+
+tc("VT-09", "CR-089", "Vừa", "Màn rộng 360, thông số dài 300 chữ: chữ không tràn khỏi ảnh, trang không cuộn ngang", { given: "AO-01 có ảnh, thông số 300 chữ", steps: "Mở AO-01 trên màn rộng 360", expect: "Nhãn nằm gọn trong ảnh", seed: IMG("Chất liệu dày dặn ".repeat(16) + "x".repeat(12)) }, async ({ p }) => {
+  await p.vp({ width: 360, height: 780, deviceScaleFactor: 1, mobile: true });
+  await ready(p); await openA(p); await photo(p);
+  eq(await p.run(fitTs), { dx: 8, dy: 8, in: true, sw: true, sh: true, hit: true }, "chỗ đặt");
+});

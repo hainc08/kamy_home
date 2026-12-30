@@ -1,7 +1,7 @@
 // CR-019: ô vị trí để hàng của từng nơi trên mã hàng (loc_<nơi>), ghi không cần mật mã, chỉ sửa được vị trí nơi mình.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { locKey, locKeys, locBad } from "../local/vitri.mjs";
+import { locKey, locKeys, locBad, specBad } from "../local/vitri.mjs";
 import { needRights } from "../local/rightcheck.mjs";
 import { needTicket } from "../local/guard.mjs";
 
@@ -35,6 +35,18 @@ test("ghi vị trí không cần quyền sửa mã, không cần mật mã và l
   assert.equal(needTicket("update", "products", "A", P, { ...next, name: "Áo 2" }, {}), true);
 });
 
+test("CR-089 thông số: chữ tối đa 300 ký tự; sửa riêng thì không cần quyền sửa mã, không cần mật mã", () => {
+  assert.equal(specBad(P, { ...P, specs: "Vải: cotton" }), false);
+  assert.equal(specBad(P, { ...P, specs: "x".repeat(301) }), true);
+  assert.equal(specBad(P, { ...P, specs: { a: 1 } }), true);
+  assert.equal(specBad(undefined, { ...P, specs: 5 }), true, "mã mới vẫn kiểm giá trị");
+  const next = { ...P, specs: "Vải: cotton", updatedAt: 9 };
+  assert.deepEqual(needRights("update", "products", "A", P, next), []);
+  assert.equal(needTicket("update", "products", "A", P, next, {}), false);
+  assert.equal(needTicket("update", "products", "A", next, { ...next, specs: "Vải: lụa" }, {}), false, "sửa chữ đã có cũng không hỏi");
+  assert.deepEqual(needRights("update", "products", "A", P, { ...next, price: 5 }), [["p_edit"]], "kèm giá thì vẫn cần quyền");
+});
+
 // Qua server: không hỏi mật mã, nhân viên chi nhánh chỉ sửa vị trí chi nhánh mình (điều kiện nghiệm thu 1–3)
 import fs from "node:fs";
 import path from "node:path";
@@ -59,5 +71,10 @@ test("server: ghi vị trí không cần vé; người chi nhánh sửa vị tr�
   assert.equal((await up(kho.cookie, { loc_b1: "x" })).status, 403);
   assert.equal((await up(own, { loc_b1: "x".repeat(201) })).status, 400);
   assert.equal((await up(nv.cookie, { loc_b1: "Tủ kính", name: "Áo 2" })).status === 200, false, "đổi tên vẫn cần quyền, mật mã");
+  // CR-089: thông số là của chung, nhân viên cửa hàng chính và chi nhánh đều sửa được
+  r = await up(kho.cookie, { specs: "Vải: cotton" }); assert.equal(r.status, 200, JSON.stringify(r.body));
+  r = await up(nv.cookie, { specs: "Vải: lụa" }); assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal((await up(own, { specs: "x".repeat(301) })).status, 400);
+  assert.equal(all().specs, "Vải: lụa");
   const A = all(); assert.equal(A.loc_main, "Kệ 3"); assert.equal(A.loc_b1, "Tủ kính"); assert.equal(A.name, "Áo");
 });

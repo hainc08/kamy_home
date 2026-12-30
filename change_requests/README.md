@@ -95,6 +95,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-086](2026-12-29-lap-lai-phieu-hoa-hong-dat-san.md) | 29/12/2026 | Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho nhân viên sale | Đã làm |
 | [CR-087](2026-12-29-chot-luong-theo-thang.md) | 29/12/2026 | Chốt lương theo tháng, dòng nhắc ở báo cáo, ngày công mặc định 30, tự chuyển dư thiếu | Đã làm |
 | [CR-088](2026-12-30-huy-phieu-nhap-da-ban.md) | 30/12/2026 | Chủ shop hủy phiếu nhập hàng ở chi nhánh khi hàng đã bán bớt | Đã làm |
+| [CR-089](2026-12-30-thong-so-san-pham.md) | 30/12/2026 | Mục 69: ô thông số sản phẩm cạnh ô vị trí, hiện ở góc trái ảnh mã hàng | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -138,6 +139,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-086 | Đã merge vào dev — commit 56b8491, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-087 | Đã merge vào dev — commit d9a644c, ngày 30/12/2026 |
 | Chưa xếp đợt | CR-088 | Đã merge vào dev — commit 116a893, ngày 30/12/2026 |
+| Chưa xếp đợt | CR-089 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

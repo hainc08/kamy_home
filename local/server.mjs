@@ -29,7 +29,7 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { phiBad, phiSync } from "./phidon.mjs"; // phí, hoa hồng, giảm giá trên phiếu bán (CR-083)
 import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, carFix, frtBad, frtSync } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
-import { locBad } from "./vitri.mjs";
+import { locBad, specBad } from "./vitri.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
@@ -2912,6 +2912,7 @@ const server = http.createServer(async (req, res) => {
       }
       // Vị trí để hàng (CR-019): nhân viên chỉ sửa vị trí nơi mình
       if (c === "products" && kind !== "del") {
+        if (specBad(prev, next)) return send(res, 400, { error: "Thông số tối đa 300 ký tự" });
         const lb = locBad(prev, next, { place: branchOf(u) || "main", boss: canManageStaff(u) });
         if (lb) return send(res, lb, { error: lb === 403 ? "Chỉ sửa được vị trí để hàng của nơi mình" : "Vị trí để hàng tối đa 200 ký tự" });
       }

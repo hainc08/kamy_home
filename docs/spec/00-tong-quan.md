@@ -367,3 +367,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-086 | Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho nhân viên sale | `01` mục 1.7b, `04` BR-CNH-05 |
 | CR-087 | Chốt lương theo tháng, dòng nhắc ở báo cáo, ngày công mặc định 30, tự chuyển dư thiếu | `04` mục 4.3a (BR-CC-07, 12, 13) |
 | CR-088 | Chủ shop hủy phiếu nhập hàng ở chi nhánh khi hàng đã bán bớt | `04` mục 4.1c (BR-NCN-05) |
+| CR-089 | Ô thông số sản phẩm cạnh ô vị trí, hiện ở góc trái ảnh | `01` mục 1.2 (BR-SP-18) |

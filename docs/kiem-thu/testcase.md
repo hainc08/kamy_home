@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 842 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 845 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1387,7 +1387,7 @@ File `test/ui/z-viectu.mjs`, 5 ca.
 
 ## Ô vị trí để hàng trên mã hàng, mỗi nơi một ô, sửa không cần mật mã (CR-019)
 
-File `test/ui/z-vitri.mjs`, 6 ca.
+File `test/ui/z-vitri.mjs`, 9 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1397,6 +1397,9 @@ File `test/ui/z-vitri.mjs`, 6 ca.
 | VT-04 | CR-019 nghiệm thu 5 | Cao | Mất mạng lúc lưu: báo chưa lưu, chữ vừa gõ còn nguyên | Đang mở AO-01 | Ngắt mạng, gõ “Kệ 7”, bấm ra ngoài | Báo chưa lưu được vị trí; ô vẫn ghi “Kệ 7” |
 | VT-05 | CR-019 nghiệm thu 4 | Vừa | Màn rộng 360: ô vị trí nằm dưới ảnh, không che ảnh, không tràn ngang | AO-01 có ảnh, vị trí dài 200 chữ | Mở AO-01 trên màn rộng 360 | Ô vị trí nằm dưới ảnh; trang không cuộn ngang |
 | VT-06 | CR-019 điều 2 (soát lại) | Vừa | Đang gõ dở thì đóng thẻ: vẫn lưu; chữ có dấu cách cuối vẫn nhận cập nhật từ máy khác | Máy A, B cùng mở AO-01 | A gõ “Kệ 8 ” (dấu cách cuối), bấm ra ngoài; B ghi “Kệ 9”; A gõ “Kệ 10” rồi đóng thẻ ngay | A thấy “Kệ 9”; sau khi đóng thẻ, server có “Kệ 10” |
+| VT-07 | CR-089 | Cao | Ghi thông số cạnh ô vị trí: không hỏi mật mã, hiện ngay ở góc trái trên ảnh, tải lại vẫn còn; xóa chữ thì hết | AO-01 có ảnh, chưa có thông số | Mở AO-01, gõ “Vải: cotton”, “Form rộng” vào ô Thông số, bấm ra ngoài; tải lại; xóa trắng ô | Hai dòng nằm gọn trong ảnh ở góc trái trên, bấm vào vẫn mở ảnh; ô vị trí không đổi; xóa trắng thì ảnh sạch |
+| VT-08 | CR-089 | Cao | Mã chưa có ảnh: có thông số thì hiện khung bìa mang mã hàng; nhân viên chi nhánh sửa được, cửa hàng chính thấy ngay | AO-01 chưa có ảnh; nhân viên thuộc Q1 | Nhân viên Q1 ghi thông số; Chủ shop đang mở AO-01 | Hai máy cùng thấy khung bìa có mã AO-01 và thông số |
+| VT-09 | CR-089 | Vừa | Màn rộng 360, thông số dài 300 chữ: chữ không tràn khỏi ảnh, trang không cuộn ngang | AO-01 có ảnh, thông số 300 chữ | Mở AO-01 trên màn rộng 360 | Nhãn nằm gọn trong ảnh |
 
 ## Tồn vải hiện cả yard và mét (CR-039 mục 4); tồn đầu kỳ: tìm mã vải, NVL, nhập từng cây theo yard (CR-040)
 

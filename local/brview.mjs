@@ -73,7 +73,7 @@ export function brBlock(db, br, uid, c, id, prev, next) {
     case "picks": return !all((x) => x.pbr === br && !x.br);
     case "partners": return !all((x) => x.kind === "customer" && x.branch === br);
     case "carriers": return !all((x) => x.br === br); // đơn vị vận chuyển, nhân viên sale của chi nhánh (CR-083)
-    case "products": return !prev || !next || [...new Set([...Object.keys(prev), ...Object.keys(next)])].some((k) => k !== "loc_" + br && k !== "updatedAt" && JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
+    case "products": return !prev || !next || [...new Set([...Object.keys(prev), ...Object.keys(next)])].some((k) => k !== "loc_" + br && k !== "specs" && k !== "updatedAt" && JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
     case "bprice": return !id.startsWith(br + "__");
     case "members": case "reads": case "nreads": return id !== uid;
     case "notifs": case "logs": return false;

@@ -26,6 +26,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | stages | Công đoạn của mã | string[] | — | CR-020; chưa có trường là chưa khai (`03` §3.1) |
 | stop | Dừng kinh doanh | {at, by, byName} | — | CR-016, BR-SP-04 |
 | loc_<nơi> | Vị trí để hàng | string ≤ 200 | — | CR-019; `loc_main` là cửa hàng chính |
+| specs | Thông số | string ≤ 300 | — | CR-089; chung cho mọi nơi |
 | cfab, cdel | — | | hệ thống | Vải của lần cắt gần nhất, theo màu (CR-056) |
 | mrates | Giá gia công | {may, ht, giat:{màu: giá}, col, <stage>} | — | Giá công mặc định theo công đoạn; giặt theo màu |
 | createdAt, updatedAt | — | epoch ms | ✔ | |
@@ -69,6 +70,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 - BR-SP-16 (CR-048). Nhân viên giao ghi, sửa vị trí ở cửa hàng chính ngay trong tab Tìm mã của trang việc, không hỏi mật mã; vị trí của chi nhánh chỉ xem. Hai máy cùng sửa thì máy sau được báo và thấy chữ mới nhất. Server chỉ nhận ô `loc_main` (`POST /api/viec/loc`).
 - BR-SP-17 (CR-046). Mã hàng, mã vải, mã NVL sai định dạng thì báo đúng ký tự sai ngay dưới ô, kèm nút dùng mã gợi ý (VẢI ĐỎ → VAI-DO); không báo mất mạng. Dài tối đa 40 ký tự.
 - BR-SP-12. Máy khác sửa thì ô tự cập nhật; máy đang gõ dở hoặc vừa lưu lỗi (mất mạng) giữ chữ của mình, báo "Chưa lưu được vị trí", bấm ra ngoài lần nữa là lưu lại. Đổi mã hàng thì vị trí đi theo mã mới.
+- BR-SP-18 (CR-089). Ô "📝 Thông số" cạnh ô vị trí, một ô chung cho mọi nơi (trường `specs`, tối đa 300 ký tự, xuống dòng được). Ai mở được mã thì sửa được, kể cả nhân viên chi nhánh; bấm ra ngoài là lưu, không hỏi mật mã, lý do. Chữ hiện ở góc trên bên trái ảnh lớn của thẻ mã, dòng dạng "Vải: cotton" thì phần sau dấu hai chấm in đậm; ảnh gốc không bị sửa. Mã chưa có ảnh mà có thông số thì hiện khung bìa mang mã và tên hàng. Ảnh nhỏ trong danh sách và ảnh phóng to không in chữ.
 - US-SP-10. Given cửa hàng chính ghi "Kệ 3" cho mã A, When nhân viên Q1 mở mã A, Then ô trống; ghi "Tủ kính" thì cửa hàng chính vẫn thấy "Kệ 3".
 
 **Tổng thực tế một mã (CR-007):** người có quyền Xem sản xuất (`m_view`) thấy trên thẻ mã, ở bảng gợi ý mã và ở ô Gõ mã hàng khu sản xuất một dòng gọn "Kho 40 · Chi nhánh 25 · Đang chuyển 10 · Đang làm 230 · Chờ cắt 120 · Tổng thực tế 305"; khâu bằng 0 thì ẩn, chỉ có kho chính thì không hiện dòng. Chi tiết mã có bảng "Hàng đang ở đâu" và bảng theo màu (nơi đang cầm, màu, số). Luật ở `local/tong.mjs`, màn hình `local/kamy-tong.js`; chỉ đổi phần hiển thị.
