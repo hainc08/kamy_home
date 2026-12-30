@@ -30,6 +30,7 @@ import { phiBad, phiSync } from "./phidon.mjs"; // phí, hoa hồng, giảm giá
 import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, carFix, frtBad, frtSync } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad, specBad } from "./vitri.mjs";
+import { mauBad } from "./mauthem.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
@@ -2553,6 +2554,23 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["<h3 style=\"margin:12px 0 6px\">📈 Lãi</h3>", "<h3 style=\"margin:12px 0 6px\">📈 Lãi</h3>${window.kpLg?kpLg.nhac(...rng('ks')):''}"],
     ["${esc(rngLabel('br').replace(/ · $/,'')||'Tất cả')}</div><div class=\"kp\">\n <div><b>${x.sold-x.retQ}</b>", "${esc(rngLabel('br').replace(/ · $/,'')||'Tất cả')}</div>${window.kpLg?kpLg.nhac(f,t,ids):''}<div class=\"kp\">\n <div><b>${x.sold-x.retQ}</b>"],
   ],
+  // CR-090: giao sang hoàn thiện chia thêm màu, dòng phiếu mang c0 là màu gốc (kamy-mauthem.js, mauthem.mjs). Đặt cuối.
+  mau_them: [
+    ["d.from)add(d.from,l.code,l.color,-q)", "d.from)add(d.from,l.code,l.c0||l.color,-q)"],
+    ["function mReset(keepTab){PRD.loc=null;", "function mReset(keepTab){PRD.mau={};PRD.loc=null;"],
+    ["PRD.q[c+'|'+co+'|'+x]||0));return Math.max(0,h-o)};", "PRD.q[c+'|'+co+'|'+x]||0));if(window.kpMau)o+=kpMau.tong(c,co);return Math.max(0,h-o)};"],
+    ["${mRateTd(c,co,HC)}</tr>`).join('')}</tbody></table></div></div>`;", "${mRateTd(c,co,HC)}</tr>${window.kpMau?kpMau.dong(c,co,DC,mRateOn(c,HC)):''}`).join('')}</tbody></table></div></div>`;"],
+    ["function mCollect(){", "window.KPMA={get PRD(){return PRD},get P(){return P},get MU(){return MU},cam:u=>kpMH(u),o:k=>mCell(k),ve:()=>renderMLines()};\nfunction mCollect(){"],
+    ["const [code,color,x]=k.split('|');\n  if(op==='in'){", "const [code,color,x,c2]=k.split('|');\n  if(op==='in'){"],
+    ["else if(t!=='ht'){if(!PRD.dst.includes(x))continue;L.push({code,color,qty:q,to:x})}", "else if(t!=='ht'){if(!PRD.dst.includes(x)||c2&&!(window.kpMau&&kpMau.duoc(x)))continue;L.push(c2?{code,color:c2,qty:q,to:x,c0:color}:{code,color,qty:q,to:x})}"],
+    ["for(const l of L){const k=l.code+'|'+l.color;use[k]=(use[k]||0)+l.qty}", "for(const l of L){const k=l.code+'|'+(l.c0||l.color);use[k]=(use[k]||0)+l.qty}"],
+    ["const mWD=k=>{const [c,co]=k.split('|');return co!=null?mLineRate(c,co).r:mRateV(c)};", "const mWD=k=>{const [c,co]=k.split('|');if(co==null)return mRateV(c);const S=L.filter(l=>l.code===c&&l.color===co),g=S.length&&S.every(l=>l.c0)?S[0].c0:co;return mLineRate(c,g).r||mRateV(c)};"],
+    ["<td>${esc(l.color)}</td>${sz&&u==='KHO'?", "<td>${esc(l.color)}${window.kpMau?kpMau.nhan(l):''}</td>${sz&&u==='KHO'?"],
+    ["<td>${esc(l.color)}</td>${zz?", "<td>${esc(l.color)}${window.kpMau?kpMau.nhan(l):''}</td>${zz?"],
+    ["const v=((H[d.from]||{})[l.code]||{})[l.color]||0;if(v<0)bad.push(mName(d.from)+' '+l.code+' '+l.color)}", "const co=l.c0||l.color,v=((H[d.from]||{})[l.code]||{})[co]||0;if(v<0)bad.push(mName(d.from)+' '+l.code+' '+co)}"],
+    ["take(P_(d.from,l.sua&&!d.s0?k+'~s':k),q)", "take(P_(d.from,l.c0?K(l.code,l.c0):l.sua&&!d.s0?k+'~s':k),q)"],
+    ["const up=f14Up(s,code,color,memo,dep+1)", "const up=f14Up(s,code,l.c0&&color!=null?l.c0:color,memo,dep+1)"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2580,6 +2598,7 @@ const SCRIPT = {
   "/kamy-cong.js": () => rd(CONG_JS), // giá gia công, tiền công bắt buộc (CR-064)
   "/kamy-phieucat.js": () => rd(PC_JS), // phiếu chờ cắt ở màn Báo cắt (CR-065)
   "/kamy-goiy.js": () => rd(GY_JS),
+  "/kamy-mauthem.js": () => rd(path.join(HERE, "kamy-mauthem.js")), // chia thêm màu khi giao sang hoàn thiện (CR-090)
   "/kamy-ketso.js": () => rd(KS_JS),
   "/kamy-vitri.js": () => rd(VITRI_JS),
   "/kamy-yard.js": () => rd(YD_JS),
@@ -2621,7 +2640,7 @@ function buildHtml(cut) {
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
     else console.warn("Nhóm sửa trang không khớp, bỏ qua: " + k);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-kenhban.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-kenhban.js"></script>\n<script src="/kamy-mauthem.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
@@ -2882,6 +2901,7 @@ const server = http.createServer(async (req, res) => {
         const miss = c === "mprod" || c === "matmv" ? (c === "matmv" || hasRight(u, "m_pay") ? slipStop(c, prev, next) : null) : slipMiss(c, next, db.products)[0]; // không có quyền xem giá thì vẫn giao, nhận được: phiếu chờ người khác điền giá (CR-064)
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
       }
+      if (c === "mprod" && kind !== "del" && !(u.owner && bulk === true) && !isRestore(c, id, next, db)) { const mb = mauBad(next, prev, db); if (mb) return send(res, 422, { error: mb }); } // chia thêm màu (CR-090)
       // Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách; sửa phiếu chỉ xét khi đổi tiền hàng, tiền trả, bỏ khách
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const pp = prev && (c === "moves" || c === "bmoves") ? Object.values(db[c === "moves" ? "payments" : "bpays"] || {}).filter((y) => y && y.status !== "deleted" && y[c === "moves" ? "move" : "bmove"] === id).reduce((a, y) => a + (+y.amount || 0), 0) : 0;

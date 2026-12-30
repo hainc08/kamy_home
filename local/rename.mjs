@@ -24,7 +24,7 @@ export function renameSlips(db, to, ren) {
     if (k === "fper") return Object.fromEntries(Object.entries(o).map(([f, x]) => [f, isObj(x) ? byCode(x) : x]));
     if (k === "cfab") return byColor(o);
     if (k === "nv") return Object.fromEntries(Object.entries(o).map(([f, x]) => [f, isObj(x) ? byColor(x) : x])); // số cái đã trừ NVL từ trước (CR-068)
-    return o.code === from ? { ...o, code: to, ...(o.color ? { color: color(o.color) } : {}), ...(o.size ? { size: size(o.size) } : {}) } : o;
+    return o.code === from ? { ...o, code: to, ...(o.color ? { color: color(o.color) } : {}), ...(o.c0 ? { c0: color(o.c0) } : {}), ...(o.size ? { size: size(o.size) } : {}) } : o;
   };
   const put = (c, id, d) => { const n = walk(d); if (JSON.stringify(n) !== JSON.stringify(d)) ops.push({ kind: "set", c, id, data: n, auto: true }); };
   for (const c of COLLS) for (const [id, d] of Object.entries(db[c] || {})) {
@@ -59,7 +59,7 @@ export function leftOver(db, code, only = () => true) {
   add("đang giao khách", dg.reduce((a, l) => a + (+l.qty || 0), 0), dg.length);
   const H = {}, hold = (u, l, v) => { if (only(l.color) && (u === "CUT" || own(db.munits, u))) { const o = (H[u] ||= {}); o[l.color] = (o[l.color] || 0) + v; } }; // như mHoldOf trong app; CUT âm là giao không qua phiếu cắt, không phải hàng
   for (const d of Object.values(db.mprod || {})) {
-    for (const l of d.lines || []) if (l.code === code) { const q = +l.qty || 0; if (d.from) hold(d.from, l, -q); if (d.op !== "done") hold(l.to, l, q); }
+    for (const l of d.lines || []) if (l.code === code) { const q = +l.qty || 0; if (d.from) hold(d.from, l.c0 ? { ...l, color: l.c0 } : l, -q); if (d.op !== "done") hold(l.to, l, q); }
     if (d.from) for (const l of d.extra || []) if (l.code === code) hold(d.from, l, +l.qty || 0);
   }
   for (const [u, o] of Object.entries(H)) { const q = Object.values(o).map((v) => (u === "CUT" ? Math.max(0, v) : v)); add(u === "CUT" ? "đã cắt chưa giao" : db.munits[u].name || "xưởng", q.reduce((a, v) => a + v, 0), q.some(Boolean)); }

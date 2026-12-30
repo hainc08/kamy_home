@@ -29,7 +29,7 @@ const pcost = (p, color) => Math.max(0, Math.round((+p?.cost || 0) + (+own(p?.cd
 export function holdAt(db, unit, code, color) {
   let q = 0;
   for (const d of Object.values(db.mprod || {})) {
-    for (const l of d.lines || []) if (l.code === code && l.color === color) { if (d.from === unit) q -= +l.qty || 0; if (d.op !== "done" && l.to === unit) q += +l.qty || 0; }
+    for (const l of d.lines || []) if (l.code === code) { if (d.from === unit && (l.c0 || l.color) === color) q -= +l.qty || 0; if (d.op !== "done" && l.to === unit && l.color === color) q += +l.qty || 0; }
     if (d.from === unit) for (const l of d.extra || []) if (l.code === code && l.color === color) q += +l.qty || 0;
   }
   return q;

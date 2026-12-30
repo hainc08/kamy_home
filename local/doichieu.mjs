@@ -35,7 +35,10 @@ export function dcFlow(db, code, color) {
   for (const d of Object.values(db.mprod || {})) {
     if (!dcLive(d) || d.op === "dmg") continue;
     for (const l of d.lines || []) {
-      if (!dcSame(l, k)) continue; const q = +l.qty || 0;
+      const q = +l.qty || 0;
+      if (l.c0 && l.code === code && l.c0 === k.color) { const x = at(d.from); x.hold -= q; x.gave += q; if (+l.wage > 0) { x.wq += q; x.wv += q * +l.wage; } continue; } // chia sang màu khác (CR-090): nơi giao trả bằng màu gốc
+      if (l.c0 && dcSame(l, k)) { const x = at(d.from); x.got += q; x.hold += q; } // màu mới: coi như nơi giao nhận màu này rồi trả đi
+      if (!dcSame(l, k)) continue;
       if (d.stage === "cat" && d.op === "in" && d.from !== "CUT") { cut.qty += q; if (d.by) cut.by[d.by] = (cut.by[d.by] || 0) + q; }
       if (d.from && d.from !== "CUT") { const x = at(d.from); x.hold -= q; if (l.to === "LOSS") x.loss += q; else { x.gave += q; if (+l.wage > 0) { x.wq += q; x.wv += q * +l.wage; } } }
       if (l.to === "KHO") kho += q;

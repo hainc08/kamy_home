@@ -36,9 +36,9 @@ export function nvSan(docs, st, ord) {
       const cong = (o, l, q) => { const i = l.code + "|" + l.color; o[i] = (o[i] || 0) + q; };
       for (const l of d.lines || []) {
         const q = nvSo(l.qty), v = d.op !== "done" && truoc(l.to); if (v === f) continue;
-        cong(G, l, v ? q : -q);
+        const g = v || !l.c0 ? l : { ...l, color: l.c0 }; cong(G, g, v ? q : -q); // rời nơi giao: trừ theo màu gốc (CR-090)
         if (d.dc) continue;
-        if (v ? d.from || !moi : !moi) cong(P, l, v ? q : -q); // quay lại từ sau khâu: đã trừ rồi
+        if (v ? d.from || !moi : !moi) cong(P, g, v ? q : -q); // quay lại từ sau khâu: đã trừ rồi
       }
       if (f) for (const l of d.extra || []) { cong(G, l, nvSo(l.qty)); if (!moi && !d.dc) cong(P, l, nvSo(l.qty)); }
       if (moi) for (const [i, q] of Object.entries(d.nv[k] || {})) P[i] = (P[i] || 0) - nvSo(q);
@@ -54,7 +54,7 @@ export function nvTach(d, san, st, ord) {
     if (hang(ord, st(d.from)) < 0 || hang(ord, st(d.from)) >= moc(ord, k)) continue;
     const con = { ...san[k] }, o = {};
     for (const l of [...(d.lines || [])].sort((a, b) => (a.to === "LOSS") - (b.to === "LOSS"))) {
-      const i = l.code + "|" + l.color, q = Math.min(con[i] || 0, nvSo(l.qty)); if (!(q > 0) || !(l.to === "LOSS" || qua(k, d.from, l.to, st, ord))) continue;
+      const i = l.code + "|" + (l.c0 || l.color), q = Math.min(con[i] || 0, nvSo(l.qty)); if (!(q > 0) || !(l.to === "LOSS" || qua(k, d.from, l.to, st, ord))) continue;
       con[i] -= q; o[i] = (o[i] || 0) + q;
     }
     if (Object.keys(o).length) nv[k] = o;
@@ -68,7 +68,7 @@ export function nvCon(d, st, ord) {
     const con = { ...(d.nv?.[k] || {}) };
     for (const l of d.lines || []) {
       if (l.to === "LOSS" || !(nvSo(l.qty) > 0) || !qua(k, d.from, l.to, st, ord)) continue;
-      const i = l.code + "|" + l.color, a = Math.min(con[i] || 0, nvSo(l.qty)); con[i] = (con[i] || 0) - a;
+      const i = l.code + "|" + (l.c0 || l.color), a = Math.min(con[i] || 0, nvSo(l.qty)); con[i] = (con[i] || 0) - a;
       if (nvSo(l.qty) > a) can[k].push({ ...l, qty: nvSo(l.qty) - a });
     }
   }

@@ -6,7 +6,8 @@ export function loOf(docs, co) {
     if (d.op === "dmg") continue;
     for (const l of d.lines || []) {
       const q = +l.qty || 0; if (!q) continue;
-      if (d.from) { const i = k(d.from, l, l.sua && !d.s0); ra[i] = (ra[i] || 0) + q; }
+      if (d.from) { const i = k(d.from, l.c0 ? { ...l, color: l.c0 } : l, l.sua && !d.s0); // c0: màu gốc ở nơi giao (CR-090)
+        ra[i] = (ra[i] || 0) + q; }
       if (d.op !== "done" && l.to && co(l.to)) (vao[k(l.to, l, l.sua)] ||= []).push({ d, u: l.to, l, q });
     }
     if (d.from) for (const l of d.extra || []) { const i = k(d.from, l); ra[i] = (ra[i] || 0) - (+l.qty || 0); }

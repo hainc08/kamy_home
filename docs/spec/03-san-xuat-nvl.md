@@ -175,6 +175,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 
 - BR-NVL-06 (CR-030). Ô "Tồn đầu kỳ" ở form tạo mã NVL lưu qua `/api/openstock`: tính vào Vốn ban đầu, hiện ở màn Nhập tồn đầu kỳ. Trước CR-030 ô này ghi thẳng vào tồn, làm chênh lệch vốn tăng giả.
 - BR-SX-13 (CR-030). Form thêm xưởng, nơi gia công có phần "Hàng đang ở đây lúc bắt đầu dùng app": chọn mã, điền số theo màu; giá trị mỗi cái tính như màn Nhập tồn đầu kỳ. Cần `f_edit` và `m_edit`.
+- BR-SX-14. Phiếu giao từ xưởng (không phải kho cắt nháp) sang nơi hoàn thiện chia được một màu ra nhiều màu đã có trong mã (CR-090). Dòng phiếu mang `color` là màu hoàn thiện nhận, `c0` là màu gốc. Nơi giao trừ theo `c0`; tiền công, giá vốn, NVL đã trừ đi theo `c0`; nơi nhận cộng theo `color`. Server từ chối (422) khi không phải giao sang hoàn thiện hoặc màu chưa có trong mã. US-SX-14: Given Giặt A cầm 300 Đậm giá trị 100.000/cái, When giao hoàn thiện 100 Đậm, 120 Vừa, 80 Nhạt, giá giặt 2.000, Then Giặt A còn 0, nợ công 600.000, giá vốn Vừa nhập kho 102.000.
 
 **Vải**
 

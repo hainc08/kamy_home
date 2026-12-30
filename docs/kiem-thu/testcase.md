@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 845 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 848 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1069,6 +1069,16 @@ File `test/ui/z-maqr.mjs`, 5 ca.
 | QR-02 | CR-072 | Cao | QR ngân hàng: hiện ngân hàng, số tài khoản, số tiền, nội dung; sao chép đúng số; mã hỏng thì không hiện số | QR chuyển khoản 250.000 đ | Quét; bấm Sao chép; quét mã sai một số | Đủ thông tin; mã hỏng báo lỗi |
 | QR-04 | CR-073 | Cao | QR ngân hàng trên điện thoại: danh sách app ngân hàng, bấm thì chép số tài khoản, link không mang số tài khoản, số tiền; nhớ ngân hàng lần trước; máy tính không hiện | QR chuyển khoản | Quét; bấm Techcombank; quét lại | Đã chép số tài khoản; lần sau Techcombank đứng đầu |
 | QR-03 | CR-072 | Cao | Không cho dùng camera: báo rõ, chọn ảnh có mã vẫn đọc được; mã lạ chỉ hiện chữ; đóng bằng phím Esc | Chặn camera | Mở; chọn ảnh QR lạ có đường link | Hiện chữ, không mở link |
+
+## Giao sang hoàn thiện chia thêm màu (CR-090)
+
+File `test/ui/z-mauthem.mjs`, 3 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| MT-01a | CR-090 | Cao | Giặt trả hoàn thiện: một màu chia ra ba màu, số đang cầm, tiền công, giá vốn đúng (pc) | Giặt A cầm 300 Đậm, giá trị 100.000 một cái | Chọn hoàn thiện; bấm Thêm màu khác, chọn Vừa, Nhạt; điền 100, 120, 80; giá giặt 2.000; xác nhận; hoàn thiện nhập kho 120 Vừa | Danh sách màu ẩn cho tới khi bấm; Giặt A còn 0; hoàn thiện 100 Đậm, 120 Vừa, 80 Nhạt; công 600.000; giá vốn Vừa 102.000 |
+| MT-01b | CR-090 | Cao | Giặt trả hoàn thiện: một màu chia ra ba màu, số đang cầm, tiền công, giá vốn đúng (phone) | Giặt A cầm 300 Đậm, giá trị 100.000 một cái | Chọn hoàn thiện; bấm Thêm màu khác, chọn Vừa, Nhạt; điền 100, 120, 80; giá giặt 2.000; xác nhận; hoàn thiện nhập kho 120 Vừa | Danh sách màu ẩn cho tới khi bấm; Giặt A còn 0; hoàn thiện 100 Đậm, 120 Vừa, 80 Nhạt; công 600.000; giá vốn Vừa 102.000 |
+| MT-02 | CR-090 | Cao | Chỉ hiện khi giao sang hoàn thiện; bỏ chọn màu thì bỏ số; chia quá số thì cảnh báo; xóa rồi khôi phục phiếu đúng số | Giặt A cầm 300 Đậm | Giao nhà may; giao hoàn thiện, chọn Vừa điền 310; bỏ chọn; chọn lại điền 300; lưu; xóa; khôi phục | Giao may không có nút; 310 báo vượt 10; bỏ chọn thì hết số; khôi phục lại 300 Vừa |
 
 ## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
 
