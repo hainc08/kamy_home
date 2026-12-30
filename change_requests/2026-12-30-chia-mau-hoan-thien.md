@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 30/12/2026 (khách đánh số 70)
 - Người yêu cầu: khách hàng
 - Spec đã chốt: `docs/spec/03` (BR-SX-14)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 7096852, ngày 30/12/2026
 - Liên quan: CR-018 (đối chiếu), CR-068 (NVL theo khâu), CR-070 (sổ công nợ)
 
 ## Yêu cầu (nguyên văn)

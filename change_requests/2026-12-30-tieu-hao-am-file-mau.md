@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 30/12/2026 (khách đánh số 68)
 - Người yêu cầu: khách hàng
 - Spec đã chốt: `docs/spec/03` (BR-SX-15, BR-SX-16)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 9f1b237, ngày 30/12/2026
 - Liên quan: CR-051 (tồn đầu kỳ từ Excel), CR-056 (định mức lúc cắt), CR-011 (người cắt tự báo cắt)
 
 ## Yêu cầu (nguyên văn)
