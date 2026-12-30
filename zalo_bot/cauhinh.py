@@ -183,7 +183,8 @@ def loi_nhac_so_do():
     if not dong:
         return ""
     return "\n".join(["SỐ ĐO QUẦN, CHÂN VÁY THEO SIZE (đúng hơn mọi số đo ghi ở nơi khác)"] + dong
-                     + ["- Size nào, vòng nào không có ở đây nghĩa là chưa có thông tin."])
+                     + ["- Chỉ dùng bảng này khi khách chưa nói mã. Khách đã nói mã thì gọi tra_hang và đọc soDo của mã đó; mã không có soDo là chưa có thông tin, không lấy bảng này thay.",
+                        "- Size nào, vòng nào không có ở đây nghĩa là chưa có thông tin."])
 
 
 def loi_nhac(c, hom_nay):

@@ -933,6 +933,16 @@ def test_quy_tac_hang_loi_mac_ca(gia, db, kamy_on):
         assert truong in s
 
 
+def test_quy_tac_siet_sau_khi_hoi_ai_that(gia, db, kamy_on):
+    """Bốn chỗ AI thật từng làm sai: tự chọn size, đọc bảng chung cho mã cụ thể, báo nhân viên ngay lần mặc cả đầu, tự thêm size khách không nói."""
+    gia.cauhinh, gia.gemini = [{**cf_app(), "soDo": SO_DO}], [noi("Dạ")]
+    bot.xu_ly(db, tin("Chị eo 68 mặc size gì?"))
+    s = he_thong(gia)
+    for cau in ("Không nói size nào vừa hay nên chọn size nào", "Chỉ dùng bảng này khi khách chưa nói mã",
+                "Lần đầu khách xin bớt: chỉ nhắc lại", "không tự thêm size, màu mà khách không nói", "luôn nói đủ câu"):
+        assert cau in s, cau
+
+
 def test_hang_loi_hoi_truoc_roi_moi_bao_nhan_vien(gia, db):
     gia.gemini = [noi("Dạ em xin lỗi anh/chị, mình cho em xin mã hàng và lỗi gì ạ?")]
     bot.xu_ly(db, tin("Quần bị lỗi"))
