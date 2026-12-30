@@ -54,7 +54,7 @@ import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logD
 import { cutMiss, slipMiss, slipStop, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
 import { usedBy, useText } from "./usecheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
-import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
+import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes, catFix } from "./openstock.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { fxPayBad, fxSlipBad } from "./tygia.mjs";
 import { recalc, SLOW, FAST } from "./tygialo.mjs";
@@ -864,6 +864,10 @@ const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a
     for (const o of ops) db.partners[o.id] = o.data;
     console.log(`Đã đánh dấu dùng chung cho ${ops.length} khách đã mua ở nhiều nơi (CR-014 A)`);
   }
+}
+{ // CR-092: hàng cắt đầu kỳ nhập nhầm chỗ thì chuyển về kho cắt nháp
+  const ops = catFix(db);
+  if (ops.length) { await store.saveMany(ops); for (const o of ops) db[o.c][o.id] = o.data; console.log(`Đã chuyển hàng cắt đầu kỳ về kho cắt nháp: ${ops.length} bản ghi (CR-092)`); }
 }
 await luongMoi();
 // Lúc khởi động: tài khoản đăng nhập bằng email từ trước được đặt tên (phần trước @), giữ nguyên mật khẩu và quyền.
@@ -2573,6 +2577,10 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["const up=f14Up(s,code,color,memo,dep+1)", "const up=f14Up(s,code,l.c0&&color!=null?l.c0:color,memo,dep+1)"],
   ],
   // CR-091: nút Tạo từ Excel ở màn Vải, NVL (kamy-tonexcel.js).
+  // CR-092: hàng cắt đầu kỳ (op ot vào CUT) tính là đã cắt ở màn Hàng cắt giao đi.
+  cat_dau_ky: [
+    ["for(const d of MP){if(d.stage==='cat'&&d.op==='in'&&d.from!=='CUT'){for(const l of d.lines||[]){if(l.to==='LOSS')continue;const x=g(l.code);", "for(const d of MP){if(d.stage==='cat'&&(d.op==='in'||d.op==='ot')&&d.from!=='CUT'){for(const l of d.lines||[]){if(l.to==='LOSS'||d.op==='ot'&&!(l.to==='CUT'&&+l.qty>0))continue;const x=g(l.code);"],
+  ],
   tao_tu_excel: [
     ["window.KPXL={load:()=>xlsLoad(),", "window.KPXL={fabHub:()=>fabHub(),renderInv:()=>renderInv(),load:()=>xlsLoad(),"],
     ["style=\"width:100%;margin:0 0 8px\">+ Tạo mã vải</button>':''}", "style=\"width:100%;margin:0 0 8px\">+ Tạo mã vải</button>'+(window.kpXl&&kpXl.may('f')?'<div class=\"row\" style=\"margin:0 0 8px\">'+kpXl.nut('f')+'</div>':''):''}"],

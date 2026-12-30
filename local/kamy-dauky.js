@@ -23,7 +23,7 @@
     const ok = v > 0 && (L.length ? L.every((x) => +A().MATS[x.mat]?.price > 0) : cut);
     return { v: ok ? v : 0, ok };
   }
-  const stageOf = (u) => g(() => A().MU[u].stage, "") || "";
+  const stageOf = (u) => (u === "CUT" ? "cat" : g(() => A().MU[u].stage, "") || "");
   // Dòng đầu kỳ 0 đ giờ đã có giá chưa. Trả { id, per? } để gửi, null nếu chưa.
   function priced(r) {
     if (r.adj) return null;
@@ -98,7 +98,7 @@
 
   // Số cái ở xưởng: chỉ nhận số nguyên từ 0. Ô gõ sai giữ nguyên chữ, viền đỏ, không tính và chặn lưu.
   const sxKey = (...a) => a.join("|"), BADA = ' aria-invalid="true" style="border-color:var(--bad);color:var(--bad)"', sxNum = /^(\d+|\d{1,3}([.,]\d{3})+)$/;
-  const xBad = () => Object.values(sxBad).filter((b) => (N.products[b.code] || A().P[b.code]) && (N.units[b.unit] || A().MU[b.unit])).map((b) => `${b.code} ${b.c}: số cái phải là số nguyên từ 0 trở lên, đang ghi ${b.v}`);
+  const xBad = () => Object.values(sxBad).filter((b) => (N.products[b.code] || A().P[b.code]) && (b.unit === "CUT" || N.units[b.unit] || A().MU[b.unit])).map((b) => `${b.code} ${b.c}: số cái phải là số nguyên từ 0 trở lên, đang ghi ${b.v}`);
   function sxCard(p, cell, H) {
     const o = cell[p.code] || {}, n = sum(Object.values(o), (q) => q), op = !!O().open[p.code], v = op ? per(p.code, stage) : null;
     return `<div class="card otp" style="margin:0 0 8px;padding:8px"><button class="otph" data-otop="${h(p.code)}" data-nopin><b>${h(p.code)}</b> ${h(p.name || "")}<span class="hint" style="margin:0">${n ? `<b style="color:#16a34a">+${n} cái</b> · ` : ""}${op ? "▲" : "▼ bấm để điền số lượng"}</span></button>${!op ? "" : `<div class="hint kpogia" style="margin:6px 0">${v.ok ? `Giá trị mỗi cái: <b>${vnd(v.v)} đ</b> (vải, NVL và công đã làm)` : `<span class="kpo0">${NO}</span> Cần định mức có đủ giá vải, NVL; khi có đủ, giá trị tự cập nhật một lần.`}</div><div class="kpog">${(p.colors || []).map((c) => `<label><span>${h(c)}<small>đang giữ ${+H[p.code]?.[c] || 0}</small></span><input class="in" inputmode="numeric" data-kposx="${h(p.code)}" data-c="${h(c)}" value="${h(sxBad[sxKey(unit, p.code, c)]?.v ?? (o[c] || ""))}"${sxBad[sxKey(unit, p.code, c)] ? BADA : ""} placeholder="0"></label>`).join("")}</div>`}</div>`;
@@ -106,12 +106,12 @@
   function tab() { // hàng đang nằm ở xưởng
     const F = A().SFLOW();
     if (!F.includes(stage)) stage = F.find((k) => A().mUnits(k).length) || F[0] || "";
-    const U = A().mUnits(stage);
+    const U = stage === "cat" ? [["CUT", { name: "Hàng cắt chờ giao" }]] : A().mUnits(stage); // hàng cắt nằm một chỗ, phiếu giao đi trừ ở đó (CR-092)
     if (!U.some(([u]) => u === unit)) unit = U[0]?.[0] || "";
     const H = g(() => A().MH[unit], {}) || {};
     return `<div class="hint" style="margin:0 0 8px">Hàng đã cắt, đang nằm ở nơi gia công trước khi dùng app. Chọn công đoạn, chọn nơi đang giữ rồi điền số cái theo màu. Không trừ vải, không tạo tiền công.</div>
 <div class="kpoc" data-kpostages>${F.map((k) => `<button type="button" class="chip${k === stage ? " on" : ""}" data-kpost="${h(k)}" data-nopin>${h(A().STG[k])}</button>`).join("")}</div>
-<div class="kpoc" data-kpounits>${U.map(([u, x]) => `<button type="button" class="chip${u === unit ? " on" : ""}" data-kpou="${h(u)}" data-nopin>${h(x.name)}</button>`).join("")}<button type="button" class="chip" data-kponew="u" data-nopin>+ Thêm nơi gia công</button></div>${form?.k === "u" ? formH() : ""}
+<div class="kpoc" data-kpounits>${U.map(([u, x]) => `<button type="button" class="chip${u === unit ? " on" : ""}" data-kpou="${h(u)}" data-nopin>${h(x.name)}</button>`).join("")}${stage === "cat" ? "" : `<button type="button" class="chip" data-kponew="u" data-nopin>+ Thêm nơi gia công</button>`}</div>${form?.k === "u" ? formH() : ""}
 ${unit ? `<input class="in" id="otq" placeholder="🔍 Tìm mã hàng, tên hàng" value="${h(O().q)}" style="margin:0 0 8px">${A().otProds().map((p) => sxCard(p, sx[unit] || {}, H)).join("") || '<div class="hint">Không có mã hàng nào khớp.</div>'}` : '<div class="hint">Công đoạn này chưa có nơi gia công nào.</div>'}`;
   }
 

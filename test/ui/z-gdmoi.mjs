@@ -172,11 +172,11 @@ const sanL = (p) => p.run(() => T.until(() => __ev("permReady&&loaded&&MP.length
 const dong = (p) => p.run(() => T.qa("#gdds>button").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((b) => [T.n(b.querySelector("b")), T.n(b.querySelector("small")), T.n(b.querySelector("time")), b.querySelector("em") ? T.n(b.querySelector("em")) : ""]));
 const ngay = (k) => { const d = new Date(Date.now() - k * 864e5); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
 for (const [n, w] of [["a", 1023], ["b", 375]]) tc("GDM-30" + n, "CR-067", "Cao", "Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (" + w + "px; từ 1024px là lưới, xem GPC-01)", { ...GD, seed: SEEDL(), given: "2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn", steps: "Mở app", expect: "Như ảnh khách gửi" }, async ({ p }) => {
-  await doi(p, w); await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "2", 6000, "phiếu chờ cắt"));
+  await doi(p, w); await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "3", 6000, "phiếu chờ cắt"));
   eq((await dong(p)).slice(0, 11), [
     ["Bán hàng", "Hôm nay chưa có đơn bán", "6 ngày", ""],
     ["Nhập hàng thành phẩm", "2 phiếu hoàn thiện xong chờ nhập kho (80 cái)", ngay(9), "2"],
-    ["Cắt hàng", "2 phiếu chờ cắt · 60 cái cắt xong chờ giao", "1 ngày", "2"],
+    ["Cắt hàng", "60 cái cắt xong chờ giao · 2 phiếu chờ cắt", "1 ngày", "3"],
     ["In thêu", "1 phiếu đang ở 1 nơi in, thêu (60 cái)", ngay(8), "1"],
     ["Nhà may", "1 phiếu cắt xong chờ giao (60 cái) · 2 phiếu đang ở 1 nhà may (140 cái)", "3 ngày", "3"],
     ["Giặt", "1 phiếu đang ở 1 nơi giặt (70 cái)", ngay(10), "1"],
@@ -189,7 +189,7 @@ for (const [n, w] of [["a", 1023], ["b", 375]]) tc("GDM-30" + n, "CR-067", "Cao"
   eq(await p.run(() => { const B = T.qa("#gdds>button"), L = new Set(B.map((b) => Math.round(b.getBoundingClientRect().left))); return [L.size, B.every((b) => b.querySelector("i svg.ic") && getComputedStyle(b.querySelector("i")).borderTopLeftRadius === "50%" && getComputedStyle(b.querySelector("small")).whiteSpace === "nowrap"), T.vis(document.querySelector("#gdso")), T.vis(document.querySelector("#hgo")), Math.round(B[0].getBoundingClientRect().top - document.querySelector("header").getBoundingClientRect().bottom) - (T.q("#kpbbar") ? T.q("#kpbbar").offsetHeight + 16 : 0) < (innerWidth < 1024 ? 40 : 130)]; }), [1, true, false, false, true], "một cột, icon tròn, dòng phụ một dòng; không còn số tiền, lưới cũ; nằm ngay dưới thanh trên");
 });
 tc("GDM-30c", "CR-067", "Cao", "Trang chủ: bấm từng dòng mở đúng màn", { ...GD, seed: SEEDL(), ms: 60000, given: "Chủ shop", steps: "Bấm lần lượt 15 dòng", expect: "Đúng màn" }, async ({ p }) => {
-  await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "2", 6000, "phiếu chờ cắt")); const bad = [];
+  await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "3", 6000, "phiếu chờ cắt")); const bad = [];
   for (const [r, v, x] of [["out", "phieu", "out"], ["tp", "", /Mở phiếu nhập kho/], ["cat", "", /chờ cắt/i], ["theu", "", /In thêu Sơn/], ["may", "", /May Hà/], ["giat", "", /Giặt Bình/], ["ht", "", /Hoàn thiện Tâm/], ["sx", "phieu", "prod"], ["nvl", "", /NVL|nguyên/i], ["vai", "", /vải|fabhw/i], ["in", "phieu", "in"], ["pick", "phieu", "pick"], ["ret", "phieu", "ret"], ["rets", "phieu", "rets"], ["cn", "", /chi nhánh/i]]) {
     const o = await p.run(async (r) => { __ev("sheetDirty=false;close()"); if (__ev("cur()") !== "kho") show("kho"); kpGd.mode("home"); await T.sl(120); document.querySelector(`#gdds [data-r="${r}"]`).click(); await T.sl(550); return [__ev("cur()"), document.querySelector("#v-phieu").dataset.pt || "", T.q("#ov.on") ? T.text("#sh").slice(0, 600) : ""]; }, r).catch((e) => ["lỗi " + e.message]);
     if (!(v ? o[0] === v && o[1] === x : x.test(o[2] || ""))) bad.push([r, ...o]);
@@ -221,7 +221,7 @@ tc("GDM-34", "CR-067", "Cao", "Máy khác chuyển hàng thì số đỏ tự đ
   await di("d2", 40); await doi2("Chưa có hàng ở nơi in, thêu"); eq(await p.run(() => [!!document.querySelector("#gdds [data-r=theu] em"), T.text("#gdds [data-r=may] em")]), [false, "5"], "hết hàng thì hết số đỏ");
 });
 tc("GDM-35", "CR-067", "Cao", "Trang chủ và thanh dưới ở 9 bề rộng, chữ Vừa và Rất to: không tràn, không đè, đủ vùng chạm, tương phản, không emoji", { ...GD, seed: SEEDL(), ms: 90000, given: "Đủ dữ liệu", steps: "Đo từ 320 đến 1920", expect: "Không lỗi; riêng thanh dưới: chữ nhỏ hơn 13px, ở 320px mỗi mục rộng 40px, vì có tám mục" }, async ({ p }) => {
-  await sanL(p); await co(p); await nap(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "2", 6000, "xong")); const bad = [];
+  await sanL(p); await co(p); await nap(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "3", 6000, "xong")); const bad = [];
   for (const w of [360, 390, ...RONG]) for (const z of ["", "1.25"]) { await doi(p, w); const o = await p.run(async ([w, z]) => { document.body.style.zoom = z; await T.sl(300); const a = gdDo(document.querySelector("#v-kho"), w), n = w < 1024 ? gdDo(document.querySelector("#nav"), w) : {}; delete n.chu; if (w === 320) delete n.nho; if (z) { delete a.nho; delete n.nho; } const B = [...document.querySelectorAll("#nav>.gdday .gdt")].filter(T.vis), de = w < 1024 ? B.filter((e) => e.scrollWidth > e.clientWidth + 1 || parseFloat(getComputedStyle(e).fontSize) < 10).map(T.n) : [], x = [...document.querySelectorAll("#gdds>button")].filter((b) => { const r = (s) => b.querySelector(s).getBoundingClientRect(); return r("small").right > r("time").left + 1 && r("time").width > 0; }).map((b) => b.dataset.r); return { ...a, ...Object.fromEntries(Object.entries(n).map(([k, v]) => ["nav " + k, v])), de, x }; }, [w, z]); for (const k in o) if (Array.isArray(o[k]) ? o[k].length : o[k]) bad.push(`${w}/${z} ${k}: ${JSON.stringify(o[k])}`); } yes(!bad.length, bad.join("\n"));
 });
 tc("GDM-36", "CR-062", "Thường", "Đổi sang tiếng Anh: Trang chủ không lỗi, bấm vẫn đúng", { ...GD, seed: SEEDH(), init: "localStorage.setItem('lset:kamyhome',JSON.stringify({lang:'en'}))", given: "Ngôn ngữ English", steps: "Mở app, bấm dòng bán hàng", expect: "Mở phiếu bán" }, async ({ p }) => {

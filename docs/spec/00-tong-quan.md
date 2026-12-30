@@ -370,3 +370,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-089 | Ô thông số sản phẩm cạnh ô vị trí, hiện ở góc trái ảnh | `01` mục 1.2 (BR-SP-18) |
 | CR-090 | Giao sang hoàn thiện chia thêm màu khác | `03` (BR-SX-14) |
 | CR-091 | Bật tắt tiêu hao vải/NVL âm, tạo mã từ file Excel mẫu | `03` (BR-SX-15, BR-SX-16) |
+| CR-092 | Hàng cắt tồn đầu kỳ hiện ở Trang chủ, giao đi thì hết ở khu vực cắt | `03` (BR-SX-17) |

@@ -40,6 +40,7 @@ export function dcFlow(db, code, color) {
       if (l.c0 && dcSame(l, k)) { const x = at(d.from); x.got += q; x.hold += q; } // màu mới: coi như nơi giao nhận màu này rồi trả đi
       if (!dcSame(l, k)) continue;
       if (d.stage === "cat" && d.op === "in" && d.from !== "CUT") { cut.qty += q; if (d.by) cut.by[d.by] = (cut.by[d.by] || 0) + q; }
+      if (d.op === "ot" && l.to === "CUT") cut.qty += q; // hàng cắt đầu kỳ (CR-092)
       if (d.from && d.from !== "CUT") { const x = at(d.from); x.hold -= q; if (l.to === "LOSS") x.loss += q; else { x.gave += q; if (+l.wage > 0) { x.wq += q; x.wv += q * +l.wage; } } }
       if (l.to === "KHO") kho += q;
       if (d.op !== "done" && l.to && l.to !== "KHO" && l.to !== "LOSS" && l.to !== "CUT") { const x = at(l.to); x.got += q; x.hold += q; }

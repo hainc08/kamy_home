@@ -41,7 +41,7 @@
       const A = lo(), o = (st) => A.filter((x) => K.MU[x.u]?.stage === st), sl = (X) => vn(X.reduce((a, x) => a + x.q, 0)), F = K.flow();
       const cho = K.CO.filter((k) => k.status === "open"), cat = A.filter((x) => x.u === "CUT"), xong = o("ht"), sau = F.includes("may") ? "may" : F[1];
       them(1, "tp", "circle-check", "Nhập hàng thành phẩm", xong.length ? `${vn(xong.length)} phiếu hoàn thiện xong chờ nhập kho (${sl(xong)} cái)` : "Chưa có hàng hoàn thiện chờ nhập kho", lon(xong), xong.length, () => K.nhapTP());
-      them(1, "cat", "scissors", K.cdTen("cat"), [cho.length && vn(cho.length) + " phiếu chờ cắt", cat.length && sl(cat) + " cái cắt xong chờ giao"].filter(Boolean).join(" · ") || "Chưa có phiếu chờ cắt", lon([...cho, ...cat]), cho.length, () => (cat.length ? window.kpLo.noi("CUT") : K.coList()));
+      them(1, "cat", "scissors", K.cdTen("cat"), [cat.length && sl(cat) + " cái cắt xong chờ giao", cho.length && vn(cho.length) + " phiếu chờ cắt"].filter(Boolean).join(" · ") || "Chưa có hàng cắt, chưa có phiếu chờ cắt", lon([...cho, ...cat]), cho.length + cat.length, () => (cat.length ? window.kpLo.noi("CUT") : K.coList()));
       for (const st of F) {
         if (st === "cat") continue;
         const X = o(st), c = st === sau ? cat : [], n = new Set(X.map((x) => x.u)).size, noi = NOI[st] || "nơi " + K.cdTen(st).toLowerCase();
@@ -216,7 +216,7 @@
   function ve() { thu(veDau); thu(veDong); thu(veKhac); thu(veThanh); thu(veKp); thu(veDs); thu(veSx); thu(veVai); thu(veSo); window.dispatchEvent(new Event("gdve")); }
   const _t = window.hgoTidy; window.hgoTidy = function () { const r = _t?.apply(this, arguments); hen(); return r; };
   addEventListener("gdmode", () => { thu(veDau); hen(); }); rong.addEventListener("change", () => { thu(veDau); hen(); });
-  const mo = new MutationObserver(hen); mo.observe(kho, { childList: true }); mo.observe($("#hgo"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); /* đổi quyền thì nút gốc hiện, ẩn */ mo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true }); if ($("#qpin")) mo.observe($("#qpin"), { childList: true, subtree: true });
+  const mo = new MutationObserver(hen); mo.observe(kho, { childList: true, attributes: true, attributeFilter: ["class"] }); /* mở lại Trang chủ thì xem lại số ngay (CR-092) */ mo.observe($("#hgo"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] }); /* đổi quyền thì nút gốc hiện, ẩn */ mo.observe($("#cbadge"), { childList: true, characterData: true, subtree: true, attributes: true }); if ($("#qpin")) mo.observe($("#qpin"), { childList: true, subtree: true });
   if ($("#v-baocao")) new MutationObserver(() => thu(veSo)).observe($("#v-baocao"), { attributes: true, attributeFilter: ["class"] });
   // Phiếu sản xuất, vải, thu chi đổi mà app không vẽ lại kho; giờ, ngày trên từng dòng: xem lại định kỳ phần đang mở
   (function lap() { setTimeout(() => { if (!document.hidden) { thu(veSo); thu(veDong); } lap(); }, Math.max(2000, (ton + tonL) * 50)); })();

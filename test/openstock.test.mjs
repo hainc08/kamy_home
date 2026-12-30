@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { save, remove, reprice, rescale, follow, otBlock, holdAt } from "../local/openstock.mjs";
+import { save, remove, reprice, rescale, follow, otBlock, holdAt, catFix } from "../local/openstock.mjs";
 import { renameSlips, leftOver } from "../local/rename.mjs";
 
 const W = { uid: "u", name: "U", edit: true, sell: true, make: true, add: true }, KEY = "abcdefgh12";
@@ -110,4 +110,27 @@ test("CR-040: vải đầu kỳ theo yard: server tự tính mét, giữ số ya
 test("NVL mới giữ hai ô giao may, giao hoàn thiện (CR-068)", () => {
   const db = DB(); run(db, save(db, S([{ k: "m", mat: "M1", qty: 1 }, { k: "m", mat: "M2", qty: 1 }], { mats: [{ code: "M1", price: 1, nvMay: true, nvHt: false }, { code: "M2", price: 1 }] }), W));
   assert.deepEqual([db.mats.M1.nvMay, db.mats.M1.nvHt, "nvMay" in db.mats.M2], [true, false, false]);
+});
+
+/* ---------- hàng cắt đầu kỳ nằm ở kho cắt nháp CUT, không nằm ở tổ cắt (CR-092) ---------- */
+const CUTDB = (o = {}) => { const db = DB(); db.munits.c1 = { stage: "cat", name: "Tổ cắt A" }; Object.assign(db.mprod ||= {}, o); return db; };
+test("hàng đang ở khâu cắt: chọn tổ cắt hay CUT thì phiếu và dòng đầu kỳ đều ghi CUT", () => {
+  for (const unit of ["c1", "CUT"]) {
+    const db = CUTDB(), rows = run(db, save(db, S([{ k: "sx", unit, code: "A", lines: [L("Đen", 30)], per: 50 }]), W)), d = db.mprod[rows[0].mp];
+    assert.deepEqual([rows[0].unit, d.stage, d.lines.map((l) => [l.to, l.qty, l.ov])], ["CUT", "cat", [["CUT", 30, 1500]]]);
+    db.mprod.g = { op: "in", stage: "may", from: "CUT", lines: [{ code: "A", color: "Đen", qty: 12, to: "m1" }], at: 9e12 };
+    assert.equal(holdAt(db, "CUT", "A", "Đen"), 18); assert.match(remove(db, { id: rows[0].id }, W).error, /đã chuyển đi 12 cái/);
+  }
+});
+test("dữ liệu cũ nằm ở tổ cắt: chuyển về CUT, bỏ đúng số thừa ghi nhầm, chạy lại không đổi gì", () => {
+  const go = (from, q, x, at) => ({ op: "in", stage: "may", from, lines: [{ code: "A", color: "Đen", qty: q, to: "m1" }], at, ...(x ? { extra: [{ code: "A", color: "Đen", qty: x }] } : {}) });
+  const cu = () => { const db = CUTDB({ o1: { op: "ot", stage: "cat", from: "", lines: [{ code: "A", color: "Đen", qty: 30, to: "c1", ov: 1500 }], ot: "r1", at: 10 } }); db.settings.openstock = { rows: [{ id: "r1", k: "sx", unit: "c1", code: "A", lines: [{ color: "Đen", qty: 30, cost: 50 }], mp: "o1" }] }; return db; };
+  const sua = (db) => { for (const o of catFix(db)) db[o.c][o.id] = o.data; return [holdAt(db, "CUT", "A", "Đen"), holdAt(db, "c1", "A", "Đen"), holdAt(db, "m1", "A", "Đen")]; };
+  let db = cu(); db.mprod.g = go("CUT", 30, 30, 20); assert.deepEqual(sua(db), [0, 0, 30]); assert.equal("extra" in db.mprod.g, false); assert.equal(db.settings.openstock.rows[0].unit, "CUT"); assert.deepEqual(catFix(db), []);
+  db = cu(); db.mprod.g = go("CUT", 10, 10, 20); assert.deepEqual(sua(db), [20, 0, 10]); // mới giao một phần
+  db = cu(); db.mprod.g = go("CUT", 35, 35, 20); assert.deepEqual(sua(db), [0, 0, 35]); assert.equal(db.mprod.g.extra[0].qty, 5); // thừa thật 5 cái
+  db = cu(); db.mprod.g = go("CUT", 30, 0, 20); assert.deepEqual(sua(db), [0, 0, 30]); // không ghi thừa, CUT đang âm
+  db = cu(); db.mprod.g = go("CUT", 40, 40, 5); db.mprod.h = go("CUT", 30, 30, 20); assert.deepEqual(sua(db), [0, 0, 70]); assert.equal(db.mprod.g.extra[0].qty, 40); // phiếu trước ngày đầu kỳ không đụng
+  db = cu(); db.mprod.g = go("c1", 30, 0, 20); assert.deepEqual(catFix(db), []); // dữ liệu rất cũ: tổ cắt tự giao, đang khớp
+  db = DB(); assert.deepEqual(catFix(db), []);
 });

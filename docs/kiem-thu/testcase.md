@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 855 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 861 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -970,6 +970,19 @@ File `test/ui/z-giaodien.mjs`, 5 ca.
 | GD-03 | CR-037 | Cao | Người không được vào Bán vải không thấy dòng Giao diện; người chỉ có Bán vải mở app là vào thẳng, không có nút chuyển | Một Bán hàng, một Chỉ Bán vải | Mỗi người mở app | Đúng phần, không có nút chuyển |
 | GD-04 | CR-037 | Cao | Admin cho một người vào Bán vải ở màn Nhân viên; tạo tài khoản Chỉ Bán vải; bên Bán vải chỉ sửa quyền | Admin ở màn Nhân viên | Chọn vai trò ở khối Phần Bán vải rồi lưu; tạo tài khoản Chỉ Bán vải; sang mục Tài khoản của Bán vải | Lưu đúng; danh sách ghi vai trò Bán vải; bên Bán vải không có nút tạo, khóa, đặt mật khẩu |
 | GD-05 | CR-037 | Cao | Số liệu Bán vải chạy trong Kamyhome bằng đúng bản Kamy vải gốc; bên Kamyhome không đổi | Bộ dữ liệu mẫu của Kamy vải nạp vào phần Bán vải | Mở Bán vải ở cửa hàng chính rồi chi nhánh; so với bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương khớp từng số; dữ liệu Kamyhome giữ nguyên |
+
+## Hàng cắt tồn đầu kỳ: hiện ở Trang chủ, giao đi thì hết ở khu vực cắt (CR-092)
+
+File `test/ui/z-hangcat.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| HC-01a | CR-092 | Cao | Hàng cắt đầu kỳ: nhập ở khâu Cắt, giao hết cho nhà may thì khu vực cắt về 0 (giao diện cũ) | Có Tổ cắt A, chưa có hàng | Nhập tồn đầu kỳ → Đang sản xuất → Cắt hàng → AO-01 Đen 30; giao hết cho Xưởng May | Trang chủ hiện 30 cái cắt xong; giao xong cắt 0, may 30; không ghi thừa |
+| HC-01b | CR-092 | Cao | Hàng cắt đầu kỳ: nhập ở khâu Cắt, giao hết cho nhà may thì khu vực cắt về 0 (giao diện mới) | Có Tổ cắt A, chưa có hàng | Nhập tồn đầu kỳ → Đang sản xuất → Cắt hàng → AO-01 Đen 30; giao hết cho Xưởng May | Trang chủ hiện 30 cái cắt xong; giao xong cắt 0, may 30; không ghi thừa |
+| HC-02 | CR-092 | Cao | Dữ liệu đã nhập sai từ trước tự về đúng khi server khởi động | Đầu kỳ 30 cái ở Tổ cắt A, đã giao 20 cho Xưởng May, phiếu ghi nhầm thừa 20 | Mở app | Cắt còn 10, may 20, tổ cắt 0; tổng giá trị vẫn 1.500.000 |
+| HC-03theu | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (theu) | Đầu kỳ 30 cái ở t1 | Chọn lô, giao sang m1 | Nơi cũ 0, nơi mới 30 |
+| HC-03may | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (may) | Đầu kỳ 30 cái ở m1 | Chọn lô, giao sang g1 | Nơi cũ 0, nơi mới 30 |
+| HC-03giat | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (giat) | Đầu kỳ 30 cái ở g1 | Chọn lô, giao sang h1 | Nơi cũ 0, nơi mới 30 |
 
 ## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
 
