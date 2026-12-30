@@ -25,7 +25,7 @@ _nho = {}
 
 def quen():
     """Về trạng thái lúc mới khởi động."""
-    _nho.update(v=0, data=None, tag="", thu=None, bao=None, doc_file=False)
+    _nho.update(v=0, data=None, so_do=[], tag="", thu=None, bao=None, doc_file=False)
 
 
 quen()
@@ -63,14 +63,32 @@ def _kiem(kq):
     return kq["v"], d
 
 
+SO_DO_O = (("bungNgang", "bungCaVong", "vòng bụng"), ("mongNgang", "mongCaVong", "vòng mông"))
+
+
+def _kiem_so_do(kq):
+    """Bảng số đo theo size (CR-092), app đã tính sẵn cả vòng. App đời cũ không gửi thì coi như chưa có."""
+    ds = kq.get("soDo")
+    if ds is None:
+        return []
+    truong = [k for o in SO_DO_O for k in o[:2]]
+    if not isinstance(ds, list) or not all(
+        isinstance(x, dict) and isinstance(x.get("size"), str) and x["size"] and all(isinstance(x.get(k, ""), str) for k in truong)
+        for x in ds
+    ):
+        raise ValueError("sai khuôn")
+    return ds
+
+
 def _doc_file():
     try:
         kq = json.loads(FILE.read_text(encoding="utf-8"))
         v, data = _kiem(kq)
+        so_do = _kiem_so_do(kq)
         if kq.get("nguon", _env_url()) != _env_url():  # bot vừa chuyển sang app khác: nội dung cũ không còn đúng
             log.warning("Bỏ qua %s: lưu từ app khác", FILE.name)
             return
-        _nho.update(v=v, data=data, tag=str(kq.get("tag") or ""))
+        _nho.update(v=v, data=data, so_do=so_do, tag=str(kq.get("tag") or ""))
     except FileNotFoundError:
         pass
     except (OSError, ValueError) as e:
@@ -79,7 +97,7 @@ def _doc_file():
 
 def _luu_file(kq):
     try:
-        if not kq["v"]:
+        if not kq["v"] and not kq["soDo"]:
             FILE.unlink(missing_ok=True)
             return
         tam = FILE.with_name(FILE.name + ".tmp")
@@ -103,8 +121,8 @@ def _khoa():
 
 def _tai():
     dau = _khoa()
-    if _nho["v"] and _nho["tag"]:
-        dau["If-None-Match"] = _nho["tag"]  # gửi lại nguyên văn, gồm cả giờ lưu
+    if (_nho["v"] or _nho["so_do"]) and _nho["tag"]:
+        dau["If-None-Match"] = _nho["tag"]  # gửi lại nguyên văn
     try:
         r = requests.get(_dia_chi("/api/bot/cauhinh"), headers=dau, timeout=5, allow_redirects=False)
         if r.status_code == 304:
@@ -114,13 +132,14 @@ def _tai():
             return
         kq = r.json()
         v, data = _kiem(kq)
+        so_do = _kiem_so_do(kq)
     except (requests.RequestException, ValueError) as e:  # chỉ ghi tên lỗi, không ghi khóa
         log.warning("Tải cấu hình: %s", type(e).__name__)
         return
     if v != _nho["v"]:
         log.info("Cấu hình từ app: %s", f"bản {v}" if v else "chưa có, dùng shop.md")
-    _nho.update(v=v, data=data, tag=r.headers.get("ETag") or "")
-    _luu_file({"v": v, "data": data, "tag": _nho["tag"], "nguon": _env_url()})
+    _nho.update(v=v, data=data, so_do=so_do, tag=r.headers.get("ETag") or "")
+    _luu_file({"v": v, "data": data, "soDo": so_do, "tag": _nho["tag"], "nguon": _env_url()})
 
 
 def lay():
@@ -152,6 +171,19 @@ def noi_dung(c, hom_nay):
 
     dong = [f"- {x['t']}: {x['d']}{han(x)}" for x in c["shop"] if not x.get("den") or hom_nay.isoformat() <= x["den"]]
     return "\n".join(dong + ["- Mục nào không có ở đây nghĩa là shop chưa cung cấp."])
+
+
+def loi_nhac_so_do():
+    """Bảng số đo cho lời nhắc, đứng sau quy tắc, trước THÔNG TIN SHOP. Rỗng khi app chưa có bảng. Gọi sau lay()."""
+    dong = []
+    for x in _nho["so_do"]:
+        so = [f"{ten} đo ngang {x[ngang]} cm, cả vòng {x[vong]} cm" for ngang, vong, ten in SO_DO_O if x.get(ngang) and x.get(vong)]
+        if so:
+            dong.append(f"- size {x['size']}: " + "; ".join(so))
+    if not dong:
+        return ""
+    return "\n".join(["SỐ ĐO QUẦN, CHÂN VÁY THEO SIZE (đúng hơn mọi số đo ghi ở nơi khác)"] + dong
+                     + ["- Size nào, vòng nào không có ở đây nghĩa là chưa có thông tin."])
 
 
 def loi_nhac(c, hom_nay):

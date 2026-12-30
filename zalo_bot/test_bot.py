@@ -858,3 +858,85 @@ def test_vong_lap_tai_cau_hinh_ca_khi_khong_co_tin(gia, db, kamy_on, monkeypatch
     with pytest.raises(KeyboardInterrupt):
         bot.chay()
     assert len(gia.goi_cauhinh) == 1 and len(gia.trang_thai) == 1
+
+
+# ---------- Số đo, hàng lỗi, mặc cả (CR-092) ----------
+
+SO_DO = [{"size": "S", "bungNgang": "31-32", "bungCaVong": "62-64"}]
+
+
+def test_so_do_vao_loi_nhac_ca_khi_app_chua_cau_hinh(gia, db, kamy_on):
+    gia.cauhinh, gia.gemini = [{"v": 0, "data": None, "soDo": SO_DO}], [noi("Dạ")]
+    bot.xu_ly(db, tin("Quần size S bụng bao nhiêu?"))
+    s = he_thong(gia)
+    assert "size S: vòng bụng đo ngang 31-32 cm, cả vòng 62-64 cm" in s and "Vải thô" in s
+
+
+def test_so_do_dung_truoc_thong_tin_shop_va_chot_van_cuoi(gia, db, kamy_on):
+    gia.cauhinh = [{**cf_app(), "soDo": [{**SO_DO[0], "mongNgang": "45", "mongCaVong": "90"}]}]
+    gia.gemini = [noi("Dạ")]
+    bot.xu_ly(db, tin("Alo"))
+    s = he_thong(gia)
+    vi_tri = [s.index(x) for x in ("TRA HÀNG", "SỐ ĐO QUẦN, CHÂN VÁY THEO SIZE", "vòng mông đo ngang 45 cm, cả vòng 90 cm", "THÔNG TIN SHOP\n", cauhinh.CHOT_AN_TOAN)]
+    assert vi_tri == sorted(vi_tri) and s.endswith(cauhinh.CHOT_AN_TOAN)
+
+
+@pytest.mark.parametrize("v", [0, 3])
+def test_app_chet_van_con_so_do_sau_khoi_dong_lai(gia, kamy_on, v):
+    gia.cauhinh = [{**(cf_app() if v else {"v": 0, "data": None}), "soDo": SO_DO}, 503]
+    cauhinh.lay()
+    cauhinh.quen()
+    cauhinh.lay()
+    assert "62-64" in cauhinh.loi_nhac_so_do() and cauhinh.phien_ban() == v
+
+
+@pytest.mark.parametrize("sai", ["a", [1], [{"size": 1}], [{"bungNgang": "31"}], [{"size": "S", "bungNgang": 5}]])
+def test_so_do_sai_khuon_thi_giu_ban_cu(gia, kamy_on, monkeypatch, sai):
+    gia.cauhinh = [{**cf_app(), "soDo": SO_DO}, {**cf_app(), "v": 4, "soDo": sai}]
+    cauhinh.lay()
+    cu, nay = cauhinh.loi_nhac_so_do(), bot.time.time()
+    monkeypatch.setattr(bot.time, "time", lambda: nay + 61)
+    cauhinh.lay()
+    assert len(gia.goi_cauhinh) == 2 and cauhinh.loi_nhac_so_do() == cu != "" and cauhinh.phien_ban() == 3
+
+
+def test_app_doi_cu_hoac_bang_rong_thi_khong_co_so_do(gia, db, kamy_on, monkeypatch):
+    gia.cauhinh, gia.gemini = [cf_app(), {**cf_app(), "soDo": SO_DO}, {**cf_app(), "soDo": []}], [noi("Dạ")]
+    bot.xu_ly(db, tin("Alo"))
+    assert cauhinh.loi_nhac_so_do() == "" and "SỐ ĐO QUẦN" not in he_thong(gia)
+    assert he_thong(gia).endswith(cauhinh.CHOT_AN_TOAN) and gia.gui_toi(KHACH) == ["Dạ"]
+    nay = bot.time.time()
+    for i, co in ((1, True), (2, False)):
+        monkeypatch.setattr(bot.time, "time", lambda: nay + 61 * i)
+        cauhinh.lay()
+        assert bool(cauhinh.loi_nhac_so_do()) is co
+
+
+def test_hua_bao_lai_ma_quen_goi_tool(gia, db):
+    gia.gemini = [
+        noi("Dạ em sẽ báo lại anh/chị sớm nhất có thể ạ."),
+        goi_tool("chuyen_nhan_vien", ly_do="Hỏi vòng mông 7732"),
+        noi("Dạ em sẽ báo lại sớm nhất có thể ạ."),
+    ]
+    bot.xu_ly(db, tin("Vòng mông 7732?"))
+    assert len(gia.gui_toi(STAFF)) == 1 and "7732" in gia.gui_toi(STAFF)[0]
+    assert gia.gui_toi(KHACH) == ["Dạ em sẽ báo lại sớm nhất có thể ạ."]
+
+
+def test_quy_tac_hang_loi_mac_ca(gia, db, kamy_on):
+    gia.gemini = [noi("Dạ")]
+    bot.xu_ly(db, tin("Quần bị rách"))
+    s = he_thong(gia)
+    assert "HÀNG LỖI, MẶC CẢ" in s and "khách khiếu nại, xin giảm giá ngoài bảng" not in s
+    assert "em chưa có thông tin này, em sẽ báo lại anh/chị sớm nhất có thể ạ" in s
+    for truong in ("soMau", "soSize", "chuaRoSize", "thongSo", "soDo"):
+        assert truong in s
+
+
+def test_hang_loi_hoi_truoc_roi_moi_bao_nhan_vien(gia, db):
+    gia.gemini = [noi("Dạ em xin lỗi anh/chị, mình cho em xin mã hàng và lỗi gì ạ?")]
+    bot.xu_ly(db, tin("Quần bị lỗi"))
+    assert gia.gui_toi(STAFF) == [] and len(gia.goi_gemini) == 1
+    gia.gemini = [goi_tool("chuyen_nhan_vien", ly_do="7732 rách đường may"), noi("Dạ em đã báo nhân viên ạ.")]
+    bot.xu_ly(db, tin("7732, rách đường may"))
+    assert len(gia.gui_toi(STAFF)) == 1 and "7732" in gia.gui_toi(STAFF)[0] and len(gia.gui_toi(KHACH)) == 2
