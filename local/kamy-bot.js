@@ -28,6 +28,7 @@
 #kpbot .bzq{border-top:1px solid var(--line);padding:0 0 12px;margin-top:12px}#kpbot .bzn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}#kpbot .bzn .bzk{flex:1 1 130px}#kpbot .btn{min-height:44px}#kpbot .kpbox:focus{outline:none}
 #kpbot .bzbao{border-left:3px solid #b3261e;padding:4px 0 4px 12px;flex:1 1 100%;font-size:15px}#kpbot .bzbao.ok{border-color:#176637}#kpbot .bzbao .btn{margin:6px 0 0}
 #kpbot details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#kpbot .bzcu{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}#kpbot .bzcu span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+#kpbot .bzs{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 52px;gap:4px 8px;align-items:center;margin-top:8px}#kpbot .bzs>span{font-weight:600;font-size:14px}#kpbot .bzs small{grid-column:2/-1;font-size:14px;color:var(--mut);min-height:18px}#kpbot .bzs .in{padding-left:10px;padding-right:6px}#kpbot .bzs .btn{padding-left:4px;padding-right:4px}
 #kpbot ul{margin:4px 0 0;padding-left:20px;font-size:15px}
 @media(max-width:640px){#kpbot{padding:0}#kpbot .kpbox{height:100%;max-height:100%;border-radius:0!important}#kpbot .bzf .btn{flex:1}}`;
   document.head.appendChild(css);
@@ -57,8 +58,14 @@
   const oTich = (k, t, v, more = "") => `<label class="bzk"><input type="checkbox" data-o="${k}"${v ? " checked" : ""}${more}><span>${t}</span></label>`;
   const veHoi = () => S.L.map((q, i) => `<div class="bzq">${oChu(`hd.${i}.h`, `Câu hỏi ${i + 1}`, q.h, 200)}${oChu(`hd.${i}.d`, "Câu trả lời", q.d, 1000, "", 2)}<div class="bzn">${oTich(`hd.${i}.on`, "Đang dùng", q.on !== false)}
 <button type="button" class="btn g s" data-bz="len" data-i="${i}" data-nopin aria-label="Đưa câu ${i + 1} lên"${i ? "" : " disabled"}>Lên</button><button type="button" class="btn g s" data-bz="xuong" data-i="${i}" data-nopin aria-label="Đưa câu ${i + 1} xuống"${i < S.L.length - 1 ? "" : " disabled"}>Xuống</button><button type="button" class="btn r s" data-bz="xoa" data-i="${i}" data-nopin aria-label="Xóa câu ${i + 1}">Xóa</button></div></div>`).join("") || '<p class="hint">Chưa có câu nào.</p>';
-  function veThan(d) {
-    S.L = d.hoiDap.map((q) => ({ ...q }));
+  /* Bảng số đo theo size (CR-092): nhập số đo ngang, chữ cả vòng chỉ để xem, số gửi bot do server tính (soDoBot ở botcf.mjs). */
+  const sdSo = (s) => { const L = String(s).toLowerCase().replace(/cm|\s/g, "").replace("–", "-").replace(/,/g, ".").split("-"); return L.length < 3 && L.every((n) => /^\d+(\.\d+)?$/.test(n)) ? L.map(Number) : []; };
+  const sdCv = (q) => { const L = [["bụng", q.bung], ["mông", q.mong]].map(([t, x]) => [t, sdSo(x)]).filter(([, N]) => N.length).map(([t, N]) => `${t} ${N.map((n) => String(n * 2).replace(".", ",")).join("-")} cm`); return L.length ? "Cả vòng: " + L.join(", ") : ""; };
+  const sdTrong = (q) => !q.size.trim() && !q.bung.trim() && !q.mong.trim();
+  const veSd = () => (S.SD.length ? `<div class="bzs"><span>Size</span><span>Vòng bụng</span><span>Vòng mông</span><span></span></div>` : '<p class="hint">Chưa có size nào, bot sẽ nói là chưa có số đo.</p>') + S.SD.map((q, i) => { const o = (k, t) => `<input class="in" type="text" autocomplete="off" data-o="sd.${i}.${k}" aria-label="${t}, dòng ${i + 1}" value="${h(q[k])}">`; return `<div class="bzs">${o("size", "Size")}${o("bung", "Vòng bụng đo ngang")}${o("mong", "Vòng mông đo ngang")}<button type="button" class="btn r s" data-bz="sdxoa" data-i="${i}" data-nopin aria-label="Xóa size ${h(q.size || i + 1)}">Xóa</button><small data-cv="${i}">${h(sdCv(q))}</small></div>`; }).join("");
+  // giu: bản cũ chưa có bảng số đo thì giữ bảng đang hiện
+  function veThan(d, giu) {
+    S.SD = (d.soDo || (giu && S.SD) || S.x.sd || []).map((q) => ({ ...q })); S.L = d.hoiDap.map((q) => ({ ...q }));
     const gio = d.gio || { tu: "08:00", den: "21:00", ngoai: "traloi" }, im = IM.some(([n]) => n === d.imPhut) ? IM : [...IM, [d.imPhut, d.imPhut + " phút"]].sort((a, b) => a[0] - b[0]);
     let nhom = "";
     $(".bzb").innerHTML = `<div class="bztt" data-bz-tt></div>
@@ -67,7 +74,8 @@ ${oTich("theoGio", "Chỉ hoạt động theo giờ", !!d.gio)}<div data-gio${d.
 <p class="hint">Qua nửa đêm được, ví dụ 20:00 đến 02:00.</p><h4>Ngoài giờ</h4>${[["traloi", "Vẫn trả lời như trong giờ"], ["bao", "Chỉ gửi câu báo ngoài giờ, một lần mỗi ngày"]].map(([v, t]) => `<label class="bzk"><input type="radio" name="bzngoai" data-o="ngoai" value="${v}"${gio.ngoai === v ? " checked" : ""}><span>${t}</span></label>`).join("")}
 <div data-ngoai${gio.ngoai === "bao" ? "" : " hidden"}>${oChu("noi.ngoaiGio", "Câu báo ngoài giờ", d.noi.ngoaiGio || "", 500, "VD: Shop mở cửa từ 8 giờ, sáng mai nhân viên trả lời anh/chị ạ.", 2)}</div></div>
 <h3>Thông tin shop</h3><p class="hint">Ô nào để trống, bot nói là chưa có thông tin và báo nhân viên. Không cần ghi giá mã hàng: bot tra giá trong app.</p>
-${S.x.o.map((o) => (o.g !== nhom ? `<h4>${h((nhom = o.g))}</h4>` : "") + oChu("shop." + o.k, o.t, d.shop[o.k] || "", o.max, "", o.max > 1000 ? 4 : 1) + (o.k === "khuyenMai" ? `<label class="bzo"><span>Khuyến mãi đến hết ngày</span><input class="in" type="date" data-o="kmDen" value="${h(d.kmDen)}"><small>Hết ngày này bot tự thôi nhắc khuyến mãi. Để trống là không có hạn.</small></label>` : "")).join("")}
+${S.x.o.map((o) => (o.g !== nhom ? `<h4>${h((nhom = o.g))}</h4>` : "") + oChu("shop." + o.k, o.t, d.shop[o.k] || "", o.max, o.k === "bangSize" ? "Cách chọn size, VD: 45-50 kg mặc size M. Vòng bụng, vòng mông ghi ở Số đo theo size" : "", o.max > 1000 ? 4 : 1) + (o.k === "khuyenMai" ? `<label class="bzo"><span>Khuyến mãi đến hết ngày</span><input class="in" type="date" data-o="kmDen" value="${h(d.kmDen)}"><small>Hết ngày này bot tự thôi nhắc khuyến mãi. Để trống là không có hạn.</small></label>` : "")).join("")}
+<h3>Số đo theo size</h3><p class="hint">Đặt quần phẳng, đo ngang một mặt, tính bằng cm. Bot tự nhân đôi thành cả vòng. Dùng cho mã có chữ quần hoặc chân váy trong tên. Chiều dài ghi ở ô Thông số của từng mã.</p><div data-sd>${veSd()}</div><div class="bzn"><button type="button" class="btn g" data-bz="sdthem" data-nopin>Thêm size</button></div>
 <h3>Hỏi đáp</h3><p class="hint">Câu khách hay hỏi và cách bot trả lời. Tối đa 50 câu.</p><div data-hoi>${veHoi()}</div><div class="bzn"><button type="button" class="btn g" data-bz="them" data-nopin>Thêm câu hỏi</button></div>
 <h3>Cách nói</h3>${NOI.map(([k, t, max, ph]) => oChu("noi." + k, t, d.noi[k] || "", max, ph)).join("")}
 <h3>Nhân viên</h3><label class="bzo"><span>Nhân viên trả lời khách xong, bot im trong</span><select class="in" data-o="imPhut">${im.map(([n, t]) => `<option value="${n}"${n === d.imPhut ? " selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -86,23 +94,28 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
   }
   const v = (k) => $(`[data-o="${k}"]`), chu = (k) => v(k).value.trim();
   const docHoi = () => { S.L = S.L.map((q, i) => ({ h: v(`hd.${i}.h`).value, d: v(`hd.${i}.d`).value, on: v(`hd.${i}.on`).checked })); };
+  const docSd = () => { S.SD = S.SD.map((q, i) => ({ size: v(`sd.${i}.size`).value, bung: v(`sd.${i}.bung`).value, mong: v(`sd.${i}.mong`).value })); };
   function docO() {
-    docHoi();
+    docHoi(); docSd();
     return { on: v("on").checked, gio: v("theoGio").checked ? { tu: chu("gio.tu"), den: chu("gio.den"), ngoai: $('[data-o="ngoai"]:checked').value } : null, shop: Object.fromEntries(S.x.o.map((o) => [o.k, chu("shop." + o.k)])), kmDen: chu("kmDen"),
-      hoiDap: S.L.map((q) => ({ ...q, h: q.h.trim(), d: q.d.trim() })), noi: Object.fromEntries([...NOI.map(([k]) => k), "ngoaiGio"].map((k) => [k, chu("noi." + k)])), imPhut: +v("imPhut").value, chuyenThem: chu("chuyenThem") };
+      hoiDap: S.L.map((q) => ({ ...q, h: q.h.trim(), d: q.d.trim() })), noi: Object.fromEntries([...NOI.map(([k]) => k), "ngoaiGio"].map((k) => [k, chu("noi." + k)])), imPhut: +v("imPhut").value, chuyenThem: chu("chuyenThem"),
+      soDo: S.SD.filter((q) => !sdTrong(q)).map((q) => ({ size: q.size.trim(), bung: q.bung.trim(), mong: q.mong.trim() })) };
   }
   const doi = () => JSON.stringify(docO()) !== S.goc, giuGoc = () => { S.goc = JSON.stringify(docO()); };
   // Chỉ báo khi sắp hết chỗ; gõ quá vẫn giữ chữ, lúc lưu server báo đúng ô.
   const dem = (L = S.el.querySelectorAll("[data-max]")) => { for (const e of L) { const con = e.dataset.max - e.value.trim().length, n = e.parentElement.querySelector("[data-dem]"); n.hidden = con >= e.dataset.max * 0.1; n.className = con < 0 ? "qua" : ""; n.textContent = con < 0 ? `quá ${so(-con)} ký tự` : `còn ${so(con)} ký tự`; } };
   const hoi = (t, yes) => A().ask(t, yes, "Chưa lưu");
   const veLaiHoi = () => { const w = $("[data-hoi]"); w.innerHTML = veHoi(); dem(w.querySelectorAll("[data-max]")); };
+  const veLaiSd = () => { $("[data-sd]").innerHTML = veSd(); };
 
   async function luu() {
-    if (S.ban) return; docHoi();
+    if (S.ban) return; docHoi(); docSd();
     if (S.L.some((q) => !q.h.trim() && !q.d.trim())) { S.L = S.L.filter((q) => q.h.trim() || q.d.trim()); veLaiHoi(); } // câu bỏ trống cả hai ô
-    const me = S, data = docO(), gui = async () => { const r = await fetch("/api/botcauhinh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: me.x.v, data, act: g(() => window.kpAct(), {}) }) }); return { s: r.status, b: await r.json().catch(() => ({})) }; };
+    if (S.SD.some(sdTrong)) { S.SD = S.SD.filter((q) => !sdTrong(q)); veLaiSd(); }
+    const me = S, to = S.SD.filter((q) => [...sdSo(q.bung), ...sdSo(q.mong)].some((n) => n > 55)).map((q) => h(q.size.trim())), data = docO(), gui = async () => { const r = await fetch("/api/botcauhinh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: me.x.v, data, act: g(() => window.kpAct(), {}) }) }); return { s: r.status, b: await r.json().catch(() => ({})) }; };
     me.ban = true; me.bao = null; veChan();
     try {
+      if (to.length && !(await hoi(`Số đo size ${to.join(", ")} lớn hơn 55 cm, có phải số cả vòng không? Ở đây ghi số đo ngang một mặt, bot tự nhân đôi. Vẫn lưu số này?`, "Đúng là số đo ngang, lưu"))) return;
       let r = await gui();
       if (r.s === 428) {
         if (window.kpTicket) window.kpTicket.dead = true;
@@ -156,13 +169,15 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     document.body.appendChild(el); moc(); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el });
     veThan(x.data || trong()); giuGoc(); veChan(); el.firstChild.focus();
     me.nhip = setInterval(() => (el.isConnected ? !document.hidden && capNhat(me) : clearInterval(me.nhip)), 20000);
-    el.addEventListener("input", (e) => { if (e.target.dataset.max) dem([e.target]); });
+    el.addEventListener("input", (e) => { if (e.target.dataset.max) dem([e.target]); const i = /^sd\.(\d+)\./.exec(e.target.dataset.o)?.[1]; if (i) { docSd(); $(`[data-cv="${i}"]`).textContent = sdCv(S.SD[i]); } });
     el.addEventListener("change", (e) => { const k = e.target.dataset.o; if (k === "theoGio") $("[data-gio]").hidden = !e.target.checked; if (k === "ngoai") $("[data-ngoai]").hidden = e.target.value !== "bao"; });
     el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("#kppin,#ov2.on")) { e.stopPropagation(); dong(); } });
     el.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-bz]"); if (!b) return; const k = b.dataset.bz, i = +b.dataset.i;
       if (k === "dong") return dong(); if (k === "luu") return luu(); if (k === "moi") return banMoi(); if (k === "de") return luuDe();
-      if (k === "cu") { const c = me.x.cu[i]; if (doi() && !(await hoi(`Thay chữ bạn đang gõ bằng bản ${c.v}?`, "Dùng bản " + c.v))) return; veThan(c.data); me.bao = { ok: true, t: `Đang xem bản ${c.v}, chưa lưu. Bấm Lưu để dùng lại.` }; veChan(); $(".bzb").scrollTop = 0; return; }
+      if (k === "cu") { const c = me.x.cu[i]; if (doi() && !(await hoi(`Thay chữ bạn đang gõ bằng bản ${c.v}?`, "Dùng bản " + c.v))) return; veThan(c.data, true); me.bao = { ok: true, t: `Đang xem bản ${c.v}, chưa lưu. Bấm Lưu để dùng lại.` }; veChan(); $(".bzb").scrollTop = 0; return; }
+      if (k === "sdthem") { docSd(); if (S.SD.length >= 20) { me.bao = { t: "Bảng số đo tối đa 20 size" }; return veChan(); } S.SD.push({ size: "", bung: "", mong: "" }); veLaiSd(); return v(`sd.${S.SD.length - 1}.size`).focus(); }
+      if (k === "sdxoa") { docSd(); S.SD.splice(i, 1); veLaiSd(); return ($(`[data-bz=sdxoa][data-i="${Math.min(i, S.SD.length - 1)}"]`) || $("[data-bz=sdthem]")).focus(); }
       docHoi();
       if (k === "them") { if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: "", d: "", on: true }); veLaiHoi(); return v(`hd.${S.L.length - 1}.h`).focus(); }
       if (k === "xoa") { const q = S.L[i]; if ((q.h.trim() || q.d.trim()) && !(await A().ask(`Xóa câu “${h(q.h.trim().slice(0, 80) || "chưa có câu hỏi")}”?`, "Xóa câu này"))) return; docHoi(); S.L.splice(i, 1); return veLaiHoi(); }
