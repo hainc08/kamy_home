@@ -162,14 +162,18 @@ Chỉ ghi qua `POST /api/luong`. Dữ liệu: `emps`, `attend`, `settings/luong`
 - BR-CC-03. Lương tháng = round(lương × ngày làm ÷ số ngày của tháng) − round(ngày nghỉ × lương ÷ ngày công) + tăng ca, phần trước tăng ca không dưới 0. Ngày làm đếm theo Bắt đầu và ngày nghỉ việc.
 - BR-CC-04. Lương tháng, ngày công lưu theo mốc tháng; giá tăng ca lưu theo mốc ngày: đổi giá áp từ hôm nay, từ tháng sau hoặc cả tháng đang xem. Giá riêng của một người được ưu tiên hơn giá chung.
 - BR-CC-05. Trả lương ghi `capital` có `eid`, `salm` (tháng của lương). Phải trả = lương tháng − đã trả − trả dư kỳ trước (`trud`) − ứng chưa trừ (`advs`). `at` nằm trong tháng của lương, `paidAt` là ngày trả: lãi lỗ vào tháng của lương, Tồn quỹ trừ ngày trả. Số phải trả đổi giữa chừng thì server từ chối (409).
-- BR-CC-06. Tháng đã qua mà chưa trả đủ được nhắc ở đầu bảng, tính từ `emps.from`. Lương chưa trả không vào chi phí, lãi lỗ, Vốn thực tế.
-- BR-CC-07. Chấm công, lương đổi sau khi trả: thẻ báo Trả thiếu (bấm Trả thêm) hoặc Trả dư (bấm Trừ lần sau, lưu ở `emps.tru`).
+- BR-CC-06. Tháng đã qua mà chưa trả đủ được nhắc ở đầu bảng, tính từ `emps.from`. Tháng đã trả mà lệch thì không nhắc (BR-CC-07). Lương chưa trả không vào chi phí, lãi lỗ, Vốn thực tế.
+- BR-CC-07 (CR-087). Chấm công, lương đổi sau khi trả: phần dư tự trừ, phần thiếu tự cộng vào lần trả lương sau của người đó (`trud`: dương là trừ, âm là cộng), chi phí vào tháng của lần trả sau. Số mang sang luôn tính lại từ các khoản đã trả và lương đúng của từng tháng, không lưu riêng. Trả thiếu vẫn bấm Trả thêm được ngay, khi đó chi phí vào tháng cũ. `emps.tru` là phần Trừ lần sau bấm tay trước CR-087, chỉ còn đọc.
 - BR-CC-08. Nghỉ làm phải trả hết lương tới ngày làm việc cuối; người nghỉ ẩn khỏi danh sách, Đi làm lại mở lần làm việc mới. Người đã có chấm công hoặc lương không xóa được.
-- BR-CC-09. Cần mật mã và lý do: xóa; sửa tên, lương, ngày vào làm, ngày công, giá tăng ca đã có; hủy lần trả; bỏ trừ lần sau; sửa chấm công đã ghi của ngày cũ. Thêm người, chấm mới, trả, ứng thì không.
+- BR-CC-09. Cần mật mã và lý do: xóa; sửa tên, lương, ngày vào làm, ngày công, giá tăng ca đã có; hủy lần trả; sửa chấm công đã ghi của ngày cũ. Thêm người, chấm mới, trả, ứng thì không.
 - BR-CC-10. Khoản trả lương có `eid` không sửa, xóa, khôi phục thẳng (409); hủy ở màn lương, để lại dòng ở Phiếu đã hủy, xóa.
 - BR-CC-11. `settings/expmulti.emps` cũ chuyển một lần thành `emps` (đánh dấu `mv`). Tháng có khoản lương cũ (không `eid`) coi là đã xong.
+- BR-CC-12 (CR-087). Ngày công mặc định 30. Lúc khởi động, shop đang để nguyên 26 được đổi sang 30 từ sau tháng gần nhất đã trả lương; shop đã đặt số khác giữ nguyên.
+- BR-CC-13 (CR-087). Báo cáo một tháng chỉ coi là chốt khi mọi người trong bảng lương của tháng đó đã được trả. Chưa đủ thì Báo cáo, Tổng quan, Kết sổ, báo cáo chi nhánh, báo cáo Bán vải hiện dòng đỏ "Lương tháng … chưa thanh toán gọn!" (`lgChua`), tính các tháng có ngày mồng 1 nằm trong kỳ đang xem. Chỉ hiện cho người có `i_view` hoặc `i_edit`; không đổi số nào của báo cáo.
 
 US-CC-01. Given lương 7.800.000, ngày công 26, tăng ca 50.000, When nghỉ cả ngày và tăng ca một lần, Then lương 7.550.000.
+
+US-CC-03 (CR-087). Given đã trả lương tháng 11 thiếu 300.000, When trả lương tháng 12 là 7.800.000, Then phải trả 8.100.000, chi phí tháng 11 không đổi.
 
 US-CC-02. Given tháng trước chưa trả 7.800.000, When trả hôm nay, Then chi phí tháng trước tăng 7.800.000, tồn quỹ cuối tháng trước không đổi, tồn quỹ hôm nay giảm 7.800.000.
 

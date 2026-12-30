@@ -122,7 +122,7 @@ function renderCost(){perSeg($('#eper'),EP,p=>{EP=p;renderCost()});const [a,z]=r
 }
 function renderReport(){perSeg($('#rper'),RP,p=>{RP=p;renderReport()});try{renderFund()}catch(er){console.error(er)}const [a,z]=rng(RP);try{renderAll(a,z)}catch(er){console.error(er)}const P=repAt(()=>pnlR(a,z)),seeC=R('k_cost')&&R('r_view');
  const pc=(v,b)=>b>0&&Math.abs(v/b)<=1?` <small>${Math.round(v/b*100)}%</small>`:'';const cl=v=>v>=0?'pos':'neg';
- $('#rpl').innerHTML=!R('r_view')?'':seeC?`<table class="pl"><tbody>
+ $('#rpl').innerHTML=!R('r_view')?'':seeC?`${window.kpLg?.nhac?window.kpLg.nhac(a,z-1,[BR]):''}<table class="pl"><tbody>
   <tr><td>Tiền bán vải (${P.nOut} phiếu)</td><td class="r">${money(P.sales)}</td></tr>
   ${P.disc?`<tr class="sub"><td>Trừ chiết khấu, bớt cho khách</td><td class="r">−${money(P.disc)}</td></tr>`:''}
   ${P.retv?`<tr class="sub"><td>Trừ hàng khách trả lại</td><td class="r">−${money(P.retv)}</td></tr>`:''}

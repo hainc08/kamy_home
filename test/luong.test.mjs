@@ -39,12 +39,44 @@ test("ứng lương trừ vào kỳ gần nhất; ứng quá thì kỳ sau trừ
   assert.deepEqual([M(db, "2026-11").tra, M(db, "2026-11").hien], [0, -200000]); pay(db, "2026-11"); assert.equal(M(db, "2026-11").st, "xong"); assert.equal(M(db, "2026-12").tra, 7800000 - 700000);
   pay(db, "2026-12"); assert.equal(Object.values(db.capital).reduce((a, x) => a + x.amount, 0), 15600000, "tổng chi bằng hai tháng lương");
 });
-test("sửa chấm công sau khi trả: thiếu thì trả thêm, dư thì trừ lần sau; tổng tiền chi luôn đúng", () => {
-  const db = mk(); mark(db, "2026-11-02", "s"); pay(db, "2026-11"); assert.equal(mark(db, "2026-11-02", "s", 0).need, true); let r = M(db, "2026-11"); assert.deepEqual([r.lech, r.con], [true, 150000]); pay(db, "2026-11"); assert.equal(M(db, "2026-11").st, "xong");
-  mark(db, "2026-11-03", "s"); mark(db, "2026-11-03", "c"); r = M(db, "2026-11"); assert.equal(r.con, -300000); assert.deepEqual(L.lgNo(db, "a", NOW).map((x) => x.con), [-300000]);
-  go(db, { a: "tru", emp: "a", ym: "2026-11", on: 1 }); assert.deepEqual([M(db, "2026-11").st, M(db, "2026-12").tra], ["xong", 7500000]); const last = Object.keys(db.capital)[0]; assert.equal(go(db, { a: "unpay", cap: last }).status, 409);
-  pay(db, "2026-12"); assert.equal(Object.values(db.capital).reduce((a, x) => a + x.amount, 0), 7800000 * 2 - 300000); assert.equal(go(db, { a: "tru", emp: "a", ym: "2026-11" }).status, 409, "đã trừ rồi thì không bỏ được");
-  const k = Object.entries(db.capital).find(([, x]) => x.trud)[0]; assert.equal(go(db, { a: "unpay", cap: k }).need, true); assert.equal(M(db, "2026-12").tra, 7500000, "hủy lần trả thì phần trừ trở lại");
+const chi = (db) => Object.values(db.capital).reduce((a, x) => a + x.amount, 0);
+test("sửa chấm công sau khi trả: thiếu thì trả thêm được ngay; dư thì tự trừ tháng sau; tổng tiền chi luôn đúng", () => {
+  const db = mk(); mark(db, "2026-11-02", "s"); pay(db, "2026-11"); assert.equal(mark(db, "2026-11-02", "s", 0).need, true); let r = M(db, "2026-11"); assert.deepEqual([r.lech, r.con, r.tra], [true, 150000, 150000]); pay(db, "2026-11"); assert.equal(M(db, "2026-11").st, "xong");
+  mark(db, "2026-11-03", "s"); mark(db, "2026-11-03", "c"); r = M(db, "2026-11"); assert.deepEqual([r.con, r.st], [-300000, "lech"]); assert.deepEqual(L.lgNo(db, "a", NOW), [], "tháng đã trả thì không còn nhắc");
+  assert.equal(M(db, "2026-12").tra, 7500000, "tự trừ, không phải bấm"); pay(db, "2026-12"); assert.equal(chi(db), 7800000 * 2 - 300000); assert.deepEqual([M(db, "2026-11").st, M(db, "2026-11").sang, M(db, "2026-12").st, M(db, "2027-01").tra], ["xong", -300000, "xong", 7800000], "trừ đúng một lần");
+  const k = Object.entries(db.capital).find(([, x]) => x.trud)[0]; assert.equal(go(db, { a: "unpay", cap: k }).need, true); assert.deepEqual([M(db, "2026-12").tra, M(db, "2026-11").st], [7500000, "lech"], "hủy lần trả thì phần trừ trở lại");
+});
+test("đã chốt lương mà trả thiếu: tự cộng vào tháng sau, chi phí tháng đã chốt không đổi; bù rồi thì không trả thêm lần nữa", () => {
+  const db = mk(); mark(db, "2026-11-02", "s"); pay(db, "2026-11"); mark(db, "2026-11-02", "s", 0); assert.equal(M(db, "2026-12").tra, 7950000);
+  pay(db, "2026-12"); const c = Object.values(db.capital).find((x) => x.salm === "2026-12"); assert.deepEqual([c.amount, c.trud, L.lgDay(c.at).slice(0, 7)], [7950000, -150000, "2026-12"]); assert.match(c.note, /cộng trả thiếu kỳ trước 150\.000/);
+  assert.deepEqual([chi(db), M(db, "2026-11").st, M(db, "2026-11").sang, M(db, "2027-01").tra], [15600000, "xong", 150000, 7800000]); assert.equal(pay(db, "2026-11").status, 409);
+});
+test("dư nhiều hơn một tháng lương: trừ dần qua các tháng; trừ rồi mà chấm công sửa lại thì phần đã trừ tự trả về", () => {
+  const db = mk({ settings: { luong: { wd: [{ f: "", v: 30 }], ot: [{ f: "", v: 5000000 }] } } }); mark(db, "2026-10-05", "t", 2); db.emps.a.from = "2026-10"; pay(db, "2026-10"); mark(db, "2026-10-05", "t", 0);
+  assert.equal(M(db, "2026-11").tra, 0); pay(db, "2026-11"); assert.equal(M(db, "2026-12").tra, 7800000 - 2200000); pay(db, "2026-12"); assert.equal(chi(db), 7800000 * 3);
+  mark(db, "2026-10-05", "t", 2); assert.equal(M(db, "2027-01").tra, 17800000, "tăng ca đúng là có thì cộng lại đủ 10.000.000");
+});
+test("phần Trừ lần sau bấm từ trước vẫn tính đúng một lần, kể cả khi hủy lần trả", () => {
+  const db = mk(); pay(db, "2026-11"); mark(db, "2026-11-03", "s"); mark(db, "2026-11-03", "c"); db.emps.a = { ...db.emps.a, tru: { "2026-11": 300000 } }; assert.deepEqual([M(db, "2026-11").st, M(db, "2026-12").tra], ["xong", 7500000]);
+  pay(db, "2026-12"); go(db, { a: "unpay", cap: Object.keys(db.capital).find((k) => db.capital[k].salm === "2026-11") }); pay(db, "2026-11"); assert.equal(chi(db), 7800000 * 2 - 300000); assert.equal(M(db, "2027-01").tra, 7800000);
+});
+test("nghỉ làm: phần thiếu, dư của tháng đã chốt cũng được tính hết", () => {
+  const off = (db) => { const b = { a: "off", emp: "a", day: "2026-12-20", pay: 1 }, o = L.lgOffL(db, "a", "2026-12-20", NOW), r = go(db, { ...b, want: o.t }); assert.equal(r.status, undefined, r.error); return [o.t, M(db, "2027-01").du]; }, thang12 = Math.round(7800000 * 20 / 31);
+  let db = mk(); mark(db, "2026-11-02", "s"); pay(db, "2026-11"); mark(db, "2026-11-02", "s", 0); assert.deepEqual(off(db), [thang12 + 150000, 0]);
+  db = mk(); pay(db, "2026-11"); mark(db, "2026-11-02", "s"); assert.deepEqual(off(db), [thang12 - 150000, 0]);
+  db = mk(); pay(db, "2026-11"); mark(db, "2026-11-02", "s"); pay(db, "2026-12"); mark(db, "2026-11-02", "s", 0); db.emps.a.base = [{ f: "", v: 7800000 }]; const t = L.lgOffL(db, "a", "2026-12-31", NOW).t; assert.equal(t, 150000, "đã trừ nhầm thì phải trả lại trước khi nghỉ");
+});
+test("ngày công mặc định 30; shop đang để 26 mặc định thì đổi từ tháng chưa trả ai, tháng đã trả giữ 26", () => {
+  const db = { emps: {}, capital: {}, settings: {} }; assert.equal(L.lgWd(db, "2026-12"), 30); assert.deepEqual(L.lgMigrate(db, NOW, () => "x"), []);
+  const doi = (db) => { for (const o of L.lgMigrate(db, NOW, () => "e" + n++)) (db[o.c] ||= {})[o.id] = o.data; return db.settings.luong?.wd; };
+  assert.deepEqual(doi(mk()), [{ f: "", v: 30 }]); const k = mk(); pay(k, "2026-11"); assert.deepEqual(doi(k), [{ f: "", v: 26 }, { f: "2026-12", v: 30 }]); assert.equal(M(k, "2026-11").st, "xong"); assert.deepEqual(L.lgMigrate(k, NOW, () => "x"), [], "chạy một lần");
+  const m = mk({ settings: { luong: { ot: [] } } }); m.capital.c = { kind: "exp", cat: L.LG_CAT, eid: "a", salm: "2026-11", workDays: 26, amount: 7800000, at: NOW }; assert.deepEqual(doi(m), [{ f: "", v: 26 }, { f: "2026-12", v: 30 }]);
+  assert.deepEqual(doi(mk({ settings: { luong: { wd: [{ f: "", v: 28 }] } } })), [{ f: "", v: 28 }], "shop đã tự đặt số khác thì giữ");
+});
+test("tháng chốt lương khi mọi người trong bảng đã trả: danh sách tháng chưa gọn theo kỳ báo cáo", () => {
+  const db = mk({ branches: { b1: { name: "Q1" } } }); db.emps.b = { ...db.emps.a, name: "Hoa", br: "b1" }; const T = (a, z) => [L.lgAt(a) - 12 * 36e5, L.lgAt(z) + 12 * 36e5 - 1], X = (a, z, br) => L.lgChua(db, br, ...T(a, z), NOW);
+  assert.deepEqual(X("2026-11-01", "2026-11-30"), [{ ym: "2026-11", n: 2, br: ["", "b1"] }]); assert.deepEqual(X("2026-11-01", "2026-11-30", ["b1"]).map((x) => x.n), [1]); pay(db, "2026-11"); go(db, { a: "pay", emp: "b", ym: "2026-11", id: "cap-bbb", want: M(db, "2026-11", "b").tra }); assert.deepEqual(X("2026-11-01", "2026-11-30"), []);
+  mark(db, "2026-11-04", "s"); assert.deepEqual(X("2026-11-01", "2026-11-30"), [], "sửa sau khi chốt thì chuyển tháng sau, báo cáo vẫn chốt"); assert.deepEqual(L.lgChua(db, null, 0, Infinity, NOW).map((x) => x.ym), ["2026-12"], "không tính tháng trước khi theo dõi, tháng chưa tới"); assert.deepEqual(X("2026-12-20", "2026-12-20"), [], "xem một ngày thì không nhắc");
 });
 test("cho nghỉ làm phải trả hết lương các tháng; đi làm lại; xóa chỉ khi chưa có gì", () => {
   const db = mk(), b = { a: "off", emp: "a", day: "2026-12-15" }; let r = go(db, b); assert.equal(r.status, 409); assert.match(r.error, /11\/2026, tháng 12\/2026/); const tong = 7800000 + Math.round(7800000 * 15 / 31);
@@ -70,4 +102,18 @@ test("chuyển danh sách lương cũ: một lần, tháng đã ghi lương ki�
 test("hôm nay: người nghỉ, người tăng ca; ghi thẳng khoản trả lương bị chặn", () => {
   const db = mk(); mark(db, "2026-12-20", "s"); mark(db, "2026-12-20", "c"); mark(db, "2026-12-20", "t", 1); const t = L.lgToday(db, "", "2026-12-20"); assert.deepEqual([t.nghi[0].k, t.tang[0].n, t.at], ["d", 1, NOW]);
   assert.ok(L.lgBlock("capital", undefined, { cat: L.LG_CAT, eid: "a" })); assert.equal(L.lgBlock("capital", undefined, { cat: L.LG_CAT, eid: "a", adv: 1 }), "");
+});
+test("bấm ngẫu nhiên chấm công, ứng, trả, hủy, nghỉ làm: tổng tiền đã đưa luôn bằng tổng lương, không lệch đồng nào", () => {
+  for (let seed = 1; seed <= 150; seed++) {
+    let x = seed * 7919; const rd = (k) => ((x = (x * 48271) % 2147483647), x % k), db = mk(), TH = ["2026-09", "2026-10", "2026-11", "2026-12"]; db.emps.a.from = TH[0]; db.emps.a.base = [{ f: "", v: 7000001 + rd(3000000) }];
+    for (let i = 0; i < 60; i++) {
+      const ym = TH[rd(4)], d0 = ym + "-" + String(1 + rd(28)).padStart(2, "0"), day = d0 > "2026-12-20" ? "2026-12-20" : d0, k = rd(10);
+      if (k < 5) mark(db, day, ["s", "c", "t"][rd(3)], rd(2)); else if (k < 6) go(db, { a: "adv", emp: "a", amount: 1 + rd(4000000), id: "adv-" + n, day });
+      else if (k < 9) pay(db, ym); else { const P = Object.keys(db.capital).filter((c) => !db.capital[c].adv); if (P.length) go(db, { a: "unpay", cap: P[rd(P.length)] }); }
+    }
+    for (const m of TH) pay(db, m); const tong = TH.reduce((a, m) => a + M(db, m).tong, 0), sau = M(db, "2027-01"), con = sau.tong - sau.hien; // phần trừ tháng sau, âm là phải đưa thêm
+    assert.equal(chi(db) - tong, con, "seed " + seed); assert.equal(L.lgNo(db, "a", NOW).length, 0);
+    const o = L.lgOffL(db, "a", "2026-12-20", NOW), r = go(db, { a: "off", emp: "a", day: "2026-12-20", pay: 1, want: o.t }); assert.equal(r.status, undefined, r.error);
+    assert.equal(chi(db) - TH.reduce((a, m) => a + M(db, m).tong, 0), -o.hien, "nghỉ làm, seed " + seed); assert.ok(o.hien <= 0 && (o.t === 0 || o.hien === 0), "seed " + seed);
+  }
 });

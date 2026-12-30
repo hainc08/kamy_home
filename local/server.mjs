@@ -2542,6 +2542,17 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["$('#sh2').onclick=async e=>{if(!e.target.closest('[data-n],[data-y]'))return;", "$('#sh2').onclick=async e=>{const bt=e.target.closest('[data-kpbot]');if(bt){kpKb.bot(BS,L,bt.dataset.kpbot);bsKeep();return bsConfirm()}if(!e.target.closest('[data-n],[data-y]'))return;"],
     ["if(window.kpKb&&t==='out')L=kpKb.chia(BS,L);", "if(window.kpKb&&(t==='out'||t==='ret'))L=kpKb.chia(BS,L);"],
   ],
+  // CR-087: dòng chữ đỏ ở báo cáo khi tháng trong kỳ chưa trả đủ lương (kpLg.nhac ở kamy-luong.js); Báo cáo, Tổng quan thêm Tháng này, Tháng trước; không đổi số nào. Đặt sau kenh_ban, bang_luong.
+  nhac_luong: [
+    ["[[1,'Hôm nay'],[7,'7 ngày'],[30,'30 ngày'],[0,'Tất cả'],[-1,'Chọn ngày…']]).map(", "[[1,'Hôm nay'],[7,'7 ngày'],[30,'30 ngày'],...(id==='rp'||id==='iv'?[[-2,'Tháng này'],[-5,'Tháng trước']]:[]),[0,'Tất cả'],[-1,'Chọn ngày…']]).map("],
+    ["function rngLabel(id){const g=RG[id];", "function rngLabel(id){const g=RG[id];if((id==='rp'||id==='iv')&&(g.d===-2||g.d===-5)){const d=new Date();d.setDate(1);if(g.d===-5)d.setMonth(d.getMonth()-1);return 'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear()+' · '}"],
+    ["const ivLab=()=>(ivInit(),RG.iv.d)===-1?", "const ivLab=()=>[-1,-2,-5].includes((ivInit(),RG.iv.d))?"],
+    ["<tr><td>${x.m}/${x.y}</td><td>${money(x.rev)}</td>", "<tr><td>${x.m}/${x.y}${window.kpLg?kpLg.nhacO(x.y+'-'+String(x.m).padStart(2,'0')):''}</td><td>${money(x.rev)}</td>"],
+    ["window.kpKb&&kpKb.baoCao(from,to);const rows=", "window.kpKb&&kpKb.baoCao(from,to);window.kpLg&&kpLg.baoCao(from,to);const rows="],
+    ["Kết quả kinh doanh · ${esc(ivLab())}</h3>", "Kết quả kinh doanh · ${esc(ivLab())}</h3>${window.kpLg?kpLg.nhac(f,t):''}"],
+    ["<h3 style=\"margin:12px 0 6px\">📈 Lãi</h3>", "<h3 style=\"margin:12px 0 6px\">📈 Lãi</h3>${window.kpLg?kpLg.nhac(...rng('ks')):''}"],
+    ["${esc(rngLabel('br').replace(/ · $/,'')||'Tất cả')}</div><div class=\"kp\">\n <div><b>${x.sold-x.retQ}</b>", "${esc(rngLabel('br').replace(/ · $/,'')||'Tất cả')}</div>${window.kpLg?kpLg.nhac(f,t,ids):''}<div class=\"kp\">\n <div><b>${x.sold-x.retQ}</b>"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.

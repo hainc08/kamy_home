@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 836 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 841 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -172,7 +172,7 @@ File `test/ui/g-tien.mjs`, 20 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| CP-01 | US-LG-01, BR-LG-02, 03, CR-077 | Cao | Chi lương trừ ngày nghỉ | Lương tháng 7.800.000, 26 công | Lương nhân viên → thêm Lan 7.800.000; chấm nghỉ cả ngày 1, 2 tháng trước → Trả lương tháng trước | Một khoản Lương nhân viên 7.200.000 |
+| CP-01 | US-LG-01, BR-LG-02, 03, CR-077 | Cao | Chi lương trừ ngày nghỉ | Lương tháng 7.800.000, 30 công | Lương nhân viên → thêm Lan 7.800.000; chấm nghỉ cả ngày 1, 2 tháng trước → Trả lương tháng trước | Một khoản Lương nhân viên 7.280.000 |
 | CP-02 | BR-LG-03 | Cao | Ghi nhiều hạng mục một lần, chưa trả thì không trừ quỹ | Quỹ 0 | Điền 2 hạng mục 1.000.000 và 500.000, để “Chưa thanh toán” → Lưu; mở 1 khoản → Thanh toán | 2 khoản; quỹ 0; sau khi trả khoản 1.000.000 quỹ −1.000.000 |
 | CP-03 | 4.3 lỗi nhập | Vừa | Chặn chi phí trống và lương thiếu tên | — | Lưu khi chưa điền; rồi thêm nhân viên có lương mà không tên | Hai thông báo đúng, không lưu gì |
 | CP-04 | 4.2 | Cao | Chi đầu tư, góp vốn vào đúng quỹ | Quỹ 0 | Góp vốn 10.000.000 chuyển khoản; chi đầu tư 3.000.000 tiền mặt đã trả | Tiền mặt không đủ nên 3.000.000 tự trừ vào tài khoản (CR-036): ngân hàng 7.000.000, tiền mặt 0; vốn ban đầu 10.000.000 |
@@ -934,7 +934,7 @@ File `test/ui/z-giacn.mjs`, 17 ca.
 | CR-06 | CR-009 B5 | Cao | Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả | Nhân viên Q1 không có quyền Xem báo cáo, Xem khách | Mở chi nhánh, mở một phiếu bán, In tem | Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1 |
 | CR-07 | CR-009 B1 | Vừa | Màn chi nhánh không tràn ngang ở 360 px và trên máy tính | Admin | Mở từng mục của chi nhánh ở 360 px và trên máy tính | Không tràn, nút cao từ 44 px |
 | CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
-| CR-09 | CR-009 D, CR-077 | Cao | Bảng lương riêng từng chi nhánh; trả rồi không trả trùng | Lan làm ở Q1, lương 7.800.000, nghỉ 2 ngày tháng trước | Q1 → Lương, chấm công → tháng trước → Trả lương; mở lương cửa hàng chính | Một khoản 7.200.000 của Q1; thẻ báo Đã trả, không còn nút trả; cửa hàng chính không thấy Lan |
+| CR-09 | CR-009 D, CR-077 | Cao | Bảng lương riêng từng chi nhánh; trả rồi không trả trùng | Lan làm ở Q1, lương 7.800.000, nghỉ 2 ngày tháng trước | Q1 → Lương, chấm công → tháng trước → Trả lương; mở lương cửa hàng chính | Một khoản 7.280.000 của Q1; thẻ báo Đã trả, không còn nút trả; cửa hàng chính không thấy Lan |
 | CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
 | CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
 | CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
@@ -1004,14 +1004,14 @@ File `test/ui/z-laplai.mjs`, 8 ca.
 
 ## Chấm công, tăng ca, trả lương từng người, nghỉ làm (CR-077)
 
-File `test/ui/z-luong.mjs`, 14 ca.
+File `test/ui/z-luong.mjs`, 18 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | LGC-01 | CR-077 | Cao | Chấm công nhiều người một lúc theo ngày; nghỉ hai buổi ghi cả ngày; sang bảng lương tự trừ, tự cộng tăng ca | Ba người, tăng ca 50.000 đ/lần | Ngày 1 tháng này: Sáng chọn Lan, Hoa; Chiều chọn Lan; Tăng ca chọn tất cả; sang Bảng lương | Lan ghi Cả ngày, Hoa ghi Sáng; Lan 7.800.000 − 300.000 + 50.000 |
 | LGC-02 | CR-077 | Cao | Sửa ô của một người; số lần tăng ca trong ngày; bỏ về đi làm đủ | — | Bấm ô Lan ngày 1: nghỉ chiều, tăng ca 2; mở lại chọn đi làm đủ, tăng ca 0 | Lần đầu Chiều +2; lần sau ô trống |
 | LGC-03 | CR-077 | Cao | Tháng trước chưa trả vẫn giữ lại và báo; trả muộn: chi phí vào tháng trước, tiền trừ hôm nay | Ba người chưa trả lương tháng trước | Mở lương, bấm Mở tháng này ở dòng nhắc, trả Lan bằng tiền mặt | Có dòng nhắc 19.500.000; chi phí tháng trước tăng 7.800.000, quỹ cuối tháng trước không đổi, quỹ nay giảm 7.800.000 |
-| LGC-04 | CR-077 | Cao | Sửa chấm công sau khi trả: thẻ báo chênh lệch; trả thiếu thì Trả thêm, trả dư thì Trừ lần sau | Lan nghỉ một ngày tháng trước, đã trả 7.500.000 | Bỏ ngày nghỉ → Trả thêm; chấm nghỉ hai buổi ngày khác → Trừ lần sau; mở tháng này | Thiếu 300.000 trả thêm; dư 300.000 chuyển sang; tháng này còn 7.500.000; tổng chi đúng |
+| LGC-04 | CR-077 | Cao | Sửa chấm công sau khi trả: thẻ báo chênh lệch; trả thiếu trả thêm được ngay, trả dư tự trừ tháng sau | Lan nghỉ một ngày tháng trước, đã trả 7.500.000 | Bỏ ngày nghỉ → Trả thêm; chấm nghỉ hai buổi ngày khác; mở tháng này | Thiếu 300.000 trả thêm; dư 300.000 tự chuyển sang; tháng này còn 7.500.000; tổng chi đúng |
 | LGC-05 | CR-077 | Cao | Nghỉ làm phải trả hết lương tới ngày nghỉ; ẩn khỏi danh sách tháng sau, đi làm lại được | Hoa chưa trả lương tháng trước, tháng này | Hoa → Nghỉ làm từ ngày cuối tháng trước → trả và cho nghỉ; xem tháng này; Đi làm lại | Trả đúng 5.200.000; thẻ ẩn, có nút hiện người đã nghỉ; đi làm lại từ hôm nay |
 | LGC-06 | CR-077 | Cao | Đổi giá tăng ca: xác nhận tại chỗ; từ hôm nay giữ giá các ngày trước, hoặc áp cho cả tháng | Lan tăng ca 2 lần tháng trước, 1 lần hôm nay, giá 50.000 | Đổi giá 80.000 từ hôm nay; xem hai tháng; ở tháng trước đổi 60.000 cho cả tháng | Tháng này 80.000, tháng trước 100.000; sau đó tháng trước 120.000, tháng này vẫn 80.000 |
 | LGC-07 | CR-077 | Cao | Thêm nhân viên chỉ cần tên, lương; xóa phải có mật mã; sửa lương có sẵn phải có mật mã; hủy lần trả tiền về quỹ | — | Thêm Mai 6.000.000; xóa Mai; sửa lương Lan; trả Lan rồi hủy | Thêm, trả không hỏi; xóa, sửa, hủy hỏi mật mã |
@@ -1022,10 +1022,14 @@ File `test/ui/z-luong.mjs`, 14 ca.
 | LGC-12 | CR-077 | Vừa | Phiếu trả lương mở từ danh sách chi phí: không sửa, xóa thẳng, có nút sang màn lương; form chi phí có nút mở màn lương | Đã trả lương Lan | Mở phiếu; bấm Mở Lương nhân viên; mở + Chi phí | Phiếu không có Sửa, Xóa |
 | LGC-13 | CR-077 | Cao | Sao lưu rồi khôi phục: nhân viên, chấm công, ngày công, giá tăng ca, khoản trả lương về đủ | Lan đã trả lương tháng trước | Tạo bản sao lưu; xóa nhân viên, chấm công, cài đặt lương, khoản trả; khôi phục | Bốn phần dữ liệu y như trước |
 | LGC-14 | CR-077 | Cao | Mạng chậm: bấm việc thứ hai khi việc trước chưa ghi xong vẫn được làm; bấm đúp chỉ trả một lần | Máy chủ trả lời chậm 0,8 giây | Trả Lan, bấm đúp; trả Hoa ngay, rồi mở khung Ứng lương của Tú khi chưa ghi xong | Hai khoản, mỗi người một; khung của Tú vẫn mở |
+| LGN-01 | CR-087 | Cao | Báo cáo tháng trước có dòng đỏ nhắc lương chưa trả; trả hết mọi người trong bảng thì dòng đó mất | Hai người chưa trả lương tháng trước | Báo cáo → Tháng trước; bấm Mở bảng lương; trả Lan, trả Hoa; mở lại báo cáo | Dòng đỏ còn 2 người, rồi 1 người, rồi mất; chi phí tháng trước tăng đúng 13.000.000 |
+| LGN-02 | CR-087 | Cao | Đã chốt lương mà trả thiếu: tự cộng vào tháng sau, báo cáo tháng đã chốt không đổi | Lan nghỉ một ngày tháng trước, trả 7.500.000 | Bỏ ngày nghỉ của tháng trước; mở tháng này, trả lương | Tháng này phải trả 8.100.000; chi phí tháng trước giữ 7.500.000; thẻ tháng trước ghi đã cộng vào lần trả khác |
+| LGN-03 | CR-087 | Vừa | Dòng nhắc có ở Tổng quan kinh doanh, Kết sổ và báo cáo của chi nhánh, đúng nơi còn nợ lương | Chỉ chi nhánh Q1 còn người chưa trả lương tháng này | Mở Tổng quan (tất cả), Kết sổ (tháng này), báo cáo Q1, Q2 | Ba màn đầu có dòng nhắc, Q2 không có |
+| LGN-04 | CR-087 | Cao | Ngày công mặc định 30, sửa được | Shop mới, chưa đặt ngày công | Mở bảng lương; đổi ngày công thành 25 | Nghỉ một ngày trừ 300.000, sau khi đổi trừ 360.000 |
 
 ## Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí (CR-079)
 
-File `test/ui/z-luongvai.mjs`, 10 ca.
+File `test/ui/z-luongvai.mjs`, 11 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1039,6 +1043,7 @@ File `test/ui/z-luongvai.mjs`, 10 ca.
 | LV-08 | CR-079 | Vừa | Bán vải: màn chấm công, lương, chi phí không cuộn ngang từ 320 đến 1920 px; chi nhánh xem riêng | Lan ở cửa hàng chính, Mai ở chi nhánh | Đổi khổ màn; mở ở chi nhánh | Chi nhánh chỉ có Mai; không tràn ngang |
 | LV-09 | CR-079 | Cao | Bán vải: sao lưu, xóa toàn bộ rồi khôi phục: nhân viên, chấm công, cài đặt lương, khoản trả về đủ | Có lương, chấm công, khoản đã trả, khoản chưa trả | Đọc bản sao lưu; Xóa hết; khôi phục từ bản đó | Xóa thì hết sạch; khôi phục thì y như trước |
 | LV-10 | CR-079 | Vừa | Bán vải: ghi nhiều khoản một lần để Chưa trả; ghi lương ngoài bảng lương thì hỏi trước | Có Lan trong danh sách nhân viên | Ghi nhiều khoản, chọn Chưa trả; mở Ghi chi phí, chọn Lương | Các khoản chưa trả, quỹ chưa trừ; loại Lương có nút mở bảng lương |
+| LV-11 | CR-087 | Cao | Bán vải: báo cáo tháng có dòng đỏ khi chưa trả đủ lương, trả xong thì mất | Lan lương 9.000.000, tháng này chưa trả | Mở Báo cáo; mở bảng lương từ dòng nhắc, trả Lan; mở lại Báo cáo | Có dòng nhắc rồi mất |
 
 ## CR-059: màn chờ lúc mở app
 
