@@ -5,10 +5,11 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, tmpDir } from "./helpers.mjs";
+import { traHang, laQuan } from "../local/bot.mjs";
 
 const KEY = crypto.randomBytes(32).toString("hex"); // khóa thử, chỉ trong bộ nhớ
 const PRODUCTS = {
-  7732: { code: "7732", name: "Quần jean ống rộng", price: 185000, priceW: 165000, cost: 90000, costPrev: 88000, costLock: true, colors: ["Đen", "Kem"], sizes: ["S", "M"], stock: { "Đen__S": 0, "Đen__M": 5, "Kem__": 7 } },
+  7732: { code: "7732", name: "Quần jean ống rộng", price: 185000, priceW: 165000, cost: 90000, costPrev: 88000, costLock: true, colors: ["Đen", "Kem"], sizes: ["S", "M"], stock: { "Đen__S": 0, "Đen__M": 5, "Kem__": 7 }, specs: " Dài: S 95cm\nVải: cotton " },
   L7670: { code: "L7670", name: "Quần dài", price: 0, priceW: 50000, cost: 40000, colors: ["Nhạt"], stock: { "Nhạt__": 0 } },
   9999: { code: "9999", name: "Quần cũ", price: 1000, stop: { at: 1 }, stock: { "Đen__": 3 } },
   // Màu chỉ có trong stock, tên màu có "__", tồn âm, giá lẻ đồng
@@ -31,18 +32,34 @@ after(() => s?.stop());
 test("tra theo mã: đúng nguyên mẫu, không thừa trường nào, không lưu bộ nhớ đệm", async () => {
   const r = await goi(s.base, "?ma=%207732%20");
   assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("set-cookie"), null);
-  assert.deepEqual(await r.json(), {
-    items: [{ ma: "7732", ten: "Quần jean ống rộng", gia: 185000, mau: [{ mau: "Đen", con: true, size: ["M"] }, { mau: "Kem", con: true, size: [] }] }],
+  const chu = await r.text(); for (const x of ["165000", "90000", "88000"]) assert.ok(!chu.includes(x), "lộ " + x);
+  assert.deepEqual(JSON.parse(chu), {
+    items: [{ ma: "7732", ten: "Quần jean ống rộng", gia: 185000, soMau: 2,
+      mau: [{ mau: "Đen", con: true, size: ["M"] }, { mau: "Kem", con: true, size: [], chuaRoSize: true }],
+      soSize: 2, size: ["S", "M"], thongSo: "Dài: S 95cm\nVải: cotton",
+      soDo: [{ size: "S", bungNgang: "31-32", bungCaVong: "62-64" }, { size: "M", bungNgang: "33-34", bungCaVong: "66-68" }] }],
     them: false,
   });
 });
 test("mã không phân biệt hoa thường, khoảng trắng; chưa có giá lẻ thì gia là null, không thay bằng giá khác", async () => {
-  const want = { items: [{ ma: "L7670", ten: "Quần dài", gia: null, mau: [{ mau: "Nhạt", con: false, size: [] }] }], them: false };
+  const want = { items: [{ ma: "L7670", ten: "Quần dài", gia: null, soMau: 1, mau: [{ mau: "Nhạt", con: false, size: [] }], soSize: null, size: null, thongSo: null }], them: false };
   assert.deepEqual(await hang("?ma=l7670"), want); assert.deepEqual(await hang("?ma=l%2076%2070"), want);
 });
 test("màu chỉ có trong tồn vẫn hiện, tồn âm không tính là còn, size theo thứ tự khai", async () => {
-  assert.deepEqual((await hang("?ma=la1")).items[0], { ma: "LA1", ten: "Váy xòe", gia: 100000, mau: [
+  assert.deepEqual((await hang("?ma=la1")).items[0], { ma: "LA1", ten: "Váy xòe", gia: 100000, soMau: 3, soSize: 3, size: ["S", "M", "L"], thongSo: null, mau: [
     { mau: "Đỏ", con: false, size: [] }, { mau: "Xanh", con: true, size: ["S", "L"] }, { mau: "Kẻ__to", con: true, size: ["M"] }] });
+});
+test("màu, size: bỏ tên rỗng, màu lạ hết hàng; màu có cả size lẫn SL tổng vẫn là chưa rõ size", () => {
+  const x = traHang({ products: { A: { code: "A", name: "Quần", colors: ["Đen"], sizes: ["S"], stock: { "Đen__S": 1, "Đen__": 4, "Lạ__M": 0, "__S": 2, "Đỏ__XL": 1 } } } }, { ma: "A" }).items[0];
+  assert.deepEqual([x.soMau, x.mau, x.soSize, x.size], [2, [{ mau: "Đen", con: true, size: ["S"], chuaRoSize: true }, { mau: "Đỏ", con: true, size: ["XL"] }], 2, ["S", "XL"]]);
+  const y = traHang({ products: { A: { code: "A", colors: [], stock: {}, specs: 5 } } }, { ma: "A" }).items[0];
+  assert.deepEqual(y, { ma: "A", ten: "", gia: null, soMau: null, mau: [], soSize: null, size: null, thongSo: null });
+});
+test("chỉ quần, chân váy mới có số đo; so size bỏ khoảng trắng, hoa thường", () => {
+  for (const n of ["Quần bò", "Quần jean đậm", "quan jean", "CHÂN VÁY xòe", "Quần".normalize("NFD") + " dài"]) assert.equal(laQuan(n), true, n);
+  for (const n of ["", "Áo thun", "Quần áo bộ", "Bộ quần thun", "Đầm", "Váy xòe", "7732"]) assert.equal(laQuan(n), false, n);
+  const x = traHang({ products: { A: { code: "A", name: "Quần", sizes: ["s ", "XXL"] } } }, { ma: "A" }, [{ size: "S", bungNgang: "31", bungCaVong: "62" }]).items[0];
+  assert.deepEqual(x.soDo, [{ size: "s ", bungNgang: "31", bungCaVong: "62" }]);
 });
 test("tìm bỏ dấu, đủ mọi từ, bỏ mã đã dừng kinh doanh", async () => {
   assert.deepEqual(mas(await hang("?tim=quan")), ["7732", "L7670"]);
@@ -57,7 +74,7 @@ test("có cả ma và tim thì dùng ma; ma chỉ có khoảng trắng thì dùn
 test("11 mã khớp: trả 10 mã đầu, them = true; đúng 10 mã thì them = false", async () => {
   const j = await hang("?tim=ao"); assert.equal(j.them, true);
   assert.deepEqual(mas(j), ["AO01", "AO02", "AO03", "AO04", "AO05", "AO06", "AO07", "AO08", "AO09", "AO10"]);
-  const { traHang } = await import("../local/bot.mjs"), { AO11, ...muoi } = PRODUCTS;
+  const { AO11, ...muoi } = PRODUCTS;
   const k = traHang({ products: muoi }, { tim: "ao" }); assert.equal(k.items.length, 10); assert.equal(k.them, false);
 });
 test("sai khóa, thiếu khóa 401; thiếu tham số 400; khác GET 404", async () => {

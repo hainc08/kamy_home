@@ -61,7 +61,7 @@ import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
-import { SHOP_O, SO_DO_GOC, cfSach, cfNhac, cfBot, cfMoi } from "./botcf.mjs";
+import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -2701,7 +2701,7 @@ const server = http.createServer(async (req, res) => {
       if (khoa.length < 32 || req.method !== "GET") return send(res, 404, { error: "not-found" });
       if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
       const ma = (url.searchParams.get("ma") || "").trim(), tim = (url.searchParams.get("tim") || "").trim();
-      return ma || tim ? send(res, 200, traHang(db, { ma, tim })) : send(res, 400, { error: "Thiếu ma hoặc tim" });
+      return ma || tim ? send(res, 200, traHang(db, { ma, tim }, soDoBot(db[BOTCF]?.khach?.data?.soDo))) : send(res, 400, { error: "Thiếu ma hoặc tim" });
     }
     // Bot tải cấu hình, báo trạng thái (CR-081): cùng khóa, cùng thứ tự kiểm như trên
     if (p === "/api/bot/cauhinh" || p === "/api/bot/trangthai") {
