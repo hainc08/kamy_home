@@ -2,7 +2,9 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { startServer, tmpDir, call, seedUsers, newPw, login, mkAcc } from "./helpers.mjs";
-import { xlParse, xlQty, xlCells, xlTemplate } from "../local/tonexcel.mjs";
+import { xlParse, xlQty, xlCells, xlTemplate, xlNew, xlNewTpl, xlFill, xlFillTpl, xlNum, XL_HELP } from "../local/tonexcel.mjs";
+import { save } from "../local/openstock.mjs";
+import { codeBad } from "../local/dupcheck.mjs";
 
 const P = { "AO-01": { code: "AO-01", colors: ["Đen", "Trắng"], sizes: ["S", "M"] }, B2: { code: "B2", colors: ["Be"], sizes: [] }, OLD: { code: "OLD", colors: ["Be"], sizes: ["S"], stop: true } };
 const errs = (r) => r.rows.filter((x) => x.err).map((x) => [x.n, x.err]);
@@ -23,6 +25,39 @@ test("số lượng và file mẫu", () => {
   assert.deepEqual([xlQty("1,200"), xlQty(" 7 "), xlQty(null), xlQty("1.5"), xlQty(2e7)], [{ q: 1200 }, { q: 7 }, { empty: true }, { bad: true }, { bad: true }]);
   const T = xlTemplate(P); assert.deepEqual(T, [["Mã hàng", "Màu", "Size", "Số lượng"], ["AO-01", "Đen", "S", ""], ["AO-01", "Đen", "M", ""], ["AO-01", "Trắng", "S", ""], ["AO-01", "Trắng", "M", ""], ["B2", "Be", "", ""]]);
   assert.equal(xlParse(T, P).rows.length, 0);
+});
+
+/* CR-091: tạo mã mới và điền tồn vải, NVL từ file */
+const T0 = { has: (c) => c === "CU", codeBad }, W0 = { uid: "u", name: "U", edit: true, sell: true, make: true, add: true };
+const luu = (body) => { const r = save({ products: {}, mats: {} }, { a: "save", key: "abcdefgh12", at: 5, ...body }, W0, 10); assert.equal(r.error, undefined); return Object.fromEntries(r.ops.map((o) => [o.c + "/" + o.id, o.data])); };
+test("số có phần lẻ", () => { assert.deepEqual([xlNum("1.200"), xlNum("1,5"), xlNum("1.234,5"), xlNum(90.5), xlNum(""), xlNum("nhiều")], [1200, 1.5, 1234.5, 90.5, null, NaN]); });
+test("tạo mã hàng: gộp dòng cùng mã, dòng có số chỉ một màu một size; server nhận đúng gói", () => {
+  const r = xlNew([["Mã hàng", "Tên hàng", "Màu", "Size", "Số lượng", "Giá vốn", "Giá bán"], ["ao 01", "Áo", "Đen", "S", 20, 90000, "180.000"], ["AO-01", "", "đen", "M", 15], ["QU5", "Quần", "Be, Nâu", "28, 29", "", 1, 2]], "p", T0);
+  assert.deepEqual([r.ok, r.bad, r.codes, r.sum], [3, 0, 2, 35]);
+  assert.deepEqual(r.body.products[0], { code: "AO-01", name: "Áo", price: 180000, cost: 90000, colors: ["Đen"], sizes: ["S", "M"] });
+  const o = luu(r.body); assert.deepEqual(o["products/AO-01"].stock, { "Đen__S": 20, "Đen__M": 15 }); assert.deepEqual([o["products/QU5"].colors, o["products/QU5"].stock], [["Be", "Nâu"], {}]);
+  assert.equal(Object.keys(o).filter((k) => k.startsWith("moves/")).length, 1);
+});
+test("tạo mã vải, mã NVL; chỉ tạo mã không số lượng thì server vẫn nhận", () => {
+  const f = xlNew([["Mã vải", "Tên vải", "Màu", "Số mét", "Số cây", "Giá một mét"], ["K1", "Kaki", "Đen", 250, 3, 45000], ["K1", "", "Be", "90,5", "", ""]], "f", T0), o = luu(f.body);
+  assert.deepEqual([o["mats/K1"].stock, o["mats/K1"].colors, o["mats/K1"].price, o["settings/openstock"].rows[0].cols], [340.5, ["Đen", "Be"], 45000, [{ color: "Đen", m: 250, n: 3 }, { color: "Be", m: 90.5, n: 1 }]]);
+  const m = xlNew([["CUC", "Cúc", "cái", 5000, 300, "x", ""], ["TEM", "Tem", "", "", 150, "", "X"]], "m", T0), q = luu(m.body);
+  assert.deepEqual([q["mats/CUC"].stock, q["mats/CUC"].nvMay, q["mats/CUC"].nvHt, q["mats/TEM"].unit, q["mats/TEM"].nvHt], [5000, true, false, "cái", true]);
+  const k = luu(xlNew([["TEM", "Tem", "", "", 150, "", "x"]], "m", T0).body); assert.equal(k["mats/TEM"].stock, 0);
+});
+test("dòng sai: cả mã đó không nhập, mã khác vẫn nhập", () => {
+  const H = xlNewTpl("p")[0], e = (L, k = "p") => xlNew([xlNewTpl(k)[0], ...L], k, T0).rows.map((r) => r.err || "");
+  const r = xlNew([H, ["A1", "", "Đen", "S", 5], ["A1", "", "Đỏ", "S", -1], ["A2", "", "Đen", "S", 1]], "p", T0); assert.deepEqual([r.ok, r.bad, r.body.products.map((x) => x.code)], [1, 2, ["A2"]]); assert.match(r.rows[0].err, /dòng khác bị sai/);
+  for (const [L, re] of [[["CU", "", "Đen", "S"], /đã có/], [["Áo", "", "Đen", "S"], /không dấu/], [["", "x"], /Thiếu mã/], [["A", "", "", "S"], /Thiếu màu/], [["A", "", "Đen", ""], /Thiếu size/], [["A", "", "Đen, Be", "S", 5], /một màu, một size/], [["A", "", "Đen", "S", 1.5], /số nguyên/], [["A", "", "Đen", "S", 1, "x"], /Giá vốn/]]) assert.match(e([L])[0], re, L.join());
+  assert.match(e([["A", "", "Đen", "S", 1, 5], ["A", "", "Đen", "M", 1, 6]])[1], /khác dòng/); assert.match(e([["N", "", "", 5]], "m")[0], /Đánh x/); assert.match(e([["N", "", "", 5, "", "x"], ["N", "", "", 5, "", "x"]], "m")[1], /Trùng mã/);
+});
+test("điền tồn đầu kỳ vải, NVL đã có; file mẫu và ví dụ đọc lại được", () => {
+  const M = { V1: { code: "V1", name: "Kaki", fab: true, colors: ["Đen", "Be"] }, C1: { code: "C1", name: "Cúc", unit: "cái" } };
+  const t = xlFillTpl("f", M); assert.deepEqual(t, [["Mã vải", "Tên vải", "Màu", "Số mét", "Số cây"], ["V1", "Kaki", "Đen", "", ""], ["V1", "Kaki", "Be", "", ""]]); assert.equal(xlFill(t, "f", M).rows.length, 0);
+  t[1][3] = 100.5; t[1][4] = 2; const r = xlFill([...t, ["v1", "", "be", 10, ""], ["V1", "", "Tím", 5], ["C1", "", "", 5]], "f", M);
+  assert.deepEqual([r.ok, r.bad, r.sum, r.cells], [2, 2, 110.5, { V1: { "Đen": { m: 100.5, n: 2 }, Be: { m: 10, n: 1 } } }]);
+  assert.deepEqual(xlFill([["C1", "", "", "1.500"]], "m", M).cells, { C1: 1500 });
+  for (const k of ["p", "f", "m"]) { const i = XL_HELP[k].findIndex((x) => x[0] === "Ví dụ"); assert.equal(xlNew(XL_HELP[k].slice(i + 1), k, T0).bad, 0, k); assert.equal(xlNew(xlNewTpl(k), k, T0).rows.length, 0); }
 });
 
 const dir = tmpDir(), pw = newPw(), EM = "boss@test.local"; let s, own, nv, no;

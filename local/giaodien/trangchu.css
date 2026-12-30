@@ -1,6 +1,6 @@
 /* Trang chủ, phần đầu màn Kho. Bố cục Trang chủ theo ảnh khách gửi 27/12 (CR-067). */
 .gd #v-kho [hidden]{display:none!important}
-.gd #v-kho[data-gd] .krow3>:is(#knew,#kcst,[data-pdf],#kstg){display:none!important}
+.gd #v-kho[data-gd] .krow3>:is(#knew,#kpxlk,#kcst,[data-pdf],#kstg){display:none!important}
 .gd #v-kho>.krow3{margin:0!important;gap:0}
 /* Ô lệnh: đính kèm, nói nằm trong ô */
 .gd .bar:not(.big)>.satt,.gd .bar:not(.big)>:is(#qmic,.smic){border:0;background:none;height:52px;width:44px;position:relative;z-index:1}

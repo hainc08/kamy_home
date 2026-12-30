@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 848 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 855 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -616,6 +616,26 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 | AMU-03 | CR-075 | Cao | Chỉ ẩn Vải: sản xuất, nguyên vật liệu vẫn còn; tìm nhanh không ra màn đã ẩn; ẩn Sản xuất kiểu cũ (types prod) vẫn hiểu | Admin | Ẩn vải; tìm nhập vải | Chỉ vải bị ẩn |
 | AMU-04 | CR-075 | Vừa | Nhân viên mở app khi shop đã ẩn: áp ngay từ lần mở đầu | Shop đã ẩn hết | Nhân viên đăng nhập | Không thấy sản xuất |
 
+## Tiêu hao vải/NVL âm và tạo mã từ Excel (CR-091)
+
+File `test/ui/z-catam.mjs`, 13 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
+| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
+| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: báo cắt chưa trừ NVL (CR-068), người cắt và thủ kho báo giống hệt nhau | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem, cúc còn nguyên, trừ lúc giao may; mọi phiếu giống nhau từng trường |
+| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
+| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
+| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
+| CAM-01 | CR-091 | Cao | Công tắc Tiêu hao vải/NVL: tắt thì thiếu vải không lưu được, bật thì lưu, tồn vải âm, tiền vải tính đủ | Trắng còn 1 cây 70 m; cắt 100 Trắng × 1,2 m | Xác nhận khi tắt; bật ở Cài đặt; xác nhận lại, Vẫn lưu; xem mã vải; xóa phiếu | Tắt: báo thiếu 50 m. Bật: cắt âm 50 m, tồn 360 − 120 = 240, màu Trắng −50, tiền vải 120 m; xóa phiếu thì tồn về 360 |
+| CAM-02 | CR-091 | Cao | Bật cắt âm: màu đã hết sạch cây vẫn cắt được, không bắt chọn cây màu khác; một màu còn một màu hết thì cộng đúng | Trắng hết cây, Đen còn 290 m | Cắt 50 Trắng không chọn cây; rồi cắt 50 Đen (chọn cây 100 m) và 10 Trắng | Lần 1 âm 60 m; lần 2 trừ 60 m Đen và âm 12 m Trắng |
+| CAM-03 | CR-091 | Cao | Người cắt tự báo cắt: tắt thì bị chặn khi thiếu vải, bật thì lưu được, tồn âm | Trắng còn 70 m, cắt 80 cái × 1,2 m | Mở phiếu khi tắt; bật rồi mở lại, xác nhận | Tắt: báo thiếu; bật: tồn V1 trừ đủ |
+| TEX-01a | CR-091 | Cao | Màn Kho, Vải, NVL có nút Tạo từ Excel: tải file mẫu, nhập lại file đã điền (giao diện mới) | Chủ shop | Mở từng màn, bấm nút, tải mẫu; điền rồi nhập | Có mã mới, tồn đúng, không có phiếu mua, không nợ |
+| TEX-01b | CR-091 | Cao | Màn Kho, Vải, NVL có nút Tạo từ Excel: tải file mẫu, nhập lại file đã điền (giao diện cũ) | Chủ shop | Mở từng màn, bấm nút, tải mẫu; điền rồi nhập | Có mã mới, tồn đúng, không có phiếu mua, không nợ |
+| TEX-02 | CR-091 | Cao | Dòng sai báo đỏ và không nhập; mã đã có không bị ghi đè; tồn đầu kỳ vải, NVL điền từ file | Có AO-01, V1, C1 | Nhập file tạo mã có AO-01 và X1; nhập tồn đầu kỳ V1, C1 | Chỉ tạo X1; V1 cộng 50 m, C1 cộng 100 |
+| TEX-03 | CR-091 | Vừa | Nhân viên không có quyền tạo mã, tồn đầu kỳ thì không thấy nút, không đổi được công tắc | Nhân viên bán hàng | Mở Kho; gửi thẳng settings/app | Không có nút; 403 |
+
 ## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
 
 File `test/ui/z-chonlo.mjs`, 15 ca.
@@ -733,16 +753,10 @@ File `test/ui/z-danhba.mjs`, 4 ca.
 
 ## CR-056: màn báo cắt tự chọn lại vải, định mức để trống cho người cắt điền
 
-File `test/ui/z-dinhmuc.mjs`, 11 ca.
+File `test/ui/z-dinhmuc.mjs`, 5 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
-| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
-| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: báo cắt chưa trừ NVL (CR-068), người cắt và thủ kho báo giống hệt nhau | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem, cúc còn nguyên, trừ lúc giao may; mọi phiếu giống nhau từng trường |
-| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
-| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
-| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
 | DM-01 | Yêu cầu 46 | Cao | Người cắt mở phiếu: vải có sẵn, định mức để trống; chưa điền thì không xác nhận được | Phiếu ghi V1, dự tính 1,2 m | Mở phiếu, bấm Tiếp tục khi chưa điền; điền 1,25 rồi xác nhận | Ô định mức trống, có ghi số trước 1,2; báo chưa điền; phiếu lưu định mức 1,25 |
 | DM-02 | Yêu cầu 46 | Cao | Thủ kho cắt lần tiếp theo: tự có vải lần gần nhất; đổi vải thì nhớ vải mới; định mức luôn phải điền | AO-01 đã nhớ vải V1, định mức cũ 1,4 | Tạo phiếu cắt, thêm AO-01; đổi màu Đen sang V2; lưu; mở phiếu khác | V1 tự có; lần sau Đen là V2, Trắng là V1; khi báo cắt định mức trống |
 | DM-03 | Yêu cầu 46 | Cao | Phiếu người cắt tự lập (chưa ghi vải): mở ra vẫn tự có vải đã nhớ | Phiếu không ghi vải; AO-01 nhớ V1 | Người cắt mở phiếu | Hai màu đều có V1, định mức trống |

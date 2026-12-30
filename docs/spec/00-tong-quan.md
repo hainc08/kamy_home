@@ -369,3 +369,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-088 | Chủ shop hủy phiếu nhập hàng ở chi nhánh khi hàng đã bán bớt | `04` mục 4.1c (BR-NCN-05) |
 | CR-089 | Ô thông số sản phẩm cạnh ô vị trí, hiện ở góc trái ảnh | `01` mục 1.2 (BR-SP-18) |
 | CR-090 | Giao sang hoàn thiện chia thêm màu khác | `03` (BR-SX-14) |
+| CR-091 | Bật tắt tiêu hao vải/NVL âm, tạo mã từ file Excel mẫu | `03` (BR-SX-15, BR-SX-16) |

@@ -31,6 +31,7 @@ import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, ca
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
 import { locBad, specBad } from "./vitri.mjs";
 import { mauBad } from "./mauthem.mjs";
+import { amBad, AM_NO } from "./catvai.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
@@ -2571,6 +2572,40 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["take(P_(d.from,l.sua&&!d.s0?k+'~s':k),q)", "take(P_(d.from,l.c0?K(l.code,l.c0):l.sua&&!d.s0?k+'~s':k),q)"],
     ["const up=f14Up(s,code,color,memo,dep+1)", "const up=f14Up(s,code,l.c0&&color!=null?l.c0:color,memo,dep+1)"],
   ],
+  // CR-091: nút Tạo từ Excel ở màn Vải, NVL (kamy-tonexcel.js).
+  tao_tu_excel: [
+    ["window.KPXL={load:()=>xlsLoad(),", "window.KPXL={fabHub:()=>fabHub(),renderInv:()=>renderInv(),load:()=>xlsLoad(),"],
+    ["style=\"width:100%;margin:0 0 8px\">+ Tạo mã vải</button>':''}", "style=\"width:100%;margin:0 0 8px\">+ Tạo mã vải</button>'+(window.kpXl&&kpXl.may('f')?'<div class=\"row\" style=\"margin:0 0 8px\">'+kpXl.nut('f')+'</div>':''):''}"],
+    ["data-imnew>+ Tạo mã NVL</button>", "data-imnew>+ Tạo mã NVL</button>${window.kpXl?kpXl.nut('m'):''}"],
+  ],
+  // CR-091: công tắc Tiêu hao vải/NVL ở Cài đặt (settings/app.cutNeg): thiếu vải vẫn xác nhận phiếu cắt. Số mét âm ở matmv.fam[vải][màu], bản cân vải fbal[vải].am. Đặt cuối.
+  cat_am: [
+    ["const FTOL=0.03;", "const FTOL=0.03;\nconst kpAmOn=()=>!!window.__SET?.cutNeg;\nfunction kpAmNeed(f,lines){const per={};for(const c of PRD.codes)per[c]=fabPerOf(c,f);const W=fabPlanCols(lines||fabLinesNow(),f,per,PRD.fcol?.[f]),RS=fabRolls(f),o={};for(const [c,m] of Object.entries(W))if(c&&m>0.0005&&!RS.some(r=>r.color===c&&r.left>0.05))o[c]=m;return{W,o,het:Object.values(W).some(m=>m>0.0005)&&Object.entries(W).every(([c,m])=>!(m>0.0005)||o[c]!=null)}}"],
+    ["const cols=[...new Set(SR.map(r=>r.color))];\n const need={};", "const cols=[...new Set([...SR.map(r=>r.color),...(kpAmOn()?Object.keys(kpAmNeed(f,lines).o):[])])];let amt=0;\n const need={};"],
+    ["if(a>0.0005)short+=a;", "let am=0;if(a>0.0005&&kpAmOn()){am=R3(a);amt+=am;a=0}if(a>0.0005)short+=a;"],
+    ["short:a>0.0005?R3(a):0,left:R3(Math.max(0,pu-us)),n:rr.length}}", "short:a>0.0005?R3(a):0,am,left:R3(Math.max(0,pu-us)),n:rr.length}}"],
+    ["for(const v of Object.values(o))t+=v;t=R3(t);nd=R3(nd);", "for(const v of Object.values(o))t+=v;const tr=R3(t);amt=R3(amt);t=R3(t+amt);nd=R3(nd);"],
+    ["return{map:o,t,need:nd,pulled,left:R3(pulled-t),", "return{map:o,t,am:amt,need:nd,pulled,left:R3(pulled-tr),"],
+    ["${A.short>0.0005?` · <b class=\"pos\">thiếu ${Object.entries(A.pc||{})", "${A.am>0?` · <b class=\"pos\">cắt âm ${Object.entries(A.pc||{}).filter(([,x])=>x.am>0).map(([co,x])=>'màu '+esc(fabColLab(co))+' '+fq(x.am)+' m').join(', ')}</b>`:''}${A.short>0.0005?` · <b class=\"pos\">thiếu ${Object.entries(A.pc||{})"],
+    ["${A.short<=0.0005&&A.over<=0.0005&&A.left<=0.05?' · <b style", "${A.short<=0.0005&&!(A.am>0)&&A.over<=0.0005&&A.left<=0.05?' · <b style"],
+    ["if(A&&A.t>0){act[f]=A.map;const ex=Object.values(fabUncov(fabPlanCols(d.lines,f,per[f],col[f]),A.map,f)).reduce((a,b)=>a+b,0)", "if(A&&A.t>0){act[f]=A.map;if(A.am>0)(F.am=F.am||{})[f]=Object.fromEntries(Object.entries(A.pc).filter(([,x])=>x.am>0).map(([c,x])=>[c,x.am]));const ex=Object.entries(fabUncov(fabPlanCols(d.lines,f,per[f],col[f]),A.map,f)).reduce((a,[c,b])=>a+(A.pc[c]?.am>0?0:b),0)"],
+    ["for(const [c,a0] of Object.entries(un)){let a=a0;", "for(const [c,a0] of Object.entries(un)){if(F.am?.[f]?.[c]>0)continue;let a=a0;"],
+    ["if(x)bc[x.color]=(bc[x.color]||0)+m}for(const c of Object.keys(bc))", "if(x)bc[x.color]=(bc[x.color]||0)+m}for(const [c,m] of Object.entries(F.am?.[f]||{}))bc[c]=(bc[c]||0)+m;for(const c of Object.keys(bc))"],
+    ["a-=t}}}if(Object.keys(al).length)(o.__r=o.__r||{})[f]=al;", "a-=t}}if(a>0.0005&&F&&kpAmOn()){const lf=Math.max(0,+fabCols(f).find(x=>x.color===c)?.left||0),am=Math.round(Math.min(a,Math.max(0,a0-lf))*1000)/1000;if(am>0)((F.am=F.am||{})[f]=F.am[f]||{})[c]=am}}if(Object.keys(al).length)(o.__r=o.__r||{})[f]=al;"],
+    ["const fr=o.__r;delete o.__r;return Object.keys(o).length?{fcol:o,...(fr?{froll:fr}:{})}:{}}", "const fr=o.__r,fam=window.FABCTX?.am;delete o.__r;return Object.keys(o).length?{fcol:o,...(fr?{froll:fr}:{}),...(fam?{fam}:{})}:{}}"],
+    ["const used=rolls.reduce((a,x)=>a+x.used,0),pv=used>0?rolls.reduce((a,x)=>a+x.used*(x.price||0),0)/used:(+m.price||0);", "const used=rolls.reduce((a,x)=>a+x.used,0),n0=!A&&kpAmOn()&&need>0?kpAmNeed(f,lines):null,am0=n0?Math.round(Object.entries(n0.W).reduce((a,[c,v])=>a+Math.max(0,v-Math.max(0,+fabCols(f).find(x=>x.color===c)?.left||0)),0)*1000)/1000:0,am=A?A.am:am0,pv=used+(A?am:0)>0?(rolls.reduce((a,x)=>a+x.used*(x.price||0),0)+(A?am:0)*(+m.price||0))/(used+(A?am:0)):(+m.price||0);"],
+    ["t:A?A.t:0,left:A?A.left:0,short:A?A.short:0,", "t:A?A.t:am0>0?need:0,...(am>0?{am}:{}),left:A?A.left:0,short:A?A.short:0,"],
+    ["${b.short>0.0005?` · <b style=\"color:#dc2626\">thiếu ${fq(b.short)} m</b>`:''}", "${b.am>0?` · <b style=\"color:#dc2626\">cắt âm ${fq(b.am)} m</b>`:''}${b.short>0.0005?` · <b style=\"color:#dc2626\">thiếu ${fq(b.short)} m</b>`:''}"],
+    ["${nr&&b.short<=0.0005&&b.over", "${nr&&!(b.am>0)&&b.short<=0.0005&&b.over"],
+    ["if(+b.short>0.05)F.push({f,code:b.code||f,name:b.name||'',color:'',price,short:Math.round(+b.short*10)/10,", "if(+(b.short||b.am)>0.05)F.push({f,code:b.code||f,name:b.name||'',color:'',price,short:Math.round(+(b.short||b.am)*10)/10,"],
+    ["if(!fabRolls(f).some(r=>r.left>0.05))continue;if(!(PRD.froll?.[f]||[]).length){", "if(!fabRolls(f).some(r=>r.left>0.05))continue;if(!(PRD.froll?.[f]||[]).length&&!(kpAmOn()&&kpAmNeed(f).het)){"],
+    ["function fabColMismatch(f){const RS=fabRolls(f);if(!RS.some(r=>r.left>0.05))return '';", "function fabColMismatch(f){const RS=fabRolls(f);if(!RS.some(r=>r.left>0.05))return '';if(kpAmOn()&&!(PRD.froll?.[f]||[]).length&&kpAmNeed(f).het)return '';"],
+    ["else if(!SC[k])out.push(`Màu <b>", "else if(!SC[k]&&!(kpAmOn()&&!RS.some(r=>norm(r.color)===k&&r.left>0.05)))out.push(`Màu <b>"],
+    ["const W_=[];for(const f of fabSel()){const A=fabAct(f);if(!A)continue;const c=MATS[f].code;", "const W_=[];for(const f of fabSel()){const A=fabAct(f);{const L=A?Object.entries(A.pc).filter(([,x])=>x.am>0).map(([co,x])=>[co,x.need,x.pulled,x.am]):kpAmOn()?Object.entries(kpAmNeed(f).W).map(([co,n])=>{const g=Math.max(0,+fabCols(f).find(x=>x.color===co)?.left||0);return[co,n,g,Math.round((n-g)*1000)/1000]}).filter(x=>x[3]>0.0005):[];if(L.length)W_.push(L.map(([co,n,g,a])=>`Vải <b>${esc(MATS[f].code)}</b> màu <b>${esc(fabColLab(co))}</b>: cần ${fq(n)} m, có ${fq(g)} m → <b class=\"pos\">cắt âm ${fq(a)} m</b>.`).join('<br>')+'<br><span class=\"hint\" style=\"margin:0\">Vẫn lưu được vì shop đang bật Tiêu hao vải/NVL âm ở Cài đặt. Tồn vải sẽ âm phần này, tiền vải vẫn tính đủ vào giá vốn.</span>')}if(!A)continue;const c=MATS[f].code;"],
+    ["<div data-tvs=\"ton\"><h3 style=\"margin:14px 0 8px\">Tồn theo màu</h3>", "<div data-tvs=\"ton\"><h3 style=\"margin:14px 0 8px\">Tồn theo màu</h3>${(()=>{const o={};for(const x of MMV)for(const [c,q] of Object.entries(x.fam?.[id]||{}))o[c]=(o[c]||0)+(+q||0);const L=Object.entries(o).filter(([,q])=>q>0);return L.length?`<div class=\"note\" id=\"kpam\" style=\"margin:0 0 8px\">Đã cắt âm ${L.map(([c,q])=>`<b>${esc(fabColLab(c))} ${fq(Math.round(q*100)/100)} m</b>`).join(', ')}. Tồn đã trừ phần này, nên nhỏ hơn tổng số mét các cây đang còn.</div>`:''})()}"],
+    [" <div class=\"sec\"><h3>Ẩn các mục không dùng</h3>", " <div class=\"sec\" id=\"kpcn\"><h3>Tiêu hao vải/NVL</h3><div class=\"row\" style=\"gap:6px\"><button class=\"chip${X.cutNeg?' on':''}\" data-cneg aria-pressed=\"${!!X.cutNeg}\">${X.cutNeg?'☑':'☐'} Cho phép tiêu hao vải, NVL âm</button></div><div class=\"hint\" style=\"margin:6px 0 0\">Bật: vải không đủ mét vẫn xác nhận được phiếu cắt, tồn vải ghi số âm, tiền vải vẫn tính đủ vào giá vốn. Tắt: thiếu vải thì không xác nhận được phiếu cắt. NVL thiếu thì app chỉ nhắc, không chặn, dù bật hay tắt.</div></div>\n <div class=\"sec\"><h3>Ẩn các mục không dùng</h3>"],
+    ["if('hpall' in d){", "if('cneg' in d){X.cutNeg=!X.cutNeg;draw();return}\n  if('hpall' in d){"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2901,7 +2936,7 @@ const server = http.createServer(async (req, res) => {
         const miss = c === "mprod" || c === "matmv" ? (c === "matmv" || hasRight(u, "m_pay") ? slipStop(c, prev, next) : null) : slipMiss(c, next, db.products)[0]; // không có quyền xem giá thì vẫn giao, nhận được: phiếu chờ người khác điền giá (CR-064)
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
       }
-      if (c === "mprod" && kind !== "del" && !(u.owner && bulk === true) && !isRestore(c, id, next, db)) { const mb = mauBad(next, prev, db); if (mb) return send(res, 422, { error: mb }); } // chia thêm màu (CR-090)
+      if (c === "mprod" && kind !== "del" && !(u.owner && bulk === true) && !isRestore(c, id, next, db)) { const mb = mauBad(next, prev, db); if (mb) return send(res, 422, { error: mb }); if (!prev && amBad(next, db)) return send(res, 422, { error: AM_NO }); } // chia thêm màu (CR-090), cắt âm (CR-091)
       // Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách; sửa phiếu chỉ xét khi đổi tiền hàng, tiền trả, bỏ khách
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const pp = prev && (c === "moves" || c === "bmoves") ? Object.values(db[c === "moves" ? "payments" : "bpays"] || {}).filter((y) => y && y.status !== "deleted" && y[c === "moves" ? "move" : "bmove"] === id).reduce((a, y) => a + (+y.amount || 0), 0) : 0;

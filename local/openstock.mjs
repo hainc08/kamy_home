@@ -76,7 +76,7 @@ function doSave(db, b, who, now) {
   const old = otRows(db), pre = "ot" + key + "_";
   if (old.some((r) => String(r?.id).startsWith(pre))) return { ops: [], done: true }; // bấm lại sau khi mất mạng: đã lưu rồi
   const at = num(b.at); if (!(at > 0) || at > now + 86400000) bad("Ngày tồn đầu kỳ không đúng");
-  const L = arr(b.rows); if (!L.length) bad("Chưa điền số lượng nào"); if (L.length > 2000) bad("Nhiều dòng quá, chia ra lưu làm nhiều lần");
+  const L = arr(b.rows); if (!L.length && !arr(b.products).length && !arr(b.mats).length) bad("Chưa điền số lượng nào"); if (L.length > 2000) bad("Nhiều dòng quá, chia ra lưu làm nhiều lần");
   // Dữ liệu sau khi ghi, dùng để kiểm và tính: bản mới tạo cũng nằm ở đây.
   const V = { products: { ...db.products }, mats: { ...db.mats }, munits: { ...db.munits }, partners: db.partners, msup: db.msup }, touched = new Map();
   const put = (c, id, data) => { V[c][id] = data; touched.set(c + "/" + id, { kind: "set", c, id, data, auto: Object.hasOwn(db[c] || {}, id) }); };
