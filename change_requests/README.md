@@ -139,7 +139,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-086 | Đã merge vào dev — commit 56b8491, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-087 | Đã merge vào dev — commit d9a644c, ngày 30/12/2026 |
 | Chưa xếp đợt | CR-088 | Đã merge vào dev — commit 116a893, ngày 30/12/2026 |
-| Chưa xếp đợt | CR-089 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-089 | Đã merge vào dev — commit 823d022, ngày 30/12/2026 |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

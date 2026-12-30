@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 30/12/2026 (khách đánh số 69)
 - Người yêu cầu: khách hàng
 - Spec đã chốt: `docs/spec/01` mục 1.2 (BR-SP-18)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 823d022, ngày 30/12/2026
 - Liên quan: CR-019 (ô vị trí để hàng)
 
 ## Yêu cầu (nguyên văn)
