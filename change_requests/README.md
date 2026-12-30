@@ -147,8 +147,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 
-- CR-003: quy tắc khóa 15 phút khi sai mật khẩu 5 lần, chờ chủ dự án quyết.
-- CR-003: chưa gửi báo cáo hằng ngày qua email.
+- CR-003: quy tắc khóa 15 phút khi sai mật khẩu 5 lần: đã chốt giữ nguyên (30/12/2026).
+- CR-003: không làm báo cáo hằng ngày qua email (đã chốt 30/12/2026).
 
 ## Mẫu
 

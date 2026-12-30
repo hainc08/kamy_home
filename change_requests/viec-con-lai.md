@@ -24,7 +24,7 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 
 ## Để sau: chờ khách trả lời
 
-- [ ] Sai mật khẩu 5 lần thì khóa đăng nhập tài khoản đó 15 phút: giữ hay đổi; email báo cáo hằng ngày: có cần không (CR-003).
+- [x] Sai mật khẩu 5 lần thì khóa đăng nhập tài khoản đó 15 phút: giữ nguyên; email báo cáo hằng ngày: không cần (CR-003, chốt 30/12/2026).
 
 ## Để sau: làm được ngay khi có yêu cầu
 
