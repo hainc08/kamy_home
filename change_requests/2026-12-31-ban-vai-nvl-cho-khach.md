@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 31/12/2026
 - Người yêu cầu: khách, qua chủ dự án (mục 67)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 87e462f, ngày 31/12/2026
 
 ## Yêu cầu (nguyên văn)
 
