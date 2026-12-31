@@ -104,7 +104,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 1. Màn Phiếu: chọn loại, chọn mã, điền ma trận SL. Trên điện thoại xếp theo BR-PH-23, có tổng của màu và của mã; áp dụng cả phiếu chi nhánh. Chưa có ô nào → "Chưa điền số lượng nào".
 2. Sheet "Kiểm tra trước khi lưu": khách/NCC, dòng hàng, đơn giá, thành tiền, trả ngay, hình thức, ghi chú.
 3. "Tiếp: xem biên lai" → biên lai (nợ trước, nợ sau) → "Xác nhận" → lưu.
-4. Bán (không phải xuất khác) → mở màn in tem (CR-097: Cách in gồm In ngay mở bảng in của máy đúng khổ K80, K58, tem gói hàng 100 mm; Ảnh PNG, PDF trên điện thoại mở bảng Chia sẻ, trên máy tính tải file về; máy nhớ lựa chọn). Tem hóa đơn (CR-098) có mã và màu, không có tên hàng; các size cùng mã, màu, giá gom một dòng; phiếu bán có số tài khoản, ảnh QR, dòng cuối đặt ở Cài đặt, Thông tin cửa hàng. Phiếu đến từ phiếu sắp hàng → đánh dấu pick xong.
+4. Bán (không phải xuất khác) → mở màn in tem (CR-097: Cách in gồm In ngay mở bảng in của máy đúng khổ K80, K58, tem gói hàng 100 mm; Ảnh PNG, PDF trên điện thoại mở bảng Chia sẻ, trên máy tính tải file về; máy nhớ lựa chọn; điện thoại không mở được bảng in thì hiện ảnh tem kèm nút gửi). Tem hóa đơn (CR-098) có mã và màu, không có tên hàng; các size cùng mã, màu, giá gom một dòng; phiếu bán có số tài khoản, ảnh QR, dòng cuối đặt ở Cài đặt, Thông tin cửa hàng. Phiếu đến từ phiếu sắp hàng → đánh dấu pick xong.
 
 Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu được vì kho không đủ (có thể máy khác vừa bán): …". Mất kết nối → "Chưa kết nối dữ liệu". Không có quyền → "Bạn không có quyền này".
 

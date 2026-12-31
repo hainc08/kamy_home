@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 885 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 886 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1005,7 +1005,7 @@ File `test/ui/z-hangcat.mjs`, 6 ca.
 
 ## In tem (CR-097): In ngay mở bảng in đúng khổ giấy; Ảnh, PDF trên điện thoại mở bảng Chia sẻ
 
-File `test/ui/z-intem.mjs`, 6 ca.
+File `test/ui/z-intem.mjs`, 7 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1015,6 +1015,7 @@ File `test/ui/z-intem.mjs`, 6 ca.
 | TEM-04a | CR-098 | Cao | Tem hóa đơn theo mẫu giấy của khách: mã và màu, không có tên hàng, có logo, số tài khoản, ảnh QR chọn trong Cài đặt (phone) | Phiếu bán 7 dòng, đã trả 1.000.000 | Cài đặt → Thông tin cửa hàng → chọn logo, ảnh QR → Lưu; In tem; bỏ ảnh QR → Lưu; in lại | Các size cùng màu gom một dòng; tổng 54 cái, 8.850.000; bằng chữ đúng; QR nằm cuối tem; bỏ ảnh thì tem không còn QR |
 | TEM-04b | CR-098 | Cao | Tem hóa đơn theo mẫu giấy của khách: mã và màu, không có tên hàng, có logo, số tài khoản, ảnh QR chọn trong Cài đặt (pc) | Phiếu bán 7 dòng, đã trả 1.000.000 | Cài đặt → Thông tin cửa hàng → chọn logo, ảnh QR → Lưu; In tem; bỏ ảnh QR → Lưu; in lại | Các size cùng màu gom một dòng; tổng 54 cái, 8.850.000; bằng chữ đúng; QR nằm cuối tem; bỏ ảnh thì tem không còn QR |
 | TEM-05 | CR-098 | Cao | Số tiền bằng chữ đúng; người không được xem tiền thì tem không có giá |  | Đọc các số khó; dựng tem khi không có quyền xem tiền | Đúng cách đọc tiếng Việt |
+| TEM-06 | CR-097 | Cao | Điện thoại lờ lệnh in thì không im lặng: hiện ảnh tem và nút gửi; mở từ màn hình chính iPhone thì mở thẳng bảng Chia sẻ | Điện thoại không mở được bảng in | In tem hóa đơn; in tem gói hàng; mở như app trên iPhone; máy không chia sẻ được file; máy in được bình thường | Luôn thấy tem hoặc bảng Chia sẻ; máy in được thì không hiện gì thêm |
 
 ## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
 

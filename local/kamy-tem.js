@@ -99,20 +99,32 @@ ${m.note ? `<div class="t-sm" style="margin-top:8px;overflow-wrap:anywhere">Ghi 
     window.print();
   }
 
+  // Điện thoại có khi lờ lệnh in, không báo gì: app mở từ màn hình chính iPhone, trình duyệt trong Zalo, Facebook. du() là việc làm thay: tạo ảnh tem.
+  const cham = () => matchMedia("(pointer:coarse)").matches;
+  let chiNut = false; // chỉ hiện tem và nút gửi, không tự mở bảng Chia sẻ (bảng in có thể đang mở)
+  function inTem(html, kind, phong, du) {
+    chiNut = false;
+    if (navigator.standalone === true) return du();
+    let co = false; const nghe = () => { co = true; };
+    addEventListener("beforeprint", nghe, { once: true });
+    inNgay(html, kind, phong);
+    if (cham()) setTimeout(() => { removeEventListener("beforeprint", nghe); if (co) return; don(); chiNut = true; du(); }, cho4() ? 5500 : 1500);
+  }
+  const cho4 = () => [...document.querySelectorAll("#kpin img")].some((i) => !i.complete); // còn đang chờ ảnh tải xong mới in
+
   // true: đã lo xong; false: để app tải file về như cũ.
   async function gui(blob, ten, toast) {
-    if (!matchMedia("(pointer:coarse)").matches || !navigator.canShare) return false;
-    const f = new File([blob], ten, { type: blob.type }), mo = () => navigator.share({ files: [f] });
-    if (!navigator.canShare({ files: [f] })) return false;
-    try { await mo(); return true; } catch (e) {
-      if (e.name === "AbortError") return true;
-      const g = document.getElementById("kptemg");
-      if (e.name !== "NotAllowedError" || !g) return false;
-      // Tạo tem lâu quá thì máy đòi bấm lại một lần nữa mới cho mở bảng Chia sẻ.
-      g.innerHTML = '<button class="btn" style="margin-top:10px;width:100%" data-temgui>Tem đã xong, bấm để gửi sang app máy in</button>';
-      g.firstChild.onclick = (ev) => { ev.stopPropagation(); mo().catch((x) => { if (x.name !== "AbortError") toast("Máy không mở được bảng Chia sẻ", 4000); }); };
-      return true;
-    }
+    const nut = chiNut; chiNut = false;
+    if (!cham()) return false;
+    const f = new File([blob], ten, { type: blob.type }), g = document.getElementById("kptemg"), anh = blob.type === "image/png", mo = () => navigator.share({ files: [f] });
+    const duoc = !!navigator.canShare && navigator.canShare({ files: [f] });
+    if (duoc && !nut) try { await mo(); return true; } catch (e) { if (e.name === "AbortError") return true; }
+    if (!g || (!duoc && !anh)) return false;
+    g.innerHTML = `${duoc ? '<button class="btn" style="margin-top:10px;width:100%" data-temgui>Tem đã xong, bấm để in hoặc gửi</button>' : ""}<div class="kptemn">${duoc ? "Trong bảng hiện ra, chọn In hoặc chọn app của máy in." : "Giữ ngón tay lên ảnh, chọn Lưu ảnh, rồi mở bằng app của máy in. Nếu đang mở trong Zalo, Facebook thì hãy mở bằng Safari hoặc Chrome."}</div>${anh ? '<img alt="Tem đã tạo" style="display:block;margin:10px auto 0;width:min(100%,300px);border:1px solid var(--line)">' : ""}`;
+    if (anh) g.querySelector("img").src = URL.createObjectURL(blob);
+    if (duoc) g.querySelector("[data-temgui]").onclick = (ev) => { ev.stopPropagation(); mo().catch((x) => { if (x.name !== "AbortError") toast("Máy không mở được bảng Chia sẻ, hãy giữ ngón tay lên ảnh tem để lưu", 5000); }); };
+    g.scrollIntoView({ block: "start" });
+    return true;
   }
-  window.kpTem = { bill, docSo, gom, thuNho, cach, chon, doi, in: inNgay, gui };
+  window.kpTem = { bill, docSo, gom, thuNho, cach, chon, doi, in: inTem, gui };
 })();

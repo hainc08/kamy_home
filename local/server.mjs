@@ -2266,7 +2266,7 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
   in_tem: [
     ["<label class=\"f\">Kiểu file</label><div class=\"seg\" id=\"temfm\"><button data-fm=\"pdf\" class=\"${T.fmt==='pdf'?'on':''}\">PDF</button><button data-fm=\"png\" class=\"${T.fmt==='png'?'on':''}\">Ảnh PNG</button></div><div class=\"hint\" style=\"margin:4px 2px 0\">PDF: in qua AirPrint. Ảnh: mở bằng app của máy in nhiệt Bluetooth.</div>", "${kpTem.chon(T)}"],
     ["if(b.dataset.sz||b.dataset.fm){const T2=LS.get('tem',{sz:'k80',fmt:'pdf'});if(b.dataset.sz)T2.sz=b.dataset.sz;if(b.dataset.fm)T2.fmt=b.dataset.fm;", "if(b.dataset.sz||b.dataset.w){const T2=LS.get('tem',{sz:'k80',fmt:'pdf'});if(b.dataset.sz)T2.sz=b.dataset.sz;if(b.dataset.w){T2.w=b.dataset.w;kpTem.doi(T2.w)}"],
-    ["return temSave(m,b.dataset.tem==='gl'?'gl':T2.sz,T2.fmt)", "const k=b.dataset.tem==='gl'?'gl':T2.sz,w=kpTem.cach(T2);return w==='in'?kpTem.in(k==='gl'?temLabel(m):temBill(m),k,k!=='gl'&&m.type==='out'):temSave(m,k,w)"],
+    ["return temSave(m,b.dataset.tem==='gl'?'gl':T2.sz,T2.fmt)", "const k=b.dataset.tem==='gl'?'gl':T2.sz,w=kpTem.cach(T2);return w==='in'?kpTem.in(k==='gl'?temLabel(m):temBill(m),k,k!=='gl'&&m.type==='out',()=>temSave(m,k,'png')):temSave(m,k,w)"],
     ["window.__lastPdf=blob;await downloads.save({filename:fn,data:blob});toast('Đã lưu tem.", "window.__lastPdf=blob;if(await kpTem.gui(blob,fn,toast))return;await downloads.save({filename:fn,data:blob});toast('Đã lưu tem."],
   ],
   // CR-098: tem hóa đơn theo mẫu giấy của khách (kpTem.bill), ảnh QR tài khoản; chọn logo trước đây không lưu được vì upload chỉ trả id.
