@@ -869,7 +869,7 @@ def test_vong_lap_tai_cau_hinh_ca_khi_khong_co_tin(gia, db, kamy_on, monkeypatch
     assert len(gia.goi_cauhinh) == 1 and len(gia.trang_thai) == 1
 
 
-# ---------- Số đo, hàng lỗi, mặc cả (CR-092) ----------
+# ---------- Số đo, hàng lỗi, mặc cả (CR-096) ----------
 
 SO_DO = [{"size": "S", "bungNgang": "31-32", "bungCaVong": "62-64"}]
 

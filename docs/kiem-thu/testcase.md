@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 840 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 879 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -172,7 +172,7 @@ File `test/ui/g-tien.mjs`, 20 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| CP-01 | US-LG-01, BR-LG-02, 03, CR-077 | Cao | Chi lương trừ ngày nghỉ | Lương tháng 7.800.000, 26 công | Lương nhân viên → thêm Lan 7.800.000; chấm nghỉ cả ngày 1, 2 tháng trước → Trả lương tháng trước | Một khoản Lương nhân viên 7.200.000 |
+| CP-01 | US-LG-01, BR-LG-02, 03, CR-077 | Cao | Chi lương trừ ngày nghỉ | Lương tháng 7.800.000, 30 công | Lương nhân viên → thêm Lan 7.800.000; chấm nghỉ cả ngày 1, 2 tháng trước → Trả lương tháng trước | Một khoản Lương nhân viên 7.280.000 |
 | CP-02 | BR-LG-03 | Cao | Ghi nhiều hạng mục một lần, chưa trả thì không trừ quỹ | Quỹ 0 | Điền 2 hạng mục 1.000.000 và 500.000, để “Chưa thanh toán” → Lưu; mở 1 khoản → Thanh toán | 2 khoản; quỹ 0; sau khi trả khoản 1.000.000 quỹ −1.000.000 |
 | CP-03 | 4.3 lỗi nhập | Vừa | Chặn chi phí trống và lương thiếu tên | — | Lưu khi chưa điền; rồi thêm nhân viên có lương mà không tên | Hai thông báo đúng, không lưu gì |
 | CP-04 | 4.2 | Cao | Chi đầu tư, góp vốn vào đúng quỹ | Quỹ 0 | Góp vốn 10.000.000 chuyển khoản; chi đầu tư 3.000.000 tiền mặt đã trả | Tiền mặt không đủ nên 3.000.000 tự trừ vào tài khoản (CR-036): ngân hàng 7.000.000, tiền mặt 0; vốn ban đầu 10.000.000 |
@@ -386,7 +386,7 @@ File `test/ui/p-ban.mjs`, 28 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| BAN-01 | CR-017 A, CR-047 | Cao | Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô, mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc |
+| BAN-01 | CR-017 A, CR-047 | Cao | Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô size và 6 ô SL tổng (CR-093), mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc |
 | BAN-02360in | CR-017 A | Cao | Mã 10 size, màn 360, nhập: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-02360out | CR-017 A | Cao | Mã 10 size, màn 360, bán: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-02390in | CR-017 A | Cao | Mã 10 size, màn 390, nhập: đủ size, xuống dòng | Điện thoại rộng 390 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
@@ -630,10 +630,30 @@ File `test/ui/z-botzalo.mjs`, 12 ca.
 | BZ-06 | CR-081 | Cao | 375px: không cuộn ngang, nút cao từ 44px; đóng khi chưa lưu thì hỏi; báo ô quá dài | Bản 1 | Mở ở 375px, xem cả năm thẻ; bật giờ hoạt động; gõ dài quá; đóng → Không → đóng → Đồng ý | Bố cục vừa màn; không mất chữ khi bấm Không; giá cạnh mã hàng được nhắc |
 | BZ-07 | CR-081 | Cao | Người khác lưu trước: Lưu bản của tôi thì giữ chữ mình gõ, bản kia vào Bản trước | Hai người cùng mở bản 1, người kia lưu bản 2 | Lưu → Lưu bản của tôi → Đồng ý | Lên bản 3 theo chữ mình gõ; bản 2 của người kia còn trong Bản trước |
 | BZ-08 | CR-081 | Cao | Nút Quay lại của điện thoại, tải lại trang khi chưa lưu: hỏi trước, không mất chữ | Bản 1 | Gõ phí giao → Quay lại → Không → Quay lại → Đồng ý; mở lại, đóng bằng nút | Khung còn khi bấm Không; chỉ đóng khung bot, Cài đặt vẫn mở; tải lại trang thì trình duyệt hỏi |
-| BZ-09 | CR-092 | Cao | Bảng số đo theo size: có sẵn S, M, L, hiện luôn cả vòng; thêm size, lưu, mở lại còn đủ | Chưa có cấu hình | Mở khung → gõ vòng mông S 45, thêm size XL bụng 37-38, thêm một dòng trống → Lưu; mở lại; xóa hết → Lưu | Cả vòng tự nhân đôi; dòng trống bị bỏ; xóa hết thì lưu bảng rỗng |
-| BZ-10 | CR-092 | Cao | Số đo ghi nhầm cả vòng thì hỏi lại; ghi sai thì báo đúng size; dùng lại bản chưa có bảng thì giữ bảng đang hiện | Bản 1 lưu từ trước khi có bảng số đo | Gõ vòng bụng S 64 → Lưu → Không; gõ 32-31 → Lưu; gõ 30-31 → Lưu; bấm Dùng lại ở bản 1 | Hỏi có phải số cả vòng không, bấm Không thì chưa lưu; báo lỗi ở Size S; bảng vẫn 30-31 |
+| BZ-09 | CR-096 | Cao | Bảng số đo theo size: có sẵn S, M, L, hiện luôn cả vòng; thêm size, lưu, mở lại còn đủ | Chưa có cấu hình | Mở khung → gõ vòng mông S 45, thêm size XL bụng 37-38, thêm một dòng trống → Lưu; mở lại; xóa hết → Lưu | Cả vòng tự nhân đôi; dòng trống bị bỏ; xóa hết thì lưu bảng rỗng |
+| BZ-10 | CR-096 | Cao | Số đo ghi nhầm cả vòng thì hỏi lại; ghi sai thì báo đúng size; dùng lại bản chưa có bảng thì giữ bảng đang hiện | Bản 1 lưu từ trước khi có bảng số đo | Gõ vòng bụng S 64 → Lưu → Không; gõ 32-31 → Lưu; gõ 30-31 → Lưu; bấm Dùng lại ở bản 1 | Hỏi có phải số cả vòng không, bấm Không thì chưa lưu; báo lỗi ở Size S; bảng vẫn 30-31 |
 | BZ-11 | CR-094 | Cao | Câu bot chưa trả lời được: điền câu trả lời rồi Lưu thì thành hỏi đáp và rời danh sách; Bỏ qua thì mất | Bản 1; khách hỏi ship Lào 2 lần, hỏi giặt máy 1 lần, bot đều không biết | Mở Cài đặt; mở khung bot; Trả lời câu ship Lào, điền, Lưu; Bỏ qua câu giặt máy; mở lại | Khung Cài đặt ghi 2 câu; câu hỏi nhiều đứng trước; lưu xong còn 1 câu, có trong Hỏi đáp; bỏ qua xong hết câu |
 | BZ-12 | CR-095 | Cao | Màn chia năm thẻ: chuyển thẻ không mất chữ, một nút Lưu cho cả năm; ô sai ở thẻ khác thì tự mở thẻ đó | Bản 1 | Mở khung; gõ phí giao ở thẻ Shop, sang Cách nói gõ xưng hô quá dài, về Chung → Lưu; sửa lại → Lưu; phím mũi tên trên hàng thẻ | Mỗi lúc chỉ hiện một thẻ; ghi Có thay đổi chưa lưu; Lưu báo lỗi thì mở thẻ Cách nói, con trỏ ở ô sai; lưu đủ cả hai thẻ |
+
+## Tiêu hao vải/NVL âm và tạo mã từ Excel (CR-091)
+
+File `test/ui/z-catam.mjs`, 13 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
+| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
+| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: báo cắt chưa trừ NVL (CR-068), người cắt và thủ kho báo giống hệt nhau | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem, cúc còn nguyên, trừ lúc giao may; mọi phiếu giống nhau từng trường |
+| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
+| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
+| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
+| CAM-01 | CR-091 | Cao | Công tắc Tiêu hao vải/NVL: tắt thì thiếu vải không lưu được, bật thì lưu, tồn vải âm, tiền vải tính đủ | Trắng còn 1 cây 70 m; cắt 100 Trắng × 1,2 m | Xác nhận khi tắt; bật ở Cài đặt; xác nhận lại, Vẫn lưu; xem mã vải; xóa phiếu | Tắt: báo thiếu 50 m. Bật: cắt âm 50 m, tồn 360 − 120 = 240, màu Trắng −50, tiền vải 120 m; xóa phiếu thì tồn về 360 |
+| CAM-02 | CR-091 | Cao | Bật cắt âm: màu đã hết sạch cây vẫn cắt được, không bắt chọn cây màu khác; một màu còn một màu hết thì cộng đúng | Trắng hết cây, Đen còn 290 m | Cắt 50 Trắng không chọn cây; rồi cắt 50 Đen (chọn cây 100 m) và 10 Trắng | Lần 1 âm 60 m; lần 2 trừ 60 m Đen và âm 12 m Trắng |
+| CAM-03 | CR-091 | Cao | Người cắt tự báo cắt: tắt thì bị chặn khi thiếu vải, bật thì lưu được, tồn âm | Trắng còn 70 m, cắt 80 cái × 1,2 m | Mở phiếu khi tắt; bật rồi mở lại, xác nhận | Tắt: báo thiếu; bật: tồn V1 trừ đủ |
+| TEX-01a | CR-091 | Cao | Màn Kho, Vải, NVL có nút Tạo từ Excel: tải file mẫu, nhập lại file đã điền (giao diện mới) | Chủ shop | Mở từng màn, bấm nút, tải mẫu; điền rồi nhập | Có mã mới, tồn đúng, không có phiếu mua, không nợ |
+| TEX-01b | CR-091 | Cao | Màn Kho, Vải, NVL có nút Tạo từ Excel: tải file mẫu, nhập lại file đã điền (giao diện cũ) | Chủ shop | Mở từng màn, bấm nút, tải mẫu; điền rồi nhập | Có mã mới, tồn đúng, không có phiếu mua, không nợ |
+| TEX-02 | CR-091 | Cao | Dòng sai báo đỏ và không nhập; mã đã có không bị ghi đè; tồn đầu kỳ vải, NVL điền từ file | Có AO-01, V1, C1 | Nhập file tạo mã có AO-01 và X1; nhập tồn đầu kỳ V1, C1 | Chỉ tạo X1; V1 cộng 50 m, C1 cộng 100 |
+| TEX-03 | CR-091 | Vừa | Nhân viên không có quyền tạo mã, tồn đầu kỳ thì không thấy nút, không đổi được công tắc | Nhân viên bán hàng | Mở Kho; gửi thẳng settings/app | Không có nút; 403 |
 
 ## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
 
@@ -650,8 +670,8 @@ File `test/ui/z-chonlo.mjs`, 15 ca.
 | NLG-06 | CR-068 | Cao | NVL khai riêng theo màu trừ đúng khâu; xóa rồi khôi phục phiếu giao may thì trừ đúng một lần | Đen thêm 3 chỉ (giao may), Trắng thêm 1 tem (hoàn thiện) | Cắt Đen 10, giao may 10; xóa phiếu giao; khôi phục | Trừ 20 mác, 30 chỉ; xóa thì về đủ; khôi phục trừ lại đúng thế |
 | LO-01a | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (pc) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
 | LO-01b | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (phone) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
-| LO-02 | CR-068 | Cao | Công đoạn: hàng chờ giao đến, tích tất cả rồi bấm tên nhà; không tích thì xem lô của nhà đó | Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25 | Bấm Nhà may; bấm Xưởng May; quay lại, tích tất cả, bấm Xưởng May 2 | Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2 |
-| LO-03 | CR-068 | Cao | Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho | Hai nhà may cùng có hàng chờ giặt | Mở Giặt, tích lô ở hai nhà; xem Giặt A; mở Hoàn thiện | Tích nơi thứ hai thì bỏ nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A |
+| LO-02 | CR-068 | Cao | Công đoạn chỉ có tên các nhà (CR-093): bấm nhà thì xem lô đang cầm; hàng cắt giao từ mục Cắt hàng, tích tất cả rồi bấm tên nhà | Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25 | Bấm Nhà may; bấm Xưởng May; mở Cắt hàng, tích tất cả, bấm Xưởng May 2 | Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2 |
+| LO-03 | CR-068 | Cao | Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho | Hai nhà may cùng có hàng chờ giặt | Mở Xưởng May tích lô, rồi mở Xưởng May 2; xem Giặt A; mở Hoàn thiện | Sang nơi thứ hai thì bỏ tích nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A |
 | LO-04 | CR-082 | Cao | Tích lô một màu: phiếu chỉ có màu đó, nút chuyển hết không lấy màu khác | AO-01: lô Đen 40; lô Trắng 20 cùng mã AO-01L | Tích lô Đen, giao Xưởng May; bấm nút tất cả hai lần; bấm Hiện cả | Chỉ có Đen 40; bấm Hiện cả thì đủ mã, đủ màu |
 | LO-05 | CR-082 | Cao | Trang chủ › Nhập hàng thành phẩm có bước chọn lô, phiếu chỉ hiện lô đã tích | Hoàn Thiện A cầm Đen 9, Trắng 7 | Bấm Nhập hàng thành phẩm; tích lô Trắng; Mở phiếu nhập kho | Hiện danh sách lô; phiếu chỉ có Trắng |
 | LO-06a | CR-082 | Cao | Mở phiếu từ một mã: mã có tên dài hơn không lọt vào | Kho cắt và Xưởng May có cả AO-01 và AO-01L | Giao từng phần AO-01; Nhà may trả hàng AO-01; gõ ô tìm | Chỉ có AO-01; gõ tìm thì vẫn ra AO-01L |
@@ -752,16 +772,10 @@ File `test/ui/z-danhba.mjs`, 4 ca.
 
 ## CR-056: màn báo cắt tự chọn lại vải, định mức để trống cho người cắt điền
 
-File `test/ui/z-dinhmuc.mjs`, 11 ca.
+File `test/ui/z-dinhmuc.mjs`, 5 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| NG-01 | CR-011 | Cao | Người cắt bấm xong thì vải trừ ngay, mọi số giống hệt khi thủ kho báo cắt | Vải V1 còn 360 m, bốn cây hai giá; phiếu 150 cái, 1,2 m mỗi cái | Người cắt báo 98 + 50, vải thừa cộng lại kho; dựng lại dữ liệu, thủ kho báo y như vậy | Tồn vải 360 → 182,4 m; phiếu cắt, phiếu báo cắt, tồn, giá vải, định mức giống nhau từng trường |
-| NG-02 | CR-011 | Cao | Hai loại vải, vải lót chỉ dùng cho một màu, phần thừa ghi hao hụt: vẫn giống hệt thủ kho báo | Màu Đen dùng V1 và vải lót V2, màu Trắng chỉ dùng V1 | Như NG-01, vải thừa chọn Không còn vải: ghi hao hụt | Phiếu trừ vải, phiếu hao hụt, tồn hai loại vải giống nhau từng trường |
-| NG-02b | CR-053 | Cao | Mã có NVL khai riêng theo màu: báo cắt chưa trừ NVL (CR-068), người cắt và thủ kho báo giống hệt nhau | Cúc C1 dùng 5 cái mỗi áo; màu Trắng thêm 2 tem T1 | Người cắt báo Đen 98, Trắng 50; dựng lại dữ liệu, thủ kho báo y như vậy | Tem, cúc còn nguyên, trừ lúc giao may; mọi phiếu giống nhau từng trường |
-| NG-03 | CR-011 | Cao | Lưu phiếu cắt phải chọn người cắt; lưu xong về Bàn giao, người cắt thấy phiếu ngay | Thủ kho tạo phiếu Đen 20; cat1 đang có 1 phiếu | Bấm Lưu khi chưa chọn; chọn cat2 rồi Lưu; tạo phiếu nữa, chọn Tôi tự cắt | Chưa chọn thì không lưu; chọn cat2 thì phiếu hiện ở máy cat2; tự cắt thì không giao ai |
-| NG-04 | CR-011 | Cao | Màn cắt không lộ giá, tiền, nhà cung cấp; chưa chọn vải thì không cho xong | Vải V1 giá 41.234; phiếu có sẵn vải | Đọc chữ ở màn cắt, hộp chọn cây, hộp xác nhận; thử bỏ hết vải rồi bấm Tiếp tục | Không có số tiền nào; bỏ vải thì bị chặn |
-| NG-05 | CR-011 | Cao | Số vải vừa đổi ở máy khác lúc đang xác nhận: không ghi, số đã điền còn nguyên, bấm lại thì được | cat1 đang ở hộp xác nhận | Shop sửa định mức ghi nhớ của mã đúng lúc bấm Xác nhận | Báo xem lại; số 98 còn nguyên; bấm lại thì lưu, vải trừ một lần |
 | DM-01 | Yêu cầu 46 | Cao | Người cắt mở phiếu: vải có sẵn, định mức để trống; chưa điền thì không xác nhận được | Phiếu ghi V1, dự tính 1,2 m | Mở phiếu, bấm Tiếp tục khi chưa điền; điền 1,25 rồi xác nhận | Ô định mức trống, có ghi số trước 1,2; báo chưa điền; phiếu lưu định mức 1,25 |
 | DM-02 | Yêu cầu 46 | Cao | Thủ kho cắt lần tiếp theo: tự có vải lần gần nhất; đổi vải thì nhớ vải mới; định mức luôn phải điền | AO-01 đã nhớ vải V1, định mức cũ 1,4 | Tạo phiếu cắt, thêm AO-01; đổi màu Đen sang V2; lưu; mở phiếu khác | V1 tự có; lần sau Đen là V2, Trắng là V1; khi báo cắt định mức trống |
 | DM-03 | Yêu cầu 46 | Cao | Phiếu người cắt tự lập (chưa ghi vải): mở ra vẫn tự có vải đã nhớ | Phiếu không ghi vải; AO-01 nhớ V1 | Người cắt mở phiếu | Hai màu đều có V1, định mức trống |
@@ -941,7 +955,7 @@ File `test/ui/z-giaban.mjs`, 6 ca.
 
 ## CR-055: trong chi nhánh, sửa mã hàng chỉ còn sửa giá bán của chi nhánh
 
-File `test/ui/z-giacn.mjs`, 17 ca.
+File `test/ui/z-giacn.mjs`, 18 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -953,9 +967,10 @@ File `test/ui/z-giacn.mjs`, 17 ca.
 | CR-06 | CR-009 B5 | Cao | Bán hàng gán vào chi nhánh: mục không có quyền thì ẩn; in tem phiếu chi nhánh có tên chi nhánh, số đã trả | Nhân viên Q1 không có quyền Xem báo cáo, Xem khách | Mở chi nhánh, mở một phiếu bán, In tem | Không có Khách, Thanh toán, Báo cáo; tem ghi Cửa hàng Q1 |
 | CR-07 | CR-009 B1 | Vừa | Màn chi nhánh không tràn ngang ở 360 px và trên máy tính | Admin | Mở từng mục của chi nhánh ở 360 px và trên máy tính | Không tràn, nút cao từ 44 px |
 | CR-08 | CR-009 C, E | Cao | Ghi chi phí cho chi nhánh: lãi ròng chi nhánh và báo cáo tổng cùng giảm đúng số đó, nơi khác không đổi | Q1, Q2 có bán hàng | Chọn Q1 → Chi phí → Ghi chi phí điện 500.000; xem báo cáo từng nơi | Q1 −500.000, tổng −500.000, Q2 và cửa hàng chính không đổi; máy Cửa hàng chi nhánh Q1 thấy khoản này, Q2 không thấy |
-| CR-09 | CR-009 D, CR-077 | Cao | Bảng lương riêng từng chi nhánh; trả rồi không trả trùng | Lan làm ở Q1, lương 7.800.000, nghỉ 2 ngày tháng trước | Q1 → Lương, chấm công → tháng trước → Trả lương; mở lương cửa hàng chính | Một khoản 7.200.000 của Q1; thẻ báo Đã trả, không còn nút trả; cửa hàng chính không thấy Lan |
+| CR-09 | CR-009 D, CR-077 | Cao | Bảng lương riêng từng chi nhánh; trả rồi không trả trùng | Lan làm ở Q1, lương 7.800.000, nghỉ 2 ngày tháng trước | Q1 → Lương, chấm công → tháng trước → Trả lương; mở lương cửa hàng chính | Một khoản 7.280.000 của Q1; thẻ báo Đã trả, không còn nút trả; cửa hàng chính không thấy Lan |
 | CR-10 | CR-009 C3 | Vừa | Phí chuyển hàng tính cho chi nhánh nhận; sửa nơi chịu, lọc theo nơi ở Vốn và chi phí | Một khoản phí chuyển hàng của phiếu nhận Q1, một khoản điện của cửa hàng chính | Xem chi phí Q1; đổi khoản điện sang Q2; lọc Q2 | Phí nằm ở Q1; điện nằm ở Q2; danh sách lọc còn 1 khoản |
 | CR-11 | CR-009 F | Cao | Chi nhánh nhập hàng nhà cung cấp: tồn, nợ, tồn quỹ, giá vốn đúng, Vốn thực tế không đổi | Tài khoản Cửa hàng chi nhánh Q1 được tích quyền nhập hàng, không xem lãi | Nhập 10 cái giá 100.000, trả 400.000; bán hết hàng cũ rồi bán 1 cái; hủy khi đã bán; sửa giá; bỏ phiếu bán rồi hủy | Tồn Q1 +10, quỹ −400.000, nợ +600.000, Vốn thực tế giữ nguyên, kho chính không đổi; giá vốn cái vừa bán 100.000; hủy bị chặn khi đã bán |
+| CR-88 | CR-088 | Cao | Chủ shop hủy phiếu nhập ở chi nhánh khi hàng đã bán bớt: hỏi lại, tồn âm màu đỏ, nợ và quỹ về như chưa nhập | Q1 nhập 10 cái giá 100.000 đã trả 400.000, rồi bán hết tồn cũ và 4 cái của phiếu | Tài khoản Q1 hủy; Chủ shop hủy: Quay lại, rồi Vẫn hủy | Q1 bị chặn. Chủ shop thấy câu hỏi nêu mã, số còn; Quay lại thì phiếu còn nguyên; Vẫn hủy thì tồn Q1 −4, quỹ, nợ NCC về như cũ; giá vốn hàng đã bán giữ 100.000 |
 | CR-12 | CR-009 F1 | Cao | Quyền Chi nhánh nhập hàng nhà cung cấp mặc định tắt, server chặn | Tài khoản Q1 mới tạo; Q2 được tích quyền | Q1 mở trang chủ, gửi thẳng lệnh nhập; Q2 gửi lệnh cho Q1; ghi thẳng, sửa thẳng phiếu | Không có nút; mọi lệnh bị từ chối, dữ liệu không đổi; máy không có quyền không nhận giá nhập, tên nhà cung cấp |
 | CR-13 | CR-009 F | Vừa | Phiếu nhập NCC của chi nhánh ở cửa hàng chính: Sửa phiếu mở đúng phiếu chi nhánh; form không tràn ở 360 px | Admin, Q1 có một phiếu nhập NCC | Mở phiếu ở danh sách của cửa hàng chính, bấm Sửa phiếu; mở form nhập ở 360 px | Mở phiếu ở chi nhánh; form không tràn, nút cao từ 44 px |
 | GCN-01 | Yêu cầu 45 | Cao | Nhân viên chi nhánh sửa mã hàng: chỉ sửa được giá bán, giá mặc định điền sẵn | Nhân viên Q1 có quyền Sửa mã và Đổi giá bán; AO-01 giá lẻ 200.000 | Q1 → AO-01 → Sửa giá bán → 180.000 → Lưu | Ô giá có sẵn 200.000; lưu xong Q1 bán 180.000, cửa hàng chính vẫn 200.000; không thấy giá vốn, màu, size |
@@ -974,6 +989,19 @@ File `test/ui/z-giaodien.mjs`, 5 ca.
 | GD-03 | CR-037 | Cao | Người không được vào Bán vải không thấy dòng Giao diện; người chỉ có Bán vải mở app là vào thẳng, không có nút chuyển | Một Bán hàng, một Chỉ Bán vải | Mỗi người mở app | Đúng phần, không có nút chuyển |
 | GD-04 | CR-037 | Cao | Admin cho một người vào Bán vải ở màn Nhân viên; tạo tài khoản Chỉ Bán vải; bên Bán vải chỉ sửa quyền | Admin ở màn Nhân viên | Chọn vai trò ở khối Phần Bán vải rồi lưu; tạo tài khoản Chỉ Bán vải; sang mục Tài khoản của Bán vải | Lưu đúng; danh sách ghi vai trò Bán vải; bên Bán vải không có nút tạo, khóa, đặt mật khẩu |
 | GD-05 | CR-037 | Cao | Số liệu Bán vải chạy trong Kamyhome bằng đúng bản Kamy vải gốc; bên Kamyhome không đổi | Bộ dữ liệu mẫu của Kamy vải nạp vào phần Bán vải | Mở Bán vải ở cửa hàng chính rồi chi nhánh; so với bộ số chuẩn | Tồn, công nợ, quỹ, vốn, lãi lỗ, lương khớp từng số; dữ liệu Kamyhome giữ nguyên |
+
+## Hàng cắt tồn đầu kỳ: hiện ở Trang chủ, giao đi thì hết ở khu vực cắt (CR-092)
+
+File `test/ui/z-hangcat.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| HC-01a | CR-092 | Cao | Hàng cắt đầu kỳ: nhập ở khâu Cắt, giao hết cho nhà may thì khu vực cắt về 0 (giao diện cũ) | Có Tổ cắt A, chưa có hàng | Nhập tồn đầu kỳ → Đang sản xuất → Cắt hàng → AO-01 Đen 30; giao hết cho Xưởng May | Trang chủ hiện 30 cái cắt xong; giao xong cắt 0, may 30; không ghi thừa |
+| HC-01b | CR-092 | Cao | Hàng cắt đầu kỳ: nhập ở khâu Cắt, giao hết cho nhà may thì khu vực cắt về 0 (giao diện mới) | Có Tổ cắt A, chưa có hàng | Nhập tồn đầu kỳ → Đang sản xuất → Cắt hàng → AO-01 Đen 30; giao hết cho Xưởng May | Trang chủ hiện 30 cái cắt xong; giao xong cắt 0, may 30; không ghi thừa |
+| HC-02 | CR-092 | Cao | Dữ liệu đã nhập sai từ trước tự về đúng khi server khởi động | Đầu kỳ 30 cái ở Tổ cắt A, đã giao 20 cho Xưởng May, phiếu ghi nhầm thừa 20 | Mở app | Cắt còn 10, may 20, tổ cắt 0; tổng giá trị vẫn 1.500.000 |
+| HC-03theu | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (theu) | Đầu kỳ 30 cái ở t1 | Chọn lô, giao sang m1 | Nơi cũ 0, nơi mới 30 |
+| HC-03may | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (may) | Đầu kỳ 30 cái ở m1 | Chọn lô, giao sang g1 | Nơi cũ 0, nơi mới 30 |
+| HC-03giat | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (giat) | Đầu kỳ 30 cái ở g1 | Chọn lô, giao sang h1 | Nơi cũ 0, nơi mới 30 |
 
 ## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
 
@@ -1006,16 +1034,31 @@ File `test/ui/z-khachgiao.mjs`, 6 ca.
 | KG-05 | CR-042, CR-027 (việc nhỏ) | Cao | Nhân viên giao sửa phiếu đúng lúc người duyệt đang mở: báo và không bán theo số cũ | Chủ shop đang duyệt phiếu 2 cái | Nhân viên giao sửa thành 5 cái; chủ shop bấm xác nhận | Báo “vừa sửa phiếu sắp hàng này”, không có đơn bán, kho không đổi |
 | KG-06 | CR-042 câu 2, CR-012 | Cao | Đơn đã giao cho người đi giao: lúc xác nhận cuối cũng ghi được chi phí phát sinh | Phiếu của Chị Hoà giao cho Bạn giao1, đã giao xong 2 cái | Chủ shop mở đơn giao, chi phí 25.000, Xác nhận | Đơn bán 300.000 và một khoản chi 25.000 đã trả |
 
+## CR-086: Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho từng nhân viên sale
+
+File `test/ui/z-laplai.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| LL-01a | CR-086 | Cao | Phiếu chuyển đã hủy: bấm Lập lại phiếu này thì phiếu mới có sẵn hàng (phone) | Phiếu đã hủy: 3 áo S, 2 áo M sang Quận 1, phí 30.000 | Mở phiếu, bấm Lập lại phiếu này; kiểm tra; gửi | Phiếu mới chờ duyệt, kho trừ 3 và 2, không tự ghi phí; phiếu cũ vẫn Đã hủy |
+| LL-01b | CR-086 | Cao | Phiếu chuyển đã hủy: bấm Lập lại phiếu này thì phiếu mới có sẵn hàng (pc) | Phiếu đã hủy: 3 áo S, 2 áo M sang Quận 1, phí 30.000 | Mở phiếu, bấm Lập lại phiếu này; kiểm tra; gửi | Phiếu mới chờ duyệt, kho trừ 3 và 2, không tự ghi phí; phiếu cũ vẫn Đã hủy |
+| LL-02 | CR-086 | Cao | Lập lại: màu, size, mã không còn thì bỏ ra và báo rõ; hết sạch thì không mở phiếu | Phiếu cũ có size XL và mã đã xóa | Lập lại hai phiếu | Phiếu một chỉ còn 3 áo S, báo tên dòng bị bỏ; phiếu hai chỉ báo |
+| LL-03 | CR-086 | Cao | Nút Lập lại theo quyền; khôi phục phiếu chuyển đã hủy thì mở phiếu để lập lại | Phiếu chuyển đi và phiếu trả về đã hủy | Nhân viên Quận 1 mở hai phiếu; Chủ shop mở phiếu trả về, bấm Khôi phục ở phiếu chi nhánh | Nhân viên chi nhánh chỉ lập lại được phiếu trả về; Khôi phục mở đúng phiếu có nút Lập lại |
+| HHS-01 | CR-086 | Cao | Chọn sale có % đặt sẵn: hoa hồng tự tính trên tiền khách phải trả, đi theo giảm giá và số lượng | Mai 5%; áo 200.000 | Bán 3 áo, chọn Mai; giảm 60.000 ngay trong khung; Xong; tăng lên 4 áo; lưu | 30.000, rồi 27.000, lưu 37.000 (5% của 740.000) |
+| HHS-02 | CR-086 | Cao | Số gõ tay thắng số tự tính; đổi sang sale chưa đặt % thì để trống; bấm Lấy theo % thì tính lại | Mai 5%, Lan chưa đặt | Chọn Mai, gõ 50.000, đổi giảm giá; chọn Lan; chọn lại Mai | 50.000 giữ nguyên; bấm nút về 27.000; Lan thì trống; Mai lại 27.000 |
+| HHS-03 | CR-086 | Cao | Màn Bán hàng chưa có hàng: chọn sale trước, vào bước kiểm tra mới ra số; sửa đơn cũ thì giữ số đã ghi | Mai 5% | Chọn Mai, Trả đủ ở màn Bán hàng rồi nhập 3 áo; lưu; đổi % thành 10; sửa đơn lên 4 áo, lưu | Đơn ghi 30.000 đã trả; sửa đơn vẫn 30.000 |
+| HHS-04 | CR-086 | Cao | Đặt % ở danh bạ sale, dùng ngay ở phiếu bán chi nhánh; số sai thì báo | Lan chưa đặt % | Sửa Lan: gõ 150 rồi 2,5; bán 2 áo 150.000 ở Quận 1, chọn Lan | 150 bị báo; Lan 2,5%; hoa hồng 7.500 |
+
 ## Chấm công, tăng ca, trả lương từng người, nghỉ làm (CR-077)
 
-File `test/ui/z-luong.mjs`, 14 ca.
+File `test/ui/z-luong.mjs`, 18 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | LGC-01 | CR-077 | Cao | Chấm công nhiều người một lúc theo ngày; nghỉ hai buổi ghi cả ngày; sang bảng lương tự trừ, tự cộng tăng ca | Ba người, tăng ca 50.000 đ/lần | Ngày 1 tháng này: Sáng chọn Lan, Hoa; Chiều chọn Lan; Tăng ca chọn tất cả; sang Bảng lương | Lan ghi Cả ngày, Hoa ghi Sáng; Lan 7.800.000 − 300.000 + 50.000 |
 | LGC-02 | CR-077 | Cao | Sửa ô của một người; số lần tăng ca trong ngày; bỏ về đi làm đủ | — | Bấm ô Lan ngày 1: nghỉ chiều, tăng ca 2; mở lại chọn đi làm đủ, tăng ca 0 | Lần đầu Chiều +2; lần sau ô trống |
 | LGC-03 | CR-077 | Cao | Tháng trước chưa trả vẫn giữ lại và báo; trả muộn: chi phí vào tháng trước, tiền trừ hôm nay | Ba người chưa trả lương tháng trước | Mở lương, bấm Mở tháng này ở dòng nhắc, trả Lan bằng tiền mặt | Có dòng nhắc 19.500.000; chi phí tháng trước tăng 7.800.000, quỹ cuối tháng trước không đổi, quỹ nay giảm 7.800.000 |
-| LGC-04 | CR-077 | Cao | Sửa chấm công sau khi trả: thẻ báo chênh lệch; trả thiếu thì Trả thêm, trả dư thì Trừ lần sau | Lan nghỉ một ngày tháng trước, đã trả 7.500.000 | Bỏ ngày nghỉ → Trả thêm; chấm nghỉ hai buổi ngày khác → Trừ lần sau; mở tháng này | Thiếu 300.000 trả thêm; dư 300.000 chuyển sang; tháng này còn 7.500.000; tổng chi đúng |
+| LGC-04 | CR-077 | Cao | Sửa chấm công sau khi trả: thẻ báo chênh lệch; trả thiếu trả thêm được ngay, trả dư tự trừ tháng sau | Lan nghỉ một ngày tháng trước, đã trả 7.500.000 | Bỏ ngày nghỉ → Trả thêm; chấm nghỉ hai buổi ngày khác; mở tháng này | Thiếu 300.000 trả thêm; dư 300.000 tự chuyển sang; tháng này còn 7.500.000; tổng chi đúng |
 | LGC-05 | CR-077 | Cao | Nghỉ làm phải trả hết lương tới ngày nghỉ; ẩn khỏi danh sách tháng sau, đi làm lại được | Hoa chưa trả lương tháng trước, tháng này | Hoa → Nghỉ làm từ ngày cuối tháng trước → trả và cho nghỉ; xem tháng này; Đi làm lại | Trả đúng 5.200.000; thẻ ẩn, có nút hiện người đã nghỉ; đi làm lại từ hôm nay |
 | LGC-06 | CR-077 | Cao | Đổi giá tăng ca: xác nhận tại chỗ; từ hôm nay giữ giá các ngày trước, hoặc áp cho cả tháng | Lan tăng ca 2 lần tháng trước, 1 lần hôm nay, giá 50.000 | Đổi giá 80.000 từ hôm nay; xem hai tháng; ở tháng trước đổi 60.000 cho cả tháng | Tháng này 80.000, tháng trước 100.000; sau đó tháng trước 120.000, tháng này vẫn 80.000 |
 | LGC-07 | CR-077 | Cao | Thêm nhân viên chỉ cần tên, lương; xóa phải có mật mã; sửa lương có sẵn phải có mật mã; hủy lần trả tiền về quỹ | — | Thêm Mai 6.000.000; xóa Mai; sửa lương Lan; trả Lan rồi hủy | Thêm, trả không hỏi; xóa, sửa, hủy hỏi mật mã |
@@ -1026,10 +1069,14 @@ File `test/ui/z-luong.mjs`, 14 ca.
 | LGC-12 | CR-077 | Vừa | Phiếu trả lương mở từ danh sách chi phí: không sửa, xóa thẳng, có nút sang màn lương; form chi phí có nút mở màn lương | Đã trả lương Lan | Mở phiếu; bấm Mở Lương nhân viên; mở + Chi phí | Phiếu không có Sửa, Xóa |
 | LGC-13 | CR-077 | Cao | Sao lưu rồi khôi phục: nhân viên, chấm công, ngày công, giá tăng ca, khoản trả lương về đủ | Lan đã trả lương tháng trước | Tạo bản sao lưu; xóa nhân viên, chấm công, cài đặt lương, khoản trả; khôi phục | Bốn phần dữ liệu y như trước |
 | LGC-14 | CR-077 | Cao | Mạng chậm: bấm việc thứ hai khi việc trước chưa ghi xong vẫn được làm; bấm đúp chỉ trả một lần | Máy chủ trả lời chậm 0,8 giây | Trả Lan, bấm đúp; trả Hoa ngay, rồi mở khung Ứng lương của Tú khi chưa ghi xong | Hai khoản, mỗi người một; khung của Tú vẫn mở |
+| LGN-01 | CR-087 | Cao | Báo cáo tháng trước có dòng đỏ nhắc lương chưa trả; trả hết mọi người trong bảng thì dòng đó mất | Hai người chưa trả lương tháng trước | Báo cáo → Tháng trước; bấm Mở bảng lương; trả Lan, trả Hoa; mở lại báo cáo | Dòng đỏ còn 2 người, rồi 1 người, rồi mất; chi phí tháng trước tăng đúng 13.000.000 |
+| LGN-02 | CR-087 | Cao | Đã chốt lương mà trả thiếu: tự cộng vào tháng sau, báo cáo tháng đã chốt không đổi | Lan nghỉ một ngày tháng trước, trả 7.500.000 | Bỏ ngày nghỉ của tháng trước; mở tháng này, trả lương | Tháng này phải trả 8.100.000; chi phí tháng trước giữ 7.500.000; thẻ tháng trước ghi đã cộng vào lần trả khác |
+| LGN-03 | CR-087 | Vừa | Dòng nhắc có ở Tổng quan kinh doanh, Kết sổ và báo cáo của chi nhánh, đúng nơi còn nợ lương | Chỉ chi nhánh Q1 còn người chưa trả lương tháng này | Mở Tổng quan (tất cả), Kết sổ (tháng này), báo cáo Q1, Q2 | Ba màn đầu có dòng nhắc, Q2 không có |
+| LGN-04 | CR-087 | Cao | Ngày công mặc định 30, sửa được | Shop mới, chưa đặt ngày công | Mở bảng lương; đổi ngày công thành 25 | Nghỉ một ngày trừ 300.000, sau khi đổi trừ 360.000 |
 
 ## Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí (CR-079)
 
-File `test/ui/z-luongvai.mjs`, 10 ca.
+File `test/ui/z-luongvai.mjs`, 11 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1043,6 +1090,7 @@ File `test/ui/z-luongvai.mjs`, 10 ca.
 | LV-08 | CR-079 | Vừa | Bán vải: màn chấm công, lương, chi phí không cuộn ngang từ 320 đến 1920 px; chi nhánh xem riêng | Lan ở cửa hàng chính, Mai ở chi nhánh | Đổi khổ màn; mở ở chi nhánh | Chi nhánh chỉ có Mai; không tràn ngang |
 | LV-09 | CR-079 | Cao | Bán vải: sao lưu, xóa toàn bộ rồi khôi phục: nhân viên, chấm công, cài đặt lương, khoản trả về đủ | Có lương, chấm công, khoản đã trả, khoản chưa trả | Đọc bản sao lưu; Xóa hết; khôi phục từ bản đó | Xóa thì hết sạch; khôi phục thì y như trước |
 | LV-10 | CR-079 | Vừa | Bán vải: ghi nhiều khoản một lần để Chưa trả; ghi lương ngoài bảng lương thì hỏi trước | Có Lan trong danh sách nhân viên | Ghi nhiều khoản, chọn Chưa trả; mở Ghi chi phí, chọn Lương | Các khoản chưa trả, quỹ chưa trừ; loại Lương có nút mở bảng lương |
+| LV-11 | CR-087 | Cao | Bán vải: báo cáo tháng có dòng đỏ khi chưa trả đủ lương, trả xong thì mất | Lan lương 9.000.000, tháng này chưa trả | Mở Báo cáo; mở bảng lương từ dòng nhắc, trả Lan; mở lại Báo cáo | Có dòng nhắc rồi mất |
 
 ## CR-059: màn chờ lúc mở app
 
@@ -1067,6 +1115,16 @@ File `test/ui/z-maqr.mjs`, 5 ca.
 | QR-02 | CR-072 | Cao | QR ngân hàng: hiện ngân hàng, số tài khoản, số tiền, nội dung; sao chép đúng số; mã hỏng thì không hiện số | QR chuyển khoản 250.000 đ | Quét; bấm Sao chép; quét mã sai một số | Đủ thông tin; mã hỏng báo lỗi |
 | QR-04 | CR-073 | Cao | QR ngân hàng trên điện thoại: danh sách app ngân hàng, bấm thì chép số tài khoản, link không mang số tài khoản, số tiền; nhớ ngân hàng lần trước; máy tính không hiện | QR chuyển khoản | Quét; bấm Techcombank; quét lại | Đã chép số tài khoản; lần sau Techcombank đứng đầu |
 | QR-03 | CR-072 | Cao | Không cho dùng camera: báo rõ, chọn ảnh có mã vẫn đọc được; mã lạ chỉ hiện chữ; đóng bằng phím Esc | Chặn camera | Mở; chọn ảnh QR lạ có đường link | Hiện chữ, không mở link |
+
+## Giao sang hoàn thiện chia thêm màu (CR-090)
+
+File `test/ui/z-mauthem.mjs`, 3 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| MT-01a | CR-090 | Cao | Giặt trả hoàn thiện: một màu chia ra ba màu, số đang cầm, tiền công, giá vốn đúng (pc) | Giặt A cầm 300 Đậm, giá trị 100.000 một cái | Chọn hoàn thiện; bấm Thêm màu khác, chọn Vừa, Nhạt; điền 100, 120, 80; giá giặt 2.000; xác nhận; hoàn thiện nhập kho 120 Vừa | Danh sách màu ẩn cho tới khi bấm; Giặt A còn 0; hoàn thiện 100 Đậm, 120 Vừa, 80 Nhạt; công 600.000; giá vốn Vừa 102.000 |
+| MT-01b | CR-090 | Cao | Giặt trả hoàn thiện: một màu chia ra ba màu, số đang cầm, tiền công, giá vốn đúng (phone) | Giặt A cầm 300 Đậm, giá trị 100.000 một cái | Chọn hoàn thiện; bấm Thêm màu khác, chọn Vừa, Nhạt; điền 100, 120, 80; giá giặt 2.000; xác nhận; hoàn thiện nhập kho 120 Vừa | Danh sách màu ẩn cho tới khi bấm; Giặt A còn 0; hoàn thiện 100 Đậm, 120 Vừa, 80 Nhạt; công 600.000; giá vốn Vừa 102.000 |
+| MT-02 | CR-090 | Cao | Chỉ hiện khi giao sang hoàn thiện; bỏ chọn màu thì bỏ số; chia quá số thì cảnh báo; xóa rồi khôi phục phiếu đúng số | Giặt A cầm 300 Đậm | Giao nhà may; giao hoàn thiện, chọn Vừa điền 310; bỏ chọn; chọn lại điền 300; lưu; xóa; khôi phục | Giao may không có nút; 310 báo vượt 10; bỏ chọn thì hết số; khôi phục lại 300 Vừa |
 
 ## CR-057: mở app nhanh, nút không nhấp nháy, cập nhật giữa các máy
 
@@ -1301,6 +1359,19 @@ File `test/ui/z-tong.mjs`, 2 ca.
 | TG-01 | CR-007 quy tắc 1–8 | Cao | Thẻ mã và chi tiết mã hiện Đang làm (đã cắt chưa giao + công đoạn), Tổng thực tế, Chờ cắt để riêng | Kho chính 30; phiếu cắt 50 đã cắt 48, giao May 20; phiếu cắt chờ 70; một phiếu cắt đã xóa 999 | Gõ AO-01 ở trang chủ → xem thẻ → mở chi tiết mã | Thẻ: Kho 30 · Đang làm 48 · Chờ cắt 70 · Tổng thực tế 78, nhắc 28 đã cắt chưa giao; chi tiết có bảng theo màu cộng đúng, phiếu đã xóa không tính |
 | TG-02 | CR-007 nơi hiển thị | Vừa | Ô Gõ mã hàng ở khu sản xuất có dòng gọn; bấm số phiếu cắt mở phiếu | Như TT-01 | Sản xuất → gõ AO-01 ở ô Gõ mã hàng; chi tiết mã → bấm phiếu chờ cắt | Gợi ý có dòng Đang làm 48 · Chờ cắt 70; mở được phiếu cắt |
 
+## Mục 72, 73, 74 của khách (CR-093): ô SL tổng tự cộng size, giá 1 cái trên phiếu chi nhánh, tồn theo màu của cửa hàng chính, màn nơi gia công gọn
+
+File `test/ui/z-tongsize.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TSZ-01 | CR-093 mục 73 | Cao | Bán ở cửa hàng chính: gõ size thì ô tổng tự cộng và khóa, gõ tổng thì khóa size; tồn trừ đúng một lần | Đen S 10, M 12; Trắng SL tổng 30 | Đen S 3, M 2; Trắng gõ tổng 4; lưu | Ô tổng Đen hiện 5; phiếu 9 cái; Đen S 7, M 10; Trắng 26 |
+| TSZ-02 | CR-093 mục 73 | Cao | Bán ở chi nhánh: như cửa hàng chính; hộp Kiểm tra và dòng Mã này có giá 1 cái | Q1: Đen S 10, M 12; Trắng SL tổng 30 | Đen S 3, M 2; Trắng gõ tổng 4; giá 200.000; kiểm tra; lưu | Mã này: 9 cái × 200.000 = 1.800.000 đ; bảng có cột Giá 1 cái; tồn trừ đúng một lần |
+| TSZ-03 | CR-093 mục 73 | Cao | Chi nhánh bán hai màu hai giá: dòng Mã này ghi từng giá | Q1 Đen S 10, Trắng S 10 | Đen 2 giá 200.000, Trắng 1 giá riêng 250.000 | 2 cái × 200.000 + 1 cái × 250.000 = 650.000 đ |
+| TSZ-04 | CR-093 mục 74 | Cao | Thẻ mã ở chi nhánh hiện số từng màu của cửa hàng chính | Cửa hàng chính Đen 22, Trắng 30; Q1 Đen 3 | Mở chi nhánh Q1; bấm vào mã | Thẻ có Chi nhánh: Đen 3 và Cửa hàng chính: Đen 22 · Trắng 30; bên trong có bảng màu, size |
+| TSZ-05a | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (phone) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
+| TSZ-05b | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (pc) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
+
 ## Phiếu nhập bằng tệ, giá vốn theo tỷ giá thực trả (CR-022)
 
 File `test/ui/z-tygia.mjs`, 7 ca.
@@ -1385,7 +1456,7 @@ File `test/ui/z-viectu.mjs`, 5 ca.
 
 ## Ô vị trí để hàng trên mã hàng, mỗi nơi một ô, sửa không cần mật mã (CR-019)
 
-File `test/ui/z-vitri.mjs`, 6 ca.
+File `test/ui/z-vitri.mjs`, 9 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1395,6 +1466,9 @@ File `test/ui/z-vitri.mjs`, 6 ca.
 | VT-04 | CR-019 nghiệm thu 5 | Cao | Mất mạng lúc lưu: báo chưa lưu, chữ vừa gõ còn nguyên | Đang mở AO-01 | Ngắt mạng, gõ “Kệ 7”, bấm ra ngoài | Báo chưa lưu được vị trí; ô vẫn ghi “Kệ 7” |
 | VT-05 | CR-019 nghiệm thu 4 | Vừa | Màn rộng 360: ô vị trí nằm dưới ảnh, không che ảnh, không tràn ngang | AO-01 có ảnh, vị trí dài 200 chữ | Mở AO-01 trên màn rộng 360 | Ô vị trí nằm dưới ảnh; trang không cuộn ngang |
 | VT-06 | CR-019 điều 2 (soát lại) | Vừa | Đang gõ dở thì đóng thẻ: vẫn lưu; chữ có dấu cách cuối vẫn nhận cập nhật từ máy khác | Máy A, B cùng mở AO-01 | A gõ “Kệ 8 ” (dấu cách cuối), bấm ra ngoài; B ghi “Kệ 9”; A gõ “Kệ 10” rồi đóng thẻ ngay | A thấy “Kệ 9”; sau khi đóng thẻ, server có “Kệ 10” |
+| VT-07 | CR-089 | Cao | Ghi thông số cạnh ô vị trí: không hỏi mật mã, hiện ngay ở góc trái trên ảnh, tải lại vẫn còn; xóa chữ thì hết | AO-01 có ảnh, chưa có thông số | Mở AO-01, gõ “Vải: cotton”, “Form rộng” vào ô Thông số, bấm ra ngoài; tải lại; xóa trắng ô | Hai dòng nằm gọn trong ảnh ở góc trái trên, bấm vào vẫn mở ảnh; ô vị trí không đổi; xóa trắng thì ảnh sạch |
+| VT-08 | CR-089 | Cao | Mã chưa có ảnh: có thông số thì hiện khung bìa mang mã hàng; nhân viên chi nhánh sửa được, cửa hàng chính thấy ngay | AO-01 chưa có ảnh; nhân viên thuộc Q1 | Nhân viên Q1 ghi thông số; Chủ shop đang mở AO-01 | Hai máy cùng thấy khung bìa có mã AO-01 và thông số |
+| VT-09 | CR-089 | Vừa | Màn rộng 360, thông số dài 300 chữ: chữ không tràn khỏi ảnh, trang không cuộn ngang | AO-01 có ảnh, thông số 300 chữ | Mở AO-01 trên màn rộng 360 | Nhãn nằm gọn trong ảnh |
 
 ## Tồn vải hiện cả yard và mét (CR-039 mục 4); tồn đầu kỳ: tìm mã vải, NVL, nhập từng cây theo yard (CR-040)
 

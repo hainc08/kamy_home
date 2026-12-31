@@ -37,7 +37,7 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
 #brw [data-cnact] :is(.w2,.w3){flex-direction:row;justify-content:center;min-height:56px;gap:10px}#brw [data-cnact] .w2{grid-column:span 2}#brw [data-cnact] .w3{grid-column:1/-1}
 #brw [data-cnact] [data-bnew=out]{grid-column:1/-1;flex-direction:row;justify-content:center;min-height:56px;background:#e11d48;border-color:#e11d48;color:#fff;font-size:17px;font-weight:800;gap:10px}#brw [data-bnew=out] .cni{background:rgba(255,255,255,.22)}
 #brw [data-bnew=pick]{--hc:#0891b2}#brw [data-bnew=ret]{--hc:#d97706}#brw :is([data-bnew=in],[data-bnew=xin],[data-bnew=buy],[data-xlist]){--hc:#059669}#brw [data-bnew=back]{--hc:#9333ea}
-.cnq{font-size:15px;margin-top:3px}.cnq b{font-size:18px}.cnq .z{color:var(--mut)}.cnc{padding:0 12px 10px;font-size:14px;color:var(--mut);flex:1}
+.cnq{font-size:15px;margin-top:3px}.cnq b{font-size:18px}.cnq .z{color:var(--mut)}.cnc b{color:var(--ink)}.cnc .negc b{color:inherit}.cnc>div+div{margin-top:3px}.cnc{padding:0 12px 10px;font-size:14px;color:var(--mut);flex:1}
 .cnb{display:flex;gap:8px;padding:0 12px 12px}.cnb .btn{flex:1;min-height:44px}
 #cnchat{display:flex;flex-direction:column;gap:6px}#cnbox{display:flex;gap:8px;align-items:flex-end;margin-top:10px}#cnbox textarea{flex:1;min-width:0}
 @media(min-width:900px){#ov:has(#brw[data-brv=view],#bsw) .shx{padding-bottom:24px;padding-top:0}.cnnav{position:sticky;top:0;bottom:auto;order:0!important;justify-content:center;border-top:0;border-bottom:1px solid var(--line);margin:0 0 12px}.cnnav button{flex:none;flex-direction:row;min-height:50px;padding:0 18px;font-size:15px;gap:6px}}`;
@@ -140,10 +140,11 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
     const st = C().brStat(id, +d0, Infinity), sell = C().canType("out"), adj = boss() || R("s_count") || R("p_edit");
     const tiles = `<div class="kp nopdf"><div><b>${vn(here.length)}</b><span>mã đang có ở chi nhánh</span></div><div><b>${vn(T)}</b><span>sản phẩm ở chi nhánh</span></div>${R("o_view") ? `<button data-brt="slips"><b>${vn(st.n)}</b><span>bán hôm nay${R("k_view") ? " · " + money(st.rev) : ""}</span></button>` : ""}${R("k_view") ? `<button data-brt="cust"><b class="money pos">${money(st.debt)}</b><span>khách đang nợ</span></button>` : ""}</div>`;
     const card = ({ p, n }) => {
-      const by = {}; for (const [k, v] of Object.entries(S[p.code] || {})) { const c = k.split("__")[0]; by[c] = (by[c] || 0) + v; }
-      const pr = price(id, p), col = Object.entries(by).filter(([, v]) => v);
+      const mau = (o) => { const by = {}; for (const [k, v] of Object.entries(o || {})) { const c = k.split("__")[0]; by[c] = (by[c] || 0) + (+v || 0); } return Object.entries(by).filter(([, v]) => v); };
+      const chu = (X) => X.map(([c, v]) => `<span class="${v < 0 ? "negc" : ""}">${h(c)} <b>${vn(v)}</b></span>`).join(" · "), chinh = mau(p.stock); // màu ở cửa hàng chính (CR-093)
+      const pr = price(id, p), col = mau(S[p.code]);
       return `<article class="tag"><div class="hd" data-brcode="${h(p.code)}"><div class="phw">${C().img(p)}</div><div style="min-width:0"><div class="cd">${h(p.code)}</div><div class="nm">${h(p.name || "")}${pr ? ` · <span style="white-space:nowrap">${money(pr)}</span>` : ""}</div><div class="cnq"><span class="${n < 0 ? "negc" : n ? "" : "z"}">Chi nhánh <b>${vn(n)}</b></span> · Cửa hàng chính <b>${vn(C().total(p))}</b></div></div></div>
-${col.length ? `<div class="cnc">${col.map(([c, v]) => `<span class="${v < 0 ? "negc" : ""}">${h(c)} ${vn(v)}</span>`).join(" · ")}</div>` : '<div class="cnc">Chi nhánh chưa có mã này.</div>'}<div class="cnb nopdf">${sell && n > 0 ? `<button class="btn" data-cnsell="${h(p.code)}">🛒 Bán</button>` : ""}${sell && !mine() && C().total(p) > 0 && n <= 0 ? `<button class="btn g" data-cnget="${h(p.code)}">📥 Lấy từ kho tổng</button>` : ""}${adj ? `<button class="btn g brsua" data-bsadj="${h(p.code)}" style="flex:0 1 auto;background:none;color:inherit;border:1px solid var(--line)" aria-label="Sửa số tồn ${h(p.code)}">Sửa tồn</button>` : ""}</div></article>`;
+<div class="cnc"><div>${col.length ? `Chi nhánh: ${chu(col)}` : "Chi nhánh chưa có mã này."}</div>${chinh.length ? `<div data-cnch>Cửa hàng chính: ${chu(chinh)}</div>` : ""}</div><div class="cnb nopdf">${sell && n > 0 ? `<button class="btn" data-cnsell="${h(p.code)}">🛒 Bán</button>` : ""}${sell && !mine() && C().total(p) > 0 && n <= 0 ? `<button class="btn g" data-cnget="${h(p.code)}">📥 Lấy từ kho tổng</button>` : ""}${adj ? `<button class="btn g brsua" data-bsadj="${h(p.code)}" style="flex:0 1 auto;background:none;color:inherit;border:1px solid var(--line)" aria-label="Sửa số tồn ${h(p.code)}">Sửa tồn</button>` : ""}</div></article>`;
     };
     const cong = !q && window.kpLg?.duoc() ? '<button class="btn g nopdf" data-cnlg style="width:100%;margin:0 0 12px">🕘 <span>Chấm công</span></button>' : "";
     return `${q ? "" : tiles}${cong}<div class="grid">${L.slice(0, more).map(card).join("") || `<div class="empty" style="grid-column:1/-1">${q ? `Không có mã nào khớp “${h(q)}”.` : "Chi nhánh và cửa hàng chính chưa có hàng."}</div>`}</div>${L.length > more ? `<button class="btn g nopdf" data-cnmore style="width:100%;margin-top:12px">Xem thêm ${vn(L.length - more)} mã</button>` : ""}`;
@@ -216,6 +217,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
       r = await go();
     }
     if (r.status === 200) { if (need && window.kpTicket) window.kpTicket.used = Date.now(); return r; }
+    if (r.status === 409 && r.short) return r; // CR-088: Chủ shop được hỏi "Vẫn hủy"
     toast(r.status === 0 ? "Chưa kết nối được server, thử lại sau." : r.status === 401 ? "Phiên đăng nhập đã hết, tải lại trang rồi đăng nhập lại." : r.error && !/^[a-z_-]+$/.test(r.error) ? r.error : "Chưa lưu được, thử lại sau.", 7000);
     return null;
   }
@@ -257,7 +259,11 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
       if ("cnbed" in d) return A().brNew("buy", m.br, { edit: m.id, sup: m.sup, supName: m.supName, lines: m.lines, note: m.note, paid: +m.sPaid || 0, method: m.payM });
       if ("cnbx" in d) {
         if (!(await A().ask(`Hủy phiếu nhập ${vn(qty(m))} cái của <b>${h(m.supName)}</b>? Hàng trừ khỏi tồn chi nhánh, khoản đã trả và nợ của phiếu được bỏ đi. Không khôi phục được.`, "Hủy phiếu"))) return;
-        const r = await api({ a: "cancel", id: m.id }, "hủy phiếu nhập hàng"); if (!r) return;
+        let r = await api({ a: "cancel", id: m.id }, "hủy phiếu nhập hàng"); if (!r) return;
+        if (r.short) {
+          if (!(await A().ask(`Hàng của phiếu đã bán hoặc xuất đi: <b>${h(r.short)}</b>. Vẫn hủy thì tồn chi nhánh âm, hiện màu đỏ, tới khi nhập bù. Hàng đã bán giữ nguyên giá vốn lúc bán. Không khôi phục được.`, "Vẫn hủy"))) return buyDoc(m.id);
+          r = await api({ a: "cancel", id: m.id, force: true }, "hủy phiếu nhập hàng"); if (!r) return;
+        }
         put(m.id, r.doc); toast("Đã hủy phiếu nhập hàng"); buyDoc(m.id);
       }
     };

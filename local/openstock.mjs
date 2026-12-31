@@ -29,10 +29,37 @@ const pcost = (p, color) => Math.max(0, Math.round((+p?.cost || 0) + (+own(p?.cd
 export function holdAt(db, unit, code, color) {
   let q = 0;
   for (const d of Object.values(db.mprod || {})) {
-    for (const l of d.lines || []) if (l.code === code && l.color === color) { if (d.from === unit) q -= +l.qty || 0; if (d.op !== "done" && l.to === unit) q += +l.qty || 0; }
+    for (const l of d.lines || []) if (l.code === code) { if (d.from === unit && (l.c0 || l.color) === color) q -= +l.qty || 0; if (d.op !== "done" && l.to === unit && l.color === color) q += +l.qty || 0; }
     if (d.from === unit) for (const l of d.extra || []) if (l.code === code && l.color === color) q += +l.qty || 0;
   }
   return q;
+}
+// Hàng cắt đầu kỳ nhập trước CR-092 nằm ở tổ cắt, trong khi giao hàng cắt luôn trừ ở CUT: hàng giao rồi vẫn còn, phiếu giao tự ghi "thừa".
+// Chuyển phần đó về CUT và bỏ đúng số thừa ghi nhầm (số cũ giữ ở u0, extra0). Chạy lúc khởi động, xong rồi thì trả mảng rỗng.
+export function catFix(db) {
+  const docs = Object.entries(db.mprod || {}), out = new Set(docs.map(([, d]) => d?.from)), cat = (u) => own(db.munits, u)?.stage === "cat" && !out.has(u), ops = [], moved = {}, D = {}, rows = otRows(db), ed = new Map(rows.map((r) => [r?.mp, +r?.ed || Infinity]));
+  const k = (l) => l.code + "|" + l.color, put = (id, d) => { D[id] = d; };
+  for (const [id, d] of docs) {
+    if (!isOt(d) || !arr(d.lines).some((l) => cat(l.to))) continue;
+    for (const l of d.lines) if (cat(l.to)) moved[k(l)] = (moved[k(l)] || 0) + (+l.qty || 0);
+    put(id, { ...d, lines: d.lines.map((l) => (cat(l.to) ? { ...l, to: "CUT", u0: l.to } : l)) });
+  }
+  const has = {}, ev = docs.map(([id]) => [id, D[id] || db.mprod[id]]).map(([id, d]) => ({ id, d, at: Math.min(+d?.at || 0, ed.get(id) ?? Infinity), o: d?.from === "CUT" ? 1 : 0 })).sort((a, b) => a.at - b.at || a.o - b.o);
+  for (const { id, d } of ev) {
+    if (d?.from === "CUT") {
+      const use = {}; for (const l of arr(d.lines)) { const i = k({ code: l.code, color: l.c0 || l.color }); use[i] = (use[i] || 0) + (+l.qty || 0); }
+      let doi = false; const ex = arr(d.extra).map((l) => {
+        const i = k(l), q = +l.qty || 0, thua = Math.min(Math.max(0, q - Math.max(0, (use[i] || 0) - Math.max(0, has[i] || 0))), Math.max(0, moved[i] || 0));
+        if (thua > 0) { doi = true; moved[i] -= thua; } has[i] = (has[i] || 0) + q - thua; return { ...l, qty: q - thua };
+      }).filter((l) => l.qty > 0);
+      for (const i in use) has[i] = (has[i] || 0) - use[i];
+      if (doi) { const { extra, ...y } = d; put(id, { ...y, ...(ex.length ? { extra: ex } : {}), extra0: extra }); }
+    }
+    if (d?.op !== "done" && d?.op !== "dmg") for (const l of arr(d?.lines)) if (l.to === "CUT") has[k(l)] = (has[k(l)] || 0) + (+l.qty || 0);
+  }
+  for (const id in D) ops.push({ kind: "set", c: "mprod", id, data: D[id] });
+  if (rows.some((r) => r?.k === "sx" && cat(r.unit))) ops.push({ kind: "set", c: "settings", id: "openstock", data: { ...own(db.settings, "openstock"), rows: rows.map((r) => (r?.k === "sx" && cat(r.unit) ? { ...r, unit: "CUT", u0: r.unit } : r)) } });
+  return ops;
 }
 // Ghi thẳng (không qua /api/openstock) mà đụng tới hàng đầu kỳ ở xưởng: phiếu và dòng phải đi cùng nhau. Trả câu báo, "" nếu được.
 export function otBlock(c, prev, next) {
@@ -76,7 +103,7 @@ function doSave(db, b, who, now) {
   const old = otRows(db), pre = "ot" + key + "_";
   if (old.some((r) => String(r?.id).startsWith(pre))) return { ops: [], done: true }; // bấm lại sau khi mất mạng: đã lưu rồi
   const at = num(b.at); if (!(at > 0) || at > now + 86400000) bad("Ngày tồn đầu kỳ không đúng");
-  const L = arr(b.rows); if (!L.length) bad("Chưa điền số lượng nào"); if (L.length > 2000) bad("Nhiều dòng quá, chia ra lưu làm nhiều lần");
+  const L = arr(b.rows); if (!L.length && !arr(b.products).length && !arr(b.mats).length) bad("Chưa điền số lượng nào"); if (L.length > 2000) bad("Nhiều dòng quá, chia ra lưu làm nhiều lần");
   // Dữ liệu sau khi ghi, dùng để kiểm và tính: bản mới tạo cũng nằm ở đây.
   const V = { products: { ...db.products }, mats: { ...db.mats }, munits: { ...db.munits }, partners: db.partners, msup: db.msup }, touched = new Map();
   const put = (c, id, data) => { V[c][id] = data; touched.set(c + "/" + id, { kind: "set", c, id, data, auto: Object.hasOwn(db[c] || {}, id) }); };
@@ -140,11 +167,12 @@ function doSave(db, b, who, now) {
       return add(n, r.k, { mat: r.mat, ...o, price: pr, ...(neg ? { adj: true } : {}) }, q * pr, !neg && !(pr > 0));
     }
     if (r?.k === "sx") {
-      const u = own(V.munits, r.unit); if (!u || u.status === "deleted") bad("Xưởng không còn");
+      const u = r.unit === "CUT" ? { stage: "cat" } : own(V.munits, r.unit); if (!u || u.status === "deleted") bad("Xưởng không còn");
+      const to = u.stage === "cat" ? "CUT" : r.unit; // hàng đã cắt luôn nằm ở kho cắt nháp, phiếu giao đi trừ ở đó (CR-092)
       const per = num(r.per ?? 0); if (!Number.isInteger(per) || per < 0 || per > 1e10) bad("Giá trị một cái không đúng");
       const v = r.np ? 0 : per, code = String(r.code), G = goods(r, code, r.lines, false); if (new Set(G.map((l) => l.color)).size < G.length) bad(`${code}: màu bị lặp`);
-      const mp = slip("mprod", n, { op: "ot", stage: u.stage, from: "", lines: G.map((l) => ({ ...l, to: r.unit, ov: l.qty * v })), wage: 0, ot: pre + n, note: "Tồn đầu kỳ", ...by, at });
-      return add(n, "sx", { unit: r.unit, code, lines: G.map((l) => ({ ...l, cost: v })), mp }, sum(G, (l) => l.qty * v), !(v > 0));
+      const mp = slip("mprod", n, { op: "ot", stage: u.stage, from: "", lines: G.map((l) => ({ ...l, to, ov: l.qty * v })), wage: 0, ot: pre + n, note: "Tồn đầu kỳ", ...by, at });
+      return add(n, "sx", { unit: to, code, lines: G.map((l) => ({ ...l, cost: v })), mp }, sum(G, (l) => l.qty * v), !(v > 0));
     }
     bad("invalid-argument");
   });

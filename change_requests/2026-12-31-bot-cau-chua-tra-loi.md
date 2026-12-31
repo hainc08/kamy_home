@@ -30,4 +30,3 @@ Hai phần đã đề xuất và được đồng ý: danh sách "Câu bot chưa
 - Câu giống nghĩa nhưng khác chữ ("ship Lào không", "gửi sang Lào được không") là hai dòng.
 - App tắt đúng lúc bot gửi thì câu đó không vào danh sách; nhân viên vẫn nhận tin trên Zalo.
 - AI có lúc tự suy từ thông tin shop: đã ghi "toàn quốc" thì một lần bot trả lời luôn là không ship Lào, nên câu đó không vào danh sách.
-- Nhánh `dev` đã dùng số CR-092 cho việc khác: lúc gộp phải đổi số CR-092 của nhánh này, kiểm lại số CR-094.

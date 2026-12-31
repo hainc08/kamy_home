@@ -30,7 +30,7 @@
 .gd .chip>input[data-zi],.gd .chip>input[data-ci]{min-height:42px;min-width:44px!important;text-align:center}.gd .chip>button{min-width:44px!important;min-height:42px!important}.gd .chip small{font-size:13px}
 .gd .kpvkb.kpvkb.kpvkb{min-height:44px;border:1px solid var(--vien-dam);border-radius:6px;background:var(--nen);color:var(--chu);font-size:14px;font-weight:500}.gd .kpvkb.on.on{border-color:var(--ac);background:var(--ac-nhat);color:var(--ac)}
 .gd #kpvk{border-bottom:1px solid var(--vien)}.gd #kpvkbox .r{border:0;border-bottom:1px solid var(--vien);border-radius:0;background:none;padding:12px 0}
-.gd #kplocin{min-height:44px;border:1px solid var(--vien-dam);border-radius:6px}
+.gd :is(#kplocin,#kptsin){min-height:44px;border:1px solid var(--vien-dam);border-radius:6px}
 .gd #mlines .stp>button{width:44px;min-width:36px;height:44px}.gd #mlines .stp>input,.gd #mlines .mx input{min-height:44px;font-weight:600}
 .gd :is(#fabw,#invw,#sh,#prodw) small{font-size:13px}
 .gd .sw{width:44px;height:44px;border-radius:6px}
@@ -75,7 +75,7 @@
 .gd #mlines#mlines :is(.cfb,.cfrb){min-height:44px;border-width:1px;border-radius:6px;font-size:13px;font-weight:600}.gd #mlines#mlines :is(.cfpw,.cfpw *,.cfrb small,.szg span){font-size:13px}.gd #mlines#mlines .cfpw input{width:48px;min-height:44px;border:1px solid var(--vien-dam)}.gd #mlines#mlines .szg input{width:44px;min-width:44px}
 .gd #mlines#mlines .cfb.on{border-color:var(--ac);background:var(--ac-nhat);color:var(--ac)}
 .gd #rcvw [data-rcp]{min-height:44px!important;font-size:14px!important}
-.gd textarea#kplocin{border-style:solid!important}
+.gd textarea:is(#kplocin,#kptsin){border-style:solid!important}
 .gd .frg.frg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}.gd .frg.frg .ib[data-froll]{width:44px!important;height:44px!important}.gd :is(#mlines,#prodw) :is(.frg b,.frh,.hint,.hint small){font-size:13px!important}.gd [data-frpick]{border-style:solid!important;border-width:1px!important;border-color:var(--ac)!important;color:var(--ac)!important;font-weight:500!important}
 @media(max-width:639px){.gd #fabvw .tvt button{padding-inline:6px}}
 /* Các lô ở từng công đoạn (kamy-lo.js, CR-068) */
@@ -86,7 +86,7 @@
 @media(min-width:640px){.gd #loview .loma{display:grid;grid-template-columns:140px minmax(0,1fr)}}
 .gd #loview .los{justify-self:start;padding:1px 8px;border-radius:4px;background:var(--nen-2);font-size:13px;font-weight:600}
 .gd #loview .lot{flex:none;display:grid;gap:2px;padding-right:4px;text-align:right;font-weight:400}.gd #loview .lot b{font-size:16px;font-weight:700;white-space:nowrap}.gd #loview .lot time{font-size:13px;color:var(--chu-2);white-space:nowrap}
-.gd #loview .lonha{border-top:1px solid var(--vien);margin:0 0 8px}.gd #loview .lonha button{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--vien);background:none;color:var(--chu);text-align:left;font-size:16px;font-weight:600}
+.gd #loview .lonha{display:grid;gap:8px;margin:8px 0}.gd #loview .lonha button{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 12px;border:1px solid var(--vien-dam);border-radius:8px;background:var(--nen);color:var(--chu);text-align:left;font-size:18px;font-weight:700}.gd #loview .lonha span{min-width:0;color:var(--chu);overflow-wrap:anywhere}.gd #loview .lonha .cam small{color:var(--chu)}
 .gd #loview .lonha small{font-size:14px;font-weight:400;color:var(--chu-2)}.gd #loview .lonha .ic{width:20px;height:20px;color:var(--chu-3,var(--chu-2))}.gd #loview .lonha button:hover{background:var(--nen-2)}.gd #loview.co .lonha :is(span,.ic){color:var(--ac)}
 .gd #loview #lodem{margin:12px 0 0;font-size:14px}
 /* Máy tính (CR-080): hàng đang cầm ở Tổng quan thành bảng: công đoạn, nơi cầm, mã, màu, số lượng. Hình chuẩn: design/mockups/sx-tong-quan.html */

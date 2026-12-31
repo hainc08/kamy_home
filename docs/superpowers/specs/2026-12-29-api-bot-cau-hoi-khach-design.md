@@ -1,6 +1,6 @@
 # API cho bot trả lời câu khách hay hỏi
 
-Ngày 29/12/2026, nhánh `zalo-bot`. Mã yêu cầu: CR-092 (`dev` đã dùng tới CR-091, xem lại số khi gộp). Đã qua một lượt soát độc lập, sửa ngày 30/12/2026.
+Ngày 29/12/2026, nhánh `zalo-bot`. Mã yêu cầu: CR-096 (`dev` đã dùng tới CR-091, xem lại số khi gộp). Đã qua một lượt soát độc lập, sửa ngày 30/12/2026.
 
 Đổi ngày 30/12/2026 sau khi `dev` có CR-089: không làm ô Chiều dài riêng, bot đọc ô **Thông số** đã có trên mã hàng.
 

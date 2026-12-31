@@ -28,7 +28,7 @@ after(() => s?.stop());
 
 test("khởi động: danh sách lương cũ thành hồ sơ nhân viên, đúng nơi; sửa hạng mục chi phí sau đó không làm chuyển lại", async () => {
   assert.deepEqual(Object.values(rec("emps")).map((e) => [e.name, e.br, e.base[0].v]).sort(), [["Lan", "", 7800000], ["Mai", "b1", 5200000]]);
-  assert.equal(rec("settings").expmulti.mv, 1); await call(own, "/api/set", { c: "settings", id: "expmulti", data: { cats: ["Điện"], emps: [], wd: 26 } }); assert.equal(rec("settings").expmulti.mv, 1);
+  assert.deepEqual(rec("settings").luong.wd, [{ f: "", v: 30 }], "26 là số mặc định cũ (CR-087)"); assert.equal(rec("settings").expmulti.mv, 1); await call(own, "/api/set", { c: "settings", id: "expmulti", data: { cats: ["Điện"], emps: [], wd: 26 } }); assert.equal(rec("settings").expmulti.mv, 1);
 });
 test("thủ kho chấm công được nơi mình, không thấy lương; người bán hàng không thấy danh sách; tắt quyền là hết", async () => {
   const L = id("Lan"), M = id("Mai"), k = await cols(kho.cookie), b = await cols(ban.cookie), n = await cols(cn.cookie), a = await cols(kt.cookie);

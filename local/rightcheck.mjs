@@ -26,7 +26,7 @@ export function needRights(kind, c, id, prev, next, db = {}) {
     case "products": {
       if (add) return [["p_add"]];
       if (del) return [["p_del"]];
-      const stop = ch.delete("stop"), loc = [...ch].filter(isLoc); // vị trí để hàng (CR-019): ai mở được mã ở nơi đó thì ghi được
+      const stop = ch.delete("stop"), loc = [...ch].filter((k) => isLoc(k) || k === "specs"); // vị trí để hàng (CR-019), thông số (CR-089): ai mở được mã ở nơi đó thì ghi được
       loc.forEach((k) => ch.delete(k));
       if (loc.length && !stop && [...ch].every((k) => k === "updatedAt")) return [];
       return [...(stop ? [["p_del"]] : []), ...(!in_(PROD_AUTO) ? [["p_edit"]] : stop && [...ch].every((k) => k === "updatedAt") ? [] : [STOCK]), ...([...ch].some((k) => COST.has(k)) ? [COSTW] : [])];

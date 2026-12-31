@@ -62,6 +62,14 @@ test("gói sai thì từ chối, không ghi gì", () => {
   T.forEach(([st, f], i) => assert.equal(sua(f), st, `ca ${i}: ${f}`));
 });
 
+test("cắt âm (CR-091): chỉ nhận khi Cài đặt đang bật; tồn âm, tiền vải tính đủ; người cắt nhận được công tắc", () => {
+  const am = (db, x = {}) => { const g = goi(db); g.doc.lines[0].qty = 120; Object.assign(g.doc.fbal.V1, { need: 120, t: 120, pulled: 100, left: 0, am: 20, rolls: [{ key: "b1:0:0", color: "Đen", start: 100, used: 100, lost: 0, price: 1 }] }); g.use[0] = { lines: [{ mat: "V1", qty: 120, price: 1 }], froll: { V1: { "b1:0:0": 100 } }, fcol: { V1: { "Đen": 120 } }, fam: { V1: { "Đen": 20 } }, bycode: { A1: { n: 120, m: { V1: 120 } } }, ...x }; return cutDone(db, U, g, id, NOW); };
+  assert.equal(am(DB()).status, 422); const db = DB(); db.settings.app.cutNeg = true; db.mats.V1.stock = 100; assert.equal(cutSnap(db, U, "k1").docs.settings.app.cutNeg, true);
+  const r = am(db), g = (c) => r.ops.find((o) => o.c === c).data; assert.equal(r.error, undefined);
+  assert.deepEqual([g("mats").stock, g("matmv").fam, g("mprod").fbal.V1.am, g("mprod").fbal.V1.t], [-20, { V1: { "Đen": 20 } }, 20, 120]);
+  const gia = Math.round((100 * 40111 + 20 * 41234) / 1.2) / 100; assert.deepEqual([g("matmv").lines[0].price, g("mprod").fbal.V1.price], [gia, gia]);
+  assert.equal(am(db, { fam: { C1: { "Đen": 1 } } }).status, 400);
+});
 test("vải thừa ghi hao hụt: trừ thêm, giá của cây; không dùng quá số còn của cây", () => {
   const db = DB(), g = goi(db), le = (q) => ({ lines: [{ mat: "V1", qty: q }], fle: { reason: "Hao hụt khi cắt", key: "b1:0:0", no: 1, why: "Loang" } });
   const r = cutDone(db, U, { ...g, use: [...g.use, le(52)] }, id, NOW), x = r.ops.filter((o) => o.c === "matmv").at(-1).data;

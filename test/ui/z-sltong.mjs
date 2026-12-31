@@ -18,7 +18,7 @@ tc("SLT-02", "CR-047", "Cao", "Nhập theo size: màu ở SL tổng cộng vào 
   await p.run((o) => T.slip(o), { type: "in", partner: "n1", cells: { "Đen|M": 5, "Trắng|M": 4 }, unit: 100000, paid: 0 }); eq(nz(st(s)), { "Đen__": 35, "Trắng__S": 12, "Trắng__M": 4 }, "tồn");
 });
 for (const [k, d] of [["out", "bán"], ["in", "nhập"]]) tc("SLT-03" + k, "CR-047", "Cao", `Màn ${d}: đủ màu, đủ size, nút − + bấm được, vừa điện thoại 360`, { given: "Đen SL tổng 30; Trắng S 12; Be hết hàng", steps: `Mở màn ${d}, bấm + ở Đen S hai lần, − một lần`, expect: "Mọi size hiện và mở; ô Đen S là 1", seed: base(T30, { colors: ["Đen", "Trắng", "Be"], sizes: ["S", "M", "L", "XL"] }) }, async ({ p }) => {
-  await p.vp(phone); await fill(p, k); const Z = ["S", "M", "L", "XL"], v = await seen(p, "#plines"); eq(v, k === "out" ? [[...Z, ""], Z, Z] : [[...Z, ""], [...Z, "!"], [...Z, ""]], "ô hiện");
+  await p.vp(phone); await fill(p, k); const Z = ["S", "M", "L", "XL"], v = await seen(p, "#plines"); eq(v, [[...Z, ""], [...Z, "!"], [...Z, ""]], "ô hiện");
   const r = await p.run(async () => { const b = T.cell("#plines", "Đen", "S").parentElement.querySelectorAll("button"); b[1].click(); b[1].click(); b[0].click(); await T.sl(150); const q = [...b].map((x) => x.getBoundingClientRect()); return [T.cell("#plines", "Đen", "S").value, document.documentElement.scrollWidth, Math.min(...q.map((x) => x.width)) >= 30, Math.min(...q.map((x) => x.height)) >= 36, Math.max(...T.qa("#plines .stp>button").map((x) => x.getBoundingClientRect().right)) <= 360]; });
   eq(r, ["1", 360, true, true, true], "nút");
 });
@@ -38,7 +38,7 @@ tc("SLT-06", "CR-047", "Cao", "Bán vượt SL tổng: báo số còn của SL t
   const r = await p.run(async () => { await T.sel("#psave"); const t = await T.until(() => /Vượt tồn/.test(T.text("#sh")) && T.text("#sh"), 4000, "cảnh báo"); await T.slipMoney({ unit: 200000 }); await T.slipSave(); return t; }); has(r, /SL tổng.*còn 30, bán 35/, "cảnh báo"); eq(nz(st(s)), { "Đen__": -5, "Trắng__S": 12 }, "tồn");
 });
 tc("SLT-07", "CR-047", "Cao", "Chi nhánh bán, khách trả theo size khi màu ở SL tổng", { given: "Q1 Đen SL tổng 8", steps: "Bán Đen M 3, khách trả Đen S 1", expect: "SL tổng còn 5 rồi 6; đủ size trên màn", seed: { ...base(T30), ...br({ "Đen__": 8 }) } }, async ({ p }) => {
-  await p.vp(phone); await p.run((o) => T.br(o), { type: "out", cells: { "Đen|M": 3 }, price: 200000, dry: true }); eq(await seen(p, "#bsl"), [["S", "M", ""], ["S", "M"]], "ô hiện");
+  await p.vp(phone); await p.run((o) => T.br(o), { type: "out", cells: { "Đen|M": 3 }, price: 200000, dry: true }); eq(await seen(p, "#bsl"), [["S", "M", "!"], ["S", "M", ""]], "ô hiện");
   await p.go?.(); await p.run((o) => T.br(o), { type: "out", cells: { "Đen|M": 3 }, price: 200000 }); eq(await cn(p), { "Đen__": 5 }, "bán"); await p.run((o) => T.br(o), { type: "ret", cells: { "Đen|S": 1 }, price: 200000 }); eq(await cn(p), { "Đen__": 6 }, "trả");
 });
 tc("SLT-08", "CR-047, CR-004", "Cao", "Chuyển sang chi nhánh theo size, mỗi nơi tính theo cách đang để", { given: "Kho Đen SL tổng 30, Q1 Đen S 2", steps: "Chuyển Đen S 10, hai bên xác nhận", expect: "Kho SL tổng 20, Q1 Đen S 12", seed: { ...base(T30), ...br({ "Đen__S": 2 }) } }, async ({ s, p }) => {

@@ -21,7 +21,7 @@ export const xtOn = (env) => { const v = String(env.KAMY_XOA_THU ?? "").trim(); 
 export function holds(db) {
   const H = {}, add = (u, l, v) => { if (!u || u === "KHO" || u === "LOSS" || !v) return; const a = ((H[u] ||= {})[l.code] ||= {}); a[l.color] = (a[l.color] || 0) + v; };
   for (const d of Object.values(db.mprod || {})) {
-    for (const l of d.lines || []) { const q = +l.qty || 0; if (d.from) add(d.from, l, -q); if (d.op !== "done") add(l.to, l, q); }
+    for (const l of d.lines || []) { const q = +l.qty || 0; if (d.from) add(d.from, l.c0 ? { ...l, color: l.c0 } : l, -q); if (d.op !== "done") add(l.to, l, q); }
     if (d.from) for (const l of d.extra || []) add(d.from, l, +l.qty || 0);
   }
   return H;

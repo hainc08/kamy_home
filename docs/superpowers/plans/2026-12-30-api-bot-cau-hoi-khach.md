@@ -1,4 +1,4 @@
-# Bot trả lời câu khách hay hỏi (CR-092) Implementation Plan
+# Bot trả lời câu khách hay hỏi (CR-096) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -82,7 +82,7 @@ Expected: FAIL, thiếu `soDoBot`
 Run: `node --test test/botcf.test.mjs`
 Expected: PASS hết
 
-- [ ] **Step 5: Commit** `CR-092: bảng số đo theo size trong cấu hình bot`
+- [ ] **Step 5: Commit** `CR-096: bảng số đo theo size trong cấu hình bot`
 
 ### Task 2: API tra hàng trả đủ màu, size, thông số, số đo
 
@@ -136,7 +136,7 @@ Expected: FAIL, thiếu `laQuan`, `soMau`
 Run: `node --test test/bot-api.test.mjs && npm test`
 Expected: PASS hết
 
-- [ ] **Step 5: Commit** `CR-092: API tra hàng trả số màu, số size, thông số, số đo`
+- [ ] **Step 5: Commit** `CR-096: API tra hàng trả số màu, số size, thông số, số đo`
 
 ### Task 3: Bảng số đo trong Cài đặt → Bot Zalo
 
@@ -168,7 +168,7 @@ Mục "Số đo theo size" đặt ngay trước "Hỏi đáp", lời dẫn: "Đ�
 Run: `node test/ui/run.mjs BZ- && node test/ui/run.mjs BZ- --gd=moi`
 Expected: PASS hết; xem ảnh chụp ở 375 px và 1440 px bằng mắt
 
-- [ ] **Step 5: Commit** `CR-092: bảng số đo theo size ở Cài đặt bot Zalo`
+- [ ] **Step 5: Commit** `CR-096: bảng số đo theo size ở Cài đặt bot Zalo`
 
 ### Task 4: Bot dùng số đo và quy tắc mới
 
@@ -255,7 +255,7 @@ HÀNG LỖI, MẶC CẢ
 Run: `C:/Users/Admin/work/zalo_bot/.venv/Scripts/python -m pytest zalo_bot -q`
 Expected: PASS hết
 
-- [ ] **Step 5: Commit** `CR-092: bot trả lời số đo, hàng lỗi, mặc cả, hứa báo lại thì báo nhân viên`
+- [ ] **Step 5: Commit** `CR-096: bot trả lời số đo, hàng lỗi, mặc cả, hứa báo lại thì báo nhân viên`
 
 ### Task 5: Tài liệu và thử nối thật
 
@@ -271,4 +271,4 @@ Expected: đạt hết, `cmp` không in gì
 
 - [ ] **Step 3: Hỏi AI thật.** App cổng 8092 với dữ liệu bịa, AI thật, phần gửi Zalo là giả. Script đặt ở scratchpad, không in khóa. Mười câu: số màu, số size, giá, chiều dài, vòng bụng, vòng mông (chưa có số), eo 68 mặc size gì, mã không tên hỏi vòng bụng, hàng lỗi hai lượt, mặc cả hai lượt.
 Expected: số đúng dữ liệu; câu thiếu thông tin có "báo lại sớm nhất" và nhân viên nhận tin; không câu nào tự giảm giá, tự chọn size
-- [ ] **Step 4: Commit** `docs: bot trả lời câu khách hay hỏi (CR-092)`
+- [ ] **Step 4: Commit** `docs: bot trả lời câu khách hay hỏi (CR-096)`

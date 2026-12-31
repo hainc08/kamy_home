@@ -67,7 +67,7 @@ SO_DO_O = (("bungNgang", "bungCaVong", "vòng bụng"), ("mongNgang", "mongCaVon
 
 
 def _kiem_so_do(kq):
-    """Bảng số đo theo size (CR-092), app đã tính sẵn cả vòng. App đời cũ không gửi thì coi như chưa có."""
+    """Bảng số đo theo size (CR-096), app đã tính sẵn cả vòng. App đời cũ không gửi thì coi như chưa có."""
     ds = kq.get("soDo")
     if ds is None:
         return []

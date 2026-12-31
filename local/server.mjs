@@ -29,7 +29,9 @@ import { step as xfStep, busy as xfBusy, rename as xfRename, pending as xfPendin
 import { phiBad, phiSync } from "./phidon.mjs"; // phí, hoa hồng, giảm giá trên phiếu bán (CR-083)
 import { exOf, exNote, feeBad, feeOps, tripIds, tripDelIds, payOps, unpayOps, carFix, frtBad, frtSync } from "./vanchuyen.mjs";
 import { legacyIndex, legacyShare, shareBad, placeBlock } from "./share.mjs";
-import { locBad } from "./vitri.mjs";
+import { locBad, specBad } from "./vitri.mjs";
+import { mauBad } from "./mauthem.mjs";
+import { amBad, AM_NO } from "./catvai.mjs";
 import { bpriceBad, priceBad } from "./giaban.mjs";
 import { COST_F, see, usedAt, brBlock, fill, costLines } from "./brview.mjs";
 import { capBad, SAL } from "./chiphi.mjs";
@@ -52,7 +54,7 @@ import { SLIPS, fromLog, lastLogs, fromTransfer, fromAudit, sumOf, codesOf, logD
 import { cutMiss, slipMiss, slipStop, missText, sameSlip, walkInShort, walkInText, supBlock, supText } from "./slipcheck.mjs";
 import { usedBy, useText } from "./usecheck.mjs";
 import { dupBlock } from "./dupcheck.mjs";
-import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes } from "./openstock.mjs";
+import { save as otSave, remove as otRemove, reprice as otReprice, follow, rescale, otBlock, lockCodes, catFix } from "./openstock.mjs";
 import { viewAudit, viewDoc, opOf } from "./audit-view.mjs";
 import { fxPayBad, fxSlipBad } from "./tygia.mjs";
 import { recalc, SLOW, FAST } from "./tygialo.mjs";
@@ -708,7 +710,7 @@ async function buyApi(req, b, whoNow) {
   return withLocks(codes, async () => {
     const u = whoNow(), boss = canManageStaff(u), at = brUser(u), who = { uid: u.uid, name: displayName(u), boss, branch: boss ? "" : branchOf(u), ok: hasRight(u, "b_in"), edit: hasRight(u, "o_edit"), cancel: hasRight(u, "o_cancel") };
     const r = buyStep(db, { ...b, log: newId(), reason: "" }, who);
-    if (r.error) throw new Deny(r.status, r.error);
+    if (r.error) throw new Deny(r.status, r.error, r.short ? { short: r.short } : undefined);
     const act = withTicket(req, b.act, b.a !== "save");
     if (!act) throw new Deny(428, "ticket");
     if (act[WHY]) for (const o of r.ops) if (o.c === "logs") o.data.why = act[WHY];
@@ -823,11 +825,11 @@ let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ,
 const botTrangThai = () => (botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null);
 async function botcfApi(req, b, whoNow) {
   const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied");
-  const x = cfSach(b.data); if (x.error) throw Object.assign(new Deny(400, x.error), { o: x.o });
+  const x = cfSach(b.data); if (x.error) throw new Deny(400, x.error, x.o ? { o: x.o } : {});
   const cu = db[BOTCF]?.khach;
   if (b.v !== (cu?.v || 0)) throw new Deny(409, `${cu?.byName || "Người khác"} vừa lưu bản khác. Chữ bạn đang gõ vẫn còn, tải bản mới để so lại.`);
   const act = withTicket(req, b.act, !!cu, BOTCF); if (!act) throw new Deny(428, "ticket");
-  if (!("soDo" in x.data) && cu?.data?.soDo) x.data.soDo = cu.data.soDo; // trang mở từ trước, bản cũ chưa có bảng số đo: giữ bảng đang lưu (CR-092)
+  if (!("soDo" in x.data) && cu?.data?.soDo) x.data.soDo = cu.data.soDo; // trang mở từ trước, bản cũ chưa có bảng số đo: giữ bảng đang lưu (CR-096)
   const data = cfMoi(cu, x.data, { uid: u.uid, name: displayName(u) }, Date.now());
   okWrite(await writeMany([{ kind: "set", c: BOTCF, id: "khach", data }, ...cqXoa(db[BOTQ], b.xong)], u, act)); // xong: câu chưa trả lời được vừa điền câu trả lời (CR-094)
   return { ok: true, v: data.v, nhac: cfNhac(x.data, db.products), ...(act[USED] ? { why: true } : {}) };
@@ -881,6 +883,10 @@ const memberDoc = (a, prev) => ({ joinedAt: Date.now(), ...(prev || {}), role: a
     console.log(`Đã đánh dấu dùng chung cho ${ops.length} khách đã mua ở nhiều nơi (CR-014 A)`);
   }
 }
+{ // CR-092: hàng cắt đầu kỳ nhập nhầm chỗ thì chuyển về kho cắt nháp
+  const ops = catFix(db);
+  if (ops.length) { await store.saveMany(ops); for (const o of ops) db[o.c][o.id] = o.data; console.log(`Đã chuyển hàng cắt đầu kỳ về kho cắt nháp: ${ops.length} bản ghi (CR-092)`); }
+}
 await luongMoi();
 // Lúc khởi động: tài khoản đăng nhập bằng email từ trước được đặt tên (phần trước @), giữ nguyên mật khẩu và quyền.
 if (!NO_AUTH) {
@@ -914,7 +920,7 @@ if (!NO_AUTH) {
 // Mọi thay đổi tài khoản chạy lần lượt: hai người tạo cùng một tên thì chỉ một người được.
 let accChain = Promise.resolve();
 const serial = (fn) => { const p = accChain.then(fn); accChain = p.catch(() => {}); return p; };
-class Deny extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+class Deny extends Error { constructor(status, msg, more) { super(msg); this.status = status; this.more = more; } } // more: trường gửi kèm câu báo
 const must = (msg, status = 400) => { if (msg) throw new Deny(status, msg); }; // msg rỗng hoặc false: hợp lệ
 const okWrite = (r) => { if (r.status !== 200) throw new Deny(r.status, "Chưa lưu được, thử lại sau"); };
 
@@ -2082,7 +2088,7 @@ const HTML_FIXES = {
   huong_dan_sl_tong: [
     ["Màu đang ở SL tổng thì các ô size bị khóa (xám). Màu đã chia size thì ô SL tổng bị khóa. Màu chưa có hàng: gõ bên nào thì bên kia khóa lại.", "Màn bán, nhập hàng luôn hiện đủ các ô size để gõ. Màu chưa chia size thì số gõ vào size nào cũng trừ, cộng ở SL tổng. Màu đã chia size thì trừ, cộng đúng size đó."],
     ["steps(['Gõ số lượng vào ô <b>SL tổng</b> của màu đó (VD bán 30 cái 7615 Đen).','Các ô size của màu đó bị khóa, không ghi theo size được.','Một phiếu cũng không được ghi cùng lúc cả size và SL tổng cho cùng một màu.'])", "steps(['Gõ số lượng vào từng size như bình thường (VD bán 7615 Đen: M 10, L 20), hoặc gõ vào ô <b>SL tổng</b> nếu không cần ghi size.','Phiếu và hóa đơn ghi đúng size đã gõ, còn kho trừ hết ở ô <b>SL tổng</b>.','Sau này muốn quản lý theo size thì vào <b>Sửa số tồn</b> chia ra từng size.'])"],
-    ["chỉ hiện ô đang có hàng cho dễ nhìn: màu chưa chia size chỉ hiện ô <b>SL tổng</b>, màu đã chia size chỉ hiện các size còn số. Size hết hàng được ẩn, màu hết sạch ghi <b>hết hàng</b>. Màn nhập hàng vẫn hiện đủ ô.", "luôn hiện đủ mọi màu, mọi size, mỗi ô có nút − và +. Màu chưa chia size có thêm ô <b>SL tổng</b>, số còn ghi ở ô đó."],
+    ["chỉ hiện ô đang có hàng cho dễ nhìn: màu chưa chia size chỉ hiện ô <b>SL tổng</b>, màu đã chia size chỉ hiện các size còn số. Size hết hàng được ẩn, màu hết sạch ghi <b>hết hàng</b>. Màn nhập hàng vẫn hiện đủ ô.", "luôn hiện đủ mọi màu, mọi size, mỗi ô có nút − và +. Cột <b>SL tổng</b> luôn hiện: gõ theo size thì ô này tự cộng và khóa lại; màu chưa chia size gõ thẳng vào ô này thì các size khóa lại."],
     ["Màu chưa chia size: gõ vào cột <b>SL tổng</b>, các ô size bị khóa. Màu đã chia size thì ô SL tổng bị khóa (xem mục Số lượng tổng).", "Màu chưa chia size vẫn gõ theo size được, kho trừ ở <b>SL tổng</b> (xem mục Số lượng tổng)."],
   ],
   bao_sai_dinh_dang: [
@@ -2564,6 +2570,83 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["$('#sh2').onclick=async e=>{if(!e.target.closest('[data-n],[data-y]'))return;", "$('#sh2').onclick=async e=>{const bt=e.target.closest('[data-kpbot]');if(bt){kpKb.bot(BS,L,bt.dataset.kpbot);bsKeep();return bsConfirm()}if(!e.target.closest('[data-n],[data-y]'))return;"],
     ["if(window.kpKb&&t==='out')L=kpKb.chia(BS,L);", "if(window.kpKb&&(t==='out'||t==='ret'))L=kpKb.chia(BS,L);"],
   ],
+  // CR-087: dòng chữ đỏ ở báo cáo khi tháng trong kỳ chưa trả đủ lương (kpLg.nhac ở kamy-luong.js); Báo cáo, Tổng quan thêm Tháng này, Tháng trước; không đổi số nào. Đặt sau kenh_ban, bang_luong.
+  nhac_luong: [
+    ["[[1,'Hôm nay'],[7,'7 ngày'],[30,'30 ngày'],[0,'Tất cả'],[-1,'Chọn ngày…']]).map(", "[[1,'Hôm nay'],[7,'7 ngày'],[30,'30 ngày'],...(id==='rp'||id==='iv'?[[-2,'Tháng này'],[-5,'Tháng trước']]:[]),[0,'Tất cả'],[-1,'Chọn ngày…']]).map("],
+    ["function rngLabel(id){const g=RG[id];", "function rngLabel(id){const g=RG[id];if((id==='rp'||id==='iv')&&(g.d===-2||g.d===-5)){const d=new Date();d.setDate(1);if(g.d===-5)d.setMonth(d.getMonth()-1);return 'Tháng '+(d.getMonth()+1)+'/'+d.getFullYear()+' · '}"],
+    ["const ivLab=()=>(ivInit(),RG.iv.d)===-1?", "const ivLab=()=>[-1,-2,-5].includes((ivInit(),RG.iv.d))?"],
+    ["<tr><td>${x.m}/${x.y}</td><td>${money(x.rev)}</td>", "<tr><td>${x.m}/${x.y}${window.kpLg?kpLg.nhacO(x.y+'-'+String(x.m).padStart(2,'0')):''}</td><td>${money(x.rev)}</td>"],
+    ["window.kpKb&&kpKb.baoCao(from,to);const rows=", "window.kpKb&&kpKb.baoCao(from,to);window.kpLg&&kpLg.baoCao(from,to);const rows="],
+    ["Kết quả kinh doanh · ${esc(ivLab())}</h3>", "Kết quả kinh doanh · ${esc(ivLab())}</h3>${window.kpLg?kpLg.nhac(f,t):''}"],
+    ["<h3 style=\"margin:12px 0 6px\">📈 Lãi</h3>", "<h3 style=\"margin:12px 0 6px\">📈 Lãi</h3>${window.kpLg?kpLg.nhac(...rng('ks')):''}"],
+    ["${esc(rngLabel('br').replace(/ · $/,'')||'Tất cả')}</div><div class=\"kp\">\n <div><b>${x.sold-x.retQ}</b>", "${esc(rngLabel('br').replace(/ · $/,'')||'Tất cả')}</div>${window.kpLg?kpLg.nhac(f,t,ids):''}<div class=\"kp\">\n <div><b>${x.sold-x.retQ}</b>"],
+  ],
+  // CR-090: giao sang hoàn thiện chia thêm màu, dòng phiếu mang c0 là màu gốc (kamy-mauthem.js, mauthem.mjs). Đặt cuối.
+  mau_them: [
+    ["d.from)add(d.from,l.code,l.color,-q)", "d.from)add(d.from,l.code,l.c0||l.color,-q)"],
+    ["function mReset(keepTab){PRD.loc=null;", "function mReset(keepTab){PRD.mau={};PRD.loc=null;"],
+    ["PRD.q[c+'|'+co+'|'+x]||0));return Math.max(0,h-o)};", "PRD.q[c+'|'+co+'|'+x]||0));if(window.kpMau)o+=kpMau.tong(c,co);return Math.max(0,h-o)};"],
+    ["${mRateTd(c,co,HC)}</tr>`).join('')}</tbody></table></div></div>`;", "${mRateTd(c,co,HC)}</tr>${window.kpMau?kpMau.dong(c,co,DC,mRateOn(c,HC)):''}`).join('')}</tbody></table></div></div>`;"],
+    ["function mCollect(){", "window.KPMA={get PRD(){return PRD},get P(){return P},get MU(){return MU},cam:u=>kpMH(u),o:k=>mCell(k),ve:()=>renderMLines()};\nfunction mCollect(){"],
+    ["const [code,color,x]=k.split('|');\n  if(op==='in'){", "const [code,color,x,c2]=k.split('|');\n  if(op==='in'){"],
+    ["else if(t!=='ht'){if(!PRD.dst.includes(x))continue;L.push({code,color,qty:q,to:x})}", "else if(t!=='ht'){if(!PRD.dst.includes(x)||c2&&!(window.kpMau&&kpMau.duoc(x)))continue;L.push(c2?{code,color:c2,qty:q,to:x,c0:color}:{code,color,qty:q,to:x})}"],
+    ["for(const l of L){const k=l.code+'|'+l.color;use[k]=(use[k]||0)+l.qty}", "for(const l of L){const k=l.code+'|'+(l.c0||l.color);use[k]=(use[k]||0)+l.qty}"],
+    ["const mWD=k=>{const [c,co]=k.split('|');return co!=null?mLineRate(c,co).r:mRateV(c)};", "const mWD=k=>{const [c,co]=k.split('|');if(co==null)return mRateV(c);const S=L.filter(l=>l.code===c&&l.color===co),g=S.length&&S.every(l=>l.c0)?S[0].c0:co;return mLineRate(c,g).r||mRateV(c)};"],
+    ["<td>${esc(l.color)}</td>${sz&&u==='KHO'?", "<td>${esc(l.color)}${window.kpMau?kpMau.nhan(l):''}</td>${sz&&u==='KHO'?"],
+    ["<td>${esc(l.color)}</td>${zz?", "<td>${esc(l.color)}${window.kpMau?kpMau.nhan(l):''}</td>${zz?"],
+    ["const v=((H[d.from]||{})[l.code]||{})[l.color]||0;if(v<0)bad.push(mName(d.from)+' '+l.code+' '+l.color)}", "const co=l.c0||l.color,v=((H[d.from]||{})[l.code]||{})[co]||0;if(v<0)bad.push(mName(d.from)+' '+l.code+' '+co)}"],
+    ["take(P_(d.from,l.sua&&!d.s0?k+'~s':k),q)", "take(P_(d.from,l.c0?K(l.code,l.c0):l.sua&&!d.s0?k+'~s':k),q)"],
+    ["const up=f14Up(s,code,color,memo,dep+1)", "const up=f14Up(s,code,l.c0&&color!=null?l.c0:color,memo,dep+1)"],
+  ],
+  // CR-091: nút Tạo từ Excel ở màn Vải, NVL (kamy-tonexcel.js).
+  // CR-092: hàng cắt đầu kỳ (op ot vào CUT) tính là đã cắt ở màn Hàng cắt giao đi.
+  cat_dau_ky: [
+    ["for(const d of MP){if(d.stage==='cat'&&d.op==='in'&&d.from!=='CUT'){for(const l of d.lines||[]){if(l.to==='LOSS')continue;const x=g(l.code);", "for(const d of MP){if(d.stage==='cat'&&(d.op==='in'||d.op==='ot')&&d.from!=='CUT'){for(const l of d.lines||[]){if(l.to==='LOSS'||d.op==='ot'&&!(l.to==='CUT'&&+l.qty>0))continue;const x=g(l.code);"],
+  ],
+  // CR-093: cột SL tổng luôn hiện ở màn bán. Gõ size thì ô tổng khóa và hiện số cộng (chỉ là chữ mờ thay chỗ, giá trị ô vẫn trống nên phiếu không tính hai lần); gõ tổng thì khóa các size.
+  // Nút − + của ô khóa cũng khóa. Hộp Kiểm tra của chi nhánh và dòng Mã này có giá 1 cái. Đặt sau sl_tong.
+  tong_tu_cong: [
+    ["for(const [a,on,msg] of [[sz,m==='t'&&!hT,'Màu này đang ghi ở SL tổng'],[tz,m==='s','Màu này đã chia size']])for(const i of a){const off=on&&!(+i.value>0);if(i.disabled!==off)i.disabled=off;i.classList.toggle('zlk',off);i.title=off?msg:''}", "const cg=sz.reduce((a,i)=>a+Math.max(0,+i.value||0),0);for(const [a,on,msg] of [[sz,tT&&!tS&&!hS,'Đang ghi ở SL tổng. Xóa số ở ô SL tổng thì mới ghi theo size được'],[tz,hS||tS,'Tự cộng từ các size']])for(const i of a){const off=on&&!(+i.value>0);if(i.disabled!==off)i.disabled=off;i.classList.toggle('zlk',off);i.title=off?msg:'';for(const b of i.closest('.stp')?.querySelectorAll('button')||[])if(b.disabled!==off)b.disabled=off;if(a===tz){const t=off&&cg?cg.toLocaleString('vi-VN'):'';if(i.placeholder!==t)i.placeholder=t;i.classList.toggle('ztc',!!t)}}"],
+    ["const show='tz' in i.dataset?noz||(!i.classList.contains('zlk')&&(h!==0||v>0)):!dash(i)||h!==0||v>0;", "const show='tz' in i.dataset||!dash(i)||h!==0||v>0;"],
+    ["s=t&&i!==tz?(o?'⚠ vượt':'tính ở tổng')", "s=hs&&i===tz&&!v?'tự cộng':t&&i!==tz?(o?'⚠ vượt':'tính ở tổng')"],
+    ["<style>input.zlk{background:#eee!important;opacity:.45}", "<style>input.zlk{background:#eee!important;opacity:.45}.stp>button:disabled{opacity:.35;cursor:default}input.zlk.ztc{opacity:1}input.ztc::placeholder{color:var(--ink,#111)!important;opacity:1;font-weight:800;text-align:center}"],
+    ["<th>Màu · size</th><th class=\"r\">SL</th>${brPriced(t)?'<th class=\"r\">Tiền</th>':''}", "<th>Màu · size</th><th class=\"r\">SL</th>${brPriced(t)?'<th class=\"r\">Giá 1 cái</th><th class=\"r\">Thành tiền</th>':''}"],
+    ["${brPriced(t)?`<td class=\"r\">${money(l.qty*l.unit)}</td>`:''}</tr>`).join('')}</tbody></table></div>", "${brPriced(t)?`<td class=\"r\">${vn(l.unit)}</td><td class=\"r\">${money(l.qty*l.unit)}</td>`:''}</tr>`).join('')}</tbody></table></div>"],
+    ["e.textContent=q?`Mã này: ${q} cái${brPriced(BS.type)?' · '+money(L.filter(l=>l.code===c).reduce((a,l)=>a+l.qty*l.unit,0)):''}`:''}", "const G={};for(const l of L)if(l.code===c)G[l.unit]=(G[l.unit]||0)+l.qty;const gs=Object.entries(G);e.textContent=q?`Mã này: ${brPriced(BS.type)?gs.map(([u,n])=>`${n} cái × ${vn(+u)}`).join(' + ')+' = '+money(gs.reduce((a,[u,n])=>a+n*u,0)):q+' cái'}`:''}"],
+  ],
+  tao_tu_excel: [
+    ["window.KPXL={load:()=>xlsLoad(),", "window.KPXL={fabHub:()=>fabHub(),renderInv:()=>renderInv(),load:()=>xlsLoad(),"],
+    ["style=\"width:100%;margin:0 0 8px\">+ Tạo mã vải</button>':''}", "style=\"width:100%;margin:0 0 8px\">+ Tạo mã vải</button>'+(window.kpXl&&kpXl.may('f')?'<div class=\"row\" style=\"margin:0 0 8px\">'+kpXl.nut('f')+'</div>':''):''}"],
+    ["data-imnew>+ Tạo mã NVL</button>", "data-imnew>+ Tạo mã NVL</button>${window.kpXl?kpXl.nut('m'):''}"],
+  ],
+  // CR-091: công tắc Tiêu hao vải/NVL ở Cài đặt (settings/app.cutNeg): thiếu vải vẫn xác nhận phiếu cắt. Số mét âm ở matmv.fam[vải][màu], bản cân vải fbal[vải].am. Đặt cuối.
+  cat_am: [
+    ["const FTOL=0.03;", "const FTOL=0.03;\nconst kpAmOn=()=>!!window.__SET?.cutNeg;\nfunction kpAmNeed(f,lines){const per={};for(const c of PRD.codes)per[c]=fabPerOf(c,f);const W=fabPlanCols(lines||fabLinesNow(),f,per,PRD.fcol?.[f]),RS=fabRolls(f),o={};for(const [c,m] of Object.entries(W))if(c&&m>0.0005&&!RS.some(r=>r.color===c&&r.left>0.05))o[c]=m;return{W,o,het:Object.values(W).some(m=>m>0.0005)&&Object.entries(W).every(([c,m])=>!(m>0.0005)||o[c]!=null)}}"],
+    ["const cols=[...new Set(SR.map(r=>r.color))];\n const need={};", "const cols=[...new Set([...SR.map(r=>r.color),...(kpAmOn()?Object.keys(kpAmNeed(f,lines).o):[])])];let amt=0;\n const need={};"],
+    ["if(a>0.0005)short+=a;", "let am=0;if(a>0.0005&&kpAmOn()){am=R3(a);amt+=am;a=0}if(a>0.0005)short+=a;"],
+    ["short:a>0.0005?R3(a):0,left:R3(Math.max(0,pu-us)),n:rr.length}}", "short:a>0.0005?R3(a):0,am,left:R3(Math.max(0,pu-us)),n:rr.length}}"],
+    ["for(const v of Object.values(o))t+=v;t=R3(t);nd=R3(nd);", "for(const v of Object.values(o))t+=v;const tr=R3(t);amt=R3(amt);t=R3(t+amt);nd=R3(nd);"],
+    ["return{map:o,t,need:nd,pulled,left:R3(pulled-t),", "return{map:o,t,am:amt,need:nd,pulled,left:R3(pulled-tr),"],
+    ["${A.short>0.0005?` · <b class=\"pos\">thiếu ${Object.entries(A.pc||{})", "${A.am>0?` · <b class=\"pos\">cắt âm ${Object.entries(A.pc||{}).filter(([,x])=>x.am>0).map(([co,x])=>'màu '+esc(fabColLab(co))+' '+fq(x.am)+' m').join(', ')}</b>`:''}${A.short>0.0005?` · <b class=\"pos\">thiếu ${Object.entries(A.pc||{})"],
+    ["${A.short<=0.0005&&A.over<=0.0005&&A.left<=0.05?' · <b style", "${A.short<=0.0005&&!(A.am>0)&&A.over<=0.0005&&A.left<=0.05?' · <b style"],
+    ["if(A&&A.t>0){act[f]=A.map;const ex=Object.values(fabUncov(fabPlanCols(d.lines,f,per[f],col[f]),A.map,f)).reduce((a,b)=>a+b,0)", "if(A&&A.t>0){act[f]=A.map;if(A.am>0)(F.am=F.am||{})[f]=Object.fromEntries(Object.entries(A.pc).filter(([,x])=>x.am>0).map(([c,x])=>[c,x.am]));const ex=Object.entries(fabUncov(fabPlanCols(d.lines,f,per[f],col[f]),A.map,f)).reduce((a,[c,b])=>a+(A.pc[c]?.am>0?0:b),0)"],
+    ["for(const [c,a0] of Object.entries(un)){let a=a0;", "for(const [c,a0] of Object.entries(un)){if(F.am?.[f]?.[c]>0)continue;let a=a0;"],
+    ["if(x)bc[x.color]=(bc[x.color]||0)+m}for(const c of Object.keys(bc))", "if(x)bc[x.color]=(bc[x.color]||0)+m}for(const [c,m] of Object.entries(F.am?.[f]||{}))bc[c]=(bc[c]||0)+m;for(const c of Object.keys(bc))"],
+    ["a-=t}}}if(Object.keys(al).length)(o.__r=o.__r||{})[f]=al;", "a-=t}}if(a>0.0005&&F&&kpAmOn()){const lf=Math.max(0,+fabCols(f).find(x=>x.color===c)?.left||0),am=Math.round(Math.min(a,Math.max(0,a0-lf))*1000)/1000;if(am>0)((F.am=F.am||{})[f]=F.am[f]||{})[c]=am}}if(Object.keys(al).length)(o.__r=o.__r||{})[f]=al;"],
+    ["const fr=o.__r;delete o.__r;return Object.keys(o).length?{fcol:o,...(fr?{froll:fr}:{})}:{}}", "const fr=o.__r,fam=window.FABCTX?.am;delete o.__r;return Object.keys(o).length?{fcol:o,...(fr?{froll:fr}:{}),...(fam?{fam}:{})}:{}}"],
+    ["const used=rolls.reduce((a,x)=>a+x.used,0),pv=used>0?rolls.reduce((a,x)=>a+x.used*(x.price||0),0)/used:(+m.price||0);", "const used=rolls.reduce((a,x)=>a+x.used,0),n0=!A&&kpAmOn()&&need>0?kpAmNeed(f,lines):null,am0=n0?Math.round(Object.entries(n0.W).reduce((a,[c,v])=>a+Math.max(0,v-Math.max(0,+fabCols(f).find(x=>x.color===c)?.left||0)),0)*1000)/1000:0,am=A?A.am:am0,pv=used+(A?am:0)>0?(rolls.reduce((a,x)=>a+x.used*(x.price||0),0)+(A?am:0)*(+m.price||0))/(used+(A?am:0)):(+m.price||0);"],
+    ["t:A?A.t:0,left:A?A.left:0,short:A?A.short:0,", "t:A?A.t:am0>0?need:0,...(am>0?{am}:{}),left:A?A.left:0,short:A?A.short:0,"],
+    ["${b.short>0.0005?` · <b style=\"color:#dc2626\">thiếu ${fq(b.short)} m</b>`:''}", "${b.am>0?` · <b style=\"color:#dc2626\">cắt âm ${fq(b.am)} m</b>`:''}${b.short>0.0005?` · <b style=\"color:#dc2626\">thiếu ${fq(b.short)} m</b>`:''}"],
+    ["${nr&&b.short<=0.0005&&b.over", "${nr&&!(b.am>0)&&b.short<=0.0005&&b.over"],
+    ["if(+b.short>0.05)F.push({f,code:b.code||f,name:b.name||'',color:'',price,short:Math.round(+b.short*10)/10,", "if(+(b.short||b.am)>0.05)F.push({f,code:b.code||f,name:b.name||'',color:'',price,short:Math.round(+(b.short||b.am)*10)/10,"],
+    ["if(!fabRolls(f).some(r=>r.left>0.05))continue;if(!(PRD.froll?.[f]||[]).length){", "if(!fabRolls(f).some(r=>r.left>0.05))continue;if(!(PRD.froll?.[f]||[]).length&&!(kpAmOn()&&kpAmNeed(f).het)){"],
+    ["function fabColMismatch(f){const RS=fabRolls(f);if(!RS.some(r=>r.left>0.05))return '';", "function fabColMismatch(f){const RS=fabRolls(f);if(!RS.some(r=>r.left>0.05))return '';if(kpAmOn()&&!(PRD.froll?.[f]||[]).length&&kpAmNeed(f).het)return '';"],
+    ["else if(!SC[k])out.push(`Màu <b>", "else if(!SC[k]&&!(kpAmOn()&&!RS.some(r=>norm(r.color)===k&&r.left>0.05)))out.push(`Màu <b>"],
+    ["const W_=[];for(const f of fabSel()){const A=fabAct(f);if(!A)continue;const c=MATS[f].code;", "const W_=[];for(const f of fabSel()){const A=fabAct(f);{const L=A?Object.entries(A.pc).filter(([,x])=>x.am>0).map(([co,x])=>[co,x.need,x.pulled,x.am]):kpAmOn()?Object.entries(kpAmNeed(f).W).map(([co,n])=>{const g=Math.max(0,+fabCols(f).find(x=>x.color===co)?.left||0);return[co,n,g,Math.round((n-g)*1000)/1000]}).filter(x=>x[3]>0.0005):[];if(L.length)W_.push(L.map(([co,n,g,a])=>`Vải <b>${esc(MATS[f].code)}</b> màu <b>${esc(fabColLab(co))}</b>: cần ${fq(n)} m, có ${fq(g)} m → <b class=\"pos\">cắt âm ${fq(a)} m</b>.`).join('<br>')+'<br><span class=\"hint\" style=\"margin:0\">Vẫn lưu được vì shop đang bật Tiêu hao vải/NVL âm ở Cài đặt. Tồn vải sẽ âm phần này, tiền vải vẫn tính đủ vào giá vốn.</span>')}if(!A)continue;const c=MATS[f].code;"],
+    ["<div data-tvs=\"ton\"><h3 style=\"margin:14px 0 8px\">Tồn theo màu</h3>", "<div data-tvs=\"ton\"><h3 style=\"margin:14px 0 8px\">Tồn theo màu</h3>${(()=>{const o={};for(const x of MMV)for(const [c,q] of Object.entries(x.fam?.[id]||{}))o[c]=(o[c]||0)+(+q||0);const L=Object.entries(o).filter(([,q])=>q>0);return L.length?`<div class=\"note\" id=\"kpam\" style=\"margin:0 0 8px\">Đã cắt âm ${L.map(([c,q])=>`<b>${esc(fabColLab(c))} ${fq(Math.round(q*100)/100)} m</b>`).join(', ')}. Tồn đã trừ phần này, nên nhỏ hơn tổng số mét các cây đang còn.</div>`:''})()}"],
+    [" <div class=\"sec\"><h3>Ẩn các mục không dùng</h3>", " <div class=\"sec\" id=\"kpcn\"><h3>Tiêu hao vải/NVL</h3><div class=\"row\" style=\"gap:6px\"><button class=\"chip${X.cutNeg?' on':''}\" data-cneg aria-pressed=\"${!!X.cutNeg}\">${X.cutNeg?'☑':'☐'} Cho phép tiêu hao vải, NVL âm</button></div><div class=\"hint\" style=\"margin:6px 0 0\">Bật: vải không đủ mét vẫn xác nhận được phiếu cắt, tồn vải ghi số âm, tiền vải vẫn tính đủ vào giá vốn. Tắt: thiếu vải thì không xác nhận được phiếu cắt. NVL thiếu thì app chỉ nhắc, không chặn, dù bật hay tắt.</div></div>\n <div class=\"sec\"><h3>Ẩn các mục không dùng</h3>"],
+    ["if('hpall' in d){", "if('cneg' in d){X.cutNeg=!X.cutNeg;draw();return}\n  if('hpall' in d){"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2591,6 +2674,7 @@ const SCRIPT = {
   "/kamy-cong.js": () => rd(CONG_JS), // giá gia công, tiền công bắt buộc (CR-064)
   "/kamy-phieucat.js": () => rd(PC_JS), // phiếu chờ cắt ở màn Báo cắt (CR-065)
   "/kamy-goiy.js": () => rd(GY_JS),
+  "/kamy-mauthem.js": () => rd(path.join(HERE, "kamy-mauthem.js")), // chia thêm màu khi giao sang hoàn thiện (CR-090)
   "/kamy-ketso.js": () => rd(KS_JS),
   "/kamy-vitri.js": () => rd(VITRI_JS),
   "/kamy-yard.js": () => rd(YD_JS),
@@ -2633,7 +2717,7 @@ function buildHtml(cut) {
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
     else console.warn("Nhóm sửa trang không khớp, bỏ qua: " + k);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n<script src="/kamy-bot.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-kenhban.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n<script src="/kamy-bot.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-kenhban.js"></script>\n<script src="/kamy-mauthem.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script>\n<script>')
@@ -2919,6 +3003,7 @@ const server = http.createServer(async (req, res) => {
         const miss = c === "mprod" || c === "matmv" ? (c === "matmv" || hasRight(u, "m_pay") ? slipStop(c, prev, next) : null) : slipMiss(c, next, db.products)[0]; // không có quyền xem giá thì vẫn giao, nhận được: phiếu chờ người khác điền giá (CR-064)
         if (miss && !isRestore(c, id, next, db)) return send(res, 422, { error: "Phiếu chưa đủ thông tin. " + missText(miss) });
       }
+      if (c === "mprod" && kind !== "del" && !(u.owner && bulk === true) && !isRestore(c, id, next, db)) { const mb = mauBad(next, prev, db); if (mb) return send(res, 422, { error: mb }); if (!prev && amBad(next, db)) return send(res, 422, { error: AM_NO }); } // chia thêm màu (CR-090), cắt âm (CR-091)
       // Khách lẻ phải trả đủ (CR-033): phiếu bán không chọn khách; sửa phiếu chỉ xét khi đổi tiền hàng, tiền trả, bỏ khách
       if (kind !== "del" && !(u.owner && bulk === true)) {
         const pp = prev && (c === "moves" || c === "bmoves") ? Object.values(db[c === "moves" ? "payments" : "bpays"] || {}).filter((y) => y && y.status !== "deleted" && y[c === "moves" ? "move" : "bmove"] === id).reduce((a, y) => a + (+y.amount || 0), 0) : 0;
@@ -2949,6 +3034,7 @@ const server = http.createServer(async (req, res) => {
       }
       // Vị trí để hàng (CR-019): nhân viên chỉ sửa vị trí nơi mình
       if (c === "products" && kind !== "del") {
+        if (specBad(prev, next)) return send(res, 400, { error: "Thông số tối đa 300 ký tự" });
         const lb = locBad(prev, next, { place: branchOf(u) || "main", boss: canManageStaff(u) });
         if (lb) return send(res, lb, { error: lb === 403 ? "Chỉ sửa được vị trí để hàng của nơi mình" : "Vị trí để hàng tối đa 200 ký tự" });
       }
@@ -3297,7 +3383,7 @@ const server = http.createServer(async (req, res) => {
     if (GD && req.method === "GET" && !p.startsWith("/api/") && String(req.headers.accept || "").includes("text/html")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(gdTrang(GD_404)); }
     send(res, 404, { error: "not_found" });
   } catch (e) {
-    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message, ...(e.o ? { o: e.o } : {}) });
+    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message, ...e.more });
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: "server_error" });
   }

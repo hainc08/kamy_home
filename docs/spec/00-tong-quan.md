@@ -364,6 +364,14 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-083 | Tồn âm màu đỏ; kênh bán, phí vận chuyển, hoa hồng sale, giảm giá trên phiếu bán | `01` BR-SP-13b, 1.7b; `05` 5.5 |
 | CR-084 | Thông tin cửa hàng: tiêu đề, dòng cuối, số tài khoản, cỡ chữ phiếu bán, tin nhắn gửi khách | `06` mục 6.7, `01` |
 | CR-085 | Chủ shop vẫn chuyển khi kho tổng thiếu; bớt phần lẻ cho khách lẻ; hàng tặng trên từng dòng phiếu bán | `01` mục 1.7b, `04` mục 4.1 |
-| CR-092 | Bot Zalo trả lời số màu, số size, chiều dài, số đo; hàng lỗi, mặc cả | `06` mục 6.13, 6.14 |
+| CR-086 | Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho nhân viên sale | `01` mục 1.7b, `04` BR-CNH-05 |
+| CR-087 | Chốt lương theo tháng, dòng nhắc ở báo cáo, ngày công mặc định 30, tự chuyển dư thiếu | `04` mục 4.3a (BR-CC-07, 12, 13) |
+| CR-088 | Chủ shop hủy phiếu nhập hàng ở chi nhánh khi hàng đã bán bớt | `04` mục 4.1c (BR-NCN-05) |
+| CR-089 | Ô thông số sản phẩm cạnh ô vị trí, hiện ở góc trái ảnh | `01` mục 1.2 (BR-SP-18) |
+| CR-090 | Giao sang hoàn thiện chia thêm màu khác | `03` (BR-SX-14) |
+| CR-091 | Bật tắt tiêu hao vải/NVL âm, tạo mã từ file Excel mẫu | `03` (BR-SX-15, BR-SX-16) |
+| CR-092 | Hàng cắt tồn đầu kỳ hiện ở Trang chủ, giao đi thì hết ở khu vực cắt | `03` (BR-SX-17) |
+| CR-093 | Ô SL tổng tự cộng size, giá 1 cái, tồn theo màu của cửa hàng chính, màn nơi gia công gọn | `01` (BR-PH-05), `04` (BR-CNR-02), `06` (BR-GM-17, 20) |
 | CR-094 | Câu bot chưa trả lời được trong Cài đặt; báo nhân viên khi khách để lại số | `06` mục 6.14 |
 | CR-095 | Màn cài đặt bot Zalo chia năm thẻ | `06` mục 6.14 |
+| CR-096 | Bot Zalo trả lời số màu, số size, chiều dài, số đo; hàng lỗi, mặc cả | `06` mục 6.13, 6.14 |

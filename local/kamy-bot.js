@@ -80,7 +80,7 @@
   const oTich = (k, t, v, more = "") => `<label class="bzk"><input type="checkbox" data-o="${k}"${v ? " checked" : ""}${more}><span>${t}</span></label>`;
   const veHoi = () => S.L.map((q, i) => `<div class="bzq">${oChu(`hd.${i}.h`, `Câu hỏi ${i + 1}`, q.h, 200)}${oChu(`hd.${i}.d`, "Câu trả lời", q.d, 1000, "", 2)}<div class="bzn">${oTich(`hd.${i}.on`, "Đang dùng", q.on !== false)}
 <button type="button" class="btn g s" data-bz="len" data-i="${i}" data-nopin aria-label="Đưa câu ${i + 1} lên"${i ? "" : " disabled"}>Lên</button><button type="button" class="btn g s" data-bz="xuong" data-i="${i}" data-nopin aria-label="Đưa câu ${i + 1} xuống"${i < S.L.length - 1 ? "" : " disabled"}>Xuống</button><button type="button" class="btn r s" data-bz="xoa" data-i="${i}" data-nopin aria-label="Xóa câu ${i + 1}">Xóa</button></div></div>`).join("") || '<p class="hint">Chưa có câu nào.</p>';
-  /* Bảng số đo theo size (CR-092): nhập số đo ngang, chữ cả vòng chỉ để xem, số gửi bot do server tính (soDoBot ở botcf.mjs). */
+  /* Bảng số đo theo size (CR-096): nhập số đo ngang, chữ cả vòng chỉ để xem, số gửi bot do server tính (soDoBot ở botcf.mjs). */
   const sdSo = (s) => { const L = String(s).toLowerCase().replace(/cm|\s/g, "").replace("–", "-").replace(/,/g, ".").split("-"); return L.length < 3 && L.every((n) => /^\d+(\.\d+)?$/.test(n)) ? L.map(Number) : []; };
   const sdCv = (q) => { const L = [["bụng", q.bung], ["mông", q.mong]].map(([t, x]) => [t, sdSo(x)]).filter(([, N]) => N.length).map(([t, N]) => `${t} ${N.map((n) => String(n * 2).replace(".", ",")).join("-")} cm`); return L.length ? "Cả vòng: " + L.join(", ") : ""; };
   const sdTrong = (q) => !q.size.trim() && !q.bung.trim() && !q.mong.trim();

@@ -21,7 +21,7 @@ export function soXuong(docs, u) {
     for (const l of G) {
       let r = so(l.qty); const sua = l.sua ? { sua: 1 } : {}, hong = l.to === "LOSS", gia = hong ? 0 : so(l.wage) || deu;
       const cat = (v, q) => P.push({ ...sua, vao: v?.id || "", ...(v?.dk ? { dk: 1 } : {}), at: v?.at || 0, ra: d.id, ratAt: d.at || 0, ma: l.code, mau: { [l.color]: q }, q: hong ? 0 : q, hong: hong ? q : 0, gia, tien: Math.round(gia * q) });
-      for (const v of vao.get(k(l, l.sua && !d.s0)) || []) { if (r <= 0) break; const q = Math.min(r, v.left); if (q <= 0) continue; v.left -= q; r -= q; cat(v, q); }
+      for (const v of vao.get(k(l.c0 ? { ...l, color: l.c0 } : l, l.sua && !d.s0)) || []) { if (r <= 0) break; const q = Math.min(r, v.left); if (q <= 0) continue; v.left -= q; r -= q; cat(v, q); }
       if (r > 0) cat(null, r); // trả nhiều hơn số đã nhận
     }
     const lech = Math.round(wage) - P.reduce((a, x) => a + x.tien, 0), cuoi = P.filter((x) => x.q).at(-1) || P.at(-1);

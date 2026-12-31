@@ -29,7 +29,7 @@ CREATE TABLE docs (
 
 | Nhóm | Khóa | Trường chính | Tham chiếu | Đặc tả |
 | --- | --- | --- | --- | --- |
-| products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, priceW, priceAt, priceWAt, stages[], stop{}, loc_<nơi>, cfab, createdAt, updatedAt | | 01 §1.1 |
+| products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, priceW, priceAt, priceWAt, stages[], stop{}, loc_<nơi>, specs, cfab, createdAt, updatedAt | | 01 §1.1 |
 | moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?, unit0?, tang? (số cái tặng, CR-085)}], paidNow (khách lẻ trả đủ, CR-033), by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ), toBr (chi nhánh nhận, CR-009) | partner→partners; lines.code→products | 01 §1.4 |
 | payments | tự sinh | partner, amount, cny, rate (trả bằng tệ), method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
 | partners | tự sinh | kind, name, phone, address, bank, note, ctype (w là khách buôn), branch, share[], nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
@@ -64,7 +64,7 @@ CREATE TABLE docs (
 | shipjobs | id đơn bán | title, to, toName, st (todo, done), doneAt, by, at | id→moves; to→accounts | 03 §3.8 |
 | delis | id phiếu sắp hàng | to, toName, st (todo, wait, x, done, cancel), lines[{code, color, size, need, qty}], hold[], no, partner, br, x, moveId, bmove, hist[] | id→picks; to→accounts | 03 §3.8 |
 | bprice | `<chi nhánh>__<mã>` | br, code, r (giá lẻ), w (giá buôn), rAt, wAt, at, by, byName | →branches, products | 01 §1.4 |
-| carriers | tự sinh | kind ("sale" là nhân viên sale, CR-083), name, phone, addr, note, br (nơi tạo), share[] | br→branches | 02 §2.1, 05 §5.5 |
+| carriers | tự sinh | kind ("sale" là nhân viên sale, CR-083), name, phone, hh (% hoa hồng đặt sẵn, CR-086), addr, note, br (nơi tạo), share[] | br→branches | 02 §2.1, 05 §5.5 |
 | carpay | tự sinh | car, amount, method, note, parts[], br, at, by, byName, status | car→carriers; parts→capital | 05 §5.5 |
 | matgroups | tự sinh | name, mats[], at, by | →mats | 03 §3.6 |
 | ksclose | ngày `YYYY-MM-DD` | day, book, counted, diff, note, at, by, byName | | 05 §5.6 |

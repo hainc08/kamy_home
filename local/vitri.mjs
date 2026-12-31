@@ -4,6 +4,9 @@
  * Đổi mã hàng thì trường đi theo bản ghi mới. Hàm thuần, server.mjs gọi vào.
  */
 export const LOC_MAX = 200;
+// Thông số sản phẩm (CR-089): một ô chung cho mọi nơi, ai mở được mã thì sửa được. true: giá trị sai (400).
+export const SPEC_MAX = 300;
+export const specBad = (prev, next) => { const v = next?.specs; return v != null && v !== prev?.specs && (typeof v !== "string" || v.length > SPEC_MAX); };
 export const isLoc = (k) => typeof k === "string" && k.startsWith("loc_");
 export const locKey = (place) => "loc_" + (place || "main");
 export const locKeys = (prev, next) => [...new Set([...Object.keys(prev || {}), ...Object.keys(next || {})])]

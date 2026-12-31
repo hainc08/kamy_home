@@ -42,4 +42,12 @@ test("hủy: trả lại hết; hàng đã bán thì không hủy được", () 
   const db = DB(); run(db, save()); db.bmoves.x = { br: "b1", type: "out", lines: L(1) }; assert.equal(step(db, { a: "cancel", id: "p1" }, W).status, 409);
   delete db.bmoves.x; run(db, { a: "cancel", id: "p1" }); assert.deepEqual([ton(db), Object.keys(db.moves), Object.keys(db.payments), db.bmoves.p1.status], [0, [], [], "deleted"]); assert.equal(step(db, { a: "cancel", id: "p1" }, W).status, 409);
 });
+test("CR-088: hàng đã bán, Chủ shop bấm Vẫn hủy thì hủy được, tồn âm; người khác vẫn bị chặn", () => {
+  const db = DB(), boss = { ...W, boss: true, branch: "" }; run(db, save()); db.bmoves.x = { br: "b1", type: "out", lines: L(4) };
+  const r0 = step(db, { a: "cancel", id: "p1" }, boss); assert.deepEqual([r0.status, r0.short], [409, "A Đen size S (còn 6)"]);
+  const r1 = step(db, { a: "cancel", id: "p1", force: true }, W); assert.deepEqual([r1.status, r1.short], [409, undefined]);
+  assert.equal(step(db, { a: "cancel", id: "p1", force: true }, { ...boss, cancel: false }).status, 403);
+  run(db, { a: "cancel", id: "p1", force: true }, boss);
+  assert.deepEqual([ton(db), Object.keys(db.moves), Object.keys(db.payments), db.bmoves.p1.status, db.bmoves.p1.hist.at(-1).txt], [-4, [], [], "deleted", "10 cái, tồn chi nhánh âm"]);
+});
 test("danh sách nhà cung cấp chỉ có mã và tên", () => assert.deepEqual(suppliers(DB()), [{ id: "s1", name: "NCC A" }]));

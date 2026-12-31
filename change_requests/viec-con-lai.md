@@ -25,10 +25,7 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 
 ## Để sau: chờ khách trả lời
 
-- [ ] Các mục còn bó buộc: khách chọn mục nào cần nới (bảng cuối file CR-083).
-- [ ] Lương chưa trả có tính vào chi phí của tháng không (CR-077, CR-079).
-- [ ] Ngày công mặc định một tháng là 26 hay 30 (CR-077).
-- [ ] Khóa máy sau 15 phút không dùng, email báo cáo hằng ngày: có cần không (CR-003).
+- [x] Sai mật khẩu 5 lần thì khóa đăng nhập tài khoản đó 15 phút: giữ nguyên; email báo cáo hằng ngày: không cần (CR-003, chốt 30/12/2026).
 
 ## Để sau: làm được ngay khi có yêu cầu
 

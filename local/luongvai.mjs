@@ -42,7 +42,6 @@ function lvViec(v, b, id) { // dòng nhật ký
     case "edit": return `Sửa thông tin ${ten}${b.name && b.name !== ten ? ", tên mới " + b.name : ""}${b.base !== undefined ? ", lương " + lvTien(lgVal(e?.base, b.ym)) + " → " + lvTien(b.base) : ""}`;
     case "pay": return `Trả lương ${ten} tháng ${lvThg(b.ym)}: ${lvTien(b.want)}`;
     case "adv": return `Ứng lương ${ten}: ${lvTien(b.amount)}`;
-    case "tru": return `${b.on ? "Chuyển" : "Bỏ chuyển"} phần trả dư tháng ${lvThg(b.ym)} của ${ten} sang trừ lần sau`;
     case "off": return `${ten} nghỉ làm, ngày cuối ${lvNgay(b.day)}`;
     case "back": return `${ten} đi làm lại từ ${lvNgay(b.day)}`;
     case "del": return `Xóa nhân viên ${ten}`;

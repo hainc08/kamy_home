@@ -20,6 +20,9 @@ export const tangOf = (l) => Math.min(+l?.qty || 0, Math.max(0, Math.floor(+l?.t
 const tong = (L, f) => (L || []).reduce((a, l) => a + (+l.qty || 0) * f(l), 0);
 export const tienTang = (L) => (L || []).reduce((a, l) => a + tangOf(l) * giaGoc(l), 0);
 export const tienGoc = (L) => tong(L, giaGoc) - tienTang(L); // tiền hàng theo giá gốc, không tính cái tặng
+// Hoa hồng theo % đặt sẵn của nhân viên sale (CR-086): tính trên tiền khách phải trả, tức đã trừ hàng tặng và giảm giá cả đơn
+export const hhTinh = (pt, L, disc) => Math.round((Math.max(0, tienGoc(L) - (+disc || 0)) * (+pt || 0)) / 100);
+export const hhBad = (x) => (x?.hh === undefined ? "" : x.kind !== "sale" ? "Chỉ nhân viên sale mới đặt % hoa hồng" : typeof x.hh === "number" && x.hh >= 0 && x.hh <= 100 ? "" : "Hoa hồng đặt sẵn phải từ 0 đến 100%");
 export function chiaGiam(L, disc) {
   const T = tienGoc(L), d0 = Math.round(+disc || 0), d = d0 > 0 && T > d0 ? d0 : 0;
   return L.map((l) => {

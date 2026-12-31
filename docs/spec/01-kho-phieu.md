@@ -26,6 +26,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 | stages | Công đoạn của mã | string[] | — | CR-020; chưa có trường là chưa khai (`03` §3.1) |
 | stop | Dừng kinh doanh | {at, by, byName} | — | CR-016, BR-SP-04 |
 | loc_<nơi> | Vị trí để hàng | string ≤ 200 | — | CR-019; `loc_main` là cửa hàng chính |
+| specs | Thông số | string ≤ 300 | — | CR-089; chung cho mọi nơi |
 | cfab, cdel | — | | hệ thống | Vải của lần cắt gần nhất, theo màu (CR-056) |
 | mrates | Giá gia công | {may, ht, giat:{màu: giá}, col, <stage>} | — | Giá công mặc định theo công đoạn; giặt theo màu |
 | createdAt, updatedAt | — | epoch ms | ✔ | |
@@ -69,6 +70,7 @@ Quy ước: hằng số loại phiếu `TYPES` — `in` Nhập hàng, `out` Bán
 - BR-SP-16 (CR-048). Nhân viên giao ghi, sửa vị trí ở cửa hàng chính ngay trong tab Tìm mã của trang việc, không hỏi mật mã; vị trí của chi nhánh chỉ xem. Hai máy cùng sửa thì máy sau được báo và thấy chữ mới nhất. Server chỉ nhận ô `loc_main` (`POST /api/viec/loc`).
 - BR-SP-17 (CR-046). Mã hàng, mã vải, mã NVL sai định dạng thì báo đúng ký tự sai ngay dưới ô, kèm nút dùng mã gợi ý (VẢI ĐỎ → VAI-DO); không báo mất mạng. Dài tối đa 40 ký tự.
 - BR-SP-12. Máy khác sửa thì ô tự cập nhật; máy đang gõ dở hoặc vừa lưu lỗi (mất mạng) giữ chữ của mình, báo "Chưa lưu được vị trí", bấm ra ngoài lần nữa là lưu lại. Đổi mã hàng thì vị trí đi theo mã mới.
+- BR-SP-18 (CR-089). Ô "📝 Thông số" cạnh ô vị trí, một ô chung cho mọi nơi (trường `specs`, tối đa 300 ký tự, xuống dòng được). Ai mở được mã thì sửa được, kể cả nhân viên chi nhánh; bấm ra ngoài là lưu, không hỏi mật mã, lý do. Chữ hiện ở góc trên bên trái ảnh lớn của thẻ mã, dòng dạng "Vải: cotton" thì phần sau dấu hai chấm in đậm; ảnh gốc không bị sửa. Mã chưa có ảnh mà có thông số thì hiện khung bìa mang mã và tên hàng. Ảnh nhỏ trong danh sách và ảnh phóng to không in chữ.
 - US-SP-10. Given cửa hàng chính ghi "Kệ 3" cho mã A, When nhân viên Q1 mở mã A, Then ô trống; ghi "Tủ kính" thì cửa hàng chính vẫn thấy "Kệ 3".
 
 **Tổng thực tế một mã (CR-007):** người có quyền Xem sản xuất (`m_view`) thấy trên thẻ mã, ở bảng gợi ý mã và ở ô Gõ mã hàng khu sản xuất một dòng gọn "Kho 40 · Chi nhánh 25 · Đang chuyển 10 · Đang làm 230 · Chờ cắt 120 · Tổng thực tế 305"; khâu bằng 0 thì ẩn, chỉ có kho chính thì không hiện dòng. Chi tiết mã có bảng "Hàng đang ở đâu" và bảng theo màu (nơi đang cầm, màu, số). Luật ở `local/tong.mjs`, màn hình `local/kamy-tong.js`; chỉ đổi phần hiển thị.
@@ -146,7 +148,7 @@ Ngoại lệ: kho thiếu khi lưu (máy khác vừa bán) → "Không lưu đư
 - BR-PH-02. Không lưu phiếu tổng SL = 0.
 - BR-PH-03. **Bán vượt tồn: cảnh báo, cho phép** — "⚠ Vượt tồn: … còn H, bán N → kho sẽ âm D"; khi xác nhận hỏi "Bán vượt số lượng tồn kho … Kho sẽ bị âm. Vẫn bán?" (đã chốt, Q2).
 - BR-PH-04. **Trả NCC vượt tồn: chặn** — "Chỉ còn N cái <màu> <size>".
-- BR-PH-05 (sửa ở CR-047). Phiếu bán, nhập, trả, sắp hàng, chuyển, trở hàng ở cửa hàng chính và chi nhánh **luôn hiện đủ mọi ô màu × size**, ghi đúng size. Màu đã chia size thì trừ, cộng đúng size đó. Màu còn để ở SL tổng (kể cả đang âm) thì phiếu vẫn ghi size nhưng tồn trừ, cộng hết vào SL tổng. Màu chưa có hàng thì tính theo size. Ô SL tổng chỉ hiện khi màu đang để ở SL tổng. Muốn chia size: Sửa số tồn. Sửa số tồn, Kiểm kê, nhập kho từ sản xuất và tồn đầu kỳ giữ luật cũ: mỗi màu ở SL tổng hoặc chia size, không cả hai (`local/sltong.mjs`).
+- BR-PH-05 (sửa ở CR-047). Phiếu bán, nhập, trả, sắp hàng, chuyển, trở hàng ở cửa hàng chính và chi nhánh **luôn hiện đủ mọi ô màu × size**, ghi đúng size. Màu đã chia size thì trừ, cộng đúng size đó. Màu còn để ở SL tổng (kể cả đang âm) thì phiếu vẫn ghi size nhưng tồn trừ, cộng hết vào SL tổng. Màu chưa có hàng thì tính theo size. Ô SL tổng luôn hiện (CR-093): gõ size thì ô này khóa và hiện số cộng (chỉ để xem, không ghi vào phiếu); gõ ô này thì các size khóa; màu đã chia size trong kho thì ô này chỉ để xem. Muốn chia size: Sửa số tồn. Sửa số tồn, Kiểm kê, nhập kho từ sản xuất và tồn đầu kỳ giữ luật cũ: mỗi màu ở SL tổng hoặc chia size, không cả hai (`local/sltong.mjs`).
 - BR-PH-06 (sửa ở CR-047). Dòng phiếu ghi `z0` = số đã trừ, cộng vào SL tổng ở nơi lập phiếu, `z1` = ở nơi nhận (phiếu chuyển). Hủy, sửa phiếu trả lại đúng chỗ đã trừ. Dòng không có `z0`, `z1` đọc như phiếu cũ.
 - BR-PH-19 (CR-047). Ô số lượng có nút −, + ở mọi phiếu bán, nhập, sắp hàng. Tồn đổi ở máy khác chỉ cập nhật số còn, không vẽ lại ô đang gõ. Mở phiếu sắp hàng của nhân viên để duyệt thì số đã điền giữ nguyên. Vượt tồn ghi "còn H, vượt N".
 - BR-PH-07. Biến động tồn: in +1 · out −1 · rets −1 · ret +1 nếu restock, 0 nếu không · adj +1 (qty mang dấu).
@@ -261,3 +263,4 @@ Khung nhỏ trên phiếu bán (kho chính, chi nhánh), không có ở Xuất k
 - BR-KB-08. Hàng tặng (CR-085): `lines[].tang` là số cái tặng trong `qty` (1 đến qty), chỉ ở phiếu bán (trừ Xuất khác) và khách trả. Giá gốc ở `unit0`, `unit` = giá gốc × (qty − tang) ÷ qty, rồi mới chia giảm giá cả đơn. Tặng hết dòng thì `unit` 0 vẫn lưu được. Tồn, giá vốn tính theo `qty`. Tăng số tặng cần `s_price`.
 - BR-KB-09. Khách lẻ trả thiếu (CR-085): người có `s_price` bấm Bớt thì phần thiếu cộng vào `disc`, sau đó phiếu đạt luật khách lẻ trả đủ (CR-033). Khách chưa trả đồng nào thì không có nút.
 - BR-KB-10. Phiếu khách trả có `tang`: số cái đó về kho, không hoàn tiền.
+- BR-KB-11. Hoa hồng đặt sẵn (CR-086): `carriers.hh` (0 đến 100, chỉ nhân viên sale). Chọn người có `hh` thì tiền hoa hồng = `hh`% × (tiền hàng giá gốc − hàng tặng − giảm giá cả đơn), làm tròn đồng, đổi theo hàng và giảm giá tới khi gõ tay. Phiếu chỉ lưu số tiền (`slf.fee`), sửa phiếu không tự tính lại.

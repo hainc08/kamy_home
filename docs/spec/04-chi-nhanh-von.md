@@ -32,6 +32,7 @@ Riêng chuyển từ kho tổng (CR-085): Admin, Chủ shop thấy cảnh báo v
 - BR-CNH-03. Công nợ khách chi nhánh: `brBal = ndBr-nợ đầu kỳ + Σ tiền bán − Σ tiền khách trả − thu + chi`.
 - BR-CNH-04. Phí chuyển hàng (chỉ loại in, TM/CK) → `capital {kind:'exp', cat:'Chuyển hàng chi nhánh', paid:true, bmove}`; ghi lúc hoàn tất, mã `<mã phiếu>-phi`; hủy phiếu thì xóa khoản chi. Chuyển hàng không tính doanh thu.
 - BR-CNH-05. Xóa/khôi phục phiếu chi nhánh: xóa mềm, đảo kho, xóa mềm `bpays` đi kèm và phiếu xưởng của `wsh`. Không áp dụng cho in, back: hai loại này hủy theo §4.1a, đã hủy thì không khôi phục, lập phiếu mới. Phiếu `wsh` mà xưởng đã chuyển hàng đi thì không xóa được; phiếu sản xuất đi kèm chỉ xóa qua phiếu chi nhánh (CR-024).
+- BR-CNH-05b. Lập lại phiếu chuyển đã hủy (CR-086): nút ở phiếu `transfers` trạng thái `cancel` mở phiếu mới cùng loại, chi nhánh, hàng, ghi chú; không mang theo phí. Quyền như lúc lập phiếu. Dòng có mã, màu, size không còn thì bỏ và báo.
 - BR-CNH-06. Nhân viên chi nhánh bị khóa trong chi nhánh của mình, chỉ chọn khách chi nhánh đó; không lập phiếu nhận hàng từ kho tổng (kho tổng gửi, chi nhánh xác nhận). Mẫu vai trò Cửa hàng chi nhánh không có `m_view` nên không thấy nút Gửi lại xưởng.
 
 US-CNH-01. Given kho tổng mã A 20, When chuyển 10 sang chi nhánh B phí 30.000 tiền mặt, B xác nhận đủ và kho tổng xác nhận cuối, Then kho tổng 10, tồn B = 10, chi phí "Chuyển hàng chi nhánh" 30.000 đã trả, doanh thu không đổi.
@@ -41,7 +42,7 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 ### 4.1b Màn chi nhánh như cửa hàng riêng (CR-009, `local/kamy-chinhanh.js`)
 
 - BR-CNR-01. Màn chi nhánh phủ cả màn hình, menu: Trang chủ, Khách (`k_view`), Đơn hàng (`o_view`, `s_out` hoặc `s_pick`), Thanh toán (`k_view`), Báo cáo (`r_view`), Chi phí (Admin, Chủ shop: `i_view`; nhân viên chi nhánh: `r_view` và `r_profit`), Bàn giao (`c_view`). Thiếu quyền thì mục ẩn. Điện thoại ở dưới, máy tính ở trên.
-- BR-CNR-02. Mỗi mã ở trang chủ hiện "Chi nhánh n · Cửa hàng chính m". Mã chi nhánh chưa có mà cửa hàng chính còn hàng vẫn hiện, không bán được; chỉ người của cửa hàng chính thấy nút lấy hàng từ kho tổng.
+- BR-CNR-02. Mỗi mã ở trang chủ hiện "Chi nhánh n · Cửa hàng chính m", dưới là số từng màu của mỗi nơi (CR-093). Mã chi nhánh chưa có mà cửa hàng chính còn hàng vẫn hiện, không bán được; chỉ người của cửa hàng chính thấy nút lấy hàng từ kho tổng.
 - BR-CNR-03. Admin, Chủ shop có ô "Nơi làm việc" ở trang chủ và trong màn chi nhánh. Chọn chi nhánh thì thấy đúng màn của chi nhánh đó, chọn Cửa hàng chính thì quay về.
 - BR-CNR-04. Phiếu sắp hàng của chi nhánh: `picks` có `pbr`, không trừ kho, không lẫn vào danh sách của cửa hàng chính, chưa giao được cho Nhân viên giao (server 400). Chuyển thành phiếu bán (`s_pickok`) thì ghi `bmoves` bán và đánh dấu `status:'done', bmove`.
 - BR-CNR-05. Bàn giao của chi nhánh: `chat` có `br`. Tin chi nhánh không hiện ở Bàn giao của cửa hàng chính; Admin, Chủ shop đọc ở màn chi nhánh, số tin mới hiện ở ô Nơi làm việc.
@@ -58,7 +59,7 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 - BR-NCN-02. Phiếu có nhà cung cấp, số lượng, giá nhập (bắt buộc, một mã một giá), số trả ngay từ 0 đến tổng tiền, để trống là ghi nợ hết. Chỉ nhập mã đã có. Giá gợi ý là giá lần nhập gần nhất của chính chi nhánh.
 - BR-NCN-03. Một lần lưu ghi cùng lúc `moves/<id>` (nhập mua, `toBr` là chi nhánh), `payments` nếu có trả, `bmoves/<id>` (type `in`, `buy:1`). Nợ nhà cung cấp, Tồn quỹ, báo cáo tổng tính theo công thức sẵn có. Tồn và giá vốn bình quân ở cửa hàng chính không đổi.
 - BR-NCN-04. Giá vốn: lô vào thẳng hàng đợi FIFO của chi nhánh (`rcBuild1` vá ở nhóm `nhap_chi_nhanh`), không lấy lô của cửa hàng chính.
-- BR-NCN-05. Sửa (`o_edit`), hủy (`o_cancel`) cần mật mã và lý do, đổi đủ cả ba bản. Bớt số hàng đã bán hoặc xuất đi thì bị chặn (409); chỉ đổi giá thì được. Hủy ghi một dòng nhật ký, không khôi phục được.
+- BR-NCN-05. Sửa (`o_edit`), hủy (`o_cancel`) cần mật mã và lý do, đổi đủ cả ba bản. Bớt số hàng đã bán hoặc xuất đi thì bị chặn (409); chỉ đổi giá thì được. Hủy ghi một dòng nhật ký, không khôi phục được. Hủy khi hàng đã bán bớt: Admin, Chủ shop bấm Vẫn hủy thì được, tồn chi nhánh âm, hàng đã bán giữ giá vốn lúc bán; người khác bị chặn (CR-088).
 - BR-NCN-06. Chỉ ghi qua `POST /api/nhapcn`; ghi thẳng `moves`, `bmoves` của phiếu này bị từ chối (409), trừ sao lưu, khôi phục của Admin. Ở cửa hàng chính, Sửa hoặc Hủy phiếu mua này mở phiếu bên chi nhánh.
 - BR-NCN-07. Máy chi nhánh chỉ nhận tên nhà cung cấp, không nhận số nợ, điện thoại. Người không có `b_in`, không xem lãi chỉ thấy số lượng, không thấy giá nhập và nhà cung cấp.
 
@@ -161,14 +162,18 @@ Chỉ ghi qua `POST /api/luong`. Dữ liệu: `emps`, `attend`, `settings/luong`
 - BR-CC-03. Lương tháng = round(lương × ngày làm ÷ số ngày của tháng) − round(ngày nghỉ × lương ÷ ngày công) + tăng ca, phần trước tăng ca không dưới 0. Ngày làm đếm theo Bắt đầu và ngày nghỉ việc.
 - BR-CC-04. Lương tháng, ngày công lưu theo mốc tháng; giá tăng ca lưu theo mốc ngày: đổi giá áp từ hôm nay, từ tháng sau hoặc cả tháng đang xem. Giá riêng của một người được ưu tiên hơn giá chung.
 - BR-CC-05. Trả lương ghi `capital` có `eid`, `salm` (tháng của lương). Phải trả = lương tháng − đã trả − trả dư kỳ trước (`trud`) − ứng chưa trừ (`advs`). `at` nằm trong tháng của lương, `paidAt` là ngày trả: lãi lỗ vào tháng của lương, Tồn quỹ trừ ngày trả. Số phải trả đổi giữa chừng thì server từ chối (409).
-- BR-CC-06. Tháng đã qua mà chưa trả đủ được nhắc ở đầu bảng, tính từ `emps.from`. Lương chưa trả không vào chi phí, lãi lỗ, Vốn thực tế.
-- BR-CC-07. Chấm công, lương đổi sau khi trả: thẻ báo Trả thiếu (bấm Trả thêm) hoặc Trả dư (bấm Trừ lần sau, lưu ở `emps.tru`).
+- BR-CC-06. Tháng đã qua mà chưa trả đủ được nhắc ở đầu bảng, tính từ `emps.from`. Tháng đã trả mà lệch thì không nhắc (BR-CC-07). Lương chưa trả không vào chi phí, lãi lỗ, Vốn thực tế.
+- BR-CC-07 (CR-087). Chấm công, lương đổi sau khi trả: phần dư tự trừ, phần thiếu tự cộng vào lần trả lương sau của người đó (`trud`: dương là trừ, âm là cộng), chi phí vào tháng của lần trả sau. Số mang sang luôn tính lại từ các khoản đã trả và lương đúng của từng tháng, không lưu riêng. Trả thiếu vẫn bấm Trả thêm được ngay, khi đó chi phí vào tháng cũ. `emps.tru` là phần Trừ lần sau bấm tay trước CR-087, chỉ còn đọc.
 - BR-CC-08. Nghỉ làm phải trả hết lương tới ngày làm việc cuối; người nghỉ ẩn khỏi danh sách, Đi làm lại mở lần làm việc mới. Người đã có chấm công hoặc lương không xóa được.
-- BR-CC-09. Cần mật mã và lý do: xóa; sửa tên, lương, ngày vào làm, ngày công, giá tăng ca đã có; hủy lần trả; bỏ trừ lần sau; sửa chấm công đã ghi của ngày cũ. Thêm người, chấm mới, trả, ứng thì không.
+- BR-CC-09. Cần mật mã và lý do: xóa; sửa tên, lương, ngày vào làm, ngày công, giá tăng ca đã có; hủy lần trả; sửa chấm công đã ghi của ngày cũ. Thêm người, chấm mới, trả, ứng thì không.
 - BR-CC-10. Khoản trả lương có `eid` không sửa, xóa, khôi phục thẳng (409); hủy ở màn lương, để lại dòng ở Phiếu đã hủy, xóa.
 - BR-CC-11. `settings/expmulti.emps` cũ chuyển một lần thành `emps` (đánh dấu `mv`). Tháng có khoản lương cũ (không `eid`) coi là đã xong.
+- BR-CC-12 (CR-087). Ngày công mặc định 30. Lúc khởi động, shop đang để nguyên 26 được đổi sang 30 từ sau tháng gần nhất đã trả lương; shop đã đặt số khác giữ nguyên.
+- BR-CC-13 (CR-087). Báo cáo một tháng chỉ coi là chốt khi mọi người trong bảng lương của tháng đó đã được trả. Chưa đủ thì Báo cáo, Tổng quan, Kết sổ, báo cáo chi nhánh, báo cáo Bán vải hiện dòng đỏ "Lương tháng … chưa thanh toán gọn!" (`lgChua`), tính các tháng có ngày mồng 1 nằm trong kỳ đang xem. Chỉ hiện cho người có `i_view` hoặc `i_edit`; không đổi số nào của báo cáo.
 
 US-CC-01. Given lương 7.800.000, ngày công 26, tăng ca 50.000, When nghỉ cả ngày và tăng ca một lần, Then lương 7.550.000.
+
+US-CC-03 (CR-087). Given đã trả lương tháng 11 thiếu 300.000, When trả lương tháng 12 là 7.800.000, Then phải trả 8.100.000, chi phí tháng 11 không đổi.
 
 US-CC-02. Given tháng trước chưa trả 7.800.000, When trả hôm nay, Then chi phí tháng trước tăng 7.800.000, tồn quỹ cuối tháng trước không đổi, tồn quỹ hôm nay giảm 7.800.000.
 

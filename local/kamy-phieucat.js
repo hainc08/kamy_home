@@ -18,7 +18,7 @@
   }
   let busy = false;
   const go = (id) => { const k = raw()[id]; if (!k || k.status !== "open" || busy) return false; busy = true; setTimeout(() => load({ ...k, id }).catch(console.warn).finally(() => { busy = false; }), 0); return true; };
-  const KEEP = ["csz", "qman", "cdone", "cauto", "coskip", "cord", "cocols", "coall", "cfab", "fcodes", "fccol", "frrem", "flost"];
+  const KEEP = ["csz", "qman", "cdone", "cauto", "coskip", "cord", "cocols", "coall", "cfab", "fcodes", "fccol", "frrem", "flost", "mau"];
   window.kpPc = {
     sz,
     auto: (k) => { if (window.KPCUT || !empty()) return; const C = new Set((k.lines || []).map((l) => l.code)); if ((PRD().codes || []).every((c) => C.has(c))) go(k.id); },

@@ -20,7 +20,7 @@ const dai = (t, v, max) => (v.length > max ? `${t} tối đa ${so(max)} ký tự
 const ngay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
 /*
- * Bảng số đo theo size (CR-092), dùng chung cho mọi quần, chân váy. Số lưu là đo ngang một mặt khi đặt quần nằm phẳng, cm; cả vòng = × 2.
+ * Bảng số đo theo size (CR-096), dùng chung cho mọi quần, chân váy. Số lưu là đo ngang một mặt khi đặt quần nằm phẳng, cm; cả vòng = × 2.
  * Bản ghi thiếu soDo là chưa ai sửa bảng, dùng SO_DO_GOC; soDo rỗng là shop cố ý xóa hết.
  */
 export const SO_DO_GOC = [{ size: "S", bung: "31-32", mong: "" }, { size: "M", bung: "33-34", mong: "" }, { size: "L", bung: "35-36", mong: "" }];

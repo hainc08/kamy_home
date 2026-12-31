@@ -129,7 +129,7 @@
   async function unit(data, btn) { // trả id xưởng vừa tạo, "" nếu chưa lưu được
     const id = U.id, body = { units: [{ id, ...data }], rows: lines().map(({ code, L }) => { const p = window.kpOt.per(code, data.stage); return { k: "sx", unit: id, code, lines: L, per: p.v, ...(p.ok ? {} : { np: 1 }) }; }) };
     if (btn) btn.disabled = true; const ok = await window.kpOt.quick(body, () => A().MU[id]); if (btn) btn.disabled = false;
-    if (!ok) return ""; toast(`Đã thêm ${data.name}, đang giữ ${lines().reduce((a, x) => a + x.L.reduce((s, l) => s + l.qty, 0), 0)} cái`, 4000); return id;
+    if (!ok) return ""; toast(`Đã thêm ${data.name}, ${data.stage === "cat" ? "hàng cắt chờ giao thêm" : "đang giữ"} ${lines().reduce((a, x) => a + x.L.reduce((s, l) => s + l.qty, 0), 0)} cái`, 4000); return id;
   }
 
   const st = document.createElement("style");

@@ -15,14 +15,14 @@ const box = (p, sel = "#plines") => p.run((sel) => {
 }, sel);
 const N = { steps: "", expect: "" };
 
-tc("BAN-01", "CR-017 A, CR-047", "Cao", "Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang", { ...N, given: "Điện thoại 390 × 844", steps: "Bán hàng, chọn mã", expect: "36 ô, mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc", seed: big(CO, S6) }, async ({ p }) => {
+tc("BAN-01", "CR-017 A, CR-047", "Cao", "Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang", { ...N, given: "Điện thoại 390 × 844", steps: "Bán hàng, chọn mã", expect: "36 ô size và 6 ô SL tổng (CR-093), mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc", seed: big(CO, S6) }, async ({ p }) => {
   await p.vp(vp(390)); await fill(p, "out"); const b = await box(p);
-  eq([b.n, b.page, b.wide, b.step, b.fs], [36, 390, 0, 72, "16px"], "bảng"); eq(b.sz, S6, "tên size"); yes(b.minW >= 30 && b.minH >= 34, `ô quá nhỏ ${b.minW}×${b.minH}`);
+  eq([b.n, b.page, b.wide, b.step, b.fs], [42, 390, 0, 84, "16px"], "bảng"); eq(b.sz, [...S6, "SL tổng"], "tên size"); yes(b.minW >= 30 && b.minH >= 34, `ô quá nhỏ ${b.minW}×${b.minH}`);
   const v = await p.run(() => { const t = document.querySelector("#plines table.mx"); t.closest(".card").scrollIntoView(); scrollBy(0, -(document.querySelector("header")?.getBoundingClientRect().bottom || 70)); const nav = document.querySelector("#nav").getBoundingClientRect(), top = document.querySelector("header")?.getBoundingClientRect().bottom || 0; return T.qa("#plines table.mx input").filter((i) => { const r = i.getBoundingClientRect(); return r.top >= top && r.bottom <= (nav.top > 400 ? nav.top : innerHeight); }).length; });
   yes(v >= 12, "số ô thấy cùng lúc " + v);
 });
 for (const [w, type] of [[360, "in"], [360, "out"], [390, "in"]]) tc(`BAN-02${w}${type}`, "CR-017 A", "Cao", `Mã 10 size, màn ${w}, ${type === "in" ? "nhập" : "bán"}: đủ size, xuống dòng`, { ...N, given: `Điện thoại rộng ${w}`, steps: "Chọn mã 10 size", expect: "Đủ 10 size đúng thứ tự, không vuốt ngang", seed: big(CO.slice(0, 3), S10) }, async ({ p }) => {
-  await p.vp(vp(w)); await fill(p, type); const b = await box(p); eq(b.sz, type === "in" ? [...S10, "SL tổng"] : S10, "size"); eq([b.page, b.wide], [w, 0], "tràn ngang"); yes(b.right <= w, "ô ra ngoài màn " + b.right);
+  await p.vp(vp(w)); await fill(p, type); const b = await box(p); eq(b.sz, [...S10, "SL tổng"], "size"); eq([b.page, b.wide], [w, 0], "tràn ngang"); yes(b.right <= w, "ô ra ngoài màn " + b.right);
 });
 tc("BAN-03", "CR-017 A", "Cao", "Điện thoại và máy tính lưu ra phiếu giống nhau", { ...N, given: "Cùng số liệu", steps: "Bán ở 390 rồi ở 1440", expect: "Dòng hàng giống từng dòng", seed: big(CO, S6) }, async ({ s, p }) => {
   for (const v of [vp(390), PC]) { await p.vp(v); await p.run((o) => T.slip(o), { type: "out", partner: "k1", cells: { "Đen|S": 2, "Đen|3XL": 1, "Đỏ đô|XL": 4 }, paid: 0 }); }
@@ -41,7 +41,7 @@ tc("BAN-05", "CR-017 A", "Cao", "Màu để ở SL tổng, màu đã chia size, 
   has(await p.run(() => { const i = T.cell("#plines", "Trắng", "S"); return i.classList.contains("over") + " " + T.n(i.closest("td").querySelector("small")); }), /^true .*vượt 3/, "vượt tồn");
 });
 tc("BAN-06", "CR-017 A", "Cao", "Phiếu chi nhánh không vuốt ngang", { ...N, given: "Mã 3 màu × 10 size", steps: "Chi nhánh bán; chuyển hàng cho chi nhánh", expect: "Đủ size, không vuốt ngang", seed: { ...big(CO.slice(0, 3), S10), ...br, ...bin(Object.fromEntries(CO.slice(0, 3).flatMap((c) => S10.map((z) => [c + "__" + z, 7])))) } }, async ({ p }) => {
-  await p.vp(vp(360)); for (const type of ["out", "in"]) { await p.run((t) => T.br({ type: t, cells: { "Đen|7XL": 1 }, dry: true }), type); const b = await box(p, "#bsl"); eq([b.sz, b.wide, b.step > 0], [S10, 0, true], type); yes(b.right <= 360, "tràn " + b.right); }
+  await p.vp(vp(360)); for (const type of ["out", "in"]) { await p.run((t) => T.br({ type: t, cells: { "Đen|7XL": 1 }, dry: true }), type); const b = await box(p, "#bsl"); eq([b.sz, b.wide, b.step > 0], [[...S10, "SL tổng"], 0, true], type); yes(b.right <= 360, "tràn " + b.right); }
 });
 tc("BAN-07", "CR-017 A", "TB", "Xoay ngang điện thoại giữa chừng", { ...N, given: "Đã điền 3 ô", steps: "Xoay ngang rồi xoay dọc", expect: "Số còn nguyên", seed: big(CO, S6) }, async ({ p }) => {
   await fill(p, "out"); await p.run(() => { T.set(T.cell("#plines", "Đen", "S"), 1); T.set(T.cell("#plines", "Be", "L"), 2); T.set(T.cell("#plines", "Đỏ đô", "3XL"), 3); });
@@ -49,7 +49,7 @@ tc("BAN-07", "CR-017 A", "TB", "Xoay ngang điện thoại giữa chừng", { ..
   await p.vp(vp(844, 390)); eq(await v(), a, "ngang"); await p.vp(vp(390)); eq(await v(), a, "dọc"); eq(a, ["ĐenS1", "BeL2", "Đỏ đô3XL3"], "đủ 3 ô");
 });
 tc("BAN-08", "CR-017 A", "TB", "Máy tính giữ như cũ", { ...N, given: "Màn 1440", steps: "Mở bán hàng", expect: "Bảng một dòng mỗi màu, còn nút −, +", seed: big(CO, S6) }, async ({ p }) => {
-  await p.vp(PC); await fill(p, "out"); const b = await box(p); eq([b.step, b.n], [72, 36], "nút"); eq(await p.run(() => [getComputedStyle(document.querySelector("#plines tbody tr")).display, T.qa("#plines [data-kbtc]").length]), ["table-row", 0], "bảng");
+  await p.vp(PC); await fill(p, "out"); const b = await box(p); eq([b.step, b.n], [84, 42], "nút"); eq(await p.run(() => [getComputedStyle(document.querySelector("#plines tbody tr")).display, T.qa("#plines [data-kbtc]").length]), ["table-row", 0], "bảng");
 });
 
 const D = "Đen__S", free = base({ [D]: 10, "Đen__M": 20 }, { price: 0, cost: 0 });

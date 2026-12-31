@@ -15,6 +15,10 @@ const qty = (v) => (typeof v === "string" ? +v.replace(",", ".") : +v) || 0;
 const MONEY = /price|cost|amt|amount|val|cny|sup|rate|paid|debt/i; // trường của mã vải, NVL không gửi cho người cắt
 const COL = ["color", "rolls", "m", "rl", "ma", "n", "yd"];
 
+// Cắt âm (CR-091): settings/app.cutNeg đang bật thì phiếu cắt được ghi fbal[vải].am là số mét thiếu.
+export const AM_NO = "Vải không đủ mét để cắt. Lấy thêm cây hoặc giảm số cái";
+export const amOn = (db) => !!db.settings?.app?.cutNeg;
+export const amBad = (d, db) => !amOn(db) && Object.values(isO(d?.fbal) ? d.fbal : {}).some((x) => +x?.am > 0);
 export const job = (db, uid, id) => { const j = own(db.cutjobs, id), k = own(db.cutords, id); return j && j.to === uid && k?.status === "open" ? { j, k } : null; };
 
 // Dữ liệu đủ để chạy màn cắt: không giá, tiền, nhà cung cấp, khách.
@@ -36,7 +40,7 @@ export function cutSnap(db, u, id) {
     matgroups: map(db.matgroups, (g) => pick(g, ["name", "mats", "at"])),
     cutords: { [id]: { ...pick(k, ["note", "status", "at", "by", "byName", "fabs", "fper", "fcol", "froll", "frrem", "flost", "fccol", "cfab", "editedAt"]), ...(w.j.cut ? {} : pick(k, ["csz"])), lines, hist: [] } },
     settings: {
-      ...(db.settings?.app ? { app: pick(db.settings.app, ["names", "shop", "theme"]) } : {}), ...(db.settings?.stages ? { stages: db.settings.stages } : {}),
+      ...(db.settings?.app ? { app: pick(db.settings.app, ["names", "shop", "theme", "cutNeg"]) } : {}), ...(db.settings?.stages ? { stages: db.settings.stages } : {}),
       openstock: { rows: (db.settings?.openstock?.rows || []).filter((r) => r.k === "f").map((r) => ({ ...pick(r, ["id", "k", "mat", "adj", "at", "yk"]), cols: (r.cols || []).map((c) => pick(c, [...COL, "fr"])) })) },
     },
   };
@@ -107,11 +111,14 @@ export function cutDone(db, who, b, newId, now = Date.now()) {
       if (!o || o.color !== r.color || !num(r.used) || !num(r.start) || !num(r.lost ?? 0)) return bad(400, "Cây vải không hợp lệ, chọn lại cây");
       L.push({ ...pick(r, ["key", "no", "color", "yard", "unit", "start", "used", "lost", "le", "k"]), price: o.price });
     }
-    if (!L.length && codes.some((c) => x.per[c] > 0) && Object.values(R).some((o) => o.left > 0.05)) return bad(422, `Chưa chọn cây vải ${db.mats[f].code} để cắt`);
-    const used = L.reduce((a, r) => a + r.used, 0), mp = +db.mats[f].price || 0, pv = used > 0 ? L.reduce((a, r) => a + r.used * (r.price || 0), 0) / used : mp;
-    if (Math.abs(used - x.t) > 0.05) return bad(400, "Số vải đã dùng không khớp từng cây");
+    if (x.am !== undefined && !num(x.am)) return bad(400, "invalid-argument");
+    if (x.am > 0 && !amOn(db)) return bad(422, AM_NO);
+    const am = +x.am || 0;
+    if (!L.length && !am && codes.some((c) => x.per[c] > 0) && Object.values(R).some((o) => o.left > 0.05)) return bad(422, `Chưa chọn cây vải ${db.mats[f].code} để cắt`);
+    const used = L.reduce((a, r) => a + r.used, 0), mp = +db.mats[f].price || 0, at = L.length ? am : 0, pv = used + at > 0 ? (L.reduce((a, r) => a + r.used * (r.price || 0), 0) + at * mp) / (used + at) : mp;
+    if (L.length || !am ? Math.abs(used + am - x.t) > 0.05 : am > x.t + 0.05) return bad(400, "Số vải đã dùng không khớp từng cây");
     const cc = map(isO(x.cc) ? x.cc : {}, (v, c) => (own(db.products, c) && Array.isArray(v) ? v.map((y) => str(y, 80)).slice(0, 60) : undefined)); // vải chỉ dùng cho vài màu của mã: giá thành tính theo đây
-    fbal[f] = { code: db.mats[f].code, name: db.mats[f].name || "", per: x.per, ...pick(x, ["need", "pulled", "t", "left", "short", "over"]), price: r2(pv || mp || 0), rolls: L, ...(Object.keys(cc).length ? { cc } : {}) };
+    fbal[f] = { code: db.mats[f].code, name: db.mats[f].name || "", per: x.per, ...pick(x, ["need", "pulled", "t", "left", "short", "over"]), ...(am ? { am } : {}), price: r2(pv || mp || 0), rolls: L, ...(Object.keys(cc).length ? { cc } : {}) };
   }
   if (Object.values(db.mats || {}).some((m) => m.fab)) for (const c of codes) if (!Object.values(fbal).some((x) => x.per[c] > 0)) return bad(422, `Mã ${c} chưa chọn vải hoặc chưa điền định mức vải`);
   // Phiếu trừ vải, NVL
@@ -140,7 +147,9 @@ export function cutDone(db, who, b, newId, now = Date.now()) {
       for (const [c, o] of Object.entries(isO(x.bycode) ? x.bycode : {})) { if (!own(db.products, c) || !num(o?.n) || !nums(o.m, (m) => !!own(db.mats, m))) return bad(400, "invalid-argument"); byc[c] = { n: o.n, m: o.m }; }
       const flost = {};
       for (const [f, o] of Object.entries(isO(x.flost) ? x.flost : {})) for (const [k, v] of Object.entries(isO(o) ? o : {})) if (isFab(f) && own(roll(f), k) && num(v?.L)) (flost[f] ||= {})[k] = { L: v.L, est: !!v.est, rem: num(v.rem) ? v.rem : null, at: now, by: who.uid };
-      auto = { ...pick(x, ["fcol", "froll"]), type: "use", auto: true, prod: pid, lines: L, bycode: byc, note: "Báo cắt hàng: " + codes.join(", "), at: now, ...base, ...(Object.keys(flost).length ? { flost } : {}) };
+      const fam = {};
+      for (const [f, o] of Object.entries(isO(x.fam) ? x.fam : {})) { if (!fbal[f]?.am || !nums(o, () => true)) return bad(400, "invalid-argument"); fam[f] = o; }
+      auto = { ...pick(x, ["fcol", "froll"]), ...(Object.keys(fam).length ? { fam } : {}), type: "use", auto: true, prod: pid, lines: L, bycode: byc, note: "Báo cắt hàng: " + codes.join(", "), at: now, ...base, ...(Object.keys(flost).length ? { flost } : {}) };
     }
     for (const l of x.lines) stock[l.mat] = r3((stock[l.mat] ?? (+db.mats[l.mat].stock || 0)) - l.qty);
   }

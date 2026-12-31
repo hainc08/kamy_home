@@ -92,9 +92,17 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-083](2026-12-29-kenh-ban-chi-phi-phat-sinh.md) | 29/12/2026 | Mục 65: kênh bán, phí vận chuyển, hoa hồng sale, chiết khấu trên phiếu bán; tồn âm màu đỏ | Đã làm; khách trả lời 3 câu ngày 29/12/2026 |
 | [CR-084](2026-12-29-thong-tin-cua-hang.md) | 29/12/2026 | Mục 66: Thông tin cửa hàng in lên hóa đơn và tin nhắn gửi khách | Đã làm |
 | [CR-085](2026-12-29-chuyen-thieu-bot-le-hang-tang.md) | 29/12/2026 | Vẫn chuyển khi kho tổng thiếu, bớt phần lẻ cho khách lẻ, hàng tặng trên phiếu bán | Đã làm |
-| [CR-092](2026-12-30-bot-cau-khach-hay-hoi.md) | 29/12/2026 | Bot Zalo trả lời số màu, số size, chiều dài, vòng bụng, vòng mông; hàng lỗi, mặc cả; bảng số đo theo size trong Cài đặt | Không đổi | Rồi, 30/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
+| [CR-086](2026-12-29-lap-lai-phieu-hoa-hong-dat-san.md) | 29/12/2026 | Lập lại phiếu chuyển hàng đã hủy; % hoa hồng đặt sẵn cho nhân viên sale | Đã làm |
+| [CR-087](2026-12-29-chot-luong-theo-thang.md) | 29/12/2026 | Chốt lương theo tháng, dòng nhắc ở báo cáo, ngày công mặc định 30, tự chuyển dư thiếu | Đã làm |
+| [CR-088](2026-12-30-huy-phieu-nhap-da-ban.md) | 30/12/2026 | Chủ shop hủy phiếu nhập hàng ở chi nhánh khi hàng đã bán bớt | Đã làm |
+| [CR-089](2026-12-30-thong-so-san-pham.md) | 30/12/2026 | Mục 69: ô thông số sản phẩm cạnh ô vị trí, hiện ở góc trái ảnh mã hàng | Đã làm |
+| [CR-090](2026-12-30-chia-mau-hoan-thien.md) | 30/12/2026 | Mục 70: giao sang hoàn thiện chia thêm màu khác | Đã làm |
+| [CR-091](2026-12-30-tieu-hao-am-file-mau.md) | 30/12/2026 | Mục 68: bật tắt tiêu hao vải/NVL âm, tạo mã và tồn đầu kỳ từ file Excel mẫu | Đã làm |
+| [CR-092](2026-12-30-hang-cat-dau-ky.md) | 30/12/2026 | Mục 71: hàng cắt tồn đầu kỳ không hiện ở Trang chủ, giao rồi vẫn còn ở khu vực cắt | Đã làm |
+| [CR-093](2026-12-31-o-tong-gia-tung-cai-ton-mau.md) | 31/12/2026 | Mục 72, 73, 74: ô SL tổng tự cộng size, giá 1 cái, tồn theo màu của cửa hàng chính, màn nơi gia công gọn | Đã làm |
 | [CR-094](2026-12-31-bot-cau-chua-tra-loi.md) | 31/12/2026 | Bot Zalo: danh sách câu bot chưa trả lời được trong Cài đặt; báo nhân viên khi khách để lại số | Không đổi | Rồi, 31/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
 | [CR-095](2026-12-31-man-bot-chia-the.md) | 31/12/2026 | Màn cài đặt bot Zalo chia năm thẻ cho dễ quản lý | Không đổi | Rồi, 31/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
+| [CR-096](2026-12-30-bot-cau-khach-hay-hoi.md) | 29/12/2026 | Bot Zalo trả lời số màu, số size, chiều dài, vòng bụng, vòng mông; hàng lỗi, mặc cả; bảng số đo theo size trong Cài đặt | Không đổi | Rồi, 30/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -135,12 +143,20 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-083 | Tồn âm màu đỏ đã merge vào dev — commit db614b3, ngày 29/12/2026; kênh bán, chi phí phát sinh: Đã merge vào dev — commit 0d1d27c, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-084 | Đã merge vào dev — commit 893b1e4, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-085 | Đã merge vào dev — commit 31effc4, ngày 29/12/2026 |
-| Chưa xếp đợt | CR-092 | Đã làm trên nhánh `zalo-bot`, chờ đưa vào dev |
+| Chưa xếp đợt | CR-086 | Đã merge vào dev — commit 56b8491, ngày 29/12/2026 |
+| Chưa xếp đợt | CR-087 | Đã merge vào dev — commit d9a644c, ngày 30/12/2026 |
+| Chưa xếp đợt | CR-088 | Đã merge vào dev — commit 116a893, ngày 30/12/2026 |
+| Chưa xếp đợt | CR-089 | Đã merge vào dev — commit 823d022, ngày 30/12/2026 |
+| Chưa xếp đợt | CR-090 | Đã merge vào dev — commit 7096852, ngày 30/12/2026 |
+| Chưa xếp đợt | CR-091 | Đã merge vào dev — commit 9f1b237, ngày 30/12/2026 |
+| Chưa xếp đợt | CR-092 | Đã merge vào dev — commit 7b32ca0, ngày 31/12/2026 |
+| Chưa xếp đợt | CR-093 | Đã merge vào dev — commit 32c27d1, ngày 31/12/2026 |
+| Chưa xếp đợt | CR-096 | Đã làm trên nhánh `zalo-bot`, chờ đưa vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 
-- CR-003: quy tắc khóa 15 phút khi sai mật khẩu 5 lần, chờ chủ dự án quyết.
-- CR-003: chưa gửi báo cáo hằng ngày qua email.
+- CR-003: quy tắc khóa 15 phút khi sai mật khẩu 5 lần: đã chốt giữ nguyên (30/12/2026).
+- CR-003: không làm báo cáo hằng ngày qua email (đã chốt 30/12/2026).
 
 ## Mẫu
 

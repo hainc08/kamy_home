@@ -1,6 +1,6 @@
 /*
  * Các lô hàng ở từng công đoạn, tích nhiều lô để giao một lần (CR-068), nạp sau kamy-trangchu.js, chỉ khi KAMY_GD=moi.
- * noi(u): lô đang nằm ở một nơi ("CUT" là kho cắt nháp), dưới là công đoạn kế tiếp và tên nhà gia công. cd(st): hàng chờ giao tới công đoạn, các nhà đang cầm.
+ * noi(u): lô đang nằm ở một nơi ("CUT" là kho cắt nháp), dưới là công đoạn kế tiếp và tên nhà gia công. cd(st): các nhà của một công đoạn và số đang cầm; bấm vào thì mở noi(u).
  * Bấm tên nhà thì mở phiếu giao của app đã điền nơi giao, nơi nhận, số lượng (KPGD.lo.giao); kiểm số, giá công, NVL, lưu vẫn là phiếu của app.
  * Lô do loOf (local/lohang.mjs) chia từ phiếu sản xuất, server.mjs ghép vào đầu file. Không ghi dữ liệu.
  */
@@ -23,12 +23,12 @@
     return `<label class="lod${ed ? "" : " xem"}">${ed ? `<input type="checkbox" data-loi="${h(id(x))}" data-lou="${h(x.u)}"${chon.has(id(x)) ? " checked" : ""}>` : ""}<div class="lom">${n ? `<span class="los">Lô ${n}</span>` : ""}${chu}</div><div class="lot"><b>${vn(x.q)} cái</b><time>${h(L().when(x.at))}</time></div></label>`;
   }
   const nhom = (u, X, ed) => { DS[u] = X; return `<div class="lods" data-lods="${h(u)}">${ed && X.length > 1 ? `<label class="lod loall"><input type="checkbox" data-loall="${h(u)}"${X.every((x) => chon.has(id(x))) ? " checked" : ""}><div class="lom"><b>Tích tất cả ${X.length} lô</b></div><div class="lot"><b>${vn(sum(X))} cái</b></div></label>` : ""}${X.map((x) => dong(x, ed)).join("")}</div>`; };
-  const nha = (s, so) => `<div class="lonha">${L().units(s).map(([u, x]) => { const n = so(u); return `<button type="button" data-log="${h(u)}"><span>${h(x.name)}</span><small>${n ? "đang cầm " + vn(n) + " cái" : "chưa cầm hàng"}</small>${G.ic("chevron-right")}</button>`; }).join("")}</div>${L().ed() ? `<button type="button" class="btn g s" data-lothem="${h(s)}">+ Thêm nhà ${h(D().cdTen(s).toLowerCase())}</button>` : ""}`;
+  const nha = (s, so) => `<div class="lonha">${L().units(s).map(([u, x]) => { const n = so(u); return `<button type="button" data-log="${h(u)}"${n ? ' class="cam"' : ""}><span>${h(x.name)}</span><small>${n ? "đang cầm <b>" + vn(n) + "</b> cái" : "chưa cầm hàng"}</small>${G.ic("chevron-right")}</button>`; }).join("")}</div>${L().ed() ? `<button type="button" class="btn g s" data-lothem="${h(s)}">+ Thêm ${h(D().cdTen(s).toLowerCase().replace(/^(?!nhà )/, "nhà "))}</button>` : ""}`;
   const dau = (t, phu, nut = "") => `<div id="loview"><h2 style="margin:0 0 4px">${h(t)}</h2><div class="hint" style="margin:0 0 10px">${phu}</div>${nut}`;
   const cuoi = '<div class="row" style="margin-top:14px"><button type="button" class="btn g" data-x>Đóng</button></div></div>';
   const tinh = () => { const X = (DS[nguon] || []).filter((x) => chon.has(id(x))); return { X, q: sum(X) }; };
   function dem() { // câu đếm số lô đã tích, không vẽ lại cả màn khi tích từng ô
-    const { X, q } = tinh(), e = $("#lodem"); if (e) e.innerHTML = X.length ? `Đã tích <b>${X.length} lô, ${vn(q)} cái</b>${nay[0] === "cd" ? " ở " + h(ten(nguon)) : ""}. Bấm tên nơi nhận để mở phiếu.` : e.dataset.t;
+    const { X, q } = tinh(), e = $("#lodem"); if (e) e.innerHTML = X.length ? `Đã tích <b>${X.length} lô, ${vn(q)} cái</b>. Bấm tên nơi nhận để mở phiếu.` : e.dataset.t;
     $$("#loview [data-loi]").forEach((i) => (i.checked = chon.has(i.dataset.loi))); $$("#loview [data-loall]").forEach((i) => (i.checked = DS[i.dataset.loall].every((x) => chon.has(id(x)))));
     $("#loview")?.classList.toggle("co", X.length > 0);
   }
@@ -38,18 +38,18 @@
       const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
       if ("x" in d) return L().close();
       if ("lophieu" in d) return D().coList(); if ("locat" in d) return D().cutView(); if ("lott" in d) return L().trkUnit(d.lott);
-      if (d.lothem) { const [f, a] = nay; if (await L().them(d.lothem)) (f === "cd" ? cd : noi)(a, 1); return; }
+      if (d.lothem) { const [f, a] = nay; if (await L().them(d.lothem)) f === "cd" ? cd(a) : noi(a, 1); return; }
       if ("lokho" in d) { const { X } = tinh(); return L().giao({ tab: "ht", src: nay[1], codes: X.length ? Object.keys(gop(X)) : null }); }
       if (!d.log) return; const { X } = tinh(), u = d.log;
       if (!X.length) return nay[0] === "cd" ? noi(u) : D().lo.toast("Tích lô cần giao trước");
       if (!L().ed()) return D().lo.toast("Bạn chưa được cấp quyền mục này");
-      const moi = los().filter((x) => x.u === nguon && chon.has(id(x))); if (moi.length < X.length || sum(moi) !== tinh().q) { D().lo.toast("Số hàng vừa đổi ở máy khác, xem lại rồi bấm tiếp", 5000); return nay[0] === "cd" ? cd(nay[1], 1) : noi(nay[1], 1); }
+      const moi = los().filter((x) => x.u === nguon && chon.has(id(x))); if (moi.length < X.length || sum(moi) !== tinh().q) { D().lo.toast("Số hàng vừa đổi ở máy khác, xem lại rồi bấm tiếp", 5000); return noi(nay[1], 1); }
       L().giao({ tab: st(nguon), src: nguon, dst: u, codes: Object.keys(gop(moi)), q: gop(moi) });
     };
   }
   document.addEventListener("change", (e) => {
     const i = e.target, d = i.dataset; if (!i.closest?.("#loview") || !(d.loi || d.loall)) return;
-    const u = d.lou || d.loall; if (nguon !== u) { if (chon.size) D().lo.toast("Mỗi phiếu giao từ một nơi. Đã bỏ tích các lô ở " + ten(nguon) + "."); chon.clear(); nguon = u; }
+    const u = d.lou || d.loall; nguon = u;
     for (const x of d.loall ? DS[u] : [{ k: d.loi }]) { const k = x.k || id(x); i.checked ? chon.add(k) : chon.delete(k); } dem();
     setTimeout(() => (window.KPAPP.dirty = false)); // app coi mọi ô vừa đổi là phần nhập dở, ở đây chỉ là tích chọn
   }, true);
@@ -62,12 +62,10 @@
     const t = s === "ht" ? "Tích mã cần nhập kho, không tích thì hiện hết. Số lượng điền theo size ở phiếu." : "Tích một hoặc nhiều lô, rồi bấm tên nơi nhận.";
     ve(dau(ten(u), X.length ? `${vn(X.length)} lô · ${vn(sum(X))} cái${u === "CUT" ? " chờ giao" : " · " + h(D().cdTen(s))}` : "Không còn hàng ở đây.", nut) + (window.kpDc ? kpDc.suaHTML(u) : "") + (X.length ? nhom(u, X, ed) : "") + (giao ? `<div class="hint" id="lodem" data-t="${t}"></div>${giao}` : "") + cuoi);
   }
-  function cd(s, giu) {
-    D().lo.navMark(cd, [s]); nay = ["cd", s]; if (!giu) { chon.clear(); nguon = ""; }
-    const A = los(), noiG = [...new Set(A.map((x) => x.u))].filter((u) => st(u) !== s && st(u) !== "ht" && L().dst(st(u), ma(A.filter((x) => x.u === u))).includes(s)), dang = A.filter((x) => st(x.u) === s), cho = A.filter((x) => noiG.includes(x.u));
-    ve(dau(D().cdTen(s), `${cho.length ? `${vn(cho.length)} lô chờ giao đến · ` : ""}${dang.length ? `${vn(dang.length)} lô, ${vn(sum(dang))} cái đang làm` : "chưa có hàng đang làm"}`)
-      + (cho.length ? `<h3>Chờ giao đến ${h(D().cdTen(s).toLowerCase())}</h3>${noiG.map((u) => `<div class="hint lonoi">${h(ten(u))}</div>${nhom(u, cho.filter((x) => x.u === u), L().ed())}`).join("")}` : "")
-      + `<h3>Nơi ${h(D().cdTen(s).toLowerCase())}</h3><div class="hint" id="lodem" data-t="Bấm tên để xem các lô đang cầm${cho.length && L().ed() ? ", hoặc tích lô ở trên rồi bấm tên để giao" : ""}."></div>${nha(s, (v) => L().hold(v))}` + cuoi);
+  function cd(s) { // chỉ tên các nhà, hàng chờ giao xem ở nơi đang giữ (CR-093)
+    D().lo.navMark(cd, [s]); nay = ["cd", s]; chon.clear(); nguon = "";
+    const dang = los().filter((x) => st(x.u) === s);
+    ve(dau(D().cdTen(s), dang.length ? `${vn(dang.length)} lô, ${vn(sum(dang))} cái đang làm` : "Chưa có hàng đang làm") + `<div class="hint">Bấm tên để xem các lô đang cầm${L().ed() ? " và giao đi" : ""}.</div>${nha(s, (v) => L().hold(v))}` + cuoi);
   }
   window.kpLo = { noi, cd };
 })();

@@ -4,6 +4,7 @@
  * Số đang nhập là kb = { kenh, disc, pct, vc, sl, giam, tru }; vc, sl = { on, car, fee, paid, method, all }. App giữ ở C.kb (openConfirm), BS.kb (chi nhánh).
  * Dòng hàng trên màn hình luôn là giá gốc; lúc lưu chia() mới đưa giảm giá vào đơn giá. put() trả các trường ghi lên phiếu, công nợ do server ghi (phidon.mjs).
  * Hàng tặng, bớt phần lẻ cho khách lẻ (CR-085): R[i].tang ở kho chính, BS.tg["mã|Màu__Size"] ở chi nhánh; giam() gồm cả tiền hàng tặng.
+ * Hoa hồng theo % đặt sẵn của nhân viên sale (CR-086): sl.tu là đang tự tính, theoPt() đổi tiền theo hàng, giảm giá; gõ tay thì bỏ tu. Phiếu đã lưu chỉ giữ số tiền, sửa phiếu không tự tính lại.
  * Khách trả hàng: tra() là hai lựa chọn hoàn theo giá gốc hay giá sau giảm, giữ hay trừ hoa hồng.
  * HTML_FIXES.kenh_ban nối app vào window.kpKb.
  */
@@ -31,12 +32,15 @@
   const giamDon = (o, L) => (o?.kb && ban(o) ? tinh(o.kb, tienGoc(L)) : 0); // giảm cả đơn của phiếu đang soạn
   const giam = (o, L) => (coTang(o) ? giamDon(o, L) + tienTang(L) : 0); // mọi khoản trừ khỏi tiền hàng: tặng, giảm cả đơn
   const chia = (o, L) => { const d = giamDon(o, L); if (!coTang(o)) L = L.map(({ tang, ...l }) => l); return d || L.some((l) => l.unit0 !== undefined || l.tang !== undefined) ? chiaGiam(L, d) : L; };
+  const hhPt = (z) => V()?.hh?.(z.car) || 0, ptT = (v) => String(v).replace(".", ",") + "%";
+  const tinhHH = (z, L, d) => { if (!z.on || !z.tu) return; z.fee = L ? hhTinh(hhPt(z), L, d) : 0; if (z.all) z.paid = z.fee; };
+  const theoPt = (o, L) => { if (o?.kb && ban(o)) tinhHH(o.kb.sl, L, L ? giamDon(o, L) : 0); };
   const zPut = (z, co) => (z.on && z.fee > 0 ? { car: z.car, fee: z.fee, paid: z.paid, method: z.method } : co ? { car: "", fee: 0, paid: 0 } : null);
   function put(o, L) {
     const k = o.kb || (o.edit ? of(typeof o.edit === "string" ? A().BM.find((m) => m.id === o.edit) : o.edit) : null); if (!k) return {};
     if (o.type === "ret") return k.tru.on && k.tru.amount > 0 ? { slr: { car: k.tru.car, amount: k.tru.amount, mv: k.tru.mv } } : k.cu.slr ? { slr: null } : {};
     if (!ban(o)) return {};
-    const d = o.kb ? giamDon(o, L) : k.disc, vc = k.cu.vcf || goc1(k.vc) !== k.cu.vc0 ? zPut(k.vc, true) : null, sl = zPut(k.sl, k.cu.slf);
+    theoPt(o, L); const d = o.kb ? giamDon(o, L) : k.disc, vc = k.cu.vcf || goc1(k.vc) !== k.cu.vc0 ? zPut(k.vc, true) : null, sl = zPut(k.sl, k.cu.slf);
     return { ...(k.kenh || k.cu.kenh ? { kenh: k.kenh } : {}), ...(d || k.cu.disc ? { disc: d } : {}), ...(vc ? { vcf: vc } : {}), ...(sl ? { slf: sl } : {}) };
   }
   // Câu báo khi chưa lưu được, "" nếu được
@@ -44,8 +48,9 @@
     const k = o?.kb; if (!k) return "";
     if (o.type === "ret") { if (L) goiYTru(o, L); return k.tru.on ? (!k.tru.car ? "Chọn nhân viên sale bị trừ hoa hồng" : !k.tru.amount ? "Điền số hoa hồng trừ lại, hoặc chọn Giữ nguyên" : "") : ""; }
     if (!ban(o)) return "";
+    theoPt(o, L);
     if (k.vc.on && !k.vc.fee) return "Điền số tiền phí vận chuyển, hoặc bỏ tích";
-    if (k.sl.on && !k.sl.fee) return "Điền số tiền hoa hồng, hoặc bỏ tích";
+    if (k.sl.on && !k.sl.fee && !k.sl.tu) return "Điền số tiền hoa hồng, hoặc bỏ tích";
     if (k.sl.on && !k.sl.car) return "Chọn nhân viên sale nhận hoa hồng";
     const m = (k.vc.on && V()?.feeBad(k.vc)) || (k.sl.on && V()?.feeBad(k.sl).replace(/phí vận chuyển/i, "hoa hồng")) || ""; if (m) return m;
     const g = L ? tienGoc(L) : 0; return g > 0 && giamDon(o, L) >= g ? "Tiền giảm phải nhỏ hơn tiền hàng" : "";
@@ -58,7 +63,7 @@
   const noTxt = (z) => (z.paid >= z.fee ? "đã trả" : `còn nợ ${vnd(z.fee - z.paid)} đ`);
   function tom(o, L) {
     const k = o.kb, d = L ? giamDon(o, L) : +k.disc || 0;
-    return [kenhDang(o), k.vc.on && k.vc.fee && `Vận chuyển ${vnd(k.vc.fee)} đ${V()?.name(k.vc.car) ? " · " + V().name(k.vc.car) : ""}, ${noTxt(k.vc)}`, k.sl.on && k.sl.fee && `Hoa hồng ${vnd(k.sl.fee)} đ${V()?.name(k.sl.car) ? " · " + V().name(k.sl.car) : ""}, ${noTxt(k.sl)}`, k.pct ? `Giảm giá ${String(k.pct).replace(".", ",")}%${d ? ` (${vnd(d)} đ)` : ""}` : d ? `Giảm giá ${vnd(d)} đ` : ""].filter(Boolean);
+    return [kenhDang(o), k.vc.on && k.vc.fee && `Vận chuyển ${vnd(k.vc.fee)} đ${V()?.name(k.vc.car) ? " · " + V().name(k.vc.car) : ""}, ${noTxt(k.vc)}`, k.sl.on && k.sl.tu && !L ? `Hoa hồng ${ptT(hhPt(k.sl))} · ${V().name(k.sl.car)}${k.sl.all ? ", trả đủ" : ""}` : k.sl.on && k.sl.fee && `Hoa hồng ${vnd(k.sl.fee)} đ${V()?.name(k.sl.car) ? " · " + V().name(k.sl.car) : ""}, ${noTxt(k.sl)}`, k.pct ? `Giảm giá ${String(k.pct).replace(".", ",")}%${d ? ` (${vnd(d)} đ)` : ""}` : d ? `Giảm giá ${vnd(d)} đ` : ""].filter(Boolean);
   }
   const tomH = (o, L) => tom(o, L).map((x) => `<span>${h(x)}</span>`).join("");
   function nut(o, L, ve, pick) {
@@ -80,9 +85,11 @@
     const o = c.o, B = JSON.parse(JSON.stringify(o.kb)), ov = document.createElement("div"); let kenh = kenhDang(o), them = false;
     ov.className = "kpov"; ov.id = "kpkbov"; const L = () => (c.L ? c.L() : null), gia = R("s_price");
     const nguoi = (k, z, sale) => `<div class="kpkbc"><button type="button" class="btn g" data-k="${k}" data-nguoi style="width:100%;text-align:left;justify-content:flex-start">${sale ? "🧑‍💼" : "🚚"} ${z.car && V()?.name(z.car) ? `<b>${h(V().name(z.car))}</b> <span class="hint">· đổi</span>` : `Chọn ${sale ? "nhân viên sale" : "đơn vị vận chuyển"} <span class="hint">· chọn hoặc thêm mới</span>`}</button>
-<div class="kpkb2"><label>${sale ? "Tiền hoa hồng" : "Tiền phí"}<input class="in" inputmode="numeric" data-k="${k}" data-so="fee" value="${z.fee ? vnd(z.fee) : ""}" placeholder="0"></label><label>Đã trả<input class="in" inputmode="numeric" data-k="${k}" data-so="paid" value="${z.paid ? vnd(z.paid) : ""}" placeholder="0"></label></div>
-<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn g s" data-k="${k}" data-chua>Chưa trả</button><button type="button" class="btn g s" data-k="${k}" data-du>Trả đủ</button><div class="seg" style="margin:0">${[["cash", "Tiền mặt"], ["transfer", "Chuyển khoản"]].map(([v, l]) => `<button type="button" data-k="${k}" data-cach="${v}" class="${z.method === v ? "on" : ""}">${l}</button>`).join("")}</div></div><div class="hint" data-kq="${k}"></div></div>`;
+<div class="kpkb2"><label>${sale ? "Tiền hoa hồng" : "Tiền phí"}<input class="in" inputmode="numeric" data-k="${k}" data-so="fee" value="${z.fee ? vnd(z.fee) : ""}" placeholder="${z.tu && !L() ? "tự tính" : "0"}"></label><label>Đã trả<input class="in" inputmode="numeric" data-k="${k}" data-so="paid" value="${z.paid ? vnd(z.paid) : ""}" placeholder="0"></label></div>
+<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn g s" data-k="${k}" data-chua>Chưa trả</button><button type="button" class="btn g s" data-k="${k}" data-du>Trả đủ</button><div class="seg" style="margin:0">${[["cash", "Tiền mặt"], ["transfer", "Chuyển khoản"]].map(([v, l]) => `<button type="button" data-k="${k}" data-cach="${v}" class="${z.method === v ? "on" : ""}">${l}</button>`).join("")}</div></div>${sale ? '<div class="hint" data-kq="pt"></div>' : ""}<div class="hint" data-kq="${k}"></div></div>`;
     function kq() {
+      if (B.sl.tu) { tinhHH(B.sl, L(), L() ? tinh(B, tienGoc(L())) : 0); for (const f of ["fee", "paid"]) { const i = $(`[data-k="sl"][data-so="${f}"]`, ov); if (i && document.activeElement !== i) i.value = B.sl[f] ? vnd(B.sl[f]) : ""; } }
+      const pe = $("[data-kq=pt]", ov), pt = hhPt(B.sl); if (pe) pe.innerHTML = !pt ? "" : B.sl.tu ? `Tự tính ${ptT(pt)} tiền hàng khách phải trả${L() ? "" : ", ra số ở bước kiểm tra"}. Gõ số khác vào ô Tiền hoa hồng nếu muốn.` : `<button type="button" class="btn g s" data-theopt>Lấy theo ${ptT(pt)} tiền hàng</button>`;
       for (const k of ["vc", "sl"]) { const z = B[k], e = $(`[data-kq="${k}"]`, ov); if (e) e.innerHTML = !z.fee ? "" : z.paid > z.fee ? '<b style="color:var(--bad)">Số đã trả lớn hơn số tiền.</b>' : `Shop chịu, vào chi phí ${vnd(z.fee)} đ, không cộng vào tiền khách nợ. ` + (z.paid === z.fee ? "Đã trả đủ, trừ Tồn quỹ ngay." : `Còn nợ <b class="pos">${vnd(z.fee - z.paid)} đ</b>.`); }
       const g = L() ? tienGoc(L()) : 0, d = tinh(B, g), e = $("[data-kq=disc]", ov); if (e) e.innerHTML = !d && !B.pct ? "" : g > 0 ? (d >= g ? '<b style="color:var(--bad)">Tiền giảm phải nhỏ hơn tiền hàng.</b>' : `Tiền hàng ${vnd(g)} đ, giảm ${vnd(d)} đ, khách phải trả <b>${vnd(g - d)} đ</b>.`) : "Trừ vào tổng tiền hàng ở bước kiểm tra.";
     }
@@ -100,18 +107,19 @@ ${c.pick ? '<h3>🚚 Phí vận chuyển</h3><div class="hint">Đơn này làm t
     ov.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "kpkbm") { e.preventDefault(); themKenh(); } if (e.key === "Escape") ov.remove(); });
     ov.addEventListener("input", (e) => {
       e.stopPropagation(); const t = e.target, d = t.dataset;
-      if (d.so) { const z = B[d.k], n = num(t.value); t.value = n ? vnd(n) : ""; z[d.so] = n; if (d.so === "paid") z.all = false; else if (z.all) { z.paid = n; $(`[data-k="${d.k}"][data-so="paid"]`, ov).value = t.value; } }
+      if (d.so) { const z = B[d.k], n = num(t.value); t.value = n ? vnd(n) : ""; z[d.so] = n; if (d.k === "sl" && d.so === "fee") z.tu = false; if (d.so === "paid") z.all = false; else if (z.all) { z.paid = n; $(`[data-k="${d.k}"][data-so="paid"]`, ov).value = t.value; } }
       if (d.giam === "d") { const n = num(t.value); t.value = n ? vnd(n) : ""; B.disc = n; B.pct = 0; $("[data-giam=p]", ov).value = ""; }
       if (d.giam === "p") { t.value = t.value.replace(/[^\d,.]/g, ""); const v = parseFloat(t.value.replace(",", ".")); B.pct = v > 0 && v < 100 ? Math.round(v * 100) / 100 : 0; B.disc = 0; $("[data-giam=d]", ov).value = ""; }
       kq();
     });
-    ov.addEventListener("change", (e) => { e.stopPropagation(); const d = e.target.dataset; if ("on" in d) { B[d.k] = { ...(B[d.k].fee ? B[d.k] : rong()), on: e.target.checked }; ve(); } });
+    ov.addEventListener("change", (e) => { e.stopPropagation(); const d = e.target.dataset; if ("on" in d) { B[d.k] = { ...(B[d.k].fee || B[d.k].tu ? B[d.k] : rong()), on: e.target.checked }; ve(); } });
     ov.addEventListener("click", async (e) => {
       e.stopPropagation(); if (e.target === ov) return ov.remove(); const b = e.target.closest("button"); if (!b) return; const d = b.dataset, z = B[d.k];
       if ("bo" in d) return ov.remove();
       if ("kenh" in d) { kenh = d.kenh; return ve(); } if ("kenhmoi" in d) { them = true; return ve(); } if ("kenhok" in d) return themKenh();
       if ("chua" in d) { z.paid = 0; z.all = false; return ve(); } if ("du" in d) { z.paid = z.fee; z.all = true; return ve(); } if (d.cach) { z.method = d.cach; return ve(); }
-      if ("nguoi" in d) { const id = await V().pick(z.car, d.k === "sl" ? "sale" : ""); if (id != null && ov.isConnected) { z.car = id; ve(); } return; }
+      if ("theopt" in d) { B.sl.tu = true; return ve(); }
+      if ("nguoi" in d) { const id = await V().pick(z.car, d.k === "sl" ? "sale" : ""); if (id != null && ov.isConnected) { const cu = z.car; z.car = id; if (d.k === "sl" && (z.tu || !z.fee || (id !== cu && hhPt(z)))) { z.tu = hhPt(z) > 0; if (!z.tu) z.fee = z.paid = 0; } ve(); } return; }
       if (!("xong" in d)) return;
       const t = { ...o, kb: B }; if ("reason" in o) { t.reason = kenh === "Tại cửa hàng" ? "store" : "online"; B.kenh = kenh === "Tại cửa hàng" || kenh === "Online" ? "" : kenh; } else B.kenh = kenh === "Tại cửa hàng" ? "" : kenh;
       const m = bad(t, L()); if (m) return toast(m);
