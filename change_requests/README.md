@@ -154,7 +154,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-092 | Đã merge vào dev — commit 7b32ca0, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-093 | Đã merge vào dev — commit 32c27d1, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-096 | Đã merge vào dev — commit 58bcc36, ngày 31/12/2026 |
-| Chưa xếp đợt | CR-097 | Đã merge vào dev — commit 67c5097, ngày 31/12/2026 |
+| Chưa xếp đợt | CR-097 | Đã merge vào dev — commit 67c5097, sửa tiếp d17a2b6, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-098 | Đã merge vào dev — commit 386a2a5, ngày 31/12/2026 |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
