@@ -823,7 +823,7 @@ let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ,
 const botTrangThai = () => (botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null);
 async function botcfApi(req, b, whoNow) {
   const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied");
-  const x = cfSach(b.data); must(x.error);
+  const x = cfSach(b.data); if (x.error) throw Object.assign(new Deny(400, x.error), { o: x.o });
   const cu = db[BOTCF]?.khach;
   if (b.v !== (cu?.v || 0)) throw new Deny(409, `${cu?.byName || "Người khác"} vừa lưu bản khác. Chữ bạn đang gõ vẫn còn, tải bản mới để so lại.`);
   const act = withTicket(req, b.act, !!cu, BOTCF); if (!act) throw new Deny(428, "ticket");
@@ -3297,7 +3297,7 @@ const server = http.createServer(async (req, res) => {
     if (GD && req.method === "GET" && !p.startsWith("/api/") && String(req.headers.accept || "").includes("text/html")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); return res.end(gdTrang(GD_404)); }
     send(res, 404, { error: "not_found" });
   } catch (e) {
-    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message });
+    if (e instanceof Deny && !res.headersSent) return send(res, e.status, { error: e.message, ...(e.o ? { o: e.o } : {}) });
     console.error(e);
     if (!res.headersSent) send(res, 500, { error: "server_error" });
   }

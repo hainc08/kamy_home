@@ -74,6 +74,14 @@ test("nhắc khi ghi giá cạnh mã hàng có thật", () => {
   assert.deepEqual(cfNhac(D({ shop: { khac: "Mã 7732 còn hàng\nPhí 30.000đ" } }), P), []); assert.deepEqual(cfNhac(D({ shop: { dienThoai: "0977320000 phí 30k" } }), P), []);
 });
 
+test("ô sai: kèm tên ô để màn hình mở đúng thẻ (CR-095)", () => {
+  const o = (x) => cfSach(D(x)).o, q = { h: "a", d: "b", on: true }, sd = (...L) => ({ soDo: L.map(([size, bung, mong = ""]) => ({ size, bung, mong })) });
+  assert.equal(o({ shop: { phiGiao: "x".repeat(1001) } }), "shop.phiGiao"); assert.equal(o({ noi: { xung: "x".repeat(51) } }), "noi.xung");
+  assert.equal(o({ hoiDap: [q, { ...q, h: "" }] }), "hd.1.h"); assert.equal(o({ hoiDap: [{ ...q, d: "" }] }), "hd.0.d"); assert.equal(o({ hoiDap: [{ ...q, d: "x".repeat(1001) }] }), "hd.0.d");
+  assert.equal(o(sd(["S", "31"], ["", "32"])), "sd.1.size"); assert.equal(o(sd(["S", "31"], ["s", "32"])), "sd.1.size"); assert.equal(o(sd(["S", "31", "9"])), "sd.0.mong");
+  assert.equal(o({ gio: { tu: "8h", den: "21:00", ngoai: "traloi" } }), "gio.tu"); assert.equal(o({ gio: { tu: "08:00", den: "", ngoai: "traloi" } }), "gio.den"); assert.equal(o({ gio: { tu: "08:00", den: "21:00", ngoai: "bao" } }), "noi.ngoaiGio");
+  assert.equal(o({ imPhut: 5 }), "imPhut"); assert.equal(o({ kmDen: "31/12" }), "kmDen"); assert.equal(o({ chuyenThem: "x".repeat(501) }), "chuyenThem"); assert.equal(o({}), undefined);
+});
 test("bảng số đo: chuẩn hóa, báo lỗi đúng dòng, thiếu bảng khác bảng rỗng", () => {
   const sd = (...L) => cfSach(D({ soDo: L.map(([size, bung, mong = ""]) => ({ size, bung, mong })) }));
   assert.deepEqual(sd([" S ", "31 - 32 cm", "31.5"], ["M", "33", ""]).data.soDo, [{ size: "S", bung: "31-32", mong: "31,5" }, { size: "M", bung: "33", mong: "" }]);

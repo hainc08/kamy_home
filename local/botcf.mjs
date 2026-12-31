@@ -39,11 +39,11 @@ function sdSach(L) {
   const ra = [], co = new Set();
   for (const [i, x] of L.entries()) {
     const size = S(x?.size), k = sizeKey(size), r = { size };
-    if (!size) return { error: `Bảng số đo dòng ${i + 1}: điền tên size` };
-    if (size.length > 20) return { error: `Bảng số đo dòng ${i + 1}: tên size tối đa 20 ký tự` };
-    if (co.has(k)) return { error: `Bảng số đo bị trùng size ${size}` };
+    if (!size) return { error: `Bảng số đo dòng ${i + 1}: điền tên size`, o: `sd.${i}.size` };
+    if (size.length > 20) return { error: `Bảng số đo dòng ${i + 1}: tên size tối đa 20 ký tự`, o: `sd.${i}.size` };
+    if (co.has(k)) return { error: `Bảng số đo bị trùng size ${size}`, o: `sd.${i}.size` };
     co.add(k);
-    for (const [o, t] of SD_O) if ((r[o] = sdDoc(x[o])) === null) return { error: `Size ${size}: ${t} ghi dạng 32 hoặc 31-32, từ 15 đến 80 cm, đo ngang` };
+    for (const [o, t] of SD_O) if ((r[o] = sdDoc(x[o])) === null) return { error: `Size ${size}: ${t} ghi dạng 32 hoặc 31-32, từ 15 đến 80 cm, đo ngang`, o: `sd.${i}.${o}` };
     ra.push(r);
   }
   return { rows: ra };
@@ -55,34 +55,34 @@ export function soDoBot(rows = SO_DO_GOC) {
     ...(x.bung ? { bungNgang: x.bung, bungCaVong: haiLan(x.bung) } : {}), ...(x.mong ? { mongNgang: x.mong, mongCaVong: haiLan(x.mong) } : {}) }));
 }
 
-/** Giữ đúng trường trong khuôn, cắt khoảng trắng hai đầu. Trả { data } hoặc { error }. */
+/** Giữ đúng trường trong khuôn, cắt khoảng trắng hai đầu. Trả { data } hoặc { error, o }: o là tên ô sai (data-o ở kamy-bot.js), màn hình mở đúng thẻ (CR-095). */
 export function cfSach(d) {
   if (!obj(d)) return { error: "Dữ liệu không hợp lệ" };
   const shop = {}, noi = {}, hoiDap = [];
   let e = "";
-  for (const o of SHOP_O) { const v = S(d.shop?.[o.k]); if ((e = dai(o.t, v, o.max))) return { error: e }; if (v) shop[o.k] = v; }
-  for (const [k, t, max] of NOI) { noi[k] = S(d.noi?.[k]); if ((e = dai(t, noi[k], max))) return { error: e }; }
+  for (const o of SHOP_O) { const v = S(d.shop?.[o.k]); if ((e = dai(o.t, v, o.max))) return { error: e, o: "shop." + o.k }; if (v) shop[o.k] = v; }
+  for (const [k, t, max] of NOI) { noi[k] = S(d.noi?.[k]); if ((e = dai(t, noi[k], max))) return { error: e, o: "noi." + k }; }
   const L = Array.isArray(d.hoiDap) ? d.hoiDap : [];
   if (L.length > HD_MAX) return { error: `Tối đa ${HD_MAX} câu hỏi đáp` };
   for (const [i, x] of L.entries()) {
     const h = S(x?.h), a = S(x?.d), t = `Hỏi đáp ${i + 1}`;
-    if (!h || !a) return { error: `${t}: điền đủ câu hỏi và câu trả lời` };
-    if ((e = dai(`${t}: câu hỏi`, h, 200) || dai(`${t}: câu trả lời`, a, 1000))) return { error: e };
+    if (!h || !a) return { error: `${t}: điền đủ câu hỏi và câu trả lời`, o: `hd.${i}.${h ? "d" : "h"}` };
+    if ((e = dai(`${t}: câu hỏi`, h, 200) || dai(`${t}: câu trả lời`, a, 1000))) return { error: e, o: `hd.${i}.${h.length > 200 ? "h" : "d"}` };
     hoiDap.push({ h, d: a, on: x.on !== false });
   }
-  const sd = d.soDo === undefined ? null : sdSach(d.soDo); if (sd?.error) return { error: sd.error };
+  const sd = d.soDo === undefined ? null : sdSach(d.soDo); if (sd?.error) return sd;
   let gio = null;
   if (d.gio) {
     const { tu, den, ngoai } = d.gio;
-    if (!GIO.test(tu) || !GIO.test(den)) return { error: "Giờ hoạt động phải ghi dạng 08:00" };
-    if (ngoai !== "traloi" && ngoai !== "bao") return { error: "Chọn cách trả lời ngoài giờ" };
-    if (ngoai === "bao" && !noi.ngoaiGio) return { error: "Điền câu báo ngoài giờ" };
+    if (!GIO.test(tu) || !GIO.test(den)) return { error: "Giờ hoạt động phải ghi dạng 08:00", o: GIO.test(tu) ? "gio.den" : "gio.tu" };
+    if (ngoai !== "traloi" && ngoai !== "bao") return { error: "Chọn cách trả lời ngoài giờ", o: "ngoai" };
+    if (ngoai === "bao" && !noi.ngoaiGio) return { error: "Điền câu báo ngoài giờ", o: "noi.ngoaiGio" };
     gio = { tu, den, ngoai };
   }
-  if (!Number.isInteger(d.imPhut) || d.imPhut < 15 || d.imPhut > 1440) return { error: "Thời gian bot im phải từ 15 phút đến 24 giờ" };
+  if (!Number.isInteger(d.imPhut) || d.imPhut < 15 || d.imPhut > 1440) return { error: "Thời gian bot im phải từ 15 phút đến 24 giờ", o: "imPhut" };
   const kmDen = S(d.kmDen), chuyenThem = S(d.chuyenThem);
-  if (kmDen && !ngay(kmDen)) return { error: "Ngày hết khuyến mãi không đúng" };
-  if ((e = dai("Trường hợp chuyển nhân viên thêm", chuyenThem, 500))) return { error: e };
+  if (kmDen && !ngay(kmDen)) return { error: "Ngày hết khuyến mãi không đúng", o: "kmDen" };
+  if ((e = dai("Trường hợp chuyển nhân viên thêm", chuyenThem, 500))) return { error: e, o: "chuyenThem" };
   return { data: { on: d.on === true, gio, shop, kmDen, hoiDap, noi, imPhut: d.imPhut, chuyenThem, ...(sd ? { soDo: sd.rows } : {}) } };
 }
 

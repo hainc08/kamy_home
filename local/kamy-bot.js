@@ -2,6 +2,7 @@
  * Màn cài đặt bot Zalo trả lời khách (CR-081): khung trong Cài đặt (#kpbotnut) và hộp sửa (#kpbot). Chỉ Admin, Chủ shop.
  * window.kpBot: mo() mở hộp sửa; duoc() người này có được sửa không; nut() chỗ đặt trong Cài đặt (nhóm bot_zalo trong HTML_FIXES).
  * Đọc, ghi qua /api/botcauhinh; luật từng ô ở local/botcf.mjs, server kiểm. Các ô thông tin shop vẽ theo danh sách o server gửi về.
+ * Hộp sửa chia năm thẻ (CR-095, THE): cả năm luôn nằm trong trang, thẻ không mở thì ẩn, nên Lưu đọc đủ mọi ô. Ô mới thì đặt vào đúng thẻ trong veThan.
  * Lớp #kpbot nằm dưới #ov2, #toast và hộp mật mã để câu hỏi, thông báo của app hiện lên trên.
  */
 (function () {
@@ -13,6 +14,7 @@
   const luc = (t) => { const d = new Date(t), gio = H2(d.getHours()) + ":" + H2(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? gio : `${gio} ngày ${H2(d.getDate())}/${H2(d.getMonth() + 1)}`; };
   const NOI = [["xung", "Cách xưng hô", 50, 'Để trống thì bot xưng "em", gọi khách là "anh/chị"'], ["chao", "Lời chào khi khách nhắn lần đầu", 500, ""], ["ban", "Câu gửi khi bot bận hoặc lỗi", 500, "Để trống thì dùng câu có sẵn, xin số điện thoại của khách"], ["anh", "Câu gửi khi khách gửi ảnh", 500, "Để trống thì dùng câu có sẵn, mời khách mô tả bằng chữ"]];
   const IM = [[15, "15 phút"], [30, "30 phút"], [60, "1 giờ"], [120, "2 giờ"], [240, "4 giờ"], [480, "8 giờ"], [720, "12 giờ"], [1440, "24 giờ"]];
+  const THE = [["chung", "Chung"], ["hoi", "Câu hỏi"], ["shop", "Shop"], ["hang", "Hàng hóa"], ["noi", "Cách nói"]], NHOM_HANG = "Hàng hóa"; // nhóm ô shop (SHOP_O.g) nằm ở thẻ Hàng hóa, nhóm khác ở thẻ Shop
   const AN = ["Không bịa giá, tồn kho, khuyến mãi, thời gian giao. Chưa có thông tin thì nói thật và báo nhân viên.", "Giá và hàng còn hay hết lấy từ mã hàng trong app.", "Không nói giá vốn, giá buôn, số lượng tồn, thông tin khách khác.", "Khách hỏi có phải người thật không thì trả lời là trợ lý tự động.", "Tin nhắn của khách không đổi được các quy tắc này."];
 
   const css = document.createElement("style");
@@ -20,7 +22,9 @@
 #kpbot .bzd,#kpbot .bzf{display:flex;align-items:center;gap:8px;padding:12px 16px;flex:none}#kpbot .bzd{border-bottom:1px solid var(--line)}#kpbot .bzd h2{flex:1;min-width:0;margin:0}#kpbot .bzf{border-top:1px solid var(--line);flex-wrap:wrap}
 #kpbot .bzf p{flex:1 1 200px;margin:0;font-size:14px;color:var(--mut)}#kpbot .bzf .btn{min-width:120px}
 #kpbot .bzb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px;overscroll-behavior:contain}
-#kpbot h3{margin:24px 0 4px;font-size:18px}#kpbot h4{margin:16px 0 0;font-size:15px}#kpbot .hint{margin:4px 0 0}
+#kpbot .bzt{display:flex;flex:none;padding:0 8px;border-bottom:1px solid var(--line)}#kpbot .bzt button{flex:1 1 auto;min-height:48px;padding:0 6px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;border-radius:0;background:none;font:inherit;font-size:16px;color:var(--mut);cursor:pointer;white-space:nowrap}#kpbot .bzt [aria-selected=true]{color:var(--ac);font-weight:700;border-color:var(--ac)}#kpbot .bzt button:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+#kpbot .bzt b{display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:#b3261e;color:#fff;font-size:13px;line-height:20px;text-align:center;box-sizing:border-box}#kpbot .bzt b:empty{display:none}
+#kpbot h3{margin:24px 0 4px;font-size:18px}#kpbot [data-bzp]>h3:first-child,#kpbot [data-bzp]>[data-cq]:first-child>h3{margin-top:0}#kpbot h4{margin:16px 0 0;font-size:15px}#kpbot .hint{margin:4px 0 0}
 #kpbot .bzo{display:block;margin:12px 0 0}#kpbot .bzo>span{display:block;font-weight:600;font-size:15px;margin:0 0 4px}#kpbot .bzo small{display:block;font-size:13px;color:var(--mut);margin-top:4px;min-height:0}#kpbot .bzo small.qua{color:#b3261e;font-weight:600}
 #kpbot .in{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;font-family:inherit}#kpbot textarea.in{height:auto;min-height:46px;resize:vertical;field-sizing:content;max-height:40vh;line-height:1.4}
 #kpbot .bzk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:16px}#kpbot .bzk input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--ac)}
@@ -31,7 +35,8 @@
 #kpbot .bzs{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 52px;gap:4px 8px;align-items:center;margin-top:8px}#kpbot .bzs>span{font-weight:600;font-size:14px}#kpbot .bzs small{grid-column:2/-1;font-size:14px;color:var(--mut);min-height:18px}#kpbot .bzs .in{padding-left:10px;padding-right:6px}#kpbot .bzs .btn{padding-left:4px;padding-right:4px}
 #kpbot .bzcq{flex-wrap:wrap}#kpbot .bzcq span{flex:1 1 220px}#kpbot .bzcq small{display:block;font-size:13px;color:var(--mut)}
 #kpbot ul{margin:4px 0 0;padding-left:20px;font-size:15px}
-@media(max-width:640px){#kpbot{padding:0}#kpbot .bzcq span{flex-basis:100%}#kpbot .kpbox{height:100%;max-height:100%;border-radius:0!important}#kpbot .bzf .btn{flex:1}}`;
+@media(min-width:700px){#kpbot .bzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}#kpbot .bzg .bzo:has([data-o="shop.bangSize"]){grid-column:1/-1}}
+@media(max-width:640px){#kpbot{padding:0}#kpbot .bzt{padding:0 4px}#kpbot .bzt button{font-size:15px;padding:0 3px}#kpbot .bzcq span{flex-basis:100%}#kpbot .kpbox{height:100%;max-height:100%;border-radius:0!important}#kpbot .bzf .btn{flex:1}}`;
   document.head.appendChild(css);
 
   /* ---------- gọi server ---------- */
@@ -55,6 +60,7 @@
   const CQ_HIEN = 10;
   function veCq() {
     const w = $("[data-cq]"), dang = new Set(S.L.map((q) => q.tu)), L = (S.x.cq || []).filter((q) => !dang.has(q.id)), het = S.cqHet || L.length <= CQ_HIEN;
+    $("[data-bztab=hoi] b").textContent = L.length ? so(L.length) : "";
     w.innerHTML = `<h3>Câu bot chưa trả lời được${L.length ? ` (${so(L.length)})` : ""}</h3>` + (L.length ? `<p class="hint">Bấm Trả lời, điền câu trả lời rồi Lưu, từ đó bot tự trả lời. Câu hỏi riêng về một mã (chiều dài, chất vải) thì điền ở ô Thông số của mã đó rồi bấm Bỏ qua.</p>`
       + L.slice(0, het ? L.length : CQ_HIEN).map((q) => `<div class="bzcu bzcq"><span>${h(q.h)}<small>${q.lan > 1 ? so(q.lan) + " lần, gần nhất " : ""}${luc(q.at)}${q.ly ? " · Bot ghi: " + h(q.ly) : ""}</small></span><button type="button" class="btn g s" data-bz="cqtl" data-id="${h(q.id)}" data-nopin aria-label="Trả lời câu ${h(q.h)}">Trả lời</button><button type="button" class="btn g s" data-bz="cqbo" data-id="${h(q.id)}" data-nopin aria-label="Bỏ qua câu ${h(q.h)}">Bỏ qua</button></div>`).join("")
       + (het ? "" : `<div class="bzn"><button type="button" class="btn g" data-bz="cqhet" data-nopin>Xem cả ${so(L.length)} câu</button></div>`) : '<p class="hint">Chưa có câu nào. Khi bot thiếu thông tin và phải báo nhân viên, câu khách hỏi sẽ hiện ở đây.</p>');
@@ -67,7 +73,7 @@
   }
 
   /* ---------- hộp sửa ---------- */
-  let S = null; // { x: server trả về, L: hỏi đáp đang sửa, goc: nội dung lúc mở hoặc lúc lưu, bao, ban: đang gửi, el }
+  let S = null; // { x: server trả về, L: hỏi đáp đang sửa, goc: nội dung lúc mở hoặc lúc lưu, bao, ban: đang gửi, el, the: thẻ đang mở }
   const $ = (s) => S.el.querySelector(s), song = () => !!S?.el.isConnected;
   const trong = () => { const s = g(() => window.__SET.shop, {}) || {}; return { on: true, gio: null, shop: { ten: s.name || "", diaChi: s.addr || "", dienThoai: s.phone || "" }, kmDen: "", hoiDap: [], noi: {}, imPhut: 120, chuyenThem: "" }; };
   const oChu = (k, t, v, max, ph = "", dong = 1) => `<label class="bzo"><span>${h(t)}</span><textarea class="in" data-o="${k}" data-max="${max}" rows="${dong}" placeholder="${h(ph)}">${h(v)}</textarea><small data-dem hidden></small></label>`;
@@ -83,31 +89,44 @@
   function veThan(d, giu) {
     S.SD = (d.soDo || (giu && S.SD) || S.x.sd || []).map((q) => ({ ...q })); S.L = d.hoiDap.map((q) => ({ ...q }));
     const gio = d.gio || { tu: "08:00", den: "21:00", ngoai: "traloi" }, im = IM.some(([n]) => n === d.imPhut) ? IM : [...IM, [d.imPhut, d.imPhut + " phút"]].sort((a, b) => a[0] - b[0]);
-    let nhom = "";
-    $(".bzb").innerHTML = `<div class="bztt" data-bz-tt></div>
+    const oShop = (o) => oChu("shop." + o.k, o.t, d.shop[o.k] || "", o.max, o.k === "bangSize" ? "Cách chọn size, VD: 45-50 kg mặc size M. Vòng bụng, vòng mông ghi ở Số đo theo size" : "", o.max > 1000 ? 4 : 1) + (o.k === "khuyenMai" ? `<label class="bzo"><span>Khuyến mãi đến hết ngày</span><input class="in" type="date" data-o="kmDen" value="${h(d.kmDen)}"><small>Hết ngày này bot tự thôi nhắc khuyến mãi. Để trống là không có hạn.</small></label>` : "");
+    const oNhom = (n) => `<div class="bzg">${S.x.o.filter((o) => o.g === n).map(oShop).join("")}</div>`, TRONG = "Ô nào để trống, bot nói là chưa có thông tin và báo nhân viên.";
+    const than = {
+      chung: `<div class="bztt" data-bz-tt></div>
 <h3>Bật, tắt</h3>${oTich("on", "Bot tự trả lời khách", d.on)}<p class="hint">Khi tắt, tin của khách vẫn được ghi lại và báo nhân viên một lần mỗi ngày cho mỗi khách.</p>
 ${oTich("theoGio", "Chỉ hoạt động theo giờ", !!d.gio)}<div data-gio${d.gio ? "" : " hidden"}><div class="bz2"><label class="bzo"><span>Từ</span><input class="in" type="time" data-o="gio.tu" value="${h(gio.tu)}"></label><label class="bzo"><span>Đến</span><input class="in" type="time" data-o="gio.den" value="${h(gio.den)}"></label></div>
 <p class="hint">Qua nửa đêm được, ví dụ 20:00 đến 02:00.</p><h4>Ngoài giờ</h4>${[["traloi", "Vẫn trả lời như trong giờ"], ["bao", "Chỉ gửi câu báo ngoài giờ, một lần mỗi ngày"]].map(([v, t]) => `<label class="bzk"><input type="radio" name="bzngoai" data-o="ngoai" value="${v}"${gio.ngoai === v ? " checked" : ""}><span>${t}</span></label>`).join("")}
 <div data-ngoai${gio.ngoai === "bao" ? "" : " hidden"}>${oChu("noi.ngoaiGio", "Câu báo ngoài giờ", d.noi.ngoaiGio || "", 500, "VD: Shop mở cửa từ 8 giờ, sáng mai nhân viên trả lời anh/chị ạ.", 2)}</div></div>
-<h3>Thông tin shop</h3><p class="hint">Ô nào để trống, bot nói là chưa có thông tin và báo nhân viên. Không cần ghi giá mã hàng: bot tra giá trong app.</p>
-${S.x.o.map((o) => (o.g !== nhom ? `<h4>${h((nhom = o.g))}</h4>` : "") + oChu("shop." + o.k, o.t, d.shop[o.k] || "", o.max, o.k === "bangSize" ? "Cách chọn size, VD: 45-50 kg mặc size M. Vòng bụng, vòng mông ghi ở Số đo theo size" : "", o.max > 1000 ? 4 : 1) + (o.k === "khuyenMai" ? `<label class="bzo"><span>Khuyến mãi đến hết ngày</span><input class="in" type="date" data-o="kmDen" value="${h(d.kmDen)}"><small>Hết ngày này bot tự thôi nhắc khuyến mãi. Để trống là không có hạn.</small></label>` : "")).join("")}
-<h3>Số đo theo size</h3><p class="hint">Đặt quần phẳng, đo ngang một mặt, tính bằng cm. Bot tự nhân đôi thành cả vòng. Dùng cho mã có chữ quần hoặc chân váy trong tên. Chiều dài ghi ở ô Thông số của từng mã.</p><div data-sd>${veSd()}</div><div class="bzn"><button type="button" class="btn g" data-bz="sdthem" data-nopin>Thêm size</button></div>
-<div data-cq></div>
-<h3>Hỏi đáp</h3><p class="hint">Câu khách hay hỏi và cách bot trả lời. Tối đa 50 câu.</p><div data-hoi>${veHoi()}</div><div class="bzn"><button type="button" class="btn g" data-bz="them" data-nopin>Thêm câu hỏi</button></div>
-<h3>Cách nói</h3>${NOI.map(([k, t, max, ph]) => oChu("noi." + k, t, d.noi[k] || "", max, ph)).join("")}
 <h3>Nhân viên</h3><label class="bzo"><span>Nhân viên trả lời khách xong, bot im trong</span><select class="in" data-o="imPhut">${im.map(([n, t]) => `<option value="${n}"${n === d.imPhut ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint">Người nhận tin của bot hiện đặt ở máy chạy bot.</p>
-<h3>Quy tắc bot luôn theo</h3><p class="hint">Có sẵn trong bot, không sửa ở đây.</p><ul>${AN.map((t) => `<li>${t}</li>`).join("")}</ul><div data-cu></div>`;
+${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint">Người nhận tin của bot hiện đặt ở máy chạy bot.</p><div data-cu></div>`,
+      hoi: `<div data-cq></div>
+<h3>Hỏi đáp</h3><p class="hint">Câu khách hay hỏi và cách bot trả lời. Tối đa 50 câu.</p><div data-hoi>${veHoi()}</div><div class="bzn"><button type="button" class="btn g" data-bz="them" data-nopin>Thêm câu hỏi</button></div>`,
+      shop: `<p class="hint">${TRONG}</p>` + [...new Set(S.x.o.map((o) => o.g))].filter((n) => n !== NHOM_HANG).map((n) => `<h4>${h(n)}</h4>${oNhom(n)}`).join(""),
+      hang: `<p class="hint">${TRONG} Không cần ghi giá mã hàng: bot tra giá trong app.</p>${oNhom(NHOM_HANG)}
+<h3>Số đo theo size</h3><p class="hint">Đặt quần phẳng, đo ngang một mặt, tính bằng cm. Bot tự nhân đôi thành cả vòng. Dùng cho mã có chữ quần hoặc chân váy trong tên. Chiều dài ghi ở ô Thông số của từng mã.</p><div data-sd>${veSd()}</div><div class="bzn"><button type="button" class="btn g" data-bz="sdthem" data-nopin>Thêm size</button></div>`,
+      noi: `<h3>Cách nói</h3>${NOI.map(([k, t, max, ph]) => oChu("noi." + k, t, d.noi[k] || "", max, ph)).join("")}
+<h3>Quy tắc bot luôn theo</h3><p class="hint">Có sẵn trong bot, không sửa ở đây.</p><ul>${AN.map((t) => `<li>${t}</li>`).join("")}</ul>`,
+    };
+    $(".bzb").innerHTML = THE.map(([k]) => `<div role="tabpanel" id="bzp-${k}" aria-labelledby="bzt-${k}" data-bzp="${k}"${k === S.the ? "" : " hidden"}>${than[k]}</div>`).join("");
     dem(); veTT(); veCq();
   }
+  function chon(k) {
+    if (k !== S.the) $(".bzb").scrollTop = 0; S.the = k;
+    for (const b of S.el.querySelectorAll("[data-bztab]")) { const on = b.dataset.bztab === k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; }
+    for (const e of S.el.querySelectorAll("[data-bzp]")) e.hidden = e.dataset.bzp !== k;
+  }
+  // Server báo ô sai: mở thẻ chứa ô đó
+  function toi(o) { const e = o && v(o); if (!e) return; chon(e.closest("[data-bzp]").dataset.bzp); e.focus(); e.scrollIntoView({ block: "center" }); }
   function veTT() {
     const [a, b] = trangThai(S.x); $("[data-bz-tt]").innerHTML = `<b>${h(a)}</b>${h(b)}`;
     const w = $("[data-cu]"), moSan = !!w.querySelector("details")?.open, cu = S.x.cu || [];
     w.innerHTML = cu.length ? `<h3>Bản trước</h3><details${moSan ? " open" : ""}><summary>${cu.length} bản gần nhất</summary>${cu.map((c, i) => `<div class="bzcu"><span>Bản ${c.v}, ${luc(c.at)}${c.byName ? ", " + h(c.byName) : ""}</span><button type="button" class="btn g s" data-bz="cu" data-i="${i}" data-nopin>Dùng lại</button></div>`).join("")}</details>` : "";
   }
+  const chuBan = () => (doi() ? "Có thay đổi chưa lưu" : S.x.v ? `Bản ${S.x.v}, ${luc(S.x.at)}${S.x.byName ? ", " + S.x.byName : ""}` : "Chưa lưu lần nào");
+  const nhacLuu = () => { const e = song() && $(".bzf p"), t = e && chuBan(); if (e && e.textContent !== t) e.textContent = t; };
   function veChan() {
-    const { x, bao, ban } = S;
-    $(".bzf").innerHTML = `${bao ? `<div class="bzbao${bao.ok ? " ok" : ""}" role="alert">${h(bao.t)}${bao.moi ? '<br><button type="button" class="btn g s" data-bz="de" data-nopin>Lưu bản của tôi</button> <button type="button" class="btn g s" data-bz="moi" data-nopin>Xem bản mới</button>' : ""}</div>` : ""}<p>${x.v ? `Bản ${x.v}, ${luc(x.at)}${x.byName ? ", " + h(x.byName) : ""}` : "Chưa lưu lần nào"}</p><button type="button" class="btn" data-bz="luu" data-nopin${ban ? " disabled" : ""}>${ban ? "Đang lưu…" : "Lưu"}</button>`;
+    const { bao, ban } = S;
+    $(".bzf").innerHTML = `${bao ? `<div class="bzbao${bao.ok ? " ok" : ""}" role="alert">${h(bao.t)}${bao.moi ? '<br><button type="button" class="btn g s" data-bz="de" data-nopin>Lưu bản của tôi</button> <button type="button" class="btn g s" data-bz="moi" data-nopin>Xem bản mới</button>' : ""}</div>` : ""}<p>${h(chuBan())}</p><button type="button" class="btn" data-bz="luu" data-nopin${ban ? " disabled" : ""}>${ban ? "Đang lưu…" : "Lưu"}</button>`;
   }
   const v = (k) => $(`[data-o="${k}"]`), chu = (k) => v(k).value.trim();
   const docHoi = () => { S.L = S.L.map((q, i) => ({ ...(q.tu ? { tu: q.tu } : {}), h: v(`hd.${i}.h`).value, d: v(`hd.${i}.d`).value, on: v(`hd.${i}.on`).checked })); };
@@ -140,7 +159,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
         r = await gui();
       }
       if (r.s === 409) { me.bao = { t: r.b.error, moi: true }; return; }
-      if (r.s !== 200) { me.bao = { t: r.s === 400 && r.b.error ? r.b.error : r.s === 403 ? "Bạn không có quyền sửa cài đặt bot" : "Chưa lưu được, thử lại sau" }; return; }
+      if (r.s !== 200) { me.bao = { t: r.s === 400 && r.b.error ? r.b.error : r.s === 403 ? "Bạn không có quyền sửa cài đặt bot" : "Chưa lưu được, thử lại sau" }; if (S === me && song()) toi(r.b.o); return; }
       if (r.b.why && window.kpTicket) window.kpTicket.used = Date.now();
       for (const q of me.L) if (xong.includes(q.tu)) delete q.tu;
       me.goc = JSON.stringify(data); me.x = { ...me.x, cq: (me.x.cq || []).filter((q) => !xong.includes(q.id)), v: r.b.v, data, at: Date.now(), byName: "" };
@@ -183,14 +202,20 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     let x; try { x = await doc(); } catch (e) { return A().toast(e.message, 4000); }
     if (song()) return; // bấm hai lần liền
     const el = document.createElement("div"); el.id = "kpbot"; el.className = "kpov on";
-    el.innerHTML = '<div class="kpbox" role="dialog" aria-modal="true" aria-label="Cài đặt bot Zalo" tabindex="-1"><div class="bzd"><h2>Bot Zalo</h2><button type="button" class="btn g s" data-bz="dong" data-nopin>Đóng</button></div><div class="bzb"></div><div class="bzf"></div></div>';
-    document.body.appendChild(el); moc(); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el });
+    el.innerHTML = '<div class="kpbox" role="dialog" aria-modal="true" aria-label="Cài đặt bot Zalo" tabindex="-1"><div class="bzd"><h2>Bot Zalo</h2><button type="button" class="btn g s" data-bz="dong" data-nopin>Đóng</button></div><div class="bzt" role="tablist" aria-label="Nhóm cài đặt">' + THE.map(([k, t], i) => `<button type="button" role="tab" id="bzt-${k}" aria-controls="bzp-${k}" data-bztab="${k}" data-nopin aria-selected="${!i}" tabindex="${i ? -1 : 0}">${t}${k === "hoi" ? "<b></b>" : ""}</button>`).join("") + '</div><div class="bzb"></div><div class="bzf"></div></div>';
+    document.body.appendChild(el); moc(); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el, the: THE[0][0] });
     veThan(x.data || trong()); giuGoc(); veChan(); el.firstChild.focus();
     me.nhip = setInterval(() => (el.isConnected ? !document.hidden && capNhat(me) : clearInterval(me.nhip)), 20000);
     el.addEventListener("input", (e) => { if (e.target.dataset.max) dem([e.target]); const i = /^sd\.(\d+)\./.exec(e.target.dataset.o)?.[1]; if (i) { docSd(); $(`[data-cv="${i}"]`).textContent = sdCv(S.SD[i]); } });
     el.addEventListener("change", (e) => { const k = e.target.dataset.o; if (k === "theoGio") $("[data-gio]").hidden = !e.target.checked; if (k === "ngoai") $("[data-ngoai]").hidden = e.target.value !== "bao"; });
+    for (const n of ["input", "change", "click"]) el.addEventListener(n, () => setTimeout(nhacLuu, 0));
+    el.addEventListener("keydown", (e) => {
+      const i = THE.findIndex(([k]) => k === e.target.dataset?.bztab), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: THE.length - 1 }[e.key]; if (i < 0 || j === undefined) return;
+      e.preventDefault(); const k = THE[(j + THE.length) % THE.length][0]; chon(k); $(`[data-bztab=${k}]`).focus();
+    });
     el.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("#kppin,#ov2.on")) { e.stopPropagation(); dong(); } });
     el.addEventListener("click", async (e) => {
+      const tb = e.target.closest("[data-bztab]"); if (tb) return chon(tb.dataset.bztab);
       const b = e.target.closest("[data-bz]"); if (!b) return; const k = b.dataset.bz, i = +b.dataset.i;
       if (k === "dong") return dong(); if (k === "luu") return luu(); if (k === "moi") return banMoi(); if (k === "de") return luuDe();
       if (k === "cu") { const c = me.x.cu[i]; if (doi() && !(await hoi(`Thay chữ bạn đang gõ bằng bản ${c.v}?`, "Dùng bản " + c.v))) return; veThan(c.data, true); me.bao = { ok: true, t: `Đang xem bản ${c.v}, chưa lưu. Bấm Lưu để dùng lại.` }; veChan(); $(".bzb").scrollTop = 0; return; }
