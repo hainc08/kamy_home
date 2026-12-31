@@ -56,7 +56,7 @@ html.kpin body>*{display:none!important}html.kpin body>#kpin{display:block!impor
   const ngay = (t) => { const d = new Date(t), p = (n) => String(n).padStart(2, "0"); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
   // o: { mo: được xem tiền, ten: tên cửa hàng, tt: tiêu đề, so: số phiếu, cn: chi nhánh {name, addr, phone} }
   function bill(m, d, o) {
-    const x = shop(), ban = m.type === "out", noi = o.cn || x, lh = [noi.phone && "ĐT: " + h(noi.phone), noi.addr && "ĐC: " + h(noi.addr)].filter(Boolean), t = (a, b) => `<div class="b-t"><span>${a}:</span><span>${b}</span></div>`, tru = o.mo && window.kpKb?.coTru(m) ? kpKb.tru(m) : [["Tiền hàng", v(d.tot)]];
+    const x = shop(), ban = m.type === "out", noi = { phone: o.cn?.phone || x.phone, addr: o.cn?.addr || x.addr }, lh = [noi.phone && "ĐT: " + h(noi.phone), noi.addr && "ĐC: " + h(noi.addr)].filter(Boolean), t = (a, b) => `<div class="b-t"><span>${a}:</span><span>${b}</span></div>`, tru = o.mo && window.kpKb?.coTru(m) ? kpKb.tru(m) : [["Tiền hàng", v(d.tot)]];
     return `<div class="b-ten">${h(o.ten)}</div>${x.slog ? `<div class="b-gt">${h(x.slog)}</div>` : ""}${o.cn ? `<div class="t-c"><b>${h(o.cn.name)}</b></div>` : ""}
 ${x.logo || lh.length ? `<div class="b-lh">${x.logo ? `<img src="${h(x.logo)}" alt="">` : ""}${lh.length ? `<div>${lh.join("<br>")}</div>` : ""}</div>` : ""}${ban && x.bank ? `<div class="b-stk">STK: ${h(x.bank)}</div>` : ""}
 <div class="t-c t-tt" style="margin-top:8px">${h(o.tt)}</div><div class="t-c t-sm">Số: ${h(o.so)}<br>${ngay(m.at)}</div>

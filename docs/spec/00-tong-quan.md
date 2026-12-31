@@ -377,3 +377,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-096 | Bot Zalo trả lời số màu, số size, chiều dài, số đo; hàng lỗi, mặc cả | `06` mục 6.13, 6.14 |
 | CR-097 | In tem mở thẳng bảng in của máy, gửi ảnh sang app máy in | `01` (luồng bán, bước 4) |
 | CR-098 | Tem hóa đơn theo mẫu giấy của khách, ảnh QR tài khoản | `01` (luồng bán, bước 4) |
+| CR-099 | Nhập kho hoàn thiện theo SL tổng, ô số lượng rộng hơn, tem chi nhánh giống cửa hàng chính | `03` (BR-SX-18), `01` (luồng bán, bước 4) |

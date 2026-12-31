@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 886 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 900 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1163,6 +1163,27 @@ File `test/ui/z-nguoicat.mjs`, 0 ca.
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 
+
+## CR-099: hoàn thiện nhập kho theo SL tổng, ô số lượng đủ rộng; tem của tài khoản chi nhánh giống cửa hàng chính
+
+File `test/ui/z-nhapkho.mjs`, 14 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| NKT-01 | CR-099 | Cao | Nhập kho cả lô theo SL tổng khi màu chưa chia size; màu đã chia size thì ô tổng khóa; xóa phiếu thì tồn về như cũ | Hoàn thiện cầm Đen 1200 (kho chưa có), Trắng 80 (kho đã chia size) | Bấm Nhập tổng cả lô; điền Trắng S 80; lưu; xóa phiếu | Đen vào ô SL tổng 1200, Trắng vào size S; xóa xong tồn về như cũ |
+| NKT-02 | CR-099 | Cao | Màu đang để ở SL tổng: chỉ nhập SL tổng (trước đây app bắt ghi SL tổng mà không có ô); gõ size thì ô tổng khóa và tự cộng | Kho đang có Đen 30 chưa chia size, Trắng chưa có | Xem ô khóa; gõ Trắng S 12, M 8; nhập Đen SL tổng 1200; lưu | Đen SL tổng 1230; Trắng theo size |
+| NKT-03 | CR-099 | Cao | Số app điền sẵn theo size lúc cắt không chặn nhập tổng: gõ SL tổng thì số điền sẵn tự bỏ | Lúc cắt có chia S 40, M 60 | Mở nhập kho; gõ SL tổng 100; lưu | Số đỏ biến mất, không hỏi lại, kho nhận SL tổng 100 |
+| NKT-04a360 | CR-099 | Cao | Màn nhập kho: ô số đọc được 4 chữ số, rộng hơn nút − +, không tràn ngang (cũ, 360px) | Mã 2 màu | Mở nhập kho từ hoàn thiện, điền 8888 | Chữ không bị che |
+| NKT-04a390 | CR-099 | Cao | Màn nhập kho: ô số đọc được 4 chữ số, rộng hơn nút − +, không tràn ngang (cũ, 390px) | Mã 2 màu | Mở nhập kho từ hoàn thiện, điền 8888 | Chữ không bị che |
+| NKT-04a1366 | CR-099 | Cao | Màn nhập kho: ô số đọc được 4 chữ số, rộng hơn nút − +, không tràn ngang (cũ, 1366px) | Mã 2 màu | Mở nhập kho từ hoàn thiện, điền 8888 | Chữ không bị che |
+| NKT-04b360 | CR-099 | Cao | Màn nhập kho: ô số đọc được 4 chữ số, rộng hơn nút − +, không tràn ngang (moi, 360px) | Mã 2 màu | Mở nhập kho từ hoàn thiện, điền 8888 | Chữ không bị che |
+| NKT-04b390 | CR-099 | Cao | Màn nhập kho: ô số đọc được 4 chữ số, rộng hơn nút − +, không tràn ngang (moi, 390px) | Mã 2 màu | Mở nhập kho từ hoàn thiện, điền 8888 | Chữ không bị che |
+| NKT-04b1366 | CR-099 | Cao | Màn nhập kho: ô số đọc được 4 chữ số, rộng hơn nút − +, không tràn ngang (moi, 1366px) | Mã 2 màu | Mở nhập kho từ hoàn thiện, điền 8888 | Chữ không bị che |
+| NKT-05a390 | CR-099 | Trung bình | Các bảng màu × size khác có nút − +: ô số đủ 4 chữ số (cũ, 390px) | Mã 6 size, kho 1200, chi nhánh 1500 | Mở Sửa số tồn, Kiểm kê ở cửa hàng chính; sửa tồn chi nhánh; phiếu bán chi nhánh | Ô số đọc được 8888, trang không tràn ngang |
+| NKT-05a1366 | CR-099 | Trung bình | Các bảng màu × size khác có nút − +: ô số đủ 4 chữ số (cũ, 1366px) | Mã 6 size, kho 1200, chi nhánh 1500 | Mở Sửa số tồn, Kiểm kê ở cửa hàng chính; sửa tồn chi nhánh; phiếu bán chi nhánh | Ô số đọc được 8888, trang không tràn ngang |
+| NKT-05b390 | CR-099 | Trung bình | Các bảng màu × size khác có nút − +: ô số đủ 4 chữ số (moi, 390px) | Mã 6 size, kho 1200, chi nhánh 1500 | Mở Sửa số tồn, Kiểm kê ở cửa hàng chính; sửa tồn chi nhánh; phiếu bán chi nhánh | Ô số đọc được 8888, trang không tràn ngang |
+| NKT-05b1366 | CR-099 | Trung bình | Các bảng màu × size khác có nút − +: ô số đủ 4 chữ số (moi, 1366px) | Mã 6 size, kho 1200, chi nhánh 1500 | Mở Sửa số tồn, Kiểm kê ở cửa hàng chính; sửa tồn chi nhánh; phiếu bán chi nhánh | Ô số đọc được 8888, trang không tràn ngang |
+| TEM-07 | CR-099 | Cao | Tài khoản chi nhánh không có quyền xem khách in tem vẫn giống cửa hàng chính: đủ đơn giá, thành tiền, số điện thoại, tài khoản, QR | Nhân viên Bán hàng gán vào Q1, tắt quyền xem khách; Q1 chưa khai số điện thoại | Chủ shop và nhân viên cùng dựng tem phiếu a2 | Hai tem giống hệt nhau |
 
 ## CR-050 xóa để thử, CR-051 tồn đầu kỳ từ Excel và ở chi nhánh, CR-052 ô giá chung màn bán
 

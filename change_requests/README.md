@@ -105,6 +105,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-096](2026-12-30-bot-cau-khach-hay-hoi.md) | 29/12/2026 | Bot Zalo trả lời số màu, số size, chiều dài, vòng bụng, vòng mông; hàng lỗi, mặc cả; bảng số đo theo size trong Cài đặt | Không đổi | Rồi, 30/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
 | [CR-097](2026-12-31-in-tem-in-ngay.md) | 31/12/2026 | In tem mở thẳng bảng in của máy, gửi ảnh sang app máy in | Đã làm |
 | [CR-098](2026-12-31-tem-theo-mau-qr.md) | 31/12/2026 | Mục 75: tem hóa đơn theo mẫu giấy của khách, ảnh QR tài khoản trong Cài đặt | Đã làm |
+| [CR-099](2026-12-31-nhap-kho-tong-o-so-tem-chi-nhanh.md) | 31/12/2026 | Mục 76, 77, 80: Nhập kho hoàn thiện theo SL tổng, ô số lượng rộng hơn, tem chi nhánh giống cửa hàng chính | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -156,6 +157,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-096 | Đã merge vào dev — commit 58bcc36, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-097 | Đã merge vào dev — commit 67c5097, sửa tiếp d17a2b6, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-098 | Đã merge vào dev — commit 386a2a5, ngày 31/12/2026 |
+| Chưa xếp đợt | CR-099 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 
