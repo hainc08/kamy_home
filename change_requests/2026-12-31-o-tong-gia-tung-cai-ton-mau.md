@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 31/12/2026 (khách đánh số 72, 73, 74)
 - Người yêu cầu: khách hàng
 - Spec đã chốt: `docs/spec/01` (BR-PH-05), `docs/spec/04` (BR-CNR-02), `docs/spec/06` (BR-GM-17, BR-GM-20)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 32c27d1, ngày 31/12/2026
 - Liên quan: CR-047 (SL tổng), CR-009 (màn chi nhánh), CR-067 (Trang chủ), CR-068 (chọn lô)
 
 ## Yêu cầu (nguyên văn)
