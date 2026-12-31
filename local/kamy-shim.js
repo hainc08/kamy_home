@@ -28,7 +28,7 @@
 
   /* ---------- người đang đăng nhập ---------- */
   async function getMe() {
-    if (CUT) return (window.KPME = { uid: CUT.uid, user: "", email: "", name: CUT.name, owner: false, role: "cut", member: true, guard: false, vai: 0 });
+    if (CUT) return (window.KPME = { uid: CUT.uid, user: "", email: "", name: CUT.name, owner: false, role: "cut", member: true, guard: !!CUT.guard, vai: 0 });
     const r = await fetch("/api/me", { cache: "no-store" });
     if (r.ok) return (window.KPME = await r.json());
     if (r.status === 401 || r.status === 403) location.reload(); // hết phiên: server trả màn đăng nhập; chỉ còn được vào Bán vải: server chuyển sang /vai/
@@ -111,7 +111,7 @@
     CUT.wrote = () => { const o = {}; for (const k of wrote) { const i = k.indexOf("/"), c = k.slice(0, i), id = k.slice(i + 1); if (cache[c]?.[id]) (o[c] ||= {})[id] = clone(cache[c][id]); } return o; };
     CUT.rollback = () => { cache = JSON.parse(base); wrote.clear(); notify("*"); };
     CUT.pull = async () => {
-      const r = await fetch("/api/viec/cut?id=" + encodeURIComponent(CUT.id), { cache: "no-store" });
+      const r = await fetch(CUT.sua ? "/api/suacat?id=" + encodeURIComponent(CUT.sua) : "/api/viec/cut?id=" + encodeURIComponent(CUT.id), { cache: "no-store" });
       if (r.status === 401) return location.reload();
       if (r.status === 403 || r.status === 404 || r.status === 409) return CUT.gone?.();
       if (!r.ok) throw err("unavailable");
@@ -144,6 +144,7 @@
   // Không biết lần ghi vừa rồi đã tới server chưa: bỏ mã cũ, lấy lại toàn bộ khi có mạng.
   function resync() { if (CUT || !live) return; live.close(); last = ""; connect(); }
   function connect() {
+    if (CUT?.sua) return CUT.soon(); // sửa phiếu cũ (CR-101): không nhận tin, server so lại số lúc lưu
     if (CUT) {
       const es = new EventSource("/api/viec/events?cat=1");
       es.onopen = () => { if (navigator.onLine !== false) netBar(false); };

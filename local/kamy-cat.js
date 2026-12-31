@@ -7,23 +7,23 @@
   const C = window.KPCUT, A = () => window.KPAPP, X = () => window.KPCATA, $ = (s) => document.querySelector(s);
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const n = (v) => (+v || 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
-  const KEY = "kpcat:" + C.uid + ":" + C.id, home = (t) => { left = true; location.replace("/" + (t ? "?tb=" + t : "")); };
+  const KEY = "kpcat:" + C.uid + ":" + C.id, home = (t) => { left = true; if (C.sua) try { sessionStorage.setItem("kpsc", JSON.stringify({ id: C.sua, t: t || "" })); } catch {} location.replace("/" + (t && !C.sua ? "?tb=" + t : "")); };
   let ready = false, left = false, ord = null;
 
   document.head.insertAdjacentHTML("beforeend", `<style>
 body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.kpcat #gtab,body.kpcat #mtop .seg,body.kpcat #mtop .gdloc,body.kpcat .gdloc[data-ten="Công đoạn"],body.kpcat:not(.kpthem) #mbarw,body.kpcat [data-cox],body.kpcat .hgo,body.kpcat #pback,body.kpcat .fab,body.kpcat #mbot,body.kpcat #kstmore,body.kpcat #mop,body.kpcat .mstg,body.kpcat #mtop>.note,body.kpcat #mclear,body.kpcat [data-cmo],body.kpcat #mopl,body.kpcat [data-mop]{display:none!important}
 #kpcatbar{position:sticky;top:0;z-index:30;background:#fff;color:#161616;border-bottom:1px solid #e4dfdb;padding:8px 12px;display:flex;gap:10px;align-items:center}
-#kpcatbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #cfc8c2;border-radius:12px;color:inherit;text-decoration:none;font-weight:700;white-space:nowrap}
+#kpcatbar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #cfc8c2;border-radius:12px;color:inherit;text-decoration:none;font-weight:700;white-space:nowrap;flex:none}
 #kpcatbar b{display:block;line-height:1.25}#kpcatbar small{display:block;color:#5f5f5f;overflow-wrap:anywhere}
 #kpcatbar div{min-width:0}</style>`);
   document.body.classList.add("kpcat");
-  document.body.insertAdjacentHTML("afterbegin", '<div id="kpcatbar"><a href="/" data-nopin>‹ Việc cắt</a><div><b>Phiếu cắt hàng</b><small>Đang mở…</small></div></div>');
+  document.body.insertAdjacentHTML("afterbegin", '<div id="kpcatbar"><a href="/" data-nopin>' + (C.sua ? "‹ Không sửa" : "‹ Việc cắt") + '</a><div><b>' + (C.sua ? "Sửa phiếu cắt" : "Phiếu cắt hàng") + '</b><small>Đang mở…</small></div></div>');
   C.gone = (t) => { if (!left && !C.busy) home(t || "doi"); }; // đang gửi thì chờ câu trả lời, không để tin cập nhật báo nhầm là mất phiếu
 
   /* ---------- giữ số đang điền dở trên máy này ---------- */
   const PK = () => A().PRD;
   let st = 0;
-  const keep = () => { if (!ready || left) return; clearTimeout(st); st = setTimeout(() => { if (ready && !left && !C.busy) try { localStorage.setItem(KEY, JSON.stringify({ v: C.over, p: PK() })); } catch {} }, 400); };
+  const keep = () => { if (!ready || left || C.sua) return; clearTimeout(st); st = setTimeout(() => { if (ready && !left && !C.busy) try { localStorage.setItem(KEY, JSON.stringify({ v: C.over, p: PK() })); } catch {} }, 400); };
   for (const e of ["input", "change", "click"]) document.addEventListener(e, keep);
   function restore() {
     try {
@@ -38,20 +38,21 @@ body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.
   }
 
   /* ---------- mở phiếu ---------- */
-  const head = () => { $("#kpcatbar div").innerHTML = `<b>Phiếu cắt ${h(C.no)}</b><small>${h(ord.note ? "Ghi chú: " + ord.note : "Người lập: " + (ord.byName || ""))}</small>`; };
+  const head = () => { $("#kpcatbar div").innerHTML = C.sua ? `<b>Sửa phiếu cắt</b><small>Vải của phiếu này đang tính là đã trả lại kho. Sửa xong thì bấm Tiếp tục để lưu.</small>` : `<b>Phiếu cắt ${h(C.no)}</b><small>${h(ord.note ? "Ghi chú: " + ord.note : "Người lập: " + (ord.byName || ""))}</small>`; };
   async function boot() {
     for (let i = 0; i < 200; i++) { try { ord = A().loaded && X() && A().CO.find((x) => x.id === C.id); if (ord && Object.keys(A().P).length) break; } catch {} await new Promise((r) => setTimeout(r, 100)); }
     if (!ord) return home("loi");
     C.over = String(ord.editedAt || ord.at || "") + "|" + C.no;
     await X().coEdit(ord, true);
-    const back = restore();
+    if (C.sua) { PK().fper = JSON.parse(JSON.stringify(ord.fper || {})); if (ord.fccol) PK().fccol = JSON.parse(JSON.stringify(ord.fccol)); A().renderProd(); }
+    const back = !C.sua && restore();
     head();
     ready = true;
     // Phiếu đã có mã: ô gõ mã thu lại thành một nút (CR-065)
     if (PK().codes.length) { $("#mbarw").insertAdjacentHTML("beforebegin", '<button type="button" class="btn g" id="kpthem" data-nopin style="width:100%;margin:8px 0">+ Thêm mã khác</button>'); $("#kpthem").onclick = () => { document.body.classList.add("kpthem"); $("#kpthem").remove(); $("#gq").focus(); }; }
     else document.body.classList.add("kpthem");
     if (back) A().toast("Đã mở lại số đang điền dở", 2500);
-    if (C.st === "todo") fetch("/api/viec/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: C.id, a: "start", act: { btn: "Mở phiếu cắt", ctx: "Trang việc" } }) }).catch(() => {});
+    if (C.st === "todo" && !C.sua) fetch("/api/viec/act", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: C.id, a: "start", act: { btn: "Mở phiếu cắt", ctx: "Trang việc" } }) }).catch(() => {});
   }
 
   // Shop sửa phiếu lúc đang nhập: mở lại theo phiếu mới, giữ số người cắt đã tự gõ.
@@ -81,13 +82,13 @@ body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.
     for (const l of X().lines()) cut[l.code + "|" + l.color] = (cut[l.code + "|" + l.color] || 0) + (+l.qty || 0);
     const R = [...new Set([...Object.keys(want), ...Object.keys(cut)])].map((k) => { const [c, o] = k.split("|"), a = want[k] || 0, b = cut[k] || 0; return `<tr><td><b>${h(c)}</b> ${h(o)}</td><td class="r">${a ? n(a) : "—"}</td><td class="r"><b${a && a !== b ? ' style="color:#dc2626"' : ""}>${n(b)}</b></td></tr>`; }).join("");
     const V = X().fabSel().map((f) => { const m = A().MATS[f], a = X().fabAct(f), used = a ? a.t : 0, bo = a && /sell|loss/.test(X().left() || "") ? a.left : 0; return `<tr><td><b>${h(m.code)}</b> ${h(m.name || "")}</td><td class="r">${n(used)}</td><td class="r">${n((+m.stock || 0) - used - bo)}</td></tr>`; }).join("");
-    row.insertAdjacentHTML("beforebegin", `<div id="kpcsum" style="margin-top:12px"><h3 style="margin:0 0 4px">Kiểm lại trước khi xác nhận</h3><table class="inv-tb"><thead><tr><th>Mã, màu</th><th class="r">Phiếu ghi</th><th class="r">Đã cắt</th></tr></thead><tbody>${R}</tbody></table>${V ? `<table class="inv-tb" style="margin-top:8px"><thead><tr><th>Vải</th><th class="r">Dùng (m)</th><th class="r">Còn lại (m)</th></tr></thead><tbody>${V}</tbody></table>` : ""}<div class="note" style="margin-top:8px">Bấm xong là <b>trừ vải ngay</b>, phiếu thành Đã cắt. Ghi sai thì phải nhờ chủ shop xóa phiếu báo cắt để làm lại.</div></div>`);
+    row.insertAdjacentHTML("beforebegin", `<div id="kpcsum" style="margin-top:12px"><h3 style="margin:0 0 4px">Kiểm lại trước khi xác nhận</h3><table class="inv-tb"><thead><tr><th>Mã, màu</th><th class="r">${C.sua ? "Phiếu cũ" : "Phiếu ghi"}</th><th class="r">${C.sua ? "Sửa thành" : "Đã cắt"}</th></tr></thead><tbody>${R}</tbody></table>${V ? `<table class="inv-tb" style="margin-top:8px"><thead><tr><th>Vải</th><th class="r">Dùng (m)</th><th class="r">Còn lại (m)</th></tr></thead><tbody>${V}</tbody></table>` : ""}<div class="note" style="margin-top:8px">${C.sua ? "Bấm xong thì số cắt, vải, giá thành tính theo số mới. Phiếu giữ nguyên ngày và người lập." : "Bấm xong là <b>trừ vải ngay</b>, phiếu thành Đã cắt. Ghi sai thì phải nhờ chủ shop sửa phiếu báo cắt."}</div></div>`);
   }
   new MutationObserver(sum).observe(document.body, { childList: true, subtree: true });
 
   // App cho bỏ qua khi chưa chọn vải; người cắt thì phải chọn, vì bấm xong là trừ vải (server cũng chặn, 422)
   document.addEventListener("click", (e) => {
-    if (!e.target.closest?.("#msave") || !ready || X().fabSel().length || !Object.values(A().MATS).some((m) => m.fab)) return;
+    if (!e.target.closest?.("#msave") || !ready || X().fabSel().length || (C.sua && !(ord.fabs || []).length) || !Object.values(A().MATS).some((m) => m.fab)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     $("#mlines .cfb,#fabw")?.scrollIntoView({ block: "center" });
     A().toast("Chưa chọn vải đã cắt. Bấm nút Chọn vải ở từng dòng màu, rồi bấm lại Tiếp tục.", 6000);
@@ -104,12 +105,14 @@ body.kpcat>header,body.kpcat #nav,body.kpcat #ptype,body.kpcat #v-phieu>h2,body.
       if (C.wait) await C.wait();
       const now = C.wrote(), doc = now.mprod?.[pid];
       if (!doc) return fail("Chưa lưu được, bấm lại");
-      const body = JSON.stringify({ id: C.id, rev: C.rev, pid, doc, use: Object.values(now.matmv || {}).sort((a, b) => !!a.fle - !!b.fle || a.at - b.at), bom: Object.fromEntries(Object.entries(now.bom || {}).map(([c, b]) => [c, (b.mats || []).map((x) => ({ mat: x.mat, qty: +String(x.qty).replace(",", ".") }))])), act: { btn: "Xác nhận đã cắt", ctx: "Phiếu cắt " + C.no } });
-      const send = () => fetch("/api/viec/cut", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      const body = () => JSON.stringify({ id: C.sua || C.id, rev: C.rev, pid, doc, ...(C.sua ? { key: pid } : {}), use: Object.values(now.matmv || {}).sort((a, b) => !!a.fle - !!b.fle || a.at - b.at), bom: Object.fromEntries(Object.entries(now.bom || {}).map(([c, b]) => [c, (b.mats || []).map((x) => ({ mat: x.mat, qty: +String(x.qty).replace(",", ".") }))])), act: C.sua ? { ...(window.kpAct?.() || {}), btn: "Lưu bản sửa", ctx: "Sửa phiếu cắt" } : { btn: "Xác nhận đã cắt", ctx: "Phiếu cắt " + C.no } });
+      const send = () => fetch(C.sua ? "/api/suacat" : "/api/viec/cut", { method: "POST", headers: { "Content-Type": "application/json" }, body: body() });
       // Mất mạng giữa chừng: gửi lại đúng gói đó, server đã nhận rồi thì chỉ trả lời đã xong.
       let r = null;
-      for (let i = 0; i < 3 && !r; i++) { r = await send().catch(() => null); if (!r) await new Promise((x) => setTimeout(x, 1200)); }
-      if (!r) { await C.pull().catch(() => {}); return fail("Mất mạng, chưa rõ đã lưu chưa. Có mạng lại thì xem danh sách việc: phiếu còn đó là chưa lưu."); }
+      const gui = async () => { r = null; for (let i = 0; i < 3 && !r; i++) { r = await send().catch(() => null); if (!r) await new Promise((x) => setTimeout(x, 1200)); } };
+      await gui();
+      if (r?.status === 428 && window.kpPinGate) { if (window.kpTicket) window.kpTicket.dead = true; if (!(await window.kpPinGate("sửa phiếu cắt"))) return fail("Chưa lưu bản sửa"); await gui(); } // sửa phiếu cần mật mã và lý do
+      if (!r) { await C.pull().catch(() => {}); return fail(C.sua ? "Mất mạng, chưa rõ đã lưu chưa. Có mạng lại thì mở phiếu ra xem số." : "Mất mạng, chưa rõ đã lưu chưa. Có mạng lại thì xem danh sách việc: phiếu còn đó là chưa lưu."); }
       const b = await r.json().catch(() => ({}));
       if (r.status === 401) { location.reload(); return false; }
       if (!r.ok) { fail(b.error || "Chưa lưu được, thử lại sau"); await C.pull(); return false; }

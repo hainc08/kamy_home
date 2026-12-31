@@ -45,6 +45,7 @@ import { lotOps } from "./nhapvai.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
 import { locSet, canSelfCut, cutCodes, selfCut } from "./viectu.mjs";
 import { cutSnap, cutDone, cutTo, CAT_COLLS, job as catJob } from "./catvai.mjs";
+import { scSnap, scLuu, scMo, scId } from "./suacat.mjs";
 import { dcSave, dcDrop, dcBlock, dcSuaStep, dcSuaDone } from "./doichieu.mjs";
 import { ssSave } from "./suaso.mjs";
 import { loGiat } from "./nvlgiao.mjs";
@@ -819,6 +820,17 @@ async function suaSoApi(req, b, whoNow) {
   const act = withTicket(req, b.act, true, "mprod"); if (!act) throw new Deny(428, "ticket");
   const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error);
   return { ok: true, n: r.ops.length };
+}
+/* ---------- sửa phiếu báo cắt đã lưu (CR-101, suacat.mjs): luôn cần mật mã ---------- */
+// Quyền như nút Xóa phiếu của app: Admin, Chủ shop, hoặc người lập phiếu có quyền sửa sản xuất
+const suaCatDuoc = (u, d) => isMember(u) && !isWorker(u) && hasRight(u, "m_edit") && (canManageStaff(u) || (!branchOf(u) && !!d && d.by === u.uid));
+async function suaCatApi(req, b, whoNow) {
+  const u = whoNow(); if (!suaCatDuoc(u, db.mprod?.[b.id])) throw new Deny(403, "Bạn không sửa được phiếu này");
+  const r = scLuu(db, { uid: u.uid, name: displayName(u) }, b, newId);
+  if (r.done) return { ok: true }; if (r.error) throw new Deny(r.status, r.error);
+  const act = withTicket(req, b.act, true, "mprod"); if (!act) throw new Deny(428, "ticket");
+  const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error);
+  return { ok: true };
 }
 /* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */
 let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ, không vào database, lịch sử
@@ -2681,6 +2693,11 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["if(window.kpXls&&kpXls.on())return kpXls.xuat(src,title,fbase);", "if(window.kpXls&&kpXls.on()){window.kpSt?.tam();try{return await kpXls.xuat(src,title,fbase)}finally{window.kpSt?.lai()}}"],
     ["const c=src.cloneNode(true);c.removeAttribute('id');c.classList.remove('on');", "window.kpSt?.tam();const c=src.cloneNode(true);window.kpSt?.lai();c.removeAttribute('id');c.classList.remove('on');"],
   ],
+  // CR-101: nút Sửa phiếu ở phiếu báo cắt, mở /suacat (suacat.mjs, kamy-cat.js). Màn đó lấy lại định mức, ghi chú của phiếu cũ.
+  sua_phieu_cat: [
+    ["${can?'<button class=\"btn r\" data-mpdel>Xóa phiếu</button>':''}", "${can&&d.op==='in'&&d.stage==='cat'&&!d.from&&!d.dc&&!window.KPCUT?'<button class=\"btn\" data-mpsua data-nopin>Sửa phiếu</button>':''}${can?'<button class=\"btn r\" data-mpdel>Xóa phiếu</button>':''}"],
+    ["  if('mwed' in b.dataset)return mWageEdit(d);", "  if('mpsua' in b.dataset)return kpPc.sua(d.id);\n  if('mwed' in b.dataset)return mWageEdit(d);"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2797,6 +2814,13 @@ const server = http.createServer(async (req, res) => {
       if (!w) { res.writeHead(302, { Location: "/", "Cache-Control": "no-store" }); return res.end(); }
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
       return res.end(appHtml({ id, uid: x.uid, name: x.name, st: w.j.st, no: cutList(db, x.uid).items.find((y) => y.id === id)?.no || "" }));
+    }
+    // CR-101: sửa phiếu báo cắt đã lưu, cùng màn cắt hàng, dữ liệu như thể phiếu chưa có
+    if (req.method === "GET" && p === "/suacat") {
+      const u = whoAny(req), id = url.searchParams.get("id") || "", ok = suaCatDuoc(u, Object.hasOwn(db.mprod || {}, id) ? db.mprod[id] : null) && !scMo(db, id, u).error;
+      if (!ok) { res.writeHead(302, { Location: "/", "Cache-Control": "no-store" }); return res.end(); }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(appHtml({ id: scId(id), sua: id, uid: u.uid, name: displayName(u), st: "doing", no: "", guard: GUARD }));
     }
     if (req.method === "GET" && Object.hasOwn(SCRIPT, p)) {
       const x = scriptOf(p), dung = url.searchParams.get("v") === x.tag;
@@ -3201,6 +3225,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/doichieu") {
       const b = await jsonBody(req, 1e6);
       return send(res, 200, await xfSerial(() => reconApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (p === "/api/suacat" && req.method === "GET") {
+      const id = url.searchParams.get("id") || ""; if (!suaCatDuoc(u, Object.hasOwn(db.mprod || {}, id) ? db.mprod[id] : null)) return send(res, 403, { error: "permission-denied" });
+      const s = scSnap(db, { uid: u.uid, name: displayName(u) }, id); return s.error ? send(res, s.status, { error: s.error }) : send(res, 200, s);
+    }
+    if (req.method === "POST" && p === "/api/suacat") {
+      const b = await jsonBody(req, 3e6);
+      return send(res, 200, await xfSerial(() => suaCatApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/suaso") {
       const b = await jsonBody(req, 1e6);

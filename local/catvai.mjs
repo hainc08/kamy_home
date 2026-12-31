@@ -77,7 +77,8 @@ const str = (v, n = 300) => String(v ?? "").slice(0, n);
 const nums = (o, okKey) => isO(o) && Object.entries(o).every(([k, v]) => okKey(k) && num(v));
 
 // who: { uid, name }. ids: hàm sinh id. Trả { ops, text } để ghi một lần, { done: true } nếu gói này đã ghi rồi.
-export function cutDone(db, who, b, newId, now = Date.now()) {
+// khongVai: sửa phiếu cũ vốn không ghi vải thì không bắt chọn vải (CR-101).
+export function cutDone(db, who, b, newId, now = Date.now(), { khongVai = false } = {}) {
   const { id, doc, pid } = b;
   const prev = own(db.cutords, id);
   if (typeof pid === "string" && pid && prev?.status === "done" && prev.mdoc === pid && prev.doneBy === who.uid) return { done: true };
@@ -120,7 +121,7 @@ export function cutDone(db, who, b, newId, now = Date.now()) {
     const cc = map(isO(x.cc) ? x.cc : {}, (v, c) => (own(db.products, c) && Array.isArray(v) ? v.map((y) => str(y, 80)).slice(0, 60) : undefined)); // vải chỉ dùng cho vài màu của mã: giá thành tính theo đây
     fbal[f] = { code: db.mats[f].code, name: db.mats[f].name || "", per: x.per, ...pick(x, ["need", "pulled", "t", "left", "short", "over"]), ...(am ? { am } : {}), price: r2(pv || mp || 0), rolls: L, ...(Object.keys(cc).length ? { cc } : {}) };
   }
-  if (Object.values(db.mats || {}).some((m) => m.fab)) for (const c of codes) if (!Object.values(fbal).some((x) => x.per[c] > 0)) return bad(422, `Mã ${c} chưa chọn vải hoặc chưa điền định mức vải`);
+  if (!(khongVai && !Object.keys(fbal).length) && Object.values(db.mats || {}).some((m) => m.fab)) for (const c of codes) if (!Object.values(fbal).some((x) => x.per[c] > 0)) return bad(422, `Mã ${c} chưa chọn vải hoặc chưa điền định mức vải`);
   // Phiếu trừ vải, NVL
   const base = { by: who.uid, byName: who.name }, stock = {}, lp = {}, uses = [];
   let auto = null;

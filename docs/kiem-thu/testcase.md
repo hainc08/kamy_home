@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 905 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 908 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1315,6 +1315,16 @@ File `test/ui/z-sotien.mjs`, 5 ca.
 | ST-02 | CR-100 | Cao | Bật rồi: Excel, PDF, tem vẫn ghi số đầy đủ; xuất xong màn hình lại gọn | Đã bật bớt 3 số cuối | Đơn hàng: xuất Excel; Báo cáo: xuất PDF; dựng tem | File ghi đủ số, màn hình vẫn dạng k |
 | ST-03 | CR-100 | Cao | Bật rồi bán hàng: tiền ghi xuống, công nợ, nhật ký giống hệt lúc tắt; hộp hỏi xác nhận ghi số đầy đủ | Cùng một phiếu bán, một lần tắt một lần bật | Bán 3 cái 200.000, trả 500.000, hai lần | Hai phiếu như nhau, chỉ khác chữ trên màn hình |
 | ST-04 | CR-100 | Cao | Bật ở Cài đặt, lưu: tài khoản chi nhánh thấy ngay; bấm lại thì hiện đủ; nhân viên không đổi được | Chủ shop và tài khoản chi nhánh cùng mở app | Chủ shop bật, rồi tắt | Máy chi nhánh đổi theo, không cần tải lại |
+
+## CR-101: sửa phiếu báo cắt đã lưu bằng chính màn báo cắt
+
+File `test/ui/z-suacat.mjs`, 3 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SC-01a | CR-101 | Cao | Cắt rồi sửa phiếu thì mọi số giống hệt cắt đúng ngay từ đầu (giao diện cũ) | Phiếu cắt đã lưu Đen 98, Trắng 50, vải thừa cộng lại kho | Mở phiếu, Sửa phiếu: Đen 100, Trắng 55, vải thừa ghi hao hụt; so với shop khác cắt thẳng 100 và 55 | Phiếu, vải, hao hụt, tồn, định mức giống nhau từng trường; phiếu giữ ngày, người lập |
+| SC-01b | CR-101 | Cao | Cắt rồi sửa phiếu thì mọi số giống hệt cắt đúng ngay từ đầu (moi) | Phiếu cắt đã lưu Đen 98, Trắng 50, vải thừa cộng lại kho | Mở phiếu, Sửa phiếu: Đen 100, Trắng 55, vải thừa ghi hao hụt; so với shop khác cắt thẳng 100 và 55 | Phiếu, vải, hao hụt, tồn, định mức giống nhau từng trường; phiếu giữ ngày, người lập |
+| SC-02 | CR-101 | Cao | Ai được sửa: người khác không thấy nút, gọi thẳng server cũng bị chặn; thiếu mật mã thì không lưu; hàng đã giao thì báo rõ | Phiếu cắt do thủ kho lập, đã giao may 90 cái Đen | Nhân viên cắt gọi API; chủ shop sửa Đen xuống 80 | 403, 428, báo phải từ 90 cái |
 
 ## CR-046: mã sai định dạng báo đúng ký tự sai; mã vải chưa có số lượng sửa được đủ ô như lúc tạo
 

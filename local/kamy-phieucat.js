@@ -20,6 +20,12 @@
   const go = (id) => { const k = raw()[id]; if (!k || k.status !== "open" || busy) return false; busy = true; setTimeout(() => load({ ...k, id }).catch(console.warn).finally(() => { busy = false; }), 0); return true; };
   const KEEP = ["csz", "qman", "cdone", "cauto", "coskip", "cord", "cocols", "coall", "cfab", "fcodes", "fccol", "frrem", "flost", "mau"];
   window.kpPc = {
+    // Sửa phiếu báo cắt đã lưu (CR-101): mở /suacat. Chưa đặt mật mã thì đặt trước, vì lưu bản sửa cần mật mã và lý do.
+    sua: async (id) => {
+      if (!(await A().leaveOk("Sửa phiếu cắt"))) return;
+      if (window.KPME?.guard && A().isOwn && window.pinSet) { const r = await fetch("/api/pin", { cache: "no-store" }).then((x) => x.json()).catch(() => ({})); if (r.set === false && !(await new Promise((x) => window.pinSet(x)))) return; }
+      location.assign("/suacat?id=" + encodeURIComponent(id));
+    },
     sz,
     auto: (k) => { if (window.KPCUT || !empty()) return; const C = new Set((k.lines || []).map((l) => l.code)); if ((PRD().codes || []).every((c) => C.has(c))) go(k.id); },
     link: (id) => (empty() || sig() === filled) && go(id),
@@ -38,6 +44,13 @@
     const b = e.target.closest?.("[data-kpcho]"), k = b && raw()[b.dataset.kpcho]; if (k) { e.preventDefault(); window.KPPC.coEdit({ ...k, id: b.dataset.kpcho }, true); }
   };
   document.addEventListener("click", open); document.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") open(e); });
+  // Vừa ở màn sửa phiếu về: báo kết quả, mở lại đúng phiếu đó
+  (async () => {
+    let o = null; try { o = JSON.parse(sessionStorage.getItem("kpsc") || "null"); sessionStorage.removeItem("kpsc"); } catch { /* máy chặn bộ nhớ */ } if (!o || window.KPCUT) return;
+    for (let i = 0; i < 100 && !g(() => A().loaded && A().MP.some((x) => x.id === o.id), false); i++) await new Promise((r) => setTimeout(r, 100));
+    if (o.t === "xong") A().toast("Đã sửa phiếu cắt", 4000); else if (o.t) A().toast("Phiếu cắt này không sửa được nữa", 6000);
+    const d = A().MP.find((x) => x.id === o.id); if (d) A().viewMDoc(d);
+  })();
   // Phiếu mới tới hoặc vừa có người cắt xong: vẽ lại danh sách
   let was = ""; setInterval(() => { const k = g(() => Object.entries(raw()).filter(([, x]) => x?.status === "open").map(([i, x]) => i + (x.editedAt || "")).join(), ""); if (k !== was) { was = k; g(() => window.kpPc.list()); } }, 1500);
 })();
