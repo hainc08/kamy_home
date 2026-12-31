@@ -98,7 +98,7 @@ Bot trả lời tin nhắn chữ trong mọi nhóm mà nó được thêm vào, 
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Test dùng Zalo và Gemini giả lập, không cần `.env`.
+Test dùng Zalo và Gemini giả lập, không cần `.env`. `test_tich_hop.py` bật app Kamyhome thật để nối với bot, cần Node và cả repo; thiếu thì tự bỏ qua. Kịch bản, kể cả phần thử tay trên Zalo thật: `docs/kiem-thu/tich-hop-bot-zalo.md`.
 
 ## Chạy nền trên VPS Linux bằng systemd
 
