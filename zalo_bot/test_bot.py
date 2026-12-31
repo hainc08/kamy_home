@@ -507,7 +507,10 @@ def test_tra_hang_dua_gia_that_cho_ai(gia, db, kamy_on):
 def test_goi_kamy_dung_dia_chi_va_khoa(gia, kamy_on, monkeypatch):
     monkeypatch.setenv("KAMY_URL", "https://kamy.test/")
     gia.kamy = [HANG, HANG]
-    assert kamy.tra_hang(ma=7732, tim="quần") == {"ok": True, **HANG}
+    kq = kamy.tra_hang(ma=7732, tim="quần")
+    kq["items"][0].pop("luu_y_chon_size")
+    kq["items"][0].pop("luu_y_so_do")
+    assert kq == {"ok": True, **HANG}
     kamy.tra_hang(ma=None, tim=" quần jean ")
     a, b = gia.goi_kamy
     assert a == {"url": "https://kamy.test/api/bot/hang", "params": {"ma": "7732"}, "timeout": 20,
@@ -979,7 +982,7 @@ def test_ma_khong_co_so_do_thi_dan_khong_lay_bang_chung(gia, kamy_on):
     co = {"ma": "A", "gia": 1, "mau": [], "soDo": SO_DO}
     gia.kamy = [{"items": [co, {"ma": "B", "gia": 1, "mau": []}, {"ma": "C", "gia": 1, "mau": [], "soDo": []}], "them": False}]
     a, b, c = kamy.tra_hang(tim="x")["items"]
-    assert a == co
+    assert {k: v for k, v in a.items() if not k.startswith("luu_y")} == co
     assert all("không lấy bảng số đo chung" in x["luu_y_so_do"] for x in (b, c))
 
 
@@ -996,3 +999,70 @@ def test_hang_loi_hoi_truoc_roi_moi_bao_nhan_vien(gia, db):
     gia.gemini = [goi_tool("chuyen_nhan_vien", ly_do="7732 rách đường may"), noi("Dạ em đã báo nhân viên ạ.")]
     bot.xu_ly(db, tin("7732, rách đường may"))
     assert len(gia.gui_toi(STAFF)) == 1 and "7732" in gia.gui_toi(STAFF)[0] and len(gia.gui_toi(KHACH)) == 2
+
+
+# ---------- Lỗi lộ ra khi thử 16 kịch bản với AI thật (31/12/2026) ----------
+
+def bao_nv(ly_do):
+    return goi_tool("chuyen_nhan_vien", ly_do=ly_do)
+
+
+def test_xin_bot_lan_dau_thi_chua_bao_nhan_vien(gia, db):
+    gia.gemini = [bao_nv("Khách mã 7732 xin mặc cả giá"), noi("Dạ mã 7732 giá 185.000đ ạ."),
+                  bao_nv("Khách muốn bớt 20.000đ mã 7732"), noi("Dạ em đã báo nhân viên rồi ạ.")]
+    bot.xu_ly(db, tin("7732 bớt cho chị đi"))
+    assert gia.gui_toi(STAFF) == [] and gia.gui_toi(KHACH) == ["Dạ mã 7732 giá 185.000đ ạ."]
+    assert "lần đầu" in json.loads(gia.goi_gemini[1]["messages"][-1]["content"])["loi"]
+    bot.xu_ly(db, tin("Bớt 20 nghìn nhé"))
+    assert len(gia.gui_toi(STAFF)) == 1
+
+
+def test_xin_bot_lan_dau_ma_ai_van_doi_bao_thi_cho_bao(gia, db):
+    """Chỉ chặn một lần trong một lượt, để bot không nói đã báo mà nhân viên không biết."""
+    gia.gemini = [bao_nv("Khách mặc cả"), noi("Dạ em đã báo nhân viên rồi ạ."), bao_nv("Khách mặc cả"), noi("Dạ em đã báo nhân viên rồi ạ.")]
+    bot.xu_ly(db, tin("giảm giá cho chị"))
+    assert len(gia.gui_toi(STAFF)) == 1 and gia.gui_toi(KHACH) == ["Dạ em đã báo nhân viên rồi ạ."]
+
+
+@pytest.mark.parametrize("cau, ly_do", [
+    ("7732 bị rách, giảm giá cho chị", "Hàng 7732 bị rách, khách muốn giảm giá"),
+    ("bớt cho chị, không thì cho gặp nhân viên", "Khách muốn gặp nhân viên về giảm giá"),
+    ("A01 vòng bụng bao nhiêu", "Khách hỏi vòng bụng A01"),
+])
+def test_viec_khac_mac_ca_thi_bao_ngay(gia, db, cau, ly_do):
+    gia.gemini = [bao_nv(ly_do), noi("Dạ em đã báo nhân viên rồi ạ.")]
+    bot.xu_ly(db, tin(cau))
+    assert len(gia.gui_toi(STAFF)) == 1
+
+
+CO_BUNG = "Dạ size S cả vòng 62-64 cm. Vòng mông em chưa có thông tin ạ."
+
+
+def test_noi_chua_co_thong_tin_ma_khong_bao_thi_code_tu_bao(gia, db):
+    gia.gemini = [noi(CO_BUNG)]
+    bot.xu_ly(db, tin("7732 S vòng bụng, vòng mông?"))
+    assert gia.gui_toi(KHACH) == [CO_BUNG + " Em sẽ báo lại anh/chị sớm nhất có thể ạ."]
+    assert "7732 S vòng bụng, vòng mông?" in gia.gui_toi(STAFF)[0]
+
+
+def test_noi_chua_co_thong_tin_ma_khong_toi_nhan_vien_thi_xin_so(gia, db):
+    gia.gui_loi = {STAFF}
+    gia.gemini = [noi(CO_BUNG)]
+    bot.xu_ly(db, tin("7732 S vòng mông?"))
+    [cau] = gia.gui_toi(KHACH)
+    assert cau.startswith(CO_BUNG) and "số điện thoại" in cau and "báo lại" not in cau
+
+
+def test_dan_doc_so_do_khi_khach_hoi_mac_size_nao(gia, kamy_on):
+    gia.kamy = [HANG]
+    assert "không chọn size hộ" in kamy.tra_hang(ma="7732")["items"][0]["luu_y_chon_size"]
+
+
+def test_thieu_mot_vong_thi_dan_noi_ro_vong_do(gia, kamy_on):
+    bung, du = {"size": "S", "bungNgang": "31", "bungCaVong": "62"}, {"size": "S", "bungNgang": "31", "bungCaVong": "62", "mongNgang": "45", "mongCaVong": "90"}
+    gia.kamy = [{"items": [{"ma": "A", "gia": 1, "mau": [], "soDo": [bung]}, {"ma": "B", "gia": 1, "mau": [], "soDo": [du]},
+                           {"ma": "C", "gia": 1, "mau": [], "soDo": [du, {**bung, "size": "M"}]}], "them": False}]
+    a, b, c = kamy.tra_hang(tim="x")["items"]
+    assert "vòng mông (size S)" in a["luu_y_so_do"] and "vòng bụng" not in a["luu_y_so_do"] and "chuyen_nhan_vien" in a["luu_y_so_do"]
+    assert "luu_y_so_do" not in b
+    assert "vòng mông (size M)" in c["luu_y_so_do"]

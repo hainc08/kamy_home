@@ -103,6 +103,25 @@ def co_hua(text):
     return any(HUA.search(c) for c in cau if not c.endswith("?"))
 
 
+# Lời nhắc đã ghi rõ mà AI thật vẫn làm sai (thử 31/12/2026), nên hai việc dưới đây do code giữ.
+THIEU = re.compile(r"chưa có (?:đủ |đầy đủ )?(?:thông tin|số đo)", re.I)
+HEN_BAO_LAI = " Em sẽ báo lại anh/chị sớm nhất có thể ạ."
+XIN_SDT_THEM = " Anh/chị cho em xin số điện thoại để nhân viên liên hệ hỗ trợ mình nhé."
+XIN_SDT_THEM_NHOM = " Anh/chị nhắn riêng cho em số điện thoại để nhân viên liên hệ hỗ trợ mình nhé."
+
+MAC_CA = re.compile(r"\b(?:bớt|mặc cả|giảm giá|giảm cho|giảm thêm|giảm chút|rẻ hơn|fix)\b", re.I)
+VIEC_KHAC = re.compile(r"\b(?:lỗi|hỏng|rách|bung|bẩn|đổi|trả|nhân viên|người thật|sỉ|buôn)\b", re.I)
+CHUA_BAO_MAC_CA = {"ok": False, "loi": "Chưa báo nhân viên: đây là lần đầu khách xin bớt. Trả lời khách bằng đúng giá và khuyến mãi đang có, không nhắc tới nhân viên, không gợi ý là bớt được."}
+
+
+def moi_xin_bot(khach_da_nhan, ly_do):
+    """Khách xin bớt lần đầu và không có việc gì khác cần nhân viên."""
+    *truoc, nay = [unicodedata.normalize("NFC", x) for x in khach_da_nhan]
+    ly_do = unicodedata.normalize("NFC", ly_do)
+    return bool(MAC_CA.search(nay) and MAC_CA.search(ly_do)
+                and not VIEC_KHAC.search(nay) and not VIEC_KHAC.search(ly_do)
+                and not any(MAC_CA.search(x) for x in truoc))
+
 
 XUNG_HO = '- Xưng "em", gọi khách là "anh/chị".'
 CHI_SHOP = "Chỉ dùng thông tin trong phần THÔNG TIN SHOP."
@@ -351,6 +370,13 @@ def chay_tool(db, chat_id, ten_khach, ten_tool, tham_so):
     return {"ok": False, "loi": "Không có tool này."}
 
 
+def _ly_do(tham_so):
+    try:
+        return str(json.loads(tham_so or "{}")["ly_do"])
+    except (ValueError, KeyError, TypeError):
+        return ""
+
+
 # ---------- Soạn câu trả lời ----------
 
 def doc_shop_md():
@@ -375,6 +401,8 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
     messages = [{"role": "system", "content": "\n\n".join(x for x in (quy_tac, so_do, shop) if x)}]
     messages += lay_lich_su(db, chat_id)
     khach_nhan = messages[-1]["content"]
+    khach_da_nhan = [m["content"] for m in messages if m["role"] == "user"]
+    da_chan_mac_ca = False
 
     ben_ai = None
     da_goi_nhan_vien = False
@@ -391,6 +419,10 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
             if not text:
                 raise ai.LoiAI("câu trả lời rỗng")
             hua = co_hua(cau_cho_gui or text)
+            if not (hua or da_bao or cau_cho_gui) and THIEU.search(unicodedata.normalize("NFC", text)):
+                if not da_goi_nhan_vien and chuyen_nhan_vien(chat_id, ten_khach, f"Bot chưa có thông tin. Khách nhắn: {khach_nhan[:300]}")["ok"]:
+                    return text + HEN_BAO_LAI
+                return text + (XIN_SDT_THEM_NHOM if la_nhom else XIN_SDT_THEM)
             if da_bao or not (hua or "nhân viên" in text.lower()):
                 return cau_cho_gui or text
             if cau_cho_gui or da_goi_nhan_vien:  # đã nhắc mà vẫn chưa báo, hoặc đã gọi mà tin không tới
@@ -404,10 +436,15 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
         messages.append(tra_loi)  # giữ nguyên vẹn vì có thought signature
         for call in tra_loi["tool_calls"]:
             fn = call["function"]
-            kq = chay_tool(db, chat_id, ten_khach, fn["name"], fn.get("arguments"))
+            la_bao = fn["name"] == "chuyen_nhan_vien"
+            if la_bao and not da_chan_mac_ca and moi_xin_bot(khach_da_nhan, _ly_do(fn.get("arguments"))):
+                da_chan_mac_ca = True  # chỉ chặn một lần mỗi lượt: AI vẫn đòi báo thì cho báo, không để bot nói suông
+                kq = CHUA_BAO_MAC_CA
+            else:
+                kq = chay_tool(db, chat_id, ten_khach, fn["name"], fn.get("arguments"))
+                da_goi_nhan_vien = da_goi_nhan_vien or la_bao
             log.info("Tool %s: ok=%s", fn["name"], kq["ok"])
-            da_goi_nhan_vien = da_goi_nhan_vien or fn["name"] == "chuyen_nhan_vien"
-            da_bao = da_bao or (fn["name"] == "chuyen_nhan_vien" and kq["ok"])
+            da_bao = da_bao or (la_bao and kq["ok"])
             messages.append({
                 "role": "tool",
                 "tool_call_id": call["id"],

@@ -32,8 +32,11 @@
 - Hỏi AI thật (Gemini và Cloudflare) bằng dữ liệu bịa, phần gửi Zalo là giả: số màu, size, giá, chiều dài, số đo đều đúng. Lượt đầu bắt được bốn chỗ AI làm sai ý (tự chọn size, đọc bảng chung cho mã cụ thể, báo nhân viên ngay lần mặc cả đầu, tự thêm size khách không nói), đã siết quy tắc và hỏi lại thì đúng.
 - Soát độc lập: sửa hai lỗi. Bot hứa báo lại mà AI quên báo thì chương trình tự báo nhân viên, tin không tới được thì xin số điện thoại; size đang hết không còn bị hiểu là còn. Hỏi lại AI thật thấy thêm một lỗi: AI lấy bảng số đo chung trả lời cho mã không có số đo, đã gắn lưu ý thẳng vào kết quả tra hàng.
 - Test tích hợp (31/12/2026): 10 kịch bản app thật nối bot thật đều đạt, Zalo và AI là giả (`zalo_bot/test_tich_hop.py`). Danh sách kịch bản và phần thử tay ở `docs/kiem-thu/tich-hop-bot-zalo.md`; phần thử tay trên Zalo thật chưa làm.
+- Chạy 16 kịch bản với AI thật và khách ảo (31/12/2026): lượt đầu 13/16, đã sửa ba ca lỗi (xin bớt lần đầu, thiếu vòng mông, hỏi size theo eo); kết quả chi tiết ở `docs/kiem-thu/tich-hop-bot-zalo.md` phần 2b. `pytest` 166/166.
 
 ## Còn lại / ghi chú
+
+- Khách đặt hàng và để lại số: bot chỉ lưu danh sách khách, chưa báo nhân viên. Chờ shop quyết.
 
 - Chờ số vòng mông S, M, L đo ngang. Chưa có thì bot nói sẽ báo lại.
 - Ô Thông số (CR-089) chỉ có sau khi gộp với `dev`. Bot đọc cả ô này cho khách nên không ghi chuyện nội bộ vào đó.

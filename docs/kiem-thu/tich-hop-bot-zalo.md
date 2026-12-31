@@ -71,3 +71,12 @@ AI không nói giống nhau từng chữ, nên chấm theo ý. Ghi Đạt hoặc
 | Ngày thử | Người thử | Bản app | Bản bot | Số ca đạt | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
+
+## Phần 2b. Chạy thử với khách ảo, 31/12/2026
+
+AI thật (Gemini, Cloudflare), app thử với dữ liệu bịa. Tin của khách được đưa thẳng vào bot, câu trả lời giữ lại để chấm, **không đi qua Zalo**. Vì vậy cột kết quả ở phần 2 vẫn để trống tới khi thử trên Zalo thật.
+
+- Lượt đầu: 13/16 ca đạt. Lỗi: ZT-08 báo nhân viên ngay lần đầu khách xin bớt (3/3 lần); ZT-03 nói chưa có vòng mông mà không hẹn, không báo nhân viên (1/3 lần); ZT-05 báo nhân viên mà không đọc số đo cho khách.
+- Đã sửa trong bot: lần đầu xin bớt thì code chặn tin báo nhân viên; bot nói "chưa có thông tin" mà quên báo thì code tự báo và thêm câu hẹn; kết quả tra hàng ghi rõ vòng nào chưa có số và dặn đọc số đo mọi size.
+- Chạy lại các ca lỗi, tính cả lượt chỉ dùng Cloudflare: ZT-03 đạt 8/8, ZT-08 đạt 7/7, ZT-05 đạt 6/7 (một lần đọc thiếu size S). Các ca ZT-01, 02, 04, 06, 07, 11, 15 chạy lại vẫn đạt; ZT-09, 10, 12, 13, 14, 16 không chạy lại sau khi sửa.
+- Điểm cần shop quyết: khách để lại số và đặt hàng (ZT-11) thì bot chỉ lưu vào danh sách khách, nhân viên không nhận tin.
