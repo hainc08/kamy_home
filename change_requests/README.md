@@ -103,7 +103,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-094](2026-12-31-bot-cau-chua-tra-loi.md) | 31/12/2026 | Bot Zalo: danh sách câu bot chưa trả lời được trong Cài đặt; báo nhân viên khi khách để lại số | Không đổi | Rồi, 31/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
 | [CR-095](2026-12-31-man-bot-chia-the.md) | 31/12/2026 | Màn cài đặt bot Zalo chia năm thẻ cho dễ quản lý | Không đổi | Rồi, 31/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
 | [CR-096](2026-12-30-bot-cau-khach-hay-hoi.md) | 29/12/2026 | Bot Zalo trả lời số màu, số size, chiều dài, vòng bụng, vòng mông; hàng lỗi, mặc cả; bảng số đo theo size trong Cài đặt | Không đổi | Rồi, 30/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
-| [CR-097](2026-12-31-in-tem-in-ngay.md) | 31/12/2026 | Mục 75: In tem mở thẳng bảng in của máy, gửi ảnh sang app máy in | Đã làm |
+| [CR-097](2026-12-31-in-tem-in-ngay.md) | 31/12/2026 | In tem mở thẳng bảng in của máy, gửi ảnh sang app máy in | Đã làm |
+| [CR-098](2026-12-31-tem-theo-mau-qr.md) | 31/12/2026 | Mục 75: tem hóa đơn theo mẫu giấy của khách, ảnh QR tài khoản trong Cài đặt | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -154,6 +155,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-093 | Đã merge vào dev — commit 32c27d1, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-096 | Đã merge vào dev — commit 58bcc36, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-097 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-098 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

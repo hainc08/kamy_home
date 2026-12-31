@@ -2254,7 +2254,6 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["pdfBtn((m.type==='out'?'Hoa don ':'Phieu ')", "pdfBtn((m.type==='out'?(window.kpCh?kpCh.tieuDe('out'):'Hoa don')+' ':'Phieu ')"],
     ["${m.type!=='adj'&&R('x_tem')?`<button class=\"btn g\" data-tem>In tem</button>`:''}", "${m.type!=='adj'&&R('x_tem')?`<button class=\"btn g\" data-tem>In tem</button>`:''}${window.kpCh?kpCh.nut(m):''}"],
     ["const T={out:'HÓA ĐƠN BÁN HÀNG',in:'PHIẾU NHẬP HÀNG',ret:'PHIẾU KHÁCH TRẢ HÀNG'", "const T={out:window.kpCh?kpCh.tieuDe('out').toUpperCase():'HÓA ĐƠN BÁN HÀNG',in:'PHIẾU NHẬP HÀNG',ret:'PHIẾU KHÁCH TRẢ HÀNG'"],
-    ["<div class=\"t-c t-sm\">Cảm ơn quý khách!</div>", "${m.type==='out'&&window.kpCh?kpCh.temCuoi():'<div class=\"t-c t-sm\">Cảm ơn quý khách!</div>'}"],
     ["temLabel(m):temBill(m);document.body.appendChild(box);", "temLabel(m):temBill(m);document.body.appendChild(box);if(kind!=='gl'&&m.type==='out')window.kpCh?.phong(box);"],
     ["  box.appendChild(c);document.body.appendChild(box);", "  box.appendChild(c);document.body.appendChild(box);window.kpCh?.phong(box,'.kpban');"],
     ["<div class=\"inv\"><div class=\"inv-h\"><div><div class=\"inv-t\">${esc(BRTY[m.type]||'').toUpperCase()}", "<div class=\"inv${m.type==='out'?' kpban':''}\"><div class=\"inv-h\"><div><div class=\"inv-t\">${esc(window.kpCh&&(m.type==='out'||m.type==='in')?kpCh.tieuDe(m.type):BRTY[m.type]||'').toUpperCase()}"],
@@ -2269,6 +2268,13 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["if(b.dataset.sz||b.dataset.fm){const T2=LS.get('tem',{sz:'k80',fmt:'pdf'});if(b.dataset.sz)T2.sz=b.dataset.sz;if(b.dataset.fm)T2.fmt=b.dataset.fm;", "if(b.dataset.sz||b.dataset.w){const T2=LS.get('tem',{sz:'k80',fmt:'pdf'});if(b.dataset.sz)T2.sz=b.dataset.sz;if(b.dataset.w){T2.w=b.dataset.w;kpTem.doi(T2.w)}"],
     ["return temSave(m,b.dataset.tem==='gl'?'gl':T2.sz,T2.fmt)", "const k=b.dataset.tem==='gl'?'gl':T2.sz,w=kpTem.cach(T2);return w==='in'?kpTem.in(k==='gl'?temLabel(m):temBill(m),k,k!=='gl'&&m.type==='out'):temSave(m,k,w)"],
     ["window.__lastPdf=blob;await downloads.save({filename:fn,data:blob});toast('Đã lưu tem.", "window.__lastPdf=blob;if(await kpTem.gui(blob,fn,toast))return;await downloads.save({filename:fn,data:blob});toast('Đã lưu tem."],
+  ],
+  // CR-098: tem hóa đơn theo mẫu giấy của khách (kpTem.bill), ảnh QR tài khoản; chọn logo trước đây không lưu được vì upload chỉ trả id.
+  tem_mau: [
+    ["function temBill(m){", "function temBill(m){if(window.kpTem)return kpTem.bill(m,temData(m),{mo:pv.partners,ten:shopName(),so:ono(m.id),tt:({out:window.kpCh?kpCh.tieuDe('out').toUpperCase():'HÓA ĐƠN BÁN HÀNG',in:'PHIẾU NHẬP HÀNG',ret:'PHIẾU KHÁCH TRẢ HÀNG',rets:'PHIẾU TRẢ HÀNG NCC'})[m.type]||'PHIẾU',cn:m.br&&BRS[m.br]?{name:brName(m.br),addr:BRS[m.br].addr,phone:BRS[m.br].phone}:null});"],
+    ["if('nologo' in d){X.shop.logo='';draw();return}", "if('nologo' in d){X.shop.logo='';draw();return}if('noqrtk' in d){X.shop.qr='';draw();return}"],
+    ["if('logo' in d){const fi=$('#slogo');", "if('logo' in d||'qrtk' in d){const kq='qrtk' in d,fi=$('#slogo');"],
+    ["toast('Đang tải logo…',20000);try{const up=await assets.upload(await shrink(fl));X.shop.logo=up.url||'';draw();sheetDirty=true;toast('Đã chọn logo, bấm Lưu cài đặt')}", "toast('Đang tải ảnh…',20000);try{const up=await assets.upload(await kpTem.thuNho(fl));grab();X.shop[kq?'qr':'logo']='/_blob/'+up.id;draw();sheetDirty=true;toast(kq?'Đã chọn ảnh QR, bấm Lưu cài đặt':'Đã chọn logo, bấm Lưu cài đặt')}"],
   ],
   // CR-081: khung Bot Zalo trong Cài đặt, ngay sau Thông tin cửa hàng; đặt sau cua_hang vì nối vào chuỗi của nhóm đó. Màn hình ở local/kamy-bot.js (window.kpBot).
   bot_zalo: [

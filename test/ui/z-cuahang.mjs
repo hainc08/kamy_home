@@ -9,7 +9,7 @@ const SEED = (x) => ({ ...base(), branches: { b1: { name: "Cửa hàng Q1", addr
   bmoves: { bn: { br: "b1", type: "in", partner: "", lines: [l(5)], at: AT + 2, ...B }, bb: { br: "b1", type: "out", partner: "k1", lines: [l(1)], at: AT + 3, ...B } },
   ...(x ? { settings: { app: { shop: x, names: { out: "Bán lẻ" } } } } : {}) });
 const san = (p) => p.run(() => T.until(() => __ev("permReady&&loaded&&!!P['AO-01']&&MV.length===2&&BM.length===2&&BPY&&!!BRS.b1"), 9000, "dữ liệu"));
-const FULL = { name: "Kamy Shop", phone: "0912 345 678", addr: "1 Hàng Bông", foot: "Hẹn gặp lại quý khách", bank: "Vietcombank 0123456789 - Kamy", tSale: "Phiếu giao hàng", tMove: "Phiếu xuất nội bộ" };
+const FULL = { name: "Kamy Shop", slog: "Xưởng may Kamy", phone: "0912 345 678", addr: "1 Hàng Bông", foot: "Hẹn gặp lại quý khách", bank: "Vietcombank 0123456789 - Kamy", tSale: "Phiếu giao hàng", tMove: "Phiếu xuất nội bộ" };
 for (const gd of ["", "moi"]) for (const vp of ["pc", "phone"]) tc(`SHP-01${gd ? "m" : "c"}${vp === "pc" ? "a" : "b"}`, "CR-084", "Cao", `Điền Thông tin cửa hàng: phiếu bán, giấy nhiệt, phiếu chi nhánh đổi theo (${gd ? "giao diện mới" : "giao diện cũ"}, ${vp})`, { vp, env: gd ? { KAMY_GD: gd } : {}, ...(gd ? { gd: 1 } : {}), seed: SEED(), given: "Chưa điền gì, có phiếu bán, phiếu trả, phiếu chi nhánh", steps: "Cài đặt → Thông tin cửa hàng → điền đủ → Lưu; mở từng phiếu", expect: "Mặc định là Phiếu tạm tính, Hàng trung chuyển nội bộ; lưu xong mọi phiếu bán đổi tiêu đề, có số tài khoản, dòng cuối; phiếu trả giữ nguyên" }, async ({ s, p }) => {
   await san(p);
   const doc = () => p.run(async () => { const o = {}, x = (c) => { __ev(c); return T.text("#sh .inv"); }; o.ban = x("viewOrder('a')"); o.tra = x("viewOrder('r')"); o.cnb = x("brDoc('bb')"); o.cnn = x("brDoc('bn')");
@@ -20,7 +20,7 @@ for (const gd of ["", "moi"]) for (const vp of ["pc", "phone"]) tc(`SHP-01${gd ?
   if (process.env.SHOT) { await p.run(() => T.q("#sh .kpch").scrollIntoView()); await p.shot(`${process.env.SHOT}/shp-cd-${gd || "cu"}-${vp}.png`); }
   await p.run(async () => { await T.sel("#sh [data-setok]"); await T.toast(/Đã lưu cài đặt/); }); eq(s.all("settings").app.shop, FULL, "đã lưu");
   d = await doc();
-  for (const k of ["ban", "cnb", "tem", "temcn"]) { has(d[k], /PHIẾU GIAO HÀNG/, k); has(d[k], /Chuyển khoản: Vietcombank 0123456789 - Kamy/, k); has(d[k], /Hẹn gặp lại quý khách/, k); has(d[k], /Kamy Shop/, k); }
+  for (const k of ["ban", "cnb", "tem", "temcn"]) { has(d[k], /PHIẾU GIAO HÀNG/, k); has(d[k], /^tem/.test(k) ? /STK: Vietcombank 0123456789 - Kamy/ : /Chuyển khoản: Vietcombank 0123456789 - Kamy/, k); has(d[k], /Hẹn gặp lại quý khách/, k); has(d[k], /Kamy Shop/, k); }
   has(d.cnn, /PHIẾU XUẤT NỘI BỘ/, "phiếu chuyển"); yes(!/Vietcombank/.test(d.cnn), "phiếu chuyển có số tài khoản"); yes(!/Vietcombank|GIAO HÀNG/.test(d.tra), "phiếu trả bị đổi"); has(d.temcn, /12 Lê Lợi/, "địa chỉ chi nhánh");
   if (process.env.SHOT) { await p.run(() => { __ev("viewOrder('a')"); }); await p.shot(`${process.env.SHOT}/shp-ban-${gd || "cu"}-${vp}.png`); }
 });

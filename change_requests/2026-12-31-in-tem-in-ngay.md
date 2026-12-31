@@ -1,7 +1,7 @@
 # CR-097: In tem mở thẳng bảng in của máy
 
 - Ngày yêu cầu: 31/12/2026
-- Người yêu cầu: khách, qua chủ dự án (mục 75)
+- Người yêu cầu: khách, qua chủ dự án (gửi trước mục 75)
 - Trạng thái dev: Chưa merge vào dev
 
 ## Yêu cầu (nguyên văn)

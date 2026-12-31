@@ -252,7 +252,7 @@ ${br && br.length === 1 && !A().myBr?.() && (R("k_view") || R("i_view")) ? `<div
   document.head.append(css);
 
   window.kpKb = {
-    thu, oTang, nhan, nutBot, bot, coTru, tangB: (o, c, k) => o.tg?.[c + "|" + k] > 0 ? { tang: o.tg[c + "|" + k] } : {},
+    thu, oTang, nhan, nutBot, bot, coTru, tru, tangB: (o, c, k) => o.tg?.[c + "|" + k] > 0 ? { tang: o.tg[c + "|" + k] } : {},
     of, giam, chia, put, bad, nut, veP, tra, giaTra, dong, dongC, dongTem, dongTin, noi, bang, baoCao, giaGoc,
     P: () => P.kb, xoa: () => { P.kb = of(null); veP(); }, lay: (k) => { if (k) { P.kb = { ...of(null), ...k }; veP(); } },
     ten: (m) => kenhOf(m), tenC: (o) => (ban(o) && o.kb ? kenhDang(o) : kenhOf(o)),
