@@ -24,8 +24,9 @@
     const n = s.partner ? con(x.id) : 0; return `<div class="inv-sum"><span>Bán cho</span><b>${h((s.partner && A().PA[s.partner]?.name) || s.to || "")}</b><span>Tiền bán</span><b class="ibig">${tien(s.amount)}</b>${s.partner ? `<span>Trả ngay lúc bán</span><b>${tien(tra(x.id))}</b><span>Phiếu này còn nợ</span><b class="${n > 0 ? "pos" : ""}">${tien(n)}</b>` : ""}<span>Hình thức</span><b>${s.method === "transfer" ? "Chuyển khoản" : "Tiền mặt"}</b></div>`; };
 
   /* ---------- chọn khách, số trả ngay trong hai form bán ---------- */
-  const O = { mx: ["#mxto", "#mxamt"], fx: ["#fxto", "#fxa"] }, st = { mx: {}, fx: {} };
+  const O = { mx: ["#mxto", "#mxamt"], fx: ["#fxto", "#fxa"], sx: ["#kpsxto", "#kpsxa"] }, st = { mx: {}, fx: {}, sx: {} };
   const khach = () => { const dung = A().paInG("customer"); return Object.entries(A().PA).filter(([id, p]) => p && dung(id, p)).map(([id, p]) => ({ id, name: p.name || "", phone: p.phone || "" })); };
+  const KH = "#kpbvmx,#kpbvfx,#kpbvsx"; let sua = null; // sua: phiếu đang sửa ở form Sửa tiền, khách
   function gan(p) {
     st[p] = {}; const i = $(O[p][0]); if (!i || $("#kpbv" + p)) return; i.placeholder = "Gõ tên khách để chọn hoặc tạo mới"; i.autocomplete = "off";
     i.insertAdjacentHTML("afterend", `<div id="kpbv${p}g" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div>`);
@@ -36,7 +37,7 @@
   function upd(p) {
     const w = $("#kpbv" + p), i = $(O[p][0]); if (!w || !i) return; const ban = !i.closest("[hidden]"); w.hidden = !ban; if (!ban) return;
     const { a, id, t } = doc(p), o = $(`#kpbv${p}t`), g = i.value.trim(), q = gon(g); if (!st[p].tay) o.value = a ? vn(a) : "";
-    const L = id ? [] : khach().filter((x) => !q || gon(x.name).includes(q) || x.phone.replace(/\D/g, "").includes(q.replace(/\D/g, "") || "x")).slice(0, 6), no = id ? A().balance(id) : 0;
+    const L = id ? [] : khach().filter((x) => !q || gon(x.name).includes(q) || x.phone.replace(/\D/g, "").includes(q.replace(/\D/g, "") || "x")).slice(0, 6), no = id ? A().balance(id) - (p === "sx" && sua?.xr.partner === id ? (+sua.xr.amount || 0) - tra(sua.id) : 0) : 0; // đang sửa: không tính phần nợ của chính phiếu này
     const html = id ? `<span class="hint" style="margin:0">Khách: <b>${h(A().PA[id]?.name)}</b>${no > 0 ? ` · đang nợ ${tien(no)}` : no < 0 ? ` · shop nợ ${tien(-no)}` : ""}</span>` : L.map((x) => `<button type="button" class="chip" data-bvk="${p}:${h(x.id)}">${h(x.name)}${x.phone ? " · " + h(x.phone) : ""}</button>`).join("") + (g && A().themKhach ? `<button type="button" class="chip" data-bvm="${p}"><b>+ Tạo khách “${h(g)}”</b></button>` : ""), d = $(`#kpbv${p}g`); if (d.innerHTML !== html) d.innerHTML = html;
     $(`#kpbv${p}n`).innerHTML = t > a ? '<b class="pos">Số trả ngay lớn hơn tiền bán</b>' : a && t < a ? (id ? `Ghi nợ <b class="pos">${tien(a - t)}</b> · khách nợ tất cả <b>${tien(Math.max(0, no + a - t))}</b>` : '<b class="pos">Bán nợ thì phải chọn hoặc tạo khách</b>') : "";
   }
@@ -45,15 +46,37 @@
   const hoi = (p) => { const { a, t } = doc(p); return `tiền bán <b>${tien(a)}</b>, ${t >= a ? "khách trả đủ" : `trả ngay <b>${tien(t)}</b>, ghi nợ <b>${tien(a - t)}</b>`}`; };
   const xong = (p) => { st[p] = {}; const i = $(O[p][0]); if (i) i.value = ""; setTimeout(() => upd(p), 0); };
   const thu = (x) => (x.xr.partner ? ` · bán ${tien(x.xr.amount)}${con(x.id) > 0 ? " · còn nợ " + tien(con(x.id)) : ""}` : ` · thu ${tien(x.xr.amount)}`);
-  const ve = () => setTimeout(() => { upd("mx"); upd("fx"); }, 0);
-  document.addEventListener("input", (e) => { const m = /^kpbv(mx|fx)t$/.exec(e.target.id || ""); if (m) { st[m[1]].tay = true; const v = e.target.value.trim(); e.target.value = v === "" ? "" : vn(so(v)); } if ($("#kpbvmx,#kpbvfx")) ve(); }, true);
-  document.addEventListener("change", () => $("#kpbvmx,#kpbvfx") && ve(), true);
+  const ve = () => setTimeout(() => { upd("mx"); upd("fx"); upd("sx"); }, 0);
+  document.addEventListener("input", (e) => { const m = /^kpbv(mx|fx|sx)t$/.exec(e.target.id || ""); if (m) { st[m[1]].tay = true; const v = e.target.value.trim(); e.target.value = v === "" ? "" : vn(so(v)); } if ($(KH)) ve(); }, true);
+  document.addEventListener("change", () => $(KH) && ve(), true);
   document.addEventListener("click", async (e) => {
-    if ($("#kpbvmx,#kpbvfx")) ve(); const b = e.target.closest?.("[data-bvt],[data-bvk],[data-bvm]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const D = b.dataset;
+    if ($(KH)) ve(); const b = e.target.closest?.("[data-bvt],[data-bvk],[data-bvm]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const D = b.dataset;
     if (D.bvt) { const [p, x] = D.bvt.split(":"); st[p].tay = x === "0"; $(`#kpbv${p}t`).value = "0"; return upd(p); }
     if (D.bvk) { const i = D.bvk.indexOf(":"), p = D.bvk.slice(0, i), id = D.bvk.slice(i + 1), ten = A().PA[id]?.name || ""; st[p].id = id; st[p].ten = ten.trim(); $(O[p][0]).value = ten; return upd(p); }
     const p = D.bvm, ten = $(O[p][0]).value.trim().slice(0, 80); b.disabled = true; const id = await A().tao(ten); b.disabled = false; if (id) { st[p].id = id; st[p].ten = ten; } upd(p);
   }, true);
+
+  /* ---------- sửa tiền, đổi khách trên phiếu đã lưu (CR-106): vải, NVL và tồn kho giữ nguyên ---------- */
+  const nut = (x) => (x.xr?.kind === "sell" && A().R("f_edit") ? '<button class="btn" data-bvsua data-nopin>Sửa tiền, đổi khách</button>' : "");
+  function moSua(x) {
+    const a = A(), s = x.xr, v = (x.lines || []).reduce((c, l) => c + (+l.qty || 0) * (+l.price || 0), 0), t0 = s.partner ? tra(x.id) : +s.amount || 0; sua = x; let pp = s.method === "transfer" ? "transfer" : "cash";
+    a.sheet(`<h2 style="margin:0 0 4px">Sửa tiền, đổi khách</h2><p class="hint" style="margin:0 0 6px">${h(hang(bvTom(x)))}. Số lượng, tồn kho giữ nguyên. Giá vốn ${tien(v)}.</p>
+<label class="f" for="kpsxto">Bán cho</label><input class="in" id="kpsxto"><label class="f" for="kpsxa">Tiền bán</label><input class="in" id="kpsxa" inputmode="numeric" value="${vn(+s.amount || 0)}">
+<label class="f">Hình thức</label><div class="seg" id="kpsxm">${[["cash", "Tiền mặt"], ["transfer", "Chuyển khoản"]].map(([k, n]) => `<button type="button" data-sxm="${k}" class="${pp === k ? "on" : ""}">${n}</button>`).join("")}</div>
+<div class="row" style="margin-top:14px"><button class="btn" data-sxok>Lưu thay đổi</button><button class="btn g" data-x>Hủy</button></div>`);
+    gan("sx"); const ten = (s.partner && a.PA[s.partner]?.name) || s.to || ""; $("#kpsxto").value = ten; st.sx = { tay: true, ...(s.partner ? { id: s.partner, ten: ten.trim() } : {}) }; $("#kpbvsxt").value = vn(t0); upd("sx");
+    $("#kpsxa").oninput = (e) => { const n = so(e.target.value); e.target.value = n ? vn(n) : ""; };
+    $("#sh").onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return; const D = b.dataset;
+      if ("x" in D) return a.invDoc("m", x.id);
+      if (D.sxm) { pp = D.sxm; return b.parentElement.querySelectorAll("button").forEach((y) => y.classList.toggle("on", y === b)); }
+      if (!("sxok" in D)) return;
+      const { a: am, id, t } = doc("sx"), to = $("#kpsxto").value.trim(), loi = !to ? "Nhập tên người mua" : !(am > 0) ? "Nhập số tiền bán" : bad("sx"); if (loi) return a.toast(loi, 6000);
+      const m = { ...s, to: id ? a.PA[id]?.name || to : to, amount: am, method: pp }; if (id) { m.partner = id; m.paid = t; } else { delete m.partner; delete m.paid; }
+      b.disabled = true; if (await a.luuXr(x.id, m)) { a.toast("Đã sửa phiếu"); a.invDoc("m", x.id); } else b.disabled = false;
+    };
+  }
+  const bvTom = (x) => ({ lines: (x.lines || []).map((l) => ({ code: A().MATS[l.mat]?.code || "?", unit: A().MATS[l.mat]?.unit || "", qty: +l.qty || 0, color: l.color })) });
 
   /* ---------- màn Mua bán vải, NVL ---------- */
   let M = { tab: "bc", loai: "", ai: null };
@@ -79,6 +102,6 @@
   document.addEventListener("click", moPhieu, true); document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-bvd]")) moPhieu(e); }, true);
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-bvmo]")) { e.preventDefault(); e.stopPropagation(); mo({ tab: "bc", ai: null, loai: e.target.closest("[data-bvmo]").dataset.bvmo }); } }, true);
 
-  window.kpBv = { ds, co, cua: (pid) => cua(pid).map((x) => ({ ...x, tra: tra(x.id) })), no: (pid) => cua(pid).reduce((a, x) => a + (+x.amount || 0), 0), tong: (pid) => cua(pid).reduce((a, x) => a + (+x.amount || 0), 0), noMoi: (inR) => ds().reduce((a, x) => a + (inR(x.at) ? con(x.id) : 0), 0), chia: (by) => { for (const x of ds()) (by[x.partner + "|out"] ||= []).push({ m: x, raw: Math.max(0, Math.round(x.amount - tra(x.id))) }); }, dong, pdf, phieu, gan, bad, xr, hoi, xong, thu, mo };
+  window.kpBv = { ds, co, cua: (pid) => cua(pid).map((x) => ({ ...x, tra: tra(x.id) })), no: (pid) => cua(pid).reduce((a, x) => a + (+x.amount || 0), 0), tong: (pid) => cua(pid).reduce((a, x) => a + (+x.amount || 0), 0), noMoi: (inR) => ds().reduce((a, x) => a + (inR(x.at) ? con(x.id) : 0), 0), chia: (by) => { for (const x of ds()) (by[x.partner + "|out"] ||= []).push({ m: x, raw: Math.max(0, Math.round(x.amount - tra(x.id))) }); }, dong, pdf, phieu, nut, sua: moSua, gan, bad, xr, hoi, xong, thu, mo };
   let cu = null; setInterval(() => { if (document.hidden || !A()) return; ds(); if (cu !== null && cu !== nho.k) A().ve(); cu = nho.k; }, 1500); // phiếu bán từ máy khác tới: vẽ lại danh sách khách
 })();

@@ -642,7 +642,7 @@ function appHtml() {
   const html = fs.readFileSync(APP_HTML, "utf8");
   const tag = '<script src="/kamy-shim.js"></script>\n';
   if (host) return html.replace('href="/app.css"', `href="${host.base}/app.css"`)
-    .replace('<script src="/app.js"></script>', `<script>window.VAI_BASE=${JSON.stringify(host.base)}${LUONG ? ";window.VAI_LUONG=1" : ""}</script>\n<script src="${host.base}/kamy-shim.js"></script>\n<script src="${host.base}/app.js"></script>${LUONG ? `\n<script src="${host.base}/kamy-luong.js"></script>` : ""}`);
+    .replace('<script src="/app.js"></script>', `<script>window.VAI_BASE=${JSON.stringify(host.base)}${LUONG ? ";window.VAI_LUONG=1" : ""}</script>\n<script src="${host.base}/kamy-shim.js"></script>\n<script src="${host.base}/app.js"></script>${LUONG ? `\n<script src="${host.base}/kamy-luong.js"></script>` : ""}${host.sotien ? `\n<script src="${host.base}/kamy-sotien.js"></script>` : ""}`);
   // Shim phải nạp trước mã app.
   return html.replace('<script src="/app.js"></script>', tag + '<script src="/app.js"></script>');
 }
@@ -687,6 +687,7 @@ async function handle(req, res) {
       return res.end(fs.readFileSync(SHIM));
     }
     if (LUONG && req.method === "GET" && p === "/kamy-luong.js") return sendApp(req, res, STATIC_TYPE.js, LUONG.js());
+    if (host?.sotien && req.method === "GET" && p === "/kamy-sotien.js") return sendApp(req, res, STATIC_TYPE.js, host.sotien()); // bớt 3 số cuối của tiền (CR-105)
     if (req.method === "GET" && p === "/app.js") {
       return sendApp(req, res, STATIC_TYPE.js, host?.gd ? host.gd.js(appJs()) : appJs());
     }

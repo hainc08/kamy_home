@@ -26,8 +26,9 @@
 
 - SC-01 (hai giao diện): cắt 98, 50 rồi sửa thành 100, 55 và đổi cách xử lý vải thừa; so với cắt thẳng 100, 55 thì mọi trường của phiếu, vải, hao hụt, tồn, định mức, giá vốn giống nhau.
 - SC-02: Nhân viên cắt gọi thẳng server bị chặn; sửa dưới số đã giao thì báo, dữ liệu giữ nguyên.
+- SC-03 (31/12/2026, sau khi chủ dự án chốt): chọn nhầm vải V1, hàng đã nhập kho và bán bớt rồi mới sửa sang V2. V1 trả lại đủ 360 m; giá vốn hàng đã bán, hàng dở dang, lãi giống hệt cắt đúng từ đầu.
 - `test/suacat.test.mjs`: tăng, giảm, giữ nguyên số; phiếu cũ có nguyên vật liệu; phiếu không ghi vải; gửi lại hai lần; số vải đổi ở máy khác.
 
 ## Còn lại / ghi chú
 
-- Hàng của phiếu này đã nhập kho thành phẩm trước khi sửa thì giá vốn tính theo cách app vẫn tính khi phiếu cắt đổi; chưa có ca kiểm riêng cho trường hợp này.
+- Hàng đã nhập kho, đã bán trước khi sửa: giá vốn tự tính lại theo phiếu sửa, không phải làm gì thêm.

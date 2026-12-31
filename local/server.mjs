@@ -273,6 +273,7 @@ const canEnter = (u) => isMember(u) || (!!u?.vai && !u.locked); // đăng nhập
 const vaiAcc = (u) => { const a = u?.vai ? db[ACCOUNTS]?.[u.uid] || {} : null; return a && { uid: u.uid, username: u.user || u.name, name: u.name || u.user, email: u.email, role: u.vai, locked: u.locked, at: a.at || 0, by: a.by || "" }; };
 const vai = moVai(vaiConfig(process.env, DATA), {
   gd: gdOn(process.env) ? gdVai : null, // giao diện mới (CR-062)
+  sotien: () => scriptOf("/kamy-sotien.js").body, // bớt 3 số cuối (CR-105)
   luong: { step: lvStep, lock: lvLock, hide: lvHide, migrate: lvMigrate, js: () => kho("/vai/kamy-luong.js", () => (GD ? gdMau(luongVaiJs()) : luongVaiJs())).body }, // chấm công, lương (CR-079)
   who: (req) => vaiAcc(whoAny(req)), get: (uid) => vaiAcc(userByKey(keyOfUid(uid))), sid: (req) => sidOf(req),
   list: () => Object.keys(users).map((k) => vaiAcc(userByKey(k))).filter(Boolean), home: (uid) => isMember(userByKey(keyOfUid(uid))),
@@ -2271,7 +2272,6 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["pdfBtn((m.type==='out'?'Hoa don ':'Phieu ')", "pdfBtn((m.type==='out'?(window.kpCh?kpCh.tieuDe('out'):'Hoa don')+' ':'Phieu ')"],
     ["${m.type!=='adj'&&R('x_tem')?`<button class=\"btn g\" data-tem>In tem</button>`:''}", "${m.type!=='adj'&&R('x_tem')?`<button class=\"btn g\" data-tem>In tem</button>`:''}${window.kpCh?kpCh.nut(m):''}"],
     ["const T={out:'HÓA ĐƠN BÁN HÀNG',in:'PHIẾU NHẬP HÀNG',ret:'PHIẾU KHÁCH TRẢ HÀNG'", "const T={out:window.kpCh?kpCh.tieuDe('out').toUpperCase():'HÓA ĐƠN BÁN HÀNG',in:'PHIẾU NHẬP HÀNG',ret:'PHIẾU KHÁCH TRẢ HÀNG'"],
-    ["temLabel(m):temBill(m);document.body.appendChild(box);", "temLabel(m):temBill(m);document.body.appendChild(box);if(kind!=='gl'&&m.type==='out')window.kpCh?.phong(box);"],
     ["  box.appendChild(c);document.body.appendChild(box);", "  box.appendChild(c);document.body.appendChild(box);window.kpCh?.phong(box,'.kpban');"],
     ["<div class=\"inv\"><div class=\"inv-h\"><div><div class=\"inv-t\">${esc(BRTY[m.type]||'').toUpperCase()}", "<div class=\"inv${m.type==='out'?' kpban':''}\"><div class=\"inv-h\"><div><div class=\"inv-t\">${esc(window.kpCh&&(m.type==='out'||m.type==='in')?kpCh.tieuDe(m.type):BRTY[m.type]||'').toUpperCase()}"],
     ["${m.note?`<div class=\"hint\">Ghi chú: ${esc(m.note)}</div>`:''}</div>`}\n", "${m.note?`<div class=\"hint\">Ghi chú: ${esc(m.note)}</div>`:''}${m.type==='out'&&window.kpCh?kpCh.cuoi():''}</div>`}\n"],
@@ -2283,7 +2283,14 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
   in_tem: [
     ["<label class=\"f\">Kiểu file</label><div class=\"seg\" id=\"temfm\"><button data-fm=\"pdf\" class=\"${T.fmt==='pdf'?'on':''}\">PDF</button><button data-fm=\"png\" class=\"${T.fmt==='png'?'on':''}\">Ảnh PNG</button></div><div class=\"hint\" style=\"margin:4px 2px 0\">PDF: in qua AirPrint. Ảnh: mở bằng app của máy in nhiệt Bluetooth.</div>", "${kpTem.chon(T)}"],
     ["if(b.dataset.sz||b.dataset.fm){const T2=LS.get('tem',{sz:'k80',fmt:'pdf'});if(b.dataset.sz)T2.sz=b.dataset.sz;if(b.dataset.fm)T2.fmt=b.dataset.fm;", "if(b.dataset.sz||b.dataset.w){const T2=LS.get('tem',{sz:'k80',fmt:'pdf'});if(b.dataset.sz)T2.sz=b.dataset.sz;if(b.dataset.w){T2.w=b.dataset.w;kpTem.doi(T2.w)}"],
-    ["return temSave(m,b.dataset.tem==='gl'?'gl':T2.sz,T2.fmt)", "const k=b.dataset.tem==='gl'?'gl':T2.sz,w=kpTem.cach(T2);return w==='in'?kpTem.in(k==='gl'?temLabel(m):temBill(m),k,k!=='gl'&&m.type==='out',()=>temSave(m,k,'png')):temSave(m,k,w)"],
+    ["return temSave(m,b.dataset.tem==='gl'?'gl':T2.sz,T2.fmt)", "const k=b.dataset.tem==='gl'?'gl':T2.sz,w=kpTem.cach(T2),lk=kpTem.loiKho(k);if(lk)return toast(lk,5000);return w==='in'?kpTem.in(k==='gl'?temLabel(m):temBill(m),k,k!=='gl'&&m.type==='out',()=>temSave(m,k,'png')):temSave(m,k,w)"],
+    // CR-103: khổ giấy chọn ở kpTem.chon; dựng, chia trang, ghép PDF ở kamy-tem.js
+    ["<label class=\"f\">Khổ giấy máy in</label><div class=\"seg\" id=\"temsz\"><button data-sz=\"k80\" class=\"${T.sz==='k80'?'on':''}\">K80 (80mm)</button><button data-sz=\"k58\" class=\"${T.sz==='k58'?'on':''}\">K58 (58mm)</button></div>", ""],
+    ["const K={k80:[80,288],k58:[58,200],gl:[100,380]}[kind];", "const dz=kpTem.dung(kind==='gl'?temLabel(m):temBill(m),kind,kind!=='gl'&&m.type==='out');"],
+    ["box=document.createElement('div');box.className='temdoc '+kind;box.style.width=K[1]+'px';box.innerHTML=kind==='gl'?temLabel(m):temBill(m);document.body.appendChild(box);", "box=dz.box;kpTem.chiaTrang(dz);"],
+    ["+ono(m.id).slice(1)+'-'+kind.toUpperCase();let blob,fn;", "+ono(m.id).slice(1)+'-'+dz.ten;let blob,fn;"],
+    ["else{const w=K[0],h=Math.max(30,Math.ceil(w*cv.height/cv.width));const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:[w,h],orientation:h>=w?'portrait':'landscape',compress:true});pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,w,h);blob=pdf.output('blob');fn=base+'.pdf'}", "else{blob=kpTem.pdf(window.jspdf.jsPDF,cv,dz);fn=base+'.pdf'}"],
+    ["số đơn và tiền thu hộ, khổ rộng 100mm.</p>", "số đơn và tiền thu hộ. Tem nhỏ tự bỏ bớt danh sách hàng.</p>"],
     ["window.__lastPdf=blob;await downloads.save({filename:fn,data:blob});toast('Đã lưu tem.", "window.__lastPdf=blob;if(await kpTem.gui(blob,fn,toast))return;await downloads.save({filename:fn,data:blob});toast('Đã lưu tem."],
   ],
   // CR-098: tem hóa đơn theo mẫu giấy của khách (kpTem.bill), ảnh QR tài khoản; chọn logo trước đây không lưu được vì upload chỉ trả id.
@@ -2703,11 +2710,15 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["${can?'<button class=\"btn r\" data-mpdel>Xóa phiếu</button>':''}", "${can&&d.op==='in'&&d.stage==='cat'&&!d.from&&!d.dc&&!window.KPCUT?'<button class=\"btn\" data-mpsua data-nopin>Sửa phiếu</button>':''}${can?'<button class=\"btn r\" data-mpdel>Xóa phiếu</button>':''}"],
     ["  if('mwed' in b.dataset)return mWageEdit(d);", "  if('mpsua' in b.dataset)return kpPc.sua(d.id);\n  if('mwed' in b.dataset)return mWageEdit(d);"],
   ],
+  // CR-104: số phiếu của mỗi chi nhánh đếm riêng từ 1 (phiếu, phiếu thu, phiếu sắp hàng của chi nhánh), nên máy chi nhánh và máy chủ shop hiện cùng một số.
+  so_phieu_rieng: [
+    ["const m=new Map();s.forEach((x,i)=>m.set(String(x.id),i+1));c={len:arr.length,m}", "const m=new Map(),g={},cn=arr===BM||arr===BPY||arr===window.kpCnPk;s.forEach(x=>{const k=cn?String(x.pbr||x.br||''):'';g[k]=(g[k]||0)+1;m.set(String(x.id),g[k])});c={len:arr.length,m}"],
+  ],
   // CR-102: bán lại vải, NVL cho khách, ghi nợ chung với hàng thành phẩm (banvl.mjs, kamy-banvl.js). Có khách thì tiền thu nằm ở payments, không cộng quỹ từ matmv nữa.
   ban_vat_lieu: [
     ["$('#fxal').textContent=K==='ret'?'Số tiền NCC trừ vào công nợ':'Tiền bán thu về'", "$('#fxal').textContent=K==='ret'?'Số tiền NCC trừ vào công nợ':'Tiền bán'"],
     ["$('#mxl').textContent=MXK==='ret'?'Số tiền NCC trừ vào công nợ':'Tiền bán thu về'", "$('#mxl').textContent=MXK==='ret'?'Số tiền NCC trừ vào công nợ':'Tiền bán'"],
-    ["let SLIPOWE=null;\n", "let SLIPOWE=null;RG.bv={d:-2};window.KPBV={get PA(){return PA},get PY(){return PY},get MMV(){return MMV},get MATS(){return MATS},get MSUP(){return MSUP},money:v=>money(v),fq:v=>fq(v),when:t=>when(t),mvAmt:x=>mvAmt(x),supStat:id=>supStat(id),balance:id=>balance(id),slip:()=>slipOweMap(),R:k=>R(k),toast:(...a)=>toast(...a),sheet:h=>sheet(h),close:()=>close(),nav:f=>navMark(f,[]),cb:(k,f)=>{RGcb[k]=f},rng:k=>rng(k),dateCtl:k=>dateCtl(k),pdfBtn:(...a)=>pdfBtn(...a),paInG:(k,b)=>paInG(k,b),openPartner:id=>openPartner(id),moNcc:id=>supView(id),invDoc:(k,id)=>invDoc(k,id),get themKhach(){return !!perm.partners},ve:()=>{SLIPOWE=null;try{renderPartners()}catch{}},\ntao:async name=>{if(!perm.partners){toast('Bạn chưa được cấp quyền thêm khách');return ''}try{const ref=db.collection('partners').doc(),d={kind:'customer',name,phone:'',address:'',bank:'',note:'',updatedAt:Date.now(),createdAt:Date.now(),by:me||''};await ref.set(d);if(!PA[ref.id])PA={...PA,[ref.id]:d};toast('Đã tạo khách '+name);return ref.id}catch(e){toast(writeErr(e),6000);return ''}}};\n"],
+    ["let SLIPOWE=null;\n", "let SLIPOWE=null;RG.bv={d:-2};window.KPBV={get PA(){return PA},get PY(){return PY},get MMV(){return MMV},get MATS(){return MATS},get MSUP(){return MSUP},money:v=>money(v),fq:v=>fq(v),when:t=>when(t),mvAmt:x=>mvAmt(x),supStat:id=>supStat(id),balance:id=>balance(id),slip:()=>slipOweMap(),R:k=>R(k),toast:(...a)=>toast(...a),sheet:h=>sheet(h),close:()=>close(),nav:f=>navMark(f,[]),cb:(k,f)=>{RGcb[k]=f},rng:k=>rng(k),dateCtl:k=>dateCtl(k),pdfBtn:(...a)=>pdfBtn(...a),paInG:(k,b)=>paInG(k,b),openPartner:id=>openPartner(id),moNcc:id=>supView(id),invDoc:(k,id)=>invDoc(k,id),get themKhach(){return !!perm.partners},ve:()=>{SLIPOWE=null;try{renderPartners()}catch{}},\nluuXr:async(id,xr)=>{const u={xr,editedAt:Date.now(),editedBy:me||'',editedByName:myNm()};try{await db.doc('matmv/'+id).update(u);MMV=MMV.map(y=>y.id===id?{...y,...u}:y);SLIPOWE=null;renderInv();return true}catch(e){toast('Chưa lưu được: '+writeErr(e),6000);return false}},\ntao:async name=>{if(!perm.partners){toast('Bạn chưa được cấp quyền thêm khách');return ''}try{const ref=db.collection('partners').doc(),d={kind:'customer',name,phone:'',address:'',bank:'',note:'',updatedAt:Date.now(),createdAt:Date.now(),by:me||''};await ref.set(d);if(!PA[ref.id])PA={...PA,[ref.id]:d};toast('Đã tạo khách '+name);return ref.id}catch(e){toast(writeErr(e),6000);return ''}}};\n"],
     ["function balance(pid){let b=paNd(pid);", "function balance(pid){let b=paNd(pid);if(window.kpBv)b+=kpBv.no(pid);"],
     [" for(const [k,arr] of Object.entries(by)){const [p,t]=k.split('|');arr.sort(", " if(window.kpBv)kpBv.chia(by);for(const [k,arr] of Object.entries(by)){const [p,t]=k.split('|');arr.sort("],
     [":[...ms.map(m=>({at:m.at,m})),...(tab==='hang'?[]:ys.filter(y=>!y.move).map(y=>({at:y.at,y})))]", ":[...ms.map(m=>({at:m.at,m})),...(window.kpBv?kpBv.cua(id).map(s=>({at:s.at,s})):[]),...(tab==='hang'?[]:ys.filter(y=>!y.move&&!(y.mat&&window.kpBv?.co(y.mat))).map(y=>({at:y.at,y})))]"],
@@ -2729,6 +2740,8 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["return ivT('Nhập tên người mua');", "return ivT('Nhập tên người mua');if(MXK==='sell'&&window.kpBv){const m=kpBv.bad('mx');if(m)return ivT(m,6000)}"],
     ["</b>, thu <b>${money(a)}</b>, giá vốn ${money(c)}, ", "</b>, ${window.kpBv?kpBv.hoi('mx'):`thu <b>${money(a)}</b>`}, giá vốn ${money(c)}, "],
     ["when(p.at)).join('; ')}</div>`:''}`:''}${x.note?", "when(p.at)).join('; ')}</div>`:''}`:''}${window.kpBv?kpBv.phieu(x):''}${x.note?"],
+    ["${ed&&!x.auto?'<button class=\"btn r\" data-idel>Xóa</button>':''}", "${k==='m'&&window.kpBv?kpBv.nut(x):''}${ed&&!x.auto?'<button class=\"btn r\" data-idel>Xóa</button>':''}"],
+    ["if('ied' in d)return k==='c'?capForm", "if('bvsua' in d)return kpBv.sua(x);if('ied' in d)return k==='c'?capForm"],
     ["<button class=\"btn g s\" data-fbkh>Công nợ NCC ›</button>", "<button class=\"btn g s\" data-fbkh>Công nợ NCC ›</button>${R('i_view')&&window.kpBv?'<button class=\"btn g s\" data-bvmo=\"vai\">Mua bán vải ›</button>':''}"],
     ["<button class=\"btn g s\" data-imhist>📜 Lịch sử tiêu hao theo mã</button></div>", "<button class=\"btn g s\" data-imhist>📜 Lịch sử tiêu hao theo mã</button>${window.kpBv?'<button class=\"btn g s\" data-bvmo=\"nvl\">Mua bán NVL ›</button>':''}</div>"],
   ],

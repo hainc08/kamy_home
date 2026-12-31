@@ -34,4 +34,4 @@ Khách chốt thêm (31/12/2026): "Gộp công nợ chung hết nhé".
 
 ## Còn lại / ghi chú
 
-- Sửa tiền bán, đổi khách của phiếu đã lưu: xóa phiếu rồi lập lại (như trước nay với phiếu bán lại).
+- Sửa tiền bán, đổi khách của phiếu đã lưu: làm ở CR-106.

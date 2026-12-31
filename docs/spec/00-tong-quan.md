@@ -381,3 +381,7 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-100 | Công tắc bớt 3 số cuối của tiền | `06` mục 6.15 |
 | CR-101 | Sửa phiếu báo cắt đã lưu | `03` (BR-SX-19) |
 | CR-102 | Bán lại vải, NVL cho khách, công nợ chung; màn Mua bán vải, NVL | `02` (BR-KH-09), `03` (BR-NVL-04), `05` (Tồn quỹ) |
+| CR-103 | In tem chọn khổ giấy | `01` (luồng bán, bước 4; bảng xuất file) |
+| CR-104 | Số phiếu của từng chi nhánh đánh riêng | `04` (BR-CNR-07) |
+| CR-105 | Bán vải: công tắc bớt 3 số cuối | `06` mục 6.15 |
+| CR-106 | Sửa tiền, đổi khách của phiếu bán vải, NVL | `02` (BR-KH-09) |

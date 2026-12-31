@@ -1,4 +1,6 @@
 /* ================= CÀI ĐẶT CỬA HÀNG ================= */
+/* bớt 3 số cuối của tiền (CR-105): dùng chung kamy-sotien.js của Kamyhome, chỉ đổi chữ đang hiện */
+function soGon(){window.__SET={money3:!!SHOP.money3};window.kpSt?.ve()}
 $('#help').onclick=()=>helpView();
 $('#gear').onclick=()=>{tPush();sheet(`${gdRow()}<h2>Thông tin cửa hàng</h2><p class="hint">In lên hóa đơn và tin nhắn gửi khách.</p>
  <label class="f" for="st-n">Tên cửa hàng</label><input id="st-n" class="in" value="${esc(SHOP.name||'')}" placeholder="Kamy vải">
@@ -7,6 +9,7 @@ $('#gear').onclick=()=>{tPush();sheet(`${gdRow()}<h2>Thông tin cửa hàng</h2>
  <label class="f" for="st-f">Dòng cuối hóa đơn</label><input id="st-f" class="in" value="${esc(SHOP.foot||'')}" placeholder="VD: Cảm ơn quý khách. STK: …">
  <label class="f" for="st-b">Số tài khoản nhận tiền (in trong tin nhắc nợ)</label><input id="st-b" class="in" value="${esc(SHOP.bank||'')}" placeholder="VD: Vietcombank 0123456789 - Nguyễn Văn A">
  <label class="f" for="st-tt">Tiêu đề phiếu bán</label><select id="st-tt" class="in">${[['debt','Còn nợ: "Phiếu tạm tính", trả đủ: "Hóa đơn bán vải"'],['all','Luôn là "Phiếu tạm tính"'],['off','Luôn là "Hóa đơn bán vải"']].map(([k,l])=>`<option value="${k}"${(SHOP.stt||'debt')===k?' selected':''}>${esc(l)}</option>`).join('')}</select>
+ ${window.kpSt?`<h3 style="margin-top:18px">Chỉnh hiển thị số tiền</h3><div class="row"><button type="button" class="chip${SHOP.money3?' on':''}" data-mny3 aria-pressed="${!!SHOP.money3}">Bớt 3 số cuối của tiền</button></div><p class="hint" data-du>Bật lên thì 1.250.000 đ hiện là 1.250k, ở mọi máy và chi nhánh. Phiếu in, PDF, Excel, tin nhắn gửi khách vẫn ghi đủ số. Bấm Lưu để áp dụng.</p>`:''}
  <h3 style="margin-top:18px">Phiếu bán vải</h3>
  <label class="f" for="st-lg">Ngôn ngữ phiếu bán (xem phiếu, PDF, Excel, tin nhắn gửi khách)</label><select id="st-lg" class="in">${[['vi','Tiếng Việt'],['en','English (tiếng Anh)'],['zh','中文 (tiếng Trung)']].map(([k,l])=>`<option value="${k}"${(SHOP.saleLang||'vi')===k?' selected':''}>${esc(l)}</option>`).join('')}</select>
  <label class="f" for="st-fs">Cỡ chữ màn Bán vải và phiếu bán: <b id="st-fsv">${Math.round(saleFs()*100)}%</b></label><input id="st-fs" type="range" min="70" max="160" step="5" value="${Math.round(saleFs()*100)}" style="width:100%">
@@ -19,8 +22,9 @@ $('#gear').onclick=()=>{tPush();sheet(`${gdRow()}<h2>Thông tin cửa hàng</h2>
  ${isOwn?'<div class="row" style="margin-top:8px"><button class="btn r s" data-wipe>🗑 Xóa toàn bộ dữ liệu</button></div><p class="hint">Chỉ admin thấy. Cần mật mã chung. Lưu file sao lưu trước nếu muốn giữ bản sao.</p>':''}`:''}`);
  $('#sh').oninput=e=>{if(e.target.id==='st-fs')$('#st-fsv').textContent=e.target.value+'%'};
  $('#sh').onchange=e=>{if(e.target.id==='st-rs'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';bkRestore(f)}};
- $('#sh').onclick=async e=>{if(e.target.closest('[data-forgot]')){e.preventDefault();return pinReset()}const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)return close();if('gd' in b.dataset)return gdGo();if('offs' in b.dataset)return offList();if('ob' in b.dataset)return obView();if('brv' in b.dataset)return brView();if('bk' in b.dataset)return bkSave(b);if('wipe' in b.dataset)return wipeAll(b);if(!('sv' in b.dataset)||!need())return;
+ $('#sh').onclick=async e=>{if(e.target.closest('[data-forgot]')){e.preventDefault();return pinReset()}const b=e.target.closest('button');if(!b)return;if('mny3' in b.dataset){const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);sheetDirty=true;return}if('x' in b.dataset)return close();if('gd' in b.dataset)return gdGo();if('offs' in b.dataset)return offList();if('ob' in b.dataset)return obView();if('brv' in b.dataset)return brView();if('bk' in b.dataset)return bkSave(b);if('wipe' in b.dataset)return wipeAll(b);if(!('sv' in b.dataset)||!need())return;
   const d={...SHOP,name:$('#st-n').value.trim(),phone:$('#st-p').value.trim(),addr:$('#st-a').value.trim(),foot:$('#st-f').value.trim(),bank:$('#st-b').value.trim(),dueDays:Math.max(1,Math.round(dec($('#st-dd').value))||30),stt:$('#st-tt')?.value||'debt',saleLang:$('#st-lg')?.value||'vi',saleFs:Math.min(1.6,Math.max(.7,(+$('#st-fs')?.value||100)/100))};
   {const ch=[...new Set(($('#st-ch')?.value||'').split(',').map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);if(ch.length)d.chans=ch;else delete d.chans}
+  if($('#sh [data-mny3]')){if($('#sh [data-mny3]').classList.contains('on'))d.money3=true;else delete d.money3}
   const pn=$('#st-pn')?.value.trim();if(pn){if(!await pinOk($('#st-po').value))return toast('Mật mã hiện tại không đúng');if(pn.length<4)return toast('Mật mã mới cần ít nhất 4 số');d.liqh=await pinHash(pn)}
-  try{await db.doc('settings/shop').set(d);SHOP=d;saleFsApply();sheetDirty=false;close();if(pn)logIt('pin','Đổi mật mã chung');toast(pn?'Đã lưu, mật mã chung đã đổi':'Đã lưu')}catch(er){toast('Chưa lưu được: '+wErr(er))}}};
+  try{await db.doc('settings/shop').set(d);SHOP=d;saleFsApply();soGon();sheetDirty=false;close();if(pn)logIt('pin','Đổi mật mã chung');toast(pn?'Đã lưu, mật mã chung đã đổi':'Đã lưu')}catch(er){toast('Chưa lưu được: '+wErr(er))}}};

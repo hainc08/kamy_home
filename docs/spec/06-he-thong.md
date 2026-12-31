@@ -286,4 +286,4 @@ API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cau
 - Công tắc `settings/app.money3` ở Cài đặt, mục Chỉnh hiển thị số tiền. Admin, Chủ shop đổi, áp cho mọi máy và mọi chi nhánh.
 - Bật: số tiền từ 1.000 đ hiện theo nghìn kèm chữ "k" (1.250.000 đ thành 1.250k). Số lẻ dưới 1 triệu giữ một số lẻ, từ 1 triệu làm tròn đến nghìn.
 - Chỉ đổi chữ đang hiện, không đổi số liệu. Ô nhập, hộp hỏi xác nhận, thông báo, tin bàn giao, lịch sử chỉnh sửa, tem, bản in, PDF, Excel ghi số đầy đủ.
-- Phần Bán vải chưa có công tắc này.
+- Phần Bán vải có công tắc riêng (CR-105): `settings/shop.money3` trong dữ liệu vải, ở Cài đặt cửa hàng, bấm Lưu để áp dụng, cùng cách rút gọn.

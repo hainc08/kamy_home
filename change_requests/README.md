@@ -109,6 +109,10 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-100](2026-12-31-hien-tien-gon.md) | 31/12/2026 | Mục 78: công tắc bớt 3 số cuối của tiền ở Cài đặt | Đã làm |
 | [CR-101](2026-12-31-sua-phieu-cat.md) | 31/12/2026 | Mục 79: sửa phiếu báo cắt đã lưu | Đã làm |
 | [CR-102](2026-12-31-ban-vai-nvl-cho-khach.md) | 31/12/2026 | Mục 67: bán vải, NVL cho khách, công nợ gộp chung, báo cáo mua bán riêng | Đã làm |
+| [CR-103](2026-12-31-kho-giay-in-tem.md) | 31/12/2026 | In tem chọn khổ giấy: cuộn, tờ rời, tem dán, tự nhập | Đã làm |
+| [CR-104](2026-12-31-so-phieu-chi-nhanh-rieng.md) | 31/12/2026 | Số phiếu của từng chi nhánh đánh riêng | Đã làm |
+| [CR-105](2026-12-31-ban-vai-bot-3-so.md) | 31/12/2026 | Bán vải: công tắc bớt 3 số cuối của tiền | Đã làm |
+| [CR-106](2026-12-31-sua-phieu-ban-vai-nvl.md) | 31/12/2026 | Sửa tiền, đổi khách của phiếu bán vải, NVL đã lưu | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -164,6 +168,10 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-100 | Đã merge vào dev — commit 7a69179, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-101 | Đã merge vào dev — commit 17e2449, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-102 | Đã merge vào dev — commit 87e462f, ngày 31/12/2026 |
+| Chưa xếp đợt | CR-103 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-104 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-105 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-106 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

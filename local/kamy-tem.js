@@ -4,10 +4,44 @@
  * Nối vào app ở nhóm in_tem, tem_mau trong HTML_FIXES. */
 (function () {
   "use strict";
-  const RONG = { k80: 80, k58: 58, gl: 100 }, LE = { k80: 4, k58: 5, gl: 3 }; // mm; máy K80 in được 72 mm, máy K58 in được 48 mm
+  const LE = { k80: 4, k58: 5, gl: 3 }, MM = 96 / 25.4; // lề, mm; máy K80 in được 72 mm, máy K58 in được 48 mm
+  /* ---------- khổ giấy (CR-103) ---------- */
+  // Giá trị là "rộng x dài" theo mm; dài 0 là giấy cuộn, dài bao nhiêu tùy nội dung. Thêm khổ mới thì thêm một dòng ở đây.
+  const CUON = [["57x0", "Cuộn 57 mm"], ["58x0", "Cuộn 58 mm (K58)"], ["76x0", "Cuộn 76 mm (máy in kim)"], ["80x0", "Cuộn 80 mm (K80)"], ["100x0", "Cuộn 100 mm"], ["110x0", "Cuộn 110 mm"]];
+  const TO = [["74x105", "A7 (74 × 105 mm)"], ["105x148", "A6 (105 × 148 mm)"], ["148x210", "A5 dọc (148 × 210 mm)"], ["210x148", "A5 ngang (210 × 148 mm)"], ["210x297", "A4 (210 × 297 mm)"]];
+  const TEM = ["100x180", "100x150", "100x100", "100x75", "80x100", "76x130", "75x100", "75x50", "70x50", "60x40", "50x50", "50x30", "40x30"].map((k) => [k, "Tem " + k.replace("x", " × ") + " mm"]);
+  const NHOM = { b: [["Giấy cuộn", CUON.filter(([k]) => k !== "58x0" && k !== "80x0")], ["Tờ rời", TO], ["Tem dán", TEM.slice(0, 7)]], g: [["Giấy cuộn", CUON], ["Tem dán", TEM], ["Tờ rời", TO]] };
+  const RIENG = "kptemkho", GOC = { b: "105x148", g: "100x0" }; // khổ đã chọn nhớ theo máy: { b, g, bw, bh, gw, gh }; b, g bằng "tay" là tự nhập
+  const nhoKho = () => { try { return { ...GOC, ...JSON.parse(localStorage.getItem(RIENG) || "{}") }; } catch { return { ...GOC }; } };
+  const kep = (v, a, b) => Math.min(b, Math.max(a, v)), soMm = (v) => Math.round(parseFloat(String(v ?? "").replace(",", ".")) * 10) / 10 || 0;
+  // kind: k80, k58, x (khổ khác của hóa đơn), gl (tem gói hàng)
+  function khoOf(kind) {
+    if (kind === "k80" || kind === "k58") return { W: +kind.slice(1), H: 0, ten: kind.toUpperCase() };
+    const n = nhoKho(), p = kind === "gl" ? "g" : "b"; let [W, H] = n[p] === "tay" ? [soMm(n[p + "w"]), soMm(n[p + "h"])] : String(n[p]).split("x").map(Number);
+    if (!(W > 0)) [W, H] = GOC[p].split("x").map(Number);
+    W = kep(W, 30, 300); H = H > 0 ? kep(H, 20, 450) : 0;
+    return { W, H, ten: kind === "gl" && W === 100 && !H ? "GL" : H ? `${W}x${H}` : `CUON${W}` };
+  }
+  // Dựng tem đúng khổ. Khổ lạ thì phóng, thu mẫu chuẩn cho vừa bề ngang; tờ có chiều dài cố định mà nội dung dài hơn thì thu nhỏ dần, hết mức thì sang trang.
+  function dung(html, kind, phong) {
+    const { W, H, ten } = khoOf(kind), gl = kind === "gl", cls = gl ? "gl" : W < 70 ? "k58" : "k80", box = document.createElement("div");
+    box.className = "temdoc " + cls; box.innerHTML = html; document.body.appendChild(box); if (phong) window.kpCh?.phong(box);
+    const chuan = gl ? 100 : cls === "k58" ? 58 : 80, z0 = kep(W / chuan, 0.45, gl ? 1.3 : 1.25), nho = Math.min(z0, gl ? 0.45 : 0.75); let z = z0;
+    const dat = () => { box.style.cssText = `box-sizing:border-box;width:${W / z}mm;padding:2mm ${LE[cls]}mm`; return box.getBoundingClientRect().height * z; };
+    const vua = () => { z = z0; while (dat() > H * MM - 2 && z > nho) z = Math.max(nho, z * 0.95); return dat() <= H * MM - 2; };
+    if (!H) dat(); else if (!vua() && gl) { box.classList.add("kpnho"); vua(); } // tem nhỏ: bỏ danh sách hàng, người gửi, ghi chú
+    return { box, W, H, z, ten, cao: dat() }; // cao: px, sau khi đã phóng
+  }
+  // Ảnh, PDF của tờ rời: đẩy dòng nằm vắt qua hai trang xuống trang sau, đệm cho đủ trang.
+  function chiaTrang(d) {
+    if (!d.H) return; const P = (d.H * MM) / d.z, tren = () => d.box.getBoundingClientRect().top;
+    if (d.cao > d.H * MM) for (const e of d.box.querySelectorAll(".b-d,.b-t,.b-h,.b-chu,.b-qr,.b-cuoi,.t-bx,.t-tln")) { if (e.parentElement.closest(".t-bx,.b-d")) continue; const r = e.getBoundingClientRect(), a = r.top - tren(), k = Math.floor(a / P); if (r.height < P - 20 && a + r.height > (k + 1) * P - 4) e.style.marginTop = (k + 1) * P - a + 10 + (parseFloat(getComputedStyle(e).marginTop) || 0) + "px"; }
+    d.box.style.minHeight = Math.ceil((d.box.getBoundingClientRect().height - 1) / P) * P + "px";
+  }
+  const pdf = (jsPDF, cv, d) => { const cao = (d.W * cv.height) / cv.width, H = d.H || Math.max(30, Math.ceil(cao)), o = { unit: "mm", format: [d.W, H], orientation: H >= d.W ? "portrait" : "landscape" }, f = new jsPDF({ ...o, compress: true }), u = cv.toDataURL("image/png"); for (let i = 0; !i || (d.H && i * H < cao - 1); i++) { if (i) f.addPage(o.format, o.orientation); f.addImage(u, "PNG", 0, -i * H, d.W, cao, "tem"); } return f.output("blob"); };
   const CACH = { in: "In ngay", png: "Ảnh PNG", pdf: "PDF" };
   const NHAC = {
-    in: "Mở bảng in của máy, chọn máy in rồi bấm In. Không thấy máy in thì chọn Ảnh PNG để gửi sang app của máy in.",
+    in: "Mở bảng in của máy, chọn máy in, đúng khổ giấy, lề Không, rồi bấm In. Không thấy máy in thì chọn Ảnh PNG để gửi sang app của máy in.",
     png: "Điện thoại: gửi ảnh sang app của máy in (máy in Bluetooth). Máy tính: tải ảnh về.",
     pdf: "Điện thoại: gửi file PDF, trong bảng Chia sẻ có mục In. Máy tính: tải file về.",
   };
@@ -19,9 +53,11 @@
 .temdoc .b-r{display:flex;gap:6px}.temdoc .b-r>:nth-child(1){flex:1;min-width:0}.temdoc .b-r>:nth-child(2){flex:none;width:44px;text-align:right}.temdoc .b-r>:nth-child(3){flex:none;width:90px;text-align:right}.temdoc.k58 .b-r>:nth-child(2){width:28px}.temdoc.k58 .b-r>:nth-child(3){width:72px}
 .temdoc .b-h{font-weight:700;border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:3px 0}.temdoc .b-d{border-bottom:1px dashed #000;padding:3px 0;overflow-wrap:anywhere}
 .temdoc .b-t{display:flex;justify-content:flex-end;gap:10px;font-weight:700}.temdoc .b-t>*{white-space:nowrap}.temdoc .b-t>:last-child{min-width:84px;text-align:right}.temdoc.k58 .b-t>:last-child{min-width:68px}.temdoc .b-chu{font-style:italic;margin-top:2px}
-.temdoc .b-qr{display:block;margin:10px auto 0;max-width:60%;max-height:300px}.temdoc.k58 .b-qr{max-width:75%}.temdoc .b-cuoi{margin-top:10px;text-align:center;font-style:italic;white-space:pre-line;overflow-wrap:anywhere}
+.temdoc .b-qr{display:block;margin:10px auto 0;max-width:60%;max-height:300px}.temdoc.k58 .b-qr{max-width:75%}.temdoc.kpnho .t-bx>.t-sm,.temdoc.kpnho>.t-tln,.temdoc.kpnho>.t-sm{display:none}.temdoc.kpnho .t-bx{padding:6px;margin-bottom:4px}
+.kptemk{display:flex;gap:8px;margin-top:6px}.kptemk label{flex:1;min-width:0}
+.temdoc .b-cuoi{margin-top:10px;text-align:center;font-style:italic;white-space:pre-line;overflow-wrap:anywhere}
 @media print{html.kpin,html.kpin body{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
-html.kpin body>*{display:none!important}html.kpin body>#kpin{display:block!important;position:static!important}}`;
+html.kpin .b-d,html.kpin .b-t,html.kpin .b-h,html.kpin .t-bx,html.kpin .b-qr{break-inside:avoid}html.kpin body>*{display:none!important}html.kpin body>#kpin{display:block!important;position:static!important}}`;
   document.head.append(css, trang);
 
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -78,7 +114,17 @@ ${m.note ? `<div class="t-sm" style="margin-top:8px;overflow-wrap:anywhere">Ghi 
   }
 
   const cach = (T) => (CACH[T.w] ? T.w : "in");
-  const chon = (T) => (nap(), `<label class="f">Cách in</label><div class="seg" id="temfm">${Object.entries(CACH).map(([k, v]) => `<button data-w="${k}" class="${cach(T) === k ? "on" : ""}">${v}</button>`).join("")}</div><div class="kptemn" id="kptemn">${NHAC[cach(T)]}</div><div id="kptemg"></div>`);
+  const oKho = (p, nhan, n = nhoKho()) => `<label class="f" for="temk${p}">${nhan}</label><select class="in" id="temk${p}" data-temk="${p}">${NHOM[p].map(([t, L]) => `<optgroup label="${t}">${L.map(([k, v]) => `<option value="${k}"${n[p] === k ? " selected" : ""}>${v}</option>`).join("")}</optgroup>`).join("")}<option value="tay"${n[p] === "tay" ? " selected" : ""}>Tự nhập khổ giấy…</option></select>
+<div class="kptemk" id="temt${p}"${n[p] === "tay" ? "" : " hidden"} style="${n[p] === "tay" ? "" : "display:none"}"><label class="f">Rộng (mm)<input class="in" inputmode="decimal" data-temt="${p}w" value="${h(n[p + "w"] || "")}" placeholder="VD: 100"></label><label class="f">Dài (mm)<input class="in" inputmode="decimal" data-temt="${p}h" value="${h(n[p + "h"] || "")}" placeholder="Trống: giấy cuộn"></label></div>`;
+  const khoChon = (T) => `<label class="f">Khổ giấy in hóa đơn</label><div class="seg" id="temsz">${[["k80", "K80 (80mm)"], ["k58", "K58 (58mm)"], ["x", "Khổ khác"]].map(([k, v]) => `<button data-sz="${k}" class="${T.sz === k ? "on" : ""}">${v}</button>`).join("")}</div><div id="temkbw"${T.sz === "x" ? "" : " hidden"}>${oKho("b", "Chọn khổ giấy hóa đơn")}</div>${oKho("g", "Khổ tem dán gói hàng")}`;
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("#temsz [data-sz]"), w = b && document.getElementById("temkbw"); if (w) w.hidden = b.dataset.sz !== "x"; }, true);
+  for (const ev of ["input", "change"]) document.addEventListener(ev, (e) => {
+    const D = e.target.dataset || {}; if (!D.temk && !D.temt) return; const n = nhoKho(); if (D.temk) n[D.temk] = e.target.value; else n[D.temt] = e.target.value.trim(); try { localStorage.setItem(RIENG, JSON.stringify(n)); } catch {}
+    if (D.temk) { const o = document.getElementById("temt" + D.temk), tay = n[D.temk] === "tay"; o.hidden = !tay; o.style.display = tay ? "" : "none"; } const g = document.getElementById("kptemg"); if (g) g.innerHTML = "";
+  }, true);
+  // Tự nhập mà chưa có bề rộng hợp lệ thì báo, không in sai khổ
+  const loiKho = (kind) => { if (kind !== "gl" && kind !== "x") return ""; const n = nhoKho(), p = kind === "gl" ? "g" : "b", w = soMm(n[p + "w"]), d = soMm(n[p + "h"]); return n[p] !== "tay" ? "" : !(w >= 30 && w <= 300) ? "Nhập bề rộng giấy từ 30 đến 300 mm" : d && !(d >= 20 && d <= 450) ? "Chiều dài giấy từ 20 đến 450 mm, giấy cuộn thì để trống" : ""; };
+  const chon = (T) => (nap(), `${khoChon(T)}<label class="f">Cách in</label><div class="seg" id="temfm">${Object.entries(CACH).map(([k, v]) => `<button data-w="${k}" class="${cach(T) === k ? "on" : ""}">${v}</button>`).join("")}</div><div class="kptemn" id="kptemn">${NHAC[cach(T)]}</div><div id="kptemg"></div>`);
   const doi = (w) => { const n = document.getElementById("kptemn"), g = document.getElementById("kptemg"); if (n) n.textContent = NHAC[w]; if (g) g.innerHTML = ""; };
 
   // Bấm hoặc gõ phím lại trên trang nghĩa là bảng in đã đóng. Không dựa vào afterprint: iPhone báo sớm, lúc bảng in còn đang dựng trang.
@@ -88,13 +134,11 @@ ${m.note ? `<div class="t-sm" style="margin-top:8px;overflow-wrap:anywhere">Ghi 
   // Phải gọi print ngay trong lượt bấm, không chờ gì: iPhone chặn nếu gọi muộn.
   function inNgay(html, kind, phong, lai) {
     don();
-    const box = document.createElement("div"), w = RONG[kind];
-    box.id = "kpin"; box.className = "temdoc " + kind; box.style.cssText = `width:${w}mm;box-sizing:border-box;padding:2mm ${LE[kind]}mm`; box.innerHTML = html;
-    document.body.appendChild(box);
+    const d = dung(html, kind, phong), box = d.box; box.id = "kpin";
     const cho = [...box.querySelectorAll("img")].filter((i) => !i.complete); // hiếm: bấm in trước khi ảnh tải xong
     if (cho.length && !lai) return void Promise.race([Promise.all(cho.map((i) => new Promise((r) => { i.onload = i.onerror = r; }))), new Promise((r) => setTimeout(r, 4000))]).then(() => { if (box.isConnected) inNgay(html, kind, phong, true); });
-    if (phong) window.kpCh?.phong(box);
-    trang.textContent = `@page{size:${w}mm ${Math.max(30, Math.ceil((box.getBoundingClientRect().height * 25.4) / 96) + 2)}mm;margin:0}`;
+    if (d.z !== 1) box.style.zoom = d.z; if (d.H) box.style.cssText += ";-webkit-box-decoration-break:clone;box-decoration-break:clone";
+    trang.textContent = `@page{size:${d.W}mm ${d.H || Math.max(30, Math.ceil(d.cao / MM) + 2)}mm;margin:0}`;
     document.documentElement.classList.add("kpin");
     window.print();
   }
@@ -126,5 +170,5 @@ ${m.note ? `<div class="t-sm" style="margin-top:8px;overflow-wrap:anywhere">Ghi 
     g.scrollIntoView({ block: "start" });
     return true;
   }
-  window.kpTem = { bill, docSo, gom, thuNho, cach, chon, doi, in: inTem, gui };
+  window.kpTem = { dung, chiaTrang, pdf, loiKho, khoOf, bill, docSo, gom, thuNho, cach, chon, doi, in: inTem, gui };
 })();

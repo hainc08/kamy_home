@@ -237,7 +237,7 @@ US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then
 
 | Mẫu | Quy cách | Quyền |
 | --- | --- | --- |
-| Hóa đơn K80 / K58 | rộng 80 mm (288 px) / 58 mm (200 px); PDF hoặc PNG; nhớ lựa chọn trên máy | x_tem |
+| Hóa đơn K80 / K58 / khổ khác, tem gói hàng (CR-103) | rộng 80 mm (288 px) / 58 mm (200 px); khổ khác: giấy cuộn 57 đến 110 mm, A7 đến A4, tem dán 40 × 30 đến 100 × 180 mm, hoặc tự nhập (rộng 30 đến 300 mm, dài 20 đến 450 mm); PDF hoặc PNG; nhớ lựa chọn trên máy | x_tem |
 | Tem dán gói hàng 100 mm | người nhận; "Thu hộ (COD)" = phần còn nợ | x_tem |
 | PDF danh sách đơn | #, Ngày giờ, Loại, Khách / NCC, Người làm, Mã hàng, SL, Tiền hàng, Đã trả, Còn nợ | x_pdf |
 

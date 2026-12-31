@@ -47,7 +47,7 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 - BR-CNR-04. Phiếu sắp hàng của chi nhánh: `picks` có `pbr`, không trừ kho, không lẫn vào danh sách của cửa hàng chính, chưa giao được cho Nhân viên giao (server 400). Chuyển thành phiếu bán (`s_pickok`) thì ghi `bmoves` bán và đánh dấu `status:'done', bmove`.
 - BR-CNR-05. Bàn giao của chi nhánh: `chat` có `br`. Tin chi nhánh không hiện ở Bàn giao của cửa hàng chính; Admin, Chủ shop đọc ở màn chi nhánh, số tin mới hiện ở ô Nơi làm việc.
 - BR-CNR-06. Thanh toán: chỉ `bpays` của chi nhánh, lọc theo ngày, tiền vào hay ra, tiền mặt hay chuyển khoản.
-- BR-CNR-07. In tem phiếu chi nhánh ghi tên, địa chỉ, điện thoại chi nhánh.
+- BR-CNR-07. In tem phiếu chi nhánh ghi tên, địa chỉ, điện thoại chi nhánh. Số phiếu bán, phiếu thu, phiếu sắp hàng của mỗi chi nhánh đánh riêng từ 1, giống nhau ở máy chi nhánh và máy chủ shop (CR-104).
 - BR-CNR-08. Vai trò Cửa hàng chi nhánh bắt buộc có chi nhánh. Chi nhánh bị xóa thì tài khoản không nhận dữ liệu nào, màn hình báo "Chưa có chi nhánh".
 - BR-CNR-09 (CR-043). Quyền ở chi nhánh như cửa hàng chính, server chặn 403: lập phiếu bán, xuất khác, gửi lại xưởng `s_out`; khách trả `s_ret`; nhập khác `s_in`; kiểm kê `s_count`; sửa phiếu `o_edit` (cả phiếu người khác lập trong chi nhánh); hủy, khôi phục `o_cancel`; thu nợ `k_pay`; xóa khoản thu `y_del`. Khoản thu đi kèm phiếu theo quyền của phiếu. Tạo, sửa, xóa chi nhánh, gán người: chỉ Admin, Chủ shop.
 - BR-CNR-10 (CR-043). Admin, Chủ shop tạo tài khoản ngay ở màn chi nhánh ("+ Tạo tài khoản", chi nhánh chọn sẵn). Chi tiết tài khoản vai trò `branch` chỉ hiện quyền có tác dụng ở chi nhánh; quyền không hiện giữ nguyên khi lưu. Chưa có chi nhánh thì vai trò vẫn hiện kèm lời nhắc tạo chi nhánh trước.

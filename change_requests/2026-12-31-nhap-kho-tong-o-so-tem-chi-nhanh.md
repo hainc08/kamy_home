@@ -30,5 +30,6 @@
 
 ## Còn lại / ghi chú
 
-- Số phiếu in trên tem (#7, #9) đánh theo danh sách phiếu mỗi máy nhận được, nên máy chi nhánh có thể khác máy chủ shop. Đây là cách làm có từ trước, chưa đổi.
+- Số phiếu in trên tem (#7, #9) đánh theo danh sách phiếu mỗi máy nhận được, nên máy chi nhánh có thể khác máy chủ shop. Đã tách dãy số riêng ở CR-104.
+- Sửa sau khi lên dev (31/12/2026): ở giao diện mới, nút − + của các bảng sản xuất trở lại 44 px như trước CR-099 (bị thu còn 32 px); màn nhập kho giữ nút hẹp để ô số rộng.
 - Khách chưa gửi ảnh tem bị sai. Nếu còn khác thì cần ảnh để đối chiếu.

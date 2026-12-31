@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 912 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 919 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -618,7 +618,7 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 
 ## CR-102: bán lại vải, NVL cho khách, công nợ gộp chung với hàng thành phẩm
 
-File `test/ui/z-banvl.mjs`, 12 ca.
+File `test/ui/z-banvl.mjs`, 13 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -634,6 +634,7 @@ File `test/ui/z-banvl.mjs`, 12 ca.
 | BVL-02a | CR-102 | Cao | Bán vải theo cây ghi nợ; sổ khách, Trang chủ, màn Mua bán vải (giao diện cũ) | Hai cây vải Đen 60 m, 50 m giá 40.000 | Bán cây 60 m giá 3 triệu cho Chị Lan, trả 1 triệu; mở sổ khách; mở Mua bán vải | Khách nợ 2 triệu, sổ có dòng Bán vải; báo cáo bán 3 triệu, vốn 2,4 triệu, lãi 600k |
 | BVL-02b | CR-102 | Cao | Bán vải theo cây ghi nợ; sổ khách, Trang chủ, màn Mua bán vải (giao diện mới) | Hai cây vải Đen 60 m, 50 m giá 40.000 | Bán cây 60 m giá 3 triệu cho Chị Lan, trả 1 triệu; mở sổ khách; mở Mua bán vải | Khách nợ 2 triệu, sổ có dòng Bán vải; báo cáo bán 3 triệu, vốn 2,4 triệu, lãi 600k |
 | BVL-03 | CR-102 | Cao | Nhân viên không xem được vải, NVL vẫn thấy đúng số nợ của khách, không nhận giá vốn | Chị Lan mua vải 3 triệu trả 1 triệu | Nhân viên bán hàng (không quyền NVL) mở Chị Lan | Nợ 2 triệu; bản tóm tắt không có giá vốn; bấm dòng bán vải thì báo chưa được cấp quyền |
+| BVL-04 | CR-106 | Cao | Sửa tiền, đổi khách, sửa số trả ngay trực tiếp trên phiếu bán NVL đã lưu; tồn và giá vốn giữ nguyên | Bán 5 cuộn chỉ cho k1 150k trả 50k | Sửa thành 180k trả 60k; đổi sang khách k2 trả đủ; đổi thành người qua đường; ghi nợ không chọn khách | Quỹ, nợ từng khách, lãi đổi đúng số; bán nợ mà không có khách thì không lưu |
 
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 
@@ -1018,7 +1019,7 @@ File `test/ui/z-hangcat.mjs`, 6 ca.
 
 ## In tem (CR-097): In ngay mở bảng in đúng khổ giấy; Ảnh, PDF trên điện thoại mở bảng Chia sẻ
 
-File `test/ui/z-intem.mjs`, 7 ca.
+File `test/ui/z-intem.mjs`, 10 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1029,6 +1030,9 @@ File `test/ui/z-intem.mjs`, 7 ca.
 | TEM-04b | CR-098 | Cao | Tem hóa đơn theo mẫu giấy của khách: mã và màu, không có tên hàng, có logo, số tài khoản, ảnh QR chọn trong Cài đặt (pc) | Phiếu bán 7 dòng, đã trả 1.000.000 | Cài đặt → Thông tin cửa hàng → chọn logo, ảnh QR → Lưu; In tem; bỏ ảnh QR → Lưu; in lại | Các size cùng màu gom một dòng; tổng 54 cái, 8.850.000; bằng chữ đúng; QR nằm cuối tem; bỏ ảnh thì tem không còn QR |
 | TEM-05 | CR-098 | Cao | Số tiền bằng chữ đúng; người không được xem tiền thì tem không có giá |  | Đọc các số khó; dựng tem khi không có quyền xem tiền | Đúng cách đọc tiếng Việt |
 | TEM-06 | CR-097 | Cao | Điện thoại lờ lệnh in thì không im lặng: hiện ảnh tem và nút gửi; mở từ màn hình chính iPhone thì mở thẳng bảng Chia sẻ | Điện thoại không mở được bảng in | In tem hóa đơn; in tem gói hàng; mở như app trên iPhone; máy không chia sẻ được file; máy in được bình thường | Luôn thấy tem hoặc bảng Chia sẻ; máy in được thì không hiện gì thêm |
+| KGI-01 | CR-103 | Cao | In được mọi khổ giấy: cuộn 57 đến 110 mm, tem dán, A7 đến A4, khổ tự nhập; máy nhớ khổ đã chọn | Phiếu bán 7 dòng | Chọn từng khổ cho hóa đơn và tem gói hàng rồi In ngay; tự nhập 90 × 120, để trống bề rộng; đóng, mở lại | Giấy đúng khổ, chữ không tràn; tem nhỏ vẫn một trang; thiếu bề rộng thì báo, không in |
+| KGI-02 | CR-103 | Cao | Hóa đơn dài in tờ A6, A5: sang trang, không mất dòng; file PDF đúng khổ, đủ trang | Phiếu bán 40 dòng | Chọn A6, In ngay; chọn PDF; xem các dòng nằm ở ranh giới trang | Nhiều trang 105 mm; không dòng nào bị cắt đôi trong PDF |
+| CSP-01 | CR-104 | Cao | Số phiếu của từng chi nhánh đếm riêng từ 1, không chung với cửa hàng chính hay chi nhánh khác | Q1 ba phiếu, Q2 hai phiếu xen kẽ, cửa hàng chính một phiếu | Chủ shop xem số phiếu; in tem phiếu q3 | Q1: 1, 2, 3; Q2: 1, 2; cửa hàng chính: 1; tem ghi Số: #3 và tên chi nhánh |
 
 ## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
 
@@ -1103,7 +1107,7 @@ File `test/ui/z-luong.mjs`, 18 ca.
 
 ## Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí (CR-079)
 
-File `test/ui/z-luongvai.mjs`, 11 ca.
+File `test/ui/z-luongvai.mjs`, 12 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1118,6 +1122,7 @@ File `test/ui/z-luongvai.mjs`, 11 ca.
 | LV-09 | CR-079 | Cao | Bán vải: sao lưu, xóa toàn bộ rồi khôi phục: nhân viên, chấm công, cài đặt lương, khoản trả về đủ | Có lương, chấm công, khoản đã trả, khoản chưa trả | Đọc bản sao lưu; Xóa hết; khôi phục từ bản đó | Xóa thì hết sạch; khôi phục thì y như trước |
 | LV-10 | CR-079 | Vừa | Bán vải: ghi nhiều khoản một lần để Chưa trả; ghi lương ngoài bảng lương thì hỏi trước | Có Lan trong danh sách nhân viên | Ghi nhiều khoản, chọn Chưa trả; mở Ghi chi phí, chọn Lương | Các khoản chưa trả, quỹ chưa trừ; loại Lương có nút mở bảng lương |
 | LV-11 | CR-087 | Cao | Bán vải: báo cáo tháng có dòng đỏ khi chưa trả đủ lương, trả xong thì mất | Lan lương 9.000.000, tháng này chưa trả | Mở Báo cáo; mở bảng lương từ dòng nhắc, trả Lan; mở lại Báo cáo | Có dòng nhắc rồi mất |
+| LV-12 | CR-105 | Cao | Bán vải: bật bớt 3 số cuối thì tiền hiện gọn, ô nhập, bản in giữ đủ số; tắt thì về như cũ | Khoản chi 1.250.000 | Cài đặt → Bớt 3 số cuối → Lưu; xem chi phí; tải lại; tắt | 1.250k; tải lại vẫn gọn; tắt thì 1.250.000 đ; bên Quần áo không đổi |
 
 ## CR-059: màn chờ lúc mở app
 
@@ -1331,13 +1336,14 @@ File `test/ui/z-sotien.mjs`, 5 ca.
 
 ## CR-101: sửa phiếu báo cắt đã lưu bằng chính màn báo cắt
 
-File `test/ui/z-suacat.mjs`, 3 ca.
+File `test/ui/z-suacat.mjs`, 4 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | SC-01a | CR-101 | Cao | Cắt rồi sửa phiếu thì mọi số giống hệt cắt đúng ngay từ đầu (giao diện cũ) | Phiếu cắt đã lưu Đen 98, Trắng 50, vải thừa cộng lại kho | Mở phiếu, Sửa phiếu: Đen 100, Trắng 55, vải thừa ghi hao hụt; so với shop khác cắt thẳng 100 và 55 | Phiếu, vải, hao hụt, tồn, định mức giống nhau từng trường; phiếu giữ ngày, người lập |
 | SC-01b | CR-101 | Cao | Cắt rồi sửa phiếu thì mọi số giống hệt cắt đúng ngay từ đầu (moi) | Phiếu cắt đã lưu Đen 98, Trắng 50, vải thừa cộng lại kho | Mở phiếu, Sửa phiếu: Đen 100, Trắng 55, vải thừa ghi hao hụt; so với shop khác cắt thẳng 100 và 55 | Phiếu, vải, hao hụt, tồn, định mức giống nhau từng trường; phiếu giữ ngày, người lập |
 | SC-02 | CR-101 | Cao | Ai được sửa: người khác không thấy nút, gọi thẳng server cũng bị chặn; thiếu mật mã thì không lưu; hàng đã giao thì báo rõ | Phiếu cắt do thủ kho lập, đã giao may 90 cái Đen | Nhân viên cắt gọi API; chủ shop sửa Đen xuống 80 | 403, 428, báo phải từ 90 cái |
+| SC-03 | CR-101 | Cao | Chọn nhầm mã vải, hàng đã nhập kho và đã bán rồi mới sửa phiếu cắt: vải, giá vốn hàng đã bán, hàng còn, lãi đều về đúng | Phiếu cắt nhầm vải V1; 60 cái đã nhập kho, 30 cái đã bán | Sửa phiếu sang vải V2, đổi cả số lượng; so với shop khác cắt đúng V2 ngay từ đầu | V1 về lại 360 m; giá vốn hàng đã bán, hàng tồn, hàng dở dang, lãi giống hệt cắt đúng từ đầu |
 
 ## CR-046: mã sai định dạng báo đúng ký tự sai; mã vải chưa có số lượng sửa được đủ ô như lúc tạo
 

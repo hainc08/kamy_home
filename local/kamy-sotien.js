@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const CO = /(?<![\d.,])([-−]?)(\d{1,3}(?:\.\d{3})+)(\s*)(?:đ|₫|VNĐ|VND)(?![\p{L}\p{N}])/gu, TRON = /^(\s*[-−+]?)(\d{1,3}(?:\.\d{3})+)(\s*)$/, NHANH = /\d\.\d{3}/;
-  const BO = "script,style,textarea,option,[contenteditable],.temdoc,.pdfdoc,.pfpdf,#kpin,#toast,#sh2,#v-chat,#kph,[data-du]";
+  const BO = "script,style,textarea,option,[contenteditable],.temdoc,.pdfdoc,.pfpdf,#kpin,#toast,#sh2,#v-chat,#chl,.pdhost,.thx,#kph,[data-du]";
   const TIEN = /^(≈\s*)?(giá(?! gia công\?)|đơn giá|công \/|tiền|thành tiền|tổng tiền|số tiền|doanh thu|lãi|lợi nhuận|vốn|còn nợ|nợ|phí|cước|chi phí|trả ngay|thanh toán|hoa hồng|giảm giá|đền|lương)/, MOHO = /^(đã trả|còn lại|trả|trừ|tổng)$/, CAI = /còn cầm|đang cầm|SL giao|SL nhận|Tổng màu|Mét|Yard/i, KHONG = /tệ|¥|tỷ giá|tỉ giá/;
   // Số tròn nghìn thì bỏ hẳn ba số 0; dưới 1 triệu mà lẻ thì giữ một số lẻ (45.678 → 45,7k)
   const gon = (s) => { const n = +s.replace(/\./g, ""), k = n / 1000; return (n % 1000 && n < 1e6 ? Math.round(k * 10) / 10 : Math.round(k)).toLocaleString("vi-VN") + "k"; };

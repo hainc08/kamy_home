@@ -31,7 +31,7 @@ show(location.hash.slice(1)||'kho');
  db.doc('settings/chat').onSnapshot(d=>{NTK=+(d.exists?d.data().keep:0)||0;soon()},()=>{});
  db.collection('partners').onSnapshot(s=>{RAW.PA={};s.docs.forEach(d=>RAW.PA[d.id]=d.data());scope();soon()},()=>{});
  db.collection('payments').onSnapshot(s=>{RAW.PY=s.docs.map(d=>({...d.data(),id:d.id}));scope();soon()},()=>{});
- db.doc('settings/shop').onSnapshot(d=>{SHOP=d.exists?d.data():{};saleFsApply()},()=>{});
+ db.doc('settings/shop').onSnapshot(d=>{SHOP=d.exists?d.data():{};saleFsApply();soGon()},()=>{});
  db.collection('expenses').onSnapshot(s=>{RAW.EX=s.docs.map(d=>({...d.data(),id:d.id}));scope();soon()},()=>{});
  if(LGON()){db.collection('emps').onSnapshot(s=>{EMPS={};s.docs.forEach(d=>EMPS[d.id]=d.data());soon()},()=>{});db.collection('attend').onSnapshot(s=>{ATT={};s.docs.forEach(d=>ATT[d.id]=d.data())},()=>{});db.doc('settings/luong').onSnapshot(d=>{LSET=d.exists?d.data():{}},()=>{})}
  db.collection('funds').onSnapshot(s=>{RAW.FU=s.docs.map(d=>({...d.data(),id:d.id}));scope();soon()},()=>{});

@@ -35,7 +35,7 @@
 
   const css = document.createElement("style"), O = "#mlines .mx .stp", K = "table.mx.kpnk";
   css.textContent = `.mx .stp>input{width:56px!important;height:40px}.mx .stp>button{width:28px;height:40px;font-size:17px}.mx .stp{gap:2px}
-${O}>input{width:60px!important;height:44px;font-size:16px;font-weight:600;padding:0!important}${O}>button{width:32px!important;min-width:32px!important;height:44px;font-size:18px;border-radius:8px}${O}{display:inline-flex;flex-wrap:nowrap;gap:2px}
+${O}>input{width:60px!important;height:44px;font-size:16px;font-weight:600;padding:0!important}${O}>button{width:32px!important;min-width:32px!important;height:44px;font-size:18px;border-radius:8px}.gd #mlines .mx:not(.kpnk) .stp>button{width:44px!important;min-width:44px!important}${O}{display:inline-flex;flex-wrap:nowrap;gap:2px}
 ${K} td.nkt input{border-style:dashed}${K} td.nkt input:disabled{border-style:solid}
 @media(max-width:760px){${K},${K} tbody{display:block;width:100%;min-width:0!important}${K} thead{display:none}${K} tr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px 4px;padding:10px 0;border-top:1px solid var(--line)}${K} tr:first-child{border-top:0;padding-top:0}
 ${K} td{display:block!important;padding:0!important;border:0!important;min-width:0;background:none!important;text-align:left}${K} td:first-child{grid-column:1/-1;position:static!important;font-size:16px;font-weight:700;max-width:none!important}${K} td:first-child small{display:inline!important;margin-left:8px;font-size:14px}

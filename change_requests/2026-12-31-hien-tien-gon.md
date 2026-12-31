@@ -26,4 +26,4 @@
 
 ## Còn lại / ghi chú
 
-- Phần Bán vải (`/vai/`) là app riêng, chưa có công tắc này.
+- Phần Bán vải (`/vai/`) có công tắc riêng, làm ở CR-105.
