@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 879 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 882 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1002,6 +1002,16 @@ File `test/ui/z-hangcat.mjs`, 6 ca.
 | HC-03theu | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (theu) | Đầu kỳ 30 cái ở t1 | Chọn lô, giao sang m1 | Nơi cũ 0, nơi mới 30 |
 | HC-03may | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (may) | Đầu kỳ 30 cái ở m1 | Chọn lô, giao sang g1 | Nơi cũ 0, nơi mới 30 |
 | HC-03giat | CR-092 | Cao | Hàng đầu kỳ ở công đoạn khác: giao đi thì nơi cũ về 0 (giat) | Đầu kỳ 30 cái ở g1 | Chọn lô, giao sang h1 | Nơi cũ 0, nơi mới 30 |
+
+## In tem (CR-097): In ngay mở bảng in đúng khổ giấy; Ảnh, PDF trên điện thoại mở bảng Chia sẻ
+
+File `test/ui/z-intem.mjs`, 3 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TEM-01 | CR-097 | Cao | In ngay mở bảng in, một trang đúng khổ K80, K58, tem gói hàng 100 mm; máy từng chọn Ảnh PNG vẫn thấy In ngay | Phiếu bán 2 cái cho Chị Lan; máy đã nhớ kiểu Ảnh PNG từ bản cũ | Mở In tem; bấm In tem hóa đơn; đổi K58, in lại; in tem dán gói hàng | Mỗi lần bấm mở bảng in đúng một lần; giấy 80, 58, 100 mm, một trang, chỉ có tem; chạm lại màn hình thì tem được dọn |
+| TEM-02 | CR-097 | Cao | Ảnh PNG: điện thoại mở bảng Chia sẻ, máy tính tải file về; máy đòi bấm lại thì có nút gửi | Điện thoại chia sẻ được file | Chọn Ảnh PNG, in; lần đầu máy chặn; bấm nút gửi; rồi thử như máy tính | Gửi đúng ảnh .png, không tải file; máy tính thì tải file |
+| TEM-03 | CR-097 | Vừa | Người dùng đóng bảng Chia sẻ thì không báo lỗi, không tải file; phiếu chi nhánh in ngay có tên chi nhánh | Phiếu bán của Cửa hàng Q1 | In ngay; rồi chọn Ảnh PNG và đóng bảng Chia sẻ | Tem ghi Cửa hàng Q1; đóng bảng thì thôi |
 
 ## CR-083 (mục 65): khung Kênh bán / chi phí phát sinh trên phiếu bán, khách trả hàng, chi nhánh, báo cáo, Trang chủ
 
