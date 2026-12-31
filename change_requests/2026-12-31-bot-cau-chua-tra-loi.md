@@ -33,7 +33,7 @@ Hai phần đã đề xuất và được đồng ý: danh sách "Câu bot chưa
 
 ## Sửa sau khi thử trên Zalo thật, 31/12/2026
 
-**Trạng thái dev**: Chưa merge vào dev
+**Trạng thái dev**: Đã merge vào dev — commit 2613661, ngày 31/12/2026
 
 Yêu cầu, nguyên văn: "tôi đã lưu câu trả lời tuy nhiên khi hỏi lại vẫn ko nhận được câu trả lời", "bị trùng câu hỏi".
 
