@@ -365,3 +365,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-084 | Thông tin cửa hàng: tiêu đề, dòng cuối, số tài khoản, cỡ chữ phiếu bán, tin nhắn gửi khách | `06` mục 6.7, `01` |
 | CR-085 | Chủ shop vẫn chuyển khi kho tổng thiếu; bớt phần lẻ cho khách lẻ; hàng tặng trên từng dòng phiếu bán | `01` mục 1.7b, `04` mục 4.1 |
 | CR-092 | Bot Zalo trả lời số màu, số size, chiều dài, số đo; hàng lỗi, mặc cả | `06` mục 6.13, 6.14 |
+| CR-094 | Câu bot chưa trả lời được trong Cài đặt; báo nhân viên khi khách để lại số | `06` mục 6.14 |

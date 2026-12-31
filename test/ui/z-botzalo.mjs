@@ -88,3 +88,18 @@ tc("BZ-10", "CR-092", "Cao", "Số đo ghi nhầm cả vòng thì hỏi lại; g
   await go(p, "sd.0.bung", "32-31"); await luuPin("Size S: vòng bụng"); eq(cf(s).v, 1, "chưa lưu"); await go(p, "sd.0.bung", "30-31"); await luuPin("Đã lưu bản 2"); eq(cf(s).data.soDo[0].bung, "30-31", "đã lưu");
   await p.run(async () => { document.querySelector("#kpbot details").open = true; await T.sel('#kpbot [data-bz=cu][data-i="0"]'); await T.sl(200); }); eq(await o(p, "sd.0.bung"), "30-31", "bảng giữ nguyên");
 });
+tc("BZ-11", "CR-094", "Cao", "Câu bot chưa trả lời được: điền câu trả lời rồi Lưu thì thành hỏi đáp và rời danh sách; Bỏ qua thì mất", { ...O, given: "Bản 1; khách hỏi ship Lào 2 lần, hỏi giặt máy 1 lần, bot đều không biết", steps: "Mở Cài đặt; mở khung bot; Trả lời câu ship Lào, điền, Lưu; Bỏ qua câu giặt máy; mở lại", expect: "Khung Cài đặt ghi 2 câu; câu hỏi nhiều đứng trước; lưu xong còn 1 câu, có trong Hỏi đáp; bỏ qua xong hết câu" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D());
+  const hoi = (h, ly) => fetch(s.base + "/api/bot/cauhoi", { method: "POST", headers: { Authorization: "Bearer " + KHOA, "Content-Type": "application/json" }, body: JSON.stringify({ h, ly }) });
+  for (const [h, ly] of [["Có ship Lào không?", "Khách hỏi ship Lào"], ["Giặt máy được không?", ""], ["có ship lào không ạ", ""]]) eq((await hoi(h, ly)).status, 200, "bot gửi");
+  const p = await vao(page, own), cq = () => p.run(() => T.qa("#kpbot .bzcq span").map((e) => e.firstChild.textContent));
+  await p.run(async () => { __ev("openSettings()"); await T.until(() => /2 câu bot chưa trả lời được/.test(T.text("#kpbotnut")), 4000, "số câu ở Cài đặt"); }); await mo(p);
+  eq(await cq(), ["có ship lào không ạ", "Giặt máy được không?"], "thứ tự"); has(await p.run(() => T.text("#kpbot [data-cq]")), /2 lần.*Bot ghi: Khách hỏi ship Lào/s, "số lần, bot ghi");
+  if (SHOT) { const chup = async (ten, vp) => { await p.vp(vp); await p.run(() => T.q("#kpbot [data-cq]").scrollIntoView({ block: "start" })); await p.shot(`${SHOT}/${ten}.png`); }; await chup("bz-11pc", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }); await chup("bz-11", { width: 375, height: 740, deviceScaleFactor: 1, mobile: true }); yes(await p.run(() => { const b = T.q("#kpbot .bzb"); return b.scrollWidth <= b.clientWidth; }), "cuộn ngang"); }
+  await p.run(async () => { T.qa("#kpbot [data-bz=cqtl]")[0].click(); await T.sl(200); }); eq([await o(p, "hd.1.h"), await cq()], ["có ship lào không ạ", ["Giặt máy được không?"]], "đưa xuống Hỏi đáp");
+  yes(await p.run(() => document.activeElement?.dataset.o === "hd.1.d"), "con trỏ ở ô câu trả lời"); eq(Object.keys(s.all("botq")).length, 2, "chưa lưu thì chưa mất");
+  await go(p, "hd.1.h", "Có gửi hàng sang Lào không?"); await go(p, "hd.1.d", "Dạ có ạ"); await p.run(async () => { await T.sel("#kpbot [data-bz=luu]"); await T.until(() => T.q("#kppin") || /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "lưu"); if (T.q("#kppin")) T.pin(); await T.until(() => /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "đã lưu"); });
+  eq([cf(s).data.hoiDap[1], Object.values(s.all("botq")).map((x) => x.h), await cq()], [{ h: "Có gửi hàng sang Lào không?", d: "Dạ có ạ", on: true }, ["Giặt máy được không?"], ["Giặt máy được không?"]], "sau khi lưu");
+  await p.run(async () => { T.qa("#kpbot [data-bz=cqbo]")[0].click(); await T.ok2(); await T.until(() => !T.q("#kpbot .bzcq"), 4000, "đã bỏ"); }); eq(Object.keys(s.all("botq") || {}).length, 0, "đã xóa");
+  await bam(p, "dong"); yes(!(await p.run(() => !!T.q("#kpbot"))), "đóng không hỏi vì đã lưu hết");
+});

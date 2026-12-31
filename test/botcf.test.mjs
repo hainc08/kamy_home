@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, login, call, mkAcc, seedUsers, newPw, tmpDir, setPin, ticket } from "./helpers.mjs";
-import { cfSach, cfNhac, cfBot, soDoBot, SHOP_O, SO_DO_GOC } from "../local/botcf.mjs";
+import { cfSach, cfNhac, cfBot, soDoBot, SHOP_O, SO_DO_GOC, cqGop, cqDs, CQ_MAX } from "../local/botcf.mjs";
 
 const PW = newPw(), PIN = "48213", dir = tmpDir(), TOKEN = crypto.randomBytes(32).toString("hex"), KEY = { Authorization: "Bearer " + TOKEN };
 let s, admin, shop, sales;
@@ -138,4 +138,31 @@ test("bảng số đo: bot nhận cả vòng; trang mở từ trước gửi thi
   assert.equal((await luu(shop, 15, D({ imPhut: 90 }), tk)).body.v, 16);
   assert.deepEqual((await tai())[1], x1); assert.deepEqual((await doc(shop)).data.soDo, [{ size: "S", bung: "40", mong: "" }]);
   assert.equal((await luu(shop, 16, D({ soDo: [] }), tk)).body.v, 17); assert.deepEqual((await tai())[1], []);
+});
+
+/* ---------- câu bot chưa trả lời được (CR-094) ---------- */
+test("cqGop: gộp câu giống nhau, che số điện thoại, đầy thì bỏ câu ít hỏi, cũ nhất", () => {
+  const db = {}, them = (h, ly, at) => { for (const o of cqGop(db, h, ly, at)) if (o.kind === "del") delete db[o.id]; else db[o.id] = o.data; };
+  them("Có ship Lào không?", "Khách hỏi ship Lào", 1); them("  có SHIP lào   không ạ? ", "ship Lào", 5); them("Số chị 0912 345 678, có sỉ không", "", 6);
+  const L = cqDs(db); assert.deepEqual(L.map((x) => [x.h, x.ly, x.lan, x.dau, x.at]), [["có SHIP lào không ạ?", "ship Lào", 2, 1, 5], ["Số chị [số điện thoại], có sỉ không", "", 1, 6, 6]]);
+  assert.deepEqual(cqGop(db, "  ", "x", 1), []); assert.deepEqual(cqGop(db, 5, "x", 1), []); assert.deepEqual(cqGop(db, "?!", "x", 1), []);
+  assert.equal(cqGop({}, "a".repeat(900), "b".repeat(900), 1)[0].data.h.length, 300);
+  for (let i = 0; i < CQ_MAX + 5; i++) them("câu số " + i, "", 100 + i);
+  assert.equal(Object.keys(db).length, CQ_MAX); assert.ok(cqDs(db)[0].lan === 2, "câu hỏi nhiều không bị bỏ"); assert.ok(!cqDs(db).some((x) => x.h === "câu số 0"));
+});
+test("câu bot chưa trả lời được: bot gửi lên, chủ shop xem, trả lời thì hết, bỏ qua thì mất; người khác không xem được", async () => {
+  const gui = (b, h = KEY) => bot("/api/bot/cauhoi", { method: "POST", headers: { ...h, "Content-Type": "application/json" }, body: typeof b === "string" ? b : JSON.stringify(b) });
+  assert.equal((await gui({ h: "Có ship Lào không?", ly: "Hỏi ship Lào" })).status, 200); await gui({ h: "có ship lào không", ly: "" }); await gui({ h: "Giặt máy được không?", ly: "" });
+  assert.equal((await gui({ h: "x" }, { Authorization: "Bearer " + "a".repeat(64) })).status, 401); assert.equal((await bot("/api/bot/cauhoi")).status, 404); assert.equal((await gui("{")).status, 400); assert.equal((await gui({ h: "x".repeat(9000) })).status, 413); assert.equal((await gui({ h: "" })).status, 400);
+  const g = await doc(shop); assert.deepEqual(g.cq.map((x) => [x.h, x.ly, x.lan]), [["có ship lào không", "Hỏi ship Lào", 2], ["Giặt máy được không?", "", 1]]);
+  for (const c of [admin, shop, sales]) assert.ok(!JSON.stringify((await call(s.base, c, "/api/snapshot")).body).includes("ship lào"));
+  for (const p of ["set", "update", "delete"]) assert.equal((await call(s.base, admin, "/api/" + p, { c: "botq", id: g.cq[0].id, data: { h: "x" } })).status, 403, p);
+  assert.equal((await call(s.base, sales, "/api/botcauhinh/boqua", { id: g.cq[1].id })).status, 403);
+  // câu đã trả lời: sai mật mã thì chưa mất; lưu được thì mất, dù chữ câu hỏi đã sửa
+  const body = { v: g.v, data: D({ hoiDap: [{ h: "Shop có gửi hàng sang Lào không?", d: "Dạ có ạ", on: true }] }), xong: [g.cq[0].id, "la", 5] };
+  assert.equal((await call(s.base, shop, "/api/botcauhinh", { ...body, act: { id: "cq", btn: "Lưu" } })).status, 428); assert.equal((await doc(shop)).cq.length, 2);
+  assert.equal((await call(s.base, shop, "/api/botcauhinh", { ...body, act: { id: "cq", btn: "Lưu", tk: await ticket(s.base, shop, PIN) } })).status, 200);
+  assert.deepEqual((await doc(shop)).cq.map((x) => x.h), ["Giặt máy được không?"]);
+  assert.equal((await call(s.base, shop, "/api/botcauhinh/boqua", { id: g.cq[1].id })).status, 200); assert.deepEqual((await doc(shop)).cq, []);
+  assert.equal((await call(s.base, shop, "/api/botcauhinh/boqua", { id: "khongco" })).status, 200);
 });

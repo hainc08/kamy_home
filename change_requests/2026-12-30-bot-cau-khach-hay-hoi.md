@@ -37,7 +37,7 @@
 
 ## Còn lại / ghi chú
 
-- Khách đặt hàng và để lại số: bot chỉ lưu danh sách khách, chưa báo nhân viên. Chờ shop quyết.
+- Khách đặt hàng và để lại số: báo nhân viên từ CR-094.
 
 - Chờ số vòng mông S, M, L đo ngang. Chưa có thì bot nói sẽ báo lại.
 - Ô Thông số (CR-089) chỉ có sau khi gộp với `dev`. Bot đọc cả ô này cho khách nên không ghi chuyện nội bộ vào đó.

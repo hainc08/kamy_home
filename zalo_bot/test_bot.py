@@ -36,6 +36,7 @@ class MayChuGia:
         self.cauhinh = []      # hàng đợi của /api/bot/cauhinh; hết thì trả "app chưa có cấu hình"
         self.tag = '"3-100"'   # ETag kèm cấu hình
         self.goi_cauhinh = []  # headers đã gửi khi tải cấu hình
+        self.cau_hoi = []      # câu bot chưa trả lời được đã gửi về app
         self.trang_thai = []   # (url, body, headers) đã báo về app
         self.updates = []      # hàng đợi phản hồi getUpdates
         self.goi_gemini = []   # body đã gửi tới Gemini
@@ -55,6 +56,10 @@ class MayChuGia:
             assert not allow_redirects
             self.trang_thai.append((url, json, headers))
             return Resp({"ok": True, "v": 3})
+        if url == "https://kamy.test/api/bot/cauhoi":
+            assert not allow_redirects and timeout == 5
+            self.cau_hoi.append(json)
+            return Resp({"ok": True})
         if url.startswith("https://api.cloudflare.com/"):
             self.goi_cf.append(json)
             return self.tra(self.cf.pop(0))
@@ -189,7 +194,7 @@ def test_luu_khach_va_giu_nguyen_chu_ky(gia, db):
     gui_lai = gia.goi_gemini[1]["messages"]
     assert gui_lai[-2] == goi
     assert gui_lai[-1]["role"] == "tool" and gui_lai[-1]["tool_call_id"] == "call1"
-    assert json.loads(gui_lai[-1]["content"]) == {"ok": True}
+    assert json.loads(gui_lai[-1]["content"]) == {"ok": True, "da_bao_nhan_vien": True}
 
 
 def test_khong_luu_sdt_sai(gia, db):
@@ -1098,3 +1103,88 @@ def test_chua_ro_ma_hoac_hoi_truoc_khi_mua_thi_khong_tu_bao_loi(gia, db, cau):
     gia.gemini = [noi("Dạ anh/chị cho em xin mã hàng ạ.")]
     bot.xu_ly(db, tin(cau))
     assert gia.gui_toi(STAFF) == [] and gia.gemini == []
+
+
+# ---------- Câu chưa trả lời được, khách để lại số (CR-094) ----------
+
+def test_cau_thieu_thong_tin_gui_ve_app(gia, db, kamy_on):
+    gia.gemini = [bao_nv("Khách hỏi ship Lào"), noi("Dạ em chưa có thông tin này, em sẽ báo lại ạ.")]
+    bot.xu_ly(db, tin("Có ship sang Lào không?"))
+    assert gia.cau_hoi == [{"h": "Có ship sang Lào không?", "ly": "Khách hỏi ship Lào"}]
+
+
+def test_cau_trong_nhom_bo_ten_khach_va_the_bot(gia, db, kamy_on):
+    gia.gemini = [noi("Dạ em chưa có thông tin này ạ.")]  # AI quên báo, code tự báo
+    bot.xu_ly(db, tin("@Bot kamy home \n\nCó ship Lào không?", chat_type="GROUP"))
+    assert [x["h"] for x in gia.cau_hoi] == ["Có ship Lào không?"] and "Chị Lan" not in json.dumps(gia.cau_hoi, ensure_ascii=False)
+
+
+@pytest.mark.parametrize("cau, ly_do", [
+    ("Bớt 20 nghìn nhé", "Khách mặc cả"), ("150 được không", "Khách mặc cả 150 nghìn"), ("Mã 7732 bị bung chỉ", "Hàng lỗi"),
+    ("Cho chị gặp nhân viên", "Khách muốn gặp nhân viên"), ("Gọi chị 0912345678", "Khách để lại số"),
+])
+def test_viec_khong_phai_cau_hoi_thi_khong_gui_ve_app(gia, db, kamy_on, cau, ly_do):
+    bot.ghi_tin(db, KHACH, "user", "bớt đi em")  # để không bị chặn vì mặc cả lần đầu
+    gia.gemini = [bao_nv(ly_do), noi("Dạ em đã báo nhân viên rồi ạ.")]
+    bot.xu_ly(db, tin(cau))
+    assert gia.gui_toi(STAFF) and gia.cau_hoi == []
+
+
+def test_tra_loi_duoc_thi_khong_gui_ve_app_va_khong_noi_app_thi_khong_goi(gia, db, monkeypatch):
+    gia.gemini = [bao_nv("Khách hỏi ship Lào"), noi("Dạ em sẽ báo lại ạ.")]
+    bot.xu_ly(db, tin("Có ship Lào không?"))  # chưa khai KAMY_URL
+    monkeypatch.setenv("KAMY_URL", "https://kamy.test")
+    monkeypatch.setenv("KAMY_BOT_TOKEN", "K" * 40)
+    gia.gemini = [noi("Dạ phí ship 30.000đ ạ.")]
+    bot.xu_ly(db, tin("Phí ship bao nhiêu?"))
+    assert gia.cau_hoi == []
+
+
+def test_app_chet_luc_gui_cau_hoi_thi_khach_van_duoc_tra_loi(gia, db, kamy_on, monkeypatch, caplog):
+    goc = gia.post
+
+    def post(url, **o):
+        if url.endswith("/cauhoi"):
+            assert gia.gui_toi(KHACH), "phải trả lời khách trước"
+            raise requests.ConnectionError("K" * 40)
+        return goc(url, **o)
+    monkeypatch.setattr(bot.requests, "post", post)
+    gia.gemini = [bao_nv("Hỏi ship"), noi("Dạ em sẽ báo lại ạ.")]
+    bot.xu_ly(db, tin("Có ship Lào không?"))
+    assert gia.gui_toi(KHACH) == ["Dạ em sẽ báo lại ạ."] and "K" * 40 not in caplog.text
+
+
+def luu(nhu_cau, sdt="0912345678"):
+    return goi_tool("luu_khach", ten="Lan", sdt=sdt, nhu_cau=nhu_cau)
+
+
+def test_khach_de_lai_so_thi_nhan_vien_nhan_tin(gia, db):
+    gia.gemini = [luu("Mua 2 cái 7732 đen M"), noi("Dạ em đã lưu ạ.")]
+    bot.xu_ly(db, tin("Lấy 2 cái 7732 đen M, số chị 0912345678"))
+    [t] = gia.gui_toi(STAFF)
+    for x in ("Lan", "0912345678", "Mua 2 cái 7732 đen M", f"/tl {KHACH}"):
+        assert x in t
+
+
+def test_cung_so_cung_nhu_cau_thi_khong_bao_lai_doi_mon_thi_bao(gia, db):
+    for nc in ("Mua 2 cái 7732", "mua 2 cái  7732", "Mua 3 cái 7732"):
+        gia.gemini = [luu(nc), noi("Dạ em đã lưu ạ.")]
+        bot.xu_ly(db, tin("số chị 0912345678"))
+    assert len(gia.gui_toi(STAFF)) == 2
+
+
+def test_ai_quen_luu_so_thi_code_luu_va_bao(gia, db):
+    gia.gemini = [noi("Dạ vâng ạ.")]
+    bot.xu_ly(db, tin("Lấy 2 cái 7732, số chị 0912 345 678"))
+    assert db.execute("SELECT sdt FROM khach").fetchall() == [("0912345678",)]
+    assert "Lấy 2 cái 7732" in gia.gui_toi(STAFF)[0] and len(gia.gui_toi(STAFF)) == 1
+
+
+def test_bao_so_hong_thi_van_luu_va_lan_sau_bao_lai(gia, db):
+    gia.gui_loi = {STAFF}
+    gia.gemini = [luu("Mua 7732"), noi("Dạ em đã lưu ạ."), luu("Mua 7732"), noi("Dạ em đã lưu ạ.")]
+    bot.xu_ly(db, tin("số chị 0912345678"))
+    assert db.execute("SELECT count(*) FROM khach").fetchone() == (1,)
+    gia.gui_loi = set()
+    bot.xu_ly(db, tin("số chị 0912345678 nhé"))
+    assert len(gia.gui_toi(STAFF)) == 1

@@ -1,6 +1,6 @@
 """Test tích hợp: app kamy_home thật nối với bot thật. Chỉ Zalo và AI là giả.
 
-Kịch bản TH-01 đến TH-10 mô tả ở docs/kiem-thu/tich-hop-bot-zalo.md. Cần Node, không có thì bỏ qua cả file.
+Kịch bản TH-01 đến TH-12 mô tả ở docs/kiem-thu/tich-hop-bot-zalo.md. Cần Node, không có thì bỏ qua cả file.
 """
 import json
 import os
@@ -261,3 +261,28 @@ def test_th10_khoa_sai_thi_khong_bia_gia(z, db, monkeypatch, caplog):  # noqa: F
     assert hoi(z, db, "7732 giá sao?", "7732") == "Dạ em chưa tra được ạ."
     assert ("/api/bot/hang", 401) in z.http and ("/api/bot/cauhinh", 401) in z.http
     assert sai not in caplog.text and "185000" not in json.dumps(z.goi_gemini)
+
+
+def test_th11_cau_chua_tra_loi_duoc_len_app_roi_thanh_hoi_dap(z, db, app, qua_1_phut):  # noqa: F811
+    app.luu_cau_hinh()
+    for cau in ("Có ship sang Lào không?", "có ship sang lào không ạ"):
+        z.gemini = [goi_tool("chuyen_nhan_vien", ly_do="Khách hỏi ship Lào"), noi("Dạ em chưa có thông tin này, em sẽ báo lại ạ.")]
+        bot.xu_ly(db, tin(cau))
+    g = app.goi("/api/botcauhinh")
+    [q] = g["cq"]
+    assert (q["h"], q["ly"], q["lan"]) == ("có ship sang lào không ạ", "Khách hỏi ship Lào", 2)
+    app.goi("/api/botcauhinh", {"v": g["v"], "xong": [q["id"]], "act": app.nut("Lưu"), "data": {
+        **g["data"], "hoiDap": [{"h": "Có ship sang Lào không?", "d": "Dạ có, phí 100.000đ ạ", "on": True}]}})
+    assert app.goi("/api/botcauhinh")["cq"] == []
+    qua_1_phut()
+    z.gemini = [noi("Dạ có, phí 100.000đ ạ.")]
+    bot.xu_ly(db, tin("Có ship Lào không?"))
+    assert "Đáp: Dạ có, phí 100.000đ ạ" in he_thong(z)
+
+
+def test_th12_khach_de_so_thi_nhan_vien_nhan_tin_va_so_khong_len_app(z, db, app):  # noqa: F811
+    z.gemini = [noi("Dạ vâng ạ.")]  # AI quên lưu số
+    bot.xu_ly(db, tin("Lấy 2 cái 7732 đen M, số chị 0912345678"))
+    [bao] = z.gui_toi(STAFF)
+    assert "0912345678" in bao and "Lấy 2 cái 7732 đen M" in bao
+    assert app.goi("/api/botcauhinh")["cq"] == []

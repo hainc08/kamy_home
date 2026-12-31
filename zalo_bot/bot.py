@@ -71,7 +71,7 @@ BÁO GIÁ
 - Không tự giảm giá ngoài bảng.
 
 TOOL
-- luu_khach: gọi khi khách đã cho số điện thoại. Không tự nghĩ ra tên hay số điện thoại; không biết tên thì để chuỗi rỗng.
+- luu_khach: gọi khi khách đã cho số điện thoại. Nhân viên tự nhận được tin kèm số và nhu cầu, không cần gọi thêm chuyen_nhan_vien. Không tự nghĩ ra tên hay số điện thoại; không biết tên thì để chuỗi rỗng.
 - chuyen_nhan_vien: gọi khi thiếu thông tin, khách muốn gặp người thật, hoặc theo mục HÀNG LỖI, MẶC CẢ.
 - Muốn nói sẽ chuyển, báo hay nhờ nhân viên thì phải gọi chuyen_nhan_vien TRƯỚC, trong cùng lượt đó. Chỉ nói mà không gọi tool thì nhân viên không biết gì.
 - Chỉ nói đã lưu hoặc đã báo nhân viên khi tool trả về thành công.
@@ -129,6 +129,21 @@ def bao_loi_du_ma(khach_nhan):
     """Khách kể hàng lỗi, có mã; không phải câu hỏi trước khi mua."""
     x = unicodedata.normalize("NFC", khach_nhan).strip()
     return bool(LOI_HANG.search(x) and CO_MA.search(x) and not CAU_HOI.search(x))
+
+
+GAP_NGUOI = re.compile(r"\b(?:gặp|nói chuyện|người thật|gọi (?:lại|cho))\b", re.I)
+
+
+def cau_chua_biet(khach_nhan, ly_do, la_nhom):
+    """Câu hỏi thiếu thông tin để gửi về app, đã bỏ tên người gửi và thẻ @bot; "" nếu nhân viên được báo vì việc khác."""
+    x = unicodedata.normalize("NFC", khach_nhan)
+    if la_nhom:
+        x = x.split(": ", 1)[-1]
+        x = re.sub(r"^@[^\n]*\n", "", x)
+    x, ly = " ".join(x.split()), unicodedata.normalize("NFC", ly_do)
+    khac = any(MAC_CA.search(t) or GAP_NGUOI.search(t) for t in (x, ly))
+    bao_loi = not CAU_HOI.search(x) and (LOI_HANG.search(x) or LOI_HANG.search(ly))
+    return "" if khac or bao_loi or tim_sdt(x) else x
 
 
 def moi_xin_bot(khach_da_nhan, ly_do):
@@ -233,6 +248,7 @@ def mo_db(duong_dan=None):
             nhu_cau TEXT, luc TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
             UNIQUE (chat_id, sdt));
         CREATE TABLE IF NOT EXISTS tam_dung (chat_id TEXT PRIMARY KEY, den REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS bao_so (chat_id TEXT NOT NULL, sdt TEXT NOT NULL, nhu_cau TEXT NOT NULL, PRIMARY KEY (chat_id, sdt));
         CREATE TABLE IF NOT EXISTS moc (khoa TEXT PRIMARY KEY, luc REAL NOT NULL);
         """
     )
@@ -360,6 +376,22 @@ def luu_khach(db, chat_id, ten, sdt, nhu_cau):
     return {"ok": True}
 
 
+def bao_khach_de_so(db, chat_id, ten, sdt, nhu_cau):
+    """Báo nhân viên khách vừa để lại số (CR-094). Cùng số, cùng nhu cầu thì chỉ báo một lần. True nếu nhân viên đã có tin."""
+    so, khoa = tim_sdt(str(sdt)), " ".join(str(nhu_cau).lower().split())
+    row = db.execute("SELECT nhu_cau FROM bao_so WHERE chat_id = ? AND sdt = ?", (chat_id, so)).fetchone()
+    if row and row[0] == khoa:
+        return True
+    staff = os.getenv("STAFF_CHAT_ID", "").strip()
+    if not staff or not gui_tin(staff, f"Khách để lại số điện thoại\nTên: {ten}\nSố: {so}\nNhu cầu: {nhu_cau or 'chưa rõ'}\n"
+                                       f"chat_id: {chat_id}\nTrả lời: /tl {chat_id} <nội dung>"):
+        log.error("Chưa báo được nhân viên khách để lại số")
+        return False
+    with db:
+        db.execute("INSERT OR REPLACE INTO bao_so VALUES (?, ?, ?)", (chat_id, so, khoa))
+    return True
+
+
 def chuyen_nhan_vien(chat_id, ten_khach, ly_do):
     staff = os.getenv("STAFF_CHAT_ID", "").strip()
     if not staff:
@@ -377,7 +409,10 @@ def chay_tool(db, chat_id, ten_khach, ten_tool, tham_so):
     try:
         args = json.loads(tham_so or "{}")
         if ten_tool == "luu_khach":
-            return luu_khach(db, chat_id, args.get("ten", ""), args["sdt"], args.get("nhu_cau", ""))
+            kq = luu_khach(db, chat_id, args.get("ten", ""), args["sdt"], args.get("nhu_cau", ""))
+            if kq["ok"]:
+                kq["da_bao_nhan_vien"] = bao_khach_de_so(db, chat_id, args.get("ten") or ten_khach, args["sdt"], args.get("nhu_cau", ""))
+            return kq
         if ten_tool == "chuyen_nhan_vien":
             return chuyen_nhan_vien(chat_id, ten_khach, args["ly_do"])
         if ten_tool == "tra_hang" and kamy.co_kamy():
@@ -404,7 +439,14 @@ def doc_shop_md():
         return "(chưa có thông tin)"
 
 
-def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
+def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None, ly_do_bao=None):
+    """ly_do_bao: danh sách nhận lý do mỗi lần cần tới nhân viên."""
+    ly_do_bao = [] if ly_do_bao is None else ly_do_bao
+
+    def bao(ly_do):
+        ly_do_bao.append(ly_do)
+        return chuyen_nhan_vien(chat_id, ten_khach, ly_do)["ok"]
+
     quy_tac, tools = QUY_TAC, TOOLS
     if kamy.co_kamy():
         quy_tac = QUY_TAC.replace(CHI_SHOP, CHI_SHOP[:-1] + " và kết quả tra_hang.") + QUY_TAC_KAMY
@@ -441,18 +483,18 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
                     cau_cho_gui = text
                     messages += [tra_loi, {"role": "user", "content": NHAC_BAO_LOI}]
                     continue
-                if chuyen_nhan_vien(chat_id, ten_khach, f"Khách báo hàng lỗi: {khach_nhan[:300]}")["ok"]:
+                if bao(f"Khách báo hàng lỗi: {khach_nhan[:300]}"):
                     return cau_cho_gui + ("" if "nhân viên" in cau_cho_gui.lower() else DA_BAO_THEM)
                 return TRA_LOI_XIN_SDT_LOI_NHOM if la_nhom else TRA_LOI_XIN_SDT_LOI
             hua = co_hua(cau_cho_gui or text)
             if not (hua or da_bao or cau_cho_gui) and THIEU.search(unicodedata.normalize("NFC", text)):
-                if not da_goi_nhan_vien and chuyen_nhan_vien(chat_id, ten_khach, f"Bot chưa có thông tin. Khách nhắn: {khach_nhan[:300]}")["ok"]:
+                if not da_goi_nhan_vien and bao(f"Bot chưa có thông tin. Khách nhắn: {khach_nhan[:300]}"):
                     return text + HEN_BAO_LAI
                 return text + (XIN_SDT_THEM_NHOM if la_nhom else XIN_SDT_THEM)
             if da_bao or not (hua or "nhân viên" in text.lower()):
                 return cau_cho_gui or text
             if cau_cho_gui or da_goi_nhan_vien:  # đã nhắc mà vẫn chưa báo, hoặc đã gọi mà tin không tới
-                if not hua or (not da_goi_nhan_vien and chuyen_nhan_vien(chat_id, ten_khach, f"Bot hẹn báo lại. Khách nhắn: {khach_nhan[:300]}")["ok"]):
+                if not hua or (not da_goi_nhan_vien and bao(f"Bot hẹn báo lại. Khách nhắn: {khach_nhan[:300]}")):
                     return cau_cho_gui or text
                 return TRA_LOI_XIN_SDT_NHOM if la_nhom else TRA_LOI_XIN_SDT
             cau_cho_gui = text
@@ -469,8 +511,10 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
             else:
                 kq = chay_tool(db, chat_id, ten_khach, fn["name"], fn.get("arguments"))
                 da_goi_nhan_vien = da_goi_nhan_vien or la_bao
+                if la_bao:
+                    ly_do_bao.append(_ly_do(fn.get("arguments")))
             log.info("Tool %s: ok=%s", fn["name"], kq["ok"])
-            da_bao = da_bao or (la_bao and kq["ok"])
+            da_bao = da_bao or (la_bao and kq["ok"]) or kq.get("da_bao_nhan_vien", False)
             messages.append({
                 "role": "tool",
                 "tool_call_id": call["id"],
@@ -578,10 +622,15 @@ def xu_ly(db, su_kien):
             khong_tra_loi(db, chat_id, ten_khach, text, c)
         return
 
+    ly_do_bao = []
     if la_chu:
         goi_zalo("sendChatAction", {"chat_id": chat_id, "action": "typing"})
         try:
-            tra_loi = soan_tra_loi(db, chat_id, ten_khach, la_nhom, c)
+            tra_loi = soan_tra_loi(db, chat_id, ten_khach, la_nhom, c, ly_do_bao)
+            sdt = tim_sdt(text)
+            if sdt and not db.execute("SELECT 1 FROM khach WHERE chat_id = ? AND sdt = ?", (chat_id, sdt)).fetchone():
+                luu_khach(db, chat_id, ten_khach, sdt, text)  # AI quên lưu
+                bao_khach_de_so(db, chat_id, ten_khach, sdt, text)
         except ai.LoiAI as e:
             log.error("Dùng câu trả lời dự phòng: %s", e)
             tra_loi = tra_loi_du_phong(
@@ -590,6 +639,9 @@ def xu_ly(db, su_kien):
         tra_loi = (c["noi"].get("anh") if c else "") or TRA_LOI_KHONG_PHAI_CHU
     if gui_tin(chat_id, tra_loi):
         ghi_tin(db, chat_id, "assistant", tra_loi)
+    cau = ly_do_bao and cau_chua_biet(text, ly_do_bao[-1], la_nhom)
+    if cau:
+        cauhinh.bao_cau_hoi(cau, "" if ly_do_bao[-1].startswith("Bot ") else ly_do_bao[-1])
 
 
 def nhan_va_xu_ly(db):

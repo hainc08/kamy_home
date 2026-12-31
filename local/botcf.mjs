@@ -104,6 +104,26 @@ export function cfBot(doc) {
   return { v: doc.v, data: { ...x, shop: SHOP_O.filter((o) => shop?.[o.k]).map((o) => ({ t: o.t, d: shop[o.k], ...(o.k === "khuyenMai" && kmDen ? { den: kmDen } : {}) })) }, soDo: soDoBot(soDo) };
 }
 
+/*
+ * Câu bot chưa trả lời được (CR-094): nhóm botq, mỗi câu một bản { h: câu khách hỏi gần nhất, ly: bot ghi, lan: số lần, dau, at: lần đầu, gần nhất }.
+ * Không giữ tên, số điện thoại, mã chat của khách. Chỉ server ghi; Admin, Chủ shop xem qua /api/botcauhinh.
+ */
+export const CQ_MAX = 200;
+const cqChu = (s) => (typeof s === "string" ? s : "").normalize("NFC").replace(/(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){8,10}(?!\d)/g, "[số điện thoại]").replace(/\s+/g, " ").trim().slice(0, 300);
+const cqDem = (s) => s.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").replace(/(?:^|\s)(?:ạ|dạ|em|shop|ơi|nhé|nhỉ|vậy|với|ad)(?=\s|$)/gu, " ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim();
+function cqId(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return "q" + (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+/** Các lệnh ghi khi bot báo một câu: cộng vào câu giống nó, đầy thì bỏ câu ít người hỏi và cũ nhất. Câu rỗng trả []. */
+export function cqGop(ds, h, ly, at) {
+  const cau = cqChu(h), k = cqDem(cau); if (!k) return [];
+  const id = cqId(k), cu = ds?.[id], ops = [{ kind: "set", c: "botq", id, data: { h: cau, ly: cqChu(ly) || cu?.ly || "", lan: (cu?.lan || 0) + 1, dau: cu?.dau || at, at } }];
+  const L = Object.entries(ds || {}); if (cu || L.length < CQ_MAX) return ops;
+  L.sort(([, x], [, y]) => x.lan - y.lan || x.at - y.at);
+  return [...L.slice(0, L.length - CQ_MAX + 1).map(([i]) => ({ kind: "del", c: "botq", id: i })), ...ops];
+}
+/** Danh sách cho màn cài đặt: nhiều người hỏi đứng trước, rồi tới mới nhất. */
+export const cqDs = (ds) => Object.entries(ds || {}).map(([id, x]) => ({ id, ...x })).sort((x, y) => y.lan - x.lan || y.at - x.at);
+export const cqXoa = (ds, ids) => [...new Set(Array.isArray(ids) ? ids : [])].filter((i) => typeof i === "string" && Object.hasOwn(ds || {}, i)).map((id) => ({ kind: "del", c: "botq", id }));
+
 /** Bản ghi mới từ bản đang lưu: tăng phiên bản, đẩy bản cũ vào danh sách khôi phục. */
 export function cfMoi(cu, data, { uid, name }, at) {
   const L = cu ? [{ v: cu.v, data: cu.data, at: cu.at, byName: cu.byName }, ...(cu.cu || [])].slice(0, CU_MAX) : [];

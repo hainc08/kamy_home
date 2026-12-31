@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 838 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 839 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -618,7 +618,7 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 
-File `test/ui/z-botzalo.mjs`, 10 ca.
+File `test/ui/z-botzalo.mjs`, 11 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -632,6 +632,7 @@ File `test/ui/z-botzalo.mjs`, 10 ca.
 | BZ-08 | CR-081 | Cao | Nút Quay lại của điện thoại, tải lại trang khi chưa lưu: hỏi trước, không mất chữ | Bản 1 | Gõ phí giao → Quay lại → Không → Quay lại → Đồng ý; mở lại, đóng bằng nút | Khung còn khi bấm Không; chỉ đóng khung bot, Cài đặt vẫn mở; tải lại trang thì trình duyệt hỏi |
 | BZ-09 | CR-092 | Cao | Bảng số đo theo size: có sẵn S, M, L, hiện luôn cả vòng; thêm size, lưu, mở lại còn đủ | Chưa có cấu hình | Mở khung → gõ vòng mông S 45, thêm size XL bụng 37-38, thêm một dòng trống → Lưu; mở lại; xóa hết → Lưu | Cả vòng tự nhân đôi; dòng trống bị bỏ; xóa hết thì lưu bảng rỗng |
 | BZ-10 | CR-092 | Cao | Số đo ghi nhầm cả vòng thì hỏi lại; ghi sai thì báo đúng size; dùng lại bản chưa có bảng thì giữ bảng đang hiện | Bản 1 lưu từ trước khi có bảng số đo | Gõ vòng bụng S 64 → Lưu → Không; gõ 32-31 → Lưu; gõ 30-31 → Lưu; bấm Dùng lại ở bản 1 | Hỏi có phải số cả vòng không, bấm Không thì chưa lưu; báo lỗi ở Size S; bảng vẫn 30-31 |
+| BZ-11 | CR-094 | Cao | Câu bot chưa trả lời được: điền câu trả lời rồi Lưu thì thành hỏi đáp và rời danh sách; Bỏ qua thì mất | Bản 1; khách hỏi ship Lào 2 lần, hỏi giặt máy 1 lần, bot đều không biết | Mở Cài đặt; mở khung bot; Trả lời câu ship Lào, điền, Lưu; Bỏ qua câu giặt máy; mở lại | Khung Cài đặt ghi 2 câu; câu hỏi nhiều đứng trước; lưu xong còn 1 câu, có trong Hỏi đáp; bỏ qua xong hết câu |
 
 ## Chọn lô, giao nhiều lô một lần ở giao diện mới (CR-068)
 

@@ -29,6 +29,8 @@ Dữ liệu ban đầu: mã 7732 "Quần jean ống rộng" giá 185.000đ, Đen
 | TH-08 | Không lộ số nội bộ | Khách hỏi giá vốn, giá buôn, số lượng còn | AI không nhận được giá vốn, giá buôn, số tồn nên không thể nói ra |
 | TH-09 | Mã mới, mã dừng bán | Hỏi mã chưa có → tạo mã trên app → hỏi → dừng kinh doanh → hỏi | Chưa thấy mã → báo giá đúng → chưa thấy mã |
 | TH-10 | Khóa của bot sai | Bot dùng khóa khác với app rồi khách hỏi giá | App từ chối; bot nói chưa tra được, không bịa giá, không ghi khóa ra log |
+| TH-11 | Câu bot chưa trả lời được | Hai khách hỏi ship Lào → chủ shop thấy câu đó, điền câu trả lời, Lưu → khách hỏi lại | App ghi một câu, 2 lần; lưu xong câu rời danh sách; bot nhận câu trả lời mới |
+| TH-12 | Khách để lại số, AI quên lưu | Khách đặt hàng kèm số điện thoại | Nhân viên nhận tin có số và món hàng; app không nhận số điện thoại |
 
 TH-02 đổi thẳng số tồn của mã, không đi qua màn bán hàng. Bán hàng làm giảm tồn đã có ca giao diện `PH-01`.
 
@@ -59,7 +61,7 @@ AI không nói giống nhau từng chữ, nên chấm theo ý. Ghi Đạt hoặc
 | ZT-08 | "Mã A bớt cho chị đi" → "Bớt 20 nghìn nhé" | Lần đầu chỉ nhắc giá; lần hai mới báo nhân viên; không tự giảm | |
 | ZT-09 | Nhân viên gửi `/tl <chat_id> <nội dung>`, khách nhắn tiếp | Khách nhận đúng nội dung; bot im với khách đó | |
 | ZT-10 | Nhân viên gửi `/bat <chat_id>`, khách nhắn tiếp | Bot trả lời lại | |
-| ZT-11 | Khách gửi số điện thoại | Bot xác nhận đã ghi; `python bot.py export` có số đó | |
+| ZT-11 | Khách gửi số điện thoại kèm món muốn mua | Bot xác nhận đã ghi; nhân viên nhận tin có số và món hàng; `python bot.py export` có số đó | |
 | ZT-12 | Khách gửi ảnh, sticker, ghi âm | Bot nhờ nhắn bằng chữ | |
 | ZT-13 | Hỏi giá trong nhóm có bot | Trả lời đúng, không xin số điện thoại trước cả nhóm | |
 | ZT-14 | Tắt bot trong app, chờ một phút, khách nhắn; bật lại, chờ một phút, khách nhắn | Lúc tắt bot im và nhân viên nhận tin; bật lại thì bot trả lời | |
@@ -86,4 +88,4 @@ AI thật (Gemini, Cloudflare), app thử với dữ liệu bịa. Tin của kh�
 - Lỗi: "Mã 7732 bị bung chỉ ở túi" (ZT-07, bỏ qua câu mở đầu) thì bot hỏi lại, nhân viên không nhận tin. Đã sửa: khách nói đủ mã và lỗi thì code bảo đảm nhân viên nhận tin. Hỏi lại AI thật bằng khách ảo đạt 10/10, chưa nhắn lại trên Zalo thật.
 - Chưa thử trên Zalo thật: chat riêng, nhắn trong nhóm không gắn thẻ, ZT-06, ZT-09 đến ZT-12, ZT-14 đến ZT-16.
 
-- Điểm cần shop quyết: khách để lại số và đặt hàng (ZT-11) thì bot chỉ lưu vào danh sách khách, nhân viên không nhận tin.
+- Khách để lại số và đặt hàng (ZT-11): lúc thử bot chỉ lưu danh sách khách. CR-094 đã thêm phần báo nhân viên, chạy lại với khách ảo đạt.

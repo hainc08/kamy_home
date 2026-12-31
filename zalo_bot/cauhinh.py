@@ -204,6 +204,19 @@ def loi_nhac(c, hom_nay):
     return "\n\n".join(phan + [CHOT_AN_TOAN])
 
 
+def bao_cau_hoi(cau, ly_do):
+    """Gửi câu bot chưa trả lời được về app để shop điền câu trả lời (CR-094). Hỏng thì thôi, nhân viên đã nhận tin riêng."""
+    if not kamy.co_kamy():
+        return
+    try:
+        r = requests.post(_dia_chi("/api/bot/cauhoi"), json={"h": cau[:300], "ly": ly_do[:300]},
+                          headers=_khoa(), timeout=5, allow_redirects=False)
+        if r.status_code != 200:
+            log.warning("Gửi câu chưa trả lời được: HTTP %s", r.status_code)
+    except (requests.RequestException, ValueError) as e:
+        log.warning("Gửi câu chưa trả lời được: %s", type(e).__name__)
+
+
 def bao(ten, ai, loi, tin):
     """Báo trạng thái về app, tối đa một lần mỗi 60 giây. Hỏng thì thôi."""
     if not kamy.co_kamy() or (_nho["bao"] is not None and time.time() - _nho["bao"] < GIAY_TAI_LAI):

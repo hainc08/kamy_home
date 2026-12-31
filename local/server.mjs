@@ -61,7 +61,7 @@ import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
-import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi } from "./botcf.mjs";
+import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDs, cqXoa } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -301,9 +301,10 @@ const canAssign = (u) => isMember(u) && (u.owner || hasRight(u, "j_give")) && (c
 const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
 const BOTCF = "botcf"; // cấu hình bot Zalo (CR-081): không gửi cho máy nào, kể cả Admin; đọc ghi qua /api/botcauhinh
-const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, BOTCF, ...JOB_COLLS]);
+const BOTQ = "botq"; // câu bot chưa trả lời được (CR-094): cùng luật xem với botcf
+const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, BOTCF, BOTQ, ...JOB_COLLS]);
 function canRead(u, c, id) {
-  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS || c === BOTCF) return false;
+  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS || c === BOTCF || c === BOTQ) return false;
   if (c === "logs") return canManageStaff(u); // có giá vốn: người khác xem qua /api/slips đã lọc quyền
   return !OWNER_ONLY.has(c) || u.owner;
 }
@@ -343,7 +344,7 @@ async function dropSessions(key) {
 /* ---------- lịch sử thay đổi ----------
    Mỗi lần ghi thành công ghi một dòng: ai, lúc nào, nút đã bấm (shim gửi kèm), thêm/sửa/xóa bản nào, trường nào đổi từ gì sang gì.
    Bỏ các bảng ghi tự động (đã đọc, giờ mở app, nhật ký xóa...) và các trường chỉ là dấu thời gian. */
-const AUDIT_SKIP = new Set([AUDIT, "reads", "nreads", "meta", "members", "notifs", "logs", "chat", "backups", "secure"]);
+const AUDIT_SKIP = new Set([AUDIT, "botq", "reads", "nreads", "meta", "members", "notifs", "logs", "chat", "backups", "secure"]);
 const AUDIT_IGNORE = new Set(["updatedAt", "editedAt", "seenAt", "by", "byName", "hist", "ed", "_t"]);
 // Một dòng hàng rút gọn: chỉ các trường đơn (mã, màu, size, số lượng, giá...), bỏ danh sách con.
 const pickRow = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && typeof v !== "object" && v !== "").slice(0, 20)
@@ -828,7 +829,7 @@ async function botcfApi(req, b, whoNow) {
   const act = withTicket(req, b.act, !!cu, BOTCF); if (!act) throw new Deny(428, "ticket");
   if (!("soDo" in x.data) && cu?.data?.soDo) x.data.soDo = cu.data.soDo; // trang mở từ trước, bản cũ chưa có bảng số đo: giữ bảng đang lưu (CR-092)
   const data = cfMoi(cu, x.data, { uid: u.uid, name: displayName(u) }, Date.now());
-  okWrite(await writeMany([{ kind: "set", c: BOTCF, id: "khach", data }], u, act));
+  okWrite(await writeMany([{ kind: "set", c: BOTCF, id: "khach", data }, ...cqXoa(db[BOTQ], b.xong)], u, act)); // xong: câu chưa trả lời được vừa điền câu trả lời (CR-094)
   return { ok: true, v: data.v, nhac: cfNhac(x.data, db.products), ...(act[USED] ? { why: true } : {}) };
 }
 /* ---------- chấm công, lương nhân viên (CR-077, luong.mjs) ---------- */
@@ -2719,6 +2720,16 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true, v: x.v });
     }
 
+    // Bot báo câu chưa trả lời được (CR-094)
+    if (p === "/api/bot/cauhoi") {
+      const khoa = process.env.KAMY_BOT_TOKEN || "";
+      if (khoa.length < 32 || req.method !== "POST") return send(res, 404, { error: "not-found" });
+      if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
+      let b; try { b = await jsonBody(req, 8192); } catch (e) { return send(res, e.message === "too_large" ? 413 : 400, { error: "bad-request" }); }
+      const w = await xfSerial(async () => { const ops = cqGop(db[BOTQ], b?.h, b?.ly, Date.now()); return ops.length ? writeMany(ops, { uid: "bot" }, {}) : { status: 400, error: "bad-request" }; });
+      return w?.error ? send(res, w.status, { error: w.error }) : send(res, 200, { ok: true });
+    }
+
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });
     if (p === "/vai" || p.startsWith("/vai/")) return await vai.route(req, res, url, !!whoAny(req));
 
@@ -3074,8 +3085,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/botcauhinh") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
-      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O, sd: SO_DO_GOC }); }
+      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O, sd: SO_DO_GOC, cq: cqDs(db[BOTQ]) }); }
       if (req.method === "POST") { const b = await jsonBody(req, 1e6); return send(res, 200, await xfSerial(() => botcfApi(req, isObj(b) ? b : {}, () => { still(); return u; }))); }
+    }
+    if (req.method === "POST" && p === "/api/botcauhinh/boqua") {
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      const b = await jsonBody(req, 2048);
+      await xfSerial(async () => { still(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied"); const ops = cqXoa(db[BOTQ], [b?.id]); if (ops.length) okWrite(await writeMany(ops, u, {})); });
+      return send(res, 200, { ok: true });
     }
     if (req.method === "POST" && p === "/api/luong") {
       const b = await jsonBody(req, 1e6);

@@ -29,8 +29,9 @@
 #kpbot .bzbao{border-left:3px solid #b3261e;padding:4px 0 4px 12px;flex:1 1 100%;font-size:15px}#kpbot .bzbao.ok{border-color:#176637}#kpbot .bzbao .btn{margin:6px 0 0}
 #kpbot details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#kpbot .bzcu{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}#kpbot .bzcu span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
 #kpbot .bzs{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 52px;gap:4px 8px;align-items:center;margin-top:8px}#kpbot .bzs>span{font-weight:600;font-size:14px}#kpbot .bzs small{grid-column:2/-1;font-size:14px;color:var(--mut);min-height:18px}#kpbot .bzs .in{padding-left:10px;padding-right:6px}#kpbot .bzs .btn{padding-left:4px;padding-right:4px}
+#kpbot .bzcq{flex-wrap:wrap}#kpbot .bzcq span{flex:1 1 220px}#kpbot .bzcq small{display:block;font-size:13px;color:var(--mut)}
 #kpbot ul{margin:4px 0 0;padding-left:20px;font-size:15px}
-@media(max-width:640px){#kpbot{padding:0}#kpbot .kpbox{height:100%;max-height:100%;border-radius:0!important}#kpbot .bzf .btn{flex:1}}`;
+@media(max-width:640px){#kpbot{padding:0}#kpbot .bzcq span{flex-basis:100%}#kpbot .kpbox{height:100%;max-height:100%;border-radius:0!important}#kpbot .bzf .btn{flex:1}}`;
   document.head.appendChild(css);
 
   /* ---------- gọi server ---------- */
@@ -45,10 +46,25 @@
   /* ---------- khung trong Cài đặt ---------- */
   function nut() {
     if (!duoc()) return "";
-    setTimeout(async () => { let t; try { const x = await doc(); t = trangThai(x)[0] + (x.data && !x.data.on ? ". Bot đang tắt" : ""); } catch (e) { t = e.message; } const n = document.querySelector("#kpbotnut [data-tt]"); if (n) n.textContent = t; }, 0);
+    setTimeout(async () => { let t; try { const x = await doc(); t = trangThai(x)[0] + (x.data && !x.data.on ? ". Bot đang tắt" : "") + (x.cq?.length ? `. ${so(x.cq.length)} câu bot chưa trả lời được` : ""); } catch (e) { t = e.message; } const n = document.querySelector("#kpbotnut [data-tt]"); if (n) n.textContent = t; }, 0);
     return '<div class="sec" id="kpbotnut"><h3>Bot Zalo</h3><div class="hint" style="margin:0 0 8px">Bot trả lời khách trên Zalo. <span data-tt></span></div><button type="button" class="btn g" data-kpbot data-nopin>Cài đặt bot</button></div>';
   }
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-kpbot]")) mo(); });
+
+  /* ---------- câu bot chưa trả lời được (CR-094) ---------- */
+  const CQ_HIEN = 10;
+  function veCq() {
+    const w = $("[data-cq]"), dang = new Set(S.L.map((q) => q.tu)), L = (S.x.cq || []).filter((q) => !dang.has(q.id)), het = S.cqHet || L.length <= CQ_HIEN;
+    w.innerHTML = `<h3>Câu bot chưa trả lời được${L.length ? ` (${so(L.length)})` : ""}</h3>` + (L.length ? `<p class="hint">Bấm Trả lời, điền câu trả lời rồi Lưu, từ đó bot tự trả lời. Câu hỏi riêng về một mã (chiều dài, chất vải) thì điền ở ô Thông số của mã đó rồi bấm Bỏ qua.</p>`
+      + L.slice(0, het ? L.length : CQ_HIEN).map((q) => `<div class="bzcu bzcq"><span>${h(q.h)}<small>${q.lan > 1 ? so(q.lan) + " lần, gần nhất " : ""}${luc(q.at)}${q.ly ? " · Bot ghi: " + h(q.ly) : ""}</small></span><button type="button" class="btn g s" data-bz="cqtl" data-id="${h(q.id)}" data-nopin aria-label="Trả lời câu ${h(q.h)}">Trả lời</button><button type="button" class="btn g s" data-bz="cqbo" data-id="${h(q.id)}" data-nopin aria-label="Bỏ qua câu ${h(q.h)}">Bỏ qua</button></div>`).join("")
+      + (het ? "" : `<div class="bzn"><button type="button" class="btn g" data-bz="cqhet" data-nopin>Xem cả ${so(L.length)} câu</button></div>`) : '<p class="hint">Chưa có câu nào. Khi bot thiếu thông tin và phải báo nhân viên, câu khách hỏi sẽ hiện ở đây.</p>');
+  }
+  async function boQuaCq(id) {
+    const me = S, q = (me.x.cq || []).find((x) => x.id === id); if (!q || !(await hoi(`Bỏ câu “${h(q.h.slice(0, 80))}” khỏi danh sách? Khách hỏi lại thì câu này hiện lại.`, "Bỏ qua"))) return;
+    let ok = false; try { ok = (await fetch("/api/botcauhinh/boqua", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })).ok; } catch { }
+    if (S !== me || !song()) return; if (!ok) { me.bao = { t: "Chưa bỏ được câu này, thử lại sau" }; return veChan(); }
+    me.x.cq = me.x.cq.filter((x) => x.id !== id); veCq();
+  }
 
   /* ---------- hộp sửa ---------- */
   let S = null; // { x: server trả về, L: hỏi đáp đang sửa, goc: nội dung lúc mở hoặc lúc lưu, bao, ban: đang gửi, el }
@@ -76,12 +92,13 @@ ${oTich("theoGio", "Chỉ hoạt động theo giờ", !!d.gio)}<div data-gio${d.
 <h3>Thông tin shop</h3><p class="hint">Ô nào để trống, bot nói là chưa có thông tin và báo nhân viên. Không cần ghi giá mã hàng: bot tra giá trong app.</p>
 ${S.x.o.map((o) => (o.g !== nhom ? `<h4>${h((nhom = o.g))}</h4>` : "") + oChu("shop." + o.k, o.t, d.shop[o.k] || "", o.max, o.k === "bangSize" ? "Cách chọn size, VD: 45-50 kg mặc size M. Vòng bụng, vòng mông ghi ở Số đo theo size" : "", o.max > 1000 ? 4 : 1) + (o.k === "khuyenMai" ? `<label class="bzo"><span>Khuyến mãi đến hết ngày</span><input class="in" type="date" data-o="kmDen" value="${h(d.kmDen)}"><small>Hết ngày này bot tự thôi nhắc khuyến mãi. Để trống là không có hạn.</small></label>` : "")).join("")}
 <h3>Số đo theo size</h3><p class="hint">Đặt quần phẳng, đo ngang một mặt, tính bằng cm. Bot tự nhân đôi thành cả vòng. Dùng cho mã có chữ quần hoặc chân váy trong tên. Chiều dài ghi ở ô Thông số của từng mã.</p><div data-sd>${veSd()}</div><div class="bzn"><button type="button" class="btn g" data-bz="sdthem" data-nopin>Thêm size</button></div>
+<div data-cq></div>
 <h3>Hỏi đáp</h3><p class="hint">Câu khách hay hỏi và cách bot trả lời. Tối đa 50 câu.</p><div data-hoi>${veHoi()}</div><div class="bzn"><button type="button" class="btn g" data-bz="them" data-nopin>Thêm câu hỏi</button></div>
 <h3>Cách nói</h3>${NOI.map(([k, t, max, ph]) => oChu("noi." + k, t, d.noi[k] || "", max, ph)).join("")}
 <h3>Nhân viên</h3><label class="bzo"><span>Nhân viên trả lời khách xong, bot im trong</span><select class="in" data-o="imPhut">${im.map(([n, t]) => `<option value="${n}"${n === d.imPhut ? " selected" : ""}>${t}</option>`).join("")}</select></label>
 ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint">Người nhận tin của bot hiện đặt ở máy chạy bot.</p>
 <h3>Quy tắc bot luôn theo</h3><p class="hint">Có sẵn trong bot, không sửa ở đây.</p><ul>${AN.map((t) => `<li>${t}</li>`).join("")}</ul><div data-cu></div>`;
-    dem(); veTT();
+    dem(); veTT(); veCq();
   }
   function veTT() {
     const [a, b] = trangThai(S.x); $("[data-bz-tt]").innerHTML = `<b>${h(a)}</b>${h(b)}`;
@@ -93,12 +110,12 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     $(".bzf").innerHTML = `${bao ? `<div class="bzbao${bao.ok ? " ok" : ""}" role="alert">${h(bao.t)}${bao.moi ? '<br><button type="button" class="btn g s" data-bz="de" data-nopin>Lưu bản của tôi</button> <button type="button" class="btn g s" data-bz="moi" data-nopin>Xem bản mới</button>' : ""}</div>` : ""}<p>${x.v ? `Bản ${x.v}, ${luc(x.at)}${x.byName ? ", " + h(x.byName) : ""}` : "Chưa lưu lần nào"}</p><button type="button" class="btn" data-bz="luu" data-nopin${ban ? " disabled" : ""}>${ban ? "Đang lưu…" : "Lưu"}</button>`;
   }
   const v = (k) => $(`[data-o="${k}"]`), chu = (k) => v(k).value.trim();
-  const docHoi = () => { S.L = S.L.map((q, i) => ({ h: v(`hd.${i}.h`).value, d: v(`hd.${i}.d`).value, on: v(`hd.${i}.on`).checked })); };
+  const docHoi = () => { S.L = S.L.map((q, i) => ({ ...(q.tu ? { tu: q.tu } : {}), h: v(`hd.${i}.h`).value, d: v(`hd.${i}.d`).value, on: v(`hd.${i}.on`).checked })); };
   const docSd = () => { S.SD = S.SD.map((q, i) => ({ size: v(`sd.${i}.size`).value, bung: v(`sd.${i}.bung`).value, mong: v(`sd.${i}.mong`).value })); };
   function docO() {
     docHoi(); docSd();
     return { on: v("on").checked, gio: v("theoGio").checked ? { tu: chu("gio.tu"), den: chu("gio.den"), ngoai: $('[data-o="ngoai"]:checked').value } : null, shop: Object.fromEntries(S.x.o.map((o) => [o.k, chu("shop." + o.k)])), kmDen: chu("kmDen"),
-      hoiDap: S.L.map((q) => ({ ...q, h: q.h.trim(), d: q.d.trim() })), noi: Object.fromEntries([...NOI.map(([k]) => k), "ngoaiGio"].map((k) => [k, chu("noi." + k)])), imPhut: +v("imPhut").value, chuyenThem: chu("chuyenThem"),
+      hoiDap: S.L.map((q) => ({ h: q.h.trim(), d: q.d.trim(), on: q.on !== false })), noi: Object.fromEntries([...NOI.map(([k]) => k), "ngoaiGio"].map((k) => [k, chu("noi." + k)])), imPhut: +v("imPhut").value, chuyenThem: chu("chuyenThem"),
       soDo: S.SD.filter((q) => !sdTrong(q)).map((q) => ({ size: q.size.trim(), bung: q.bung.trim(), mong: q.mong.trim() })) };
   }
   const doi = () => JSON.stringify(docO()) !== S.goc, giuGoc = () => { S.goc = JSON.stringify(docO()); };
@@ -112,7 +129,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     if (S.ban) return; docHoi(); docSd();
     if (S.L.some((q) => !q.h.trim() && !q.d.trim())) { S.L = S.L.filter((q) => q.h.trim() || q.d.trim()); veLaiHoi(); } // câu bỏ trống cả hai ô
     if (S.SD.some(sdTrong)) { S.SD = S.SD.filter((q) => !sdTrong(q)); veLaiSd(); }
-    const me = S, to = S.SD.filter((q) => [...sdSo(q.bung), ...sdSo(q.mong)].some((n) => n > 55)).map((q) => h(q.size.trim())), data = docO(), gui = async () => { const r = await fetch("/api/botcauhinh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: me.x.v, data, act: g(() => window.kpAct(), {}) }) }); return { s: r.status, b: await r.json().catch(() => ({})) }; };
+    const me = S, to = S.SD.filter((q) => [...sdSo(q.bung), ...sdSo(q.mong)].some((n) => n > 55)).map((q) => h(q.size.trim())), data = docO(), xong = S.L.map((q) => q.tu).filter(Boolean), gui = async () => { const r = await fetch("/api/botcauhinh", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: me.x.v, data, xong, act: g(() => window.kpAct(), {}) }) }); return { s: r.status, b: await r.json().catch(() => ({})) }; };
     me.ban = true; me.bao = null; veChan();
     try {
       if (to.length && !(await hoi(`Số đo size ${to.join(", ")} lớn hơn 55 cm, có phải số cả vòng không? Ở đây ghi số đo ngang một mặt, bot tự nhân đôi. Vẫn lưu số này?`, "Đúng là số đo ngang, lưu"))) return;
@@ -125,14 +142,15 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
       if (r.s === 409) { me.bao = { t: r.b.error, moi: true }; return; }
       if (r.s !== 200) { me.bao = { t: r.s === 400 && r.b.error ? r.b.error : r.s === 403 ? "Bạn không có quyền sửa cài đặt bot" : "Chưa lưu được, thử lại sau" }; return; }
       if (r.b.why && window.kpTicket) window.kpTicket.used = Date.now();
-      me.goc = JSON.stringify(data); me.x = { ...me.x, v: r.b.v, data, at: Date.now(), byName: "" };
+      for (const q of me.L) if (xong.includes(q.tu)) delete q.tu;
+      me.goc = JSON.stringify(data); me.x = { ...me.x, cq: (me.x.cq || []).filter((q) => !xong.includes(q.id)), v: r.b.v, data, at: Date.now(), byName: "" };
       me.bao = { ok: true, t: `Đã lưu bản ${r.b.v}.${r.b.nhac?.length ? ` Giá mã ${r.b.nhac.slice(0, 5).join(", ")} lấy từ mã hàng, không cần ghi ở đây.` : ""}` };
       await capNhat(me);
     } catch { me.bao = { t: "Mất mạng, chưa lưu được. Chữ bạn đang gõ vẫn còn." }; } finally { me.ban = false; if (S === me && song()) veChan(); }
   }
   // Làm mới trạng thái, bản trước; không đụng vào ô đang gõ. Người khác vừa lưu thì giữ phiên bản cũ để lần lưu sau được báo.
   async function capNhat(me) {
-    try { const x = await doc(); if (S !== me || !song()) return; if (x.v === me.x.v) me.x = x; else me.x = { ...me.x, tt: x.tt }; veTT(); if (!me.ban) veChan(); } catch { }
+    try { const x = await doc(); if (S !== me || !song()) return; if (x.v === me.x.v) me.x = x; else me.x = { ...me.x, tt: x.tt, cq: x.cq }; veTT(); veCq(); if (!me.ban) veChan(); } catch { }
   }
   async function banMoi() {
     const me = S; let x; try { x = await doc(); } catch (e) { me.bao = { t: e.message, moi: true }; return veChan(); }
@@ -178,9 +196,12 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
       if (k === "cu") { const c = me.x.cu[i]; if (doi() && !(await hoi(`Thay chữ bạn đang gõ bằng bản ${c.v}?`, "Dùng bản " + c.v))) return; veThan(c.data, true); me.bao = { ok: true, t: `Đang xem bản ${c.v}, chưa lưu. Bấm Lưu để dùng lại.` }; veChan(); $(".bzb").scrollTop = 0; return; }
       if (k === "sdthem") { docSd(); if (S.SD.length >= 20) { me.bao = { t: "Bảng số đo tối đa 20 size" }; return veChan(); } S.SD.push({ size: "", bung: "", mong: "" }); veLaiSd(); return v(`sd.${S.SD.length - 1}.size`).focus(); }
       if (k === "sdxoa") { docSd(); S.SD.splice(i, 1); veLaiSd(); return ($(`[data-bz=sdxoa][data-i="${Math.min(i, S.SD.length - 1)}"]`) || $("[data-bz=sdthem]")).focus(); }
+      if (k === "cqhet") { me.cqHet = true; return veCq(); }
+      if (k === "cqbo") return boQuaCq(b.dataset.id);
       docHoi();
+      if (k === "cqtl") { const q = (me.x.cq || []).find((x) => x.id === b.dataset.id); if (!q) return; if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: q.h.slice(0, 200), d: "", on: true, tu: q.id }); veLaiHoi(); veCq(); return v(`hd.${S.L.length - 1}.d`).focus(); }
       if (k === "them") { if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: "", d: "", on: true }); veLaiHoi(); return v(`hd.${S.L.length - 1}.h`).focus(); }
-      if (k === "xoa") { const q = S.L[i]; if ((q.h.trim() || q.d.trim()) && !(await A().ask(`Xóa câu “${h(q.h.trim().slice(0, 80) || "chưa có câu hỏi")}”?`, "Xóa câu này"))) return; docHoi(); S.L.splice(i, 1); return veLaiHoi(); }
+      if (k === "xoa") { const q = S.L[i]; if ((q.h.trim() || q.d.trim()) && !(await A().ask(`Xóa câu “${h(q.h.trim().slice(0, 80) || "chưa có câu hỏi")}”?`, "Xóa câu này"))) return; docHoi(); S.L.splice(i, 1); veCq(); return veLaiHoi(); }
       const j = k === "len" ? i - 1 : i + 1; [S.L[i], S.L[j]] = [S.L[j], S.L[i]]; veLaiHoi(); ($(`[data-bz=${k}][data-i="${j}"]:not(:disabled)`) || v(`hd.${j}.h`)).focus();
     });
   }
