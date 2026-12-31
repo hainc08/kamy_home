@@ -21,7 +21,7 @@ tc("GPC-01", "CR-080", "Cao", "Máy tính: Trang chủ là lưới chia nhóm, c
   const xem = () => p.run(() => ["#gdluoi", "#gdso2", "#q", "#qpin", "#gddb", "#gdds", "#list", "#hgo"].map((s) => T.vis(document.querySelector(s))));
   eq(await xem(), [true, true, true, true, true, false, false, false], "máy tính");
   eq(await p.run(() => new Set(T.qa("#gdluoi section:first-child button").map((b) => Math.round(b.getBoundingClientRect().left))).size), 4, "bốn cột");
-  eq(await p.run(() => Object.fromEntries(T.qa("#gdluoi button:has(em)").map((b) => [b.dataset.k, T.n(b.querySelector("em"))]))), { tp: "2", sx: "9", cat: "3", theu: "1", may: "3", giat: "1", ht: "2" }, "số đỏ");
+  eq(await p.run(() => Object.fromEntries(T.qa("#gdluoi button:has(em)").map((b) => [b.dataset.k, T.n(b.querySelector("em"))]))), { tp: "2", sx: "9", cat: "3", theu: "1", may: "2", giat: "1", ht: "2" }, "số đỏ");
   await doi(p, 768); await p.run(() => T.until(() => T.qa("#gdds>button").length === 16, 4000, "danh sách")); eq(await xem(), [false, false, false, false, true, true, false, false], "768px");
   await doi(p, 1440); await p.run(() => T.sl(600)); eq(await xem(), [true, true, true, true, true, false, false, false], "mở rộng lại");
 });

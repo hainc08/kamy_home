@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 861 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 867 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -386,7 +386,7 @@ File `test/ui/p-ban.mjs`, 28 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| BAN-01 | CR-017 A, CR-047 | Cao | Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô, mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc |
+| BAN-01 | CR-017 A, CR-047 | Cao | Mã 6 màu × 6 size: đủ ô, đủ nút − +, không vuốt ngang | Điện thoại 390 × 844 | Bán hàng, chọn mã | 36 ô size và 6 ô SL tổng (CR-093), mỗi ô có nút −, +, không vuốt ngang; hai màu thấy cùng lúc |
 | BAN-02360in | CR-017 A | Cao | Mã 10 size, màn 360, nhập: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-02360out | CR-017 A | Cao | Mã 10 size, màn 360, bán: đủ size, xuống dòng | Điện thoại rộng 360 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
 | BAN-02390in | CR-017 A | Cao | Mã 10 size, màn 390, nhập: đủ size, xuống dòng | Điện thoại rộng 390 | Chọn mã 10 size | Đủ 10 size đúng thứ tự, không vuốt ngang |
@@ -651,8 +651,8 @@ File `test/ui/z-chonlo.mjs`, 15 ca.
 | NLG-06 | CR-068 | Cao | NVL khai riêng theo màu trừ đúng khâu; xóa rồi khôi phục phiếu giao may thì trừ đúng một lần | Đen thêm 3 chỉ (giao may), Trắng thêm 1 tem (hoàn thiện) | Cắt Đen 10, giao may 10; xóa phiếu giao; khôi phục | Trừ 20 mác, 30 chỉ; xóa thì về đủ; khôi phục trừ lại đúng thế |
 | LO-01a | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (pc) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
 | LO-01b | CR-068 | Cao | Cắt hàng: các lô theo hàng, tích hai lô giao nhà may, phiếu đã điền sẵn (phone) | Ba lô cắt xong: 60, 30, 15 cái | Bấm Cắt hàng; tích hai lô AO-01; bấm Xưởng May; lưu | Phiếu giao có Đen 70, Trắng 20 cho Xưởng May; lô QJ-02 còn ở kho cắt |
-| LO-02 | CR-068 | Cao | Công đoạn: hàng chờ giao đến, tích tất cả rồi bấm tên nhà; không tích thì xem lô của nhà đó | Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25 | Bấm Nhà may; bấm Xưởng May; quay lại, tích tất cả, bấm Xưởng May 2 | Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2 |
-| LO-03 | CR-068 | Cao | Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho | Hai nhà may cùng có hàng chờ giặt | Mở Giặt, tích lô ở hai nhà; xem Giặt A; mở Hoàn thiện | Tích nơi thứ hai thì bỏ nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A |
+| LO-02 | CR-068 | Cao | Công đoạn chỉ có tên các nhà (CR-093): bấm nhà thì xem lô đang cầm; hàng cắt giao từ mục Cắt hàng, tích tất cả rồi bấm tên nhà | Nhà may: 3 lô cắt xong chờ giao, Xưởng May cầm 25 | Bấm Nhà may; bấm Xưởng May; mở Cắt hàng, tích tất cả, bấm Xưởng May 2 | Hiện lô 25 cái; rồi mở phiếu giao 105 cái cho Xưởng May 2 |
+| LO-03 | CR-068 | Cao | Mỗi phiếu một nơi giao; lô giặt có số lô; hoàn thiện mở phiếu nhập kho | Hai nhà may cùng có hàng chờ giặt | Mở Xưởng May tích lô, rồi mở Xưởng May 2; xem Giặt A; mở Hoàn thiện | Sang nơi thứ hai thì bỏ tích nơi thứ nhất; Lô 42; phiếu nhập kho chọn sẵn Hoàn Thiện A |
 | LO-04 | CR-082 | Cao | Tích lô một màu: phiếu chỉ có màu đó, nút chuyển hết không lấy màu khác | AO-01: lô Đen 40; lô Trắng 20 cùng mã AO-01L | Tích lô Đen, giao Xưởng May; bấm nút tất cả hai lần; bấm Hiện cả | Chỉ có Đen 40; bấm Hiện cả thì đủ mã, đủ màu |
 | LO-05 | CR-082 | Cao | Trang chủ › Nhập hàng thành phẩm có bước chọn lô, phiếu chỉ hiện lô đã tích | Hoàn Thiện A cầm Đen 9, Trắng 7 | Bấm Nhập hàng thành phẩm; tích lô Trắng; Mở phiếu nhập kho | Hiện danh sách lô; phiếu chỉ có Trắng |
 | LO-06a | CR-082 | Cao | Mở phiếu từ một mã: mã có tên dài hơn không lọt vào | Kho cắt và Xưởng May có cả AO-01 và AO-01L | Giao từng phần AO-01; Nhà may trả hàng AO-01; gõ ô tìm | Chỉ có AO-01; gõ tìm thì vẫn ra AO-01L |
@@ -1339,6 +1339,19 @@ File `test/ui/z-tong.mjs`, 2 ca.
 | --- | --- | --- | --- | --- | --- | --- |
 | TG-01 | CR-007 quy tắc 1–8 | Cao | Thẻ mã và chi tiết mã hiện Đang làm (đã cắt chưa giao + công đoạn), Tổng thực tế, Chờ cắt để riêng | Kho chính 30; phiếu cắt 50 đã cắt 48, giao May 20; phiếu cắt chờ 70; một phiếu cắt đã xóa 999 | Gõ AO-01 ở trang chủ → xem thẻ → mở chi tiết mã | Thẻ: Kho 30 · Đang làm 48 · Chờ cắt 70 · Tổng thực tế 78, nhắc 28 đã cắt chưa giao; chi tiết có bảng theo màu cộng đúng, phiếu đã xóa không tính |
 | TG-02 | CR-007 nơi hiển thị | Vừa | Ô Gõ mã hàng ở khu sản xuất có dòng gọn; bấm số phiếu cắt mở phiếu | Như TT-01 | Sản xuất → gõ AO-01 ở ô Gõ mã hàng; chi tiết mã → bấm phiếu chờ cắt | Gợi ý có dòng Đang làm 48 · Chờ cắt 70; mở được phiếu cắt |
+
+## Mục 72, 73, 74 của khách (CR-093): ô SL tổng tự cộng size, giá 1 cái trên phiếu chi nhánh, tồn theo màu của cửa hàng chính, màn nơi gia công gọn
+
+File `test/ui/z-tongsize.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TSZ-01 | CR-093 mục 73 | Cao | Bán ở cửa hàng chính: gõ size thì ô tổng tự cộng và khóa, gõ tổng thì khóa size; tồn trừ đúng một lần | Đen S 10, M 12; Trắng SL tổng 30 | Đen S 3, M 2; Trắng gõ tổng 4; lưu | Ô tổng Đen hiện 5; phiếu 9 cái; Đen S 7, M 10; Trắng 26 |
+| TSZ-02 | CR-093 mục 73 | Cao | Bán ở chi nhánh: như cửa hàng chính; hộp Kiểm tra và dòng Mã này có giá 1 cái | Q1: Đen S 10, M 12; Trắng SL tổng 30 | Đen S 3, M 2; Trắng gõ tổng 4; giá 200.000; kiểm tra; lưu | Mã này: 9 cái × 200.000 = 1.800.000 đ; bảng có cột Giá 1 cái; tồn trừ đúng một lần |
+| TSZ-03 | CR-093 mục 73 | Cao | Chi nhánh bán hai màu hai giá: dòng Mã này ghi từng giá | Q1 Đen S 10, Trắng S 10 | Đen 2 giá 200.000, Trắng 1 giá riêng 250.000 | 2 cái × 200.000 + 1 cái × 250.000 = 650.000 đ |
+| TSZ-04 | CR-093 mục 74 | Cao | Thẻ mã ở chi nhánh hiện số từng màu của cửa hàng chính | Cửa hàng chính Đen 22, Trắng 30; Q1 Đen 3 | Mở chi nhánh Q1; bấm vào mã | Thẻ có Chi nhánh: Đen 3 và Cửa hàng chính: Đen 22 · Trắng 30; bên trong có bảng màu, size |
+| TSZ-05a | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (phone) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
+| TSZ-05b | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (pc) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
 
 ## Phiếu nhập bằng tệ, giá vốn theo tỷ giá thực trả (CR-022)
 

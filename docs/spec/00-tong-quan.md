@@ -371,3 +371,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-090 | Giao sang hoàn thiện chia thêm màu khác | `03` (BR-SX-14) |
 | CR-091 | Bật tắt tiêu hao vải/NVL âm, tạo mã từ file Excel mẫu | `03` (BR-SX-15, BR-SX-16) |
 | CR-092 | Hàng cắt tồn đầu kỳ hiện ở Trang chủ, giao đi thì hết ở khu vực cắt | `03` (BR-SX-17) |
+| CR-093 | Ô SL tổng tự cộng size, giá 1 cái, tồn theo màu của cửa hàng chính, màn nơi gia công gọn | `01` (BR-PH-05), `04` (BR-CNR-02), `06` (BR-GM-17, 20) |

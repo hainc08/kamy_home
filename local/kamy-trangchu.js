@@ -39,13 +39,13 @@
     them(ht("out"), "out", "shopping-bag", tenHt("out", "Bán hàng"), nay.length ? `Hôm nay ${vn(nay.length)} đơn bán · ${vn(nay.reduce((a, m) => a + cai(m), 0))} cái` : "Hôm nay chưa có đơn bán", moi(ban)?.at, 0, bam("#hgo>[data-ht=out]"));
     if (!tat("#gprod")) {
       const A = lo(), o = (st) => A.filter((x) => K.MU[x.u]?.stage === st), sl = (X) => vn(X.reduce((a, x) => a + x.q, 0)), F = K.flow();
-      const cho = K.CO.filter((k) => k.status === "open"), cat = A.filter((x) => x.u === "CUT"), xong = o("ht"), sau = F.includes("may") ? "may" : F[1];
+      const cho = K.CO.filter((k) => k.status === "open"), cat = A.filter((x) => x.u === "CUT"), xong = o("ht");
       them(1, "tp", "circle-check", "Nhập hàng thành phẩm", xong.length ? `${vn(xong.length)} phiếu hoàn thiện xong chờ nhập kho (${sl(xong)} cái)` : "Chưa có hàng hoàn thiện chờ nhập kho", lon(xong), xong.length, () => K.nhapTP());
       them(1, "cat", "scissors", K.cdTen("cat"), [cat.length && sl(cat) + " cái cắt xong chờ giao", cho.length && vn(cho.length) + " phiếu chờ cắt"].filter(Boolean).join(" · ") || "Chưa có hàng cắt, chưa có phiếu chờ cắt", lon([...cho, ...cat]), cho.length + cat.length, () => (cat.length ? window.kpLo.noi("CUT") : K.coList()));
       for (const st of F) {
         if (st === "cat") continue;
-        const X = o(st), c = st === sau ? cat : [], n = new Set(X.map((x) => x.u)).size, noi = NOI[st] || "nơi " + K.cdTen(st).toLowerCase();
-        them(1, st, IC[st] || "sparkles", K.cdTen(st), [c.length && `${vn(c.length)} phiếu cắt xong chờ giao (${sl(c)} cái)`, X.length && `${vn(X.length)} phiếu đang ở ${n} ${noi} (${sl(X)} cái)`].filter(Boolean).join(" · ") || "Chưa có hàng ở " + noi, lon([...c, ...X]), c.length + X.length, () => window.kpLo.cd(st));
+        const X = o(st), n = new Set(X.map((x) => x.u)).size, noi = NOI[st] || "nơi " + K.cdTen(st).toLowerCase();
+        them(1, st, IC[st] || "sparkles", K.cdTen(st), X.length ? `${vn(X.length)} phiếu đang ở ${n} ${noi} (${sl(X)} cái)` : "Chưa có hàng ở " + noi, lon(X), X.length, () => window.kpLo.cd(st));
       }
       them(1, "sx", "factory", "Tổng quan hàng đang sản xuất", [cho.length && vn(cho.length) + " phiếu chờ cắt", A.length && `${vn(A.length)} lô, ${sl(A)} cái đang sản xuất`].filter(Boolean).join(" · ") || "Không có hàng đang sản xuất", lon([...cho, ...A]), cho.length + A.length, bam("#gprod"));
     }

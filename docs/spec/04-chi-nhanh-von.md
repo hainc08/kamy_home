@@ -42,7 +42,7 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 ### 4.1b Màn chi nhánh như cửa hàng riêng (CR-009, `local/kamy-chinhanh.js`)
 
 - BR-CNR-01. Màn chi nhánh phủ cả màn hình, menu: Trang chủ, Khách (`k_view`), Đơn hàng (`o_view`, `s_out` hoặc `s_pick`), Thanh toán (`k_view`), Báo cáo (`r_view`), Chi phí (Admin, Chủ shop: `i_view`; nhân viên chi nhánh: `r_view` và `r_profit`), Bàn giao (`c_view`). Thiếu quyền thì mục ẩn. Điện thoại ở dưới, máy tính ở trên.
-- BR-CNR-02. Mỗi mã ở trang chủ hiện "Chi nhánh n · Cửa hàng chính m". Mã chi nhánh chưa có mà cửa hàng chính còn hàng vẫn hiện, không bán được; chỉ người của cửa hàng chính thấy nút lấy hàng từ kho tổng.
+- BR-CNR-02. Mỗi mã ở trang chủ hiện "Chi nhánh n · Cửa hàng chính m", dưới là số từng màu của mỗi nơi (CR-093). Mã chi nhánh chưa có mà cửa hàng chính còn hàng vẫn hiện, không bán được; chỉ người của cửa hàng chính thấy nút lấy hàng từ kho tổng.
 - BR-CNR-03. Admin, Chủ shop có ô "Nơi làm việc" ở trang chủ và trong màn chi nhánh. Chọn chi nhánh thì thấy đúng màn của chi nhánh đó, chọn Cửa hàng chính thì quay về.
 - BR-CNR-04. Phiếu sắp hàng của chi nhánh: `picks` có `pbr`, không trừ kho, không lẫn vào danh sách của cửa hàng chính, chưa giao được cho Nhân viên giao (server 400). Chuyển thành phiếu bán (`s_pickok`) thì ghi `bmoves` bán và đánh dấu `status:'done', bmove`.
 - BR-CNR-05. Bàn giao của chi nhánh: `chat` có `br`. Tin chi nhánh không hiện ở Bàn giao của cửa hàng chính; Admin, Chủ shop đọc ở màn chi nhánh, số tin mới hiện ở ô Nơi làm việc.

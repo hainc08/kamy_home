@@ -99,6 +99,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-090](2026-12-30-chia-mau-hoan-thien.md) | 30/12/2026 | Mục 70: giao sang hoàn thiện chia thêm màu khác | Đã làm |
 | [CR-091](2026-12-30-tieu-hao-am-file-mau.md) | 30/12/2026 | Mục 68: bật tắt tiêu hao vải/NVL âm, tạo mã và tồn đầu kỳ từ file Excel mẫu | Đã làm |
 | [CR-092](2026-12-30-hang-cat-dau-ky.md) | 30/12/2026 | Mục 71: hàng cắt tồn đầu kỳ không hiện ở Trang chủ, giao rồi vẫn còn ở khu vực cắt | Đã làm |
+| [CR-093](2026-12-31-o-tong-gia-tung-cai-ton-mau.md) | 31/12/2026 | Mục 72, 73, 74: ô SL tổng tự cộng size, giá 1 cái, tồn theo màu của cửa hàng chính, màn nơi gia công gọn | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -146,6 +147,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-090 | Đã merge vào dev — commit 7096852, ngày 30/12/2026 |
 | Chưa xếp đợt | CR-091 | Đã merge vào dev — commit 9f1b237, ngày 30/12/2026 |
 | Chưa xếp đợt | CR-092 | Đã merge vào dev — commit 7b32ca0, ngày 31/12/2026 |
+| Chưa xếp đợt | CR-093 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

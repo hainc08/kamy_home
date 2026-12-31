@@ -2070,7 +2070,7 @@ const HTML_FIXES = {
   huong_dan_sl_tong: [
     ["Màu đang ở SL tổng thì các ô size bị khóa (xám). Màu đã chia size thì ô SL tổng bị khóa. Màu chưa có hàng: gõ bên nào thì bên kia khóa lại.", "Màn bán, nhập hàng luôn hiện đủ các ô size để gõ. Màu chưa chia size thì số gõ vào size nào cũng trừ, cộng ở SL tổng. Màu đã chia size thì trừ, cộng đúng size đó."],
     ["steps(['Gõ số lượng vào ô <b>SL tổng</b> của màu đó (VD bán 30 cái 7615 Đen).','Các ô size của màu đó bị khóa, không ghi theo size được.','Một phiếu cũng không được ghi cùng lúc cả size và SL tổng cho cùng một màu.'])", "steps(['Gõ số lượng vào từng size như bình thường (VD bán 7615 Đen: M 10, L 20), hoặc gõ vào ô <b>SL tổng</b> nếu không cần ghi size.','Phiếu và hóa đơn ghi đúng size đã gõ, còn kho trừ hết ở ô <b>SL tổng</b>.','Sau này muốn quản lý theo size thì vào <b>Sửa số tồn</b> chia ra từng size.'])"],
-    ["chỉ hiện ô đang có hàng cho dễ nhìn: màu chưa chia size chỉ hiện ô <b>SL tổng</b>, màu đã chia size chỉ hiện các size còn số. Size hết hàng được ẩn, màu hết sạch ghi <b>hết hàng</b>. Màn nhập hàng vẫn hiện đủ ô.", "luôn hiện đủ mọi màu, mọi size, mỗi ô có nút − và +. Màu chưa chia size có thêm ô <b>SL tổng</b>, số còn ghi ở ô đó."],
+    ["chỉ hiện ô đang có hàng cho dễ nhìn: màu chưa chia size chỉ hiện ô <b>SL tổng</b>, màu đã chia size chỉ hiện các size còn số. Size hết hàng được ẩn, màu hết sạch ghi <b>hết hàng</b>. Màn nhập hàng vẫn hiện đủ ô.", "luôn hiện đủ mọi màu, mọi size, mỗi ô có nút − và +. Cột <b>SL tổng</b> luôn hiện: gõ theo size thì ô này tự cộng và khóa lại; màu chưa chia size gõ thẳng vào ô này thì các size khóa lại."],
     ["Màu chưa chia size: gõ vào cột <b>SL tổng</b>, các ô size bị khóa. Màu đã chia size thì ô SL tổng bị khóa (xem mục Số lượng tổng).", "Màu chưa chia size vẫn gõ theo size được, kho trừ ở <b>SL tổng</b> (xem mục Số lượng tổng)."],
   ],
   bao_sai_dinh_dang: [
@@ -2580,6 +2580,17 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
   // CR-092: hàng cắt đầu kỳ (op ot vào CUT) tính là đã cắt ở màn Hàng cắt giao đi.
   cat_dau_ky: [
     ["for(const d of MP){if(d.stage==='cat'&&d.op==='in'&&d.from!=='CUT'){for(const l of d.lines||[]){if(l.to==='LOSS')continue;const x=g(l.code);", "for(const d of MP){if(d.stage==='cat'&&(d.op==='in'||d.op==='ot')&&d.from!=='CUT'){for(const l of d.lines||[]){if(l.to==='LOSS'||d.op==='ot'&&!(l.to==='CUT'&&+l.qty>0))continue;const x=g(l.code);"],
+  ],
+  // CR-093: cột SL tổng luôn hiện ở màn bán. Gõ size thì ô tổng khóa và hiện số cộng (chỉ là chữ mờ thay chỗ, giá trị ô vẫn trống nên phiếu không tính hai lần); gõ tổng thì khóa các size.
+  // Nút − + của ô khóa cũng khóa. Hộp Kiểm tra của chi nhánh và dòng Mã này có giá 1 cái. Đặt sau sl_tong.
+  tong_tu_cong: [
+    ["for(const [a,on,msg] of [[sz,m==='t'&&!hT,'Màu này đang ghi ở SL tổng'],[tz,m==='s','Màu này đã chia size']])for(const i of a){const off=on&&!(+i.value>0);if(i.disabled!==off)i.disabled=off;i.classList.toggle('zlk',off);i.title=off?msg:''}", "const cg=sz.reduce((a,i)=>a+Math.max(0,+i.value||0),0);for(const [a,on,msg] of [[sz,tT&&!tS&&!hS,'Đang ghi ở SL tổng. Xóa số ở ô SL tổng thì mới ghi theo size được'],[tz,hS||tS,'Tự cộng từ các size']])for(const i of a){const off=on&&!(+i.value>0);if(i.disabled!==off)i.disabled=off;i.classList.toggle('zlk',off);i.title=off?msg:'';for(const b of i.closest('.stp')?.querySelectorAll('button')||[])if(b.disabled!==off)b.disabled=off;if(a===tz){const t=off&&cg?cg.toLocaleString('vi-VN'):'';if(i.placeholder!==t)i.placeholder=t;i.classList.toggle('ztc',!!t)}}"],
+    ["const show='tz' in i.dataset?noz||(!i.classList.contains('zlk')&&(h!==0||v>0)):!dash(i)||h!==0||v>0;", "const show='tz' in i.dataset||!dash(i)||h!==0||v>0;"],
+    ["s=t&&i!==tz?(o?'⚠ vượt':'tính ở tổng')", "s=hs&&i===tz&&!v?'tự cộng':t&&i!==tz?(o?'⚠ vượt':'tính ở tổng')"],
+    ["<style>input.zlk{background:#eee!important;opacity:.45}", "<style>input.zlk{background:#eee!important;opacity:.45}.stp>button:disabled{opacity:.35;cursor:default}input.zlk.ztc{opacity:1}input.ztc::placeholder{color:var(--ink,#111)!important;opacity:1;font-weight:800;text-align:center}"],
+    ["<th>Màu · size</th><th class=\"r\">SL</th>${brPriced(t)?'<th class=\"r\">Tiền</th>':''}", "<th>Màu · size</th><th class=\"r\">SL</th>${brPriced(t)?'<th class=\"r\">Giá 1 cái</th><th class=\"r\">Thành tiền</th>':''}"],
+    ["${brPriced(t)?`<td class=\"r\">${money(l.qty*l.unit)}</td>`:''}</tr>`).join('')}</tbody></table></div>", "${brPriced(t)?`<td class=\"r\">${vn(l.unit)}</td><td class=\"r\">${money(l.qty*l.unit)}</td>`:''}</tr>`).join('')}</tbody></table></div>"],
+    ["e.textContent=q?`Mã này: ${q} cái${brPriced(BS.type)?' · '+money(L.filter(l=>l.code===c).reduce((a,l)=>a+l.qty*l.unit,0)):''}`:''}", "const G={};for(const l of L)if(l.code===c)G[l.unit]=(G[l.unit]||0)+l.qty;const gs=Object.entries(G);e.textContent=q?`Mã này: ${brPriced(BS.type)?gs.map(([u,n])=>`${n} cái × ${vn(+u)}`).join(' + ')+' = '+money(gs.reduce((a,[u,n])=>a+n*u,0)):q+' cái'}`:''}"],
   ],
   tao_tu_excel: [
     ["window.KPXL={load:()=>xlsLoad(),", "window.KPXL={fabHub:()=>fabHub(),renderInv:()=>renderInv(),load:()=>xlsLoad(),"],
