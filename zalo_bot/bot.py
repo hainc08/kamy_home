@@ -599,7 +599,7 @@ def xu_ly(db, su_kien):
     text = (msg.get("text") or "").strip()
     la_chu = loai == "message.text.received" and bool(text)
     log.info("Tin mới: %s, %s, chat_id=%s", loai, loai_chat, chat_id)
-    c = cauhinh.lay()
+    c = cauhinh.lay(cauhinh.GIAY_CO_TIN)
 
     if la_chu and text.split()[0] in ("/tl", "/bat"):
         staff = os.getenv("STAFF_CHAT_ID", "").strip()

@@ -30,3 +30,13 @@ Hai phần đã đề xuất và được đồng ý: danh sách "Câu bot chưa
 - Câu giống nghĩa nhưng khác chữ ("ship Lào không", "gửi sang Lào được không") là hai dòng.
 - App tắt đúng lúc bot gửi thì câu đó không vào danh sách; nhân viên vẫn nhận tin trên Zalo.
 - AI có lúc tự suy từ thông tin shop: đã ghi "toàn quốc" thì một lần bot trả lời luôn là không ship Lào, nên câu đó không vào danh sách.
+
+## Sửa sau khi thử trên Zalo thật, 31/12/2026
+
+**Trạng thái dev**: Chưa merge vào dev
+
+Yêu cầu, nguyên văn: "tôi đã lưu câu trả lời tuy nhiên khi hỏi lại vẫn ko nhận được câu trả lời", "bị trùng câu hỏi".
+
+- Bot tải cài đặt mỗi phút, khách hỏi trước lúc tải thì bot vẫn trả lời theo bản cũ và ghi câu đó vào danh sách lần nữa. Nay có tin nhắn thì bot hỏi lại app ngay (bản đang giữ cũ hơn 5 giây).
+- Câu đã có trong hỏi đáp đang dùng không hiện ở danh sách nữa; bấm Trả lời một câu đã có thì mở câu cũ; lưu hai câu hỏi trùng thì báo.
+- Luật: BR-BCF-17. Test: BZ-13, `test/botcf.test.mjs`, `zalo_bot/test_bot.py`.

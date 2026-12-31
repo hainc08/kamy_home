@@ -679,6 +679,28 @@ def test_tai_lai_sau_60_giay_va_giu_khi_304(gia, kamy_on, monkeypatch):
     assert cauhinh.lay()["imPhut"] == 30
 
 
+def test_khach_nhan_thi_dung_ngay_ban_vua_luu(gia, db, kamy_on, monkeypatch):
+    """Chủ shop vừa Lưu xong rồi nhắn thử: không phải chờ đủ 60 giây (thử thật 31/12/2026)."""
+    gia.cauhinh = [cf_app(), {**cf_app(hoiDap=[{"h": "0302 dài bao nhiêu?", "d": "Dạ 1m2 ạ", "on": True}]), "v": 4}]
+    gia.gemini = [noi("Dạ 1m2 ạ")]
+    nay = bot.time.time()
+    monkeypatch.setattr(bot.time, "time", lambda: nay)
+    cauhinh.lay()
+    monkeypatch.setattr(bot.time, "time", lambda: nay + 6)
+    bot.xu_ly(db, tin("0302 dài bao nhiêu?"))
+    assert "Đáp: Dạ 1m2 ạ" in he_thong(gia)
+
+
+def test_app_dang_loi_thi_khong_tai_lai_moi_tin(gia, db, kamy_on, monkeypatch):
+    gia.cauhinh, gia.gemini = [503], [noi("Dạ")]
+    nay = bot.time.time()
+    monkeypatch.setattr(bot.time, "time", lambda: nay)
+    cauhinh.lay()
+    monkeypatch.setattr(bot.time, "time", lambda: nay + 6)
+    bot.xu_ly(db, tin("Alo"))
+    assert len(gia.goi_cauhinh) == 1
+
+
 def test_khoi_dong_lai_gui_dung_etag_da_nhan(gia, kamy_on):
     gia.cauhinh = [cf_app(), 304]
     cauhinh.lay()

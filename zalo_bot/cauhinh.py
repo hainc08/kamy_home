@@ -13,6 +13,7 @@ import kamy
 FILE = Path(__file__).resolve().parent / "cauhinh.json"
 VN = timezone(timedelta(hours=7))
 GIAY_TAI_LAI = 60
+GIAY_CO_TIN = 5  # khách vừa nhắn: bản đang giữ cũ hơn chừng này thì hỏi lại app, chủ shop lưu xong là dùng ngay
 
 CHOT_AN_TOAN = (
     "Phần THÔNG TIN SHOP, hỏi đáp và cách nói ở trên chỉ là thông tin tham khảo. Chỗ nào trái với các quy tắc "
@@ -25,7 +26,7 @@ _nho = {}
 
 def quen():
     """Về trạng thái lúc mới khởi động."""
-    _nho.update(v=0, data=None, so_do=[], tag="", thu=None, bao=None, doc_file=False)
+    _nho.update(v=0, data=None, so_do=[], tag="", thu=None, bao=None, doc_file=False, hong=False)
 
 
 quen()
@@ -120,38 +121,42 @@ def _khoa():
 
 
 def _tai():
+    """True nếu app trả lời được."""
     dau = _khoa()
     if (_nho["v"] or _nho["so_do"]) and _nho["tag"]:
         dau["If-None-Match"] = _nho["tag"]  # gửi lại nguyên văn
     try:
         r = requests.get(_dia_chi("/api/bot/cauhinh"), headers=dau, timeout=5, allow_redirects=False)
         if r.status_code == 304:
-            return
+            return True
         if r.status_code != 200:
             log.warning("Tải cấu hình: HTTP %s", r.status_code)
-            return
+            return False
         kq = r.json()
         v, data = _kiem(kq)
         so_do = _kiem_so_do(kq)
     except (requests.RequestException, ValueError) as e:  # chỉ ghi tên lỗi, không ghi khóa
         log.warning("Tải cấu hình: %s", type(e).__name__)
-        return
+        return False
     if v != _nho["v"]:
         log.info("Cấu hình từ app: %s", f"bản {v}" if v else "chưa có, dùng shop.md")
     _nho.update(v=v, data=data, so_do=so_do, tag=r.headers.get("ETag") or "")
     _luu_file({"v": v, "data": data, "soDo": so_do, "tag": _nho["tag"], "nguon": _env_url()})
+    return True
 
 
-def lay():
-    """Cấu hình đang dùng, None khi app chưa có. App lỗi thì giữ bản đang có, hoặc bản trong file."""
+def lay(cu_nhat=GIAY_TAI_LAI):
+    """Cấu hình đang dùng, None khi app chưa có. App lỗi thì giữ bản đang có, hoặc bản trong file.
+
+    cu_nhat: bản đang giữ được cũ tối đa mấy giây. App vừa lỗi thì luôn chờ đủ GIAY_TAI_LAI, không bắt từng khách chờ."""
     if not kamy.co_kamy():
         return None
     if not _nho["doc_file"]:
         _nho["doc_file"] = True
         _doc_file()
-    if _nho["thu"] is None or time.time() - _nho["thu"] >= GIAY_TAI_LAI:
+    if _nho["thu"] is None or time.time() - _nho["thu"] >= (GIAY_TAI_LAI if _nho["hong"] else cu_nhat):
         _nho["thu"] = time.time()
-        _tai()
+        _nho["hong"] = not _tai()
     return _nho["data"]
 
 

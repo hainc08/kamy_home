@@ -63,7 +63,7 @@ import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
-import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDs, cqXoa } from "./botcf.mjs";
+import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDem, cqCon, cqXoa } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -2711,7 +2711,7 @@ const SCRIPT = {
   "/kamy-kenhban.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "kenhban.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-kenhban.js"))}\n})();\n`, // kênh bán, chi phí phát sinh, giảm giá trên phiếu bán (CR-083)
   "/kamy-tem.js": () => rd(path.join(HERE, "kamy-tem.js")), // In tem (CR-097)
   "/kamy-cuahang.js": () => rd(path.join(HERE, "kamy-cuahang.js")), // Thông tin cửa hàng, chữ in trên phiếu (CR-084)
-  "/kamy-bot.js": () => rd(path.join(HERE, "kamy-bot.js")), // màn cài đặt bot Zalo (CR-081)
+  "/kamy-bot.js": () => `window.kpCqDem = ${cqDem};\n` + rd(path.join(HERE, "kamy-bot.js")), // màn cài đặt bot Zalo (CR-081)
   "/kamy-excel.js": () => rd(path.join(HERE, "kamy-excel.js")), // nút Xuất Excel (CR-074)
   "/kamy-luong.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "luong.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-luong.js"))}\n})();\n`, // chấm công, lương (CR-077)
   "/kamy-thanhtoan.js": () => rd(path.join(HERE, "kamy-thanhtoan.js")), // thanh toán từng khoản chi (CR-076)
@@ -3185,7 +3185,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/botcauhinh") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
-      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O, sd: SO_DO_GOC, cq: cqDs(db[BOTQ]) }); }
+      if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O, sd: SO_DO_GOC, cq: cqCon(db[BOTQ], x?.data?.hoiDap) }); }
       if (req.method === "POST") { const b = await jsonBody(req, 1e6); return send(res, 200, await xfSerial(() => botcfApi(req, isObj(b) ? b : {}, () => { still(); return u; }))); }
     }
     if (req.method === "POST" && p === "/api/botcauhinh/boqua") {

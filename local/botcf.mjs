@@ -62,12 +62,15 @@ export function cfSach(d) {
   let e = "";
   for (const o of SHOP_O) { const v = S(d.shop?.[o.k]); if ((e = dai(o.t, v, o.max))) return { error: e, o: "shop." + o.k }; if (v) shop[o.k] = v; }
   for (const [k, t, max] of NOI) { noi[k] = S(d.noi?.[k]); if ((e = dai(t, noi[k], max))) return { error: e, o: "noi." + k }; }
-  const L = Array.isArray(d.hoiDap) ? d.hoiDap : [];
+  const L = Array.isArray(d.hoiDap) ? d.hoiDap : [], daCo = new Map();
   if (L.length > HD_MAX) return { error: `Tối đa ${HD_MAX} câu hỏi đáp` };
   for (const [i, x] of L.entries()) {
     const h = S(x?.h), a = S(x?.d), t = `Hỏi đáp ${i + 1}`;
     if (!h || !a) return { error: `${t}: điền đủ câu hỏi và câu trả lời`, o: `hd.${i}.${h ? "d" : "h"}` };
     if ((e = dai(`${t}: câu hỏi`, h, 200) || dai(`${t}: câu trả lời`, a, 1000))) return { error: e, o: `hd.${i}.${h.length > 200 ? "h" : "d"}` };
+    const k = h.normalize("NFC").toLowerCase().replace(/[^\p{L}\d]+/gu, " ").trim(); // giữ dấu: "bán vải" khác "bán vai"
+    if (x.on !== false && daCo.has(k)) return { error: `${t} trùng câu hỏi với Hỏi đáp ${daCo.get(k)}. Xóa một câu, hoặc bỏ dấu Đang dùng`, o: `hd.${i}.h` };
+    if (x.on !== false) daCo.set(k, i + 1);
     hoiDap.push({ h, d: a, on: x.on !== false });
   }
   const sd = d.soDo === undefined ? null : sdSach(d.soDo); if (sd?.error) return sd;
@@ -110,7 +113,8 @@ export function cfBot(doc) {
  */
 export const CQ_MAX = 200;
 const cqChu = (s) => (typeof s === "string" ? s : "").normalize("NFC").replace(/(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){8,10}(?!\d)/g, "[số điện thoại]").replace(/\s+/g, " ").trim().slice(0, 300);
-const cqDem = (s) => s.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").replace(/(?:^|\s)(?:ạ|dạ|em|shop|ơi|nhé|nhỉ|vậy|với|ad)(?=\s|$)/gu, " ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim();
+/** Chuỗi để so hai câu hỏi có là một không; server chép cả hàm này vào đầu /kamy-bot.js nên không gọi hàm khác. */
+export const cqDem = (s) => s.toLowerCase().replace(/[^\p{L}\d]+/gu, " ").replace(/(?:^|\s)(?:ạ|dạ|em|shop|ơi|nhé|nhỉ|vậy|với|ad)(?=\s|$)/gu, " ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim();
 function cqId(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return "q" + (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 /** Các lệnh ghi khi bot báo một câu: cộng vào câu giống nó, đầy thì bỏ câu ít người hỏi và cũ nhất. Câu rỗng trả []. */
 export function cqGop(ds, h, ly, at) {
@@ -122,6 +126,8 @@ export function cqGop(ds, h, ly, at) {
 }
 /** Danh sách cho màn cài đặt: nhiều người hỏi đứng trước, rồi tới mới nhất. */
 export const cqDs = (ds) => Object.entries(ds || {}).map(([id, x]) => ({ id, ...x })).sort((x, y) => y.lan - x.lan || y.at - x.at);
+/** Danh sách cần chủ shop trả lời: bỏ câu đã có trong hỏi đáp đang dùng (khách hỏi trước lúc bot tải bản mới). Tắt hỏi đáp thì câu hiện lại. */
+export const cqCon = (ds, hoiDap) => { const co = new Set((hoiDap || []).filter((x) => x.on !== false).map((x) => cqDem(x.h))); return cqDs(ds).filter((x) => !co.has(cqDem(x.h))); };
 export const cqXoa = (ds, ids) => [...new Set(Array.isArray(ids) ? ids : [])].filter((i) => typeof i === "string" && Object.hasOwn(ds || {}, i)).map((id) => ({ kind: "del", c: "botq", id }));
 
 /** Bản ghi mới từ bản đang lưu: tăng phiên bản, đẩy bản cũ vào danh sách khôi phục. */

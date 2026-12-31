@@ -224,7 +224,10 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
       if (k === "cqhet") { me.cqHet = true; return veCq(); }
       if (k === "cqbo") return boQuaCq(b.dataset.id);
       docHoi();
-      if (k === "cqtl") { const q = (me.x.cq || []).find((x) => x.id === b.dataset.id); if (!q) return; if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: q.h.slice(0, 200), d: "", on: true, tu: q.id }); veLaiHoi(); veCq(); return v(`hd.${S.L.length - 1}.d`).focus(); }
+      if (k === "cqtl") { const q = (me.x.cq || []).find((x) => x.id === b.dataset.id); if (!q) return;
+        const c = S.L.findIndex((x) => window.kpCqDem(x.h) === window.kpCqDem(q.h)); // đã có câu này: mở câu cũ, không thêm câu trùng
+        if (c >= 0) { S.L[c].tu ||= q.id; S.L[c].on = true; veLaiHoi(); veCq(); me.bao = { ok: true, t: `Câu này đã có ở Câu hỏi ${c + 1}. Xem lại câu trả lời rồi bấm Lưu.` }; veChan(); return v(`hd.${c}.d`).focus(); }
+        if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: q.h.slice(0, 200), d: "", on: true, tu: q.id }); veLaiHoi(); veCq(); return v(`hd.${S.L.length - 1}.d`).focus(); }
       if (k === "them") { if (S.L.length >= 50) { me.bao = { t: "Tối đa 50 câu hỏi đáp" }; return veChan(); } S.L.push({ h: "", d: "", on: true }); veLaiHoi(); return v(`hd.${S.L.length - 1}.h`).focus(); }
       if (k === "xoa") { const q = S.L[i]; if ((q.h.trim() || q.d.trim()) && !(await A().ask(`Xóa câu “${h(q.h.trim().slice(0, 80) || "chưa có câu hỏi")}”?`, "Xóa câu này"))) return; docHoi(); S.L.splice(i, 1); veCq(); return veLaiHoi(); }
       const j = k === "len" ? i - 1 : i + 1; [S.L[i], S.L[j]] = [S.L[j], S.L[i]]; veLaiHoi(); ($(`[data-bz=${k}][data-i="${j}"]:not(:disabled)`) || v(`hd.${j}.h`)).focus();

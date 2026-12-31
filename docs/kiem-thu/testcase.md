@@ -618,7 +618,7 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 
-File `test/ui/z-botzalo.mjs`, 12 ca.
+File `test/ui/z-botzalo.mjs`, 13 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -633,6 +633,7 @@ File `test/ui/z-botzalo.mjs`, 12 ca.
 | BZ-09 | CR-096 | Cao | Bảng số đo theo size: có sẵn S, M, L, hiện luôn cả vòng; thêm size, lưu, mở lại còn đủ | Chưa có cấu hình | Mở khung → gõ vòng mông S 45, thêm size XL bụng 37-38, thêm một dòng trống → Lưu; mở lại; xóa hết → Lưu | Cả vòng tự nhân đôi; dòng trống bị bỏ; xóa hết thì lưu bảng rỗng |
 | BZ-10 | CR-096 | Cao | Số đo ghi nhầm cả vòng thì hỏi lại; ghi sai thì báo đúng size; dùng lại bản chưa có bảng thì giữ bảng đang hiện | Bản 1 lưu từ trước khi có bảng số đo | Gõ vòng bụng S 64 → Lưu → Không; gõ 32-31 → Lưu; gõ 30-31 → Lưu; bấm Dùng lại ở bản 1 | Hỏi có phải số cả vòng không, bấm Không thì chưa lưu; báo lỗi ở Size S; bảng vẫn 30-31 |
 | BZ-11 | CR-094 | Cao | Câu bot chưa trả lời được: điền câu trả lời rồi Lưu thì thành hỏi đáp và rời danh sách; Bỏ qua thì mất | Bản 1; khách hỏi ship Lào 2 lần, hỏi giặt máy 1 lần, bot đều không biết | Mở Cài đặt; mở khung bot; Trả lời câu ship Lào, điền, Lưu; Bỏ qua câu giặt máy; mở lại | Khung Cài đặt ghi 2 câu; câu hỏi nhiều đứng trước; lưu xong còn 1 câu, có trong Hỏi đáp; bỏ qua xong hết câu |
+| BZ-13 | CR-094 | Cao | Câu đã có trong Hỏi đáp thì không thêm câu trùng: câu đã trả lời tự rời danh sách, câu đang tắt thì bấm Trả lời mở lại đúng câu cũ | Bản 1 có hỏi đáp 0302 dài bao nhiêu đang tắt; khách hỏi lại câu đó | Mở khung; bấm Trả lời; Lưu; khách hỏi lại câu đó lần nữa; mở lại | Không sinh câu hỏi 2; câu cũ được bật, con trỏ ở ô trả lời, có dòng báo; lưu xong câu đó không hiện trong danh sách nữa |
 | BZ-12 | CR-095 | Cao | Màn chia năm thẻ: chuyển thẻ không mất chữ, một nút Lưu cho cả năm; ô sai ở thẻ khác thì tự mở thẻ đó | Bản 1 | Mở khung; gõ phí giao ở thẻ Shop, sang Cách nói gõ xưng hô quá dài, về Chung → Lưu; sửa lại → Lưu; phím mũi tên trên hàng thẻ | Mỗi lúc chỉ hiện một thẻ; ghi Có thay đổi chưa lưu; Lưu báo lỗi thì mở thẻ Cách nói, con trỏ ở ô sai; lưu đủ cả hai thẻ |
 
 ## Tiêu hao vải/NVL âm và tạo mã từ Excel (CR-091)
