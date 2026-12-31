@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 900 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 905 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1303,6 +1303,18 @@ File `test/ui/z-socai.mjs`, 0 ca.
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 
+
+## CR-100: công tắc bớt 3 số cuối của tiền, chỉ đổi chữ đang hiện
+
+File `test/ui/z-sotien.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| ST-01a | CR-100 | Cao | Bật bớt 3 số cuối: không màn nào còn số tiền dài; tắt thì chữ về đúng như trước (cũ) | Shop có đủ mua bán, sản xuất, vải, chi nhánh | Quét mọi màn khi tắt, bật, tắt lại | Bật: chỉ còn dạng k; tắt: y như đầu |
+| ST-01b | CR-100 | Cao | Bật bớt 3 số cuối: không màn nào còn số tiền dài; tắt thì chữ về đúng như trước (moi) | Shop có đủ mua bán, sản xuất, vải, chi nhánh | Quét mọi màn khi tắt, bật, tắt lại | Bật: chỉ còn dạng k; tắt: y như đầu |
+| ST-02 | CR-100 | Cao | Bật rồi: Excel, PDF, tem vẫn ghi số đầy đủ; xuất xong màn hình lại gọn | Đã bật bớt 3 số cuối | Đơn hàng: xuất Excel; Báo cáo: xuất PDF; dựng tem | File ghi đủ số, màn hình vẫn dạng k |
+| ST-03 | CR-100 | Cao | Bật rồi bán hàng: tiền ghi xuống, công nợ, nhật ký giống hệt lúc tắt; hộp hỏi xác nhận ghi số đầy đủ | Cùng một phiếu bán, một lần tắt một lần bật | Bán 3 cái 200.000, trả 500.000, hai lần | Hai phiếu như nhau, chỉ khác chữ trên màn hình |
+| ST-04 | CR-100 | Cao | Bật ở Cài đặt, lưu: tài khoản chi nhánh thấy ngay; bấm lại thì hiện đủ; nhân viên không đổi được | Chủ shop và tài khoản chi nhánh cùng mở app | Chủ shop bật, rồi tắt | Máy chi nhánh đổi theo, không cần tải lại |
 
 ## CR-046: mã sai định dạng báo đúng ký tự sai; mã vải chưa có số lượng sửa được đủ ô như lúc tạo
 

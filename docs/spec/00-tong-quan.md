@@ -378,3 +378,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-097 | In tem mở thẳng bảng in của máy, gửi ảnh sang app máy in | `01` (luồng bán, bước 4) |
 | CR-098 | Tem hóa đơn theo mẫu giấy của khách, ảnh QR tài khoản | `01` (luồng bán, bước 4) |
 | CR-099 | Nhập kho hoàn thiện theo SL tổng, ô số lượng rộng hơn, tem chi nhánh giống cửa hàng chính | `03` (BR-SX-18), `01` (luồng bán, bước 4) |
+| CR-100 | Công tắc bớt 3 số cuối của tiền | `06` mục 6.15 |

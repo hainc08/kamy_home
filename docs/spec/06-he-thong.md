@@ -279,3 +279,10 @@ Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa 
 | BR-BCF-16 | Màn sửa chia năm thẻ (CR-095): Chung, Câu hỏi, Shop, Hàng hóa, Cách nói; thẻ Câu hỏi hiện số câu bot chưa trả lời được. Một nút Lưu cho cả năm thẻ, chuyển thẻ không mất chữ, có sửa thì ghi Có thay đổi chưa lưu. Ô sai nằm ở thẻ khác thì mở thẻ đó, đặt con trỏ vào ô |
 
 API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và mã băm nội dung, trả 304 khi chưa đổi; `soDo` nằm ngang hàng `v`, `data`), `POST /api/bot/trangthai`, `POST /api/bot/cauhoi` (`h` câu khách hỏi, `ly` lý do bot ghi).
+
+## 6.15 Hiện tiền gọn (CR-100)
+
+- Công tắc `settings/app.money3` ở Cài đặt, mục Chỉnh hiển thị số tiền. Admin, Chủ shop đổi, áp cho mọi máy và mọi chi nhánh.
+- Bật: số tiền từ 1.000 đ hiện theo nghìn kèm chữ "k" (1.250.000 đ thành 1.250k). Số lẻ dưới 1 triệu giữ một số lẻ, từ 1 triệu làm tròn đến nghìn.
+- Chỉ đổi chữ đang hiện, không đổi số liệu. Ô nhập, hộp hỏi xác nhận, thông báo, tin bàn giao, lịch sử chỉnh sửa, tem, bản in, PDF, Excel ghi số đầy đủ.
+- Phần Bán vải chưa có công tắc này.
