@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 29/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi, 30/12/2026 (`docs/superpowers/specs/2026-12-29-api-bot-cau-hoi-khach-design.md`)
-- Trạng thái dev: Chưa merge vào dev (đã làm trên nhánh `zalo-bot`)
+- Trạng thái dev: Đã merge vào dev — commit 58bcc36, ngày 31/12/2026
 
 ## Yêu cầu (nguyên văn, phần chính)
 

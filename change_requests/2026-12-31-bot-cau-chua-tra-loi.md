@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 31/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (31/12/2026, `docs/spec/06-he-thong.md` BR-BCF-14, BR-BCF-15)
-- Trạng thái dev: Chưa merge vào dev (đã làm trên nhánh `zalo-bot`)
+- Trạng thái dev: Đã merge vào dev — commit 58bcc36, ngày 31/12/2026
 
 ## Yêu cầu (nguyên văn)
 

@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 28/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Chưa (6 câu chờ chốt ở `docs/zalo-ai-bot-spec/README.md` mục 5)
-- Trạng thái dev: Chưa merge vào dev (code bot khách hàng, phần cấu hình từ app, đã xong trên nhánh `zalo-bot`)
+- Trạng thái dev: Đã merge một phần vào dev — commit 58bcc36, ngày 31/12/2026 (bot khách hàng, phần cấu hình từ app; bot chủ shop chưa làm)
 
 ## Yêu cầu (nguyên văn, phần chính)
 

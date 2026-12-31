@@ -87,7 +87,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-078](2026-12-28-api-cho-bot.md) | 28/12/2026 | API chỉ đọc cho bot Zalo tra mã, giá lẻ, màu còn hàng | Không đổi công thức | Rồi, 28/12/2026 | Đã merge vào dev — commit f3bb221, ngày 28/12/2026 (đã khai khóa; phần bot `zalo_bot/`: commit 4ac8ff6) |
 | [CR-079](2026-12-28-luong-chi-phi-ban-vai.md) | 28/12/2026 | Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí | Bán vải: tồn quỹ tính theo ngày trả, khoản chưa trả vào số đang nợ; số cũ không đổi | Rồi, 28/12/2026 | Đã merge vào dev — commit 20f3603, ngày 28/12/2026 |
 | [CR-080](2026-12-28-giao-dien-may-tinh.md) | 28/12/2026 | Giao diện máy tính theo mockup (Trang chủ dạng lưới, bốn số tiền), điện thoại giữ nguyên | Không đổi công thức | Rồi, 28/12/2026 | Đã merge vào dev — commit d1bf9e1, ngày 28/12/2026 |
-| [CR-081](2026-12-28-hai-bot-zalo.md) | 28/12/2026 | Đặc tả hai bot Zalo: trả lời khách hàng, trợ lý chủ shop | Không đổi | Rồi, 28/12/2026 | Chưa merge vào dev; bot khách hàng, phần cấu hình từ app, đã xong trên nhánh `zalo-bot` |
+| [CR-081](2026-12-28-hai-bot-zalo.md) | 28/12/2026 | Đặc tả hai bot Zalo: trả lời khách hàng, trợ lý chủ shop | Không đổi | Rồi, 28/12/2026 | Đã merge một phần, 31/12/2026 (`58bcc36`); bot chủ shop chưa làm |
 | [CR-082](2026-12-29-sua-bang-cong-no-sua-hang-mat-ma.md) | 29/12/2026 | Mục 61, 63: sửa ngay trên bảng công nợ, hàng sửa ở bảng bù trừ, tắt bật mật mã, sửa màu mất tồn | Sửa lỗi mất ô SL tổng; tắt, bật mật mã; chọn đích danh; ô Sửa hàng; sửa trên bảng công nợ nhà gia công, khách, NCC, vận chuyển | Rồi, 29/12/2026 | Đã merge một phần, 29/12/2026 (`9e69729`, `20992c8`) |
 | [CR-083](2026-12-29-kenh-ban-chi-phi-phat-sinh.md) | 29/12/2026 | Mục 65: kênh bán, phí vận chuyển, hoa hồng sale, chiết khấu trên phiếu bán; tồn âm màu đỏ | Đã làm; khách trả lời 3 câu ngày 29/12/2026 |
 | [CR-084](2026-12-29-thong-tin-cua-hang.md) | 29/12/2026 | Mục 66: Thông tin cửa hàng in lên hóa đơn và tin nhắn gửi khách | Đã làm |
@@ -100,9 +100,9 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-091](2026-12-30-tieu-hao-am-file-mau.md) | 30/12/2026 | Mục 68: bật tắt tiêu hao vải/NVL âm, tạo mã và tồn đầu kỳ từ file Excel mẫu | Đã làm |
 | [CR-092](2026-12-30-hang-cat-dau-ky.md) | 30/12/2026 | Mục 71: hàng cắt tồn đầu kỳ không hiện ở Trang chủ, giao rồi vẫn còn ở khu vực cắt | Đã làm |
 | [CR-093](2026-12-31-o-tong-gia-tung-cai-ton-mau.md) | 31/12/2026 | Mục 72, 73, 74: ô SL tổng tự cộng size, giá 1 cái, tồn theo màu của cửa hàng chính, màn nơi gia công gọn | Đã làm |
-| [CR-094](2026-12-31-bot-cau-chua-tra-loi.md) | 31/12/2026 | Bot Zalo: danh sách câu bot chưa trả lời được trong Cài đặt; báo nhân viên khi khách để lại số | Không đổi | Rồi, 31/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
-| [CR-095](2026-12-31-man-bot-chia-the.md) | 31/12/2026 | Màn cài đặt bot Zalo chia năm thẻ cho dễ quản lý | Không đổi | Rồi, 31/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
-| [CR-096](2026-12-30-bot-cau-khach-hay-hoi.md) | 29/12/2026 | Bot Zalo trả lời số màu, số size, chiều dài, vòng bụng, vòng mông; hàng lỗi, mặc cả; bảng số đo theo size trong Cài đặt | Không đổi | Rồi, 30/12/2026 | Chưa merge vào dev; đã làm trên nhánh `zalo-bot` |
+| [CR-094](2026-12-31-bot-cau-chua-tra-loi.md) | 31/12/2026 | Bot Zalo: danh sách câu bot chưa trả lời được trong Cài đặt; báo nhân viên khi khách để lại số | Không đổi | Rồi, 31/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
+| [CR-095](2026-12-31-man-bot-chia-the.md) | 31/12/2026 | Màn cài đặt bot Zalo chia năm thẻ cho dễ quản lý | Không đổi | Rồi, 31/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
+| [CR-096](2026-12-30-bot-cau-khach-hay-hoi.md) | 29/12/2026 | Bot Zalo trả lời số màu, số size, chiều dài, vòng bụng, vòng mông; hàng lỗi, mặc cả; bảng số đo theo size trong Cài đặt | Không đổi | Rồi, 30/12/2026 | Đã merge vào dev, 31/12/2026 (`58bcc36`) |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -151,7 +151,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-091 | Đã merge vào dev — commit 9f1b237, ngày 30/12/2026 |
 | Chưa xếp đợt | CR-092 | Đã merge vào dev — commit 7b32ca0, ngày 31/12/2026 |
 | Chưa xếp đợt | CR-093 | Đã merge vào dev — commit 32c27d1, ngày 31/12/2026 |
-| Chưa xếp đợt | CR-096 | Đã làm trên nhánh `zalo-bot`, chờ đưa vào dev |
+| Chưa xếp đợt | CR-096 | Đã merge vào dev — commit 58bcc36, ngày 31/12/2026 |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

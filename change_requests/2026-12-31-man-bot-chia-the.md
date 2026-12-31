@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 31/12/2026
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (31/12/2026, `docs/spec/06-he-thong.md` BR-BCF-16)
-- Trạng thái dev: Chưa merge vào dev (đã làm trên nhánh `zalo-bot`)
+- Trạng thái dev: Đã merge vào dev — commit 58bcc36, ngày 31/12/2026
 
 ## Yêu cầu (nguyên văn)
 
@@ -28,7 +28,7 @@ Cài đặt → Bot Zalo chia năm thẻ, mỗi lúc hiện một thẻ:
 ## Đã kiểm
 
 - `npm test` 777/777; `pytest` 188/188; ca giao diện `BZ-` 12/12 trên cả giao diện cũ và mới; đã xem ảnh từng thẻ ở 375 px và máy tính.
-- Chưa chạy lại toàn bộ ca giao diện của app.
+- Sau khi gộp với dev: `npm test` 800/800, `pytest` 188/188; toàn bộ ca giao diện: bản cũ 876/879 đạt, 3 ca BCUC chưa kết luận vì máy không có dữ liệu demo; chạy `--gd=moi` 872/876 đạt, cùng 3 ca đó, và TEX-01a trượt (trượt sẵn trên dev trước khi gộp, chạy không có cờ thì đạt).
 
 ## Còn lại / ghi chú
 
