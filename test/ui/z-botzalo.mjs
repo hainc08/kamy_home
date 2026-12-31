@@ -107,6 +107,16 @@ tc("BZ-11", "CR-094", "Cao", "Câu bot chưa trả lời được: điền câu 
   await p.run(async () => { T.qa("#kpbot [data-bz=cqbo]")[0].click(); await T.ok2(); await T.until(() => !T.q("#kpbot .bzcq"), 4000, "đã bỏ"); }); eq(Object.keys(s.all("botq") || {}).length, 0, "đã xóa");
   await bam(p, "dong"); yes(!(await p.run(() => !!T.q("#kpbot"))), "đóng không hỏi vì đã lưu hết");
 });
+tc("BZ-13", "CR-094", "Cao", "Câu đã có trong Hỏi đáp thì không thêm câu trùng: câu đã trả lời tự rời danh sách, câu đang tắt thì bấm Trả lời mở lại đúng câu cũ", { ...O, given: "Bản 1 có hỏi đáp 0302 dài bao nhiêu đang tắt; khách hỏi lại câu đó", steps: "Mở khung; bấm Trả lời; Lưu; khách hỏi lại câu đó lần nữa; mở lại", expect: "Không sinh câu hỏi 2; câu cũ được bật, con trỏ ở ô trả lời, có dòng báo; lưu xong câu đó không hiện trong danh sách nữa" }, async ({ s, page }) => {
+  const { own } = await shop(s); await luuApi(s, own, 0, D({ hoiDap: [{ h: "0302 dài bao nhiêu?", d: "1m2 ạ", on: false }] }));
+  const hoi = () => fetch(s.base + "/api/bot/cauhoi", { method: "POST", headers: { Authorization: "Bearer " + KHOA, "Content-Type": "application/json" }, body: JSON.stringify({ h: "0302 dài bao nhiêu", ly: "" }) });
+  eq((await hoi()).status, 200, "bot gửi"); const p = await vao(page, own), so = () => p.run(() => [T.qa('#kpbot [data-o^="hd."][data-o$=".h"]').length, T.qa("#kpbot .bzcq").length]);
+  await mo(p); await den(p, "#kpbot [data-cq]"); eq(await so(), [1, 1], "lúc mở");
+  await p.run(async () => { T.q("#kpbot [data-bz=cqtl]").click(); await T.sl(200); }); eq(await so(), [1, 0], "không thêm câu trùng");
+  yes(await p.run(() => T.q('#kpbot [data-o="hd.0.on"]').checked && document.activeElement?.dataset.o === "hd.0.d"), "bật câu cũ, con trỏ ở ô trả lời"); has(await p.run(() => T.text("#kpbot .bzbao")), /đã có ở Câu hỏi 1/, "dòng báo");
+  await p.run(async () => { await T.sel("#kpbot [data-bz=luu]"); await T.until(() => T.q("#kppin") || /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "lưu"); if (T.q("#kppin")) T.pin(); await T.until(() => /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "đã lưu"); });
+  await hoi(); await bam(p, "dong"); await mo(p); await den(p, "#kpbot [data-cq]"); eq(await so(), [1, 0], "hỏi lại thì không hiện nữa");
+});
 tc("BZ-12", "CR-095", "Cao", "Màn chia năm thẻ: chuyển thẻ không mất chữ, một nút Lưu cho cả năm; ô sai ở thẻ khác thì tự mở thẻ đó", { ...O, given: "Bản 1", steps: "Mở khung; gõ phí giao ở thẻ Shop, sang Cách nói gõ xưng hô quá dài, về Chung → Lưu; sửa lại → Lưu; phím mũi tên trên hàng thẻ", expect: "Mỗi lúc chỉ hiện một thẻ; ghi Có thay đổi chưa lưu; Lưu báo lỗi thì mở thẻ Cách nói, con trỏ ở ô sai; lưu đủ cả hai thẻ" }, async ({ s, page }) => {
   const { own } = await shop(s); await luuApi(s, own, 0, D()); const p = await vao(page, own); await mo(p);
   const hien = () => p.run(() => [T.qa("#kpbot [data-bzp]").map((e) => e.dataset.bzp).join(), T.qa("#kpbot [data-bztab][aria-selected=true]").map((e) => e.dataset.bztab).join()]), the = (k) => p.run((k) => T.sel(`#kpbot [data-bztab="${k}"]`), k), chan = () => p.run(() => T.text("#kpbot .bzf"));

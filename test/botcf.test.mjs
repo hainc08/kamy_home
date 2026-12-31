@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { startServer, login, call, mkAcc, seedUsers, newPw, tmpDir, setPin, ticket } from "./helpers.mjs";
-import { cfSach, cfNhac, cfBot, soDoBot, SHOP_O, SO_DO_GOC, cqGop, cqDs, CQ_MAX } from "../local/botcf.mjs";
+import { cfSach, cfNhac, cfBot, soDoBot, SHOP_O, SO_DO_GOC, cqGop, cqDs, cqCon, CQ_MAX } from "../local/botcf.mjs";
 
 const PW = newPw(), PIN = "48213", dir = tmpDir(), TOKEN = crypto.randomBytes(32).toString("hex"), KEY = { Authorization: "Bearer " + TOKEN };
 let s, admin, shop, sales;
@@ -59,7 +59,7 @@ test("kiểm từng ô: báo đúng nhãn, trường lạ bị bỏ", () => {
   assert.ok(loi({ gio: { tu: "08:00", den: "21:00", ngoai: "bao" } })); assert.equal(loi({ gio: { tu: "20:00", den: "02:00", ngoai: "bao" }, noi: { ngoaiGio: "Mai nhé" } }), undefined);
   for (const n of [5, 14, 1441, 60.5, "abc", null]) assert.ok(loi({ imPhut: n }), String(n));
   const q = { h: "a", d: "b", on: true };
-  assert.equal(loi({ hoiDap: Array(50).fill(q) }), undefined);
+  assert.equal(loi({ hoiDap: Array.from({ length: 50 }, (_, i) => ({ ...q, h: "câu " + i })) }), undefined);
   for (const L of [Array(51).fill(q), [{ ...q, h: " " }], [{ ...q, d: "" }], [{ ...q, h: "x".repeat(201) }], [{ ...q, d: "x".repeat(1001) }], [null]]) assert.ok(loi({ hoiDap: L }));
   assert.ok(loi({ noi: { xung: "x".repeat(51) } })); assert.ok(loi({ noi: { chao: "x".repeat(501) } })); assert.ok(loi({ chuyenThem: "x".repeat(501) }));
   assert.ok(loi({ kmDen: "31/12/2026" })); assert.ok(loi({ kmDen: "2026-02-30" })); assert.equal(loi({ kmDen: "2026-12-31" }), undefined);
@@ -149,6 +149,16 @@ test("bảng số đo: bot nhận cả vòng; trang mở từ trước gửi thi
 });
 
 /* ---------- câu bot chưa trả lời được (CR-094) ---------- */
+test("hai hỏi đáp đang dùng trùng câu hỏi thì không cho lưu, chỉ đúng ô; tắt một câu thì được", () => {
+  const q = { h: "0302 dài bao nhiêu?", d: "1m2 ạ", on: true }, r = (L) => cfSach(D({ hoiDap: L }));
+  const x = r([q, { ...q, h: " 0302  dài bao nhiêu ", d: "90 cm" }]); assert.equal(x.o, "hd.1.h"); assert.match(x.error, /Hỏi đáp 2 trùng câu hỏi với Hỏi đáp 1/);
+  assert.equal(r([q, { ...q, on: false }]).error, undefined); assert.equal(r([q, { ...q, h: "0301 dài bao nhiêu?" }]).error, undefined);
+  assert.equal(r([{ ...q, h: "Bán vải không?" }, { ...q, h: "Bán vai không?" }]).error, undefined, "khác dấu là câu khác");
+});
+test("cqCon: câu đã có trong hỏi đáp đang dùng thì không hiện nữa, tắt hỏi đáp thì hiện lại", () => {
+  const db = Object.fromEntries(["0302 dài bao nhiêu?", "Giặt máy được không?"].flatMap((h, i) => cqGop({}, h, "", i + 1)).map((o) => [o.id, o.data])), q = { h: "0302 dài bao nhiêu ạ", d: "1m2", on: true };
+  assert.deepEqual(cqCon(db, [q]).map((x) => x.h), ["Giặt máy được không?"]); assert.equal(cqCon(db, [{ ...q, on: false }]).length, 2); assert.equal(cqCon(db, undefined).length, 2);
+});
 test("cqGop: gộp câu giống nhau, che số điện thoại, đầy thì bỏ câu ít hỏi, cũ nhất", () => {
   const db = {}, them = (h, ly, at) => { for (const o of cqGop(db, h, ly, at)) if (o.kind === "del") delete db[o.id]; else db[o.id] = o.data; };
   them("Có ship Lào không?", "Khách hỏi ship Lào", 1); them("  có SHIP lào   không ạ? ", "ship Lào", 5); them("Số chị 0912 345 678, có sỉ không", "", 6);
