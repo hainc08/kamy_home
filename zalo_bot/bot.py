@@ -114,6 +114,23 @@ VIEC_KHAC = re.compile(r"\b(?:lỗi|hỏng|rách|bung|bẩn|đổi|trả|nhân v
 CHUA_BAO_MAC_CA = {"ok": False, "loi": "Chưa báo nhân viên: đây là lần đầu khách xin bớt. Trả lời khách bằng đúng giá và khuyến mãi đang có, không nhắc tới nhân viên, không gợi ý là bớt được."}
 
 
+LOI_HANG = re.compile(r"\b(?:lỗi|hỏng|rách|bung|bục|thủng|sứt|đứt|ố|bẩn|phai|loang)\b", re.I)
+CO_MA = re.compile(r"\b[a-zA-Z]{0,4}\d{2,5}\b")
+CAU_HOI = re.compile(r"\?|\b(?:không|ko|k|hông|chưa)\s*(?:em|shop|ạ|vậy|nhỉ)?\s*$", re.I)
+NHAC_BAO_LOI = (
+    "[Kiểm tra tự động, khách không thấy tin này] Khách đã nói mã hàng và lỗi. Gọi chuyen_nhan_vien ngay kèm mã và lỗi, "
+    "rồi xin lỗi và nói đã báo nhân viên, thêm mục Đổi trả trong THÔNG TIN SHOP nếu có. Không hỏi lại lỗi.")
+TRA_LOI_XIN_SDT_LOI = "Dạ em xin lỗi vì hàng bị lỗi ạ." + XIN_SDT_THEM
+TRA_LOI_XIN_SDT_LOI_NHOM = "Dạ em xin lỗi vì hàng bị lỗi ạ." + XIN_SDT_THEM_NHOM
+DA_BAO_THEM = " Em đã báo nhân viên hỗ trợ mình rồi ạ."
+
+
+def bao_loi_du_ma(khach_nhan):
+    """Khách kể hàng lỗi, có mã; không phải câu hỏi trước khi mua."""
+    x = unicodedata.normalize("NFC", khach_nhan).strip()
+    return bool(LOI_HANG.search(x) and CO_MA.search(x) and not CAU_HOI.search(x))
+
+
 def moi_xin_bot(khach_da_nhan, ly_do):
     """Khách xin bớt lần đầu và không có việc gì khác cần nhân viên."""
     *truoc, nay = [unicodedata.normalize("NFC", x) for x in khach_da_nhan]
@@ -403,6 +420,7 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
     khach_nhan = messages[-1]["content"]
     khach_da_nhan = [m["content"] for m in messages if m["role"] == "user"]
     da_chan_mac_ca = False
+    bao_loi = bao_loi_du_ma(khach_nhan.split(": ", 1)[-1] if la_nhom else khach_nhan)  # bỏ tên người gửi ở đầu tin nhóm
 
     ben_ai = None
     da_goi_nhan_vien = False
@@ -418,6 +436,14 @@ def soan_tra_loi(db, chat_id, ten_khach, la_nhom=False, c=None):
             text = (tra_loi.get("content") or "").replace("**", "").strip()
             if not text:
                 raise ai.LoiAI("câu trả lời rỗng")
+            if bao_loi and not da_goi_nhan_vien:
+                if not cau_cho_gui:
+                    cau_cho_gui = text
+                    messages += [tra_loi, {"role": "user", "content": NHAC_BAO_LOI}]
+                    continue
+                if chuyen_nhan_vien(chat_id, ten_khach, f"Khách báo hàng lỗi: {khach_nhan[:300]}")["ok"]:
+                    return cau_cho_gui + ("" if "nhân viên" in cau_cho_gui.lower() else DA_BAO_THEM)
+                return TRA_LOI_XIN_SDT_LOI_NHOM if la_nhom else TRA_LOI_XIN_SDT_LOI
             hua = co_hua(cau_cho_gui or text)
             if not (hua or da_bao or cau_cho_gui) and THIEU.search(unicodedata.normalize("NFC", text)):
                 if not da_goi_nhan_vien and chuyen_nhan_vien(chat_id, ten_khach, f"Bot chưa có thông tin. Khách nhắn: {khach_nhan[:300]}")["ok"]:

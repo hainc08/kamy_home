@@ -33,6 +33,7 @@
 - Soát độc lập: sửa hai lỗi. Bot hứa báo lại mà AI quên báo thì chương trình tự báo nhân viên, tin không tới được thì xin số điện thoại; size đang hết không còn bị hiểu là còn. Hỏi lại AI thật thấy thêm một lỗi: AI lấy bảng số đo chung trả lời cho mã không có số đo, đã gắn lưu ý thẳng vào kết quả tra hàng.
 - Test tích hợp (31/12/2026): 10 kịch bản app thật nối bot thật đều đạt, Zalo và AI là giả (`zalo_bot/test_tich_hop.py`). Danh sách kịch bản và phần thử tay ở `docs/kiem-thu/tich-hop-bot-zalo.md`; phần thử tay trên Zalo thật chưa làm.
 - Chạy 16 kịch bản với AI thật và khách ảo (31/12/2026): lượt đầu 13/16, đã sửa ba ca lỗi (xin bớt lần đầu, thiếu vòng mông, hỏi size theo eo); kết quả chi tiết ở `docs/kiem-thu/tich-hop-bot-zalo.md` phần 2b. `pytest` 166/166.
+- Nhóm Zalo thật (31/12/2026): 8/9 câu đạt; lỗi còn lại (báo hàng lỗi đủ mã mà nhân viên không nhận tin) đã sửa, hỏi lại AI thật 10/10, chưa nhắn lại trên Zalo. `pytest` 173/173.
 
 ## Còn lại / ghi chú
 

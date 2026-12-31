@@ -1066,3 +1066,35 @@ def test_thieu_mot_vong_thi_dan_noi_ro_vong_do(gia, kamy_on):
     assert "vòng mông (size S)" in a["luu_y_so_do"] and "vòng bụng" not in a["luu_y_so_do"] and "chuyen_nhan_vien" in a["luu_y_so_do"]
     assert "luu_y_so_do" not in b
     assert "vòng mông (size M)" in c["luu_y_so_do"]
+
+
+BAO_LOI = "Mã 7732 bị bung chỉ ở túi"
+HOI_LAI = "Dạ em xin lỗi ạ. Anh/chị tả chi tiết hơn giúp em nhé."
+
+
+def test_bao_loi_du_ma_ma_ai_chi_hoi_lai_thi_nhac_bao_nhan_vien(gia, db):
+    """Thử trong nhóm Zalo thật 31/12/2026: khách nói đủ mã và lỗi, AI hỏi lại, nhân viên không biết."""
+    gia.gemini = [noi(HOI_LAI), bao_nv("7732 bung chỉ ở túi"), noi("Dạ em xin lỗi, em đã báo nhân viên rồi ạ.")]
+    bot.xu_ly(db, tin("@Bot kamy home \n" + BAO_LOI, chat_type="GROUP"))
+    assert len(gia.gui_toi(STAFF)) == 1 and gia.gui_toi(KHACH) == ["Dạ em xin lỗi, em đã báo nhân viên rồi ạ."]
+
+
+def test_bao_loi_ma_nhac_roi_ai_van_khong_bao_thi_code_tu_bao(gia, db):
+    gia.gemini = [noi(HOI_LAI), noi(HOI_LAI)]
+    bot.xu_ly(db, tin(BAO_LOI))
+    assert BAO_LOI in gia.gui_toi(STAFF)[0]
+    assert gia.gui_toi(KHACH) == [HOI_LAI + " Em đã báo nhân viên hỗ trợ mình rồi ạ."]
+
+
+def test_bao_loi_ma_khong_toi_nhan_vien_thi_xin_so(gia, db):
+    gia.gui_loi = {STAFF}
+    gia.gemini = [noi(HOI_LAI), noi(HOI_LAI)]
+    bot.xu_ly(db, tin(BAO_LOI))
+    assert "số điện thoại" in gia.gui_toi(KHACH)[0] and "đã báo" not in gia.gui_toi(KHACH)[0]
+
+
+@pytest.mark.parametrize("cau", ["Hàng bị lỗi em ơi", "7732 có hay bị bung chỉ không?", "7732 giặt có phai màu ko", "7732 giá sao"])
+def test_chua_ro_ma_hoac_hoi_truoc_khi_mua_thi_khong_tu_bao_loi(gia, db, cau):
+    gia.gemini = [noi("Dạ anh/chị cho em xin mã hàng ạ.")]
+    bot.xu_ly(db, tin(cau))
+    assert gia.gui_toi(STAFF) == [] and gia.gemini == []

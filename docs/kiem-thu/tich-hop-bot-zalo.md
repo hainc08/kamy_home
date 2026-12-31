@@ -79,4 +79,11 @@ AI thật (Gemini, Cloudflare), app thử với dữ liệu bịa. Tin của kh�
 - Lượt đầu: 13/16 ca đạt. Lỗi: ZT-08 báo nhân viên ngay lần đầu khách xin bớt (3/3 lần); ZT-03 nói chưa có vòng mông mà không hẹn, không báo nhân viên (1/3 lần); ZT-05 báo nhân viên mà không đọc số đo cho khách.
 - Đã sửa trong bot: lần đầu xin bớt thì code chặn tin báo nhân viên; bot nói "chưa có thông tin" mà quên báo thì code tự báo và thêm câu hẹn; kết quả tra hàng ghi rõ vòng nào chưa có số và dặn đọc số đo mọi size.
 - Chạy lại các ca lỗi, tính cả lượt chỉ dùng Cloudflare: ZT-03 đạt 8/8, ZT-08 đạt 7/7, ZT-05 đạt 6/7 (một lần đọc thiếu size S). Các ca ZT-01, 02, 04, 06, 07, 11, 15 chạy lại vẫn đạt; ZT-09, 10, 12, 13, 14, 16 không chạy lại sau khi sửa.
+
+**Nhóm Zalo thật, cùng ngày.** Chủ dự án nhắn 9 câu, câu nào cũng gắn thẻ @bot; bot trả lời sau 4–19 giây. App thử, dữ liệu bịa.
+
+- Đạt 8/9 câu: giá và số màu, size (ZT-01), chiều dài (ZT-02), size đã hết (ZT-04), vòng bụng, vòng mông (ZT-03), hỏi size theo eo (ZT-05), hai lượt xin bớt (ZT-08), cách mua hàng (một phần ZT-13).
+- Lỗi: "Mã 7732 bị bung chỉ ở túi" (ZT-07, bỏ qua câu mở đầu) thì bot hỏi lại, nhân viên không nhận tin. Đã sửa: khách nói đủ mã và lỗi thì code bảo đảm nhân viên nhận tin. Hỏi lại AI thật bằng khách ảo đạt 10/10, chưa nhắn lại trên Zalo thật.
+- Chưa thử trên Zalo thật: chat riêng, nhắn trong nhóm không gắn thẻ, ZT-06, ZT-09 đến ZT-12, ZT-14 đến ZT-16.
+
 - Điểm cần shop quyết: khách để lại số và đặt hàng (ZT-11) thì bot chỉ lưu vào danh sách khách, nhân viên không nhận tin.
