@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 908 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 912 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -616,6 +616,25 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 | AMU-03 | CR-075 | Cao | Chỉ ẩn Vải: sản xuất, nguyên vật liệu vẫn còn; tìm nhanh không ra màn đã ẩn; ẩn Sản xuất kiểu cũ (types prod) vẫn hiểu | Admin | Ẩn vải; tìm nhập vải | Chỉ vải bị ẩn |
 | AMU-04 | CR-075 | Vừa | Nhân viên mở app khi shop đã ẩn: áp ngay từ lần mở đầu | Shop đã ẩn hết | Nhân viên đăng nhập | Không thấy sản xuất |
 
+## CR-102: bán lại vải, NVL cho khách, công nợ gộp chung với hàng thành phẩm
+
+File `test/ui/z-banvl.mjs`, 12 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CNO-01 | CR-069 | Cao | Khách và nhà cung cấp hàng: sửa phiếu, trả tiền, sửa và xóa lần trả, khôi phục | Kho có 50 cái giá vốn 90.000 | Bán nợ, sửa phiếu, thu nợ, sửa lần thu, xóa, khôi phục, khách trả hàng rồi sửa, hủy; nhập hàng nợ, sửa, trả nhà cung cấp, sửa, xóa, khôi phục, trả hàng rồi sửa, hủy | Sau từng bước quỹ, kho, nợ đúng số |
+| CNO-02 | CR-069 | Cao | Nhà gia công: tiền công, đền, trả công; sửa, xóa, khôi phục | Xưởng May cầm 30 cái, công 20.000 | Trả 10 cái, sửa tiền công, trả công, xóa lần trả, khôi phục; trả 8 hỏng 2 có đền, xóa phiếu, khôi phục | Nợ xưởng và quỹ đúng từng bước |
+| CNO-03 | CR-069 | Cao | Nhà cung cấp NVL: mua có trả trước một phần, sửa, trả tiền, trả hàng, bán lại; xóa, khôi phục | Chỉ còn 100 cuộn giá 20.000, nợ 2.000.000 | Mua 10 trả 50k, sửa còn 5, trả nợ, xóa lần trả, khôi phục, trả lại NCC 4 cuộn, xóa, khôi phục, bán lại 2, xóa, khôi phục | Nợ, quỹ, NVL đúng từng bước |
+| CNO-04 | CR-069 | Cao | Chi nhánh: bán nợ, sửa, thu nợ, xóa, khôi phục; khách trả hàng rồi sửa | Q1 có 10 cái giá vốn 90.000 | Bán 4 nợ trả 100k, sửa còn 3, thu nợ 200k, xóa, khôi phục, khách trả 1, sửa thành 2, xóa, khôi phục | Nợ, quỹ, tồn chi nhánh đúng từng bước |
+| CNO-05 | CR-069 | Cao | Chi nhánh nhập hàng nhà cung cấp có nợ: sửa, trả nợ, hủy | Q1 có 10 cái | Q1 nhập 5 × 90.000 trả 50.000; sửa còn 4; trả nợ 100.000; hủy phiếu | Nợ nhà cung cấp, quỹ, tồn chi nhánh đúng từng bước |
+| CNO-06 | CR-069 | Cao | Mọi màn hiện cùng một số nợ của từng người | Khách, NCC hàng, NCC NVL, xưởng, khách chi nhánh đều đang nợ | Mở lần lượt danh bạ, chi tiết, tổng công nợ, Vốn thực tế | Cùng một số |
+| CNO-07 | CR-069 | Cao | Ô Đã trả ngay lớn hơn tổng phiếu mua NVL, nhập vải: báo, không tự cắt bớt | Mua 10 cuộn 200.000, đã trả đủ | Sửa phiếu còn 5 cuộn, giữ số đã trả 200.000, Lưu; rồi sửa Đã trả thành 100.000 | Lần đầu báo số trả lớn hơn tiền hàng, phiếu giữ nguyên; lần sau lưu được |
+| CNO-08 | CR-069 | Cao | Đổi khách trên phiếu đã lưu, thanh toán ngay trên phiếu mua, bán và trả vải theo cây | Kho, NVL, vải có sẵn | Bán nợ khách một rồi đổi sang khách hai; mua chỉ nợ, bấm Thanh toán, sửa thêm số lượng, xóa, khôi phục; bán vải, trả vải, xóa, khôi phục | Nợ chuyển đúng người, quỹ và nợ đúng từng bước |
+| BVL-01 | CR-102 | Cao | Bán NVL cho khách: bán nợ, trả một phần, chung nợ với hàng thành phẩm, thu nợ, xóa, khôi phục | 100 cuộn chỉ giá 20.000; khách k1 chưa nợ | Bán 5 cuộn 150k trả 50k; bán hàng cho k1 nợ; thu nợ; xóa phiếu NVL; khôi phục; bán trả đủ; bán không chọn khách | Quỹ, nợ khách, kho, lãi đúng từng bước, Vốn thực tế khớp lãi |
+| BVL-02a | CR-102 | Cao | Bán vải theo cây ghi nợ; sổ khách, Trang chủ, màn Mua bán vải (giao diện cũ) | Hai cây vải Đen 60 m, 50 m giá 40.000 | Bán cây 60 m giá 3 triệu cho Chị Lan, trả 1 triệu; mở sổ khách; mở Mua bán vải | Khách nợ 2 triệu, sổ có dòng Bán vải; báo cáo bán 3 triệu, vốn 2,4 triệu, lãi 600k |
+| BVL-02b | CR-102 | Cao | Bán vải theo cây ghi nợ; sổ khách, Trang chủ, màn Mua bán vải (giao diện mới) | Hai cây vải Đen 60 m, 50 m giá 40.000 | Bán cây 60 m giá 3 triệu cho Chị Lan, trả 1 triệu; mở sổ khách; mở Mua bán vải | Khách nợ 2 triệu, sổ có dòng Bán vải; báo cáo bán 3 triệu, vốn 2,4 triệu, lãi 600k |
+| BVL-03 | CR-102 | Cao | Nhân viên không xem được vải, NVL vẫn thấy đúng số nợ của khách, không nhận giá vốn | Chị Lan mua vải 3 triệu trả 1 triệu | Nhân viên bán hàng (không quyền NVL) mở Chị Lan | Nợ 2 triệu; bản tóm tắt không có giá vốn; bấm dòng bán vải thì báo chưa được cấp quyền |
+
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 
 File `test/ui/z-botzalo.mjs`, 12 ca.
@@ -719,18 +738,11 @@ File `test/ui/z-congdoan.mjs`, 4 ca.
 
 ## Rà soát công nợ (CR-069): mỗi loại nợ đi hết vòng đời tạo, sửa, trả tiền, sửa lần trả, xóa, khôi phục. Sau mỗi bước quỹ, nợ, kho đổi đúng số, Vốn thực tế khớp lãi.
 
-File `test/ui/z-congno.mjs`, 8 ca.
+File `test/ui/z-congno.mjs`, 0 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| CNO-01 | CR-069 | Cao | Khách và nhà cung cấp hàng: sửa phiếu, trả tiền, sửa và xóa lần trả, khôi phục | Kho có 50 cái giá vốn 90.000 | Bán nợ, sửa phiếu, thu nợ, sửa lần thu, xóa, khôi phục, khách trả hàng rồi sửa, hủy; nhập hàng nợ, sửa, trả nhà cung cấp, sửa, xóa, khôi phục, trả hàng rồi sửa, hủy | Sau từng bước quỹ, kho, nợ đúng số |
-| CNO-02 | CR-069 | Cao | Nhà gia công: tiền công, đền, trả công; sửa, xóa, khôi phục | Xưởng May cầm 30 cái, công 20.000 | Trả 10 cái, sửa tiền công, trả công, xóa lần trả, khôi phục; trả 8 hỏng 2 có đền, xóa phiếu, khôi phục | Nợ xưởng và quỹ đúng từng bước |
-| CNO-03 | CR-069 | Cao | Nhà cung cấp NVL: mua có trả trước một phần, sửa, trả tiền, trả hàng, bán lại; xóa, khôi phục | Chỉ còn 100 cuộn giá 20.000, nợ 2.000.000 | Mua 10 trả 50k, sửa còn 5, trả nợ, xóa lần trả, khôi phục, trả lại NCC 4 cuộn, xóa, khôi phục, bán lại 2, xóa, khôi phục | Nợ, quỹ, NVL đúng từng bước |
-| CNO-04 | CR-069 | Cao | Chi nhánh: bán nợ, sửa, thu nợ, xóa, khôi phục; khách trả hàng rồi sửa | Q1 có 10 cái giá vốn 90.000 | Bán 4 nợ trả 100k, sửa còn 3, thu nợ 200k, xóa, khôi phục, khách trả 1, sửa thành 2, xóa, khôi phục | Nợ, quỹ, tồn chi nhánh đúng từng bước |
-| CNO-05 | CR-069 | Cao | Chi nhánh nhập hàng nhà cung cấp có nợ: sửa, trả nợ, hủy | Q1 có 10 cái | Q1 nhập 5 × 90.000 trả 50.000; sửa còn 4; trả nợ 100.000; hủy phiếu | Nợ nhà cung cấp, quỹ, tồn chi nhánh đúng từng bước |
-| CNO-06 | CR-069 | Cao | Mọi màn hiện cùng một số nợ của từng người | Khách, NCC hàng, NCC NVL, xưởng, khách chi nhánh đều đang nợ | Mở lần lượt danh bạ, chi tiết, tổng công nợ, Vốn thực tế | Cùng một số |
-| CNO-07 | CR-069 | Cao | Ô Đã trả ngay lớn hơn tổng phiếu mua NVL, nhập vải: báo, không tự cắt bớt | Mua 10 cuộn 200.000, đã trả đủ | Sửa phiếu còn 5 cuộn, giữ số đã trả 200.000, Lưu; rồi sửa Đã trả thành 100.000 | Lần đầu báo số trả lớn hơn tiền hàng, phiếu giữ nguyên; lần sau lưu được |
-| CNO-08 | CR-069 | Cao | Đổi khách trên phiếu đã lưu, thanh toán ngay trên phiếu mua, bán và trả vải theo cây | Kho, NVL, vải có sẵn | Bán nợ khách một rồi đổi sang khách hai; mua chỉ nợ, bấm Thanh toán, sửa thêm số lượng, xóa, khôi phục; bán vải, trả vải, xóa, khôi phục | Nợ chuyển đúng người, quỹ và nợ đúng từng bước |
+
 
 ## Thông tin cửa hàng trong Cài đặt, chữ in trên phiếu bán, phiếu chuyển chi nhánh, tin nhắn gửi khách (CR-084 mục 66)
 

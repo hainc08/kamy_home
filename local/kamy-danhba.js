@@ -10,7 +10,7 @@
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const NHOM = [["", "Tất cả"], ["kh", "Khách"], ["cn", "Chi nhánh"], ["ncc", "Nhà cung cấp"], ["gc", "Nhà gia công"]], IC = { kh: "users", cn: "store", ncc: "truck", gc: "factory" };
   const nhomOf = (o) => ({ br: "cn", sup: "ncc", mu: "gc" })[o.k.split(":")[0]] || (o.x.kind === "supplier" ? "ncc" : "kh");
-  const VIEC = { "pa": { out: "Bán hàng", in: "Nhập hàng", ret: "Khách trả hàng", rets: "Trả hàng NCC", buy: "Nhập hàng", "tien-in": "Thu tiền", "tien-out": "Trả tiền" }, br: { in: "Nhận từ kho", out: "Bán hàng", ret: "Khách trả hàng", back: "Trả về kho", wsh: "Gửi lại xưởng", xin: "Nhập khác", xout: "Xuất khác", buy: "Nhập nhà cung cấp", "tien-in": "Thu tiền", "tien-out": "Trả tiền" },
+  const VIEC = { "pa": { out: "Bán hàng", in: "Nhập hàng", ret: "Khách trả hàng", vl: "Bán vải, NVL", rets: "Trả hàng NCC", buy: "Nhập hàng", "tien-in": "Thu tiền", "tien-out": "Trả tiền" }, br: { in: "Nhận từ kho", out: "Bán hàng", ret: "Khách trả hàng", back: "Trả về kho", wsh: "Gửi lại xưởng", xin: "Nhập khác", xout: "Xuất khác", buy: "Nhập nhà cung cấp", "tien-in": "Thu tiền", "tien-out": "Trả tiền" },
     sup: { mua: "Mua hàng", tra: "Trả lại hàng", "tien-out": "Trả tiền" }, mu: { nhan: "Nhận", giao: "Trả hàng", den: "Trừ đền", "tien-out": "Trả tiền công" } };
   const hai = (n) => String(n).padStart(2, "0"), gio = (at) => { if (!at) return ""; const d = new Date(at), n = new Date(); return d.toDateString() === n.toDateString() ? hai(d.getHours()) + ":" + hai(d.getMinutes()) : hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + (d.getFullYear() === n.getFullYear() ? "" : "/" + String(d.getFullYear()).slice(2)); };
 
@@ -26,10 +26,10 @@
   function gom() {
     const D = K(), pa = D.ok("customer"), sup = D.ok("fab"), gc = D.ok("gc"), br = pa && D.ok("brc");
     if (br) D.brLoad();
-    const X = [pa && D.PA, pa && D.MV, pa && D.PY, br && D.BRS, br && D.BM, br && D.BPY, sup && D.MSUP, sup && D.MMV, sup && D.MSPAY, gc && D.MU, gc && D.MP, gc && D.ok("cong") && D.MPY];
+    const X = [pa && D.PA, pa && D.MV, pa && D.PY, br && D.BRS, br && D.BM, br && D.BPY, sup && D.MSUP, sup && D.MMV, sup && D.MSPAY, gc && D.MU, gc && D.MP, gc && D.ok("cong") && D.MPY, pa && window.kpBv?.ds()];
     if (nho.X && X.every((x, i) => x === nho.X[i])) return nho.L;
-    const [PA, MV, PY, BRS, BM, BPY, MSUP, MMV, MSPAY, MU, MP, MPY] = X.map((x) => x || undefined);
-    nho = { X, L: danhBa({ PA, MV, PY, BRS, BM, BPY, MSUP, MMV, MSPAY, MU, MP, MPY }), no: new Map() }; return nho.L;
+    const [PA, MV, PY, BRS, BM, BPY, MSUP, MMV, MSPAY, MU, MP, MPY, MS] = X.map((x) => x || undefined);
+    nho = { X, L: danhBa({ PA, MV, PY, BRS, BM, BPY, MSUP, MMV, MSPAY, MU, MP, MPY, MS }), no: new Map() }; return nho.L;
   }
   const o = document.createElement("div"); o.id = "gddb"; o.className = "nopdf"; o.innerHTML = `<h2>Danh bạ</h2><div class="gddbn" role="group" aria-label="Lọc danh bạ"></div><div class="gddbl"></div><div class="gddbc"></div>`; ds.after(o);
   const [, loc, ban, cuoi] = o.children; let nh = "", n = TRANG, cu = "";

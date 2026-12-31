@@ -15,7 +15,7 @@ const SCAN = {
   mats: [["mat"], ["matmv", "mprod", "cutords", "cutjobs"]],
   msup: [["sup", "supId"], ["matmv", "msupay"]],
   munits: [["unit", "from", "to"], ["mprod", "mpay", "cutords", "cutjobs", "recons"]],
-  partners: [["partner"], ["moves", "payments", "bmoves", "bpays", "picks", "ships", "transfers", "delis"]],
+  partners: [["partner"], ["moves", "matmv", "payments", "bmoves", "bpays", "picks", "ships", "transfers", "delis"]],
   branches: [["br", "branch", "pbr"], ["bmoves", "bpays", "transfers", "partners", "delis", "picks", "capital", "emps", "attend"]],
   carriers: [["car"], ["capital", "carpay", "ships", "picks", "transfers", "matmv"]], // đơn vị vận chuyển (CR-014 B)
 };

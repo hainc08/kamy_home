@@ -4,7 +4,7 @@ import { DB2, snap, slip, pr, br, mm, sup, newest, delProd, delMat, NUM, FULL } 
 const D0 = () => { const d = DB2(); d.mprod.g = { ...d.mprod.g, wage: 0 }; d.mprod.m = { op: "in", stage: "may", from: "", lines: [{ code: "AO-01", color: "Đen", qty: 30, to: "m1", rate: 20000 }], nv: 1, at: Date.now() - 1728e5, by: "demo-owner" }; return d; };
 const pick = (o) => Object.fromEntries(NUM.filter((k) => o[k]).map((k) => [k, o[k]]));
 // Bước: [tên, việc, số đổi mong đợi (null: chỉ soi lệch), "=tên" là về đúng như sau bước tên đó]
-const di = async (p, S) => {
+export const di = async (p, S) => {
   const at = {}, bad = []; let a = at.dau = await snap(p);
   for (const [n, f, want] of S) {
     try { await f(); } catch (e) { bad.push(n + ": " + e.message.slice(0, 260)); continue; }
@@ -18,8 +18,8 @@ const di = async (p, S) => {
 };
 const suaDon = (p, id, q, paid, unit) => p.run(async (id, q, paid, unit) => { await T.home(); __ev(`editOrder('${id}')`); await T.until(() => T.q('#ct-lines input[data-f="qty"]')); T.set('#ct-lines input[data-f="qty"]', q); await T.sl(80); if (unit) T.set('#ct-lines input[data-f="unit"]', unit); T.set("#ct-paid", paid); await T.sl(80); await T.slipSave(); await T.sl(300); }, id, q, paid, unit);
 const huyDon = (p, id) => p.run(async (id) => { await T.home(); __ev(`viewOrder('${id}')`); await T.click(/Hủy (phiếu|đơn)/); await T.asks(2); await T.sl(400); }, id);
-const lai = (p, t = "xoa") => p.run((t) => T.restore(t), t);
-const tra = (p, id, dir, a) => p.run(async (id, dir, a) => { __ev(`openPartner('${id}')`); await T.sel(`#sh [data-pay=${dir}]`); T.set("#pf-a", a); await T.sel("#sh [data-m=cash]"); await T.sel("#sh [data-sv]"); await T.asks(2); await T.sl(400); }, id, dir, a);
+export const lai = (p, t = "xoa") => p.run((t) => T.restore(t), t);
+export const tra = (p, id, dir, a) => p.run(async (id, dir, a) => { __ev(`openPartner('${id}')`); await T.sel(`#sh [data-pay=${dir}]`); T.set("#pf-a", a); await T.sel("#sh [data-m=cash]"); await T.sel("#sh [data-sv]"); await T.asks(2); await T.sl(400); }, id, dir, a);
 const suaTra = (p, id, a) => p.run(async (id, a) => { __ev(`viewPay('${id}')`); await T.sl(200); T.set("#vp-a", a); await T.sel("#sh [data-sv]"); await T.asks(2); await T.sl(400); }, id, a);
 const xoaTra = (p, id) => p.run(async (id) => { __ev(`viewPay('${id}')`); await T.sl(200); await T.sel("#sh [data-delpay]"); await T.asks(2); await T.sl(400); }, id);
 const last = (s, c, f) => newest(s, c, f), tr = (s) => (y) => !y.move;

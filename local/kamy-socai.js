@@ -116,9 +116,10 @@
   const moiSo = (ev) => moi(ev.map((x) => ({ at: x.at, attr: x.attr, t: `${x.loai}${x.L?.length ? " · " + [...new Set(x.L.map((l) => l.ma))].map(h).join(", ") : ""}`, v: (+x.no || 0) - (+x.tra || 0) })));
 
   function khach(o) {
-    const w = $("#sh .hist"); if (!w) return; const d = o.cust ? 1 : -1, co = new Set(o.ms.map((m) => m.id)), tra = (y) => (y.dir === "in" ? 1 : -1) * d * (+y.amount || 0);
+    const w = $("#sh .hist"); if (!w) return; const d = o.cust ? 1 : -1, ban = o.ban || [], co = new Set([...o.ms, ...ban].map((m) => m.id)), tra = (y) => (y.dir === "in" ? 1 : -1) * d * (+y.amount || 0);
     const ev = [...o.ms.map((m) => { const Y = o.ys.filter((y) => y.move === m.id); return { at: m.at, hang: 1, attr: `data-ord="${h(m.id)}"`, loai: h(o.loai[m.type] || m.type), phu: [m.toBr ? "cho chi nhánh " + h(o.noi(m.toBr)) : "", h(m.note || "")].filter(Boolean).join(" · "), L: hang(m), no: d * (o.sgn[m.type] || 0) * o.amt(m), tra: Y.reduce((a, y) => a + tra(y), 0) }; }),
-      ...o.ys.filter((y) => !co.has(y.move)).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, loai: h(o.ten(y)), phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y) }))];
+      ...ban.map((x) => ({ at: x.at, hang: 1, attr: `data-bvd="${h(x.id)}"`, loai: "Bán vải, NVL", phu: h(x.note || ""), L: x.lines.map((l) => ({ ma: l.code, mau: h(l.color || ""), q: l.qty, dv: l.unit, gia: x.lines.length === 1 && l.qty ? x.amount / l.qty : 0 })), no: x.amount, tra: x.tra })),
+      ...o.ys.filter((y) => !co.has(y.move || y.mat)).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, loai: h(o.ten(y)), phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y) }))];
     w.innerHTML = o.tab === "tien" ? bangTra(o.ys.filter(o.loc).sort((a, b) => b.at - a.at).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, cach: `${o.ten(y)} · ${CACH[y.method] || ""}`, ghi: [y.note, y.move ? "kèm đơn hàng" : ""].filter(Boolean).join(" · "), v: tra(y) })), 0, "Tổng") : bangSo(ev, { dau: o.dau, dauAt: o.dauAt, loc: (x) => o.loc(x) && (o.tab !== "hang" || x.hang || !x.loai) });
     w.classList.add("sohis"); $("#sh>.kp,#sh .kp")?.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.khach(o, w, conLai(ev, o.dau)));
   }

@@ -108,6 +108,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-099](2026-12-31-nhap-kho-tong-o-so-tem-chi-nhanh.md) | 31/12/2026 | Mục 76, 77, 80: Nhập kho hoàn thiện theo SL tổng, ô số lượng rộng hơn, tem chi nhánh giống cửa hàng chính | Đã làm |
 | [CR-100](2026-12-31-hien-tien-gon.md) | 31/12/2026 | Mục 78: công tắc bớt 3 số cuối của tiền ở Cài đặt | Đã làm |
 | [CR-101](2026-12-31-sua-phieu-cat.md) | 31/12/2026 | Mục 79: sửa phiếu báo cắt đã lưu | Đã làm |
+| [CR-102](2026-12-31-ban-vai-nvl-cho-khach.md) | 31/12/2026 | Mục 67: bán vải, NVL cho khách, công nợ gộp chung, báo cáo mua bán riêng | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -162,6 +163,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-099 | Chưa merge vào dev |
 | Chưa xếp đợt | CR-100 | Chưa merge vào dev |
 | Chưa xếp đợt | CR-101 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-102 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

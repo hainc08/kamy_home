@@ -74,7 +74,7 @@ shopNo:()=>R('m_pay')||INV_FULL&&R('i_view')?debtTotal():null,moShopNo:()=>debtA
   // Sổ công nợ dạng bảng (kamy-socai.js, CR-070): chạy sau khi app vẽ xong màn, đưa đúng dữ liệu app dùng để tính nợ
   so_cai: [
     ["try{uvMore(id)}catch{}return r}}", "try{uvMore(id)}catch{}window.kpSo?.xuong({id,docs:MP,pays:MPY.filter(y=>y.unit===id),paid:mPaid(id),nd:ndOf('mu',id),pay:R('m_pay')});return r}}"],
-    ["pdfBtn('Công nợ',()=>partnerPdf(),", "window.kpSo?.khach({id,cust,tab,ms,ys,sgn,amt,loai:TYPES,loc:inR,dau:(cust?1:-1)*paNd(id),dauAt:p.ndAt,ten:y=>PAYLAB[payKind(y)],noi:b=>brName(b)});pdfBtn('Công nợ',()=>partnerPdf(),"],
+    ["pdfBtn('Công nợ',()=>partnerPdf(),", "window.kpSo?.khach({id,cust,tab,ms,ys,sgn,amt,loai:TYPES,loc:inR,dau:(cust?1:-1)*paNd(id),dauAt:p.ndAt,ten:y=>PAYLAB[payKind(y)],noi:b=>brName(b),ban:window.kpBv&&cust?kpBv.cua(id):[]});pdfBtn('Công nợ',()=>partnerPdf(),"],
     ["pdfBtn('Cong no NCC '+s.name,", "window.kpSo?.ncc({id,amt:mvAmt,mua:B,tra:MMV.filter(x=>x.xr&&x.xr.kind==='ret'&&x.xr.sup===id),pays:P,mats:MATS,sup:mvSup,paid:bPaid,goc:x=>window.kpTg?kpTg.gross(x):'',dau:ndOf('sup',id),dauAt:s.ndAt});pdfBtn('Cong no NCC '+s.name,"],
     ["pdfBtn('Cong no '+p.name+' '+brName(id),", "window.kpSo?.chiNhanh({br:id,id:pid,ms:BM.filter(m=>m.br===id&&m.partner===pid&&m.status!=='deleted'),ys:BPY.filter(y=>y.br===id&&y.partner===pid&&y.status!=='deleted'),amt:bAmt,loai:BRSH,loc:x=>(x.at||0)>=f&&(x.at||0)<=t,dau:p.ndBr===id?Math.round(+p.nd||0):0,dauAt:p.ndAt,xoa:R('y_del')});pdfBtn('Cong no '+p.name+' '+brName(id),"],
   ],
