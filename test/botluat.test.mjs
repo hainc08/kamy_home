@@ -8,6 +8,7 @@ const DC = JSON.parse(fs.readFileSync(new URL("./bot-doi-chieu.json", import.met
 const goi = {
   hang: (ten) => L[ten],
   TOOLS: () => L.TOOLS,
+  loiNhac: (x) => L.loiNhac(x).replace(L.QUY_TAC_HOI_LAI, ""), // mục chỉ bản trong app có (CR-121)
   trongGio: (gio, ms) => L.trongGio(gio, new Date(ms)),
 };
 for (const ham of new Set(DC.map((x) => x.ham))) test(`${ham}: giống bản Python`, () => {
@@ -32,4 +33,8 @@ test("ngày theo giờ Việt Nam, không theo giờ máy chủ", () => {
 });
 test("lời nhắc luôn kết bằng chốt an toàn khi app đã có cấu hình", () => {
   for (const { vao, ra } of DC.filter((x) => x.ham === "loiNhac" && x.vao[0].data)) assert.ok(L.loiNhac(vao[0]).endsWith(L.CHOT_AN_TOAN) && ra.endsWith(L.CHOT_AN_TOAN));
+});
+test("lời nhắc có mục hỏi lại khi khách hỏi chưa rõ (CR-121)", () => { assert.ok(L.loiNhac({ data: null, soDo: [], laNhom: true, homNay: "2027-01-01" }).includes(L.QUY_TAC_HOI_LAI)); });
+test("kết quả có mã gần giống thì kèm lời dặn hỏi lại, không có thì như cũ", () => {
+  const a = L.luuY({ items: [], them: false, gan: [{ ma: "7732", ten: "Quần" }] }); assert.deepEqual(a.gan, [{ ma: "7732", ten: "Quần" }]); assert.match(a.luu_y_gan, /hỏi lại/i); assert.ok(!("gan" in L.luuY({ items: [], them: false })));
 });

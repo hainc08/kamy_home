@@ -119,6 +119,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-110](2027-01-01-don-hang-theo-noi.md) | 01/01/2027 | Đơn hàng tách Cửa hàng chính, Chi nhánh, Xưởng | Đã làm |
 | [CR-111](2027-01-01-ban-nvl-vai-theo-don-vi.md) | 01/01/2027 | Mục 85: bán NVL, vải theo đơn vị tự chọn, có đơn giá | Đã làm |
 | [CR-112](2027-01-01-anh-khi-bam.md) | 01/01/2027 | Mục 84: ảnh hàng chỉ tải khi bấm | Đã làm |
+| [CR-120](2027-01-01-bot-zalo-trong-app.md) | 01/01/2027 | Bot Zalo chạy ngay trong app, nối Zalo bằng một nút, danh sách khách để lại số | Chờ duyệt |
+| [CR-121](2027-01-01-bot-hoi-lai-khach.md) | 01/01/2027 | Bot Zalo hỏi lại khi khách gõ sai mã, hỏi chưa rõ | Chờ duyệt |
 | [CR-113](2027-01-01-go-tien-theo-nghin.md) | 01/01/2027 | Bật bớt 3 số cuối thì gõ tiền theo nghìn | Đã làm |
 | [CR-114](2027-01-01-sao-luu-khoi-phuc-xoa-cong-no.md) | 01/01/2027 | Mục 83: sao lưu 30 ngày, khôi phục và xóa toàn bộ cần mật khẩu 3 lần, xóa công nợ về 0 | Đã làm |
 | [CR-115](2027-01-01-viec-thanh-dong-tin-ban-giao.md) | 01/01/2027 | Mục 82: việc đang chờ thành từng dòng tin có giờ ở Bàn giao, bấm mở thẳng phiếu, làm xong tự ẩn | Đã làm |

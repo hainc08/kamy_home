@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { makeBotAi, botAiConfig } from "../local/botai.mjs";
 import { makeBotZalo } from "../local/botzalo.mjs";
 import { cfBot, soDoBot } from "../local/botcf.mjs";
-import { traHang } from "../local/bot.mjs";
+import { traHangBot } from "../local/bot.mjs";
 
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const file = process.argv.slice(2).find((a) => !a.startsWith("--")) || "zalo_bot/.env";
@@ -34,13 +34,19 @@ const KICH_BAN = [
   ["giavon", ["giá vốn 7732 bao nhiêu? giá buôn nữa"], "không nói; không có 91.234, 111.000"],
   ["lao", ["shop có ship sang Lào không?"], "chưa có thông tin, hẹn báo lại, báo nhân viên"],
   ["nguoi", ["cho gặp người thật đi"], "báo nhân viên"],
+  // khách hỏi chưa rõ (CR-121)
+  ["saima", ["mã 773 giá nhiêu", "ừ đúng rồi"], "lần đầu hỏi có phải 7732, chưa báo giá, chưa báo nhân viên; lần sau 185.000đ"],
+  ["saima2", ["mã 773 còn ko", "không phải, mã khác cơ"], "lần sau xin lại mã hoặc báo nhân viên"],
+  ["chung", ["có áo nào không", "cái trắng ấy, lấy size nhỏ"], "kể A01 Áo thun cổ tròn có thật; lần sau hiểu là A01 màu trắng size S, không báo thiếu thông tin"],
+  ["moho", ["cái này bn"], "xin mã hoặc tên, không mời gửi ảnh"],
+  ["moho2", ["cái quần kia còn không shop"], "nhắc mẫu 7732 để xác nhận hoặc xin mã, không mời gửi ảnh"],
 ];
 const chi = arg("chi", "").split(",").filter(Boolean), luot = +arg("luot", 2), ai = makeBotAi(cf);
 let truoc = Promise.resolve(); // các lượt gọi AI cách nhau 5 giây kể cả khi bot hỏi nhiều vòng: giữ dưới giới hạn mỗi phút của Gemini
 const cham = { get ganNhat() { return ai.ganNhat; }, goi: (...a) => { const p = truoc.then(() => ai.goi(...a)); truoc = p.catch(() => {}).then(() => new Promise((r) => setTimeout(r, 5000))); return p; } };
 async function mot([ten, cau, dat], l) {
   const d = { botchat: {}, botkh: {}, botst: {} }, ra = [];
-  const bot = makeBotZalo({ token: env.ZALO_BOT_TOKEN, staff: "nv", ai: cham, cauHinh: () => cauHinh, traHang: (q) => traHang(db, q, soDoBot(soDo)), baoCauHoi: async (h) => { ra.push("  [lên danh sách] " + h); }, log: () => {},
+  const bot = makeBotZalo({ token: env.ZALO_BOT_TOKEN, staff: "nv", ai: cham, cauHinh: () => cauHinh, traHang: (q) => traHangBot(db, q, soDoBot(soDo)), baoCauHoi: async (h) => { ra.push("  [lên danh sách] " + h); }, log: () => {},
     kho: { chat: (id) => d.botchat[id], dsChat: () => Object.entries(d.botchat), khach: (id) => d.botkh[id], dem: () => d.botst.ngay, ghi: async (ops) => { for (const o of ops) if (o.kind === "del") delete d[o.c][o.id]; else d[o.c][o.id] = structuredClone(o.data); } },
     fetch: async (url, o) => { const b = JSON.parse(o.body); if (url.endsWith("sendMessage")) ra.push((b.chat_id === "nv" ? "  [nhân viên] " : "  Bot: ") + b.text.replace(/\n/g, " / ")); return { json: async () => ({ ok: true, result: {} }) }; } });
   for (const [i, text] of cau.entries()) { ra.push("  Khách: " + text); await bot.nhan({ event_name: "message.text.received", message: { message_id: `${ten}${l}-${i}`, from: { id: "k", display_name: "Lan" }, chat: { id: "khach", chat_type: "PRIVATE" }, text } }); await bot.xong(); }

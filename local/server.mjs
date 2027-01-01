@@ -66,7 +66,7 @@ import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { botAiConfig, makeBotAi } from "./botai.mjs";
 import { makeBotZalo, khoaWebhook, opsXoaKhach } from "./botzalo.mjs";
-import { traHang, khoaDung } from "./bot.mjs";
+import { traHang, traHangBot, khoaDung } from "./bot.mjs";
 import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDem, cqCon, cqXoa } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am, listBackups, infoOf, readBackup, BACKUP_RE, KEEP_DAYS } from "./backup.mjs";
 import { bkOf, snapOf, wipeOps } from "./khoiphuc.mjs";
@@ -911,7 +911,7 @@ const ZALO = (() => {
       chat: (id) => db.botchat?.[id], dsChat: () => Object.entries(db.botchat || {}), khach: (id) => db.botkh?.[id], dem: () => db.botst?.ngay,
       ghi: async (ops) => { const w = await writeMany(ops, { uid: "bot" }, {}); if (w.error) throw new Error("ghi-loi"); },
     },
-    cauHinh: () => cfBot(db[BOTCF]?.khach), traHang: botTraHang, baoCauHoi: ghiCauHoi,
+    cauHinh: () => cfBot(db[BOTCF]?.khach), traHang: (q) => traHangBot(db, q, soDoBot(db[BOTCF]?.khach?.data?.soDo)), baoCauHoi: ghiCauHoi,
   }) };
 })();
 /* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */

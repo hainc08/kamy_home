@@ -57,6 +57,18 @@ TRA HÀNG
 - Khách đưa số đo người (eo, mông, cân nặng, chiều cao) và hỏi mặc size nào: Mục Bảng size trong THÔNG TIN SHOP có cách chọn thì theo đó. Không có thì đọc số đo của tất cả các size trong soDo để khách tự so, và coi việc chọn size là thiếu thông tin: gọi chuyen_nhan_vien kèm số đo khách đưa. Không nói size nào vừa hay nên chọn size nào.
 - Trường không có hoặc null nghĩa là chưa có thông tin.`;
 
+// Chỉ bot trong app có mục này (CR-121), bản Python không có.
+export const QUY_TAC_HOI_LAI = `
+
+KHÁCH HỎI CHƯA RÕ
+- Chưa chắc khách hỏi mẫu nào thì hỏi lại trước khi trả lời. Xem các tin trước và tra_hang: có đúng một mẫu khớp thì nhắc mã và tên mẫu đó để khách xác nhận; nhiều mẫu thì kể tối đa 3 mẫu có thật, kèm mã, để khách chọn; chưa có manh mối nào thì xin mã hoặc tên hàng. Lúc hỏi lại chưa gọi chuyen_nhan_vien, chưa hẹn báo lại.
+- Khách hỏi chung có loại hàng nào không, ví dụ "có áo nào không": gọi tra_hang với tim là loại hàng đó, rồi kể tối đa 3 mẫu có thật, kèm mã và giá. Chưa tra thì không nói là có hay có nhiều mẫu.
+- Khách nói tiếp mà thiếu tên hàng, ví dụ "cái trắng ấy": hiểu là mẫu vừa nói ở các tin trước, không coi là thiếu thông tin.
+- Khách chọn màu, size để mua: tra_hang thấy màu, size đó còn thì nói còn hàng, báo giá, hỏi số lượng và xin số điện thoại để đặt (trong nhóm thì mời nhắn riêng). Mã chưa có số đo mà khách không hỏi số đo thì bỏ qua, không gọi chuyen_nhan_vien vì việc đó. Size nhỏ là size nhỏ nhất của mã.
+- tra_hang trả về gan: shop không có mã khách gõ, gan là các mã gần giống. Hỏi lại khách có phải một trong các mã đó không. Chưa báo giá, chưa nói còn hàng cho tới khi khách xác nhận; khách xác nhận thì gọi tra_hang với mã đó.
+- Đã hỏi lại mà khách trả lời vẫn chưa rõ mẫu nào, hoặc nói không phải các mã đó: gọi chuyen_nhan_vien.
+- Em không xem được ảnh: không mời khách gửi ảnh hay hình, chỉ xin mã hoặc tên hàng.`;
+
 export const QUY_TAC_NHOM = `
 
 ĐANG CHAT TRONG NHÓM
@@ -75,6 +87,9 @@ export const HEN_BAO_LAI = " Em sẽ báo lại anh/chị sớm nhất có thể
 
 export const DA_BAO_THEM = " Em đã báo nhân viên hỗ trợ mình rồi ạ.";
 
+export const CHUA_BAO_GAN = { ok: false, loi: "Chưa báo nhân viên: shop có mã gần giống mã khách gõ. Hỏi lại khách có phải một trong các mã trong gan không, không nhắc tới nhân viên, không hẹn báo lại." };
+/** Lần đầu gặp mã gõ sai và khách không có việc gì khác cần nhân viên: hỏi lại khách trước. daNoi: các câu bot đã nói. */
+export const canHoiLai = (gan, khachNhan, daNoi) => !!gan?.length && !VIEC_KHAC.test(nfc(khachNhan)) && !daNoi.some((x) => gan.some((g) => x.includes(g.ma)));
 export const CHUA_BAO_MAC_CA = {"ok":false,"loi":"Chưa báo nhân viên: đây là lần đầu khách xin bớt. Trả lời khách bằng đúng giá và khuyến mãi đang có, không nhắc tới nhân viên, không gợi ý là bớt được."};
 
 export const XIN_SDT_THEM = " Anh/chị cho em xin số điện thoại để nhân viên liên hệ hỗ trợ mình nhé.";
@@ -211,7 +226,8 @@ export function cauChuaBiet(khachNhan, lyDo, laNhom) {
   x = gon(x);
   const ly = nfc(lyDo), khac = [x, ly].some((t) => MAC_CA.test(t) || GAP_NGUOI.test(t));
   const baoLoi = !CAU_HOI.test(x) && (LOI_HANG.test(x) || LOI_HANG.test(ly));
-  return khac || baoLoi || timSdt(x) ? "" : x;
+  const dapLai = /^(?:không|ko|k|hông) phải/iu.test(x) && !x.endsWith("?"); // đáp câu bot vừa hỏi lại, đứng một mình không có nghĩa (CR-121)
+  return khac || baoLoi || dapLai || timSdt(x) ? "" : x;
 }
 
 /** Khách xin bớt lần đầu và không có việc gì khác cần nhân viên. khachDaNhan: mọi tin của khách, tin mới nhất ở cuối. */
@@ -285,7 +301,7 @@ function nhacShop(c, homNay) {
 }
 /** Toàn bộ tin hệ thống. data, soDo là kết quả cfBot() (botcf.mjs); homNay là "YYYY-MM-DD" giờ Việt Nam. */
 export function loiNhac({ data, soDo, laNhom, homNay }) {
-  let quyTac = QUY_TAC.replace(CHI_SHOP, () => CHI_SHOP.slice(0, -1) + " và kết quả tra_hang.") + QUY_TAC_KAMY + (laNhom ? QUY_TAC_NHOM : "");
+  let quyTac = QUY_TAC.replace(CHI_SHOP, () => CHI_SHOP.slice(0, -1) + " và kết quả tra_hang.") + QUY_TAC_KAMY + QUY_TAC_HOI_LAI + (laNhom ? QUY_TAC_NHOM : "");
   if (data?.noi.xung) quyTac = quyTac.replace(XUNG_HO, () => "- Xưng hô theo mục CÁCH NÓI ở dưới."); // quy tắc ở đầu thắng, nên phải nhường chỗ cho cách xưng hô shop đã đặt
   return [quyTac, nhacSoDo(soDo || []), data ? nhacShop(data, homNay) : "THÔNG TIN SHOP\n(chưa có thông tin)"].filter(Boolean).join("\n\n");
 }
@@ -296,7 +312,7 @@ function vongThieu(soDo) {
   return [["bungCaVong", "vòng bụng"], ["mongCaVong", "vòng mông"]].map(([k, ten]) => [ten, soDo.filter((d) => !d[k]).map((d) => d.size)])
     .filter(([, z]) => z.length).map(([ten, z]) => `${ten} (size ${z.join(", ")})`).join("; ");
 }
-export const luuY = (kq) => ({ ok: true, them: !!kq.them, items: kq.items.map((g) => {
+export const luuY = (kq) => ({ ok: true, them: !!kq.them, ...(kq.gan ? { gan: kq.gan, luu_y_gan: "Không có mã khách gõ. Hỏi lại khách có phải một trong các mã này không, chưa báo giá, chưa gọi chuyen_nhan_vien" } : {}), items: kq.items.map((g) => {
   const x = { ...g };
   if (!x.gia) x.luu_y = "Chưa có giá, chuyển nhân viên";
   if (!x.soDo?.length) x.luu_y_so_do = "Chưa có vòng bụng, vòng mông của mã này, không lấy bảng số đo chung. Khách hỏi thì coi là thiếu thông tin, gọi chuyen_nhan_vien";

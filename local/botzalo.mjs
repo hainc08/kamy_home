@@ -123,7 +123,7 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
     const messages = [{ role: "system", content: L.loiNhac({ data: cf.data, soDo: cf.soDo, laNhom: nhom, homNay: homNay() }) }, ...lichSu.map((x) => ({ role: x.v, content: x.n }))];
     const khachNhan = lichSu.at(-1).n, daNhan = lichSu.filter((x) => x.v === "user").map((x) => x.n), trich = khachNhan.slice(0, 300);
     const baoLoi = L.baoLoiDuMa(nhom ? L.boTen(khachNhan) : khachNhan); // bỏ tên người gửi ở đầu tin nhóm
-    let ben, daGoi = false, daChanMacCa = false;
+    let ben, daGoi = false, daChanMacCa = false, daChanGan = false, gan = null;
     let daNhacTrong = false;
     let daBao = false; // tin báo đã tới nhân viên
     let choGui = null; // câu có nhắc nhân viên hoặc hứa báo lại, đang được kiểm tra lại
@@ -159,8 +159,10 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
           const f = c.function, laBao = f.name === "chuyen_nhan_vien", lyDo = laBao ? chu(docThamSo(f.arguments)?.ly_do) : "";
           let kq;
           if (laBao && !daChanMacCa && L.moiXinBot(daNhan, lyDo)) { daChanMacCa = true; kq = L.CHUA_BAO_MAC_CA; } // chỉ chặn một lần mỗi lượt: AI vẫn đòi báo thì cho báo, không để bot nói suông
+          else if (laBao && !daChanGan && L.canHoiLai(gan, khachNhan, lichSu.filter((x) => x.v === "assistant").map((x) => x.n))) { daChanGan = true; kq = L.CHUA_BAO_GAN; } // mã gõ sai: hỏi lại khách trước (CR-121)
           else {
             kq = await chayTool(chat, tenKhach, f.name, f.arguments);
+            if (f.name === "tra_hang") gan = kq.gan || null;
             if (laBao) { daGoi = true; lyDoBao.push(lyDo); }
           }
           log(`Bot Zalo: tool ${L.TOOLS.some((t) => t.function.name === f.name) ? f.name : "lạ"}: ${kq.ok ? "được" : "không được"}`);

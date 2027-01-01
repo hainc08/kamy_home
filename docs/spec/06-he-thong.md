@@ -291,6 +291,8 @@ Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa 
 | BR-BCF-22 | Ba nhóm dữ liệu `botchat` (20 tin gần nhất mỗi chat, bỏ sau 30 ngày không nhắn), `botkh` (khách để lại số), `botst` (số tin trong ngày) chỉ server đọc, ghi: không gửi cho máy nào, không vào lịch sử chỉnh sửa, không vào sao lưu |
 | BR-BCF-23 | Log của server không có token, khóa, địa chỉ gọi Zalo, nội dung chat, tên, số điện thoại |
 | BR-BCF-25 | Câu AI viết còn chỗ trống trong ngoặc vuông, như "[giá]", thì không gửi khách: nhắc AI tra hàng và viết lại một lần, vẫn còn thì dùng câu dự phòng. Ngoặc vuông do shop tự ghi thì vẫn gửi |
+| BR-BCF-26 | Khách gõ mã không có thật (CR-121): app tìm tối đa 3 mã đang bán gần giống (`traHangBot` ở `local/bot.mjs`), bot hỏi lại khách, chưa báo giá, chưa báo nhân viên. AI đòi báo nhân viên ngay thì bị chặn một lần, trừ khi khách có việc khác cần nhân viên. Đã hỏi lại mà vẫn không khớp thì báo nhân viên |
+| BR-BCF-27 | Khách hỏi chung một loại hàng thì bot tra app rồi kể tối đa 3 mẫu có thật; nói tiếp mà thiếu tên hàng thì hiểu là mẫu vừa nói; chưa rõ mẫu nào thì hỏi lại trước khi trả lời. Không mời khách gửi ảnh |
 | BR-BCF-24 | Cách trả lời khách giống bản Python: `test/bot-doi-chieu.json` là kết quả của bản Python, `test/botluat.test.mjs` so từng câu |
 
 API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và mã băm nội dung, trả 304 khi chưa đổi; `soDo` nằm ngang hàng `v`, `data`), `POST /api/bot/trangthai`, `POST /api/bot/cauhoi` (`h` câu khách hỏi, `ly` lý do bot ghi).
