@@ -64,6 +64,8 @@ import { matShift } from "./giasualo.mjs";
 import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
+import { botAiConfig, makeBotAi } from "./botai.mjs";
+import { makeBotZalo, khoaWebhook } from "./botzalo.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
 import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDem, cqCon, cqXoa } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am, listBackups, infoOf, readBackup, BACKUP_RE, KEEP_DAYS } from "./backup.mjs";
@@ -311,9 +313,10 @@ const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
 const BOTCF = "botcf"; // cấu hình bot Zalo (CR-081): không gửi cho máy nào, kể cả Admin; đọc ghi qua /api/botcauhinh
 const BOTQ = "botq"; // câu bot chưa trả lời được (CR-094): cùng luật xem với botcf
-const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, BOTCF, BOTQ, "msell", ...JOB_COLLS]);
+const BOT_RIENG = new Set(["botchat", "botkh", "botst"]); // chat, khách để lại số, số tin trong ngày của bot Zalo (CR-120): không gửi cho máy nào, không vào lịch sử, sao lưu
+const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, BOTCF, BOTQ, ...BOT_RIENG, "msell", ...JOB_COLLS]);
 function canRead(u, c, id) {
-  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS || c === BOTCF || c === BOTQ) return false;
+  if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS || c === BOTCF || c === BOTQ || BOT_RIENG.has(c)) return false;
   if (c === "logs") return canManageStaff(u); // có giá vốn: người khác xem qua /api/slips đã lọc quyền
   return !OWNER_ONLY.has(c) || u.owner;
 }
@@ -353,7 +356,7 @@ async function dropSessions(key) {
 /* ---------- lịch sử thay đổi ----------
    Mỗi lần ghi thành công ghi một dòng: ai, lúc nào, nút đã bấm (shim gửi kèm), thêm/sửa/xóa bản nào, trường nào đổi từ gì sang gì.
    Bỏ các bảng ghi tự động (đã đọc, giờ mở app, nhật ký xóa...) và các trường chỉ là dấu thời gian. */
-const AUDIT_SKIP = new Set([AUDIT, "botq", "msell", "reads", "nreads", "meta", "members", "notifs", "logs", "chat", "backups", "secure"]);
+const AUDIT_SKIP = new Set([AUDIT, "botq", ...BOT_RIENG, "msell", "reads", "nreads", "meta", "members", "notifs", "logs", "chat", "backups", "secure"]);
 const AUDIT_IGNORE = new Set(["updatedAt", "editedAt", "seenAt", "by", "byName", "hist", "ed", "_t"]);
 // Một dòng hàng rút gọn: chỉ các trường đơn (mã, màu, size, số lượng, giá...), bỏ danh sách con.
 const pickRow = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && typeof v !== "object" && v !== "").slice(0, 20)
@@ -894,6 +897,22 @@ async function suaCatApi(req, b, whoNow) {
   const w = await writeMany(r.ops, u, act); if (w.error) throw new Deny(w.status, w.error);
   return { ok: true };
 }
+/* ---------- bot Zalo chạy trong server (CR-120, botzalo.mjs) ---------- */
+const ghiCauHoi = (h, ly) => xfSerial(async () => { const ops = cqGop(db[BOTQ], h, ly, Date.now()); return ops.length ? writeMany(ops, { uid: "bot" }, {}) : { status: 400, error: "bad-request" }; });
+const botTraHang = (q) => traHang(db, q, soDoBot(db[BOTCF]?.khach?.data?.soDo));
+const ZALO = (() => {
+  const token = (process.env.ZALO_BOT_TOKEN || "").trim(), cf = botAiConfig(process.env);
+  if (!token || !cf) return null;
+  const gia = process.env.ZALO_API_URL || ""; // chỉ để test
+  return { khoa: khoaWebhook(token), bot: makeBotZalo({
+    token, staff: (process.env.STAFF_CHAT_ID || "").trim(), ai: makeBotAi(cf), ...(/^http:\/\/127\.0\.0\.1:\d+$/.test(gia) ? { url: gia } : {}),
+    kho: {
+      chat: (id) => db.botchat?.[id], dsChat: () => Object.entries(db.botchat || {}), khach: (id) => db.botkh?.[id], dem: () => db.botst?.ngay,
+      ghi: async (ops) => { const w = await writeMany(ops, { uid: "bot" }, {}); if (w.error) throw new Error("ghi-loi"); },
+    },
+    cauHinh: () => cfBot(db[BOTCF]?.khach), traHang: botTraHang, baoCauHoi: ghiCauHoi,
+  }) };
+})();
 /* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */
 let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ, không vào database, lịch sử
 const botTrangThai = () => (botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null);
@@ -3075,7 +3094,7 @@ const server = http.createServer(async (req, res) => {
       if (khoa.length < 32 || req.method !== "GET") return send(res, 404, { error: "not-found" });
       if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
       const ma = (url.searchParams.get("ma") || "").trim(), tim = (url.searchParams.get("tim") || "").trim();
-      return ma || tim ? send(res, 200, traHang(db, { ma, tim }, soDoBot(db[BOTCF]?.khach?.data?.soDo))) : send(res, 400, { error: "Thiếu ma hoặc tim" });
+      return ma || tim ? send(res, 200, botTraHang({ ma, tim })) : send(res, 400, { error: "Thiếu ma hoặc tim" });
     }
     // Bot tải cấu hình, báo trạng thái (CR-081): cùng khóa, cùng thứ tự kiểm như trên
     if (p === "/api/bot/cauhinh" || p === "/api/bot/trangthai") {
@@ -3099,8 +3118,17 @@ const server = http.createServer(async (req, res) => {
       if (khoa.length < 32 || req.method !== "POST") return send(res, 404, { error: "not-found" });
       if (!khoaDung(req.headers.authorization, khoa)) return send(res, 401, { error: "unauthorized" });
       let b; try { b = await jsonBody(req, 8192); } catch (e) { return send(res, e.message === "too_large" ? 413 : 400, { error: "bad-request" }); }
-      const w = await xfSerial(async () => { const ops = cqGop(db[BOTQ], b?.h, b?.ly, Date.now()); return ops.length ? writeMany(ops, { uid: "bot" }, {}) : { status: 400, error: "bad-request" }; });
+      const w = await ghiCauHoi(b?.h, b?.ly);
       return w?.error ? send(res, w.status, { error: w.error }) : send(res, 200, { ok: true });
+    }
+
+    // Zalo đẩy tin của khách tới (CR-120): ghi vào hàng chờ rồi trả 200 ngay, trả lời sau
+    if (p === "/api/bot/zalo") {
+      if (!ZALO || req.method !== "POST") return send(res, 404, { error: "not-found" });
+      if (!khoaDung("Bearer " + (req.headers["x-bot-api-secret-token"] || ""), ZALO.khoa)) return send(res, 403, { error: "forbidden" });
+      let b; try { b = await jsonBody(req, 65536); } catch (e) { return send(res, e.message === "too_large" ? 413 : 400, { error: "bad-request" }); }
+      await ZALO.bot.nhan(b);
+      return send(res, 200, { ok: true });
     }
 
     if (req.method === "POST" && !sameOrigin(req)) return send(res, 403, { error: "bad-origin" });
@@ -3708,4 +3736,9 @@ await tgRun(null).catch((e) => console.error("Lỗi tính lại giá tệ:", e.m
 server.listen(...listenArgs, () => {
   console.log(`Kamyhome đang chạy: ${listenArgs.join(" ")}${NO_AUTH ? " (bản demo, không đăng nhập)" : ""}`);
   console.log(`Nơi lưu: ${store.kind}; ảnh ở: ${ASSET_DIR}`);
+  if (ZALO) {
+    const don = () => ZALO.bot.don().catch((e) => console.error("Bot Zalo, dọn chat cũ:", e?.name));
+    ZALO.bot.chayTiep().catch((e) => console.error("Bot Zalo, tin còn chờ:", e?.name)).then(don);
+    setInterval(don, 24 * 3600e3).unref();
+  }
 });
