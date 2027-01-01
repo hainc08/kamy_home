@@ -313,3 +313,15 @@ API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cau
 - Máy khác vừa sửa, hủy phiếu đó: báo và không lưu.
 - Phiếu nhập có cây đã bán, chuyển hoặc kiểm kho thì chỉ sửa được giá, tỷ giá, cước (CR-117). Giá vốn của cây và của mọi phiếu đã dùng cây tính lại cùng lúc, ở mọi chi nhánh; lãi đổi ở ngày của phiếu bán. Tiền phiếu tăng thêm = lãi giảm + vốn hàng còn và hàng đang chuyển tăng. Vải khách đã trả lại giữ giá vốn lúc trả. Cước thấp hơn số đã trả nhà xe thì không lưu (409 `ship-paid`). Cần `n_in`, `d_cancel` và mật mã.
 - Khách, nhà cung cấp còn nợ, kể cả nợ đầu kỳ, thì không xóa được; server trả 409 `partner-owes` khi còn nợ đầu kỳ.
+
+## 6.17 Bot Zalo cho nhóm nhân viên (CR-122, `local/botnb.mjs`)
+
+| Mã | Quy tắc |
+| --- | --- |
+| BR-BNB-01 | Token `ZALO_BOT_NB_TOKEN`, trùng token bot khách thì không chạy. Tin vào qua `POST /api/bot/zalonb`, sai khóa 403 |
+| BR-BNB-02 | Chỉ trả số trong nhóm Admin đã duyệt. Nhóm lạ nhận mã nhóm bốn số, mười phút một lần; chat riêng nhận câu báo. Cả hai không có số liệu, không gọi AI |
+| BR-BNB-03 | Duyệt, bỏ duyệt, nối, ngắt: chỉ Admin. Chủ shop xem được danh sách. Bỏ duyệt có tác dụng ngay, kể cả câu đang trả lời dở |
+| BR-BNB-04 | Trả: kho chính theo màu, size; từng chi nhánh; đã cắt chưa giao; từng xưởng; đang chuyển; đang giao khách; tổng thực tế, cùng phép cộng với CR-007; giờ lấy số. Có màu trong câu thì chỉ tính màu đó. Có số âm thì nhắc kiểm kê |
+| BR-BNB-05 | Không trả giá, giá vốn, lãi, công nợ, lương, tên khách |
+| BR-BNB-06 | Có mã đúng trong câu thì không gọi AI. Không có mã đúng thì tìm mã gần giống để hỏi lại, rồi mới gọi AI. AI không nhận số tồn, chữ AI viết không gửi vào nhóm |
+| BR-BNB-07 | `botnb` chỉ server đọc ghi, không gửi máy nào, không vào sao lưu, lịch sử. Tối đa 20 nhóm chờ. Câu hỏi không lưu, không ghi log |

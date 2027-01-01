@@ -216,6 +216,15 @@ Log có dòng `AI: ...` cho từng lượt (thời gian, lượt đã dùng tron
 
 **Quay về bot Python:** bấm **Ngắt Zalo** trước, rồi chạy `python bot.py`. Chưa ngắt thì bot Python không nhận được tin.
 
+### Bot nhân viên (CR-122)
+
+1. Zalo Bot Creator: tạo bot riêng. hPanel: thêm biến `ZALO_BOT_NB_TOKEN`, khác `ZALO_BOT_TOKEN`. Trùng thì bot không chạy, màn Cài đặt ghi rõ.
+2. Admin vào Cài đặt → Bot Zalo → Cài đặt bot → **Nối bot nhân viên**.
+3. Thêm bot vào nhóm chỉ có nhân viên, nhắn một câu có gắn tên bot. Bot đáp mã nhóm bốn số.
+4. Bấm **Duyệt** ở đúng mã đó. Từ tin sau bot trả số lượng.
+
+Người nghỉ việc: xóa khỏi nhóm Zalo. Nghi nhóm lộ: bấm **Bỏ duyệt**, có tác dụng ngay.
+
 ### Bot Python chạy máy riêng (CR-078, dự phòng)
 
 Biến `KAMY_BOT_TOKEN` là khóa để bot Zalo gọi `GET /api/bot/hang` (tra tên, giá lẻ, màu và size còn hàng), `GET /api/bot/cauhinh` (tải nội dung trả lời khách sửa trong app) và `POST /api/bot/trangthai` (báo đang chạy). Khóa này không vào được phần nào khác. Để trống hoặc ngắn hơn 32 ký tự thì API tắt (trả 404).

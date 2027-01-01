@@ -10,6 +10,7 @@ import { LoiAI } from "./botai.mjs";
 import * as L from "./botluat.mjs";
 
 const SO_TIN = 20, SO_MA = 50, SO_VONG = 5, SO_CHAT = 4, IM_PHUT = 120, CHO_TOI_DA = 10 * 60e3, GIU_TIN = 864e5, GIU_CHAT = 30 * 864e5;
+const ZALO_URL = "https://bot-api.zaloplatforms.com";
 const KHONG_CHU = "[Khách gửi tin không phải chữ]";
 const SAI_THAM_SO = { ok: false, loi: "Tham số không hợp lệ." };
 
@@ -21,7 +22,7 @@ const laLenh = (s) => /^\/(?:tl|bat)(?:\s|$)/.test(s);
 const chuoi = (s, dai) => (typeof s === "string" ? s : "").slice(0, dai);
 
 /** Tin của Zalo → { chat, id, ten, n: chữ hoặc null, nhom }, null nếu không phải việc của bot. */
-function docTin(sk, staff) {
+export function docTin(sk, staff) {
   const m = sk.message, chat = String(m?.chat?.id ?? ""), id = String(m?.message_id ?? ""), kieu = String(m?.chat?.chat_type ?? "").toUpperCase();
   if (!okName(chat) || !id || id.length > 200 || m.from?.is_bot || !["PRIVATE", "GROUP"].includes(kieu)) return null;
   const n = (sk.event_name === "message.text.received" && chuoi(m.text, 4000).trim()) || null, nhom = kieu === "GROUP";
@@ -38,15 +39,8 @@ export function opsXoaKhach(botkh = {}, botchat = {}, id) {
   return ops;
 }
 
-/**
- * kho: { chat(id), dsChat(), khach(id), dem(), ghi(ops) }, ghi lỗi thì ném. cauHinh(): kết quả cfBot() (botcf.mjs). traHang({ ma, tim }): bot.mjs.
- * botchat/<chat>: { t: [{ v: "user"|"assistant", n, l }], da: [mã tin], cho: [{ id, ten, n, nhom, luc, bat }], im: im tới lúc, moc: { bao, ngoai }: ngày đã báo, so: { [sdt]: nhu cầu đã báo }, at }
- */
-export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoCauHoi, url = "https://bot-api.zaloplatforms.com", fetch: go = fetch, now = Date.now, log = console.log }) {
-  const homNay = () => L.ngayVN(new Date(now()));
-  let ten = "";
-
-  /* ---------- Zalo ---------- */
+/** Gọi API Zalo. goi không bao giờ ném; gui trả false nếu có một đoạn không tới. */
+export function makeGoiZalo({ token, url = ZALO_URL, fetch: go = fetch, log = console.log }) {
   async function goi(method, than = {}) {
     let kq;
     try { kq = await (await go(`${url}/bot${token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(than), signal: AbortSignal.timeout(15e3) })).json(); }
@@ -58,6 +52,17 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
     for (const doan of L.catTin(text)) if (!(await goi("sendMessage", { chat_id: chat, text: doan })).ok) return false;
     return true;
   }
+  return { goi, gui };
+}
+
+/**
+ * kho: { chat(id), dsChat(), khach(id), dem(), ghi(ops) }, ghi lỗi thì ném. cauHinh(): kết quả cfBot() (botcf.mjs). traHang({ ma, tim }): bot.mjs.
+ * botchat/<chat>: { t: [{ v: "user"|"assistant", n, l }], da: [mã tin], cho: [{ id, ten, n, nhom, luc, bat }], im: im tới lúc, moc: { bao, ngoai }: ngày đã báo, so: { [sdt]: nhu cầu đã báo }, at }
+ */
+export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoCauHoi, url = ZALO_URL, fetch: go = fetch, now = Date.now, log = console.log }) {
+  const homNay = () => L.ngayVN(new Date(now()));
+  let ten = "";
+  const { goi, gui } = makeGoiZalo({ token, url, fetch: go, log });
 
   /* ---------- dữ liệu ---------- */
   // Mọi lần sửa một chat xếp hàng chung, đọc bản mới nhất ngay trước khi ghi: lệnh /tl sửa chat của khách đúng lúc bot đang trả lời khách đó.

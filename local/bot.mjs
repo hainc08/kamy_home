@@ -8,7 +8,7 @@ import { nameKey } from "./dupcheck.mjs";
 import { sizeKey } from "./botcf.mjs";
 
 const MAX = 10; // số mã tối đa mỗi lần trả
-const maKey = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
+export const maKey = (s) => String(s ?? "").replace(/\s+/g, "").toUpperCase();
 
 // Màu, size của mã và tồn cửa hàng chính: chỉ nói còn hay hết. Khóa của stock là "Màu__Size", size trống là hàng để ở SL tổng, chưa rõ size nào.
 // Đếm cả màu, size đã khai mà đang hết, cộng màu, size lạ còn hàng. Mã chưa khai thì số lượng là null, không phải 0.
@@ -62,13 +62,15 @@ function lech(a, b) {
   if (n[i] === d[i + 1] && n[i + 1] === d[i] && n.slice(i + 2) === d.slice(i + 2)) return 1;
   return n.slice(i + 1) === d.slice(i + 1) ? 2 : 0;
 }
+/** Tối đa 3 mã đang bán gần giống mã đã gõ: [{ ma, ten }]. */
+export const maGan = (db, go) => Object.entries(db.products || {}).filter(([, p]) => p && !p.stop).map(([id, p]) => ({ ma: String(p.code || id), ten: String(p.name || "") }))
+  .map((g) => [lech(maKey(go), maKey(g.ma)), g]).filter(([n]) => n).sort(([a, x], [b, y]) => a - b || x.ma.localeCompare(y.ma, "vi")).slice(0, 3).map(([, g]) => g);
 /** Như traHang, thêm gan: tối đa 3 mã đang bán gần giống mã khách gõ, chỉ mã và tên, để bot hỏi lại khách. */
 export function traHangBot(db, { ma, tim } = {}, soDo = []) {
   const x = traHang(db, { ma, tim }, soDo); if (x.items.length) return x;
   const go = maKey(ma) || (/^\S*\d\S*$/.test(String(tim ?? "").trim()) ? maKey(tim) : "");
   if (!go) return traHang(db, { tim }, soDo, true);
-  const gan = Object.entries(db.products || {}).filter(([, p]) => p && !p.stop).map(([id, p]) => ({ ma: String(p.code || id), ten: String(p.name || "") }))
-    .map((g) => [lech(go, maKey(g.ma)), g]).filter(([n]) => n).sort(([a, x], [b, y]) => a - b || x.ma.localeCompare(y.ma, "vi")).slice(0, 3).map(([, g]) => g);
+  const gan = maGan(db, go);
   return gan.length ? { ...x, gan } : x;
 }
 

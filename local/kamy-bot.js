@@ -93,6 +93,25 @@
     try { const r = await fetch("/api/botcauhinh/noi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bat, gianh: me.zl.noi === "khac" }) }), b = await r.json().catch(() => ({})); if (!r.ok) loi = r.status === 403 ? "Chỉ Admin nối được Zalo" : b.error && b.error !== "internal" ? b.error : "Chưa làm được, thử lại sau"; } catch { loi = "Mất mạng, chưa làm được"; }
     me.noiBan = false; if (S !== me || !song()) return; me.bao = loi ? { t: loi } : { ok: true, t: bat ? "Đã nối Zalo. Thử nhắn cho bot một câu." : "Đã ngắt Zalo." }; veChan(); await capNhat(me);
   }
+  /* ---------- bot cho nhóm nhân viên (CR-122) ---------- */
+  const goiNb = async (than) => { const r = await fetch("/api/botcauhinh/nb", than ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(than) } : { cache: "no-store" }), b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 403 ? "Chỉ Admin làm được việc này" : b.error && b.error !== "internal" ? b.error : "Chưa làm được, thử lại sau"); return b; };
+  async function taiNb(me) { try { const b = await goiNb(); if (S !== me || !song() || me.nbBan) return; me.nb = b; veNb(); } catch { } }
+  function veNb() {
+    const z = S.nb, w = $("[data-nb]"); if (!z) return (w.innerHTML = "");
+    const nut = (k, t, c, ma) => `<button type="button" class="btn ${c}" data-bz="${k}"${ma ? ` data-ma="${h(ma)}" aria-label="${t} nhóm ${h(ma)}"` : ""} data-nopin${S.nbBan ? " disabled" : ""}>${t}</button>`;
+    const TT = { day: "Đang chạy", khac: "Đang nối với trang khác", chua: "Chưa nối Zalo", loi: "Chưa hỏi được Zalo" }, cho = z.nhom.filter((n) => n.st === "cho"), duoc = z.nhom.filter((n) => n.st === "duoc");
+    const dong = (n) => `<div class="bzcu bzcq"><span>Nhóm ${h(n.ma)}<small>${n.st === "duoc" ? `Đã duyệt ${luc(n.at)}${n.byName ? ", " + h(n.byName) : ""}` : `${h(n.ten || "Có người")} nhắn lúc ${luc(n.luc)}, chờ duyệt`}</small></span>${!z.sua ? "" : (n.st === "cho" ? nut("nbduyet", "Duyệt", "s", n.ma) : "") + nut("nbbo", n.st === "cho" ? "Bỏ" : "Bỏ duyệt", "g s", n.ma)}</div>`;
+    w.innerHTML = `<h3>Bot nhân viên</h3><p class="hint">Bot thứ hai, cho nhóm nhân viên hỏi mã còn bao nhiêu, ở đâu. Ai ở trong nhóm đã duyệt cũng xem được số lượng. Bot không trả lời giá vốn, lãi, công nợ.</p>`
+      + (!z.co ? `<p class="hint">${z.trung ? "ZALO_BOT_NB_TOKEN đang trùng token của bot khách nên bot này không chạy. Tạo bot riêng rồi thay token." : "Muốn bật, khai thêm trên máy chủ: ZALO_BOT_NB_TOKEN."}</p>`
+        : `<div class="bztt"><b>${TT[z.noi] || ""}</b>${h(z.ten)}</div>${z.sua ? `<div class="bzn">${z.noi === "day" ? nut("nbngat", "Ngắt bot nhân viên", "g") : nut("nbnoi", "Nối bot nhân viên", "")}</div>` : ""}`
+          + (z.nhom.length ? [...cho, ...duoc].map(dong).join("") : `<p class="hint">${z.noi === "day" ? "Chưa có nhóm nào. Thêm bot vào nhóm nhân viên, nhắn một câu có gắn tên bot, nhóm sẽ hiện ở đây để duyệt." : ""}</p>`));
+  }
+  async function lamNb(than, cau, nutDongY, xong) {
+    const me = S; if (me.nbBan || !(await hoi(cau, nutDongY, "Bot nhân viên")) || S !== me || !song()) return;
+    me.nbBan = true; me.bao = null; veNb(); let loi = "";
+    try { await goiNb(than); } catch (e) { loi = e instanceof TypeError ? "Mất mạng, chưa làm được" : e.message; }
+    me.nbBan = false; if (S !== me || !song()) return; me.bao = loi ? { t: loi } : { ok: true, t: xong }; veNb(); veChan(); await taiNb(me);
+  }
   async function taiKh(me) { try { const r = await fetch("/api/botcauhinh/khach", { cache: "no-store" }); if (!r.ok) throw 0; me.kh = (await r.json()).items; } catch { if (!me.kh) me.khLoi = true; } if (S === me && song()) veKh(); }
   function veKh() {
     const L = S.kh, w = $("[data-kh]"); if (!L) return (w.innerHTML = S.khLoi ? '<h3>Khách để lại số</h3><p class="hint">Chưa tải được, đóng rồi mở lại màn này.</p>' : "");
@@ -137,7 +156,7 @@ ${oTich("theoGio", "Chỉ hoạt động theo giờ", !!d.gio)}<div data-gio${d.
 <p class="hint">Qua nửa đêm được, ví dụ 20:00 đến 02:00.</p><h4>Ngoài giờ</h4>${[["traloi", "Vẫn trả lời như trong giờ"], ["bao", "Chỉ gửi câu báo ngoài giờ, một lần mỗi ngày"]].map(([v, t]) => `<label class="bzk"><input type="radio" name="bzngoai" data-o="ngoai" value="${v}"${gio.ngoai === v ? " checked" : ""}><span>${t}</span></label>`).join("")}
 <div data-ngoai${gio.ngoai === "bao" ? "" : " hidden"}>${oChu("noi.ngoaiGio", "Câu báo ngoài giờ", d.noi.ngoaiGio || "", 500, "VD: Shop mở cửa từ 8 giờ, sáng mai nhân viên trả lời anh/chị ạ.", 2)}</div></div>
 <h3>Nhân viên</h3><label class="bzo"><span>Nhân viên trả lời khách xong, bot im trong</span><select class="in" data-o="imPhut">${im.map(([n, t]) => `<option value="${n}"${n === d.imPhut ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint" data-bz-nv>Người nhận tin của bot hiện đặt ở máy chạy bot.</p><div data-cu></div>`,
+${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint" data-bz-nv>Người nhận tin của bot hiện đặt ở máy chạy bot.</p><div data-nb></div><div data-cu></div>`,
       hoi: `<div data-cq></div>
 <div data-kh></div>
 <h3>Hỏi đáp</h3><p class="hint">Câu khách hay hỏi và cách bot trả lời. Tối đa 50 câu.</p><div data-hoi>${veHoi()}</div><div class="bzn"><button type="button" class="btn g" data-bz="them" data-nopin>Thêm câu hỏi</button></div>`,
@@ -245,8 +264,8 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     el.innerHTML = '<div class="kpbox" role="dialog" aria-modal="true" aria-label="Cài đặt bot Zalo" tabindex="-1"><div class="bzd"><h2>Bot Zalo</h2><button type="button" class="btn g s" data-bz="dong" data-nopin>Đóng</button></div><div class="bzt" role="tablist" aria-label="Nhóm cài đặt">' + THE.map(([k, t], i) => `<button type="button" role="tab" id="bzt-${k}" aria-controls="bzp-${k}" data-bztab="${k}" data-nopin aria-selected="${!i}" tabindex="${i ? -1 : 0}">${t}${k === "hoi" ? "<b></b>" : ""}</button>`).join("") + '</div><div class="bzb"></div><div class="bzf"></div></div>';
     document.body.appendChild(el); moc(); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el, the: THE[0][0] });
     veThan(x.data || trong()); giuGoc(); veChan(); el.firstChild.focus();
-    capNhat(me); taiKh(me);
-    me.nhip = setInterval(() => (el.isConnected ? !document.hidden && capNhat(me) : clearInterval(me.nhip)), 20000);
+    capNhat(me); taiKh(me); taiNb(me);
+    me.nhip = setInterval(() => (el.isConnected ? !document.hidden && (capNhat(me), taiNb(me)) : clearInterval(me.nhip)), 20000);
     el.addEventListener("input", (e) => { if (e.target.dataset.max) dem([e.target]); const i = /^sd\.(\d+)\./.exec(e.target.dataset.o)?.[1]; if (i) { docSd(); $(`[data-cv="${i}"]`).textContent = sdCv(S.SD[i]); } });
     el.addEventListener("change", (e) => { const k = e.target.dataset.o; if (k === "theoGio") $("[data-gio]").hidden = !e.target.checked; if (k === "ngoai") $("[data-ngoai]").hidden = e.target.value !== "bao"; });
     for (const n of ["input", "change", "click"]) el.addEventListener(n, () => setTimeout(nhacLuu, 0));
@@ -263,6 +282,10 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
       if (k === "sdthem") { docSd(); if (S.SD.length >= 20) { me.bao = { t: "Bảng số đo tối đa 20 size" }; return veChan(); } S.SD.push({ size: "", bung: "", mong: "" }); veLaiSd(); return v(`sd.${S.SD.length - 1}.size`).focus(); }
       if (k === "sdxoa") { docSd(); S.SD.splice(i, 1); veLaiSd(); return ($(`[data-bz=sdxoa][data-i="${Math.min(i, S.SD.length - 1)}"]`) || $("[data-bz=sdthem]")).focus(); }
       if (k === "noi" || k === "ngat") return noiZalo(k === "noi");
+      if (k === "nbnoi") return lamNb({ a: "noi", bat: true, gianh: me.nb.noi === "khac" }, me.nb.noi === "khac" ? "Bot nhân viên đang nối với trang khác. Nối về đây thì trang khác ngừng nhận tin." : "Nối bot nhân viên với trang này?", "Nối", "Đã nối. Nhắn một câu trong nhóm nhân viên, có gắn tên bot, rồi duyệt nhóm ở đây.");
+      if (k === "nbngat") return lamNb({ a: "noi", bat: false }, "Ngắt bot nhân viên? Nhóm hỏi thì bot không trả lời nữa.", "Ngắt", "Đã ngắt bot nhân viên.");
+      if (k === "nbduyet") return lamNb({ a: "duyet", ma: b.dataset.ma }, `Duyệt nhóm ${h(b.dataset.ma)}? So lại đúng mã bot nhắn trong nhóm. Mọi người trong nhóm sẽ xem được số lượng hàng ở kho, chi nhánh, xưởng.`, "Duyệt", "Đã duyệt nhóm.");
+      if (k === "nbbo") return lamNb({ a: "bo", ma: b.dataset.ma }, `Bỏ nhóm ${h(b.dataset.ma)}? Nhóm này không xem được số lượng nữa.`, "Bỏ nhóm", "Đã bỏ nhóm.");
       if (k === "khxoa") return xoaKh(b.dataset.id); if (k === "khxl") return xuatKh(); if (k === "khhet") { me.khHet = true; return veKh(); }
       if (k === "cqhet") { me.cqHet = true; return veCq(); }
       if (k === "cqbo") return boQuaCq(b.dataset.id);

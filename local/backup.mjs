@@ -17,7 +17,7 @@ export function writeBackup(dir, docs, now = Date.now(), kind = "auto") {
   fs.mkdirSync(dir, { recursive: true });
   const cols = {}, counts = {};
   for (const [c, m] of Object.entries(docs)) {
-    if (["botchat", "botkh", "botst"].includes(c)) continue; // chat và số điện thoại khách của bot Zalo (CR-120)
+    if (["botchat", "botkh", "botst", "botnb"].includes(c)) continue; // chat và số điện thoại khách của bot Zalo (CR-120)
     if (c === "pin") continue; // mật mã thao tác không nằm trong sao lưu (CR-005): khôi phục sang máy mới thì Admin đặt lại
     cols[c] = Object.entries(m || {}).map(([id, data]) => ({ id, data }));
     counts[c] = cols[c].length;

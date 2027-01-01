@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 976 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 979 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -665,7 +665,7 @@ File `test/ui/z-banvl.mjs`, 17 ca.
 
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 
-File `test/ui/z-botzalo.mjs`, 18 ca.
+File `test/ui/z-botzalo.mjs`, 21 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -687,6 +687,9 @@ File `test/ui/z-botzalo.mjs`, 18 ca.
 | BZ-15a | CR-120 | Cao | Khách để lại số cho bot: xem, gọi, xuất Excel, xóa (điện thoại) | Hai khách đã nhắn số cho bot | Cài đặt bot → thẻ Câu hỏi → Excel; Xóa khách đầu: Không, rồi Xóa | Khách mới ở trên, số bấm gọi được, tên có ký tự lạ hiện nguyên; file Excel giữ số 0 ở đầu; xóa phải hỏi |
 | BZ-15b | CR-120 | Cao | Khách để lại số cho bot: xem, gọi, xuất Excel, xóa (máy tính) | Hai khách đã nhắn số cho bot | Cài đặt bot → thẻ Câu hỏi → Excel; Xóa khách đầu: Không, rồi Xóa | Khách mới ở trên, số bấm gọi được, tên có ký tự lạ hiện nguyên; file Excel giữ số 0 ở đầu; xóa phải hỏi |
 | BZ-16 | CR-120 | Trung bình | Máy chủ thiếu khóa: nói rõ tên biến còn thiếu | Chưa khai ZALO_BOT_TOKEN | Admin mở Cài đặt bot | Ghi tên biến thiếu, không có nút Nối, không hiện giá trị biến nào |
+| BZ-17a | CR-122 | Cao | Bot nhân viên: nối, duyệt nhóm, bỏ duyệt (điện thoại) | Một nhóm chờ duyệt, một nhóm đã duyệt | Cài đặt bot → Nối bot nhân viên; Duyệt nhóm 4821: Không, rồi Duyệt; Bỏ duyệt nhóm 7310; Chủ shop mở | Nhóm chờ hiện trước, đúng mã; duyệt xong ghi ai duyệt; Chủ shop chỉ xem; bot khách không bị nối theo; chữ đang gõ còn nguyên |
+| BZ-17b | CR-122 | Cao | Bot nhân viên: nối, duyệt nhóm, bỏ duyệt (máy tính) | Một nhóm chờ duyệt, một nhóm đã duyệt | Cài đặt bot → Nối bot nhân viên; Duyệt nhóm 4821: Không, rồi Duyệt; Bỏ duyệt nhóm 7310; Chủ shop mở | Nhóm chờ hiện trước, đúng mã; duyệt xong ghi ai duyệt; Chủ shop chỉ xem; bot khách không bị nối theo; chữ đang gõ còn nguyên |
+| BZ-18 | CR-122 | Trung bình | Bot nhân viên trùng token bot khách: nói rõ, không có nút nối | Hai biến cùng một token | Admin mở Cài đặt bot | Ghi đang trùng token, không có nút nối, không hiện token |
 
 ## Tiêu hao vải/NVL âm và tạo mã từ Excel (CR-091)
 

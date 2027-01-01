@@ -67,6 +67,7 @@ import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { botAiConfig, makeBotAi } from "./botai.mjs";
 import { makeBotZalo, khoaWebhook, opsXoaKhach } from "./botzalo.mjs";
 import { traHang, traHangBot, khoaDung } from "./bot.mjs";
+import { makeBotNb } from "./botnb.mjs";
 import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDem, cqCon, cqXoa } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am, listBackups, infoOf, readBackup, BACKUP_RE, KEEP_DAYS } from "./backup.mjs";
 import { bkOf, snapOf, wipeOps } from "./khoiphuc.mjs";
@@ -313,7 +314,7 @@ const OWNER_ONLY = new Set(["backups", "secure", "invites"]);
 // Chỉ server ghi (có API riêng kiểm từng việc), kể cả Admin cũng không ghi thẳng.
 const BOTCF = "botcf"; // cấu hình bot Zalo (CR-081): không gửi cho máy nào, kể cả Admin; đọc ghi qua /api/botcauhinh
 const BOTQ = "botq"; // câu bot chưa trả lời được (CR-094): cùng luật xem với botcf
-const BOT_RIENG = new Set(["botchat", "botkh", "botst"]); // chat, khách để lại số, số tin trong ngày của bot Zalo (CR-120): không gửi cho máy nào, không vào lịch sử, sao lưu
+const BOT_RIENG = new Set(["botchat", "botkh", "botst", "botnb"]); // chat, khách để lại số, số tin trong ngày của bot Zalo (CR-120): không gửi cho máy nào, không vào lịch sử, sao lưu
 const SERVER_ONLY = new Set([AUDIT, ACCOUNTS, BOTCF, BOTQ, ...BOT_RIENG, "msell", ...JOB_COLLS]);
 function canRead(u, c, id) {
   if (!isMember(u) || isWorker(u) || c === AUDIT || c === ACCOUNTS || c === BOTCF || c === BOTQ || BOT_RIENG.has(c)) return false;
@@ -918,47 +919,69 @@ const ZALO = (() => {
 let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ, không vào database, lịch sử
 const botTrangThai = () => {
   const ngoai = botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null; // bot Python chạy riêng
-  if (!ZALO || (ngoai?.song && !zaloLa(noiNho.la))) return ngoai;
+  if (!ZALO || (ngoai?.song && !NOI_KHACH.day())) return ngoai;
   return { ...ZALO.bot.trangThai(), at: Date.now(), v: db[BOTCF]?.khach?.v || 0, song: true, trong: true };
 };
-/* Nối Zalo với trang này (CR-120). Một token chỉ nối một nơi: trang dev và bản thật dùng chung token thì nối bên này là bên kia mất. */
-let noiNho = { at: 0, dc: "", la: "" }; // dc: địa chỉ Zalo đang gửi tin tới, "" là chưa nối, null là không hỏi được; la: địa chỉ của trang này
-const zaloLa = (la) => !!la && noiNho.dc === la;
-const diaChiZalo = (goc) => goc + "/api/bot/zalo";
-const thieuZalo = () => ["ZALO_BOT_TOKEN", "GEMINI_API_KEY", "STAFF_CHAT_ID"].filter((k) => !(process.env[k] || "").trim());
-async function hoiNoi(req, moi) {
-  if (moi || Date.now() - noiNho.at > 60e3) {
-    const [r, ten] = await Promise.all([ZALO.bot.goi("getWebhookInfo"), ZALO.bot.hoiTen()]);
-    noiNho = { ...noiNho, at: Date.now(), dc: r.ok ? String(r.result?.url || "") : r.error_code === 404 && ten ? "" : null }; // chưa nối thì Zalo trả 404
-  }
-  const { dc } = noiNho; if (dc === null) return "loi"; if (!dc) return "chua";
-  const nha = [req.headers.host, ...String(req.headers["x-forwarded-host"] || "").split(",")].map((h) => String(h || "").trim()).filter(Boolean);
-  const day = nha.some((h) => dc === diaChiZalo("https://" + h) || dc === diaChiZalo("http://" + h));
-  noiNho.la = day ? dc : ""; return day ? "day" : "khac";
-}
-async function noiZaloApi(req, b, u) {
-  if (!u.owner) throw new Deny(403, "permission-denied");
-  if (typeof b?.bat !== "boolean") throw new Deny(400, "bad-request");
-  if (!ZALO) throw new Deny(409, "Máy chủ chưa khai đủ khóa của bot");
-  const ngat = () => ZALO.bot.goi("deleteWebhook"), HONG = "Zalo chưa nhận, thử lại sau";
-  if (!b.bat) {
-    const noi = await hoiNoi(req, true);
-    if (noi === "khac") throw new Deny(409, "Bot đang nối với trang khác, vào trang đó để ngắt");
-    if (noi === "loi" || (noi === "day" && !(await ngat()).ok)) throw new Deny(502, HONG);
-  } else {
-    const goc = String(req.headers.origin || ""), la = diaChiZalo(goc); // sameOrigin đã kiểm Origin là trang này
-    if (!goc || !(goc.startsWith("https://") || process.env.ZALO_API_URL)) throw new Deny(400, "Chỉ nối được khi mở app bằng địa chỉ https");
-    const noi = await hoiNoi(req, true), cu = noi === "khac" ? noiNho.dc : ""; if (noi === "loi") throw new Deny(502, HONG);
-    if (cu && b.gianh !== true) throw new Deny(409, "Bot đang nối với trang khác. Bấm Nối Zalo lần nữa để chuyển về đây");
-    const dat = async (url) => { const r = await ZALO.bot.goi("setWebhook", { url, secret_token: ZALO.khoa }); return { ok: r.ok, goiDuoc: r.ok && r.result?.verification?.ok !== false }; };
-    const r = await dat(la);
-    if (!r.ok) { noiNho.at = 0; throw new Deny(502, HONG); }
-    if (!r.goiDuoc) { // trả về trang cũ: khóa tính từ token nên hai trang dùng chung
-      const lai = cu && (await dat(cu)).ok; if (!lai) await ngat(); noiNho.at = 0;
-      throw new Deny(502, "Zalo không gọi được tới trang này nên chưa nối. " + (!cu ? "Thử lại sau vài phút" : lai ? "Bot đã nối lại với trang cũ" : "Trang cũ cũng đã mất kết nối, vào trang cũ bấm Nối Zalo"));
+/* Nối Zalo với trang này (CR-120). Một token chỉ nối một nơi: trang dev và bản thật dùng chung token thì nối bên này là bên kia mất.
+   Dùng chung cho bot khách (/api/bot/zalo) và bot nhân viên (/api/bot/zalonb, CR-122). layBot(): { khoa, bot } hoặc null. */
+function taoNoi(duong, layBot) {
+  let nho = { at: 0, dc: "", la: "" }; // dc: địa chỉ Zalo đang gửi tin tới, "" là chưa nối, null là không hỏi được; la: địa chỉ của trang này
+  const diaChi = (goc) => goc + duong;
+  async function hoi(req, moi) {
+    const Z = layBot();
+    if (moi || Date.now() - nho.at > 60e3) {
+      const [r, ten] = await Promise.all([Z.bot.goi("getWebhookInfo"), Z.bot.hoiTen()]);
+      nho = { ...nho, at: Date.now(), dc: r.ok ? String(r.result?.url || "") : r.error_code === 404 && ten ? "" : null }; // chưa nối thì Zalo trả 404
     }
+    const { dc } = nho; if (dc === null) return "loi"; if (!dc) return "chua";
+    const nha = [req.headers.host, ...String(req.headers["x-forwarded-host"] || "").split(",")].map((h) => String(h || "").trim()).filter(Boolean);
+    const day = nha.some((h) => dc === diaChi("https://" + h) || dc === diaChi("http://" + h));
+    nho.la = day ? dc : ""; return day ? "day" : "khac";
   }
-  return { noi: await hoiNoi(req, true) };
+  async function dat(req, b, u) {
+    const Z = layBot();
+    if (!u.owner) throw new Deny(403, "permission-denied");
+    if (typeof b?.bat !== "boolean") throw new Deny(400, "bad-request");
+    if (!Z) throw new Deny(409, "Máy chủ chưa khai đủ khóa của bot");
+    const ngat = () => Z.bot.goi("deleteWebhook"), HONG = "Zalo chưa nhận, thử lại sau";
+    if (!b.bat) {
+      const noi = await hoi(req, true);
+      if (noi === "khac") throw new Deny(409, "Bot đang nối với trang khác, vào trang đó để ngắt");
+      if (noi === "loi" || (noi === "day" && !(await ngat()).ok)) throw new Deny(502, HONG);
+    } else {
+      const goc = String(req.headers.origin || ""), la = diaChi(goc); // sameOrigin đã kiểm Origin là trang này
+      if (!goc || !(goc.startsWith("https://") || process.env.ZALO_API_URL)) throw new Deny(400, "Chỉ nối được khi mở app bằng địa chỉ https");
+      const noi = await hoi(req, true), cu = noi === "khac" ? nho.dc : ""; if (noi === "loi") throw new Deny(502, HONG);
+      if (cu && b.gianh !== true) throw new Deny(409, "Bot đang nối với trang khác. Bấm Nối Zalo lần nữa để chuyển về đây");
+      const noiToi = async (url) => { const r = await Z.bot.goi("setWebhook", { url, secret_token: Z.khoa }); return { ok: r.ok, goiDuoc: r.ok && r.result?.verification?.ok !== false }; };
+      const r = await noiToi(la);
+      if (!r.ok) { nho.at = 0; throw new Deny(502, HONG); }
+      if (!r.goiDuoc) { // trả về trang cũ: khóa tính từ token nên hai trang dùng chung
+        const lai = cu && (await noiToi(cu)).ok; if (!lai) await ngat(); nho.at = 0;
+        throw new Deny(502, "Zalo không gọi được tới trang này nên chưa nối. " + (!cu ? "Thử lại sau vài phút" : lai ? "Bot đã nối lại với trang cũ" : "Trang cũ cũng đã mất kết nối, vào trang cũ bấm Nối Zalo"));
+      }
+    }
+    return { noi: await hoi(req, true) };
+  }
+  return { hoi, dat, day: () => !!nho.la && nho.dc === nho.la };
+}
+const NOI_KHACH = taoNoi("/api/bot/zalo", () => ZALO), NOI_NB = taoNoi("/api/bot/zalonb", () => ZALO_NB);
+const thieuZalo = () => ["ZALO_BOT_TOKEN", "GEMINI_API_KEY", "STAFF_CHAT_ID"].filter((k) => !(process.env[k] || "").trim());
+/* ---------- bot cho nhóm nhân viên (CR-122, botnb.mjs) ---------- */
+const NB_TOKEN = (process.env.ZALO_BOT_NB_TOKEN || "").trim(), nbTrung = () => !!NB_TOKEN && NB_TOKEN === (process.env.ZALO_BOT_TOKEN || "").trim(); // trùng token thì khách nhắn cũng vào bot này: không chạy
+const ZALO_NB = (() => {
+  if (!NB_TOKEN || nbTrung()) return null;
+  const cf = botAiConfig(process.env), gia = process.env.ZALO_API_URL || "";
+  return { khoa: khoaWebhook(NB_TOKEN), bot: makeBotNb({ token: NB_TOKEN, ai: cf ? makeBotAi(cf) : null, db: () => db, ...(/^http:\/\/127\.0\.0\.1:\d+$/.test(gia) ? { url: gia } : {}),
+    ghi: async (ops) => { const w = await writeMany(ops, { uid: "bot" }, {}); if (w.error) throw new Error("ghi-loi"); } }) };
+})();
+async function botNbApi(req, b, whoNow) {
+  const u = whoNow(); if (!u.owner) throw new Deny(403, "permission-denied");
+  if (b.a === "noi") return NOI_NB.dat(req, b, u);
+  if (b.a !== "duyet" && b.a !== "bo") throw new Deny(400, "bad-request");
+  if (!ZALO_NB) throw new Deny(409, "Máy chủ chưa khai đủ khóa của bot");
+  if (!(await (b.a === "duyet" ? ZALO_NB.bot.duyet(b.ma, displayName(u)) : ZALO_NB.bot.bo(b.ma)))) throw new Deny(404, "Nhóm này không còn trong danh sách");
+  return { ok: true, nhom: ZALO_NB.bot.nhom() };
 }
 async function botcfApi(req, b, whoNow) {
   const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied");
@@ -3167,11 +3190,12 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Zalo đẩy tin của khách tới (CR-120): ghi vào hàng chờ rồi trả 200 ngay, trả lời sau
-    if (p === "/api/bot/zalo") {
-      if (!ZALO || req.method !== "POST") return send(res, 404, { error: "not-found" });
-      if (!khoaDung("Bearer " + (req.headers["x-bot-api-secret-token"] || ""), ZALO.khoa)) return send(res, 403, { error: "forbidden" });
+    if (p === "/api/bot/zalo" || p === "/api/bot/zalonb") {
+      const ZALO_P = p === "/api/bot/zalo" ? ZALO : ZALO_NB;
+      if (!ZALO_P || req.method !== "POST") return send(res, 404, { error: "not-found" });
+      if (!khoaDung("Bearer " + (req.headers["x-bot-api-secret-token"] || ""), ZALO_P.khoa)) return send(res, 403, { error: "forbidden" });
       let b; try { b = await jsonBody(req, 65536); } catch (e) { return send(res, e.message === "too_large" ? 413 : 400, { error: "bad-request" }); }
-      await ZALO.bot.nhan(b);
+      await ZALO_P.bot.nhan(b);
       return send(res, 200, { ok: true });
     }
 
@@ -3557,8 +3581,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === "/api/botcauhinh/noi") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
-      if (req.method === "GET") return send(res, 200, { co: !!ZALO, thieu: u.owner ? thieuZalo() : [], sua: !!u.owner, noi: ZALO ? await hoiNoi(req) : "" });
-      if (req.method === "POST") { const b = await jsonBody(req, 2048); still(); return send(res, 200, await noiZaloApi(req, b, u)); }
+      if (req.method === "GET") return send(res, 200, { co: !!ZALO, thieu: u.owner ? thieuZalo() : [], sua: !!u.owner, noi: ZALO ? await NOI_KHACH.hoi(req) : "" });
+      if (req.method === "POST") { const b = await jsonBody(req, 2048); still(); return send(res, 200, await NOI_KHACH.dat(req, b, u)); }
+    }
+    if (p === "/api/botcauhinh/nb") { // bot nhân viên (CR-122)
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      if (req.method === "GET") return send(res, 200, { co: !!ZALO_NB, trung: nbTrung(), sua: !!u.owner, noi: ZALO_NB ? await NOI_NB.hoi(req) : "", ten: ZALO_NB ? await ZALO_NB.bot.hoiTen() : "", nhom: ZALO_NB ? ZALO_NB.bot.nhom() : [] });
+      if (req.method === "POST") { const b = await jsonBody(req, 2048); return send(res, 200, await botNbApi(req, isObj(b) ? b : {}, () => { still(); return u; })); }
     }
     // Khách để lại số cho bot (CR-120): không kèm mã chat
     if (req.method === "GET" && p === "/api/botcauhinh/khach") {
