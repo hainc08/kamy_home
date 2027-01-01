@@ -7,7 +7,7 @@ const ready = (p) => p.run(() => T.until(() => __ev("!!P['AO-01']&&Object.keys(M
 // Lập phiếu nhập hàng đến màn kiểm tra: nút Tiếp còn khóa không, chữ trên màn
 const nhap = (p, o) => p.run(async (o) => { await T.slipFill({ type: "in", cells: { "Đen|S": 2 }, ...o }); await T.slipMoney({ unit: 100000, paid: 0 }); await T.sl(150); const b = T.q("#sh [data-ok]"); return { off: !!b?.disabled, txt: T.n(document.querySelector("#sh")) }; }, o);
 const muaNvl = (p, sup) => p.run(async (sup) => {
-  __ev("matMove('buy')"); await T.sl(250); const R = (f) => T.qa(`#sh [data-f="${f}"]`);
+  __ev("matMove('buy')"); await T.sl(250); const R = (f) => [...document.querySelectorAll(`#sh [data-f="${f}"]`)];
   T.set(R("mat")[0], "CHI"); await T.sl(120); T.set(R("qty")[0], 5); T.set(R("price")[0], 30000); await T.sl(60);
   if (sup) { T.set("#mmsup", sup); await T.sl(80); }
   const k = T.toasts.length; await T.sel("#sh [data-mmok]"); await T.asks(3); await T.sl(500); return T.toasts.slice(k).map((x) => x.s).join("|") + " | " + T.n(document.querySelector("#sh") || document.body);

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 979 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 987 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -733,6 +733,21 @@ File `test/ui/z-chonlo.mjs`, 15 ca.
 | LO-06a | CR-082 | Cao | Mở phiếu từ một mã: mã có tên dài hơn không lọt vào | Kho cắt và Xưởng May có cả AO-01 và AO-01L | Giao từng phần AO-01; Nhà may trả hàng AO-01; gõ ô tìm | Chỉ có AO-01; gõ tìm thì vẫn ra AO-01L |
 | LO-06b | CR-082 | Cao | Mở phiếu từ một mã: mã có tên dài hơn không lọt vào | Kho cắt và Xưởng May có cả AO-01 và AO-01L | Giao từng phần AO-01; Nhà may trả hàng AO-01; gõ ô tìm | Chỉ có AO-01; gõ tìm thì vẫn ra AO-01L |
 
+## CR-118 (mục 64): gõ vài ký tự ra mã vải, NVL đã có; ô NCC đã nhân quy đổi tích sẵn
+
+File `test/ui/z-chonma.mjs`, 8 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CM-01 | CR-118 | Cao | Nhập vải: gõ vài ký tự của mã hoặc tên ra mã vải đã có, bấm là chọn | VAI01 Kaki thun có ảnh, khổ, màu Rêu; VAI02 | Nhập vải, gõ 'kaki' vào ô mã; bấm VAI01; nhập 100 mét; lưu | Chỉ ra mã vải, không ra NVL; điền tên, ảnh, khổ, màu; cộng vào VAI01, không tạo mã mới, ảnh cũ còn |
+| CM-02 | CR-118 | Cao | Gõ đủ mã vải đã có mà không bấm gợi ý: vẫn nhận đúng mã, giữ ảnh; đổi sang mã khác thì bỏ tên, ảnh vừa điền |  | Gõ vai01; gõ VAI99; gõ lại vai01; lưu | Tên, ảnh theo mã; lưu không mất ảnh |
+| CM-03 | CR-118 | Cao | Mua NVL: ô chọn NVL gõ tìm được theo mã, tên không dấu, gần đúng | Ba NVL | Mua NVL; chạm ô; gõ 'cuc dong'; gõ sai 'khoaa'; chọn CUC15; thêm dòng, gõ chi, Enter; lưu | Ra đúng mã kèm tồn; giá tự điền; phiếu hai dòng đúng mã |
+| CM-04 | CR-118 | TB | Gõ dở rồi bỏ ngang thì giữ mã đang chọn; xóa trắng thì bỏ chọn | Dòng đang là CUC15 | Gõ 'zzz' rồi ra ngoài; xóa trắng rồi ra ngoài | CUC15 còn nguyên; sau đó trống |
+| CM-05 | CR-118 | Cao | Tạo mã NVL, Tạo mã vải: gõ tên giống mã đã có thì hiện ra, bấm là sang nhập thêm mã đó |  | Tạo mã NVL gõ tên 'cuc'; bấm CUC15. Tạo mã vải gõ tên 'lua'; bấm VAI02 | Mở phiếu Mua NVL có sẵn CUC15; mở Nhập thêm vải VAI02 |
+| CM-06 | CR-118 | Cao | NCC đã nhân quy đổi tích sẵn khi nhập vải, tạo mã vải; bỏ tích được; sửa phiếu cũ giữ nguyên | Một phiếu cũ nhập theo yard không tích | Mở nhập vải, tạo mã vải, nhập thêm; nhập 100 yard × 35.000 đ, bỏ tích, lưu, mở sửa | Ba chỗ đều tích sẵn: 3.200.400 đ; bỏ tích 3.500.000 đ; mở sửa vẫn không tích, tiền không đổi |
+| CM-07 | CR-118 | Cao | Ô chọn NVL ở Giá thành và ở bảng NVL lúc giao may cũng gõ tìm được; gõ đủ mã rồi bấm Thêm là nhận | Mã có định mức Mác; Chỉ chưa khai | Giá thành: thêm NVL, gõ 'loai chi'; giao may 100: ở dòng Thêm gõ đủ 'chi', bấm Thêm | Định mức có CHI; bảng giao may thêm dòng CHI |
+| CM-08 | CR-118 | TB | Gợi ý vừa màn hình ở điện thoại và máy tính, hai giao diện; dòng bấm đủ to |  | Mở gợi ý ở nhập vải, mua NVL, xuất dùng | Không tràn ngang, dòng cao từ 44px |
+
 ## Tách tệp khách, đơn vị vận chuyển theo nơi; dùng chung do Admin, Chủ shop tích (CR-014 phần A)
 
 File `test/ui/z-chung.mjs`, 6 ca.
@@ -1284,8 +1299,8 @@ File `test/ui/z-nhapvai.mjs`, 7 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
-| NK-01 | CR-039 nghiệm thu 1, 2, 3 | Cao | Tích NCC đã nhân quy đổi: 100 yard × 10 tệ ra 914,4 tệ; bỏ tích về 1.000 tệ; trả hết đúng 914,4 tệ | V1, quy đổi 0,9144, tỷ giá 3.500 | Nhập 100 yard giá 10 tệ; tích, bỏ tích, tích lại; lưu; mở sửa, lưu; trả 914,4 tệ × 3.600 | 3.500.000 đ ↔ 3.200.400 đ, giá 1 m 38.276 ↔ 35.000; sửa không đổi; trả xong hết nợ, giá 36.000 |
-| NK-02 | CR-039 | TB | Giá bằng đồng có tích; đơn vị mét không có ô tích |  | 100 yard × 35.000 đ, tích; đổi sang mét | 3.200.400 đ; đổi sang mét thì ô tích ẩn, tính 3.500.000 đ |
+| NK-01 | CR-039 nghiệm thu 1, 2, 3 | Cao | Tích NCC đã nhân quy đổi: 100 yard × 10 tệ ra 914,4 tệ; bỏ tích về 1.000 tệ; trả hết đúng 914,4 tệ | V1, quy đổi 0,9144, tỷ giá 3.500 | Nhập 100 yard giá 10 tệ, bỏ ô tích sẵn; tích, bỏ tích, tích lại; lưu; mở sửa, lưu; trả 914,4 tệ × 3.600 | 3.500.000 đ ↔ 3.200.400 đ, giá 1 m 38.276 ↔ 35.000; sửa không đổi; trả xong hết nợ, giá 36.000 |
+| NK-02 | CR-039 | TB | Giá bằng đồng có tích; đơn vị mét không có ô tích |  | 100 yard × 35.000 đ (tích sẵn); đổi sang mét | 3.200.400 đ; đổi sang mét thì ô tích ẩn, tính 3.500.000 đ |
 | NV5-01 | CR-038 mục 5 | Cao | Năm ô khổ × gam/m²: ra kg/m, tiền cước 1 m, thừa thiếu kg; không đổi tiền; lưu theo mã | V1 100 m | Khổ 1,5, 250 g/m², 40 kg × 20.000; lưu; mở phiếu; nhập thêm V1 | 0,375 kg/m; 7.500 đ/m; tính ra 37,5 kg, thừa 2,5 kg; cước vẫn 800.000; phiếu có dòng kiểm kg; lần sau điền sẵn |
 | NV5-02 | CR-038 nghiệm thu 1, 2 | Cao | Ba mã của hai nhà cung cấp lưu một lần; dòng cước chuyển xuống cuối kèm tên mã, số giữ nguyên | V1, V2 đã có | Nhập V1 (NCC A, cước 40 kg × 20.000), thêm V2 (NCC B), thêm mã mới (NCC A); cước V2 10 kg; chọn Xe Tùng, trả 300.000; lưu | Nợ A 3.500.000 + 1.000.000, B 2.000.000, Xe Tùng 700.000; tồn đúng; không ghi chi phí |
 | NV5-03 | CR-038 nghiệm thu 3, 4 | Cao | Cước tổng: dòng từng mã ẩn, chia đủ từng đồng; xóa dòng tổng thì số cũ hiện lại |  | V1 100 m, V2 100 m đủ khổ, gam; V3 100 m thiếu; gõ tổng 100 kg × 10.001; xóa; gõ lại; bổ sung V3; lưu | Thiếu V3 thì chia theo mét và nhắc; đủ thì chia theo kg và báo thừa thiếu; tổng ba phiếu đúng 1.000.100 |

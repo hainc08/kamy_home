@@ -399,3 +399,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-115 | Việc đang chờ thành từng dòng tin ở Bàn giao | `06` mục 6.4, BR-GM-30 |
 | CR-116 | Trang chủ, tìm kiếm của chi nhánh giống cửa hàng chính | `04` mục 4.1d |
 | CR-117 | Bán vải: sửa giá phiếu nhập đã có cây bán | `06` mục 6.16 |
+| CR-118 | Chọn nhanh mã vải, NVL; "NCC đã nhân quy đổi" tích sẵn | `03` BR-VAI-08, BR-VAI-16 |

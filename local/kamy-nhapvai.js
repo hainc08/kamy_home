@@ -143,7 +143,7 @@ ${L.items.every((d) => d.TF?.cur === "cny") ? `<div class="row" style="gap:8px;a
         const items = [];
         for (const [i, x] of out.entries()) {
           const F_ = L.items[i].F, left = []; for (const f of F_.nf) { const u = await x.up(f).catch(() => null); if (u?.id) F_.imgs.push(u.id); else left.push(f); } F_.nf = left;
-          items.push({ id: L.items[i].sid, code: x.code, name: x.name, imgs: F_.imgs, colors: x.cols.map((c) => c.color).filter(Boolean), ...mat(L.items[i].node), doc: x.doc });
+          items.push({ id: L.items[i].sid, code: x.code, name: x.name, imgs: $("#fbc", L.items[i].node).disabled ? F_.imgs : window.kpCm.anhMa(x.code, F_), colors: x.cols.map((c) => c.color).filter(Boolean), ...mat(L.items[i].node), doc: x.doc });
         }
         const r = await fetch("/api/nhapvai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, act: { id: "kpnv", btn: "Lưu tất cả", ctx: "Nhập vải nhiều mã" } }) }).then(async (r) => ({ ok: r.ok, ...(await r.json().catch(() => ({}))) }), () => ({ ok: false, error: "mất mạng, bấm lưu lại, không bị ghi hai lần" }));
         if (!r.ok) return toast("Chưa phiếu nào được lưu: " + (r.error || "thử lại sau"), 7000);
