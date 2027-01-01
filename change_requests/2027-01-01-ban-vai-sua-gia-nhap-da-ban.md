@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 01/01/2027 (phần còn lại của mục 86)
 - Người yêu cầu: khách
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 05cbed6, ngày 01/01/2027
 
 ## Yêu cầu
 
