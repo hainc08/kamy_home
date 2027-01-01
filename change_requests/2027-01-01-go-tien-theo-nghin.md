@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 01/01/2027
 - Người yêu cầu: chủ dự án, theo câu hỏi của khách
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit f275a36, ngày 01/01/2027
 
 ## Yêu cầu (nguyên văn)
 
