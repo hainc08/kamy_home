@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 926 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 937 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -616,6 +616,19 @@ File `test/ui/z-anmuc.mjs`, 22 ca.
 | AMU-03 | CR-075 | Cao | Chỉ ẩn Vải: sản xuất, nguyên vật liệu vẫn còn; tìm nhanh không ra màn đã ẩn; ẩn Sản xuất kiểu cũ (types prod) vẫn hiểu | Admin | Ẩn vải; tìm nhập vải | Chỉ vải bị ẩn |
 | AMU-04 | CR-075 | Vừa | Nhân viên mở app khi shop đã ẩn: áp ngay từ lần mở đầu | Shop đã ẩn hết | Nhân viên đăng nhập | Không thấy sản xuất |
 
+## Bàn phím số không nhảy về chữ cái khi đang gõ (CR-109). Chrome không có bàn phím iPhone nên ca soi đúng nguyên nhân: ô đang gõ bị thay bằng ô mới, hoặc ô số dùng bàn phím chữ.
+
+File `test/ui/z-banphim.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| BPS-01a | CR-109 | Cao | Tồn đầu kỳ: gõ số ở ô tìm mã không bị thay ô, mọi ô số lượng dùng bàn phím số | Điện thoại 375px | Gõ từng số vào ô tìm ở từng thẻ; mở mã | Ô đang gõ giữ nguyên, danh sách vẫn lọc |
+| BPS-02a | CR-109 | Cao | Nút + Cây: gõ nhiều cây bằng bàn phím số, không rời ô | Mã vải V1 | Gõ 109, bấm + Cây, gõ 98,5; màn nhập vải làm tương tự | 2 cây, 207,5 y; con trỏ vẫn ở ô |
+| BPS-03a | CR-109 | TB | Chọn đơn vị vận chuyển: gõ số điện thoại không bị thay ô | Có đơn vị vận chuyển | Mở hộp chọn, gõ từng số | Ô giữ nguyên, danh sách lọc theo |
+| BPS-01b | CR-109 | Cao | Tồn đầu kỳ: gõ số ở ô tìm mã không bị thay ô, mọi ô số lượng dùng bàn phím số | Điện thoại 375px | Gõ từng số vào ô tìm ở từng thẻ; mở mã | Ô đang gõ giữ nguyên, danh sách vẫn lọc |
+| BPS-02b | CR-109 | Cao | Nút + Cây: gõ nhiều cây bằng bàn phím số, không rời ô | Mã vải V1 | Gõ 109, bấm + Cây, gõ 98,5; màn nhập vải làm tương tự | 2 cây, 207,5 y; con trỏ vẫn ở ô |
+| BPS-03b | CR-109 | TB | Chọn đơn vị vận chuyển: gõ số điện thoại không bị thay ô | Có đơn vị vận chuyển | Mở hộp chọn, gõ từng số | Ô giữ nguyên, danh sách lọc theo |
+
 ## CR-102: bán lại vải, NVL cho khách, công nợ gộp chung với hàng thành phẩm
 
 File `test/ui/z-banvl.mjs`, 13 ca.
@@ -829,6 +842,18 @@ File `test/ui/z-dongiao.mjs`, 10 ca.
 | DG-08 | CR-012 nghiệm thu 9 | Cao | Hai máy cùng xác nhận một đơn: chỉ có một đơn bán | Đơn chờ xác nhận mở ở hai máy | Cùng gửi xác nhận | Một lần được, một lần báo đơn vừa xử lý; một đơn bán |
 | DG-09 | CR-012 C4 | Cao | Đơn của khách lẻ: khách trả điền sẵn đủ tiền, trả thiếu thì không xác nhận được; không đồng ý hủy thì giao người khác | Đơn khách lẻ 10 cái, người giao xin hủy | Không đồng ý, giao Hải; Hải giao 8; chủ shop sửa khách trả thiếu rồi Trả đủ, chuyển khoản, xác nhận | Đơn sang Hải; thiếu tiền thì báo; xong có đơn bán và phiếu thu chuyển khoản đủ tiền |
 | DG-10 | CR-012 nghiệm thu 11 | Vừa | Điện thoại 360: trang việc và màn xác nhận không tràn ngang, ô nhập đủ to | Màn rộng 360 | Người giao mở đơn; chủ shop mở đơn chờ xác nhận | Không tràn ngang, ô cao từ 40px |
+
+## Màn Đơn hàng tách Cửa hàng chính, Chi nhánh, Xưởng (CR-110)
+
+File `test/ui/z-donhang.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DHN-01a | CR-110 | Cao | Đơn hàng tách ba nơi, loại đơn theo từng nơi | Đơn cửa hàng chính, 2 chi nhánh, phiếu xưởng | Bấm từng nơi, từng loại | Mỗi nơi chỉ có đơn của nơi đó; không mất phiếu nào |
+| DHN-02a | CR-110 | Cao | Bấm dòng mở đúng phiếu, tìm và bảng in theo nơi đang xem, không tràn ngang | Như DHN-01 | Mở từng loại dòng; tìm; lấy bảng in; đo 375, 768, 1440px | Mở đúng phiếu, bảng in đúng nơi |
+| DHN-01b | CR-110 | Cao | Đơn hàng tách ba nơi, loại đơn theo từng nơi | Đơn cửa hàng chính, 2 chi nhánh, phiếu xưởng | Bấm từng nơi, từng loại | Mỗi nơi chỉ có đơn của nơi đó; không mất phiếu nào |
+| DHN-02b | CR-110 | Cao | Bấm dòng mở đúng phiếu, tìm và bảng in theo nơi đang xem, không tràn ngang | Như DHN-01 | Mở từng loại dòng; tìm; lấy bảng in; đo 375, 768, 1440px | Mở đúng phiếu, bảng in đúng nơi |
+| DHN-03 | CR-110 | Cao | Không có chi nhánh, ẩn sản xuất thì màn Đơn hàng như cũ | Chưa có chi nhánh, tắt sản xuất | Mở Đơn hàng | Không có hàng nút nơi, phiếu nhập kho từ sản xuất vẫn hiện |
 
 ## CR-063 (giá vốn khi sửa phiếu cũ, tiền đền), CR-064 (bắt buộc có giá)
 

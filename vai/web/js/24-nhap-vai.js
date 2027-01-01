@@ -56,7 +56,7 @@ function renderNhap(){try{trBanners()}catch(e){console.warn(e)}const ret=NMODE==
   return `<div class="fcol">${a.length>=2?`<div class="rdone"><span>${esc(c.color||'Màu này')}: <b>${a.length} cây · ${qf(q)} ${u}</b></span><button class="btn s" data-ffold="${i}|${j}">✓ Xong màu này</button></div>`:''}<div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" data-fc="${i}|${j}" value="${esc(c.color)}" placeholder="Màu" style="flex:1;font-weight:700"><button class="ib sm" data-fcrm="${i}|${j}" aria-label="Bỏ màu">✕</button></div>
    <div class="hint" style="margin:6px 2px 4px">Số ${u} của từng cây (số ${b.unit==='yd'?'yard':b.unit==='kg'?'kg':'mét'} ghi trên tem cây vải):</div>
    <div class="rlw">${c.rl.map((v,k)=>`<input class="in rli" data-fr="${i}|${j}|${k}" inputmode="decimal" placeholder="Số ${u}" value="${esc(v)}">`).join('')}<button class="btn g s" data-frl="${i}|${j}">+ Cây</button></div>
-   <input class="in" data-fp="${i}|${j}" placeholder="Dán nhanh nhiều cây, cách nhau dấu cách: 45 48,5 50 hoặc 10x50" style="margin-top:6px">
+   <div class="kpcach" style="margin-top:6px"><input class="in" inputmode="decimal" data-fp="${i}|${j}" placeholder="Nhiều cây: 45 48,5 hoặc 10x50"><button type="button" class="btn g s" data-kpcach aria-label="Sang cây tiếp theo">+ Cây</button><button type="button" class="btn g s" data-kpcach="x" aria-label="Nhân số cây">×</button></div>
    <div class="hint" data-fs="${i}|${j}" style="margin:4px 2px 0">${a.length?`<b>${a.length} cây</b> · tổng <b>${qf(q)} ${u}</b>`:''}</div></div>`}).join('')}
   <button class="btn g s" data-fcadd="${i}">+ Thêm màu</button>
   ${sugC.length?`<div class="sug">${sugC.map(c=>`<button class="chip" data-fcs="${i}|${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}

@@ -10,16 +10,16 @@
 @media(max-width:639px){
   .gd #v-don.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.gd #v-don.on>*{grid-column:1/-1;min-width:0}
   .gd #v-don.on>.bar{order:1;margin:8px 0 0}.gd #v-don.on>.attl{order:1}.gd #v-don.on>.gdloc{order:2;grid-column:1}.gd #v-don.on>#dperw{order:2;grid-column:2}.gd #v-don.on:has(#dperw [data-d="-1"].on)>:is(.gdloc,#dperw){grid-column:1/-1}
-  .gd #v-don.on>#dsum{order:3;margin-top:12px}.gd #v-don.on>.row:has(#ddebt){order:4;margin:0!important}.gd #v-don.on>#dlist{order:5}
+  .gd #v-don.on>#dcn{order:3;margin-top:8px}.gd #v-don.on>#dsum{order:3;margin-top:12px}.gd #v-don.on>.row:has(#ddebt){order:4;margin:0!important}.gd #v-don.on>#dlist{order:5}
 }
 .gd #dsum{margin:0;font-size:14px}.gd #v-don .chip:has(#ddebt){border:0;padding:0;background:none;font-size:16px}.gd #ddebt{width:20px;height:20px;margin-right:4px}
 @media(min-width:1024px){
   .gd #v-don.on{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
   .gd #v-don.on>*{grid-column:1/-1;min-width:0}
-  .gd #v-don.on>.bar{grid-column:1;grid-row:3;margin:0}.gd #v-don.on>#dperw{grid-column:2;grid-row:3}.gd #v-don.on>#dperw .seg{margin:0;flex-wrap:nowrap}
-  .gd #v-don.on>#dsum{grid-column:1;grid-row:5}.gd #v-don.on>.row:has(#ddebt){grid-column:2;grid-row:5;justify-self:end;margin:8px 0!important}
-  .gd #v-don.on>.row:first-child{grid-row:1}.gd #v-don.on>#dtype{grid-row:2}.gd #v-don.on>.attl{grid-row:4}.gd #v-don.on>#dlist{grid-row:6}
-  .gd #v-don.on:has(#dperw [data-d="-1"].on)>#dperw{grid-column:1/-1;grid-row:4}
+  .gd #v-don.on>.bar{grid-column:1;grid-row:5;margin:0}.gd #v-don.on>#dperw{grid-column:2;grid-row:5}.gd #v-don.on>#dperw .seg{margin:0;flex-wrap:nowrap}
+  .gd #v-don.on>#dsum{grid-column:1;grid-row:7;margin:12px 0}.gd #v-don.on>.row:has(#ddebt){grid-column:2;grid-row:7;justify-self:end;margin:8px 0!important}
+  .gd #v-don.on>.row:first-child{grid-row:1}.gd #v-don.on>#dnoi{grid-row:2;justify-self:start}.gd #v-don.on>#dtype{grid-row:3}.gd #v-don.on>#dcn{grid-row:4;width:280px;margin:0 0 12px}.gd #v-don.on>.attl{grid-row:6}.gd #v-don.on>#dlist{grid-row:8}
+  .gd #v-don.on:has(#dperw [data-d="-1"].on)>#dperw{grid-column:1/-1;grid-row:6}
 }
 .gd #dlist .gddh{display:none}
 .gd #dlist .gddon .gdn{font-weight:600}.gd #dlist .gddon .gds i{font-style:normal}.gd #dlist .gddon .gdl{font-weight:400;color:var(--chu-2)!important}.gd #dlist .gddon.kt .gdl{font-weight:600;font-size:16px;color:var(--chu)!important}

@@ -115,6 +115,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-106](2026-12-31-sua-phieu-ban-vai-nvl.md) | 31/12/2026 | Sửa tiền, đổi khách của phiếu bán vải, NVL đã lưu | Đã làm |
 | [CR-107](2027-01-01-sua-phieu-bao-thay-doi.md) | 01/01/2027 | Sửa phiếu báo rõ thay đổi, chọn cách bù kho; Bán vải giữ phiếu cũ tới lúc lưu | Đã làm |
 | [CR-108](2027-01-01-man-khong-truot-ngang.md) | 01/01/2027 | Khung trượt đứng yên khi kéo ngang | Đã làm |
+| [CR-109](2027-01-01-ban-phim-so.md) | 01/01/2027 | Bàn phím số không nhảy về chữ cái khi đang gõ | Đã làm |
+| [CR-110](2027-01-01-don-hang-theo-noi.md) | 01/01/2027 | Đơn hàng tách Cửa hàng chính, Chi nhánh, Xưởng | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -176,6 +178,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-106 | Đã merge vào dev — commit 65197d9, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-107 | Đã merge vào dev — commit d499828, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-108 | Đã merge vào dev — commit d499828, ngày 01/01/2027 |
+| Chưa xếp đợt | CR-109 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-110 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

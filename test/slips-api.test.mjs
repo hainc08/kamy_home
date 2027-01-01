@@ -58,7 +58,7 @@ test("ai thấy gì", async () => {
   for (const k of ["l:lb2", "l:lh", "l:lp", "l:khong", "x", "a:0000", "t:z", "l:__proto__"]) assert.equal((await one(q1, k)).status, 404, k);
   assert.equal((await one(q1, "l:lb1")).status, 200);
   const x = J([(await list(sales, "tab=huy")), (await one(sales, "l:lh")).body, (await list(sales, "tab=sua")), (await one(sales, (await list(sales, "tab=sua"))[0].key)).body]);
-  assert.ok(!/4321|5001|777/.test(x), "không có giá vốn, giá nhập, tiền trả"); assert.ok(/5001/.test(J((await one(sales, "l:lb1")).body)), "giá bán thì thấy"); assert.ok(/4321/.test(J((await one(all, "l:lh")).body)));
+  assert.ok(!/4321|5001|777/.test(x.replace(/\b\d{13}\b/g, "")), "không có giá vốn, giá nhập, tiền trả"); assert.ok(/5001/.test(J((await one(sales, "l:lb1")).body)), "giá bán thì thấy"); assert.ok(/4321/.test(J((await one(all, "l:lh")).body)));
   assert.equal((await list(sales, "tab=huy"))[0].back, "", "chỉ xem"); assert.equal((await list(shop, "tab=huy"))[0].back, "khoiphuc");
 });
 test("lọc theo ngày, loại, nơi; xem tiếp trang sau", async () => {

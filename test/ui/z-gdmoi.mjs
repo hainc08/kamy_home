@@ -329,8 +329,8 @@ for (const [n, w] of [["a", 375], ["b", 1440]]) tc("GDM-60" + n, "CR-062", "Cao"
 });
 tc("GDM-61", "CR-062", "Cao", "Điện thoại: nhóm nút lọc là ô chọn, chọn thì lọc đúng như bấm nút", { ...GD, seed: SEEDH(), given: "Màn Đơn hàng ở 375px", steps: "Chọn Nhập ở ô chọn; đổi về Tất cả; mở máy tính", expect: "Danh sách lọc theo; máy tính vẫn là nhóm nút" }, async ({ p }) => {
   await san(p); await doi(p, 375); const r = await p.run(async () => { show("don"); await T.sl(400); const s = [...document.querySelectorAll("#v-don select.gdchon")][0], n = () => document.querySelectorAll("#v-don [data-ord]").length, a = n(), chon = async (rx) => { s.selectedIndex = [...s.options].findIndex((o) => rx.test(o.text)); s.dispatchEvent(new Event("change", { bubbles: true })); await T.sl(400); };
-    await chon(/Nhập/); const b = n(), on = T.n(document.querySelector("#v-don .seg button.on")); await chon(/Tất cả/); return [a > b && b > 0, on, n() === a, T.vis(s)]; });
-  eq(r, [true, "Nhập", true, true], "lọc"); await doi(p, 1440); eq(await p.run(async () => { await T.sl(300); return [T.vis(document.querySelector("#v-don select.gdchon")), T.vis(document.querySelector("#v-don .seg"))]; }), [false, true], "máy tính");
+    await chon(/Nhập/); const b = n(), on = T.n(document.querySelector("#dtype button.on")); await chon(/Tất cả/); return [a > b && b > 0, on, n() === a, T.vis(s)]; });
+  eq(r, [true, "Nhập", true, true], "lọc"); await doi(p, 1440); eq(await p.run(async () => { await T.sl(300); return [T.vis(document.querySelector("#v-don select.gdchon")), T.vis(document.querySelector("#dtype"))]; }), [false, true], "máy tính");
 });
 
 /* ---------- phiếu và đơn hàng (phieu.css) ---------- */

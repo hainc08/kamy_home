@@ -387,3 +387,5 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-106 | Sửa tiền, đổi khách của phiếu bán vải, NVL | `02` (BR-KH-09) |
 | CR-107 | Sửa phiếu báo rõ thay đổi, chọn cách bù kho; Bán vải giữ phiếu cũ tới lúc lưu | `01` (BR-PH-25, 26), `06` mục 6.16 |
 | CR-108 | Khung trượt đứng yên khi kéo ngang | `06` (BR-GM-26) |
+| CR-109 | Bàn phím số không nhảy về chữ cái khi đang gõ | `06` (BR-GM-27) |
+| CR-110 | Đơn hàng tách Cửa hàng chính, Chi nhánh, Xưởng | `01` mục 1.7 |

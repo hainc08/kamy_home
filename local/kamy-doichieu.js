@@ -102,7 +102,7 @@
         }
         // chỉ vẽ lại khi khung đổi, để không mất con trỏ ở ô tiền, ô lý do
         const f = document.activeElement, keep = box && box.contains(f) ? f : null;
-        if (box && box.kpH !== html) { const at = keep && [keep.dataset.da != null ? "da" : "dw", keep.dataset.da ?? keep.dataset.dw]; box.kpH = html; box.innerHTML = html; if (at) { const el = $(`[data-${at[0]}="${CSS.escape(at[1])}"]`, box); if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } } }
+        if (box && box.kpH !== html) { const at = keep && [keep.dataset.da != null ? "da" : "dw", keep.dataset.da ?? keep.dataset.dw]; box.kpH = html; window.kpGiu(() => { box.innerHTML = html; }); if (at) { const el = $(`[data-${at[0]}="${CSS.escape(at[1])}"]`, box); if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } } }
       }
       const e = $(`#kpdc [data-left="${i}"]`), d = r.qty - n; if (!n) wait++;
       e.className = "left" + (n && d ? " b" : ""); e.textContent = !n ? "Để trống: chưa xác định" : d > 0 ? `Còn ${d} cái chưa chọn` : d < 0 ? `Chọn nhiều hơn ${-d} cái` : "Đủ";

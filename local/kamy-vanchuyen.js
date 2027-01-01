@@ -136,7 +136,7 @@ ${fee.id === "sh-fee" ? '<div class="seg" id="kpvc-m" style="margin-top:8px"><bu
 ${add ? form({ kind: kd }, true) : `<input id="kpvcq" class="in" placeholder="Tìm tên, số điện thoại" value="${esc(q)}" style="width:100%;margin:0 0 8px">
 ${L.map((x) => `<button class="btn g" data-kpvcto="${esc(x.id)}" style="display:block;width:100%;text-align:left;margin:0 0 6px${x.id === cur ? ";border-color:var(--ac)" : ""}"><b>${esc(x.name)}</b>${x.phone ? ` <span class="hint">· ${esc(x.phone)}</span>` : ""}${+x.hh > 0 ? ` <span class="hint">· ${hhT(x.hh)}</span>` : ""}</button>`).join("") || `<div class="hint" style="margin:0 0 8px">Chưa có ${W[kd].mot} nào.</div>`}
 <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-kpvcnew>+ Thêm mới</button>${cur ? '<button class="btn g" data-kpvcto="">Bỏ chọn</button>' : ""}<button class="btn g" data-kpvcx>Đóng</button></div>`}</div>`;
-        const q2 = $("#kpvcq", ov); if (q2) { q2.oninput = () => { const p = q2.selectionStart; draw(q2.value); const n = $("#kpvcq", ov); n.focus(); try { n.setSelectionRange(p, p); } catch {} }; }
+        const q2 = $("#kpvcq", ov); if (q2) { q2.oninput = () => { const p = q2.selectionStart; window.kpGiu(() => draw(q2.value)); const n = $("#kpvcq", ov); n.focus(); try { n.setSelectionRange(p, p); } catch {} }; }
         else $("#vc-n", ov)?.focus();
       };
       ov.onclick = async (e) => {

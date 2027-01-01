@@ -231,6 +231,16 @@ US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then
 
 ## 1.7 Đơn hàng và in
 
+**Tách theo nơi (CR-110):** đầu màn có Cửa hàng chính, Chi nhánh, Xưởng; nơi nào không có hoặc không có quyền xem thì ẩn, chỉ còn một nơi thì ẩn cả hàng nút.
+
+| Nơi | Loại đơn |
+| --- | --- |
+| Cửa hàng chính | Tất cả, Nhập, Bán / Xuất, Khách trả, Trả NCC, Sửa tồn, Sắp hàng chờ |
+| Chi nhánh | Tất cả, Bán, Nhận từ kho tổng, Trả về kho tổng, Khách trả, Nhập NCC, Gửi lại xưởng, Nhập khác, Xuất khác; lọc từng chi nhánh khi có từ hai chi nhánh |
+| Xưởng | Tất cả, Chờ cắt, từng công đoạn, Nhập kho, Hàng gửi sửa, Tồn đầu kỳ |
+
+Loại chưa có phiếu nào thì không hiện. Phiếu nhập kho từ sản xuất nằm ở Xưởng, phiếu nhập NCC cho chi nhánh nằm ở Chi nhánh. Sắp hàng chờ và Chờ cắt là việc đang chờ nên hiện hết, không lọc theo ngày, không cộng vào Tất cả. Xuất PDF, Excel theo đúng nơi, loại đang xem.
+
 **Danh sách đơn:** lọc ngày (Hôm nay, 7 ngày, 30 ngày, Tất cả, Chọn ngày), loại (Tất cả, Nhập, Bán / Xuất, Khách trả, Trả NCC, Sửa tồn), chữ (tên, SĐT, ghi chú, mã màu size), "Chỉ đơn còn nợ" (nợ theo phiếu > 0). Hiện tối đa 300 dòng.
 
 **Màn đơn / hóa đơn:** phiếu bán lấy tiêu đề, số tài khoản, dòng cuối ở Thông tin cửa hàng, mặc định "PHIẾU TẠM TÍNH" (CR-084); phiếu khác theo tên mục trong Cài đặt hoặc mặc định ("PHIẾU NHẬP HÀNG"…); đơn giá chỉ hiện khi có `k_view`; chỗ ký khi xuất PDF.

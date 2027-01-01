@@ -387,3 +387,5 @@ body.work #nav,body.work #brbar,body.work #mp,body.work header .ib:not(#mus),bod
 .tdgo{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:8px;padding:8px 12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;color:inherit;font:inherit}.tdgo>span:first-child{font-size:20px}.tdgo>span:last-child{min-width:0;overflow-wrap:anywhere}.tdgo b{display:block}.tdgo small{display:block;color:var(--mut)}.tdhit{outline:3px solid #2563eb;outline-offset:2px}
 /* CR-079: thanh toán từng khoản chi phí */
 .exv{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.exv .btn{min-height:44px;margin:0}.exda{color:var(--ok)}.exno{color:#dc2626}#exf{margin:12px 0 6px}
+/* ô gõ nhiều cây kèm nút + Cây, × (CR-109) */
+.kpcach{display:flex;gap:6px;align-items:stretch}.kpcach>input.in{flex:1;min-width:0}.kpcach>button.btn{flex:none;min-width:44px;white-space:nowrap}

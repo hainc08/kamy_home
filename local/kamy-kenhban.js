@@ -161,7 +161,7 @@ ${c.pick ? '<h3>🚚 Phí vận chuyển</h3><div class="hint">Đơn này làm t
   }
   document.addEventListener("input", (e) => {
     if (e.target.id !== "kptru" || !O) return; e.stopPropagation(); const n = num(e.target.value), t = O.o.kb.tru, doi = !n !== !t.amount; e.target.value = n ? vnd(n) : ""; Object.assign(t, { amount: n, tay: true });
-    if (doi) { O.ve(); const i = $("#kptru"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } // từ trống sang có số (hoặc ngược lại): nút Lưu phải mở, khóa theo
+    if (doi) { window.kpGiu(() => O.ve()); const i = $("#kptru"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } // từ trống sang có số (hoặc ngược lại): nút Lưu phải mở, khóa theo
   }, true);
   document.addEventListener("change", (e) => { if (e.target.id === "kptru") e.stopPropagation(); }, true);
 
