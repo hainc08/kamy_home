@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 01/01/2027
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (01/01/2027, `docs/spec/06-he-thong.md` mục 6.14, BR-BCF-18 đến BR-BCF-25)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit f0b1b6d, ngày 01/01/2027
 
 ## Yêu cầu (nguyên văn)
 
