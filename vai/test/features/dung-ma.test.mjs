@@ -190,7 +190,8 @@ test('review: danh sách mã đã dừng đóng được, không quay vòng vớ
 
 test('review: sửa phiếu bán cũ của mã đã dừng: báo trước và báo sau khi mã tự mở', () => shop(async p => {
   await p.evaluate(() => window.__kamy.slipView('m1')); await p.click('#sh [data-edit]'); assert.match(await p.innerText('#sh2'), /K01 đang dừng kinh doanh/);
-  await nhapPin(p); await mo(p); await toast(p, /K01 đã kinh doanh lại/);
+  await nhapPin(p); await cho(p, '#bedit:not([hidden])'); assert.equal(await p.evaluate(() => !!window.__kamy.F.f1.off), true, 'mở ra xem thì mã vẫn dừng');
+  await p.click('#bsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await toast(p, /K01 đã kinh doanh lại/); await mo(p);
 }, { f1: DUNG }));
 
 test('review: hai mẫu trùng mã cũ, một mẫu đã dừng: gõ mã ra mẫu đang kinh doanh; khách trả gõ tên mẫu đã dừng vẫn ra', () => shop(async (p, { goi, ad }) => {

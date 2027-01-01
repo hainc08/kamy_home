@@ -73,7 +73,7 @@ test('sửa dở: trang chủ báo đỏ; Sửa tiếp mở đúng phiếu, Đư
   await fill(p); await p.click('#bsave'); await p.fill('#bp-pay', '100k'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb');
   const before = await p.evaluate((X) => ({ b: window.__kamy.balance(X), q: window.__kamy.stockOf('fabA').q }), X);
   await p.click('#sh [data-edit]'); await p.fill('#gt-p', PIN); await p.click('#sh2 [data-y]');
-  await p.waitForFunction(() => !!window.__kamy.EDITNO);
+  await p.waitForFunction(() => !!window.__kamy.EDITNO); await p.evaluate(() => window.__kamy.edSwap()); // hủy phiếu cũ rồi mà chưa ghi được phiếu mới (CR-107)
   await p.evaluate(() => window.__kamy.go('kho')); assert.equal(await p.isHidden('#edw'), true, 'đang sửa trên máy này thì chưa báo');
   await p.evaluate(() => window.__kamy.go('ban')); await p.click('#bclear'); await p.click('#sh2 [data-y]');
   await p.evaluate(() => window.__kamy.go('kho')); await p.waitForSelector('#edw [data-edc]');

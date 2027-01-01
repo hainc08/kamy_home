@@ -170,7 +170,7 @@ export const SEEDL = () => { const t = Date.now(), D = 864e5, b = VAI(), L = (q,
 const sanL = (p) => p.run(() => T.until(() => __ev("permReady&&loaded&&MP.length>=8&&Object.keys(P).length>=4"), 8000, "dữ liệu"));
 // Từng dòng Trang chủ: [tên, dòng phụ, thời gian, số đỏ]
 const dong = (p) => p.run(() => T.qa("#gdds>button").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((b) => [T.n(b.querySelector("b")), T.n(b.querySelector("small")), T.n(b.querySelector("time")), b.querySelector("em") ? T.n(b.querySelector("em")) : ""]));
-const ngay = (k) => { const d = new Date(Date.now() - k * 864e5); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
+const ngay = (k) => { const d = new Date(Date.now() - k * 864e5); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + (d.getFullYear() === new Date().getFullYear() ? "" : "/" + String(d.getFullYear()).slice(2)); };
 for (const [n, w] of [["a", 1023], ["b", 375]]) tc("GDM-30" + n, "CR-067", "Cao", "Trang chủ là danh sách dọc: đúng thứ tự, dòng phụ, thời gian, số đỏ (" + w + "px; từ 1024px là lưới, xem GPC-01)", { ...GD, seed: SEEDL(), given: "2 phiếu chờ cắt, 7 lô 410 cái ở các công đoạn", steps: "Mở app", expect: "Như ảnh khách gửi" }, async ({ p }) => {
   await doi(p, w); await sanL(p); await co(p); await p.run(() => T.until(() => T.text("#gdds [data-r=cat] em") === "3", 6000, "phiếu chờ cắt"));
   eq((await dong(p)).slice(0, 11), [

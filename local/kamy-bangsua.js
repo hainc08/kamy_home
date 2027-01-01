@@ -62,9 +62,16 @@
         if (x.tru !== undefined && tra !== undefined && tra > Math.round(moi - x.tru) + 1) return toast(`Phiếu ngày ${ngay(x.at)}: số đã trả lớn hơn tiền hàng ${tien(moi - x.tru)}`);
       }
       if (k.ys.some((y) => !y.v)) return toast("Số tiền trả phải lớn hơn 0. Muốn bỏ thì mở lần trả rồi xóa");
+      let kho; // CR-107: một câu cho mỗi phiếu, chọn bù kho hay không cho cả lượt sửa
+      if (window.kpSp) {
+        const hg = k.ps.filter((p) => p.x.hang), r = (p) => p.tra ?? p.x.tra, ten = o.ten || "NCC";
+        const cau = [...k.ps.filter((p) => !p.x.hang).map((p) => ({ dong: p.L.filter((l) => l.doi).map((l) => { const g = p.x.L.find((y) => y.goc === l.goc); return { ma: l.ma, phu: "", dv: l.dv || " ", q0: g.q, q1: l.q, g0: g.gia, g1: l.gia }; }), no: [{ ten, d: p.moi - tong(p.x) - (r(p) - p.x.tra) }], tra: [p.x.tra, r(p)], chuTra: "đã trả", them: ["tồn và giá vốn tính lại theo"] })), ...k.ys.map(({ y, v }) => ({ dong: [], no: [{ ten, d: -y.dt * (v - y.v) }], tra: [y.v, v], chuTra: "lần trả ngày " + ngay(y.at) }))];
+        kho = await window.kpSp.bang(hg.map((p) => ({ ...p.x.hang, L: hangMoi(p.L.filter((l) => l.q > 0)), T: p.moi, paid: r(p) })), cau, [...k.ps.filter((p) => !p.x.hang).map((p) => p.x.at), ...k.ys.map(({ y }) => y.at)], $("[data-ssn]", f).innerHTML);
+        if (!kho) return;
+      }
       b.disabled = true; let xong = 0;
       try { // từng phiếu lưu trọn; dừng ở phiếu đầu tiên không lưu được
-        for (const { x, L, tra } of k.ps) { if (!(await x.luu(L.filter((l) => l.q > 0), tra))) break; xong++; }
+        for (const { x, L, tra } of k.ps) { if (!(await x.luu(L.filter((l) => l.q > 0), tra, kho))) break; xong++; }
         if (xong === k.ps.length) for (const { y, v } of k.ys) { if (!(await y.luu(v))) break; xong++; }
       } catch (er) { toast("Chưa lưu được: " + S().loi(er)); }
       if (!xong) { b.disabled = false; return; }
@@ -79,8 +86,8 @@
   // Khách, nhà cung cấp hàng. dau: công nợ hiện tại. Dấu tiền giống bảng trong kamy-socai.js.
   function khach(o, w, no) {
     const d = o.cust ? 1 : -1, co = new Set(o.ms.map((m) => m.id)), nut = w, ty = (y) => (y.dir === "in" ? 1 : -1) * d;
-    gan({ nut, an: [w], no, lai: () => S().moKhach(o.id, o.tab),
-      P: o.tab === "tien" ? [] : o.ms.filter((m) => o.loc(m)).map((m) => { const Y = o.ys.filter((y) => y.move === m.id); return { id: m.id, at: m.at, loai: o.loai[m.type] || m.type, phu: m.note || "", hoan: m.type === "ret" || m.type === "rets", L: hang(m), dn: d * (o.sgn[m.type] || 0), dt: d * (m.type === "out" || m.type === "rets" ? 1 : -1), tra: Y.reduce((a, y) => a + (+y.amount || 0), 0), khoa: S().khoaMv(m), luu: (L, tra) => S().luuMv(m, hangMoi(L), tra) }; }),
+    gan({ nut, an: [w], no, ten: (o.cust ? "khách " : "NCC ") + (window.KPSP?.PA[o.id]?.name || ""), lai: () => S().moKhach(o.id, o.tab),
+      P: o.tab === "tien" ? [] : o.ms.filter((m) => o.loc(m)).map((m) => { const Y = o.ys.filter((y) => y.move === m.id); return { id: m.id, at: m.at, loai: o.loai[m.type] || m.type, phu: m.note || "", hoan: m.type === "ret" || m.type === "rets", L: hang(m), dn: d * (o.sgn[m.type] || 0), dt: d * (m.type === "out" || m.type === "rets" ? 1 : -1), tra: Y.reduce((a, y) => a + (+y.amount || 0), 0), khoa: S().khoaMv(m), hang: { m }, luu: (L, tra, kho) => S().luuMv(m, hangMoi(L), tra, kho) }; }),
       Y: o.tab === "hang" ? [] : o.ys.filter((y) => !co.has(y.move) && o.loc(y)).map((y) => ({ at: y.at, cach: `${o.ten(y)} · ${CACH[y.method] || ""}`, v: +y.amount || 0, dt: ty(y), khoa: y.cny ? "Trả bằng tệ" : S().khoaPy(), luu: (v) => S().luuTien("payments", y, v) })) });
   }
   // NCC vải, NVL. Vải mua bằng đồng: sửa đơn giá; số lượng theo từng cây nên sửa ở phiếu.
@@ -99,8 +106,8 @@
   }
   function chiNhanh(o, bang, no) {
     const co = new Set(o.ms.map((m) => m.id));
-    gan({ nut: bang, an: [bang], no, lai: () => S().moKhachCn(o.br, o.id),
-      P: o.ms.filter((m) => o.loc(m) && (m.type === "out" || m.type === "ret")).map((m) => ({ id: m.id, at: m.at, loai: o.loai[m.type] || m.type, phu: m.note || "", hoan: m.type === "ret" || m.type === "rets", L: hang(m), dn: m.type === "out" ? 1 : -1, dt: m.type === "out" ? 1 : -1, tra: o.ys.filter((y) => y.bmove === m.id).reduce((a, y) => a + (+y.amount || 0), 0), khoa: S().khoaBm(m), luu: (L, tra) => S().luuBm(m, hangMoi(L), tra) })),
+    gan({ nut: bang, an: [bang], no, ten: "khách " + (window.KPSP?.PA[o.id]?.name || ""), lai: () => S().moKhachCn(o.br, o.id),
+      P: o.ms.filter((m) => o.loc(m) && (m.type === "out" || m.type === "ret")).map((m) => ({ id: m.id, at: m.at, loai: o.loai[m.type] || m.type, phu: m.note || "", hoan: m.type === "ret" || m.type === "rets", L: hang(m), dn: m.type === "out" ? 1 : -1, dt: m.type === "out" ? 1 : -1, tra: o.ys.filter((y) => y.bmove === m.id).reduce((a, y) => a + (+y.amount || 0), 0), khoa: S().khoaBm(m), hang: { m, cn: true }, luu: (L, tra, kho) => S().luuBm(m, hangMoi(L), tra, kho) })),
       Y: o.ys.filter((y) => !co.has(y.bmove) && o.loc(y)).map((y) => ({ at: y.at, cach: `${y.dir === "in" ? "Khách trả nợ" : "Trả lại khách"} · ${CACH[y.method] || ""}`, v: +y.amount || 0, dt: y.dir === "in" ? 1 : -1, khoa: S().khoaPy(), luu: (v) => S().luuTien("bpays", y, v) })) });
   }
   window.kpSs = { khach, ncc, chiNhanh };

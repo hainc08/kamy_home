@@ -350,6 +350,8 @@ async function applyOps(u, ops, origin) {
     const seen = () => { const t = { ...db[c] }; for (const [k, v] of now) if (k.startsWith(c + "/")) { if (v === undefined) delete t[k.slice(c.length + 1)]; else t[k.slice(c.length + 1)] = v; } return t; };
     // Phần giữ hàng đã lấy hoặc đã hủy thì máy khác không lấy, không hủy lần nữa (LT-012).
     if (c === "holds" && !del && !(o.raw && w.admin) && prev && prev.status !== "open" && data.status !== "open" && !(prev.status === "done" && data.status === "done" && prev.move === data.move)) return { status: 409, error: "conflict" };
+    // Khách, nhà cung cấp còn nợ đầu kỳ thì chưa xóa được (CR-107); nợ từ phiếu đã có luật giữ phiếu ở màn hình.
+    if (c === "partners" && del && !(o.raw && w.admin) && (Math.abs(+prev?.ob || 0) >= 1 || Math.abs(+prev?.obCny || 0) > 0.001)) return { status: 409, error: "partner-owes" };
     if (c === "fabrics" && !del && !(o.raw && w.admin) && dupCode(id, data, prev, seen())) return { status: 409, error: "dup-code" };
     if (c === "partners" && !del && !(o.raw && w.admin) && dupName(id, data, prev, seen())) return { status: 409, error: "dup-name" };
     if (!pin && !free && (revive || needsPin(c, data, prev, del, db.rolls))) return { status: 403, error: "pin-required" };
@@ -642,7 +644,7 @@ function appHtml() {
   const html = fs.readFileSync(APP_HTML, "utf8");
   const tag = '<script src="/kamy-shim.js"></script>\n';
   if (host) return html.replace('href="/app.css"', `href="${host.base}/app.css"`)
-    .replace('<script src="/app.js"></script>', `<script>window.VAI_BASE=${JSON.stringify(host.base)}${LUONG ? ";window.VAI_LUONG=1" : ""}</script>\n<script src="${host.base}/kamy-shim.js"></script>\n<script src="${host.base}/app.js"></script>${LUONG ? `\n<script src="${host.base}/kamy-luong.js"></script>` : ""}${host.sotien ? `\n<script src="${host.base}/kamy-sotien.js"></script>` : ""}`);
+    .replace('<script src="/app.js"></script>', `<script>window.VAI_BASE=${JSON.stringify(host.base)}${LUONG ? ";window.VAI_LUONG=1" : ""}</script>\n<script src="${host.base}/kamy-shim.js"></script>\n<script src="${host.base}/app.js"></script>${LUONG ? `\n<script src="${host.base}/kamy-luong.js"></script>` : ""}${host.cau ? `\n<script src="${host.base}/kamy-cau.js"></script>` : ""}${host.sotien ? `\n<script src="${host.base}/kamy-sotien.js"></script>` : ""}`);
   // Shim phải nạp trước mã app.
   return html.replace('<script src="/app.js"></script>', tag + '<script src="/app.js"></script>');
 }
@@ -687,6 +689,7 @@ async function handle(req, res) {
       return res.end(fs.readFileSync(SHIM));
     }
     if (LUONG && req.method === "GET" && p === "/kamy-luong.js") return sendApp(req, res, STATIC_TYPE.js, LUONG.js());
+    if (host?.cau && req.method === "GET" && p === "/kamy-cau.js") return sendApp(req, res, STATIC_TYPE.js, host.cau()); // câu báo thay đổi khi sửa phiếu (CR-107)
     if (host?.sotien && req.method === "GET" && p === "/kamy-sotien.js") return sendApp(req, res, STATIC_TYPE.js, host.sotien()); // bớt 3 số cuối của tiền (CR-105)
     if (req.method === "GET" && p === "/app.js") {
       return sendApp(req, res, STATIC_TYPE.js, host?.gd ? host.gd.js(appJs()) : appJs());

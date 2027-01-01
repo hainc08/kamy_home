@@ -53,7 +53,7 @@ async function wipeRun(prog){let n=0;
   let i=0;const work=async()=>{while(i<ids.length){const p=ids[i++];await delOne(p);n++;prog(n)}};await Promise.all([work(),work(),work()]);await zz(600)}
  const {ids,bad}=await wipeIds();return {n,left:ids.length||(bad?1:0)}}
 /* xóa các phiếu đang soạn dở (nháp) trên máy này */
-function wipeLocal(){try{dvOff();NB=[newNB()];SL=[newSL()];BX=newBX();NP='';BP='';BLE=false;BCH=BDATE='';NCHK=BCHK=false;NPAY='';NMETH='cash';NSHIP='';NSPAY='';NSMETH='cash';NDATE='';NNOTE='';NPO='';EDITNO='';EDITID='';BEDIT=null;BHOLD='';OBS=null;OBD=null;PIMG=[]}catch{}
+function wipeLocal(){try{dvOff();NB=[newNB()];SL=[newSL()];BX=newBX();NP='';BP='';BLE=false;BCH=BDATE='';NCHK=BCHK=false;NPAY='';NMETH='cash';NSHIP='';NSPAY='';NSMETH='cash';NDATE='';NNOTE='';NPO='';EDITNO='';EDITID='';EDOLD='';EDC='';BEDIT=null;BHOLD='';OBS=null;OBD=null;PIMG=[]}catch{}
  try{for(const k of Object.keys(localStorage))if(k.startsWith('kv_draft_'))localStorage.removeItem(k)}catch{}DLAST=''}
 function pinReset(){if(!isOwn)return toast('Chỉ admin mới đặt lại được mật mã');
  sheet(`<h2>Quên mật mã</h2><p>Bạn đang đăng nhập bằng <b>tài khoản admin</b>, nên được đặt lại mật mã chung mà không cần mật mã cũ.<br>Mật mã này dùng cho thanh lý, sửa, hủy phiếu, xóa và xóa toàn bộ dữ liệu.</p>

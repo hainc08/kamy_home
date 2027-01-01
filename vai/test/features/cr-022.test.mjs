@@ -33,7 +33,7 @@ test('sửa phiếu bán tháng trước: phiếu, tiền, phí ở nguyên ngà
     await p.waitForSelector('#bedit:not([hidden])'); assert.match(await p.innerText('#bedit'), /giữ ngày 13\/\d\d[\s\S]*Thu tiền/); 
     // app vẽ lại màn Bán ngay sau khi mở phiếu: máy gõ trúng lúc đó thì chữ rơi vào ô cũ, nên gõ tới khi phiếu nhận giá
     const gia = lan === 1 ? '70000' : '80000'; for (let i = 0; i < 20 && await p.evaluate(() => String(window.__kamy.SL[0].price)) !== gia; i++) await p.fill('#blines [data-k="price"]', gia);
-    await p.click('#bsave'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb');
+    await p.click('#bsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb');
     const r = await p.evaluate(cu => { const k = window.__kamy, m = k.MV.find(m => m.type === 'out'), d = new Date(); return { at: [m, ...k.PY, ...k.EX].map(x => x.at - cu), no: m.no, ed: Math.abs(Date.now() - m.edAt) < 60000, cu: k.pnl(cu - 1, cu + 1).sales, nay: k.pnl(new Date(d.getFullYear(), d.getMonth(), 1).getTime(), Infinity).sales, trung: k.VO.some(v => v.no === m.no) }; }, CU);
     assert.deepEqual([r.at, r.ed, r.cu, r.nay, r.trung], [[0, 0, 0], true, lan === 1 ? 700000 : 800000, 0, false]); assert.notEqual(r.no, truoc); truoc = r.no;
   }
@@ -45,17 +45,17 @@ const NHAP = async put => {
   await put('moves', 'n1', { type: 'in', no: 'N1', partner: 'ncc', total: 4350000, shipTo: 'xe', ship: 350000, note: '', at: CU, by: 'A', buy: [{ code: 'K01', cur: 'vnd', cny: 0, rate: 0, vnd: 4000000, kg: 0, kgp: 0, ship: 350000, k: 1 }], lines: [{ fab: 'f1', color: 'Đen', lot: 'L1', lens: [50, 50], qty: 100, price: 43500, cost: 43500, rolls: ['r1', 'r2'] }] });
 };
 test('sửa phiếu nhập không đổi ngày: giữ đúng giờ gốc; đổi ngày thì theo ngày mới', () => shop(NHAP, async p => {
-  await sua(p, 'n1'); await p.waitForSelector('#nedit:not([hidden])'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb');
+  await sua(p, 'n1'); await p.waitForSelector('#nedit:not([hidden])'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb');
   const m = await p.evaluate(() => { const m = window.__kamy.MV.find(m => m.type === 'in'); return [m.id, m.at]; }); assert.equal(m[1], CU);
   await sua(p, m[0]); await p.waitForSelector('#nedit:not([hidden])'); const d = new Date(CU + 864e5), s = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
-  await p.fill('#ndate', s); await p.dispatchEvent('#ndate', 'change'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb');
+  await p.fill('#ndate', s); await p.dispatchEvent('#ndate', 'change'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb');
   assert.equal(await p.evaluate(() => window.__kamy.MV.find(m => m.type === 'in').at), new Date(s + 'T12:00:00').getTime());
 }));
 
 test('phiếu nhập trả chuyển khoản xong, phiếu sau về tiền mặt, chưa trả', () => shop(NHAP, async p => {
   await sua(p, 'n1'); await p.waitForSelector('#nedit:not([hidden])');
   await p.click('#nmeth [data-m="transfer"]'); await p.fill('#npay', '1tr'); await p.click('#nsmeth [data-m="transfer"]'); await p.fill('#nspay', '100k');
-  await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb'); await p.click('#sh [data-x]');
+  await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb'); await p.click('#sh [data-x]');
   await p.waitForFunction(() => document.querySelector('#npay').value === '');
   await p.fill('#nblocks [data-ship="0"]', '50k'); await p.selectOption('#nship', 'xe'); await p.waitForSelector('#nspayw:not([hidden])');
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#nmeth .on,#nsmeth .on')].map(x => x.dataset.m)), ['cash', 'cash']);

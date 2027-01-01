@@ -71,7 +71,7 @@ function renderNhap(){try{trBanners()}catch(e){console.warn(e)}const ret=NMODE==
   <div class="fbg2">${f?'':`<div><label class="f" for="bs-${i}">Giá lẻ / ${USH[stU(b)]} (đ)</label><input class="in" id="bs-${i}" data-bk="sale" inputmode="numeric" value="${esc(b.sale)}" placeholder="VD: 65k"></div>`}
   <div><label class="f" for="bl-${i}">Lô (không bắt buộc)</label><input class="in" id="bl-${i}" data-bk="lot" value="${esc(b.lot)}" placeholder="VD: A12"></div></div>`}
   <div class="fbres" data-bsum="${i}"></div></div>`}).join('');
- NB.forEach((b,i)=>bSum(i));nPayUI();nTot();const ne=$('#nedit');ne.hidden=!editHere('in');ne.innerHTML=editHere('in')?`Đang sửa phiếu <b>${esc(EDITNO)}</b>. Bấm lưu để tạo phiếu mới thay thế. Bỏ dở thì khôi phục phiếu cũ ở Phiếu › Đã hủy.${editNote(EDITT||'in')}`:'';nMissUI()}
+ NB.forEach((b,i)=>bSum(i));nPayUI();nTot();const ne=$('#nedit');ne.hidden=!editHere('in');ne.innerHTML=editHere('in')?`Đang sửa phiếu <b>${esc(EDITNO)}</b>. ${EDOLD?'Phiếu cũ giữ nguyên tới khi bấm lưu. Bỏ dở thì bấm Làm lại.':'Bấm lưu để tạo phiếu mới thay thế. Bỏ dở thì khôi phục phiếu cũ ở Phiếu › Đã hủy.'}${editNote(EDITT||'in')}`:'';nMissUI()}
 /* các điểm còn thiếu của phiếu nhập, khách trả (CR-008) */
 function nMiss(){const ret=NMODE==='ret',M=[],blks=NB.map((b,i)=>({b,i,c:bCalc(b)})).filter(x=>!blkEmpty(x.b));if(!blks.length)M.push({t:'Chưa có mẫu vải nào',s:'#bc-0'});
  for(const {b,i,c} of blks){const n=b.code.trim()?'Mã '+b.code.trim():'Mẫu vải '+(i+1);if(!b.code.trim())M.push({t:n+': chưa có mã',s:'#bc-'+i});if(F[b.fab]?.off&&!ret)M.push({t:n+' đã dừng kinh doanh: mở lại hoặc đổi mã khác',s:`[data-bno="${i}"]`});else if(b.fab&&!b.ok&&!ret)M.push({t:n+' đã có: chọn Nhập thêm vào mã này, hoặc đổi mã khác',s:`[data-bok="${i}"]`});
@@ -184,12 +184,14 @@ $('#nsave').onclick=async()=>{if(!need())return;if(nGone())return;const ret=NMOD
  const meth=NMETH,smeth=NSMETH;
  $('#sh').onclick=async e=>{const bt=e.target.closest('button');if(!bt)return;
   if('x' in bt.dataset)return close();if(!('sv' in bt.dataset))return;if(editStop(ret?'ret':'in'))return;if(nGone())return;if(!(at0&&ymd(at0)===ymd(at))&&!await clGate(at,'phiếu'))return;
+  if(editOn(ret?'ret':'in')&&!await edAsk({lines:blks.flatMap(({b,c})=>b.cols.filter(x=>rlQ(x).length).map(x=>({fab:b.fab,code:b.code,color:x.color.trim(),qty:r2(rlQ(x).reduce((a,y)=>a+Math.round(y*c.K*100)/100,0)),price:ret?mon(b.price):c.ppu}))),total:own,paid:pay,partner:NP}))return;if(editStop(ret?'ret':'in'))return;
   busy(bt,true);$$('#sh [data-x]').forEach(x=>x.disabled=true);
   try{const mref=db.collection('moves').doc();const lines=[],W=[];
    await Promise.all(blks.filter(x=>x.b.nf.length).map(async({b})=>{b.imgs.push(...await upImgs(b.nf));b.nf=[]}));
    /* ảnh tải lên lâu: máy khác có thể vừa khôi phục phiếu cũ */
    if(editLost(ret?'ret':'in')){busy(bt,false);$$('#sh [data-x]').forEach(x=>x.disabled=false);return editStop(ret?'ret':'in')}
    if(nGone())return;
+   if(editOn(ret?'ret':'in')&&!await edSwap()){busy(bt,false);$$('#sh [data-x]').forEach(x=>x.disabled=false);return}
    for(const {b,c} of blks){const pr=c.ppu;let fab=b.fab;
     const colsNow=b.cols.filter(x=>rlQ(x).length).map(x=>x.color.trim()).filter(Boolean);
     if(!fab){const ref=db.collection('fabrics').doc();const d={code:b.code.trim().toUpperCase(),name:b.name.trim(),comp:'',width:'',unit:stU(b),cost:pr,price:mon(b.sale),colors:[...new Set(colsNow)],min:0,note:'',imgs:b.imgs,at};W.push(ref.set(d));F[ref.id]=d;fab=ref.id}

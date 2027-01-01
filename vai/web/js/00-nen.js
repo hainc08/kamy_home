@@ -70,7 +70,7 @@ const fabLive=()=>Object.keys(F).filter(id=>!F[id].off);
 let BR='';try{BR=localStorage.getItem('kv_br')||''}catch{}
 let BRS=[],dbRaw=null,FU=[];
 /* DLV: đơn bàn giao (bảng deliv) của nơi đang xem. DVC: đơn đã giao đang mở để chốt, kho của màn đó hiện như trước khi đơn trừ. */
-const RAW={RL:{},MV:[],PA:{},PY:[],EX:[],H:{},FU:[],DL:{},CJ:{},PO:{}};let DLV={},DVC='';let COSTA={items:[]};
+const RAW={RL:{},MV:[],PA:{},PY:[],EX:[],H:{},FU:[],DL:{},CJ:{},PO:{}};let DLV={},DVC='',EDC='';let COSTA={items:[]};
 const brOf=x=>(x&&x.br)||'';
 const inBr=x=>brOf(x)===BR;
 const brName=id=>!id?'Cửa hàng chính':(BRS.find(b=>b.id===id)?.name||'Chi nhánh đã xóa');
@@ -78,7 +78,7 @@ const LOCS=()=>[{id:'',name:'Cửa hàng chính'},...BRS];
 function scope(){const f=o=>{const r={};for(const k in o)if(inBr(o[k]))r[k]=o[k];return r};RL=f(RAW.RL);PA=f(RAW.PA);H=f(RAW.H);DLV=f(RAW.DL);
  if(DVC&&DLV[DVC]?.st==='sent'){for(const l of DLV[DVC].real||[])for(const c of l.cuts||[]){const r=RL[c.roll];if(r)RL[c.roll]={...r,left:r2(r.left+(+c.qty||0))}}delete DLV[DVC]}
  MV=RAW.MV.filter(m=>inBr(m)||(m.type==='tr'&&(m.to||'')===BR));PY=RAW.PY.filter(inBr);EX=RAW.EX.filter(inBr);FU=RAW.FU.filter(inBr);
- COSTS={...COSTA,items:(COSTA.items||[]).filter(inBr)}}
+ COSTS={...COSTA,items:(COSTA.items||[]).filter(inBr)};if(EDC)edLift(EDC)}
 const SCOPED=new Set(['rolls','moves','partners','payments','expenses','holds','closings','funds','voids','deliv','porders']);
 function rawGet(c,id){if(!id)return null;if(c==='rolls')return RAW.RL[id];if(c==='partners')return RAW.PA[id];if(c==='holds')return RAW.H[id];if(c==='closings')return CL[id];if(c==='voids')return voidOf(id);if(c==='deliv')return RAW.DL[id];if(c==='porders')return RAW.PO[id];const A={moves:RAW.MV,payments:RAW.PY,expenses:RAW.EX,funds:RAW.FU}[c];return A?A.find(x=>x.id===id):null}
 function stamp(c,id,d){if(!SCOPED.has(c)||!d||typeof d!=='object'||('br' in d))return d;const ex=rawGet(c,id);if(ex)return ex.br?{...d,br:ex.br}:d;return BR?{...d,br:BR}:d}

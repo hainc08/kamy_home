@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 919 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 926 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1345,6 +1345,18 @@ File `test/ui/z-suacat.mjs`, 4 ca.
 | SC-02 | CR-101 | Cao | Ai được sửa: người khác không thấy nút, gọi thẳng server cũng bị chặn; thiếu mật mã thì không lưu; hàng đã giao thì báo rõ | Phiếu cắt do thủ kho lập, đã giao may 90 cái Đen | Nhân viên cắt gọi API; chủ shop sửa Đen xuống 80 | 403, 428, báo phải từ 90 cái |
 | SC-03 | CR-101 | Cao | Chọn nhầm mã vải, hàng đã nhập kho và đã bán rồi mới sửa phiếu cắt: vải, giá vốn hàng đã bán, hàng còn, lãi đều về đúng | Phiếu cắt nhầm vải V1; 60 cái đã nhập kho, 30 cái đã bán | Sửa phiếu sang vải V2, đổi cả số lượng; so với shop khác cắt đúng V2 ngay từ đầu | V1 về lại 360 m; giá vốn hàng đã bán, hàng tồn, hàng dở dang, lãi giống hệt cắt đúng từ đầu |
 
+## Sửa phiếu: một câu báo thay đổi trước khi lưu, bù kho hay không, báo ngày đã chốt sổ (CR-107)
+
+File `test/ui/z-suaphieu.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| SPH-01 | CR-107 | Cao | Sửa đơn bán: câu báo thay đổi; bù kho và không bù kho | Kho Đen S 30, bán nợ 10 cái giá 200.000 | Sửa còn 8, bù kho; sửa còn 5, không bù kho; sửa lên 9, không bù kho | Câu báo đúng số nợ, số kho; không bù thì kho giữ nguyên, phần chênh vào hao hụt hoặc thừa; Vốn thực tế khớp lãi sau từng bước |
+| SPH-02 | CR-107 | Cao | Sửa đơn: đổi sang mã khác thì bắt buộc bù kho; vượt tồn vẫn hỏi; Quay lại thì không đổi gì | Bán 4 cái AO-01, B02 còn 9 | Đổi mã sang B02; tăng lên 300; mở hộp rồi Quay lại | Đổi mã không có cách thứ hai, kho AO-01 +4, B02 −4; 300 thì hỏi bán âm kho |
+| SPH-03 | CR-107 | Cao | Ngày đã chốt sổ: sửa, hủy đơn đều báo | Bán hôm nay, đã chốt sổ hôm nay | Sửa đơn; hủy đơn | Cả hai hộp có dòng Ngày … đã chốt sổ; ngày chưa chốt thì không có |
+| SPH-04 | CR-107 | Cao | Chi nhánh: câu báo, bù kho và không bù kho | Chi nhánh có 10, bán nợ 3 | Sửa còn 1 bù kho; sửa lên 4 không bù kho; sửa còn 2 không bù kho | Câu báo có tên chi nhánh; kho chi nhánh chỉ đổi khi bù; có phiếu nhập khác, xuất khác đi kèm |
+| SPH-05 | CR-107 | Cao | Sửa phiếu mua NVL: câu báo nợ, tồn | Mua chỉ 50 × 30.000 nợ | Sửa còn 40 | Câu có 50 → 40, NCC bớt nợ 300.000, kho −10 |
+
 ## CR-046: mã sai định dạng báo đúng ký tự sai; mã vải chưa có số lượng sửa được đủ ô như lúc tạo
 
 File `test/ui/z-suavai.mjs`, 5 ca.
@@ -1447,6 +1459,15 @@ File `test/ui/z-tongsize.mjs`, 6 ca.
 | TSZ-04 | CR-093 mục 74 | Cao | Thẻ mã ở chi nhánh hiện số từng màu của cửa hàng chính | Cửa hàng chính Đen 22, Trắng 30; Q1 Đen 3 | Mở chi nhánh Q1; bấm vào mã | Thẻ có Chi nhánh: Đen 3 và Cửa hàng chính: Đen 22 · Trắng 30; bên trong có bảng màu, size |
 | TSZ-05a | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (phone) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
 | TSZ-05b | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (pc) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
+
+## Khung trượt không được kéo sang trái, phải (CR-108). Ô ngày trên iPhone rộng hơn khung: Chrome không có bề rộng đó nên ca này ép ô ngày rộng ra để soi.
+
+File `test/ui/z-truot.mjs`, 2 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TNG-01 | CR-108 | Cao | Mọi khung trượt đứng yên khi kéo ngang, giao diện cũ | Điện thoại 320, 375px | Mở 24 khung: bán và mua NVL, vải, đơn, khách, chi nhánh, chi phí… | Không khung nào kéo ngang được, không có phần nào thò ra ngoài khung |
+| TNG-02 | CR-108 | Cao | Mọi khung trượt đứng yên khi kéo ngang, giao diện mới | Điện thoại 320, 375px | Mở 24 khung: bán và mua NVL, vải, đơn, khách, chi nhánh, chi phí… | Không khung nào kéo ngang được, không có phần nào thò ra ngoài khung |
 
 ## Phiếu nhập bằng tệ, giá vốn theo tỷ giá thực trả (CR-022)
 

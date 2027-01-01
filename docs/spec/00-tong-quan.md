@@ -385,3 +385,5 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-104 | Số phiếu của từng chi nhánh đánh riêng | `04` (BR-CNR-07) |
 | CR-105 | Bán vải: công tắc bớt 3 số cuối | `06` mục 6.15 |
 | CR-106 | Sửa tiền, đổi khách của phiếu bán vải, NVL | `02` (BR-KH-09) |
+| CR-107 | Sửa phiếu báo rõ thay đổi, chọn cách bù kho; Bán vải giữ phiếu cũ tới lúc lưu | `01` (BR-PH-25, 26), `06` mục 6.16 |
+| CR-108 | Khung trượt đứng yên khi kéo ngang | `06` (BR-GM-26) |

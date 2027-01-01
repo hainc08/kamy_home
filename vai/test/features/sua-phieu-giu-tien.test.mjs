@@ -34,7 +34,7 @@ test('sửa phiếu bán lấy từ hàng đặt cọc: cọc không bị thu ha
   const dau = await so(); assert.deepEqual([dau.no.kh, dau.cash, dau.bank, dau.giu], [70000, 30000, 500000, ['done']]);
   await sua('m1'); await p.waitForSelector('#bedit:not([hidden])'); await p.click('#bsave');
   assert.equal(await p.inputValue('#bp-pay'), '30.000'); // chỉ phần trả thêm, không gồm cọc
-  await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb');
+  await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb');
   await p.waitForFunction(() => Object.values(window.__kamy.RAW.H)[0].status === 'done');
   assert.deepEqual(await so(), dau);
   assert.equal(await p.evaluate(() => { const R = window.__kamy.RAW; return R.PY.find(y => y.id === 'coc').move === R.MV.find(m => m.type === 'out').id; }), true);
@@ -56,6 +56,6 @@ const NHAP = buy => async put => {
 for (const [ten, buy] of Object.entries({ 'cước gõ tay khác kg × giá': { kg: 20, kgp: 10000, ship: 350000 }, 'cước đúng kg × giá': { kg: 20, kgp: 10000, ship: 200000 }, 'chỉ gõ tiền cước': { kg: 0, kgp: 0, ship: 350000 } }))
   test('sửa phiếu nhập, ' + ten + ': cước, nợ hai bên và giá vốn giữ nguyên', () => shop(NHAP(buy), async ({ p, so, sua }) => {
     const dau = await so();
-    await sua('n1'); await p.waitForSelector('#nedit:not([hidden])'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb');
+    await sua('n1'); await p.waitForSelector('#nedit:not([hidden])'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb');
     assert.deepEqual(await so(), dau);
   }));

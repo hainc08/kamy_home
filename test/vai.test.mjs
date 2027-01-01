@@ -58,7 +58,7 @@ test("Admin đăng nhập một lần vào được cả hai; trang, mã, ảnh 
     assert.deepEqual([me.role, me.admin, me.home, me.username], ["admin", true, 1, "chu"]);
     assert.deepEqual([(await page(s, s.own, "/vai")).to, (await page(s, null, "/vai/")).to, (await page(s, s.own + "; kp_gd=vai", "/")).to], ["/vai/", "/", "/vai/"]);
     const h = (await page(s, s.own, "/vai/")).text;
-    for (const f of ["/vai/app.css", "/vai/kamy-shim.js", "/vai/app.js"]) { assert.ok(h.includes(`"${f}"`), f); assert.equal((await page(s, s.own, f)).status, 200, f); }
+    for (const f of ["/vai/app.css", "/vai/kamy-shim.js", "/vai/app.js", "/vai/kamy-cau.js"]) { assert.ok(h.includes(`"${f}"`), f); assert.equal((await page(s, s.own, f)).status, 200, f); }
     assert.ok(!/(src|href)="\/(?!vai\/)/.test(h), "không còn đường dẫn gốc");
     const before = hdb(s);
     assert.equal((await call(s.base, s.own, "/vai/api/set", { c: "partners", id: "v1", data: { kind: "customer", name: "Khách vải", phone: "09", at: 1 } })).status, 200);

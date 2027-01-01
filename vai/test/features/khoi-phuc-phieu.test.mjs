@@ -155,7 +155,8 @@ test('đơn chuyển bị hủy theo hai bước: nơi gửi khôi phục đư�
 }, { may: ['', CN], seed: async put => { await put('rolls', 'r1', cay(0)); const m = CK({ st: 'ask', was: 'wait', askAt: 7, askBy: 'A', askWhy: 'Nhầm', cost: 2000000 }); for (const k of ['recvAt', 'recvBy', 'recvNote', 'doneAt', 'doneBy']) delete m[k]; m.lines = [{ ...m.lines[0], qty: 50, cost: 2000000, cuts: [{ roll: 'r1', qty: 50, cost: 40000, whole: 1 }] }]; await put('moves', 'ck', m); await phi(put); } }));
 
 // ---------- sửa phiếu ----------
-const moSua = async p => { await xem(p, 'm1'); await p.click('#sh [data-edit]'); await p.fill('#gt-p', PIN); await p.click('#sh2 [data-y]'); await p.waitForFunction(() => window.__kamy.EDITNO === 'B1' && window.__kamy.VO.length === 1); };
+// Từ CR-107 phiếu cũ chỉ bị hủy lúc lưu (edSwap). Các ca dưới dựng đúng lúc đó: đã hủy phiếu cũ mà phiếu mới chưa ghi được.
+const moSua = async p => { await xem(p, 'm1'); await p.click('#sh [data-edit]'); await p.fill('#gt-p', PIN); await p.click('#sh2 [data-y]'); await p.waitForSelector('#bedit:not([hidden])'); await p.evaluate(() => window.__kamy.edSwap()); await p.waitForFunction(() => window.__kamy.EDITNO === 'B1' && window.__kamy.VO.length === 1); };
 test('bấm Sửa rồi bỏ dở: phiếu cũ nằm ở Đã hủy, khôi phục được và phần đang sửa được bỏ', () => shop(async p => {
   const dau = await chup(p); await moSua(p); await moHuy(p, 'm1'); assert.match(await p.innerText('#sh'), /Đang sửa, chưa lưu/);
   await khoiPhuc(p, 'm1'); await ve(p, 'm1'); await p.waitForFunction(() => window.__kamy.EDITNO === ''); assert.deepEqual(await chup(p), dau);
@@ -179,7 +180,7 @@ test('sửa phiếu nhập: bỏ dở thì khôi phục về y như cũ; lưu th
   await p.waitForSelector('#sh .okb'); await moSuaN(p); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.waitForFunction(() => window.__kamy.VO[0]?.rep); await p.waitForSelector('#sh .okb');
   await moHuy(p, 'm1'); assert.equal(await p.locator('#sh [data-back]').count(), 0); assert.equal(await p.evaluate(() => window.__kamy.RAW.MV.length), 1);
 }, { seed: LOAI['nhập giá tệ, đổi giá vốn mẫu vải'] }));
-const moSuaN = async p => { await xem(p, 'm1'); await p.click('#sh [data-edit]'); await p.fill('#gt-p', PIN); await p.click('#sh2 [data-y]'); await p.waitForFunction(() => window.__kamy.EDITNO === 'N1' && window.__kamy.VO.length === 1); };
+const moSuaN = async p => { await xem(p, 'm1'); await p.click('#sh [data-edit]'); await p.fill('#gt-p', PIN); await p.click('#sh2 [data-y]'); await p.waitForSelector('#nedit:not([hidden])'); await p.evaluate(() => window.__kamy.edSwap()); await p.waitForFunction(() => window.__kamy.EDITNO === 'N1' && window.__kamy.VO.length === 1); };
 
 // ---------- review CR-015 ----------
 const CUOC = LOAI['bán có thu tiền, cước trả ngay, hoa hồng ghi nợ'];

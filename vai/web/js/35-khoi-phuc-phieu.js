@@ -79,23 +79,50 @@ async function voidBack(id,b){if(!need())return;let v=voidOf(id);if(!v)return vo
   slipView(id,{...P.nm,id},'Đã khôi phục phiếu '+v.no+(v.type==='tr'?', chờ '+brName(v.m.to||'')+' duyệt':''));later(render)}
  catch(er){busy(b,false);if(voidOf(id))voidView(id);else close();toast('Chưa khôi phục được: '+wErr(er),5000);later(render)}}
 /* ----- sửa phiếu: phiếu cũ nằm ở Đã hủy tới khi phiếu mới được lưu ----- */
+/* CR-107: phiếu cũ còn nguyên trong sổ tới lúc lưu. EDOLD: nguyên văn phiếu lúc mở sửa (trống = phiếu cũ đã hủy, kiểu cũ hoặc lưu dở).
+   EDC (00-nen.js): chỉ riêng màn đang sửa trên máy này tính kho, nợ như thể phiếu cũ đã rút, để sửa số trên đúng số còn bán được. */
+let EDOLD='',EDPIN=0;
+const edVer=m=>JSON.stringify([m.type,m.partner||'',m.lines,m.total,m.disc||0,m.at,m.shipTo||'']);
+const edLive=()=>EDOLD&&EDITID?RAW.MV.find(m=>m.id===EDITID):null;
+function edScope(v=cur()){const x=edLive()&&v===(EDITT==='out'?'ban':'nhap')?EDITID:'';if(x!==EDC){EDC=x;scope()}}
+/* sửa các bản riêng của nơi đang xem, không đụng RAW */
+function edLift(id){const m=MV.find(x=>x.id===id);if(!m)return;
+ if(m.type==='out')for(const l of m.lines||[])for(const c of l.cuts||[]){const r=RL[c.roll];if(r)RL[c.roll]={...r,left:r2(r.left+(+(c.book??c.qty)||0))}}
+ else for(const r of (m.lines||[]).flatMap(l=>l.rolls||[]))delete RL[r];
+ MV=MV.filter(x=>x.id!==id);PY=PY.filter(y=>y.move!==id||y.hold).map(y=>{if(y.move!==id)return y;const z={...y};delete z.move;return z});EX=EX.filter(x=>x.move!==id);for(const k in H)if(H[k].move===id)H[k]={...H[k],status:'open',move:''}}
+/* số mét server đang giữ chưa cộng lại phần của phiếu cũ */
+const edBack=()=>{const o={},m=edLive();if(m?.type==='out')for(const l of m.lines||[])for(const c of l.cuts||[])o[c.roll]=(o[c.roll]||0)+(+(c.book??c.qty)||0);return o};
+/* ngay trước khi ghi phiếu mới: hủy phiếu cũ, đợi bản cất về. Hỏng giữa chừng thì phiếu cũ nằm ở Đang sửa dở như trước */
+async function edSwap(){const m=edLive();if(!m)return true;const k=EDOLD,id=EDITID,offs=offSlip(m);EDOLD='';EDC='';scope();
+ if(!await cancelSlip(id,MV.find(x=>x.id===id)||m,true)){if(RAW.MV.some(x=>x.id===id)){EDOLD=k;edScope()}return false}
+ logIt('edit',(m.liq?'Thanh lý':TYP[m.type])+' '+m.no+' · '+pName(m.partner,m.type)+(m.total?' · '+money(m.total):''),id);
+ for(let i=0;i<100&&(!voidOf(id)||RAW.MV.some(x=>x.id===id));i++)await new Promise(r=>setTimeout(r,50));
+ if(voidOf(id)&&!RAW.MV.some(x=>x.id===id)){if(offs.length)toast('Đã sửa phiếu '+m.no+offBack(offs)+', bán hết thì dừng lại nếu cần.',7000);return true}toast('Mạng chậm, phiếu chưa lưu xong. Bấm lưu lại lần nữa.',6000);return false}
+/* một câu báo mọi thay đổi trước khi lưu; mật mã gõ quá lâu thì hỏi lại. n: { lines, total, paid, partner } */
+async function edAsk(n){const m=edLive();if(!m)return true;const fresh=Date.now()-EDPIN<9e4,C=window.kpCau;let s='Lưu bản sửa phiếu <b>'+esc(m.no)+'</b>?';
+ if(C){const L=(A,g)=>A.map(l=>({code:F[l.fab]?.code||l.code||'?',color:l.color||' ',size:' ',qty:+l.qty||0,unit:g(l)})),a=L(m.lines||[],l=>+l.price||0),b=L(n.lines,l=>+l.price||0),d=m.type==='out'?-1:1,cu=RAW.PY.filter(y=>y.move===m.id&&!y.exp&&!y.ship&&!y.hold).reduce((x,y)=>x+(+y.amount||0),0);
+  const dv={};for(const l of [...(m.lines||[]),...n.lines])dv[F[l.fab]?.code||l.code||'?']=un(F[l.fab]);
+  const sg=m.type==='ret'?-1:1,ten=id=>(m.type==='in'?'nhà cung cấp ':'khách ')+(PA[id]?.name||'?'),e0=sg*((+m.total||0)-(m.shipTo?+m.ship||0:0)-cu),e1=sg*(n.total-n.paid);
+  const no=(m.partner||'')===(n.partner||'')?(m.partner?[{ten:ten(m.partner),d:e1-e0}]:[]):[m.partner&&{ten:ten(m.partner),d:-e0},n.partner&&{ten:ten(n.partner),d:e1}].filter(Boolean);
+  s='<b data-kpcau>'+esc(C.spCau({dong:C.spDong(a,b).map(x=>({...x,phu:x.phu.trim(),dv:dv[x.ma]||'m'})),kho:C.spKho(a,b,d,d).map(x=>({...x,color:x.color.trim(),size:''})),no,tra:[cu,n.paid],chuTra:m.type==='in'?'đã trả nhà cung cấp':m.type==='ret'?'đã hoàn khách':'khách đã trả'}).replace(/ SL tổng/g,''))+'</b>'}
+ if(!await gate(s+clNote(m.at),'Lưu bản sửa',{nopin:fresh}))return false;if(!fresh)EDPIN=Date.now();return true}
 /* phiếu đang lưu (loại t) là bản sửa của phiếu cũ. Đang sửa phiếu bán mà lưu phiếu nhập khác thì không phải */
 /* ngày giờ của phiếu gốc: phiếu sửa giữ nguyên, không nhảy sang hôm nay (CR-022) */
-const editAt=t=>editOn(t)&&+voidOf(EDITID)?.m?.at||0;
+const editAt=t=>editOn(t)&&+(edLive()||voidOf(EDITID)?.m)?.at||0;
 /* phiếu của ngày trước: tiền gõ ở đây cũng tính vào ngày đó, tiền phát sinh hôm nay phải ghi riêng */
 const editNote=t=>{const a=editAt(t);return a&&ymd(a)!==ymd()?` Phiếu và tiền <b>giữ ngày ${day(a)}</b>. ${t==='in'?'Trả tiền thêm hôm nay thì ghi ở <b>Trả tiền</b>':t==='ret'?'Trả lại tiền thêm hôm nay thì ghi riêng':'Khách trả thêm hôm nay thì ghi ở <b>Thu tiền</b>'} trong trang của người đó.`:''};
 const editOn=t=>!!EDITNO&&(!EDITT||EDITT===t);
 /* màn đang mở (bán: t='out', nhập: 'in' hoặc 'ret') có giữ phần đang sửa không */
 const editHere=t=>!!EDITNO&&(!EDITT||(EDITT==='out')===(t==='out'));
 /* bỏ dấu đang sửa khi màn đó được lưu, làm lại hoặc điền việc khác; phiếu cũ vẫn khôi phục được */
-function editEnd(t){if(!editHere(t))return;EDITNO='';EDITID='';EDITT='';EDITIMG=[];BEDIT=null}
+function editEnd(t){if(!editHere(t))return;EDOLD='';edScope();EDITNO='';EDITID='';EDITT='';EDITIMG=[];BEDIT=null}
 /* phiếu cũ đã được khôi phục hoặc đã thay bằng phiếu khác: lưu nữa là tính hai lần */
-function editLost(t){if(!editOn(t)||!EDITID)return '';const v=voidOf(EDITID);if(v&&!v.edit)return 'Phiếu '+EDITNO+' đã được khôi phục rồi hủy ở máy khác, không lưu bản sửa này nữa.';if(v?.rep)return 'Phiếu '+EDITNO+' đã được thay bằng phiếu '+v.rep+', không lưu thêm nữa.';return !v&&RAW.MV.some(m=>m.id===EDITID)?'Phiếu '+EDITNO+' đã được khôi phục, không lưu thêm phiếu mới nữa.':''}
+function editLost(t){if(!editOn(t)||!EDITID)return '';if(EDOLD){const m=edLive();return !m?'Phiếu '+EDITNO+' vừa bị hủy hoặc sửa ở máy khác, không lưu bản sửa này nữa.':edVer(m)!==EDOLD?'Phiếu '+EDITNO+' vừa được sửa ở máy khác, không lưu bản sửa này nữa.':''}const v=voidOf(EDITID);if(v&&!v.edit)return 'Phiếu '+EDITNO+' đã được khôi phục rồi hủy ở máy khác, không lưu bản sửa này nữa.';if(v?.rep)return 'Phiếu '+EDITNO+' đã được thay bằng phiếu '+v.rep+', không lưu thêm nữa.';return !v&&RAW.MV.some(m=>m.id===EDITID)?'Phiếu '+EDITNO+' đã được khôi phục, không lưu thêm phiếu mới nữa.':''}
 /* dùng trước khi lưu: báo, rồi cho bỏ phần đang sửa */
 function editStop(t){const s=editLost(t);if(!s)return false;toast(s,6000);ask(esc(s)+' Bỏ phần đang sửa?','Bỏ phần đang sửa').then(y=>{if(y){editDrop();sheetDirty=false;close();later(render)}});return true}
 /* đi cùng gói với phiếu mới */
 function editDone(W,no,id,t){const v=editOn(t)&&EDITID&&voidOf(EDITID);if(v&&!v.rep)W.push(db.doc('voids/'+EDITID).set({...stripId(v),rep:no,repId:id}))}
-function editDrop(){if(EDITT==='out'){BHOLD='';SL=[newSL()];BP='';BLE=false;BCH=BDATE='';BX=newBX();BEDIT=null}else{NB=[newNB()];NP='';NPAY='';NMETH=NSMETH='cash';NNOTE='';NSHIP='';NSPAY='';NDATE='';NPO='';NAT=[]}EDITNO='';EDITID='';EDITT='';EDITIMG=[];BEDIT=null}
+function editDrop(){if(EDITT==='out'){BHOLD='';SL=[newSL()];BP='';BLE=false;BCH=BDATE='';BX=newBX();BEDIT=null}else{NB=[newNB()];NP='';NPAY='';NMETH=NSMETH='cash';NNOTE='';NSHIP='';NSPAY='';NDATE='';NPO='';NAT=[]}EDOLD='';edScope();EDITNO='';EDITID='';EDITT='';EDITIMG=[];BEDIT=null}
 /* ----- phiếu sửa dở (CR-041): phiếu cũ đã rút khỏi sổ mà bản sửa chưa lưu. Báo đỏ ở trang chủ.
    Của mình thì báo ngay khi máy này không còn mở; của người khác thì sau 15 phút, lúc đó coi như bỏ dở ----- */
 const EDW=15*6e4;

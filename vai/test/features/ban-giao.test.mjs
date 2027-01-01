@@ -222,7 +222,7 @@ test('lịch sử: đơn bàn giao, bán thẳng, chuyển thẳng chung danh s�
   const d = await u.deliv();
   await u.open(d.id); await p.click('#sh [data-dvb="close"]'); await p.waitForSelector('#v-ban.dvc');
   await p.evaluate(() => { window.__kamy.SL[0].qty = '7'; window.__kamy.renderBan(); }); await u.luu();
-  const ds = async () => { await u.go(); await p.click('#dvtab [data-dvt="hist"]'); return p.innerText('#dvlist'); };
+  const ds = async () => { await u.go(); await p.click('#dvtab [data-dvt="hist"]'); await p.click('#dvper [data-p="all"]'); return p.innerText('#dvlist'); }; // phiếu mẫu B-CU có ngày cố định, lọc Tháng này thì sang tháng là mất
   let t = await ds();
   assert.match(t, /Đã xong[\s\S]*báo K01 Đen 10 m → chốt K01 Đen 7 m[\s\S]*Chuyển thẳng[\s\S]*Bán thẳng/);
   assert.equal((t.match(/Bán thẳng/g) || []).length, 2, 'phiếu của đơn không hiện thêm lần nữa');

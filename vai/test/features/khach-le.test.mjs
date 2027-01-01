@@ -20,7 +20,7 @@ async function shop(fn, seed = async () => {}) {
     const p = a.page; p.setDefaultTimeout(8000);
     const mo = async () => { await p.evaluate(() => window.__kamy.go('khach')); await p.waitForSelector('#v-khach.on'); };
     const sua = async (gia) => { await p.click('#sh [data-edit]'); await p.fill('#gt-p', PIN); await p.click('#sh2 [data-y]'); await p.waitForSelector('#bedit:not([hidden])'); await p.evaluate((g) => { window.__kamy.SL[0].price = g; window.__kamy.renderBan(); }, gia); await p.click('#bsave'); await p.waitForSelector('#sh [data-sv]'); };
-    const luu = async () => { await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .okb'); };
+    const luu = async () => { await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb'); };
     await fn({ p, put, mo, sua, luu }); assert.deepEqual(a.errors, []);
   } finally { await a?.close(); await s.stop(); }
 }

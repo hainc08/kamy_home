@@ -65,6 +65,7 @@ async function cancelSlip(id,m,silent){if(!need())return false;
  if(m.type==='adj'&&Object.entries(adjBack(m)).some(([r,q])=>RL[r]&&RL[r].left+q<-EPS))return 'Cây trong phiếu này đã bán bớt, hủy thì tồn kho bị âm. Hãy dùng Kiểm kho để sửa.';
  return ''};
  if(stuck())return toast(stuck(),5000),false;
+ if(silent==='thu')return true; /* chỉ xem có hủy được không (CR-107) */
  if(trDoing(m))return trAskCancel(id,m);
  /* RAW: khoản tiền của phiếu chuyển có thể thuộc chi nhánh khác nơi đang xem */
  const pays=RAW.PY.filter(y=>y.move===id);
@@ -83,16 +84,16 @@ async function cancelSlip(id,m,silent){if(!need())return false;
   if(m.type==='in'){kept.co=[];for(const fab of new Set((m.lines||[]).map(l=>l.fab))){const f=F[fab];if(!f)continue;const last=Object.values(RL).filter(r=>r.fab===fab&&!r.ret).sort((a,b)=>b.at-a.at)[0];const nc=last?(+last.cost||0):(+f.cost||0);if(nc!==+f.cost){const nf={...f,cost:nc};kept.co.push({id:fab,from:+f.cost||0,to:nc,nw:+last?.at||0});F[fab]=nf;W.push(db.doc('fabrics/'+fab).set(nf))}}}
   W.push(voidPut(id,m,kept));await Promise.all(W);MV=MV.filter(x=>x.id!==id);/* tiền cọc và phần giữ hàng còn nguyên, chỉ rời khỏi phiếu */PY=PY.filter(y=>y.move!==id||y.hold).map(y=>{if(y.move!==id)return y;const z={...y};delete z.move;return z});for(const [hid,h] of Object.entries(H))if(h.move===id)H[hid]={...h,status:'open',move:''};EX=EX.filter(x=>x.move!==id);
   if(!silent){close();toast('Đã hủy phiếu '+m.no+(m.type==='tr'?trShipGone(xs):'')+offBack(offs),(m.type==='tr'&&xs.length)||offs.length?7000:undefined)}later(render);return true}catch(er){busy(cb,false);busy($('#sh [data-edit]'),false);toast('Chưa hủy được: '+wErr(er),5000);return false}}
-/* Sửa phiếu = mở lại phiếu điền sẵn; phiếu cũ được hủy (trả kho, xóa tiền, phí kèm theo), lưu lại thành phiếu mới */
+/* Sửa phiếu = mở lại phiếu điền sẵn. Phiếu cũ còn nguyên trong sổ; chỉ lúc bấm lưu bản sửa mới hủy phiếu cũ rồi ghi phiếu mới (CR-107, edSwap) */
 /* EDITID = id phiếu cũ, EDITT = loại phiếu đang sửa */
 let EDITNO='',EDITID='',EDITT='',BEDIT=null;var EDITIMG=[];
 async function editSlip(id,m){if(!need())return;const T=m.type;
  if(T==='out'&&!R('b_out'))return;if(T==='in'&&!R('n_in'))return;if(T==='ret'&&!R('n_ret'))return;const offs=offSlip(m);
- if(!await gate(`Sửa phiếu <b>${esc(m.no)}</b>?${ctWarn(id)} Phiếu cũ sẽ được hủy (tồn kho, công nợ, phí tự trả lại như trước khi lập phiếu), rồi mở lại phiếu với đầy đủ thông tin để bạn sửa. Sửa xong nhớ bấm lưu; bỏ dở thì trang chủ báo đỏ để sửa tiếp hoặc đưa về như cũ.${offs.length?' <b>'+esc(offSoon(offs))+'</b>':''}${clNote(m.at)}`,'Mở để sửa'))return;logIt('edit',(m.liq?'Thanh lý':TYP[m.type])+' '+m.no+' · '+pName(m.partner,m.type)+(m.total?' · '+money(m.total):''),id);
+ if(!await gate(`Sửa phiếu <b>${esc(m.no)}</b>?${ctWarn(id)} Phiếu mở ra với đầy đủ thông tin để bạn sửa. Kho, công nợ chỉ đổi khi bạn bấm lưu; bỏ dở thì phiếu cũ giữ nguyên.${offs.length?' <b>'+esc(offSoon(offs))+'</b>':''}${clNote(m.at)}`,'Mở để sửa'))return;const t0=Date.now();m=MV.find(x=>x.id===id)||m;if(!await cancelSlip(id,m,'thu'))return;if(EDITNO)editDrop();
  /* tiền cọc không tính vào 'Khách đưa': phiếu sửa gắn lại đúng phần giữ hàng và cọc cũ (LT-005) */
  const hold=T==='out'?Object.keys(H).find(k=>H[k].move===id)||'':'',spays=PY.filter(y=>y.move===id&&y.ship),pays=PY.filter(y=>y.move===id&&!y.exp&&!y.ship&&!y.hold),paid=pays.reduce((a,y)=>a+(+y.amount||0),0),meth=pays[0]?.method||'cash',xs=EX.filter(x=>x.move===id).map(x=>({...x,paid:PY.some(y=>y.exp===x.id)}));
- if(!await cancelSlip(id,m,true))return;editFill(id,m,{hold,spays,pays,paid,meth,xs});
- toast('Đã mở lại phiếu '+m.no+' để sửa. Sửa xong bấm lưu'+(offs.length?offBack(offs)+', bán hết thì dừng lại nếu cần.':'.'),offs.length?7000:4500)}
+ EDITID=id;EDOLD=edVer(m);EDPIN=t0;EDC=id;scope();editFill(id,m,{hold,spays,pays,paid,meth,xs});
+ toast('Đã mở phiếu '+m.no+' để sửa. Sửa xong bấm lưu.',4500)}
 /* điền phiếu cũ lên màn Bán, Nhập: dùng cho Sửa phiếu và Sửa tiếp (CR-041) */
 function editFill(id,m,{hold,spays,pays,paid,meth,xs}){const T=m.type;
  if(T==='out')dvOff();EDITNO=m.no;EDITID=id;EDITT=T;EDITIMG=Array.isArray(m.imgs)?m.imgs.slice():[];

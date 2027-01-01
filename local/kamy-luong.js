@@ -277,7 +277,7 @@ function nhacLai() { // lương vừa trả, danh sách nhân viên về sau bá
   const L = $$(".lgnhac"); if (!L.length) return void (nhV = ""); const v = van(); if (v === nhV) return; nhV = v;
   for (const e of L) { const d = e.dataset, c = nhacChu(+d.f, +d.to, d.br ? JSON.parse(d.br) : null); e.hidden = !c; e.innerHTML = c; }
 }
-document.head.insertAdjacentHTML("beforeend", "<style>.lgnho{display:block;color:var(--loi,#b3261e);font-size:13px;font-weight:600}.lgnhac{margin:8px 0;font-size:14px;line-height:1.5;font-weight:600;color:var(--loi,#b3261e)}.lgnhac[hidden]{display:none}.lgnhac span{font-weight:400}.lgnhac button{border:0;background:none;padding:8px 4px;margin:-8px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}</style>");
+document.head.insertAdjacentHTML("beforeend", "<style>.lgnho{display:block;color:var(--loi,#b3261e);font-size:13px;font-weight:600}.lgnhac{margin:8px 0;font-size:14px;line-height:1.5;font-weight:600;color:var(--loi,#b3261e)}.lgnhac[hidden]{display:none}.lgnhac span{font-weight:400}.gd .lgnhac button{min-height:44px}.lgnhac button{border:0;background:none;padding:8px 4px;margin:-8px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}</style>");
 
 window.kpLg = {
   mo, homNay, moi, tom, duoc, thay, touch, canTra, nhac, nhacO, baoCao,

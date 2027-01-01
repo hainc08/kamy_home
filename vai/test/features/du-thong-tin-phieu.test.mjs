@@ -117,7 +117,7 @@ describe('phiếu phải đủ thông tin', () => {
     await p.waitForSelector('#nedit:not([hidden])');
     await p.click('#nsave');
     assert.deepEqual(await thieu('#nmiss'), ['Chưa chọn nhà cung cấp']);
-    await p.selectOption('#npart', 'ncc'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.waitForSelector('#sh .inv'); await dong();
+    await p.selectOption('#npart', 'ncc'); await p.click('#nsave'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .inv'); await dong();
     assert.deepEqual(app.errors, []);
   });
 });

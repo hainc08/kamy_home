@@ -82,7 +82,7 @@ describe('thanh toán riêng trên phiếu nhập', () => {
     assert.deepEqual([await p.inputValue('#npay'), await p.inputValue('#nspay')], ['4.000.000', '500.000']);
     assert.equal(await p.locator('#nsmeth .on').getAttribute('data-m'), 'transfer');
     assert.equal(await p.locator('#nmeth .on').getAttribute('data-m'), 'cash');
-    await p.click('#nsave'); await p.waitForSelector('#sh [data-sv]'); await luu(); await xem();
+    await p.click('#nsave'); await p.waitForSelector('#sh [data-sv]'); await p.click('#sh [data-sv]'); await p.click('#ov2.on [data-y]'); await p.waitForSelector('#sh .okb'); await xem();
     assert.deepEqual(await no(), [6000000, 0, -4500000]);
     await p.click('#shbk'); await closed();
   });

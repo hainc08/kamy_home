@@ -78,6 +78,10 @@
     f.addEventListener("click", async (e) => {
       const b = e.target.closest("button"); if (!b) return; if ("sshuy" in b.dataset) return dong(); if (!("ssok" in b.dataset)) return;
       const k = doc(); if (!k.rows.length && !k.pays.length) return dong(); if (k.rows.some((r) => !r.qty)) return toast("Số lượng phải từ 1. Muốn bỏ hẳn thì mở phiếu rồi xóa");
+      if (window.kpSp) { // CR-107: bảng này chỉ đổi phiếu và tiền công, kho giữ nguyên
+        const cau = [...k.rows.map((r) => ({ dong: [{ ma: r.code, phu: r.color, q0: r.was[0], q1: r.qty, g0: r.was[1], g1: r.gia }], no: [{ ten: "nhà gia công", d: r.qty * r.gia - r.was[0] * r.was[1] }] })), ...k.pays.map((y) => ({ dong: [], tra: [y.was, y.amount], chuTra: "lần trả tiền công", no: [{ ten: "nhà gia công", d: y.was - y.amount }] }))].map((c) => ({ ...c, them: ["kho giữ nguyên"] }));
+        if (!(await window.kpSp.hoi(cau, { coA: null, at: [...k.rows.map((r) => L.find((x) => x.id === r.id)?.at), ...k.pays.map((y) => Y.find((x) => x.id === y.id)?.at)], duoi: $("[data-ssn]", f).innerHTML }))) return;
+      }
       b.disabled = true; if (!(await guiSua({ unit: o.id, ...k }))) { b.disabled = false; return; }
       sach(false); toast(`Đã sửa ${k.rows.length + k.pays.length} dòng, công nợ đã tính lại`); nho = { id: o.id, t: "tong" }; setTimeout(() => window.mUnitView(o.id), 350);
     });

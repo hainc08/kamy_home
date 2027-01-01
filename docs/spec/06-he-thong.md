@@ -178,6 +178,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
   - BR-GM-21 (CR-070). Màn từng nhà gia công có hai mục: Đang cầm (mở sẵn) và Tổng thể công nợ. Bảng ghép lần nhận với lần trả theo từng mã, màu, hàng trả trừ vào lần nhận trước; tổng tiền bằng tổng tiền công trên phiếu, tiền đã trả trừ vào phiếu làm trước sau nợ đầu kỳ. Màn khách, nhà cung cấp, khách chi nhánh là bảng có số còn nợ sau từng giao dịch, mới nhất ở trên; số ở dòng đầu bằng công nợ hiện tại. Trên cùng mỗi màn có ba biến động gần nhất.
   - BR-GM-22 (CR-071). Dưới danh sách việc ở Trang chủ là Danh bạ: khách, chi nhánh, nhà cung cấp, nhà gia công, giao dịch mới nhất đứng đầu; lọc theo nhóm, nhà gia công xếp theo công đoạn; không ghi số tiền (BR-GM-04). Số đỏ là số giao dịch có giờ sau lần xem gần nhất, nhớ theo tài khoản trên từng máy; mở màn của người đó thì về 0. Nhóm không có quyền xem thì không hiện.
   - BR-GM-25 (CR-080). Từ 1024 px, Trang chủ có ô gõ mã, gõ lệnh, lệnh ghim, việc cần xử lý xếp ngang, bốn số tiền của BR-GM-18, rồi lưới ô chia sáu nhóm: Bán hàng; Kho; Sản xuất, vải, nguyên vật liệu; Tiền, sổ sách; Chi nhánh, nhân viên; Trợ giúp, cài đặt; dưới cùng là Danh bạ (BR-GM-22). Số đỏ của ô theo BR-GM-17. Ô, nhóm, số tiền không có quyền hoặc bị ẩn trong Cài đặt thì không hiện.
+  - BR-GM-26 (CR-108). Khung trượt chỉ cuộn dọc ở cả Quần áo và Bán vải; bảng rộng kéo ngang trong phạm vi bảng. Trên iPhone ô ngày co theo bề rộng khung.
   - BR-GM-23 (CR-072). Thanh xanh Trang chủ có nút Quét mã QR trước dấu +: camera hoặc ảnh có mã. Trùng mã hàng thì mở mã đó; QR chuyển khoản (VietQR, đúng mã kiểm tra) thì hiện ngân hàng, số tài khoản, số tiền, nội dung kèm nút sao chép, không ghi gì vào sổ; mã khác chỉ hiện chữ, không mở link. Ảnh, nội dung mã không rời khỏi máy. Nút Nghe nhạc nằm trong Ứng dụng hay dùng (BR-GM-24).
   - BR-GM-24 (CR-073). Bấm Tìm kiếm thì gõ ngay trên thanh xanh, kết quả hiện bên dưới, chưa gõ thì liệt kê các màn; dòng cuối là Hỏi AI. Nút Ứng dụng hay dùng nằm cạnh Cài đặt. Dưới 1024 px, QR chuyển khoản hiện thêm danh sách ứng dụng ngân hàng: bấm thì chép số tài khoản rồi mở ứng dụng qua `dl.vietqr.io`, chỉ gửi mã ngân hàng, không gửi số tài khoản, số tiền.
   - BR-GM-05. Kho: bốn số (mã hàng, sản phẩm trong kho, chi nhánh, tiền vốn), bộ lọc, danh sách mã, Chi tiết hàng tồn kho, Theo dõi vải. Mỗi mã chỉ có Bán / Xuất, Nhập hàng, Sửa (CR-066); giao, nhận với xưởng làm ở Khu vực sản xuất, sắp hàng ở ô Phiếu sắp hàng.
@@ -287,3 +288,11 @@ API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cau
 - Bật: số tiền từ 1.000 đ hiện theo nghìn kèm chữ "k" (1.250.000 đ thành 1.250k). Số lẻ dưới 1 triệu giữ một số lẻ, từ 1 triệu làm tròn đến nghìn.
 - Chỉ đổi chữ đang hiện, không đổi số liệu. Ô nhập, hộp hỏi xác nhận, thông báo, tin bàn giao, lịch sử chỉnh sửa, tem, bản in, PDF, Excel ghi số đầy đủ.
 - Phần Bán vải có công tắc riêng (CR-105): `settings/shop.money3` trong dữ liệu vải, ở Cài đặt cửa hàng, bấm Lưu để áp dụng, cùng cách rút gọn.
+
+### 6.16 Bán vải: sửa phiếu (CR-107)
+
+- Bấm Sửa phiếu thì phiếu cũ còn nguyên trong sổ; kho, công nợ, quỹ chưa đổi. Chỉ màn đang sửa trên máy đó tính kho như thể phiếu cũ đã rút.
+- Bấm lưu: hiện một câu nêu thay đổi, xác nhận thì hủy phiếu cũ rồi ghi phiếu mới. Mất mạng đúng giữa hai bước thì phiếu cũ nằm ở mục đang sửa dở, sửa tiếp hoặc đưa về như cũ.
+- Máy khác vừa sửa, hủy phiếu đó: báo và không lưu.
+- Phiếu nhập có cây đã bán hoặc đã kiểm kho thì không sửa được.
+- Khách, nhà cung cấp còn nợ, kể cả nợ đầu kỳ, thì không xóa được; server trả 409 `partner-owes` khi còn nợ đầu kỳ.
