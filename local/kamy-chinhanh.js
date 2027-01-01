@@ -65,10 +65,11 @@ body.bronly:has(#ov.on #brw[data-brv=view]):not(:has(#ov2.on)) #back{display:non
 
   /* ---------- khung ---------- */
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7zm0 0a3 3 0 013-3h11v3M16 13.5h2"/></svg>';
-  const TABS = [["stock", "kho", "Trang chủ", () => true], ["cust", "khach", "Khách", () => R("k_view")], ["slips", "don", "Đơn hàng", () => R("o_view") || R("s_out") || R("s_pick")], ["pay", "tien", "Thanh toán", () => R("k_view")], ["cost", "", "Chi phí", () => (mine() ? R("r_view") && R("r_profit") : R("i_view"))], ["rep", "baocao", "Báo cáo", () => R("r_view")], ["chat", "chat", "Bàn giao", () => R("c_view")]];
+  const tach = () => !!window.kpTcn?.tach(); // giao diện mới: Trang chủ và Kho là hai mục như cửa hàng chính (CR-116)
+  const TABS = [["stock", "kho", "Trang chủ", () => true], ["kho", "kho", "Kho", tach], ["cust", "khach", "Khách", () => R("k_view")], ["slips", "don", "Đơn hàng", () => R("o_view") || R("s_out") || R("s_pick")], ["pay", "tien", "Thanh toán", () => R("k_view")], ["cost", "", "Chi phí", () => (mine() ? R("r_view") && R("r_profit") : R("i_view"))], ["rep", "baocao", "Báo cáo", () => R("r_view")], ["chat", "chat", "Bàn giao", () => R("c_view")]];
   function nav(t, id) {
     const L = TABS.filter(([, , , ok]) => ok()), on = t === "pick" ? "slips" : t;
-    return `<div class="cnnav nopdf" role="navigation" aria-label="Menu chi nhánh">${L.map(([k, v, l]) => `<button data-brt="${k}" class="${k === on ? "on" : ""}">${v ? g(() => $(`#nav [data-v="${v}"] svg`).outerHTML, "") : ICON}<span>${l}</span>${k === "chat" ? '<i class="nb" data-cnbadge hidden></i>' : ""}</button>`).join("")}</div>`;
+    return `<div class="cnnav nopdf" role="navigation" aria-label="Menu chi nhánh">${L.map(([k, v, l]) => `<button data-brt="${k}" class="${k === on ? "on" : ""}">${k === "stock" && tach() ? window.kpGd.ic("house") : v ? g(() => $(`#nav [data-v="${v}"] svg`).outerHTML, "") : ICON}<span>${l}</span>${k === "chat" ? '<i class="nb" data-cnbadge hidden></i>' : ""}</button>`).join("")}</div>`;
   }
   // Quyền vừa bị tắt mà đang đứng ở mục đó thì về trang chủ
   function fix() { const t = tab() === "pick" ? "slips" : tab(); if (!TABS.some(([k, , , ok]) => k === t && ok())) C().BRT = "stock"; return C().BRT; }
@@ -376,7 +377,9 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     const b = $("#brw"); if (b) b.dataset.cnt = t;
     if (t !== "chat") delete w.dataset.cn;
     badge(); tiles(); accBtn();
-    if (t === "stock") w.innerHTML = home(id, q);
+    const nha = t === "stock" && tach() && !q; if (b && b.dataset.tach !== (nha ? "home" : "")) b.dataset.tach = nha ? "home" : "";
+    if (nha) return window.kpTcn.ve(id, w), true;
+    if (t === "stock" || t === "kho") w.innerHTML = home(id, q);
     else if (t === "pay") w.innerHTML = payTab(id, q);
     else if (t === "cost") w.innerHTML = costTab(id, q);
     else if (t === "pick") w.innerHTML = pickTab(id, q);
@@ -409,7 +412,7 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
     })());
     return false;
   }
-  window.kpCn = { veLai: (t) => { backTo = C().BRC; backTab = t || ""; }, capBr: (x) => capBr(DB(), x), ve: () => C().brTab(), form, nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
+  window.kpCn = { tabs: () => TABS.filter((x) => x[3]()).map((x) => [x[0], x[2]]), unread, cust: (id) => C().brCust(id), veLai: (t) => { backTo = C().BRC; backTab = t || ""; }, capBr: (x) => capBr(DB(), x), ve: () => C().brTab(), form, nav, fix, head, draw, click, sub, pick, savePick, pickDone, buyPrice, buyHead, pickSup, saveBuy, buyDoc, setPicks, setChat, work, closed, capPlace, capBrOf, exBr, salDup, tag, placeName, docPlace, capFilter, capSel, repTiles, places };
   // Dữ liệu tới trước khi file này chạy: app giữ tạm ở kpCnQ
   for (const [k, L] of Object.entries(window.kpCnQ || {})) k === "picks" ? C().setPK(setPicks(L)) : C().setCM(setChat(L));
   setInterval(() => { g(work); g(tiles); lost(); }, 1500);

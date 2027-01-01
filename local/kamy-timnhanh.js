@@ -27,13 +27,17 @@ function ents() {
     const sup = p.kind === "supplier", at = br || p.branch || "", pl = p.branch && !br ? g(() => A().BRS[p.branch].name, "") : "";
     add("k", id, sup ? "🏭" : "👤", (sup ? "Nhà cung cấp" : "Khách hàng") + (pl ? " · " + pl : ""), [p.name, p.phone], { hint: sup ? ["ncc"] : ["khach"], debt: "Công nợ " + (sup ? "nhà cung cấp" : "khách hàng") + (pl ? " · " + pl : ""), open: (no) => (at && !sup ? N().brPartner(at, id) : N().openPartner(id, no ? "tien" : "")) });
   }
+  if (R("k_view") || R("i_view")) for (const [id, x] of Object.entries(raw("carriers"))) if (live(x) && x.name) add("v", id, x.kind === "sale" ? "🧑‍💼" : "🚚", x.kind === "sale" ? "Nhân viên sale" : "Đơn vị vận chuyển", [x.name, x.phone], { hint: [x.kind === "sale" ? "sale" : "vc"], debt: x.kind === "sale" ? "Công nợ hoa hồng" : "Công nợ vận chuyển", open: () => window.kpVc.view(id) });
+  if (br) { // nhà cung cấp chi nhánh đã nhập hàng: máy chi nhánh chỉ có tên trên phiếu nhập, mở phiếu gần nhất (CR-116)
+    const S = new Map(); for (const m of g(() => N().BM, []) || []) if (m.buy && m.br === br && live(m) && m.supName) { const k = m.sup || m.supName, o = S.get(k); if (!o || m.at > o.at) S.set(k, m); }
+    for (const [k, m] of S) add("s", k, "🏭", "Nhà cung cấp · mở phiếu nhập gần nhất", [m.supName], { hint: ["ncc"], open: () => A().brDoc(m.id) });
+  }
   if (br) return L; // tài khoản chi nhánh: các loại dưới đây thuộc cửa hàng chính
   if (R("m_view")) for (const [id, u] of Object.entries(g(() => A().MU, {}))) if (live(u) && u.name) { const [ic, t] = STAGE[u.stage] || ["🏭", "Xưởng"]; add("u", id, ic, t, [u.name, u.phone], { hint: [u.stage], all: true, debt: "Công nợ, tiền công " + t.toLowerCase(), open: (no) => (no ? N().debtUnit(id) : N().mUnitView(id)) }); }
   const fab = g(() => N().fabCan(), false), inv = (R("i_view") || R("i_edit")) && !(an("nvl") && an("vai"));
   if (fab || (!an("nvl") && (R("i_view") || R("f_edit")))) for (const [id, m] of Object.entries(g(() => A().MATS, {}))) if (live(m) && !an(m.fab ? "vai" : "nvl")) add("m", id, m.fab ? "🧵" : "🔩", m.fab ? "Mã vải" : "Nguyên vật liệu", [m.code || id, m.name], { code: true, name: cn(m.code || id, m.name), hint: [m.fab ? "vai" : "nvl"], open: () => (m.fab ? N().fabView(id) : N().matView(id)) });
   if (inv) for (const [id, s] of Object.entries(g(() => A().MSUP, {}))) if (live(s) && s.name) add("s", id, "🏭", "Nhà cung cấp vải, NVL", [s.name, s.phone], { hint: ["ncc"], debt: "Công nợ nhà cung cấp vải, NVL", open: () => N().supView(id) });
   if (g(() => N().brOK(), false)) for (const [id, b] of Object.entries(g(() => A().BRS, {}))) if (live(b) && b.name) add("b", id, "🏬", "Chi nhánh", [b.name], { hint: ["cn"], all: true, open: () => { g(() => { C().BRT = "stock"; }); C().brView(id); } });
-  if (R("k_view") || R("i_view")) for (const [id, x] of Object.entries(raw("carriers"))) if (live(x) && x.name) add("v", id, x.kind === "sale" ? "🧑‍💼" : "🚚", x.kind === "sale" ? "Nhân viên sale" : "Đơn vị vận chuyển", [x.name, x.phone], { hint: [x.kind === "sale" ? "sale" : "vc"], debt: x.kind === "sale" ? "Công nợ hoa hồng" : "Công nợ vận chuyển", open: () => window.kpVc.view(id) });
   for (const x of staff()) add("n", x.uid, "🧑‍💼", "Nhân viên", [x.name, x.user], { hint: ["nv"], open: () => openStaff(x.uid) });
   return L;
 }
@@ -42,8 +46,8 @@ async function openStaff(uid) { N().show("nhanvien"); for (let i = 0; i < 40; i+
 function slips(text) {
   const L = [], no = slipNos(text); if (!no.length) return L;
   const br = here(), T = [["o", "🧾", "MV", br || !g(() => N().pv.orders || N().full, false), (x) => (g(() => A().TYPES[x.type], "") || "Đơn hàng"), (id) => N().viewOrder(id)], ["c", "✂️", "CO", br || !R("m_view"), () => "Phiếu cắt hàng", (id) => A().coView(id)],
-    ["i", "📋", "PK", br || !(R("s_pick") || R("s_out")), () => "Phiếu sắp hàng", (id) => N().viewPick({ id })], ["d", "🏬", "BM", !g(() => N().brOK() && (R("o_view") || R("s_out")), false), (x) => `${g(() => A().BRTY[x.type], "") || "Phiếu"} · ${g(() => A().BRS[x.br].name, "Chi nhánh")}`, (id) => A().brDoc(id)]];
-  for (const n of no) for (const [k, ic, arr, off, sub, open] of T) if (!off) for (const x of g(() => N()[arr], []) || []) if ((!br || x.br === br) && live(x) && x.type !== "adj" && A().ono(x.id) === "#" + n) L.push({ k: k + "|" + x.id, ic, name: "Phiếu #" + n, sub: sub(x), open: () => open(x.id) });
+    ["h", "📋", "", !br || !(R("s_pick") || R("s_out")), () => "Phiếu sắp hàng", (id) => A().brDoc(id)], ["i", "📋", "PK", br || !(R("s_pick") || R("s_out")), () => "Phiếu sắp hàng", (id) => N().viewPick({ id })], ["d", "🏬", "BM", !g(() => N().brOK() && (R("o_view") || R("s_out")), false), (x) => `${g(() => A().BRTY[x.type], "") || "Phiếu"} · ${g(() => A().BRS[x.br].name, "Chi nhánh")}`, (id) => A().brDoc(id)]];
+  for (const n of no) for (const [k, ic, arr, off, sub, open] of T) if (!off) for (const x of (arr ? g(() => N()[arr], []) : (window.kpCnPk || []).filter((x) => x.pbr === br).map((x) => ({ ...x, br }))) || []) if ((!br || x.br === br) && live(x) && x.type !== "adj" && A().ono(x.id) === "#" + n) L.push({ k: k + "|" + x.id, ic, name: "Phiếu #" + n, sub: sub(x), open: () => open(x.id) });
   return L;
 }
 
@@ -51,8 +55,10 @@ function slips(text) {
 // Mở Cài đặt rồi cuộn tới phần có tiêu đề khớp
 const cai = (re) => async () => { N().openSettings(); for (let i = 0; i < 20; i++) { await wait(80); const x = [...document.querySelectorAll("#setw h3,#setw h2,#setw summary,#setw #kpchk b")].find((e) => re.test(e.textContent) && e.offsetParent); if (x) { x.closest("details")?.setAttribute("open", ""); return x.scrollIntoView({ block: "start" }); } } };
 const btn = (s) => { const b = $(s); return !!b && !b.hidden; }; // ô ở trang chủ: app đã tự ẩn theo quyền
+// Chi nhánh đang mở trên màn hình: Chủ shop đứng ở đó thì các mục của chi nhánh hiện trước (CR-116)
+const dangO = () => (!here() && $('#ov.on #brw[data-brv="view"]') ? g(() => C().BRC, "") : "");
 function screens() {
-  const L = [], br = here(), add = (k, ic, name, ph, ok, open) => { if (g(ok, false)) L.push({ k: "f|" + k, ic, name, sub: "Mở màn", ph: [name, ...ph], open }); };
+  const L = [], br = here(), o = br || dangO(), ten = br ? "" : g(() => A().BRS[o].name, ""), add = (k, ic, name, ph, ok, open) => { if (g(ok, false)) L.push({ k: "f|" + k, ic, name, sub: ten && /^[tac]-/.test(k) ? "Ở " + ten : "Mở màn", ph: [name, ...ph], open }); };
   const chung = () => {
     add("hd", "📖", "Hướng dẫn sử dụng", ["hướng dẫn", "cách dùng"], () => true, () => N().openGuide());
     add("cd", "⚙️", "Cài đặt", ["cỡ chữ", "đổi màu", "tên shop", "thông tin cửa hàng", "số tài khoản", "tiêu đề phiếu bán", "mật mã", "ngôn ngữ", "tiếng anh", "đăng xuất", "đổi mật khẩu", "ẩn mục", "ẩn các mục không dùng"], () => true, () => N().openSettings());
@@ -60,13 +66,25 @@ function screens() {
     add("ud", "🧩", "Ứng dụng hay dùng, máy tính", ["ứng dụng", "máy tính", "tiện ích", "zalo", "gmail", "facebook", "google trang tính", "excel"], () => window.musOpen, () => window.musOpen());
     add("nhac", "🎵", "Nghe nhạc", ["nhạc", "youtube", "mở nhạc"], () => window.musOpen, () => window.musOpen("yt"));
   };
-  if (br) { // đúng các ô và menu mà màn chi nhánh đang cho người này thấy
-    const w = document.createElement("div"); w.innerHTML = g(() => window.kpCn.nav("stock", br), "");
-    const PH = { stock: ["tồn kho", "kho hàng"], cust: ["khách hàng", "khách", "công nợ", "khách nợ"], slips: ["đơn hàng", "phiếu"], pay: ["thanh toán", "thu tiền", "thu chi"], cost: ["chi phí", "lương", "lương nhân viên"], rep: ["báo cáo", "doanh thu"], chat: ["bàn giao", "tin nhắn"] };
-    w.querySelectorAll("[data-brt]").forEach((b) => { const t = b.dataset.brt; add("t-" + t, { stock: "👕", cust: "👤", slips: "🧾", pay: "💳", cost: "💰", rep: "📊", chat: "💬" }[t] || "🏬", b.querySelector("span")?.textContent || t, PH[t] || [], () => true, () => { C().BRT = t; C().brView(br); }); });
+  if (o) { // đúng các ô và menu mà màn chi nhánh đang cho người này thấy
+    const w = document.createElement("div"); w.innerHTML = g(() => window.kpCn.nav("stock", o), "");
+    const coKho = !!w.querySelector('[data-brt="kho"]'), PH = { stock: coKho ? [] : ["tồn kho", "kho hàng"], kho: ["tồn kho", "kho hàng", "hàng tồn", "mã hàng"], cust: ["khách hàng", "khách", "công nợ", "khách nợ"], slips: ["đơn hàng", "phiếu"], pay: ["thanh toán", "thu tiền", "thu chi"], cost: ["chi phí", "lương", "lương nhân viên"], rep: ["báo cáo", "doanh thu"], chat: ["bàn giao", "tin nhắn"] };
+    w.querySelectorAll("[data-brt]").forEach((b) => { const t = b.dataset.brt; add("t-" + t, { stock: "🏠", kho: "👕", cust: "👤", slips: "🧾", pay: "💳", cost: "💰", rep: "📊", chat: "💬" }[t] || "🏬", b.querySelector("span")?.textContent || t, PH[t] || [], () => true, () => { C().BRT = t; C().brView(o); }); });
     const AP = { out: ["bán hàng", "bán"], ret: ["khách trả", "trả hàng"], in: ["nhận hàng"], back: ["trả về kho"], pick: ["phiếu sắp hàng", "sắp hàng"], xin: ["nhập khác"], xout: ["xuất khác"], wsh: ["gửi lại xưởng"], buy: ["nhập hàng"] };
-    for (const [t, l] of g(() => N().brAct(br), [])) { const m = String(l).match(/^(\P{L}*)(.*)$/u); add("a-" + t, m[1].trim() || "🧾", m[2], AP[t] || [], () => true, () => A().brNew(t, br)); }
-    chung(); return L;
+    for (const [t, l] of g(() => N().brAct(o), [])) { const m = String(l).match(/^(\P{L}*)(.*)$/u); add("a-" + t, m[1].trim() || "🧾", m[2], AP[t] || [], () => true, () => A().brNew(t, o)); }
+    const mo = (t) => () => { C().BRT = t; C().brView(o); }, LG = window.kpLg;
+    add("c-xf", "🚚", "Phiếu chuyển hàng", ["chuyển hàng", "hàng kho tổng chuyển tới", "duyệt hàng"], () => window.kpXf, () => window.kpXf.list({ br: o }));
+    add("c-sap", "📋", "Phiếu sắp hàng chờ bán", ["sắp hàng", "phiếu sắp hàng", "soạn hàng"], () => R("s_pick") || R("s_out"), mo("pick"));
+    add("c-no", "💵", "Khách đang nợ", ["công nợ", "công nợ khách", "khách nợ", "thu nợ", "ai đang nợ", "danh bạ"], () => R("k_view"), mo("cust"));
+    add("c-dk", "📥", "Nhập tồn đầu kỳ", ["tồn đầu kỳ", "tồn kho đầu kỳ", "đầu kỳ", "nhập tồn từ excel"], () => R("f_edit") && (br || R("s_in")) && window.kpOt, () => window.kpOt.openBr(o));
+    add("c-cong", "🕘", "Chấm công", ["chấm công", "nghỉ phép", "tăng ca", "ngày công"], () => LG?.duoc(), () => (br ? LG.homNay() : LG.mo(o, "cong")));
+    add("c-luong", "💵", "Lương nhân viên", ["lương", "trả lương", "bảng lương", "ứng lương"], () => LG?.thay().xem, () => LG.mo(o, "luong"));
+    if (br) {
+      add("vc", "🚚", "Đơn vị vận chuyển", ["vận chuyển", "nhà xe", "phí ship"], () => window.kpVc && R("k_view"), () => window.kpVc.open());
+      add("sale", "🧑‍💼", "Nhân viên sale", ["hoa hồng", "nhân viên sale", "công nợ sale"], () => window.kpVc && R("k_view"), () => window.kpVc.open("sale"));
+      add("qr", "📷", "Quét mã QR", ["quét mã", "quét qr", "mã qr"], () => window.kpGd && $("#gdqr"), () => $("#gdqr").click());
+      chung(); return L;
+    }
   }
   g(() => N().hgoUpd());
   const ty = (t) => () => N().canType(t), slip = (t) => () => { N().show("phieu"); N().setType(t); }, go = (r) => () => N().exGo(r, async (v) => { if (v) N().show(v); return true; }), tap = (s) => () => { N().show("kho"); $(s).click(); };
@@ -114,7 +132,7 @@ function screens() {
 
 /* ---------- tìm, vẽ ---------- */
 let IX = null, ixAt = 0, MSG = new Map();
-function index() { if (!IX || Date.now() - ixAt > 5000) { IX = build(ents(), screens()); ixAt = Date.now(); MSG = new Map(); } return IX; }
+function index() { const o = dangO(); if (!IX || IX.o !== o || Date.now() - ixAt > 5000) { IX = build(ents(), screens()); IX.o = o; ixAt = Date.now(); MSG = new Map(); } return IX; }
 const item = (e, no) => ({ k: (no && e.debt ? "$" : "") + e.k, ic: e.ic, name: e.name, sub: no && e.debt ? e.debt : e.sub });
 function look(text, typing) { // mã, tên trước, màn hình sau (theo ảnh mẫu của khách)
   if (!g(() => A().loaded, false)) return [];
@@ -123,11 +141,11 @@ function look(text, typing) { // mã, tên trước, màn hình sau (theo ảnh 
 }
 const card = (x) => `<button type="button" class="kptn" data-kptn="${h(x.k)}" data-nopin><i aria-hidden="true">${h(x.ic)}</i><span><b>${h(x.name)}</b> <small>${h(x.sub)}</small></span><em aria-hidden="true">›</em></button>`;
 const html = (L, max) => L.slice(0, max).map(card).join("") + (L.length > max ? `<button type="button" class="kptnm" data-kptnm data-nopin>Xem thêm ${L.length - max} mục</button><div hidden>${L.slice(max).map(card).join("")}</div>` : "");
-const now = (k) => { const id = k.replace(/^\$/, ""); return /^[ocid]\|/.test(id) ? null : [...ents(), ...screens()].find((e) => e.k === id); };
+const now = (k) => { const id = k.replace(/^\$/, ""); return /^[ocidh]\|/.test(id) ? null : [...ents(), ...screens()].find((e) => e.k === id); };
 
 async function open(k, src) {
   let e = now(k); // dựng lại theo quyền lúc này
-  if (!e) { const no = src?.querySelector("b")?.textContent || ""; e = /^\$?[ocid]\|/.test(k) ? slips(no).find((x) => x.k === k) : null; }
+  if (!e) { const no = src?.querySelector("b")?.textContent || ""; e = /^\$?[ocidh]\|/.test(k) ? slips(no).find((x) => x.k === k) : null; }
   if (!e) return A().toast("Mục này không còn, hoặc bạn không còn quyền xem", 4000);
   const inp = [$("#cin"), $("#cnin")].filter((i) => i && i.value), keep = inp.map((i) => i.value); // tin đang viết dở vẫn giữ lại, không hỏi
   inp.forEach((i) => { i.value = ""; }); let ok; try { ok = await A().leaveOk("Tiếp tục"); } finally { inp.forEach((i, n) => { i.value = keep[n]; }); }
@@ -168,7 +186,7 @@ window.kpTn = {
   // Nút dưới một tin bàn giao; tin app tự báo có nút riêng rồi
   msg: (t) => { if (!t) return ""; index(); let x = MSG.get(t); if (x === undefined) { x = look(t, false); x = x.length ? `<div class="kptnl nopdf">${html(x, 3)}</div>` : ""; MSG.set(t, x); } return x; },
   // Nút đã lưu trong khung Hỏi AI: chỉ hiện mục còn quyền xem
-  btns: (L) => { if (!Array.isArray(L) || !L.length) return ""; index(); const S = new Set([...IX.E, ...IX.F].map((x) => x.e.k)), O = L.filter((x) => x && typeof x.k === "string" && (/^\$?[ocid]\|/.test(x.k) || S.has(x.k.replace(/^\$/, "")))); return O.length ? `<div class="kptnl nopdf">${html(O, 6)}</div>` : ""; },
+  btns: (L) => { if (!Array.isArray(L) || !L.length) return ""; index(); const S = new Set([...IX.E, ...IX.F].map((x) => x.e.k)), O = L.filter((x) => x && typeof x.k === "string" && (/^\$?[ocidh]\|/.test(x.k) || S.has(x.k.replace(/^\$/, "")))); return O.length ? `<div class="kptnl nopdf">${html(O, 6)}</div>` : ""; },
   // Bấm gửi ở Hỏi AI: trả lời ngay nếu khớp; null là để AI trả lời
   send: (t, ai) => {
     const how = /(^|\s)(cach|lam sao|the nao|huong dan|o dau|tai sao|vi sao)(\s|$)/.test(A().norm(t).replace(/[^a-z0-9\s]/g, " ")), kt = look(t, true).slice(0, 12);

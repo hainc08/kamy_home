@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 961 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 967 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -946,7 +946,7 @@ File `test/ui/z-gdmoi.mjs`, 67 ca.
 | GDM-45 | CR-062 | Cao | Kho ở 7 bề rộng: không tràn, đủ vùng chạm, tương phản, không emoji | Tên dài, 12 size, tồn âm | Đo từ 320 đến 1920 | Không lỗi |
 | GDM-50 | CR-062 | Cao | Cùng dữ liệu, giao diện cũ và mới ra cùng tồn, giá vốn, công nợ, tồn quỹ, báo cáo | Hai server cùng dữ liệu bịa, một bật một tắt KAMY_GD | Tính ở cả hai | Bằng nhau |
 | GDM-51 | CR-062, CR-005, CR-058 | Cao | Thay SU-01, MN-08, MN-09: ô Lịch sử chỉnh sửa theo quyền; mục Nguyên vật liệu / chi phí từng bị ẩn vẫn hiện, tên mới, bấm mở đúng màn | Cài đặt đang lưu ẩn Nguyên vật liệu / chi phí, Trả hàng NCC và tên cũ của mục | Admin và nhân viên mở Kho, Mục khác; Admin bật, tắt quyền xem lịch sử; bấm hai ô | Ô hiện, mất theo quyền không cần tải lại; Trả hàng NCC vẫn ẩn; tiêu đề màn là tên mới |
-| GDM-52 | CR-062 | Cao | Chi nhánh: các nút việc đọc được, có khung; vẫn có Hướng dẫn, Nghe nhạc | Tài khoản chi nhánh trên điện thoại | Mở app | Nút Bán hàng nền đậm chữ trắng, nút khác có viền, đủ hai nút tiện ích |
+| GDM-52 | CR-062 | Cao | Chi nhánh: các nút việc đọc được, có khung; vẫn có Hướng dẫn, Nghe nhạc | Tài khoản chi nhánh trên điện thoại | Mở app | Mỗi việc là một dòng, biểu tượng và chữ đủ tương phản, đủ hai nút tiện ích |
 | GDM-53 | CR-062 | Cao | PDF danh sách kho từ máy tính: tên hàng, bảng size không bị ép, đủ số tổng | Màn Kho ở 1440px | Dựng khung PDF như exportPdf | Tên rộng trên 150px, bảng không bị cắt, không có vạch trống |
 | GDM-54 | CR-062 | Cao | Máy tính hẹp, chữ To và Rất to: số tiền, tiêu đề, nút ở Trang chủ không đè nhau | Số tiền hàng tỷ | 1024, 1100, 1280 và 320, 360px × ba cỡ chữ | Không số nào tràn ô, không cuộn ngang |
 | GDM-55 | CR-062 | Cao | Màn Nhân viên đang sửa dở: mở nhóm menu không hỏi và không mất phần đang sửa | Admin đang sửa quyền một người, chưa lưu | Bấm nhóm Sản xuất, vải, NVL | Không có hộp hỏi, phần đang sửa còn nguyên |
@@ -973,7 +973,7 @@ File `test/ui/z-gdmoi.mjs`, 67 ca.
 | GDM-76 | CR-062 | Cao | Bán vải: đang soạn Khách trả lại thì mở Đơn đặt hàng NCC không mất gì, bấm Nhập vải thì hỏi trước rồi mới đổi loại | Khách trả lại đã chọn khách, gõ tiền trả | Mở Đơn đặt hàng NCC, đóng; bấm Nhập vải, chọn Không; bấm lại, chọn Bỏ; bấm Khách trả lại khi phiếu trống | Giữ khách và tiền tới khi đồng ý bỏ; phiếu trống thì đổi luôn |
 | GDM-77 | CR-066 | Cao | Thanh xanh Trang chủ: đúng thứ tự, cuộn vẫn đứng yên, bấm mở đúng chỗ; màn khác giữ thanh tiêu đề | Chủ shop, điện thoại 390px | Xem thanh, cuộn xuống, bấm từng nút, sang Kho | Tìm kiếm, Cài đặt, Ứng dụng hay dùng, Hướng dẫn, Chỉ đường, Quét QR, + |
 | GDM-79 | CR-066 | Cao | Thanh xanh ở mọi bề rộng, cỡ chữ Rất to: không tràn, đủ vùng chạm; máy tính có Tìm kiếm và + ở mọi màn | 320 đến 1440px, cỡ chữ Vừa và Rất to | Đo từng nút | Không tràn, không đè nhau, nút tối thiểu 44px |
-| GDM-80 | CR-066 | Cao | Thanh xanh theo quyền: người không được tạo mã không có dấu +; nhân viên chi nhánh giữ thanh cũ | Bán hàng không có quyền sửa mã; nhân viên chi nhánh | Đăng nhập, xem thanh trên | Không có +; chi nhánh có tên KAMY, không có thanh xanh |
+| GDM-80 | CR-066 | Cao | Thanh xanh theo quyền: người không được tạo mã không có dấu +; nhân viên chi nhánh có Tìm kiếm, không có dấu + | Bán hàng không có quyền sửa mã; nhân viên chi nhánh | Đăng nhập, xem thanh trên | Không có +; chi nhánh có Tìm kiếm, không có dấu + |
 | GDM-78 | CR-062 | Thường | Shop chọn màu riêng: chữ, viền, nền nhấn viết thẳng trong app đổi theo; không chọn thì vẫn xanh chàm | Màu mặc định rồi màu tím | Mở Báo cáo, đổi màu, tìm chỗ còn xanh chàm | Mặc định có xanh chàm; đổi màu thì không còn |
 
 ## Giao diện mới trên máy tính (CR-080): Trang chủ là lưới chức năng, bốn số tiền, ô gõ; dưới 1024px giữ danh sách.
@@ -1516,6 +1516,19 @@ File `test/ui/z-tongsize.mjs`, 6 ca.
 | TSZ-04 | CR-093 mục 74 | Cao | Thẻ mã ở chi nhánh hiện số từng màu của cửa hàng chính | Cửa hàng chính Đen 22, Trắng 30; Q1 Đen 3 | Mở chi nhánh Q1; bấm vào mã | Thẻ có Chi nhánh: Đen 3 và Cửa hàng chính: Đen 22 · Trắng 30; bên trong có bảng màu, size |
 | TSZ-05a | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (phone) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
 | TSZ-05b | CR-093 mục 72 | Cao | Bấm vào Nhà may chỉ còn tên các nhà, chữ đậm rõ; Trang chủ không lặp hàng cắt ở dòng Nhà may (pc) | Kho cắt 40 cái, Xưởng May cầm 25 | Xem Trang chủ; bấm Nhà may | Dòng Nhà may: 1 phiếu, 25 cái, số đỏ 1; màn chỉ có hai nhà, không có mục chờ giao đến |
+
+## Trang chủ, tìm kiếm của cửa hàng chi nhánh giống cửa hàng chính (CR-116, docs/spec/04 mục 4.1d)
+
+File `test/ui/z-trangcn.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TCN-01a | CR-116 | Cao | Nhân viên chi nhánh: Trang chủ giống cửa hàng chính, có ô Tìm kiếm, mục Kho riêng, Danh bạ (điện thoại: danh sách, thanh dưới) | Q1 có đơn bán, 1 phiếu sắp hàng chờ, đã nhập của NCC Hạnh | Đăng nhập | Đủ mục, đúng số, không tràn ngang |
+| TCN-01b | CR-116 | Cao | Nhân viên chi nhánh: Trang chủ giống cửa hàng chính, có ô Tìm kiếm, mục Kho riêng, Danh bạ (máy tính: lưới, menu trái) | Q1 có đơn bán, 1 phiếu sắp hàng chờ, đã nhập của NCC Hạnh | Đăng nhập | Đủ mục, đúng số, không tràn ngang |
+| TCN-02 | CR-116 | Cao | Bấm từng dòng ở Trang chủ chi nhánh mở đúng màn | Nhân viên Q1, máy tính | Bấm lần lượt | Đúng màn |
+| TCN-03 | CR-116 | Cao | Nhân viên chi nhánh tìm kiếm: ra mục, khách, mã, phiếu, NCC, nhà xe của chi nhánh, không ra thứ của nơi khác | Nhân viên Q1 | Gõ nhiều câu, bấm mở | Đủ kết quả, đúng quyền |
+| TCN-04 | CR-116 | Cao | Chủ shop đứng ở chi nhánh: cùng bố cục, tìm kiếm ra mục của chi nhánh trước rồi tới mục toàn shop | Chủ shop mở Cửa hàng Q1 | Tìm “bán hàng”, tìm “sản xuất”; về cửa hàng chính tìm lại | Ở Q1 có cả hai; ở cửa hàng chính không có mục Q1 |
+| TCN-05 | CR-116 | Cao | Nhân viên chi nhánh ít quyền chỉ thấy dòng mình được làm; Chủ shop trên điện thoại có ô tìm ở Trang chủ chi nhánh | Nhân viên Q1 chỉ có bán hàng, xem đơn | Mở Trang chủ, tìm kiếm | Không có khách nợ, thanh toán, danh bạ |
 
 ## Khung trượt không được kéo sang trái, phải (CR-108). Ô ngày trên iPhone rộng hơn khung: Chrome không có bề rộng đó nên ca này ép ô ngày rộng ra để soi.
 

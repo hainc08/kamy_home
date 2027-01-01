@@ -65,6 +65,15 @@ US-CNH-02. Given nhân viên thuộc chi nhánh B, When mở màn chi nhánh, Th
 
 US-NCN-01. Given B có quyền nhập, When nhập 10 cái giá 100.000, trả 400.000, Then tồn B +10, Tồn quỹ −400.000, nợ NCC +600.000, vốn sau khi trả hết nợ không đổi; bán 1 cái của lô này thì giá vốn 100.000.
 
+### 4.1d Trang chủ, tìm kiếm chi nhánh (CR-116, `local/kamy-trangcn.js`)
+
+Chỉ ở giao diện mới. Chỉ đổi cách hiện, quyền và số liệu theo §4.1, §4.1b.
+
+- BR-TCN-01. Trang chủ và Kho là hai mục. Trang chủ dưới 1024 px là danh sách: Bán hàng, Phiếu chuyển hàng, Phiếu sắp hàng chờ bán, Nhận từ kho tổng, Nhập hàng NCC, Khách trả hàng, Trả về kho, Gửi lại xưởng, Nhập khác, Xuất khác, Nhập tồn đầu kỳ, Chấm công, nợ vận chuyển, nợ sale. Dòng chỉ hiện khi người xem có quyền làm việc đó. Số đỏ là số phiếu đang chờ.
+- BR-TCN-02. Từ 1024 px là lưới năm nhóm và bốn số: doanh thu hôm nay, khách đang nợ (k_view), hàng ở chi nhánh, bán hôm nay. Tài khoản chi nhánh có menu trái.
+- BR-TCN-03. Danh bạ (k_view): khách của chi nhánh và NCC trên phiếu nhập của chi nhánh, xếp theo lần phát sinh gần nhất. Nhân viên chi nhánh bấm NCC thì mở phiếu nhập gần nhất vì máy không có danh bạ NCC.
+- BR-TCN-04. Ô tìm kiếm của tài khoản chi nhánh ra mọi mục, khách, mã, phiếu, NCC, đơn vị vận chuyển, nhân viên sale trong quyền. Chủ shop đang mở chi nhánh thì mục của chi nhánh đứng trước, ghi tên chi nhánh.
+
 ### 4.1a Chuyển hàng hai bên xác nhận (CR-004)
 
 Mỗi phiếu chuyển là một bản `transfers`. Mọi bước đi qua `POST /api/transfer`, server kiểm quyền và ghi tất cả các bản liên quan một lần.

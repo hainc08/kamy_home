@@ -35,7 +35,7 @@ Làm theo thứ tự dưới đây. Khi bắt đầu mục nào thì mở file C
 - [x] (CR-111) Mục 85, phần còn lại: màn bán, xuất dùng NVL và vải theo bố cục màn nhập; bán theo đơn vị mua hoặc tự chọn cái, mét, cuộn; ô tích đơn giá; thêm khách ngay tại màn. Phần màn bị kéo ngang đã xong (CR-108).
 - [x] (CR-112) Mục 84: ẩn ảnh ở hàng bán nhiều, bán ít trong Báo cáo và ở danh mục hàng, bấm vào mới hiện; đề xuất cách làm app mượt hơn.
 - [x] (CR-115) Mục 82: việc bàn giao thành từng dòng tin có giờ đến ở khung trò chuyện, bấm mở thẳng phiếu, làm xong tự ẩn.
-- [ ] Mục 81: Trang chủ chi nhánh giống cửa hàng chính; ô tìm kiếm của chi nhánh ra hết các mục, kèm các ứng dụng liên quan.
+- [x] (CR-116) Mục 81: Trang chủ chi nhánh giống cửa hàng chính; ô tìm kiếm của chi nhánh ra hết các mục, kèm các ứng dụng liên quan.
 - [x] (CR-114) Mục 83: bỏ hoặc bổ sung tìm kiếm trong Báo cáo; sao lưu mỗi ngày, giữ 30 ngày; khôi phục về một ngày và xóa toàn bộ dữ liệu phải gõ mật mã 3 lần; xóa công nợ về 0 theo khách, NCC, chi nhánh, nhà gia công, không đổi hàng hóa. Khách chốt 01/01/2027: chỉ đưa số nợ về 0, không tính vào lãi lỗ, để chỉnh cho khớp thực tế khi shop chuyển từ cách cũ sang.
 
 ## Để sau: làm được ngay khi có yêu cầu

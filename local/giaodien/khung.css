@@ -13,13 +13,13 @@
 .gd header .ib:hover{background:var(--dam-2)}
 .gd header :focus-visible{outline-color:#fff;outline-offset:-3px}
 .gd #tqbtn{color:inherit}.gd #tqbtn::after{content:none}.gd header #gdten{order:1}.gd header #tqbtn{order:2}.gd header #ghelp{order:3}.gd header #mus{order:4}.gd header #gear{order:5}
-.gd header #gdtim{order:1}.gd header #gdqr{order:6}.gd header #gdma{order:7}.gd header #gdma[hidden],.gd .bronly header :is(#gdtim,#gdqr,#gdma){display:none!important}
+.gd header #gdtim{order:1}.gd header #gdqr{order:6}.gd header #gdma{order:7}.gd header #gdma[hidden],.gd .bronly header #gdma{display:none!important}
 .gd #back{order:-1;width:44px;height:44px;padding:0;margin:0 0 0 -12px;justify-content:center;border:0;border-radius:6px;background:none;color:inherit;box-shadow:none}
 .gd #back svg{stroke:currentColor}.gd #back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gd header #cnwork{margin:0 auto 0 0}.gd #cnwork label{font-size:0;width:0;overflow:hidden}.gd #cnwork select{flex:1 1 240px;width:100%;max-width:none}
 
 @media(max-width:1023px){
-  .gd body:not(.bronly) header:not(.gdhome) :is(#ghelp,#mus,#gdtim,#gdqr,#gdma){display:none}
+  .gd body:not(.bronly) header:not(.gdhome) :is(#ghelp,#mus,#gdtim,#gdqr,#gdma){display:none}.gd .bronly header:not(.gdhome) :is(#gdtim,#gdqr){display:none}.gd .bronly header.gdhome h1{display:none!important}.gd body.cnhome:not(.bronly) header :is(#gdtim,#mus){display:inline-flex}.gd body.cnhome:not(.bronly) header #gdtim span{display:none}
   /* Thanh xanh của Trang chủ: Tìm kiếm, Cài đặt, Ứng dụng hay dùng, Hướng dẫn, Chỉ đường, Quét QR, + (bảy nút vừa ở 320px, cả khi chữ Rất to) */
   .gd header.gdhome{background:var(--ac);padding:0 2px;gap:0!important}.gd header.gdhome .ib:hover{background:var(--ac-dam)}
   .gd header.gdhome:has(#tqbtn) :is(.ib.ib,#mus){flex:0 1 44px;min-width:34.8px;margin:0}.gd header.gdhome:has(#tqbtn) #gdtim.ib.ib{flex:1 1 44px}.gd header.gdhome #gdten{display:none}.gd header.gdhome #gear{order:2}.gd header.gdhome #mus{order:3}.gd header.gdhome #ghelp{order:4}.gd header.gdhome #tqbtn{order:5}
@@ -84,3 +84,13 @@
 /* Máy tính (CR-080): Trang chủ là lưới; ô gõ, lệnh ghim hiện ở cả hai chế độ */
 @media(min-width:1024px){.gd #v-kho[data-gd=home] :is(#gdds,.krow3>[data-xl]),.gd #v-kho[data-gd] .krow3>[data-xl]{display:none!important}}
 @media(max-width:1023px){.gd #nav>.gdday.on:not([aria-current]){color:var(--chu-2)}}
+/* Menu trái của tài khoản chi nhánh trên máy tính (CR-116), cùng kiểu với #nav */
+.gd #cnmenu{display:none}
+@media(min-width:1024px){
+  .gd body.cnmn{padding-left:248px}.gd body.cnmn header h1{visibility:hidden}.gd body.cnmn .cnnav{display:none}.gd body.cnmn #ov:has(#brw[data-brv=view],#bsw){left:248px}
+  .gd #cnmenu{position:fixed;top:0;bottom:0;left:0;z-index:5;width:248px;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dam-2) var(--dam);background:var(--dam);color:var(--dam-chu);padding:12px 12px 16px;font-family:var(--font)}
+  .gd #cnmenu :is(button,.nhom){flex:none;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:none;color:inherit;font:400 15px/1.3 var(--font);text-align:left}
+  .gd #cnmenu button:hover{background:var(--dam-2);color:#fff}.gd #cnmenu :focus-visible{outline-color:#fff;outline-offset:-3px}.gd #cnmenu button[aria-current]{background:var(--ac);color:#fff;font-weight:600}
+  .gd #cnmenu .con{padding-left:44px}
+}
+@media(max-width:1023px){.gd .cnnav:has([data-brt=kho]) button{justify-content:flex-start;min-height:60px;padding:8px 0 4px;font-size:clamp(10px,2.6vw,13px);letter-spacing:-.03em}}

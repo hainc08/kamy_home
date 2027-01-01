@@ -141,7 +141,7 @@
   const hen = () => { if (!cho) cho = setTimeout(() => { cho = 0; sync(); }, 30); };
   function sync() {
     dauNut(); noi();
-    dau.classList.toggle("gdhome", cur() === "kho" && mode() === "home" && !on("#ov") && !document.body.classList.contains("bronly"));
+    const cnb = document.body.classList; dau.classList.toggle("gdhome", cnb.contains("bronly") ? cnb.contains("cnhome") : cur() === "kho" && mode() === "home" && !on("#ov"));
     const kma = tat($("#knew")); if (ma.hidden !== kma) ma.hidden = kma;
     const logo = $(".gdlogo", nav), h1 = $("h1", dau); if (logo.innerHTML !== h1.innerHTML) logo.innerHTML = h1.innerHTML;
     for (const [g, [, , L]] of Object.entries(NHOM)) {

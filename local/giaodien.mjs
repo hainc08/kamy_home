@@ -28,7 +28,7 @@ export const gdCss = () => font() + "\n" + CSS.filter((f) => fs.existsSync(f)).m
 // Icon Lucide, ghép vào đầu script; script chèn sau mọi script khác của trang
 export const gdIcon = () => `const ICON = ${fs.readFileSync(path.join(GD_DIR, "icons.json"), "utf8")};\n`;
 export const GD_SCRIPT_CAT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-man.js"></script>\n'; // màn cắt riêng: không có menu, Trang chủ
-export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-lo.js"></script>\n<script src="/kamy-danhba.js"></script>\n<script src="/kamy-qr.js"></script>\n<script src="/kamy-tim.js"></script>\n<script src="/kamy-socai.js"></script>\n<script src="/kamy-man.js"></script>\n';
+export const GD_SCRIPT = '<script src="/kamy-khung.js"></script>\n<script src="/kamy-trangchu.js"></script>\n<script src="/kamy-lo.js"></script>\n<script src="/kamy-danhba.js"></script>\n<script src="/kamy-trangcn.js"></script>\n<script src="/kamy-qr.js"></script>\n<script src="/kamy-tim.js"></script>\n<script src="/kamy-socai.js"></script>\n<script src="/kamy-man.js"></script>\n';
 // Doanh thu trong khoảng thời gian, đúng cách tính biến rev của renderReport trong app (kể cả bán thanh lý). server.mjs ghép vào đầu kamy-trangchu.js nên không dùng gì bên ngoài.
 export function revOf(moves, from, to, mprod = []) {
   let r = 0; const trong = (x) => (x.at || 0) >= from && (x.at || 0) <= to;
