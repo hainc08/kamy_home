@@ -89,3 +89,8 @@ test("log và lỗi không chứa khóa, mã tài khoản", async () => {
   const chu = s.log.join("\n") + e.message + e.stack + JSON.stringify(s.ai.ganNhat); assert.ok(s.log.length);
   for (const k of ["a".repeat(32), "KEY-GIA", "CF-GIA"]) assert.ok(!chu.includes(k), k);
 });
+
+test("nhiều khách cùng gặp một lần Gemini hỏng thì chỉ nghỉ 60 giây, không nhân đôi theo số khách", async () => {
+  const s = dung(CF, { gemini: [429, 429, 429, 429, noi("g")], cf: Array(5).fill(noi("dạ")) }); await Promise.all([s.hoi(), s.hoi(), s.hoi(), s.hoi()]);
+  s.nay += 61e3; assert.equal((await s.hoi())[1], "gemini");
+});

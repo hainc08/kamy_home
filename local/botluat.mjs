@@ -220,9 +220,12 @@ export function moiXinBot(khachDaNhan, lyDo) {
   return MAC_CA.test(nay) && MAC_CA.test(ly) && !VIEC_KHAC.test(nay) && !VIEC_KHAC.test(ly) && !L.slice(0, -1).some((x) => MAC_CA.test(x));
 }
 
+const SDT = /(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){9,10}(?!\d)/;
+/** Che một số điện thoại trong câu, viết kiểu nào cũng che. */
+export const cheSdt = (text, sdt) => text.replace(new RegExp(SDT, "g"), (x) => (timSdt(x) === sdt ? "[số đã xóa]" : x));
 /** Số điện thoại Việt Nam trong câu, dạng 0xxxxxxxxx, hoặc null. */
 export function timSdt(text) {
-  const m = /(?<!\d)(?:\+?84|0)(?:[\s.-]?\d){9,10}(?!\d)/.exec(String(text ?? ""));
+  const m = SDT.exec(String(text ?? ""));
   if (!m) return null;
   let so = m[0].replace(/\D/g, "");
   if (so.startsWith("84")) so = "0" + so.slice(2);

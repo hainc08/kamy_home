@@ -46,7 +46,7 @@
   function trangThai(x, zl) { // zl: bot chạy trong app (CR-120), chưa hỏi xong thì null
     const t = x.tt, p2 = (t) => [t.ten, t.ai && "AI: " + t.ai, `hôm nay nhận ${so(t.tin)} tin`, t.loi && "lỗi gần nhất: " + t.loi].filter(Boolean).join(" · ");
     if (zl?.co && zl.noi === "day") return ["Đang chạy trong app", t ? p2(t) : ""];
-    if (zl?.co && !(t?.song && !t.trong)) return zl.noi === "khac" ? ["Bot đang nối với trang khác", "Tin của khách đang tới trang đó, không tới trang này."] : zl.noi === "chua" ? ["Chưa nối Zalo", "Khách nhắn thì bot chưa trả lời."] : ["Chưa hỏi được Zalo", "Zalo đang bận hoặc token của bot không đúng."];
+    if (zl?.co && (zl.noi === "khac" || !(t?.song && !t.trong))) return zl.noi === "khac" ? ["Bot đang nối với trang khác", "Tin của khách đang tới trang đó, không tới trang này."] : zl.noi === "chua" ? ["Chưa nối Zalo", "Khách nhắn thì bot chưa trả lời."] : ["Chưa hỏi được Zalo", "Zalo đang bận hoặc token của bot không đúng."];
     if (t?.trong) return ["Đang xem trạng thái…", ""];
     if (!t) return ["Chưa từng kết nối", x.v ? "Cài đặt đã lưu, bot sẽ nhận khi được bật lên và nối với app." : ""];
     const phu = [t.ten, t.ai && "AI: " + t.ai, `hôm nay nhận ${so(t.tin)} tin`, t.loi && "lỗi gần nhất: " + t.loi].filter(Boolean).join(" · ");
@@ -90,7 +90,7 @@
     const me = S, t = me.x.tt, ngoai = t?.song && !t.trong;
     if (me.noiBan || !(await hoi(!bat ? "Ngắt Zalo? Khách nhắn thì bot không trả lời nữa cho tới khi nối lại." : me.zl.noi === "khac" ? "Bot đang nối với trang khác. Nối về đây thì trang khác ngừng nhận tin." : ngoai ? "Bot đang chạy ở máy khác. Nối về đây thì bot ở máy đó ngừng nhận tin." : "Nối Zalo với trang này? Từ lúc đó bot trả lời khách ngay trong app.", bat ? "Nối Zalo" : "Ngắt Zalo", "Nối Zalo"))) return;
     if (S !== me || !song()) return; me.noiBan = true; me.bao = null; veZl(); let loi = "";
-    try { const r = await fetch("/api/botcauhinh/noi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bat }) }), b = await r.json().catch(() => ({})); if (!r.ok) loi = r.status === 403 ? "Chỉ Admin nối được Zalo" : b.error && b.error !== "internal" ? b.error : "Chưa làm được, thử lại sau"; } catch { loi = "Mất mạng, chưa làm được"; }
+    try { const r = await fetch("/api/botcauhinh/noi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bat, gianh: me.zl.noi === "khac" }) }), b = await r.json().catch(() => ({})); if (!r.ok) loi = r.status === 403 ? "Chỉ Admin nối được Zalo" : b.error && b.error !== "internal" ? b.error : "Chưa làm được, thử lại sau"; } catch { loi = "Mất mạng, chưa làm được"; }
     me.noiBan = false; if (S !== me || !song()) return; me.bao = loi ? { t: loi } : { ok: true, t: bat ? "Đã nối Zalo. Thử nhắn cho bot một câu." : "Đã ngắt Zalo." }; veChan(); await capNhat(me);
   }
   async function taiKh(me) { try { const r = await fetch("/api/botcauhinh/khach", { cache: "no-store" }); if (!r.ok) throw 0; me.kh = (await r.json()).items; } catch { if (!me.kh) me.khLoi = true; } if (S === me && song()) veKh(); }

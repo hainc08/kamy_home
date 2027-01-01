@@ -95,6 +95,15 @@ test("đang nối trang khác, token sai: báo đúng, không lộ địa chỉ,
   await noiZalo(admin, { bat: false }); Z.web = { url: "https://khac.test/api/bot/zalo" }; await s.stop(); await bat(); const a = await tt(); eq(a.noi, "khac"); ok(!JSON.stringify(a).includes("khac.test")); eq((await noiZalo(admin, { bat: false })).status, 409); ok(Z.web.url);
   Z.loi = true; await s.stop(); await bat(); const b = await tt(); eq(b.noi, "loi"); eq((await noiZalo(admin, { bat: true })).status, 502); ok(!JSON.stringify(b).includes(TOKEN)); Z.loi = false; Z.web = { url: "" };
 });
+test("giành từ trang khác: phải xác nhận; xác minh hỏng thì trả webhook về trang cũ", async () => {
+  const cu = "https://khac.test/api/bot/zalo"; Z.web = { url: cu }; eq((await noiZalo(admin, { bat: true })).status, 409); eq(Z.web.url, cu);
+  Z.xacMinh = false; const r = await noiZalo(admin, { bat: true, gianh: true }); eq(r.status, 502); const e = (await r.json()).error; ok(/trang cũ/.test(e), e); ok(!e.includes("khac.test")); eq(Z.web.url, cu);
+  Z.xacMinh = true; eq((await noiZalo(admin, { bat: true, gianh: true })).status, 200); eq(Z.web.url, s.base + "/api/bot/zalo"); await noiZalo(admin, { bat: false });
+});
+test("tin của bot không vào nhật ký nối lại: máy nhân viên không phải tải lại toàn bộ", async () => {
+  const ma = async () => { const ac = new AbortController(), rd = (await fetch(s.base + "/api/events", { headers: { Cookie: nv }, signal: ac.signal })).body.getReader(), td = new TextDecoder(); let t = ""; while (!/^id: .+$/m.test(t)) t += td.decode((await rd.read()).value); ac.abort(); return /^id: (.+)$/m.exec(t)[1]; };
+  const a = await ma(); await day(tin("Alo", { chat: "nhatky" })); await doi("nhatky"); await new Promise((r) => setTimeout(r, 200)); eq(await ma(), a);
+});
 test("địa chỉ không phải https thì không nối; thiếu Origin thì không nối", async () => { Z.goi = []; eq((await noiZalo(admin, { bat: true }, null)).status, 400); eq((await noiZalo(admin, { bat: 1 })).status, 400); eq((await noiZalo(admin, { bat: true }, "http://khac.test")).status, 403); ok(!Z.goi.some(([m]) => m === "setWebhook")); });
 test("khách để lại số: Admin, Chủ shop xem và xóa; nhân viên thì không", async () => {
   eq((await call(s.base, nv, "/api/botcauhinh/khach")).status, 403); const L = (await call(s.base, shop, "/api/botcauhinh/khach")).body.items, k = L.find((x) => x.sdt === "0987654321"); eq([k.ten, k.nhuCau], ["Lan", "Mua 2 cái 7732"]); ok(!("chat" in k));

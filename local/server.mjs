@@ -65,7 +65,7 @@ import { pensOf, penDrop, penBack, keepPens, takePens } from "./tienden.mjs";
 import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { botAiConfig, makeBotAi } from "./botai.mjs";
-import { makeBotZalo, khoaWebhook } from "./botzalo.mjs";
+import { makeBotZalo, khoaWebhook, opsXoaKhach } from "./botzalo.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
 import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDem, cqCon, cqXoa } from "./botcf.mjs";
 import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am, listBackups, infoOf, readBackup, BACKUP_RE, KEEP_DAYS } from "./backup.mjs";
@@ -546,6 +546,7 @@ function touchesWorker(u, op) {
 const KHO_COLLS = ["products", "bmoves", "transfers", "branches"]; // đổi thì bản rút gọn mã hàng của Nhân viên giao khác đi (CR-027)
 function broadcast(op) {
   const permsChanged = op.c === "staff" || op.c === "invites";
+  if (BOT_RIENG.has(op.c)) return; // không máy nào được xem; ghi nhật ký thì máy nối lại phải tải hết từ đầu
   nhatKy.ghi(op);
   for (const cl of clients) {
     const u = userByKey(cl.key);
@@ -947,9 +948,15 @@ async function noiZaloApi(req, b, u) {
   } else {
     const goc = String(req.headers.origin || ""), la = diaChiZalo(goc); // sameOrigin đã kiểm Origin là trang này
     if (!goc || !(goc.startsWith("https://") || process.env.ZALO_API_URL)) throw new Deny(400, "Chỉ nối được khi mở app bằng địa chỉ https");
-    const r = await ZALO.bot.goi("setWebhook", { url: la, secret_token: ZALO.khoa });
+    const noi = await hoiNoi(req, true), cu = noi === "khac" ? noiNho.dc : ""; if (noi === "loi") throw new Deny(502, HONG);
+    if (cu && b.gianh !== true) throw new Deny(409, "Bot đang nối với trang khác. Bấm Nối Zalo lần nữa để chuyển về đây");
+    const dat = async (url) => { const r = await ZALO.bot.goi("setWebhook", { url, secret_token: ZALO.khoa }); return { ok: r.ok, goiDuoc: r.ok && r.result?.verification?.ok !== false }; };
+    const r = await dat(la);
     if (!r.ok) { noiNho.at = 0; throw new Deny(502, HONG); }
-    if (r.result?.verification?.ok === false) { await ngat(); noiNho.at = 0; throw new Deny(502, "Zalo không gọi được tới trang này nên chưa nối. Thử lại sau vài phút"); }
+    if (!r.goiDuoc) { // trả về trang cũ: khóa tính từ token nên hai trang dùng chung
+      const lai = cu && (await dat(cu)).ok; if (!lai) await ngat(); noiNho.at = 0;
+      throw new Deny(502, "Zalo không gọi được tới trang này nên chưa nối. " + (!cu ? "Thử lại sau vài phút" : lai ? "Bot đã nối lại với trang cũ" : "Trang cũ cũng đã mất kết nối, vào trang cũ bấm Nối Zalo"));
+    }
   }
   return { noi: await hoiNoi(req, true) };
 }
@@ -3561,7 +3568,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/botcauhinh/khach/xoa") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
       const b = await jsonBody(req, 2048), id = String(b?.id || "");
-      await xfSerial(async () => { still(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied"); if (!Object.hasOwn(db.botkh || {}, id)) throw new Deny(404, "not-found"); okWrite(await writeMany([{ kind: "del", c: "botkh", id }], u, {})); });
+      still(); if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      if (!Object.hasOwn(db.botkh || {}, id)) return send(res, 404, { error: "not-found" });
+      if (ZALO) await ZALO.bot.xoaKhach(id); else okWrite(await writeMany(opsXoaKhach(db.botkh, db.botchat, id), u, {}));
       return send(res, 200, { ok: true });
     }
     if (req.method === "POST" && p === "/api/botcauhinh/boqua") {
@@ -3793,5 +3802,6 @@ server.listen(...listenArgs, () => {
     const don = () => ZALO.bot.don().catch((e) => console.error("Bot Zalo, dọn chat cũ:", e?.name));
     ZALO.bot.chayTiep().catch((e) => console.error("Bot Zalo, tin còn chờ:", e?.name)).then(don);
     setInterval(don, 24 * 3600e3).unref();
+    setInterval(() => ZALO.bot.chayTiep().catch(() => {}), 5 * 60e3).unref(); // tin lần trước chưa báo được ai
   }
 });

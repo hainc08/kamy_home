@@ -189,3 +189,32 @@ test("ngoặc vuông do shop tự ghi thì vẫn gửi", async () => {
   const s = dung(); s.cf = cfApp({ hoiDap: [{ h: "Có sale không?", d: "Dạ có chương trình [SALE Tết] ạ", on: true }] }); s.ai = [noi("Dạ có chương trình [SALE Tết] ạ")];
   await s.nhan("có sale không?"); assert.deepEqual(s.toi(KHACH), ["Dạ có chương trình [SALE Tết] ạ"]);
 });
+
+/* ---------- lỗi tìm ra khi soát nhánh, 01/01/2027 ---------- */
+ca("tin bọc trong result cũng nhận; sai khuôn thì ghi log, không có nội dung", async (s) => {
+  s.ai = [noi("Dạ")]; await s.nhan({ ok: true, result: tin("Alo") }); eq(s.toi(KHACH), ["Dạ"]); eq(s.log, []);
+  eq(await s.bot.nhan({ la: "bí mật" }), false); eq(s.log.length, 1); ok(!s.log[0].includes("bí mật"));
+});
+ca("nhân viên trả lời lúc AI đang nghĩ thì bot không chen câu của nó vào", async (s) => {
+  let mo; const cua = new Promise((r) => { mo = r; }); s.treo = () => cua; s.ai = [noi("Câu của bot")]; await s.bot.nhan(tin("Alo")); await choToi(() => s.goiAi.length);
+  await s.bot.nhan(tin(`/tl ${KHACH} Chị đợi em nhé`, { chat: STAFF })); await choToi(() => s.toi(STAFF).length); mo(); await s.bot.xong(); eq(s.toi(KHACH), ["Chị đợi em nhé"]);
+});
+ca("khởi động lại mà chưa báo được nhân viên: nhắn khách xin số", async (s) => { s.guiLoi.add(STAFF); await s.bot.chayTiep(); eq(s.toi(KHACH), [L.TRA_LOI_KHI_LOI]); eq(s.db.botchat[KHACH].cho, []); }, { db: cho({ bat: 5 }) });
+ca("chưa khai STAFF_CHAT_ID: khách vẫn nhận câu xin số", async (s) => { await s.bot.chayTiep(); eq(s.toi(KHACH), [L.TRA_LOI_KHI_LOI]); }, { db: cho({ bat: 5 }), staff: "" });
+ca("Zalo hỏng hẳn lúc khởi động lại: giữ tin, lần sau báo; quá một ngày thì bỏ", async (s) => {
+  s.mangHong = true; await s.bot.chayTiep(); eq(s.db.botchat[KHACH].cho.length, 1); s.mangHong = false; await s.bot.chayTiep(); eq(s.toi(STAFF).length, 1); eq(s.db.botchat[KHACH].cho, []); await s.bot.chayTiep(); eq(s.toi(STAFF).length, 1);
+  const t = dung({ db: cho({ bat: 5 }) }); t.mangHong = true; t.nay += 25 * 3600e3; await t.bot.chayTiep(); eq(t.db.botchat[KHACH].cho, []);
+}, { db: cho({ bat: 5 }) });
+ca("khởi động lại: tin cũ trả lời trước tin vừa tới, không chờ báo nhân viên về chat khác", async (s) => {
+  s.ai = [noi("một"), noi("hai")]; const p = s.bot.chayTiep(); await s.bot.nhan(tin("tin mới")); await p; await s.bot.xong(); eq(s.goiAi.map((x) => x.messages.at(-1).content), ["tin chờ", "tin mới"]); eq(s.toi(STAFF).length, 1);
+}, { db: { botchat: { a: cho({ bat: 5 }).botchat[KHACH], [KHACH]: cho({ n: "tin chờ" }).botchat[KHACH] }, botkh: {}, botst: {} } });
+ca("AI hỏng, không lưu cũng không báo được số: không nói là đã ghi", async (s) => { s.ai = [LOI]; s.guiLoi.add(STAFF); const g = s.db; await s.bot.nhan(tin("sđt 0912345678")); s.ghiHong = true; await s.bot.xong(); eq(s.toi(KHACH), [L.TRA_LOI_KHI_LOI]); eq(g.botkh, {}); });
+ca("xóa khách: bỏ số khỏi lịch sử chat; khách để lại đúng số đó lần nữa thì nhân viên lại nhận tin", async (s) => {
+  s.ai = [luu("mua quần"), noi("Dạ"), luu("mua quần"), noi("Dạ")]; await s.nhan("số em 0912 345 678 nhé, số kia 0987654321"); eq(s.toi(STAFF).length, 1); const [id] = Object.keys(s.db.botkh);
+  eq(await s.bot.xoaKhach("la"), false); eq(await s.bot.xoaKhach(id), true); const d = JSON.stringify(s.db.botchat); ok(!/0912 345 678|0912345678/.test(d), d); ok(d.includes("0987654321")); ok(!s.db.botkh[id]);
+  await s.nhan("gọi em 0912345678"); eq(s.toi(STAFF).length, 2);
+});
+ca("đã trả lời mà database lỗi lúc bỏ tin khỏi hàng chờ: lần quét sau không trả lời lại, không báo thừa", async (s) => {
+  s.ai = [noi("Dạ")]; await s.bot.nhan(tin("Alo")); s.ghiHong = true; await s.bot.xong(); eq(s.toi(KHACH), ["Dạ"]); eq(s.db.botchat[KHACH].cho.length, 1);
+  s.ghiHong = false; await s.bot.chayTiep(); await s.bot.xong(); eq(s.toi(KHACH), ["Dạ"]); eq(s.toi(STAFF), []); eq(s.db.botchat[KHACH].cho, []);
+});

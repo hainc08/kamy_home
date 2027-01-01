@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 01/01/2027
 - Người yêu cầu: chủ dự án
-- Spec đã chốt: Rồi (01/01/2027, `docs/spec/06-he-thong.md` mục 6.14, BR-BCF-18 đến BR-BCF-24)
+- Spec đã chốt: Rồi (01/01/2027, `docs/spec/06-he-thong.md` mục 6.14, BR-BCF-18 đến BR-BCF-25)
 - Trạng thái dev: Chưa merge vào dev
 
 ## Yêu cầu (nguyên văn)
@@ -22,6 +22,15 @@ Lý do: bot Python chạy trên một máy riêng, máy khởi động lại là
 - Thẻ Câu hỏi có **Khách để lại số**: tên, số bấm gọi được, nhu cầu, giờ; xuất Excel; xóa từng khách. Admin, Chủ shop xem.
 - Chủ shop lưu cài đặt là bot dùng ngay ở câu kế tiếp, không còn chờ tải.
 - Cách trả lời khách giữ nguyên như bản Python commit `2613661`.
+
+## Đã kiểm
+
+- `npm test`, pytest bản Python 190/190, ca giao diện `BZ-` 18/18 trên cả giao diện cũ và mới.
+- Hỏi AI thật (Gemini), dữ liệu bịa, 12 kịch bản × 2 lượt: 22/24 đạt. Hai lượt hỏng:
+  - Xin bớt giá: bot gửi nguyên chữ "giá ... là [giá] ạ". Đã chặn bằng code, hỏi lại 3/3 đạt. Bản Python vẫn có lỗi này.
+  - "Ship sang Lào không?": một lượt bot nói luôn "chưa có dịch vụ", không báo nhân viên. Chưa sửa; ghi rõ nơi giao được ở ô Phí giao hàng thì tránh được.
+- Một người soát độc lập xem cả nhánh, tìm ra 6 lỗi quan trọng; đã sửa cả sáu, mỗi lỗi có test.
+- Chưa thử: nhận tin từ Zalo thật (cần app có địa chỉ https, làm sau khi lên dev).
 
 ## Còn lại / ghi chú
 

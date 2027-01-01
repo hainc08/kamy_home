@@ -50,7 +50,7 @@ export function makeBotAi(cfg, { fetch: go = fetch, now = Date.now, sleep = cho,
   async function goiGemini(messages, tools) {
     const tin = await gui("Gemini", cfg.gemini, { model: cfg.gemini.model, messages, tools }, cfSan);
     if (tin) { nghi.gemini = 0; giay = NGHI_IT; Object.assign(ganNhat, { ai: "gemini", loi: "" }); }
-    else if (cfSan()) { nghi.gemini = now() + giay; giay = Math.min(giay * 2, NGHI_NHIEU); }
+    else if (cfSan() && now() >= nghi.gemini) { nghi.gemini = now() + giay; giay = Math.min(giay * 2, NGHI_NHIEU); } // nhiều chat cùng hỏng một lúc thì chỉ tính một lần
     return tin;
   }
 

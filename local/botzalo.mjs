@@ -9,7 +9,7 @@ import { okName } from "./store.mjs";
 import { LoiAI } from "./botai.mjs";
 import * as L from "./botluat.mjs";
 
-const SO_TIN = 20, SO_MA = 50, SO_VONG = 5, SO_CHAT = 4, IM_PHUT = 120, CHO_TOI_DA = 10 * 60e3, GIU_CHAT = 30 * 864e5;
+const SO_TIN = 20, SO_MA = 50, SO_VONG = 5, SO_CHAT = 4, IM_PHUT = 120, CHO_TOI_DA = 10 * 60e3, GIU_TIN = 864e5, GIU_CHAT = 30 * 864e5;
 const KHONG_CHU = "[Khách gửi tin không phải chữ]";
 const SAI_THAM_SO = { ok: false, loi: "Tham số không hợp lệ." };
 
@@ -22,12 +22,20 @@ const chuoi = (s, dai) => (typeof s === "string" ? s : "").slice(0, dai);
 
 /** Tin của Zalo → { chat, id, ten, n: chữ hoặc null, nhom }, null nếu không phải việc của bot. */
 function docTin(sk, staff) {
-  const m = sk?.message, chat = String(m?.chat?.id ?? ""), id = String(m?.message_id ?? ""), kieu = String(m?.chat?.chat_type ?? "").toUpperCase();
+  const m = sk.message, chat = String(m?.chat?.id ?? ""), id = String(m?.message_id ?? ""), kieu = String(m?.chat?.chat_type ?? "").toUpperCase();
   if (!okName(chat) || !id || id.length > 200 || m.from?.is_bot || !["PRIVATE", "GROUP"].includes(kieu)) return null;
   const n = (sk.event_name === "message.text.received" && chuoi(m.text, 4000).trim()) || null, nhom = kieu === "GROUP";
   if (n && laLenh(n) && (!staff || chat !== staff)) return null; // người lạ gửi lệnh
   if (nhom && !n) return null; // không đáp từng ảnh, sticker trong nhóm
   return { chat, id, ten: chuoi(m.from?.display_name, 100) || "Không rõ", n, nhom };
+}
+
+/** Thay đổi để xóa một khách đã để lại số: bỏ bản lưu, che số trong lịch sử chat, quên là đã báo nhân viên. Rỗng nếu không có khách này. */
+export function opsXoaKhach(botkh = {}, botchat = {}, id) {
+  const k = Object.hasOwn(botkh, id) ? botkh[id] : null; if (!k) return [];
+  const ops = [{ kind: "del", c: "botkh", id }], d = Object.hasOwn(botchat, k.chat) ? structuredClone(botchat[k.chat]) : null;
+  if (d) { if (d.so) delete d.so[k.sdt]; for (const x of [...(d.t || []), ...(d.cho || [])]) if (x.n) x.n = L.cheSdt(x.n, k.sdt); ops.push({ kind: "set", c: "botchat", id: k.chat, data: d }); }
+  return ops;
 }
 
 /**
@@ -65,7 +73,7 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
     return true;
   });
   // Ghi lỗi lúc đang trả lời thì vẫn trả lời khách, chỉ thiếu trong lịch sử.
-  const suaNhe = (...a) => sua(...a).catch(() => log("Bot Zalo: chưa ghi được lịch sử chat"));
+  const suaNhe = (...a) => sua(...a).catch(() => { log("Bot Zalo: chưa ghi được lịch sử chat"); return false; });
   const ghiTin = (d, v, n) => d.t.push({ v, n, l: now() });
   const demTin = () => { const x = kho.dem(), d = homNay(); return { kind: "set", c: "botst", id: "ngay", data: { d, n: (x?.d === d ? x.n : 0) + 1 } }; };
 
@@ -168,9 +176,8 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
   async function duPhong(chat, tenKhach, text, nhom, daBao, cauBan) {
     const sdt = L.timSdt(text);
     if (!sdt) return daBao ? L.TRA_LOI_DA_BAO : nhom ? L.TRA_LOI_KHI_LOI_NHOM : cauBan || L.TRA_LOI_KHI_LOI;
-    await luuKhach(chat, tenKhach, sdt, text);
-    if (!daBao) await chuyenNhanVien(chat, tenKhach, `Bot đang lỗi, khách để lại số ${sdt}`);
-    return L.TRA_LOI_DA_CO_SDT;
+    const luu = (await luuKhach(chat, tenKhach, sdt, text)).ok, bao = daBao || (await chuyenNhanVien(chat, tenKhach, `Bot đang lỗi, khách để lại số ${sdt}`)).ok;
+    return luu || bao ? L.TRA_LOI_DA_CO_SDT : nhom ? L.TRA_LOI_KHI_LOI_NHOM : cauBan || L.TRA_LOI_KHI_LOI; // chưa ghi được ở đâu thì đừng nói là đã ghi
   }
 
   /* ---------- xử lý một tin ---------- */
@@ -219,6 +226,7 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
         traLoi = await duPhong(chat, tenKhach, text, nhom, e.daBao, c?.noi.ban);
       }
     } else traLoi = c?.noi.anh || L.TRA_LOI_KHONG_PHAI_CHU;
+    if ((kho.chat(chat)?.im || 0) > now()) return; // nhân viên vừa trả lời lúc AI đang nghĩ
     if (await gui(chat, traLoi)) await suaNhe(chat, (d) => { ghiTin(d, "assistant", traLoi); });
     const ly = lyDoBao.at(-1), cau = lyDoBao.length ? L.cauChuaBiet(text, ly, nhom) : "";
     if (cau) await Promise.resolve(baoCauHoi(cau, ly.startsWith("Bot ") ? "" : ly)).catch(() => log("Bot Zalo: chưa ghi được câu chưa trả lời"));
@@ -231,13 +239,20 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
     if (dangChay >= SO_CHAT) await new Promise((r) => doi.push(r)); else dangChay++;
     try { await fn(); } finally { const r = doi.shift(); if (r) r(); else dangChay--; }
   };
-  const boCho = (chat, id) => suaNhe(chat, (d) => { d.cho = d.cho.filter((x) => x.id !== id); });
+  const daXong = new Set(); // xử lý xong mà chưa xóa được khỏi hàng chờ vì database lỗi: chayTiep() chỉ xóa, không làm lại
+  const boCho = async (chat, id) => { const k = chat + "|" + id; daXong.add(k); if (await suaNhe(chat, (d) => { d.cho = d.cho.filter((x) => x.id !== id); })) daXong.delete(k); };
   const tinHong = (chat, q, vi) => (q.n && laLenh(q.n) ? gui(staff, `${vi}, lệnh này có thể chưa chạy: ${q.n.slice(0, 200)}`) : chuyenNhanVien(chat, q.ten, `${vi}, tin này có thể chưa được trả lời: ${q.n?.slice(0, 300) || KHONG_CHU}`));
+  /** Tin không trả lời được: báo nhân viên, không báo được thì nhắn khách xin số. Cả hai đều hỏng thì giữ trong hàng chờ, chayTiep() lần sau làm lại; quá một ngày thì bỏ. */
+  async function boDo(chat, q, vi) {
+    const xong = (await tinHong(chat, q, vi)).ok ?? true;
+    if (xong || now() - q.luc > GIU_TIN || (!(q.n && laLenh(q.n)) && (await gui(chat, q.nhom ? L.TRA_LOI_KHI_LOI_NHOM : L.TRA_LOI_KHI_LOI)))) return boCho(chat, q.id);
+    log("Bot Zalo: một tin chưa trả lời, chưa báo được ai, giữ lại để thử sau");
+  }
   function vaoHang(chat, q) {
     dangCo.add(chat + "|" + q.id);
     const p = (theoChat.get(chat) || Promise.resolve()).then(() => luot(async () => {
       try { await suaNhe(chat, (d) => { const x = d.cho.find((y) => y.id === q.id); if (x) x.bat = now(); }); await xuLy(chat, q); }
-      catch (e) { log(`Bot Zalo: lỗi khi xử lý tin, ${e?.name}`); await tinHong(chat, q, "Bot gặp lỗi"); } // một tin lỗi không được làm bot dừng
+      catch (e) { log(`Bot Zalo: lỗi khi xử lý tin, ${e?.name}`); return boDo(chat, q, "Bot gặp lỗi"); } // một tin lỗi không được làm bot dừng
       await boCho(chat, q.id);
     })).catch((e) => log(`Bot Zalo: ${e?.name}`)).finally(() => { dangCo.delete(chat + "|" + q.id); if (theoChat.get(chat) === p) theoChat.delete(chat); });
     theoChat.set(chat, p);
@@ -247,21 +262,27 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
     goi,
     /** Nhận một tin Zalo đẩy tới: ghi vào hàng chờ rồi trả ngay. false: tin trùng hoặc không phải việc của bot. Ghi lỗi thì ném. */
     async nhan(sk) {
+      sk = sk?.result?.message ? sk.result : sk; // Zalo có chỗ ghi tin nằm trong result, có chỗ không
+      if (!sk?.message) { log("Bot Zalo: nhận tin không đúng khuôn"); return false; }
       const t = docTin(sk, staff); if (!t) return false;
       const { chat, ...x } = t, q = { ...x, luc: now(), bat: 0 };
       const duoc = await sua(chat, (d) => { if (d.da.includes(q.id)) return false; d.da.push(q.id); d.cho.push(q); dangCo.add(chat + "|" + q.id); }).catch((e) => { dangCo.delete(chat + "|" + q.id); throw e; });
       if (duoc) vaoHang(chat, q);
       return duoc;
     },
-    /** Gọi một lần lúc server vừa chạy. Tin đã bắt đầu trả lời hoặc quá cũ thì báo nhân viên: trả lời lại có thể thành hai câu. */
+    /** Gọi lúc server vừa chạy và vài phút một lần. Tin đã bắt đầu trả lời hoặc quá cũ thì báo nhân viên: trả lời lại có thể thành hai câu. */
     async chayTiep() {
+      const bo = [];
       for (const [chat, d] of kho.dsChat()) for (const q of d.cho || []) {
         if (dangCo.has(chat + "|" + q.id)) continue;
+        if (daXong.has(chat + "|" + q.id)) { boCho(chat, q.id); continue; }
         if (!q.bat && now() - q.luc <= CHO_TOI_DA) { vaoHang(chat, q); continue; }
-        dangCo.add(chat + "|" + q.id);
-        await tinHong(chat, q, "Máy chủ vừa khởi động lại"); await boCho(chat, q.id);
+        dangCo.add(chat + "|" + q.id); bo.push([chat, q]);
       }
+      for (const [chat, q] of bo) { await boDo(chat, q, "Máy chủ vừa khởi động lại"); dangCo.delete(chat + "|" + q.id); }
     },
+    /** false nếu không có khách này. */
+    xoaKhach: (id) => xep(async () => { const ops = opsXoaKhach(Object.fromEntries([[id, kho.khach(id)]].filter(([, k]) => k)), Object.fromEntries(kho.dsChat()), id); if (ops.length) await kho.ghi(ops); return !!ops.length; }),
     /** Chờ hết việc đang chạy. */
     async xong() { while (theoChat.size) await Promise.all(theoChat.values()); await hang; },
     /** Bỏ chat lâu không nhắn. */
