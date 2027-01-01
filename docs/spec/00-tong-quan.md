@@ -398,3 +398,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-114 | Sao lưu 30 ngày, khôi phục và xóa toàn bộ cần mật khẩu 3 lần, xóa công nợ về 0, bỏ ô Hỏi AI ở Báo cáo | `02` mục 2.3a, `06` mục 6.6, BR-GM-29 |
 | CR-115 | Việc đang chờ thành từng dòng tin ở Bàn giao | `06` mục 6.4, BR-GM-30 |
 | CR-116 | Trang chủ, tìm kiếm của chi nhánh giống cửa hàng chính | `04` mục 4.1d |
+| CR-117 | Bán vải: sửa giá phiếu nhập đã có cây bán | `06` mục 6.16 |

@@ -301,6 +301,13 @@
     if (r && r.ok) return;
     throw err(b.error || "unavailable", MSG[b.error] || "Không lưu được, kiểm tra mạng rồi thử lại");
   };
+  /** Sửa giá phiếu nhập đã có cây bán (CR-117). thu: chỉ hỏi thay đổi, chưa lưu. Trả { no, phieu, gia, lai?, ton? }. */
+  const giaNhap = async (args) => {
+    const r = await fetch401(() => fetch(BASE + "/api/gianhap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(args) }));
+    const b = r ? await r.json().catch(() => ({})) : {};
+    if (r && r.ok) return b.tom;
+    throw err(b.error || "unavailable", MSG[b.error] || "Không lưu được, kiểm tra mạng rồi thử lại");
+  };
   const deliv = (id, act, args) => step("deliv", id, act, args), cut = (id, act, args) => step("cut", id, act, args);
 
   /* ---------- user ---------- */
@@ -380,7 +387,7 @@
   /** Ngắt kết nối nhận dữ liệu (trang bị ẩn), hoặc nối lại và nhận toàn bộ bản mới. */
   const live = (on) => { if (paused === !on) return; paused = !on; connect(); };
   window.claude = {
-    accounts, deliv, delivForm, chatClean, cut, live, left, sync: connect,
+    accounts, deliv, delivForm, chatClean, cut, live, left, giaNhap, sync: connect,
     use: async (name) => {
       if (name === "db" || name === "user" || name === "assets") await ready;
       return services[name] ?? null;

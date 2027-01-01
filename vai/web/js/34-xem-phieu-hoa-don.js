@@ -88,7 +88,7 @@ async function cancelSlip(id,m,silent){if(!need())return false;
 /* EDITID = id phiếu cũ, EDITT = loại phiếu đang sửa */
 let EDITNO='',EDITID='',EDITT='',BEDIT=null;var EDITIMG=[];
 async function editSlip(id,m){if(!need())return;const T=m.type;
- if(T==='out'&&!R('b_out'))return;if(T==='in'&&!R('n_in'))return;if(T==='ret'&&!R('n_ret'))return;const offs=offSlip(m);
+ if(T==='out'&&!R('b_out'))return;if(T==='in'&&!R('n_in'))return;if(T==='ret'&&!R('n_ret'))return;if(T==='in'&&gnUsed(MV.find(x=>x.id===id)||m))return gnOpen(id);const offs=offSlip(m);
  if(!await gate(`Sửa phiếu <b>${esc(m.no)}</b>?${ctWarn(id)} Phiếu mở ra với đầy đủ thông tin để bạn sửa. Kho, công nợ chỉ đổi khi bạn bấm lưu; bỏ dở thì phiếu cũ giữ nguyên.${offs.length?' <b>'+esc(offSoon(offs))+'</b>':''}${clNote(m.at)}`,'Mở để sửa'))return;const t0=Date.now();m=MV.find(x=>x.id===id)||m;if(!await cancelSlip(id,m,'thu'))return;if(EDITNO)editDrop();
  /* tiền cọc không tính vào 'Khách đưa': phiếu sửa gắn lại đúng phần giữ hàng và cọc cũ (LT-005) */
  const hold=T==='out'?Object.keys(H).find(k=>H[k].move===id)||'':'',spays=PY.filter(y=>y.move===id&&y.ship),pays=PY.filter(y=>y.move===id&&!y.exp&&!y.ship&&!y.hold),paid=pays.reduce((a,y)=>a+(+y.amount||0),0),meth=pays[0]?.method||'cash',xs=EX.filter(x=>x.move===id).map(x=>({...x,paid:PY.some(y=>y.exp===x.id)}));

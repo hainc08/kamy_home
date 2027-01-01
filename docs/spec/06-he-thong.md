@@ -311,5 +311,5 @@ API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cau
 - Bấm Sửa phiếu thì phiếu cũ còn nguyên trong sổ; kho, công nợ, quỹ chưa đổi. Chỉ màn đang sửa trên máy đó tính kho như thể phiếu cũ đã rút.
 - Bấm lưu: hiện một câu nêu thay đổi, xác nhận thì hủy phiếu cũ rồi ghi phiếu mới. Mất mạng đúng giữa hai bước thì phiếu cũ nằm ở mục đang sửa dở, sửa tiếp hoặc đưa về như cũ.
 - Máy khác vừa sửa, hủy phiếu đó: báo và không lưu.
-- Phiếu nhập có cây đã bán hoặc đã kiểm kho thì không sửa được.
+- Phiếu nhập có cây đã bán, chuyển hoặc kiểm kho thì chỉ sửa được giá, tỷ giá, cước (CR-117). Giá vốn của cây và của mọi phiếu đã dùng cây tính lại cùng lúc, ở mọi chi nhánh; lãi đổi ở ngày của phiếu bán. Tiền phiếu tăng thêm = lãi giảm + vốn hàng còn và hàng đang chuyển tăng. Vải khách đã trả lại giữ giá vốn lúc trả. Cước thấp hơn số đã trả nhà xe thì không lưu (409 `ship-paid`). Cần `n_in`, `d_cancel` và mật mã.
 - Khách, nhà cung cấp còn nợ, kể cả nợ đầu kỳ, thì không xóa được; server trả 409 `partner-owes` khi còn nợ đầu kỳ.

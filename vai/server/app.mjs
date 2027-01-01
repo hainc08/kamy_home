@@ -19,6 +19,7 @@ import { intoClosed, holdBroken, badData } from "./an-toan.mjs";
 import { makeDeliv, selfDeliv, delivForm, stepDeliv, closeDeliv, freeCrew, delivOpen, workView, delivNews } from "./giao.mjs";
 import { planCut, stepCut, cancelCut, reviveCut, finishCut, freeCutter, cutOpen, sameCut, cutView } from "./cat.mjs";
 import { stockView, isFabImg } from "./xem-kho.mjs";
+import { suaGia } from "./gia-nhap.mjs";
 import { USERNAME, cleanUsername, cleanRights, checkInput, checkPassword, canManage, needsEmail, isMemberRole, hasAccounts, isWorker as workerRole, newPassword, samePassword, adminFromEnv } from "./tai-khoan.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -418,6 +419,20 @@ async function applyOps(u, ops, origin) {
   if (r.ok && LUONG && ops.some((o) => o.raw)) luongSau(); // khôi phục bản sao lưu cũ: chuyển danh sách lương
   return r.ok && Object.keys(d).length ? { ...r, d } : r;
 }
+/** Sửa giá phiếu nhập đã có cây bán (CR-117): giá vốn các phiếu đã dùng cây tính lại cùng một gói. `b.thu`: chỉ tính, không ghi. */
+async function giaNhap(u, b) {
+  const w = rightsOf(db, u);
+  if (!w.member || !w.rights.n_in || !w.rights.d_cancel) return { status: 403, error: "permission-denied" };
+  if (!okName(b.id)) return { status: 400, error: "invalid-argument" };
+  const { error, ops, tom } = suaGia(db, b.id, b);
+  if (error) return { status: error === "invalid-argument" ? 400 : 409, error };
+  const { lai, ton, ...it } = tom, ra = w.rights.k_cost ? tom : it; // lãi, vốn chỉ trả cho người xem được giá vốn
+  if (b.thu) return { status: 200, ok: true, tom: ra };
+  if (!w.admin && !(pinUntil.get(u.uid) > Date.now())) return { status: 403, error: "pin-required" };
+  const m = db.moves[b.id], so = (n) => Math.round(n).toLocaleString("vi-VN"), what = `Sửa giá phiếu nhập ${m.no} · ${tom.gia.map((x) => `${db.fabrics?.[x.fab]?.code || "?"} ${so(x.cu)} → ${so(x.moi)} đ`).join(", ")} · tiền phiếu ${so(+m.total || 0)} → ${so(ops[0].data.total)} đ${tom.phieu ? ` · tính lại giá vốn ${tom.phieu} phiếu bán` : ""}`;
+  const r = await commit(u, [...ops, set("logs", newId(), { act: "edit", what, ref: b.id, at: Date.now(), by: u.name })]);
+  return r.ok ? { status: 200, ok: true, tom: ra } : { status: r.status, error: r.error };
+}
 /* ---------- chấm công, lương (CR-079): luật do Kamyhome truyền vào ---------- */
 async function luongApi(u, b) {
   const w = rightsOf(db, u);
@@ -788,6 +803,10 @@ async function handle(req, res) {
     }
     if (LUONG && req.method === "POST" && p === "/api/luong") {
       const b = await jsonBody(req), { status, ...out } = await inTurn(async () => { const now = who(req); return now ? luongApi(now, isObj(b) ? b : {}) : EXPIRED; });
+      return send(res, status, out);
+    }
+    if (req.method === "POST" && p === "/api/gianhap") {
+      const b = await jsonBody(req), { status, ...out } = await inTurn(async () => { const now = who(req); return now ? giaNhap(now, isObj(b) ? b : {}) : EXPIRED; });
       return send(res, status, out);
     }
     if (req.method === "POST" && p === "/api/left") { // số mét mới nhất của các cây sắp bán (CR-041)

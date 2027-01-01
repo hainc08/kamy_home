@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 972 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 976 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1035,6 +1035,17 @@ File `test/ui/z-giacn.mjs`, 18 ca.
 | GCN-02 | Yêu cầu 45 | Cao | Mở hộp giá rồi lưu mà không đổi: chi nhánh vẫn theo giá cửa hàng chính | Q1 chưa có giá riêng | Sửa giá bán → Lưu ngay; rồi đặt 180.000; rồi gõ lại 200.000 | Không tạo giá riêng; gõ lại đúng giá mặc định thì bỏ giá riêng, sau này cửa hàng chính đổi giá thì Q1 theo |
 | GCN-03 | Yêu cầu 45 | Cao | Admin đứng trong chi nhánh cũng chỉ sửa giá; cửa hàng chính vẫn sửa mã như cũ | Admin | Mở AO-01 trong Q1, rồi mở AO-01 ở Kho | Trong Q1 là Sửa giá bán; ở Kho vẫn có Sửa mã, màu, size, ảnh |
 | GCN-04 | Yêu cầu 45 | Cao | Nhân viên chi nhánh gọi thẳng form sửa mã (qua AI, bản nháp): vẫn ra hộp giá; không có quyền đổi giá thì không có nút, server chặn | Nhân viên Q1 | Mở form sửa mã bằng đường khác; gửi thẳng lệnh sửa mã, sửa giá | Hộp giá thay cho form; server trả 403 |
+
+## Bán vải: sửa giá phiếu nhập đã có cây bán, lãi các phiếu đã bán tính lại theo (CR-117, docs/spec/06 mục 6.16)
+
+File `test/ui/z-gianhapvai.mjs`, 4 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| GNV-01a | CR-117 | Cao | Bán vải: sửa giá phiếu nhập đã có cây bán, lãi và nợ tính lại (giao diện cũ, điện thoại) | N1 nhập 50 m giá 40.000; đã bán 30 m giá 60.000 | Mở N1, Sửa phiếu, gõ giá 50.000, Lưu, xem câu báo, Thôi; Lưu lại, nhập mật mã | Thôi thì không đổi gì. Lưu: nợ 2.500.000, lãi gộp 600.000 → 300.000, còn 20 m vốn 1.000.000 |
+| GNV-01b | CR-117 | Cao | Bán vải: sửa giá phiếu nhập đã có cây bán, lãi và nợ tính lại (giao diện mới, máy tính) | N1 nhập 50 m giá 40.000; đã bán 30 m giá 60.000 | Mở N1, Sửa phiếu, gõ giá 50.000, Lưu, xem câu báo, Thôi; Lưu lại, nhập mật mã | Thôi thì không đổi gì. Lưu: nợ 2.500.000, lãi gộp 600.000 → 300.000, còn 20 m vốn 1.000.000 |
+| GNV-02 | CR-117 | Cao | Bán vải: đổi sang giá tệ có cước; ô tiền gõ gọn theo nghìn khi bật Bớt 3 số cuối | Bật Bớt 3 số cuối; N1 đã bán một phần | Giá tệ 12,5, tỷ giá 3.600, cước gõ 250 | Cước là 250.000, tổng 2.500.000, giá vốn 50.000 |
+| GNV-03 | CR-117 | Cao | Bán vải: phiếu nhập chưa bán cây nào vẫn sửa đủ thông tin như trước | N1 còn nguyên | Sửa phiếu, nhập mật mã | Mở màn Nhập điền sẵn, không phải màn chỉ sửa giá |
 
 ## Hai giao diện trong một app: Sản xuất quần áo / bán hàng và Bán vải (CR-037)
 
