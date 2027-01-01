@@ -119,6 +119,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-110](2027-01-01-don-hang-theo-noi.md) | 01/01/2027 | Đơn hàng tách Cửa hàng chính, Chi nhánh, Xưởng | Đã làm |
 | [CR-111](2027-01-01-ban-nvl-vai-theo-don-vi.md) | 01/01/2027 | Mục 85: bán NVL, vải theo đơn vị tự chọn, có đơn giá | Đã làm |
 | [CR-112](2027-01-01-anh-khi-bam.md) | 01/01/2027 | Mục 84: ảnh hàng chỉ tải khi bấm | Đã làm |
+| [CR-113](2027-01-01-go-tien-theo-nghin.md) | 01/01/2027 | Bật bớt 3 số cuối thì gõ tiền theo nghìn | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -184,6 +185,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-110 | Đã merge vào dev — commit ca8c9b5, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-111 | Đã merge vào dev — commit d45d81c, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-112 | Đã merge vào dev — commit d45d81c, ngày 01/01/2027 |
+| Chưa xếp đợt | CR-113 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

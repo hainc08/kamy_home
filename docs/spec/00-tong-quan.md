@@ -394,3 +394,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-110 | Đơn hàng tách Cửa hàng chính, Chi nhánh, Xưởng | `01` mục 1.7 |
 | CR-111 | Bán NVL, vải theo đơn vị tự chọn, có đơn giá | `02` (BR-KH-10) |
 | CR-112 | Ảnh hàng chỉ tải khi bấm | `06` (BR-GM-28) |
+| CR-113 | Bật bớt 3 số cuối thì gõ tiền theo nghìn | `06` mục 6.15 |

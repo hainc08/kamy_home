@@ -284,12 +284,14 @@ Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa 
 
 API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và mã băm nội dung, trả 304 khi chưa đổi; `soDo` nằm ngang hàng `v`, `data`), `POST /api/bot/trangthai`, `POST /api/bot/cauhoi` (`h` câu khách hỏi, `ly` lý do bot ghi).
 
-## 6.15 Hiện tiền gọn (CR-100)
+## 6.15 Hiện và gõ tiền gọn (CR-100, CR-113)
 
 - Công tắc `settings/app.money3` ở Cài đặt, mục Chỉnh hiển thị số tiền. Admin, Chủ shop đổi, áp cho mọi máy và mọi chi nhánh.
 - Bật: số tiền từ 1.000 đ hiện theo nghìn kèm chữ "k" (1.250.000 đ thành 1.250k). Số lẻ dưới 1 triệu giữ một số lẻ, từ 1 triệu làm tròn đến nghìn.
-- Chỉ đổi chữ đang hiện, không đổi số liệu. Ô nhập, hộp hỏi xác nhận, thông báo, tin bàn giao, lịch sử chỉnh sửa, tem, bản in, PDF, Excel ghi số đầy đủ.
+- Chỉ đổi chữ đang hiện, không đổi số liệu. Hộp hỏi xác nhận, thông báo, tin bàn giao, lịch sử chỉnh sửa, tem, bản in, PDF, Excel ghi số đầy đủ.
 - Phần Bán vải có công tắc riêng (CR-105): `settings/shop.money3` trong dữ liệu vải, ở Cài đặt cửa hàng, bấm Lưu để áp dụng, cùng cách rút gọn.
+- Bật thì ô nhập tiền đồng gõ theo nghìn, có chữ "k" ở cuối ô (CR-113): 150 là 150.000, 45,5 là 45.500, tối đa ba số lẻ. Số lưu xuống là số đầy đủ. Từ 10 triệu, dưới ô hiện số đầy đủ. Dán số có nhóm nghìn hoặc chữ "đ" thì hiểu là số đầy đủ.
+- Ô giá tệ, tỷ giá, số lượng, mét, yard, kg, %, ngày công không đổi. Ô chọn được đồng hoặc tệ thì theo loại tiền đang chọn.
 
 ### 6.16 Bán vải: sửa phiếu (CR-107)
 

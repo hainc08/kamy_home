@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 944 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 949 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1146,7 +1146,7 @@ File `test/ui/z-luong.mjs`, 18 ca.
 
 ## Bán vải: chấm công, lương theo tháng, thanh toán từng khoản chi phí (CR-079)
 
-File `test/ui/z-luongvai.mjs`, 12 ca.
+File `test/ui/z-luongvai.mjs`, 13 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1162,6 +1162,7 @@ File `test/ui/z-luongvai.mjs`, 12 ca.
 | LV-10 | CR-079 | Vừa | Bán vải: ghi nhiều khoản một lần để Chưa trả; ghi lương ngoài bảng lương thì hỏi trước | Có Lan trong danh sách nhân viên | Ghi nhiều khoản, chọn Chưa trả; mở Ghi chi phí, chọn Lương | Các khoản chưa trả, quỹ chưa trừ; loại Lương có nút mở bảng lương |
 | LV-11 | CR-087 | Cao | Bán vải: báo cáo tháng có dòng đỏ khi chưa trả đủ lương, trả xong thì mất | Lan lương 9.000.000, tháng này chưa trả | Mở Báo cáo; mở bảng lương từ dòng nhắc, trả Lan; mở lại Báo cáo | Có dòng nhắc rồi mất |
 | LV-12 | CR-105 | Cao | Bán vải: bật bớt 3 số cuối thì tiền hiện gọn, ô nhập, bản in giữ đủ số; tắt thì về như cũ | Khoản chi 1.250.000 | Cài đặt → Bớt 3 số cuối → Lưu; xem chi phí; tải lại; tắt | 1.250k; tải lại vẫn gọn; tắt thì 1.250.000 đ; bên Quần áo không đổi |
+| LV-13 | CR-113 | Cao | Bán vải: bật bớt 3 số cuối thì gõ 150 là 150.000; 45k, 2tr vẫn hiểu; giá tệ, tỷ giá, mét không đổi | Bán vải đã bật công tắc | Ghi chi phí gõ 150, 45k, 2tr; mở Nhập vải, xem ô giá tệ, tỷ giá, mét, cước | 150.000, 45.000, 2.000.000; ô tệ, tỷ giá, mét không có k |
 
 ## CR-059: màn chờ lúc mở app
 
@@ -1363,15 +1364,19 @@ File `test/ui/z-socai.mjs`, 0 ca.
 
 ## CR-100: công tắc bớt 3 số cuối của tiền, chỉ đổi chữ đang hiện
 
-File `test/ui/z-sotien.mjs`, 5 ca.
+File `test/ui/z-sotien.mjs`, 9 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
 | ST-01a | CR-100 | Cao | Bật bớt 3 số cuối: không màn nào còn số tiền dài; tắt thì chữ về đúng như trước (cũ) | Shop có đủ mua bán, sản xuất, vải, chi nhánh | Quét mọi màn khi tắt, bật, tắt lại | Bật: chỉ còn dạng k; tắt: y như đầu |
 | ST-01b | CR-100 | Cao | Bật bớt 3 số cuối: không màn nào còn số tiền dài; tắt thì chữ về đúng như trước (moi) | Shop có đủ mua bán, sản xuất, vải, chi nhánh | Quét mọi màn khi tắt, bật, tắt lại | Bật: chỉ còn dạng k; tắt: y như đầu |
 | ST-02 | CR-100 | Cao | Bật rồi: Excel, PDF, tem vẫn ghi số đầy đủ; xuất xong màn hình lại gọn | Đã bật bớt 3 số cuối | Đơn hàng: xuất Excel; Báo cáo: xuất PDF; dựng tem | File ghi đủ số, màn hình vẫn dạng k |
-| ST-03 | CR-100 | Cao | Bật rồi bán hàng: tiền ghi xuống, công nợ, nhật ký giống hệt lúc tắt; hộp hỏi xác nhận ghi số đầy đủ | Cùng một phiếu bán, một lần tắt một lần bật | Bán 3 cái 200.000, trả 500.000, hai lần | Hai phiếu như nhau, chỉ khác chữ trên màn hình |
+| ST-03 | CR-100 | Cao | Bật rồi bán hàng: tiền ghi xuống, công nợ, nhật ký giống hệt lúc tắt; hộp hỏi xác nhận ghi số đầy đủ | Cùng một phiếu bán, một lần tắt một lần bật | Bán 3 cái 200.000, trả 500.000, hai lần; lúc bật gõ 200 và 500 | Hai phiếu như nhau, chỉ khác chữ trên màn hình |
 | ST-04 | CR-100 | Cao | Bật ở Cài đặt, lưu: tài khoản chi nhánh thấy ngay; bấm lại thì hiện đủ; nhân viên không đổi được | Chủ shop và tài khoản chi nhánh cùng mở app | Chủ shop bật, rồi tắt | Máy chi nhánh đổi theo, không cần tải lại |
+| ST-05 | CR-113 | Cao | Bật bớt 3 số cuối: gõ giá 150 là 150.000, có chữ k; gõ lẻ, xóa lùi, gõ nhiều số đều đúng; phiếu ghi đủ số; sửa phiếu cũ mở đúng giá | Đã bật bớt 3 số cuối | Bán 3 cái: gõ giá, gõ tiền trả bằng bàn phím; lưu; mở sửa; tắt công tắc | Giá 150.000, trả 300.500; sửa thấy đúng giá; tắt thì ô hiện đủ số |
+| ST-06 | CR-113 | Cao | Bật rồi nhập vải: giá tệ, tỷ giá, số mét, số kg gõ như cũ; cước, tiền trả gõ theo nghìn; đổi tệ sang đồng thì ô giá đổi theo | Đã bật, có vải V1 | Giá 12 tệ × 3550, cước 20 kg × 25k; đổi sang đồng, gõ 45 | Giá 12 tệ giữ nguyên; cước 500.000; giá đồng 45.000 |
+| ST-07 | CR-113 | Cao | Bật rồi sửa mã hàng, ghi chi phí: ô có sẵn số mở ra đúng, lưu lại không đổi; dán số đầy đủ thì hiểu là số đầy đủ | AO-01 giá lẻ 185.500 | Mở sửa mã, lưu không đổi; gõ giá 200; dán 1.250.000 đ vào ô tiền | Giữ 185.500; rồi 200.000; dán ra 1.250.000 |
+| ST-08 | CR-113 | Cao | Tắt bớt 3 số cuối: ô tiền gõ đủ số như cũ, không có chữ k | Chưa bật | Bán, gõ giá 150000 | 150.000, không có k |
 
 ## CR-101: sửa phiếu báo cắt đã lưu bằng chính màn báo cắt
 
