@@ -1,6 +1,6 @@
 // Bán lại vải, NVL cho khách, công nợ chung với hàng thành phẩm (CR-102). Hàm thuần: server.mjs dùng, và chép vào đầu /kamy-banvl.js nên không import.
 // Trên phiếu matmv: xr {kind:"sell", to, partner, amount, paid, method}. Có partner thì tiền thu là phiếu thu "ms-<phiếu>" ở payments, không tính từ xr nữa.
-// Bản tóm tắt msell/<phiếu> (không giá vốn) gửi cho mọi người xem được công nợ khách, kể cả người không có quyền xem vải, NVL.
+// Bản tóm tắt msell/<phiếu> (không giá vốn; sq, su, sp là số lượng, đơn vị, đơn giá lúc bán) gửi cho mọi người xem được công nợ khách, kể cả người không có quyền xem vải, NVL.
 const bvS = (x) => (x && x.type === "use" && x.status !== "deleted" && x.xr?.kind === "sell" ? x.xr : null), bvJ = (x) => JSON.stringify(x ?? 0), bvR = (v) => Math.round(+v || 0);
 
 // Câu báo lỗi, "" nếu được. Chỉ xét phần vừa đổi. dung(khách): khách dùng được ở cửa hàng chính.
@@ -16,7 +16,7 @@ export function bvBad(db, prev, next, dung = () => true) {
 
 export function bvDoc(db, x) {
   const s = bvS(x); if (!s?.partner) return null;
-  return { partner: s.partner, amount: bvR(s.amount), at: x.at || 0, by: x.by || "", byName: x.byName || "", note: x.note || "", lines: (x.lines || []).map((l) => { const m = db.mats?.[l.mat] || {}; return { code: m.code || "?", name: m.name || "", unit: m.unit || "", qty: +l.qty || 0, fab: !!m.fab, ...(l.color ? { color: l.color } : {}) }; }) };
+  return { partner: s.partner, amount: bvR(s.amount), at: x.at || 0, by: x.by || "", byName: x.byName || "", note: x.note || "", lines: (x.lines || []).map((l) => { const m = db.mats?.[l.mat] || {}; return { code: m.code || "?", name: m.name || "", unit: m.unit || "", qty: +l.qty || 0, fab: !!m.fab, ...(l.color ? { color: l.color } : {}), ...(l.sq > 0 && l.su ? { sq: +l.sq, su: String(l.su), ...(l.sp > 0 ? { sp: +l.sp } : {}) } : {}) }; }) };
 }
 
 // Ghi kèm khi phiếu matmv đổi. bulk (nạp sao lưu): phiếu thu đã nằm trong bản sao lưu nên không sinh lại.

@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 937 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 944 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -587,6 +587,16 @@ File `test/ui/z-am.mjs`, 4 ca.
 | AM-01ma | CR-083 | Cao | Tồn âm: số âm màu đỏ ở kho, chi tiết mã, phiếu bán, chi nhánh (giao diện mới, pc) | AO-01: Đen S −3, Đen M 1, Trắng SL tổng −4; chi nhánh âm Đen S | Mở Kho, chi tiết mã, phiếu bán, mã ở chi nhánh | Ô âm hiện −3, −4 màu đỏ; tổng −6 màu đỏ |
 | AM-01mb | CR-083 | Cao | Tồn âm: số âm màu đỏ ở kho, chi tiết mã, phiếu bán, chi nhánh (giao diện mới, phone) | AO-01: Đen S −3, Đen M 1, Trắng SL tổng −4; chi nhánh âm Đen S | Mở Kho, chi tiết mã, phiếu bán, mã ở chi nhánh | Ô âm hiện −3, −4 màu đỏ; tổng −6 màu đỏ |
 
+## CR-112: ảnh chỉ tải khi bấm; Hàng bán nhiều, bán ít đóng sẵn
+
+File `test/ui/z-anh.mjs`, 3 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| ANH-01a | CR-112 | Cao | Danh mục và báo cáo không tải ảnh sẵn, bấm mới hiện (giao diện cũ, điện thoại) | Hai mã có ảnh, một mã không ảnh | Mở Kho; bấm ô Ảnh; vẽ lại; bấm vào mã; mở Báo cáo; bấm Hàng bán nhiều, bán ít; thu gọn | Chưa bấm thì không có lượt tải ảnh nào; bấm ô Ảnh chỉ mã đó hiện; chi tiết mã có ảnh; danh sách báo cáo chỉ vẽ khi mở |
+| ANH-01b | CR-112 | Cao | Danh mục và báo cáo không tải ảnh sẵn, bấm mới hiện (giao diện mới, điện thoại) | Hai mã có ảnh, một mã không ảnh | Mở Kho; bấm ô Ảnh; vẽ lại; bấm vào mã; mở Báo cáo; bấm Hàng bán nhiều, bán ít; thu gọn | Chưa bấm thì không có lượt tải ảnh nào; bấm ô Ảnh chỉ mã đó hiện; chi tiết mã có ảnh; danh sách báo cáo chỉ vẽ khi mở |
+| ANH-01c | CR-112 | Cao | Danh mục và báo cáo không tải ảnh sẵn, bấm mới hiện (giao diện mới, máy tính) | Hai mã có ảnh, một mã không ảnh | Mở Kho; bấm ô Ảnh; vẽ lại; bấm vào mã; mở Báo cáo; bấm Hàng bán nhiều, bán ít; thu gọn | Chưa bấm thì không có lượt tải ảnh nào; bấm ô Ảnh chỉ mã đó hiện; chi tiết mã có ảnh; danh sách báo cáo chỉ vẽ khi mở |
+
 ## Ẩn phần sản xuất, vải, nguyên vật liệu cho shop chỉ mua bán (CR-075)
 
 File `test/ui/z-anmuc.mjs`, 22 ca.
@@ -631,7 +641,7 @@ File `test/ui/z-banphim.mjs`, 6 ca.
 
 ## CR-102: bán lại vải, NVL cho khách, công nợ gộp chung với hàng thành phẩm
 
-File `test/ui/z-banvl.mjs`, 13 ca.
+File `test/ui/z-banvl.mjs`, 17 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -648,6 +658,10 @@ File `test/ui/z-banvl.mjs`, 13 ca.
 | BVL-02b | CR-102 | Cao | Bán vải theo cây ghi nợ; sổ khách, Trang chủ, màn Mua bán vải (giao diện mới) | Hai cây vải Đen 60 m, 50 m giá 40.000 | Bán cây 60 m giá 3 triệu cho Chị Lan, trả 1 triệu; mở sổ khách; mở Mua bán vải | Khách nợ 2 triệu, sổ có dòng Bán vải; báo cáo bán 3 triệu, vốn 2,4 triệu, lãi 600k |
 | BVL-03 | CR-102 | Cao | Nhân viên không xem được vải, NVL vẫn thấy đúng số nợ của khách, không nhận giá vốn | Chị Lan mua vải 3 triệu trả 1 triệu | Nhân viên bán hàng (không quyền NVL) mở Chị Lan | Nợ 2 triệu; bản tóm tắt không có giá vốn; bấm dòng bán vải thì báo chưa được cấp quyền |
 | BVL-04 | CR-106 | Cao | Sửa tiền, đổi khách, sửa số trả ngay trực tiếp trên phiếu bán NVL đã lưu; tồn và giá vốn giữ nguyên | Bán 5 cuộn chỉ cho k1 150k trả 50k | Sửa thành 180k trả 60k; đổi sang khách k2 trả đủ; đổi thành người qua đường; ghi nợ không chọn khách | Quỹ, nợ từng khách, lãi đổi đúng số; bán nợ mà không có khách thì không lưu |
+| BVL-05a | CR-111 | Cao | Bán NVL theo đơn vị mua, đơn giá từng dòng, tạo khách kèm số điện thoại (giao diện cũ) | Thun mua theo cuộn 100 m, tồn 1.000 m, giá vốn 1.500 đ/m; cúc đếm theo cái | Bán 3 cuộn giá 200.000 và 10 cái cúc giá 500 cho khách mới; xem phiếu; sửa còn 2 cuộn | Tồn trừ 300 m; tiền bán 605.000; giá vốn không đổi cách tính; phiếu ghi cuộn và đơn giá; khách có số điện thoại |
+| BVL-05b | CR-111 | Cao | Bán NVL theo đơn vị mua, đơn giá từng dòng, tạo khách kèm số điện thoại (giao diện mới) | Thun mua theo cuộn 100 m, tồn 1.000 m, giá vốn 1.500 đ/m; cúc đếm theo cái | Bán 3 cuộn giá 200.000 và 10 cái cúc giá 500 cho khách mới; xem phiếu; sửa còn 2 cuộn | Tồn trừ 300 m; tiền bán 605.000; giá vốn không đổi cách tính; phiếu ghi cuộn và đơn giá; khách có số điện thoại |
+| BVL-06 | CR-111 | Cao | Đơn vị khác tự đặt, tắt đơn giá, xuất dùng và trả nhà cung cấp theo đơn vị mua, thiếu hàng thì chặn | Thun tồn 1.000 m, cuộn 100 m | Bán 2 bó, mỗi bó 20 m; bỏ tích đơn giá; bán 11 cuộn; xuất dùng 1 cuộn; trả nhà cung cấp 2 cuộn giá 140.000 | Quy đổi đúng ra mét; thiếu quy đổi hoặc thiếu hàng thì không lưu; nợ nhà cung cấp giảm 280.000 |
+| BVL-07 | CR-111 | Cao | Bán vải: đơn giá theo yard, mét hoặc cây, tiền tự nhân, số mét trừ kho giữ nguyên | Hai cây Kaki 50 yard, 40 yard | Tích cây 50 yard, giá 60.000 mỗi yard; đổi sang mét, sang cây; gõ tay tổng tiền; lưu theo yard | 3.000.000; 45,72 m × giá; 1 cây × giá; lưu đúng đơn vị, kho trừ 45,72 m |
 
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 

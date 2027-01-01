@@ -32,14 +32,15 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 
 Làm theo thứ tự dưới đây. Khi bắt đầu mục nào thì mở file CR, chép nguyên văn yêu cầu và cập nhật `docs/spec/`.
 
-- [ ] Mục 85, phần còn lại: màn bán, xuất dùng NVL và vải theo bố cục màn nhập; bán theo đơn vị mua hoặc tự chọn cái, mét, cuộn; ô tích đơn giá; thêm khách ngay tại màn. Phần màn bị kéo ngang đã xong (CR-108).
-- [ ] Mục 84: ẩn ảnh ở hàng bán nhiều, bán ít trong Báo cáo và ở danh mục hàng, bấm vào mới hiện; đề xuất cách làm app mượt hơn.
+- [x] (CR-111) Mục 85, phần còn lại: màn bán, xuất dùng NVL và vải theo bố cục màn nhập; bán theo đơn vị mua hoặc tự chọn cái, mét, cuộn; ô tích đơn giá; thêm khách ngay tại màn. Phần màn bị kéo ngang đã xong (CR-108).
+- [x] (CR-112) Mục 84: ẩn ảnh ở hàng bán nhiều, bán ít trong Báo cáo và ở danh mục hàng, bấm vào mới hiện; đề xuất cách làm app mượt hơn.
 - [ ] Mục 82: việc bàn giao thành từng dòng tin có giờ đến ở khung trò chuyện, bấm mở thẳng phiếu, làm xong tự ẩn.
 - [ ] Mục 81: Trang chủ chi nhánh giống cửa hàng chính; ô tìm kiếm của chi nhánh ra hết các mục, kèm các ứng dụng liên quan.
-- [ ] Mục 83: bỏ hoặc bổ sung tìm kiếm trong Báo cáo; sao lưu mỗi ngày, giữ 30 ngày; khôi phục về một ngày và xóa toàn bộ dữ liệu phải gõ mật mã 3 lần; xóa công nợ về 0 theo khách, NCC, chi nhánh, nhà gia công, không đổi hàng hóa. Cần hỏi khách: công nợ xóa đi có tính vào lãi lỗ không.
+- [ ] Mục 83: bỏ hoặc bổ sung tìm kiếm trong Báo cáo; sao lưu mỗi ngày, giữ 30 ngày; khôi phục về một ngày và xóa toàn bộ dữ liệu phải gõ mật mã 3 lần; xóa công nợ về 0 theo khách, NCC, chi nhánh, nhà gia công, không đổi hàng hóa. Khách chốt 01/01/2027: chỉ đưa số nợ về 0, không tính vào lãi lỗ, để chỉnh cho khớp thực tế khi shop chuyển từ cách cũ sang.
 
 ## Để sau: làm được ngay khi có yêu cầu
 
+- [ ] Gợi ý làm app mượt hơn: ảnh nhỏ cho danh sách; chốt số dư theo năm để không tải hết phiếu cũ (CR-112).
 - [ ] Bán vải: sửa giá nhập của phiếu đã có cây bán, lãi các phiếu đã bán tính lại theo (CR-107, hiện phiếu này không sửa được).
 - [x] Mục 61, 63: sửa ngay trên bảng công nợ nhà gia công, khách, NCC, vận chuyển (CR-082).
 - [x] So phần Bán vải với mockup ở máy tính (CR-080).
