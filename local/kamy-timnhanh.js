@@ -107,6 +107,7 @@ function screens() {
   add("kt", "⚠️", "Cần kiểm tra số liệu", ["cần kiểm tra", "số liệu lệch", "kiểm tra số liệu"], () => window.kpCanKT && (A().isOwn || A().admin), cai(/kiểm tra/i));
   add("sl", "💾", "Sao lưu, khôi phục dữ liệu", ["sao lưu", "khôi phục", "xuất toàn bộ ra excel", "tải dữ liệu"], () => A().isOwn, cai(/sao lưu/i));
   add("bot", "🤖", "Bot Zalo", ["bot", "cài đặt bot", "trả lời khách tự động", "chatbot"], () => window.kpBot?.duoc(), () => window.kpBot.mo());
+  add("xn", "🧹", "Xóa công nợ", ["xóa nợ", "đưa nợ về 0", "chỉnh công nợ"], () => window.kpXn?.duoc(), () => window.kpXn.mo());
   add("qr", "🔍", "Quét mã QR", ["quét qr", "mã qr", "quét mã"], () => btn("#gdqr"), () => $("#gdqr").click());
   chung(); return L;
 }

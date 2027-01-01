@@ -37,7 +37,8 @@ export function lineTotals(x, rate, qtys, shipRate = rate) {
   return x.cp.map((v, i) => v * rate + ship * (S > 0 ? v / S : Q > 0 ? tgN(qtys[i]) / Q : 1 / x.cp.length));
 }
 
-/* ev: { at, id, slip: { C, rate, V } } | { at, id, pay: { vnd } | { cny, rate }, to? }. to: trả riêng cho một phiếu, dư thì vào chung.
+/* ev: { at, id, xoa: số nợ bị xóa (CR-114): mọi phần còn nợ, còn trả trước tới lúc đó về 0, lệch với số đã xóa thì giữ phần lệch }
+   | { at, id, slip: { C, rate, V } } | { at, id, pay: { vnd } | { cny, rate }, to? }. to: trả riêng cho một phiếu, dư thì vào chung.
    Trả { slips: { id: { C, V, rate, eff, cLeft, vLeft } }, pre: { cny: [{ cny, rate }], vnd } }. eff: tỷ giá thực tế bình quân của phiếu. */
 export function ledger(ev) {
   const S = {}, open = [], pc = []; let pv = 0;
@@ -54,6 +55,13 @@ export function ledger(ev) {
   };
   const L = [...ev].sort((a, b) => tgN(a.at) - tgN(b.at) || (a.slip ? 0 : 1) - (b.slip ? 0 : 1) || String(a.id).localeCompare(String(b.id)));
   for (const e of L) {
+    if (e.xoa !== undefined) {
+      let d = -pv - pc.reduce((a, p) => a + p.cny * p.rate, 0) - tgN(e.xoa);
+      for (const s of open) { d += s.cLeft * s.rate + s.vLeft; s.val += s.cLeft * s.rate; s.cLeft = s.vLeft = 0; }
+      pc.length = 0; pv = 0; if (d < -1.5) pv = -d;
+      if (d > 1.5) open.push((S["xn-" + e.id] = { C: 0, V: d, rate: 1, cLeft: 0, vLeft: d, val: 0 })); // phiếu cũ sửa tăng tiền sau khi xóa nợ
+      continue;
+    }
     if (e.slip) {
       const s = S[e.id] = { C: e.slip.C, V: e.slip.V, rate: e.slip.rate, cLeft: e.slip.C, vLeft: e.slip.V, val: 0 }; open.push(s);
       while (pc.length && s.cLeft > 0) { pc[0].cny = cnyTo(s, pc[0].cny, pc[0].rate); if (pc[0].cny > 0) break; pc.shift(); }
@@ -76,9 +84,11 @@ const sumOf = (L, f) => (L || []).reduce((a, l) => a + tgN(l.qty) * tgN(l[f]), 0
 const slipEv = (d, id, f) => { const x = fxOf(d), z = frtOf(d); return { at: d.at, id, slip: x ? { C: fxC(x) - (z ? z.C : 0), rate: x.rate, V: fxV(x) - (z ? z.V : 0) } : { C: 0, rate: 1, V: Math.max(0, sumOf(d.lines, f) - (z ? z.V : 0)) } }; };
 const opening = (nd) => { const v = Math.round(tgN(nd)); return v > 0 ? [{ at: 0, id: "", slip: { C: 0, rate: 1, V: v } }] : v < 0 ? [{ at: 0, id: "", pay: { vnd: -v } }] : []; };
 
-// Nhà cung cấp vải, NVL. slips: [phiếu matmv có id], pays: [msupay có id], nd: nợ đầu kỳ.
-export function matLedger(sup, slips, pays, nd) {
-  const ev = opening(nd);
+const xoaEv = (xn) => (Array.isArray(xn) ? xn : []).filter((x) => x && !x.br).map((x) => ({ at: x.at, id: x.id, xoa: tgN(x.v) }));
+
+// Nhà cung cấp vải, NVL. slips: [phiếu matmv có id], pays: [msupay có id], nd: nợ đầu kỳ, xn: các lần xóa công nợ.
+export function matLedger(sup, slips, pays, nd, xn) {
+  const ev = [...opening(nd), ...xoaEv(xn)];
   for (const x of slips) {
     if (!x || x.status === "deleted") continue;
     if (x.type === "buy" && x.supId === sup) {
@@ -99,8 +109,8 @@ export function carLedger(car, slips, caps) {
   return ledger(ev);
 }
 // Nhà cung cấp hàng hóa. slips: [moves có id], pays: [payments có id], nd: nợ đầu kỳ (dương là shop nợ).
-export function goodsLedger(pid, slips, pays, nd) {
-  const ev = opening(nd);
+export function goodsLedger(pid, slips, pays, nd, xn) {
+  const ev = [...opening(nd), ...xoaEv(xn)];
   for (const m of slips) {
     if (!m || m.partner !== pid || m.status === "deleted") continue;
     if (m.type === "in") ev.push(slipEv(m, m.id, "unit"));

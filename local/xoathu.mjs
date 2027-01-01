@@ -99,7 +99,7 @@ export function reset(db, who, fab, cost, now = Date.now()) {
   const n = waiting(db); if (n) return { status: 409, error: busyMsg(n) };
   const W = maker(), rows = [], by = { by: who.uid, byName: who.name }, at = now;
   for (const c of SLIPS) for (const id of Object.keys(db[c] || {})) W.del(c, id);
-  for (const c of ["partners", "munits", "msup"]) for (const [id, d] of ent(db[c])) if (+d.nd) W.put(c, id, { ...d, nd: 0 });
+  for (const c of ["partners", "munits", "msup"]) for (const [id, d] of ent(db[c])) if (+d.nd || d.xn?.length) W.put(c, id, { ...d, nd: 0, ...(d.xn ? { xn: [] } : {}) });
   for (const [id, d] of ent(db.emps)) W.put("emps", id, { ...d, tru: {}, from: new Date(now + 7 * 36e5).toISOString().slice(0, 7) }); // nợ lương tính lại từ tháng này (CR-077)
   if (own(db.settings, "fundopen")) W.del("settings", "fundopen");
   const avg = (L) => { const q = sum(L || [], (x) => +x.q || 0); return q > 0 ? Math.max(0, Math.round(sum(L, (x) => x.q * x.c) / q)) : null; };

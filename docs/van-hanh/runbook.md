@@ -101,7 +101,7 @@ Dữ liệu không mất khi rollback (nằm trong database, không nằm trong 
 
 ## 4. Sao lưu và khôi phục
 
-**Sao lưu tự động** (đã có trong server): 02:00 giờ Việt Nam mỗi ngày, và ngay khi khởi động nếu bản mới nhất cũ hơn 24 giờ. File `KAMY_DATA_DIR/backups/kamyhome-YYYYMMDD-HHmm.json.gz`, giữ 14 bản mới nhất. Lỗi sao lưu chỉ ghi log `Sao lưu lỗi: ...`, app vẫn chạy.
+**Sao lưu tự động** (đã có trong server): 02:00 giờ Việt Nam mỗi ngày, và ngay khi khởi động nếu bản mới nhất cũ hơn 24 giờ. File `KAMY_DATA_DIR/backups/kamyhome-YYYYMMDD-HHmm.json.gz`, giữ 30 ngày (CR-114). Lỗi sao lưu chỉ ghi log `Sao lưu lỗi: ...`, app vẫn chạy.
 
 Kiểm hằng tuần: hPanel → File Manager → `kamyhome-prod-data/backups` có file của hôm nay. Tải bản mới nhất về máy IT (lưu ngoài git, ổ có mã hóa).
 

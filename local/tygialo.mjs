@@ -31,8 +31,8 @@ export function recalc(db, who, now = Date.now()) {
       put(c, id, { ...o, fx: x, lines: d.lines.map((l, i) => { if (!(num(l.qty) > 0)) return l; const p = tot[i] / l.qty, n = { ...l }; for (const f of fields) n[f] = p; if (l.bp !== undefined && num(l.bq) > 0) n.bp = tot[i] / l.bq; return n; }) });
     }
   };
-  reprice("matmv", mm.filter((d) => d.type === "buy"), (k) => matLedger(k, mm, msp, db.msup?.[k]?.nd), (d) => d.supId || "", ["price"]);
-  reprice("moves", mv.filter((d) => d.type === "in"), (k) => goodsLedger(k, mv, py, db.partners?.[k]?.ndBr ? 0 : db.partners?.[k]?.nd), (d) => d.partner || "", ["unit", "cost"]);
+  reprice("matmv", mm.filter((d) => d.type === "buy"), (k) => matLedger(k, mm, msp, db.msup?.[k]?.nd, db.msup?.[k]?.xn), (d) => d.supId || "", ["price"]);
+  reprice("moves", mv.filter((d) => d.type === "in"), (k) => goodsLedger(k, mv, py, db.partners?.[k]?.ndBr ? 0 : db.partners?.[k]?.nd, db.partners?.[k]?.xn), (d) => d.partner || "", ["unit", "cost"]);
   if (!Object.keys(was).length) return [];
 
   /* ---- 2. tồn đầu kỳ lấy giá theo lần mua đầu ---- */

@@ -87,6 +87,18 @@ Công nợ chi nhánh, NCC vải/NVL, xưởng: xem `03`, `04`.
 
 US-CN-01. Given khách K: nợ đầu kỳ 1.000.000, bán 3.000.000, trả hàng 500.000, đã thu 2.000.000, When mở công nợ chi tiết K, Then Còn nợ = 1.500.000 và khớp số ở màn Khách.
 
+### 2.3a Xóa công nợ về 0 (CR-114, `local/xoano.mjs`)
+
+Dùng để chỉnh sổ cho khớp thực tế khi shop chuyển từ cách cũ sang. Cài đặt → Xóa công nợ.
+
+- BR-XN-01. Chỉ Admin, Chủ shop; luôn cần mật mã và lý do, kể cả khi đang tạm tắt mật mã. Server sao lưu trước (before-xoano), không sao lưu được thì không xóa.
+- BR-XN-02. Danh sách chia nhóm: khách cửa hàng chính, khách từng chi nhánh, NCC hàng, NCC vải, NCC phụ liệu, từng loại nhà gia công. Hiện cả người đang trả dư.
+- BR-XN-03. Mỗi lần xóa là một dòng `xn {id, at, v, br, by, byName, why}` trên hồ sơ. `v` là số nợ bị xóa, âm là xóa phần trả dư; `br` là chi nhánh, chỉ khách có. Công nợ = cách tính cũ − Σ `v`. Nợ đầu kỳ giữ nguyên.
+- BR-XN-04. Không đổi phiếu, tồn kho, giá vốn, tồn quỹ, lãi lỗ. Vốn ban đầu cộng đúng phần công nợ đã xóa nên lãi so với vốn không đổi.
+- BR-XN-05. Nợ bằng tệ: các phiếu còn nợ tính như đã trả theo tỷ giá trên phiếu, giá thực tế của lô không đổi.
+- BR-XN-06. Hoàn lại từng lần xóa được, nợ về như chưa xóa. Hai máy cùng xóa một người thì máy sau bị từ chối (409).
+- Chưa gồm đơn vị vận chuyển, nhân viên sale, lương, chi phí chưa trả, phần Bán vải.
+
 ## 2.4 Thanh toán
 
 **Thu/chi từ màn khách (`k_pay`):** Số tiền (gợi ý = max(0, ±nợ)), Hình thức, Ghi chú (≤ 200). Số ≤ 0 → "Nhập số tiền". Xác nhận hiện nợ trước/sau.

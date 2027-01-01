@@ -48,7 +48,7 @@ export function see(db, br, uid, c, id, d, rep, used = null) {
     case "attend": return d.br === br && db.staff?.[uid]?.rights?.l_cong === true ? d : undefined;
     case "partners":
       if (d.kind !== "customer" || !(usableAt(d, br, c) || d.branch === br || U().has("p:" + id))) return undefined;
-      return d.ndBr === br ? d : omit(d, ND);
+      { const x = d.ndBr === br ? d : omit(d, ND); return Array.isArray(d.xn) ? { ...x, xn: d.xn.filter((y) => y.br === br) } : x; } // xn: lần xóa công nợ của chi nhánh này (CR-114)
     case "carriers": return usableAt(d, br, c) ? d : undefined;
     case "bprice": return id.startsWith(br + "__") ? d : undefined;
     case "munits": return U().has("u:" + id) ? { name: d.name || "", stage: d.stage || "" } : undefined;
@@ -95,9 +95,10 @@ export function fill(db, br, kind, c, prev, data) {
   if (!prev && c === "partners" && !d.branch) put({ branch: br });
   if (c === "bmoves" && Array.isArray(d.lines)) put({ lines: costLines(db, d.lines, prev?.lines) });
   if (kind === "set" && prev) {
-    const hid = c === "products" ? COST_F : c === "bmoves" ? ["mdata"] : c === "partners" && prev.ndBr !== br ? ND : [];
+    const hid = c === "products" ? COST_F : c === "bmoves" ? ["mdata"] : c === "partners" ? [...(prev.ndBr !== br ? ND : []), "xn"] : [];
     for (const k of hid) { if (Object.hasOwn(prev, k)) put({ [k]: prev[k] }); else d = omit(d, [k]); }
   }
+  if (c === "partners" && kind !== "set" && "xn" in d) d = omit(d, ["xn"]);
   if (c === "partners" && kind !== "set" && prev && prev.ndBr !== br) d = omit(d, prev.nd ? ND : []);
   return d;
 }

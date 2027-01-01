@@ -23,6 +23,7 @@
   const an = (i) => (i >= HET ? ' class="soan"' : "");
 
   /* ---------- nhà gia công ---------- */
+  const xoaNo = (o) => (o.xn || []).reduce((a, x) => a + (+x.v || 0), 0), evXoa = (o) => (o.xn || []).map((x) => ({ at: x.at, attr: "data-xn", loai: "Xóa công nợ", phu: h([x.why, x.byName].filter(Boolean).join(" · ")), tra: +x.v || 0 })); // CR-114
   let nho = null; // mục đang xem, giữ khi màn vẽ lại sau một lần sửa; mở lại từ ngoài thì về Đang cầm
   document.addEventListener("click", (e) => { if (e.target.closest("#sh [data-x]") || !e.target.closest("#ov,#ov2,#toast")) nho = null; }, true);
   // Hàng gửi sửa (CR-082): dòng màu cam, bấm mở bảng sửa xong, báo hỏng của kamy-doichieu.js
@@ -33,7 +34,7 @@
       <tfoot><tr><td>Tổng</td><td class="dinh"></td><td class="r">${vn(S.cam.reduce((a, x) => a + x.nhan, 0))}</td><td class="r">${vn(S.cam.reduce((a, x) => a + x.nhan - x.q, 0))}</td><td class="r">${vn(S.tong.cam)}</td><td></td></tr></tfoot>`);
   }
   function bangTong(S, o) {
-    const T = S.tong, C = o.pay ? conNo(S.xong, o.paid - o.nd) : null, cot = o.pay ? 7 : 5, n = S.xong.length;
+    const T = S.tong, C = o.pay ? conNo(S.xong, o.paid - o.nd + xoaNo(o)) : null, cot = o.pay ? 7 : 5, n = S.xong.length;
     if (!n && !S.cam.length) return '<div class="hint">Chưa có lần nhận, trả hàng nào.</div>';
     const xong = S.xong.map((x, i) => `<tr data-mdoc2="${h(x.ra)}"${an(i)}><td>${ngay(x.at)}</td><td class="dinh"><b>${h(x.ma)}</b><small>${mau(x.mau)}${x.dk ? " · Tồn đầu kỳ" : ""}${x.sua ? ' <i class="sosn">Hàng sửa</i>' : ""}</small></td><td class="r">${vn(x.q + x.hong)}</td><td>${ngay(x.ratAt)}</td><td class="r">${x.q ? vn(x.q) : ""}${x.hong ? `<small class="sol">hỏng, thiếu ${vn(x.hong)}</small>` : ""}</td>${o.pay ? `<td class="r">${x.gia ? tien(x.gia) : "—"}</td><td class="r"><b>${tien(x.tien)}</b>${x.tien > 0 ? (C.get(x) > 0 ? `<small class="sol">còn nợ ${tien(C.get(x))}</small>` : "<small>đã trả đủ</small>") : ""}</td>` : ""}</tr>`).join("");
     const cam = S.cam.map((x) => `<tr${dongVao(x)}><td>${ngay(x.at)}</td><td class="dinh"><b>${h(x.ma)}</b><small>${mau(x.mau)}${x.dk ? " · Tồn đầu kỳ" : ""}${x.sua ? ' <i class="sosn">Hàng sửa</i>' : ""}</small></td><td class="r">${vn(x.q)}</td><td class="sol">Chưa trả</td><td class="r">—</td>${o.pay ? '<td class="r"></td><td class="r"></td>' : ""}</tr>`).join("");
@@ -56,7 +57,7 @@
     toast(r.error && r.error !== "ticket" ? r.error : r.status ? "Chưa lưu được, thử lại" : "Mất mạng, chưa lưu được", 6000); return false;
   }
   function suaBang(o, w, S) {
-    const L = ssRows(o.docs, o.id), Y = ssPays(o.pays).sort((a, b) => b.at - a.at), no = S.tong.tien + (+o.nd || 0) - (+o.paid || 0), g = (v) => (v ? tien(v) : "");
+    const L = ssRows(o.docs, o.id), Y = ssPays(o.pays).sort((a, b) => b.at - a.at), no = S.tong.tien + (+o.nd || 0) - (+o.paid || 0) - xoaNo(o), g = (v) => (v ? tien(v) : "");
     const p = $('[data-sop="tong"]', w), cu = [...p.children]; cu.forEach((e) => (e.hidden = true));
     const f = document.createElement("div"); f.className = "sosua0"; f.dataset.sosua = "";
     f.innerHTML = `<h3>Sửa ngay trên bảng</h3><div class="hint">Chỉ phiếu của dòng đó và công nợ đổi theo. Tồn kho và phiếu ở khâu sau giữ nguyên.</div>
@@ -92,7 +93,7 @@
     const S = soXuong(o.docs, o.id), dau = w.children[1], uvt = $(".uvt", u), nd = $(".ndbar", w), H = $$("h3", u), i = H.findIndex((x) => /Thừa, thiếu, hỏng/.test(x.textContent));
     const X = [...o.docs.filter((d) => d.op !== "dmg").flatMap((d) => { const q = (L) => L.reduce((a, l) => a + (+l.qty || 0), 0), R = [], v = (d.lines || []).filter((l) => l.to === o.id), a = `data-mdoc2="${h(d.id)}"`, M = (L) => [...new Set(L.map((l) => l.code))].map(h).join(", ");
       if (v.length) R.push({ at: d.at, attr: a, t: `${d.op === "ot" ? "Tồn đầu kỳ" : d.s0 ? "Nhận hàng sửa" : "Nhận"} ${vn(q(v))} cái ${M(v)}` }); if (d.from === o.id) { const g = d.lines || []; R.push({ at: d.at, attr: a, v: o.pay ? +d.wage || 0 : 0, t: `Trả ${vn(q(g))} cái ${M(g)}` }); } return R; }),
-      ...(o.pay ? o.pays.map((y) => ({ at: y.at, attr: `data-mpy="${h(y.id)}"`, v: -y.amount, t: y.kind === "pen" ? "Trừ đền hàng hỏng, thiếu" : "Trả tiền công · " + h(CACH[y.method] || "") })) : [])];
+      ...(o.pay ? o.pays.map((y) => ({ at: y.at, attr: `data-mpy="${h(y.id)}"`, v: -y.amount, t: y.kind === "pen" ? "Trừ đền hàng hỏng, thiếu" : "Trả tiền công · " + h(CACH[y.method] || "") })) : []), ...(o.pay ? (o.xn || []).map((x) => ({ at: x.at, attr: "data-xn", v: -x.v, t: "Xóa công nợ" })) : [])];
     const phan = document.createElement("div"); if (i >= 0) { let e = H[i]; while (e) { const n = e.nextSibling; phan.append(e); e = n; } }
     bo(dau.nextSibling); const v = document.createElement("div"); v.id = "uvx"; w.append(v); // kiểu của app cho các dòng này gắn theo #uvx
     if (uvt) v.append(uvt); gan(v, moi(X)); if (nd) v.append(nd);
@@ -123,7 +124,7 @@
     const w = $("#sh .hist"); if (!w) return; const d = o.cust ? 1 : -1, ban = o.ban || [], co = new Set([...o.ms, ...ban].map((m) => m.id)), tra = (y) => (y.dir === "in" ? 1 : -1) * d * (+y.amount || 0);
     const ev = [...o.ms.map((m) => { const Y = o.ys.filter((y) => y.move === m.id); return { at: m.at, hang: 1, attr: `data-ord="${h(m.id)}"`, loai: h(o.loai[m.type] || m.type), phu: [m.toBr ? "cho chi nhánh " + h(o.noi(m.toBr)) : "", h(m.note || "")].filter(Boolean).join(" · "), L: hang(m), no: d * (o.sgn[m.type] || 0) * o.amt(m), tra: Y.reduce((a, y) => a + tra(y), 0) }; }),
       ...ban.map((x) => ({ at: x.at, hang: 1, attr: `data-bvd="${h(x.id)}"`, loai: "Bán vải, NVL", phu: h(x.note || ""), L: x.lines.map((l) => ({ ma: l.code, mau: h(l.color || ""), q: l.qty, dv: l.unit, gia: x.lines.length === 1 && l.qty ? x.amount / l.qty : 0 })), no: x.amount, tra: x.tra })),
-      ...o.ys.filter((y) => !co.has(y.move || y.mat)).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, loai: h(o.ten(y)), phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y) }))];
+      ...o.ys.filter((y) => !co.has(y.move || y.mat)).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, loai: h(o.ten(y)), phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y) })), ...evXoa(o)];
     w.innerHTML = o.tab === "tien" ? bangTra(o.ys.filter(o.loc).sort((a, b) => b.at - a.at).map((y) => ({ at: y.at, attr: `data-payid="${h(y.id)}"`, cach: `${o.ten(y)} · ${CACH[y.method] || ""}`, ghi: [y.note, y.move ? "kèm đơn hàng" : ""].filter(Boolean).join(" · "), v: tra(y) })), 0, "Tổng") : bangSo(ev, { dau: o.dau, dauAt: o.dauAt, loc: (x) => o.loc(x) && (o.tab !== "hang" || x.hang || !x.loai) });
     w.classList.add("sohis"); $("#sh>.kp,#sh .kp")?.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.khach(o, w, conLai(ev, o.dau)));
   }
@@ -133,14 +134,14 @@
     const w = $("#isvw"), H = w && $$("h3", w).find((x) => /Lịch sử mua và trả tiền/.test(x.textContent)); if (!H) return;
     const ev = [...o.mua.map((x) => ({ at: x.at, attr: `data-ivd="m:${h(x.id)}"`, loai: "Mua hàng", phu: [o.goc(x), x.frt ? "chưa gồm cước vận chuyển" : "", h(x.note || "")].filter(Boolean).join(" · "), L: (x.lines || []).map((l) => { const q = +(l.bq || l.qty) || 0; return { ma: o.mats[l.mat]?.code || "?", mau: h(l.color || ""), q, dv: l.bu || o.mats[l.mat]?.unit || "", gia: q ? (+l.price || 0) * (+l.qty || 0) / q : 0 }; }), no: o.sup(x), tra: o.paid(x) })),
       ...o.tra.map((x) => ({ at: x.at, attr: `data-ivd="m:${h(x.id)}"`, loai: "Trả lại hàng", phu: h(x.note || ""), L: (x.lines || []).map((l) => ({ ma: o.mats[l.mat]?.code || "?", mau: h(l.color || ""), q: Math.abs(+l.qty || 0), dv: o.mats[l.mat]?.unit || "" })), no: -(+x.xr.amount || 0) })),
-      ...o.pays.map((p) => ({ at: p.at, attr: `data-ispd="${h(p.id)}"`, loai: "Trả tiền", phu: h([CACH[p.method], p.note].filter(Boolean).join(" · ")), tra: +p.amount || 0 }))];
+      ...o.pays.map((p) => ({ at: p.at, attr: `data-ispd="${h(p.id)}"`, loai: "Trả tiền", phu: h([CACH[p.method], p.note].filter(Boolean).join(" · ")), tra: +p.amount || 0 })), ...evXoa(o)];
     bo(H.nextSibling); H.insertAdjacentHTML("afterend", bangSo(ev, { dau: o.dau, dauAt: o.dauAt })); $(".tot", w).insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.ncc(o, H.nextElementSibling, conLai(ev, o.dau)));
   }
   function chiNhanh(o) {
     const w = $("#bpv"), t = w && $(".tot", w), H = t && $$("h3", w).find((x) => /^\s*Phiếu/.test(x.textContent)); if (!H) return;
     const co = new Set(o.ms.map((m) => m.id)), tra = (y) => (y.dir === "in" ? 1 : -1) * (+y.amount || 0);
     const ev = [...o.ms.map((m) => ({ at: m.at, attr: `data-bdoc="${h(m.id)}"`, loai: h(o.loai[m.type] || m.type), phu: h(m.note || ""), L: hang(m), no: (m.type === "out" ? 1 : m.type === "ret" ? -1 : 0) * o.amt(m), tra: o.ys.filter((y) => y.bmove === m.id).reduce((a, y) => a + tra(y), 0) })),
-      ...o.ys.filter((y) => !co.has(y.bmove)).map((y) => ({ at: y.at, loai: y.dir === "in" ? "Khách trả nợ" : "Trả lại khách", phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y), nut: o.xoa ? `<button type="button" class="btn g s nopdf" data-bydel="${h(y.id)}">Xóa</button>` : "" }))];
+      ...o.ys.filter((y) => !co.has(y.bmove)).map((y) => ({ at: y.at, loai: y.dir === "in" ? "Khách trả nợ" : "Trả lại khách", phu: h([CACH[y.method], y.note].filter(Boolean).join(" · ")), tra: tra(y), nut: o.xoa ? `<button type="button" class="btn g s nopdf" data-bydel="${h(y.id)}">Xóa</button>` : "" })), ...evXoa(o)];
     bo(H); gan(w, `<h3>Lịch sử giao dịch</h3>${bangSo(ev, { dau: o.dau, dauAt: o.dauAt, loc: o.loc })}`); t.insertAdjacentHTML("beforebegin", moiSo(ev)); hetDong(w); suaDuoc(() => window.kpSs?.chiNhanh(o, w.lastElementChild, conLai(ev, o.dau)));
   }
   const an1 = (f, k) => (o) => { try { f(o); window.kpDb?.xem(k + ":" + o.id); } catch (e) { console.error("Bảng công nợ:", e); } };

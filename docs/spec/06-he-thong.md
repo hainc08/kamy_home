@@ -90,10 +90,10 @@ Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.1
 | Chức năng | Quy tắc |
 | --- | --- |
 | Nội dung sao lưu | 31 nhóm (`BK_COLS`): emps, attend, transfers, recons, delis, ksclose, carriers, carpay, matskip, capital, msup, msupay, mats, matmv, bom, products, moves, payments, partners, chat, picks, munits, mprod, mpay, cutords, ships, branches, bmoves, bpays, bprice, matgroups + `cfg` (settings/openstock, settings/fundopen, settings/luong). File JSON `{v, at, cols, cfg}` tải lên kho ảnh; bản ghi `backups {assetId, url, at, kind, by, counts}` |
-| Tự động | Khi chủ mở app, sau 8 giây, nếu từ 00:00 hôm nay chưa có bản nào và có dữ liệu. Ngoài ra server tự sao lưu lúc 02:00 mỗi ngày, giữ 14 bản |
-| Loại | auto, manual, before-reset, before-restore, before-thu |
-| Khôi phục | Sao lưu before-restore → xóa sạch 29 nhóm → ghi lại từ bản chọn |
-| Xóa toàn bộ | Cần mật khẩu bảo mật; hỏi xác nhận; tạo before-reset (không tạo được thì dừng); xóa 29 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
+| Tự động (CR-114) | Server sao lưu lúc 02:00 mỗi ngày, và khi khởi động nếu bản gần nhất quá 24 giờ. Máy khách không tự sao lưu nữa. Quá 30 ngày thì xóa cả file lẫn dòng trong danh sách; luôn giữ 3 bản hằng ngày mới nhất; bản bấm tay giữ tới khi người dùng xóa. Mỗi file là một bản ghi `backups {at, kind, file, by, counts}` |
+| Loại | auto, manual, before-reset, before-restore, before-thu, before-xoano |
+| Khôi phục | Chỉ Admin. Bấm ở một bản, hoặc chọn ngày (lấy bản cuối của ngày). Gõ mật khẩu bảo mật đúng 3 lần; server kiểm cả 3 (`POST /api/saoluu`). Server tạo before-restore, không tạo được thì dừng; rồi ghi một lần cho khớp bản chọn, bản lỗi thì không đổi gì |
+| Xóa toàn bộ | Chỉ Admin; hỏi xác nhận; gõ mật khẩu bảo mật đúng 3 lần; server tạo before-reset (không tạo được thì dừng); xóa 29 nhóm, tồn đầu kỳ, tồn quỹ đầu kỳ, logs, bản nháp; giữ staff, members, invites, settings/app |
 | Xóa để thử (CR-050) | Chỉ Admin, cần mật khẩu bảo mật, tự tạo bản before-thu. **Xóa tồn kho** theo nơi hoặc tất cả: số tồn về 0, không tính lỗ, danh mục, phiếu, công nợ giữ nguyên. **Xóa dữ liệu báo cáo**: xóa phiếu, thu chi, công nợ; số tồn thành tồn đầu kỳ mới. Tự ẩn ở production (`KAMY_XOA_THU`) |
 | Xuất Excel | Sheet: Thông tin, Mã hàng, Tồn kho theo màu, Phiếu nhập xuất (có cột Giá vốn FIFO), Thu chi, Khách - NCC, Nhân viên, Bàn giao, Nhật ký hủy xóa, sheet ẩn "Du lieu goc" |
 | Tải toàn bộ dữ liệu (JSON) | `{v:1, kind:'full-export', app, at, by, link, cols, counts, missing, skipped:['secure','pin'], note, assets[{id, url, refs}]}`; gồm 29 nhóm + settings, staff, members, invites, logs, notifs, proofs, reads, nreads, backups, meta |
@@ -181,6 +181,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
   - BR-GM-26 (CR-108). Khung trượt chỉ cuộn dọc ở cả Quần áo và Bán vải; bảng rộng kéo ngang trong phạm vi bảng. Trên iPhone ô ngày co theo bề rộng khung.
   - BR-GM-27 (CR-109). Ô đang gõ không bị thay bằng ô mới khi danh sách quanh nó vẽ lại. Ô gõ số của nhiều cây vải dùng bàn phím số, sang cây tiếp theo bấm nút **+ Cây**; ở Bán vải có thêm nút **×** cho kiểu 10x50.
   - BR-GM-28 (CR-112). Danh mục ở Kho, danh sách mã của chi nhánh và Hàng bán nhiều, bán ít không tự tải ảnh: có ô Ảnh, bấm mới hiện. Hàng bán nhiều, bán ít đóng sẵn, mở mới vẽ. Xuất PDF vẫn đủ ảnh.
+  - BR-GM-29 (CR-114). Đầu Báo cáo không còn ô Hỏi AI; tìm bằng ô tìm chung.
   - BR-GM-23 (CR-072). Thanh xanh Trang chủ có nút Quét mã QR trước dấu +: camera hoặc ảnh có mã. Trùng mã hàng thì mở mã đó; QR chuyển khoản (VietQR, đúng mã kiểm tra) thì hiện ngân hàng, số tài khoản, số tiền, nội dung kèm nút sao chép, không ghi gì vào sổ; mã khác chỉ hiện chữ, không mở link. Ảnh, nội dung mã không rời khỏi máy. Nút Nghe nhạc nằm trong Ứng dụng hay dùng (BR-GM-24).
   - BR-GM-24 (CR-073). Bấm Tìm kiếm thì gõ ngay trên thanh xanh, kết quả hiện bên dưới, chưa gõ thì liệt kê các màn; dòng cuối là Hỏi AI. Nút Ứng dụng hay dùng nằm cạnh Cài đặt. Dưới 1024 px, QR chuyển khoản hiện thêm danh sách ứng dụng ngân hàng: bấm thì chép số tài khoản rồi mở ứng dụng qua `dl.vietqr.io`, chỉ gửi mã ngân hàng, không gửi số tài khoản, số tiền.
   - BR-GM-05. Kho: bốn số (mã hàng, sản phẩm trong kho, chi nhánh, tiền vốn), bộ lọc, danh sách mã, Chi tiết hàng tồn kho, Theo dõi vải. Mỗi mã chỉ có Bán / Xuất, Nhập hàng, Sửa (CR-066); giao, nhận với xưởng làm ở Khu vực sản xuất, sắp hàng ở ô Phiếu sắp hàng.

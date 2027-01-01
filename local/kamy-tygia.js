@@ -19,7 +19,7 @@
   let memo = {};
   function led(k, id) { // k: "sup" vải, NVL; "pa" hàng hóa
     const key = k + id; if (memo[key]) return memo[key]; if (!Object.keys(memo).length) setTimeout(() => { memo = {}; }, 0);
-    const a = A(); return (memo[key] = k === "sup" ? matLedger(id, a.MMV, a.MSPAY, a.MSUP[id]?.nd) : goodsLedger(id, a.MV, a.PY, a.PA[id]?.ndBr ? 0 : a.PA[id]?.nd));
+    const a = A(); return (memo[key] = k === "sup" ? matLedger(id, a.MMV, a.MSPAY, a.MSUP[id]?.nd, a.MSUP[id]?.xn) : goodsLedger(id, a.MV, a.PY, a.PA[id]?.ndBr ? 0 : a.PA[id]?.nd, a.PA[id]?.xn));
   }
   const anyFx = (k, id) => (k === "sup" ? A().MMV.some((x) => x.type === "buy" && x.supId === id && fxOf(x)) : A().MV.some((m) => m.type === "in" && m.partner === id && fxOf(m)));
   const slipOf = (d) => { if (!d?.id) return null; const [k, id] = d.lines?.[0]?.mat ? ["sup", d.supId] : ["pa", d.partner]; return (id && led(k, id).slips[d.id]) || null; };

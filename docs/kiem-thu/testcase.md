@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 949 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 955 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1610,6 +1610,19 @@ File `test/ui/z-vitri.mjs`, 9 ca.
 | VT-07 | CR-089 | Cao | Ghi thông số cạnh ô vị trí: không hỏi mật mã, hiện ngay ở góc trái trên ảnh, tải lại vẫn còn; xóa chữ thì hết | AO-01 có ảnh, chưa có thông số | Mở AO-01, gõ “Vải: cotton”, “Form rộng” vào ô Thông số, bấm ra ngoài; tải lại; xóa trắng ô | Hai dòng nằm gọn trong ảnh ở góc trái trên, bấm vào vẫn mở ảnh; ô vị trí không đổi; xóa trắng thì ảnh sạch |
 | VT-08 | CR-089 | Cao | Mã chưa có ảnh: có thông số thì hiện khung bìa mang mã hàng; nhân viên chi nhánh sửa được, cửa hàng chính thấy ngay | AO-01 chưa có ảnh; nhân viên thuộc Q1 | Nhân viên Q1 ghi thông số; Chủ shop đang mở AO-01 | Hai máy cùng thấy khung bìa có mã AO-01 và thông số |
 | VT-09 | CR-089 | Vừa | Màn rộng 360, thông số dài 300 chữ: chữ không tràn khỏi ảnh, trang không cuộn ngang | AO-01 có ảnh, thông số 300 chữ | Mở AO-01 trên màn rộng 360 | Nhãn nằm gọn trong ảnh |
+
+## Xóa công nợ về 0, khôi phục và xóa toàn bộ cần mật khẩu 3 lần, sao lưu do server làm (CR-114, docs/spec/02, 06 mục 6.6)
+
+File `test/ui/z-xoano.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| XN-01a | CR-114 | Cao | Xóa hết công nợ: mọi bên về 0, tồn quỹ, kho, phiếu, lãi so với vốn không đổi; hoàn lại thì như cũ | Khách cửa hàng chính, khách chi nhánh, NCC hàng, NCC vải, NCC phụ liệu, xưởng may, xưởng giặt đều còn nợ; một khách trả dư | Cài đặt → Xóa công nợ → tích từng nhóm → Xóa; rồi hoàn lại cả 8 | Các nhóm tách riêng; nợ về 0; số khác đứng yên; hoàn lại đúng số cũ |
+| XN-01b | CR-114 | Cao | Xóa hết công nợ (máy tính): mọi bên về 0, tồn quỹ, kho, phiếu, lãi so với vốn không đổi; hoàn lại thì như cũ | Khách cửa hàng chính, khách chi nhánh, NCC hàng, NCC vải, NCC phụ liệu, xưởng may, xưởng giặt đều còn nợ; một khách trả dư | Cài đặt → Xóa công nợ → tích từng nhóm → Xóa; rồi hoàn lại cả 8 | Các nhóm tách riêng; nợ về 0; số khác đứng yên; hoàn lại đúng số cũ |
+| XN-02 | CR-114 | Cao | Xóa nợ một khách, một xưởng: sổ nợ có dòng Xóa công nợ, bán và giao tiếp thì chỉ tính nợ mới | Khách Một nợ 550.000, Xưởng May 200.000 | Xóa hai người; mở sổ; bán thêm 100.000 cho Khách Một | Khách Hai và bên khác giữ nguyên; nợ mới đúng 100.000 |
+| XN-03 | CR-114 | Cao | Nhân viên thường không thấy nút, gọi thẳng cũng bị chặn; Chủ shop xóa được, phải nhập mật mã | Nhân viên bán hàng | Mở Cài đặt; gọi API | Không có nút, 403, nợ giữ nguyên |
+| XN-04 | CR-114 | Cao | Khôi phục theo ngày: gõ mật khẩu 3 lần, sai một lần thì không chạy; ngày không có bản thì báo | Server đã tự sao lưu hôm nay | Xóa một khách; chọn hôm nay → Khôi phục; gõ sai rồi đúng 3 lần | Khách trở lại; ngày khác báo không có bản |
+| XN-05 | CR-114 | Vừa | Báo cáo không còn ô Hỏi AI | Mở Báo cáo | Nhìn đầu màn | Không thấy ô |
 
 ## Tồn vải hiện cả yard và mét (CR-039 mục 4); tồn đầu kỳ: tìm mã vải, NVL, nhập từng cây theo yard (CR-040)
 

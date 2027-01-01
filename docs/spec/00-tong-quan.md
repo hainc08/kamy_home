@@ -201,8 +201,8 @@ Xem `07-du-lieu.md`.
 | NFR-02 Tạo tài khoản | Không ai tự đăng ký; chỉ Admin, Chủ shop tạo. Bản chạy thật bắt buộc `KAMY_ENV=production`, `KAMY_SIGNUP=invite`, `OWNER_EMAILS`, `KAMY_DB=mysql`, `KAMY_DATA_DIR`; thiếu thì server không khởi động | Bỏ một biến → server báo lỗi cấu hình và dừng |
 | NFR-03 Mật mã thao tác | PBKDF2-SHA256 150.000 vòng; 4–12 chữ số; server kiểm; sai 5 lần khóa 5 phút theo tài khoản; đúng thì 5 phút sau không hỏi lại mật mã, lý do vẫn ghi mỗi lần | Xem `06-he-thong.md` |
 | NFR-04 Nhật ký | Mọi xóa (trừ xóa mềm) ghi bản sao vào `logs` (ai, khi nào, dữ liệu); sửa phiếu ghi `editedAt/editedBy`, nhiều loại có `hist` | Xóa một phiếu → có 1 dòng log khôi phục được |
-| NFR-05 Sao lưu trong app | Bản tự động mỗi ngày khi chủ mở app; bản tay; bản trước xóa toàn bộ / trước khôi phục | — |
-| NFR-06 Sao lưu server | Server tự sao lưu 02:00 mỗi ngày ra file nén, giữ 14 bản; thư mục ảnh sao lưu hằng tuần. RPO ≤ 24 giờ, RTO ≤ 4 giờ | Khôi phục thử thành công trên máy local |
+| NFR-05 Sao lưu trong app | Danh sách ở Cài đặt gồm bản server tự tạo mỗi ngày, bản bấm tay, bản trước khi khôi phục, xóa toàn bộ, xóa công nợ | — |
+| NFR-06 Sao lưu server | Server tự sao lưu 02:00 mỗi ngày ra file nén, giữ 30 ngày (CR-114); thư mục ảnh sao lưu hằng tuần. RPO ≤ 24 giờ, RTO ≤ 4 giờ | Khôi phục thử thành công trên máy local |
 | NFR-07 Đồng thời | Ghi tồn kho có khóa ngắn theo mã (TTL 3 giây, thử 10 lần); update/merge làm ở server; ghi DB tuần tự; máy vừa ghi vẫn hiện ngay số máy khác gửi tới; hai máy cùng sửa một mã hoặc một khách thì ô người lưu sau không đổi giữ số mới của máy kia (CR-024) | 2 máy cùng bán 1 mã 10 lần → tồn đúng |
 | NFR-08 Thời gian thực | Thay đổi đẩy qua SSE; mất kết nối tự nối lại trong 3 giây và chỉ tải phần đã lỡ (`06` §6.11b); hết phiên thì tải lại về form đăng nhập | M4 |
 | NFR-09 Hiệu năng | Mở app (dữ liệu 50.000 bản ghi) ≤ 5 giây trên 4G; lưu một phiếu ≤ 1 giây; mở Báo cáo 30 ngày ≤ 3 giây trên điện thoại tầm trung | Đo bằng Chrome DevTools, throttling "Fast 4G" |
@@ -258,7 +258,7 @@ Tình trạng 25/12/2026: MVP-1 xong; MVP-3 đã chạy ở trang dev, chưa d�
 | Q4 [LỆCH-04] | **Đã chốt 20/12/2026 (CR-016):** màu, size còn hàng ở bất cứ đâu thì không xóa được, về 0 mới xóa | Chủ shop |
 | Q5 [LỆCH-05] | **Đã xong:** đổi mã, màu, size thì mọi phiếu đổi theo cùng lúc (`local/rename.mjs`); còn hàng thì không đổi được mã | Chủ shop |
 | Q6 [LỆCH-06] | **Đã xong (CR-034):** Kết sổ có ô tiền mặt đếm thực tế và lưu bản chốt theo ngày | Chủ shop |
-| Q7 [LỆCH-07] | **Đã xong (NFR-06):** server tự sao lưu lúc 02:00 mỗi ngày, giữ 14 bản, không cần ai mở app | Chủ shop |
+| Q7 [LỆCH-07] | **Đã xong (NFR-06):** server tự sao lưu lúc 02:00 mỗi ngày, giữ 30 ngày, không cần ai mở app | Chủ shop |
 | Q8 [LỆCH-08] | **Đã chốt (CR-033):** khách lẻ không tên phải trả đủ, thiếu thì phải chọn khách | Chủ shop |
 | Q9 [LỆCH-09] | **Đã đóng 25/12/2026:** nút và server cùng theo quyền `y_del`; ai được bật quyền này thì xóa được, kèm mật mã và lý do | Chủ shop |
 | Q10 | **Đã đóng 25/12/2026, giữ như app gốc:** form tạo mã điền sẵn 50; để trống hoặc 0 thì báo khi còn từ 10 trở xuống | Chủ dự án |
@@ -395,3 +395,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-111 | Bán NVL, vải theo đơn vị tự chọn, có đơn giá | `02` (BR-KH-10) |
 | CR-112 | Ảnh hàng chỉ tải khi bấm | `06` (BR-GM-28) |
 | CR-113 | Bật bớt 3 số cuối thì gõ tiền theo nghìn | `06` mục 6.15 |
+| CR-114 | Sao lưu 30 ngày, khôi phục và xóa toàn bộ cần mật khẩu 3 lần, xóa công nợ về 0, bỏ ô Hỏi AI ở Báo cáo | `02` mục 2.3a, `06` mục 6.6, BR-GM-29 |

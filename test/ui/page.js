@@ -24,6 +24,9 @@ window.T = (() => {
 })();
 // Hộp lý do của phiếu chuyển hàng (kamy-chuyen.js): tự điền, trừ khi window.__pinTay
 addEventListener("DOMContentLoaded", () => new MutationObserver(() => { const b = document.querySelector("#kpxwhy"); if (b && !window.__pinTay && !b.dataset.auto) { b.dataset.auto = 1; T.set("#kpxwhy textarea", "Nhập sai số lượng"); b.querySelector("[data-ok]").click(); } }).observe(document.body, { childList: true }));
+// Đặt mật khẩu bảo mật như người dùng; gõ mật khẩu đủ 3 lần ở hộp khôi phục, xóa toàn bộ (CR-114).
+T.datMk = async (mk = "baomat1") => { __ev("close();openSettings()"); await T.sl(400); await T.sel("#sh [data-pw=set]"); await T.sl(150); T.set("#pw1", mk); T.set("#pw2", mk); await T.sel("#sh [data-y]"); await T.toast(/Đã lưu mật khẩu bảo mật/); await T.sl(200); };
+T.mk3 = async (mk = "baomat1") => { for (const n of [1, 2, 3]) { await T.until(() => T.q("#kpsl label") && T.text("#kpsl label").includes(`lần ${n}/3`), 8000, "ô mật khẩu lần " + n); T.set("#kpslp", mk); document.querySelector("#kpsl [data-ok]").click(); } };
 // Hộp mật mã và lý do: tự điền như người dùng, trừ khi ca đặt window.__pinTay = 1.
 T.pin = (pin = "2468", why = "Nhập sai số lượng") => {
   const b = document.querySelector("#kppin"); if (!b) return false;

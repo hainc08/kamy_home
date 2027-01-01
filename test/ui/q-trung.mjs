@@ -72,8 +72,8 @@ tc("TR-08", "CR-014 C", "Vừa", "Danh bạ liệt kê tên đang trùng", { ...
   await p.run(async () => { __ev("openPartner('h2')"); await T.sel("#sh [data-ed]"); await T.until(() => T.q("#ep-n"), 4000, "form sửa"); T.set("#ep-n", "Chị Hoa 0888"); await T.sl(120); await T.sel("#sh [data-sv]"); await T.until(() => !T.q("#kpdupbar"), 4000, "nút biến mất"); });
 });
 tc("TR-09", "CR-006 A, CR-017", "Cao", "Khôi phục bản sao lưu có phiếu cũ giá 0 và người trùng tên", { ...N, given: "Dữ liệu từ trước khi có luật", steps: "Sao lưu, xóa toàn bộ, khôi phục", expect: "Về đủ, không dở dang", ms: 90000, files: () => ({ ...DB(), partners: { h1: K("Chị Hoa"), h2: K("chị hoà") }, moves: { m0: move("out", [["Đen", "S", 1, 0]]) } }) }, async ({ s, p }) => {
-  await p.run(async () => { await T.until(() => __ev("!!PA.h2")); await __ev("makeBackup('manual')"); show("nhanvien"); await T.sl(400); __ev("openSettings()"); await T.sl(600); });
-  const id = s.list("backups")[0].id;
-  const t = await p.run(async (id) => { await T.sel(`#bklist [data-bkr="${id}"]`); await T.asks(1, 600); const x = await T.toast(/Đã khôi phục dữ liệu|Khôi phục chưa xong/, 30000); return [T.toasts.map((x) => x.s).filter((x) => /khôi phục/i.test(x)).pop(), window.kpBulk]; }, id);
-  has(t[0], "Đã khôi phục dữ liệu", "báo"); eq([t[1], Object.keys(s.all("partners")).sort(), Object.keys(s.all("moves"))], [false, ["h1", "h2"], ["m0"]], "dữ liệu");
+  await p.run(async () => { await T.until(() => __ev("!!PA.h2")); await __ev("makeBackup('manual')"); await T.datMk(); show("nhanvien"); await T.sl(400); __ev("openSettings()"); await T.sl(600); });
+  const id = s.list("backups").find((b) => b.kind === "manual").id;
+  const t = await p.run(async (id) => { await T.sel(`#bklist [data-bkr="${id}"]`); await T.asks(1, 600); await T.mk3(); const x = await T.toast(/Đã khôi phục dữ liệu|Khôi phục chưa xong/, 30000); return [T.toasts.map((x) => x.s).filter((x) => /khôi phục/i.test(x)).pop(), window.kpBulk]; }, id);
+  has(t[0], "Đã khôi phục dữ liệu", "báo"); eq([!!t[1], Object.keys(s.all("partners")).sort(), Object.keys(s.all("moves"))], [false, ["h1", "h2"], ["m0"]], "dữ liệu");
 });

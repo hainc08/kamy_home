@@ -32,9 +32,9 @@ CREATE TABLE docs (
 | products | mã | code, name, price, cost, costLock, costPrev, minStock, colors[], sizes[], images[], imageId, stock{}, mrates{}, priceW, priceAt, priceWAt, stages[], stop{}, loc_<nơi>, specs, cfab, createdAt, updatedAt | | 01 §1.1 |
 | moves | tự sinh | type, reason, partner, restock, note, lines[{code, color, size, qty, unit, cost, z0?, unit0?, tang? (số cái tặng, CR-085)}], paidNow (khách lẻ trả đủ, CR-033), by, byName, at, editedAt, editedBy, fx{rate, ship, sc, cp[]} (nhập bằng tệ), toBr (chi nhánh nhận, CR-009) | partner→partners; lines.code→products | 01 §1.4 |
 | payments | tự sinh | partner, amount, cny, rate (trả bằng tệ), method, dir, move, note, by, at | →partners, moves | 02 §2.4 |
-| partners | tự sinh | kind, name, phone, address, bank, note, ctype (w là khách buôn), branch, share[], nd, ndBr, ndAt, ndNote, ndH, createdAt | branch→branches | 02 §2.1 |
+| partners | tự sinh | kind, name, phone, address, bank, note, ctype (w là khách buôn), branch, share[], nd, ndBr, ndAt, ndNote, ndH, xn[] (CR-114, chỉ server ghi), createdAt | branch→branches | 02 §2.1 |
 | picks | tự sinh | partner, reason, lines, note, status, moveId, doneAt, doneBy, ship, br, pbr, bmove, by, at | →moves, ships, bmoves | 01 §1.6 |
-| munits | tự sinh | stage, name, phone, note, auto, uid (tổ cắt của một Nhân viên cắt, CR-018), nd… | | 03 §3.2 |
+| munits | tự sinh | stage, name, phone, note, auto, uid (tổ cắt của một Nhân viên cắt, CR-018), nd…, xn[] | | 03 §3.2 |
 | mprod | tự sinh | op, stage, from, lines[{code, color, size?, qty, to, rate, rc, wage}], extra[], wage, wlog, xwage, moveId, br, cfab, fbal, csz, kind, total, partner, note; dcw (phiếu nhập kho cần đối chiếu), lost (số đã ghi Mất), bu (số thừa đã bù), dc (phiếu bù, mã phiếu nhập kho gốc); sua (số đã gửi sửa trên phiếu nhập kho), s0 (phiếu gửi sửa), sx (phiếu gửi sửa mà phiếu này xử lý), lines[].sua (hàng sửa); lines[].kq (số đã thực vào kho khi số lượng được sửa trên bảng công nợ); nv (số đã trừ NVL từ trước), lg, lgAt (số lô giặt, CR-068) | from/to→munits; moveId→moves | 03 §3.3 |
 | mpay | tự sinh | unit, amount (âm khi hoàn tiền đền, có `rf`), method, kind, prod, lines, note; khoản do đối chiếu có dc, code, color, mat | →munits, mprod | 03 §3.3 |
 | cutords | tự sinh | lines, note, fabs, fper, fcol, status, prev, cut[], mdoc, self (người cắt tự lập, CR-049), doneAt, doneBy, hist | mdoc→mprod | 03 §3.4 |
@@ -42,7 +42,7 @@ CREATE TABLE docs (
 | mats | mã NVL | code, name, unit, buyUnit, per, price, lastPrice, pricePrev, stock, minStock, norm, normAuto, fab, colors, imgs, fw (khổ), gsm (gam/m²), nvMay, nvHt (giao đi để may, để hoàn thiện, CR-068), note | | 03 §3.6 |
 | matmv | tự sinh | type, lines[{mat, qty, price}], supplier, supId, method, paid, pays[], prod, bycode, auto, loss, fle, fkk, xr, note, fx{rate, ship, sc, cp[]}, fab{nk (NCC đã nhân quy đổi), ref, lo, ship}, frt{car, paid, method} (cước, CR-041) | →mats, msup, mprod, carriers | 03 §3.6 |
 | bom | mã hàng | mats[{mat, qty}], cmats{}, vkh{main[], cols{}} (CR-045), wage, other, lock | →products, mats | 03 §3.6 |
-| msup | tự sinh | name, phone, addr, note, fab, nd… | | 03 §3.6 |
+| msup | tự sinh | name, phone, addr, note, fab, nd…, xn[] | | 03 §3.6 |
 | msupay | tự sinh | sup, supName, amount, cny, rate, method, note, at | →msup | 03 §3.6 |
 | matskip | mã hàng | at, by | →products | 03 §3.6 |
 | capital | tự sinh | kind (cap, inv, exp, draw, frt), cat, amount, br (nơi chịu chi phí), trip, car (phí vận chuyển), method, paid, pays, note, at, emp, salBase, offDays, workDays, adv (khoản ứng lương), advs (số ứng đã trừ), vb, bmove | bmove→bmoves | 04 §4.2 |
@@ -55,7 +55,7 @@ CREATE TABLE docs (
 | notifs | tự sinh | kind, ref, act, text, to[], by, byName, at | | 06 §6.4 |
 | reads / nreads | uid | chat / at | | 06 §6.4 |
 | logs | tự sinh | kind, title, detail, data, why, by, byName, at, restoredAt, restoredBy | | 06 §6.5, §6.10 |
-| backups | tự sinh | assetId, url, at, kind, by, counts | | 06 §6.6 |
+| backups | tự sinh, hoặc tên file | assetId, url (bản bấm tay) hoặc file (bản server), at, kind, by, counts | | 06 §6.6 |
 | staff | uid | rights{44 khóa, `00` §3.2}, rv, levels, perms, updatedAt | | 06 §6.2 |
 | members | uid | name, email, role, joinedAt, seenAt | | 06 §6.2 |
 | accounts | uid | user, name, email, role (`00` §3.1), locked, pick (người giao lập phiếu sắp hàng), selfcut (người cắt tự lập phiếu), vai (vai trò ở Bán vải), at, by, pwAt | | 06 §6.2 |

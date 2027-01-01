@@ -66,7 +66,9 @@ import { moVai, vaiConfig } from "./vai.mjs";
 import { aiConfig, aiCheck, makeAi } from "./ai.mjs";
 import { traHang, khoaDung } from "./bot.mjs";
 import { SHOP_O, SO_DO_GOC, soDoBot, cfSach, cfNhac, cfBot, cfMoi, cqGop, cqDem, cqCon, cqXoa } from "./botcf.mjs";
-import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am } from "./backup.mjs";
+import { writeBackup, pruneBackups, latestBackupAt, msUntilNext2am, listBackups, infoOf, readBackup, BACKUP_RE, KEEP_DAYS } from "./backup.mjs";
+import { bkOf, snapOf, wipeOps } from "./khoiphuc.mjs";
+import { XN_COLL, xnGhi, xnHoan } from "./xoano.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_HTML = path.join(HERE, "..", "index.html");
@@ -645,6 +647,62 @@ async function xoathuApi(b, u) {
     if (w.error) throw new Deny(w.status, w.error);
     return { ok: true, n: r.ops.length, what: r.what };
   }));
+}
+/* ---------- sao lưu, khôi phục, xóa toàn bộ, xóa công nợ (CR-114) ---------- */
+const BACKUP_DIR = path.join(DATA, "backups"), BK_WHO = { uid: "", name: "" };
+// Tạo file sao lưu rồi ghi vào danh sách ở Cài đặt (nhóm backups, trường file). Ném lỗi khi không ghi được file.
+async function saoLuu(kind = "auto", u = null) {
+  const f = path.basename(writeBackup(BACKUP_DIR, db, Date.now(), kind)), removed = pruneBackups(BACKUP_DIR);
+  console.log("Đã sao lưu:", f, removed.length ? `(xóa ${removed.length} bản cũ)` : "");
+  await soBanLuu(f, u); return f;
+}
+// Danh sách khớp với file trong thư mục: file chưa có dòng thì thêm, dòng mất file thì bỏ. Bản app tự tạo trước đây (không phải bản bấm tay) cũng hết hạn sau 30 ngày.
+async function soBanLuu(moi = "", u = null) {
+  const co = new Set(listBackups(BACKUP_DIR)), da = new Set(), ops = [], het = Date.now() - KEEP_DAYS * 864e5, bo = [];
+  for (const [id, d] of Object.entries(db.backups || {})) {
+    if (d.file) { if (co.has(d.file)) da.add(d.file); else ops.push({ kind: "del", c: "backups", id }); }
+    else if (d.kind !== "manual" && +d.at < het) { ops.push({ kind: "del", c: "backups", id }); const p = assetFile(d.assetId); if (p) bo.push(p); }
+  }
+  for (const f of co) if (!da.has(f)) { const o = infoOf(f); ops.push({ kind: "set", c: "backups", id: f.replace(/\.json\.gz$/, ""), data: { at: o.at, kind: o.kind, file: f, by: f === moi && u ? u.uid : "", ...(f === moi ? { counts: Object.fromEntries(Object.entries(db).map(([c, m]) => [c, Object.keys(m || {}).length])) } : {}) } }); }
+  if (!ops.length) return;
+  const w = await writeMany(ops, BK_WHO, {}); if (w.error) throw new Error(w.error);
+  for (const p of bo) fs.promises.unlink(p).catch(() => {});
+}
+const baLan = (u, L) => pinSerial(async () => { for (const p of L) { const r = await checkOwnerPw(u, p); if (r) return r; } return null; });
+async function saoluuApi(b, u) {
+  if (!u.owner) throw new Deny(403, "Chỉ Admin mới khôi phục, xóa được dữ liệu");
+  const sai = (r) => ({ status: r[0], ...r[1] });
+  if (b.a === "thu") { const r = await baLan(u, [b.password]); return r ? sai(r) : { ok: true }; }
+  if (b.a !== "khoiphuc" && b.a !== "xoahet") throw new Deny(400, "invalid-argument");
+  if (!Array.isArray(b.pws) || b.pws.length !== 3) throw new Deny(400, "Cần gõ mật khẩu bảo mật 3 lần");
+  const r = await baLan(u, b.pws); if (r) return sai(r);
+  const BK = bkOf(appHtml()), kp = b.a === "khoiphuc";
+  return xfSerial(() => withLocks(Object.keys(db.products || {}).sort(), async () => {
+    let snap = null, luc = "";
+    if (kp) {
+      const d = typeof b.id === "string" && Object.hasOwn(db.backups || {}, b.id) ? db.backups[b.id] : null; if (!d) throw new Deny(404, "Bản sao lưu này không còn");
+      try { snap = snapOf(d.file ? (BACKUP_RE.test(d.file) ? readBackup(BACKUP_DIR, d.file) : null) : JSON.parse(fs.readFileSync(assetFile(d.assetId), "utf8")), BK); } catch (e) { console.error("Đọc bản sao lưu lỗi:", e.message); }
+      if (!snap) throw new Deny(409, "Bản sao lưu bị lỗi, không đọc được. Chưa đổi gì");
+      luc = new Date(d.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+    }
+    try { await saoLuu(kp ? "before-restore" : "before-reset", u); } catch (e) { console.error("Sao lưu lỗi:", e.message); throw new Deny(503, `Không sao lưu được nên chưa ${kp ? "khôi phục" : "xóa"} gì`); }
+    const ops = wipeOps(db, BK, snap, u.uid, Date.now()); if (!ops.length) return { ok: true, n: 0 };
+    const w = await writeMany(ops, u, { id: "kpsl", btn: kp ? "Khôi phục" : "Xóa toàn bộ dữ liệu" }, kp ? `Khôi phục dữ liệu về lúc ${luc}` : `Xóa toàn bộ dữ liệu: ${ops.length} bản ghi`);
+    if (w.error) throw new Deny(w.status, w.error);
+    const bv = bvBoot(db); if (bv.length) await writeMany(bv, u, { [AUTO]: true }); // bản tóm tắt bán lại vải, NVL (CR-102)
+    return { ok: true, n: ops.length };
+  }));
+}
+// Xóa công nợ về 0, hoàn lại: chỉ Admin, Chủ shop, luôn cần mật mã và lý do. Không đổi phiếu, kho, quỹ, lãi lỗ.
+async function xoanoApi(req, b, whoNow) {
+  const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "Chỉ Admin, Chủ shop mới xóa được công nợ");
+  if (b.a !== "xoa" && b.a !== "hoan") throw new Deny(400, "invalid-argument");
+  const act = withTicket(req, b.act, true, "partners"); if (!act) throw new Deny(428, "ticket");
+  const lam = () => (b.a === "xoa" ? xnGhi(db, b.rows, { uid: u.uid, name: displayName(u) }, act[WHY], newId, Date.now()) : xnHoan(db, b));
+  let r = lam(); if (r.error) throw new Deny(r.status, r.error);
+  if (b.a === "xoa") { try { await saoLuu("before-xoano", u); } catch (e) { console.error("Sao lưu lỗi:", e.message); throw new Deny(503, "Không sao lưu được nên chưa xóa gì"); } r = lam(); if (r.error) throw new Deny(r.status, r.error); }
+  const w = await writeMany(r.ops, u, { ...act, btn: b.a === "xoa" ? "Xóa công nợ" : "Hoàn lại công nợ đã xóa" }); if (w.error) throw new Deny(w.status, w.error);
+  return { ok: true, n: r.n };
 }
 /* ---------- tồn đầu kỳ (CR-006, openstock.mjs): số lượng, mã mới, phiếu gốc và danh sách vào cùng một lần ---------- */
 async function openstockApi(req, b, whoNow) {
@@ -2819,6 +2877,41 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["<div class=\"phw\">${img(p)}${imgsOf(p).length>1?", "<div class=\"phw\">${window.kpAnh?kpAnh.o(p,img):img(p)}${imgsOf(p).length>1?"],
     ["return `<div class=\"pr\" data-brcode=\"${esc(c)}\" style=\"width:100%;cursor:pointer;grid-template-columns:56px minmax(0,1fr) auto;align-items:center\"><div style=\"width:52px;height:52px;overflow:hidden;border-radius:10px\">${img(p,'ph','width:52px;height:52px;object-fit:cover;border-radius:10px;font-size:12px')}", "return `<div class=\"pr\" data-brcode=\"${esc(c)}\" style=\"width:100%;cursor:pointer;grid-template-columns:56px minmax(0,1fr) auto;align-items:center\"><div style=\"width:52px;height:52px;overflow:hidden;border-radius:10px\">${((...a)=>window.kpAnh?kpAnh.o(a[0],img,a[1],a[2]):img(...a))(p,'ph','width:52px;height:52px;object-fit:cover;border-radius:10px;font-size:12px')}"],
   ],
+  // CR-114 (mục 83): xóa công nợ về 0. Lần xóa nằm ở xn trên hồ sơ khách, NCC, xưởng (local/xoano.mjs); mọi chỗ tính nợ trừ xnOf. Màn hình: window.kpXn ở local/kamy-xoano.js.
+  xoa_cong_no: [
+    ["function ndDoc(k,id){", "function xnL(k,id,br){const d=ndDoc(k,id);return Array.isArray(d&&d.xn)?d.xn.filter(x=>(x.br||'')===(br||'')):[]}\nfunction xnOf(k,id,br){return xnL(k,id,br).reduce((a,x)=>a+(+x.v||0),0)}\nfunction xnRow(k,id,br){const v=xnOf(k,id,br);return v?`<span>Đã xóa công nợ</span><b class=\"money\">${ndAmt(-v)}</b>`:''}\nfunction ndDoc(k,id){"],
+    ["function balance(pid){let b=paNd(pid);", "function balance(pid){let b=paNd(pid)-(PA[pid]?.kind==='supplier'?-1:1)*xnOf('pa',pid);"],
+    ["const nd=ndOf('sup',id);return{buy,paid,nd,owe:Math.round(buy+nd-paid)}}", "const nd=ndOf('sup',id),xn=xnOf('sup',id);return{buy,paid,nd,xn,owe:Math.round(buy+nd-paid-xn)}}"],
+    ["r.owe=Math.round(r.buy+(r.nd||0)-r.paid)}return r}}", "r.owe=Math.round(r.buy+(r.nd||0)-r.paid-(r.xn||0))}return r}}"],
+    ["mOwe=u=>mWage(u)+ndOf('mu',u)-mPaid(u);", "mOwe=u=>mWage(u)+ndOf('mu',u)-mPaid(u)-xnOf('mu',u);"],
+    ["owe=wage+ndOf('mu',id)-paid-pen;", "owe=wage+ndOf('mu',id)-paid-pen-xnOf('mu',id);"],
+    ["<div><span>Nợ đầu kỳ</span><b>${ndAmt(ndOf('mu',id))}</b></div>`:''}", "<div><span>Nợ đầu kỳ</span><b>${ndAmt(ndOf('mu',id))}</b></div>`:''}${xnOf('mu',id)?`<div><span>Đã xóa công nợ</span><b>${ndAmt(-xnOf('mu',id))}</b></div>`:''}"],
+    ["b+=Math.round(+p.nd||0)}catch{}for(const m of BM)", "b+=Math.round(+p.nd||0);for(const x of p&&p.xn||[])if(x.br&&(!br||x.br===br))b-=+x.v||0}catch{}for(const m of BM)"],
+    [" <div class=\"tot\"><span><b>Công nợ ở ${esc(brName(id))}</b></span>", " <div class=\"tot\">${xnRow('pa',pid,id)}<span><b>Công nợ ở ${esc(brName(id))}</b></span>"],
+    ["if(!x.supId||!own)return own;let pool=MSPAY.filter(p=>p.sup===x.supId).reduce((a,p)=>a+(+p.amount||0),0)-Math.max(0,ndOf('sup',x.supId));", "if(!x.supId||!own)return own;const xn=xnOf('sup',x.supId);if(xn&&supStat(x.supId).owe<=0)return 0;let pool=MSPAY.filter(p=>p.sup===x.supId).reduce((a,p)=>a+(+p.amount||0),0)-Math.max(0,ndOf('sup',x.supId))+xn;"],
+    ["async function ndSave(k,id,o){", "{const a=ndKp;ndKp=function(id){const v=xnOf('pa',id);return a(id)+(v?`<div><b class=\"money\">${ndAmt(-v)}</b><span>đã xóa công nợ</span></div>`:'')}}\n{const a=ndTot;ndTot=function(k,id){return a(k,id)+xnRow(k,id)}}\n{const a=ndPinfo;ndPinfo=function(id){const v=xnOf('pa',id);return a(id)+(v?`<div><span>Đã xóa công nợ</span><b style=\"font-size:16px\">${ndAmt(-v)}</b></div>`:'')}}\n{const a=ndLine;ndLine=function(k,id,inR){return a(k,id,inR)+xnL(k,id).filter(x=>!inR||inR(x)).map(x=>`<div class=\"pr ndl\" style=\"width:100%;grid-template-columns:minmax(0,1fr) auto\"><div><div class=\"nm\">Xóa công nợ</div><div class=\"sb\">${when(x.at)}${x.why?' · '+esc(x.why):''} · 👤 ${esc(whoN(x.by,x.byName))}</div></div><b class=\"money\">${ndAmt(-x.v)}</b></div>`).join('')}}\n{const a=ndPdfRow;ndPdfRow=function(id,n){let L=[];try{const [f,t]=rng('pt');L=xnL('pa',id).filter(x=>x.at>=f&&x.at<=t)}catch{}return a(id,n)+L.map(x=>`<tr><td></td><td>${ndDay(x.at)}</td><td><b>Xóa công nợ</b>${x.why?'<br>'+esc(x.why):''}</td><td class=\"r\"></td><td class=\"r\">${x.v>0?'−':''}${vn(Math.abs(x.v))}</td><td class=\"r\"></td></tr>`).join('')}}\nasync function ndSave(k,id,o){"],
+    ["const r={adj:0,cash:0,bank:0,p:0,", "const r={xn:0,adj:0,cash:0,bank:0,p:0,"],
+    [" try{for(const id in MU)r.xuong+=ndOf('mu',id)}catch{}\n", " try{for(const id in MU)r.xuong+=ndOf('mu',id)}catch{}\n try{const s=d=>(d&&d.xn||[]).reduce((a,x)=>a+(+x.v||0),0);for(const id in PA)r.xn+=(PA[id].kind==='supplier'?1:-1)*s(PA[id]);for(const id in MSUP)r.xn+=s(MSUP[id]);for(const id in MU)r.xn+=s(MU[id]);r.xn=Math.round(r.xn)}catch{}\n"],
+    ["r.base=r.cash+r.bank+r.goods+r.kh-r.ncc-r.xuong;", "r.base=r.cash+r.bank+r.goods+r.kh-r.ncc-r.xuong+r.xn;"],
+    ["${money(v.kh-v.ncc-v.xuong+v.add)}", "${money(v.kh-v.ncc-v.xuong+v.xn+v.add)}"],
+    ["row('Shop nợ tiền công xưởng (trừ)',v.xuong,'−')],v.kh-v.ncc-v.xuong)}", "row('Shop nợ tiền công xưởng (trừ)',v.xuong,'−'),...(v.xn?[row('Chỉnh công nợ cho khớp thực tế (màn Xóa công nợ)',v.xn,v.xn<0?'−':'+')]:[])],v.kh-v.ncc-v.xuong+v.xn)}"],
+    ["window.salAI=salAI;window.KPTN={", "window.KPXN={st:()=>SORD.map(k=>['u:'+k,STG[k]]),br:()=>brList().map(b=>['b:'+b.id,'Khách chi nhánh '+b.name]),brTen:b=>brName(b),doc:(k,id)=>ndDoc(k,id),hs:()=>[['pa',PA],['sup',MSUP],['mu',MU]],who:x=>whoN(x.by,x.byName),ds:()=>{const L=[],add=(g,k,id,br,v,d)=>{if(d&&Math.abs(v)>=1)L.push({g,k,id,br,v,ten:d.name||'(không tên)',sdt:d.phone||'',n:(d.xn||[]).length})},B=brList();for(const [id,p] of Object.entries(PA)){if(p.kind==='supplier')add('ncc','pa',id,'',-balance(id),p);else{add('kh','pa',id,'',balance(id),p);for(const b of B)add('b:'+b.id,'pa',id,b.id,brBal(b.id,id),p)}}for(const [id,s] of Object.entries(MSUP))add(s.fab||fabOnlySup(s)?'vai':'nvl','sup',id,'',supStat(id).owe,s);for(const [id,u] of Object.entries(MU))add('u:'+u.stage,'mu',id,'',mOwe(id),u);return L}};window.salAI=salAI;window.KPTN={"],
+    ["${window.kpBot?kpBot.nut():''}", "${window.kpBot?kpBot.nut():''}${window.kpXn?kpXn.nut():''}"],
+  ],
+  // CR-114 (mục 83): server tự sao lưu mỗi ngày, giữ 30 ngày; khôi phục, xóa toàn bộ chạy ở server sau khi gõ đúng mật khẩu bảo mật 3 lần (local/kamy-saoluu.js).
+  sao_luu_30: [
+    ["async function bkAuto(){if(!isOwn||!assets||bkBusy)return;", "async function bkAuto(){return;"],
+    ["window.KPXT={makeBackup:", "window.KPXT={get BK(){return BK},count:c=>bkCount(c),makeBackup:"],
+    ["'before-restore':'Trước khi khôi phục'}", "'before-restore':'Trước khi khôi phục','before-xoano':'Trước khi xóa công nợ'}"],
+    ["Mỗi ngày phần mềm tự sao lưu một bản khi chủ shop mở lên. Bản sao lưu gồm", "Mỗi ngày lúc 2 giờ sáng phần mềm tự sao lưu một bản, không cần mở app. Bản tự động giữ 30 ngày rồi tự xóa; bản bạn bấm Sao lưu ngay thì giữ tới khi bạn xóa. Bản sao lưu gồm"],
+    ["Cần nhập mật khẩu này khi xóa toàn bộ dữ liệu.'", "Cần nhập mật khẩu này 3 lần khi khôi phục hoặc xóa toàn bộ dữ liệu.'"],
+    ["để bảo vệ chức năng xóa toàn bộ dữ liệu.'", "để dùng được chức năng khôi phục và xóa toàn bộ dữ liệu.'"],
+    ["có thể khôi phục.','Tiếp tục'))return;\n sheet(", "có thể khôi phục.','Tiếp tục'))return;\n if(window.kpSl)return kpSl.xoaHet();\n sheet("],
+    ["nên vẫn quay lại được.`,'Khôi phục'))return;\n bkBusy=true;", "nên vẫn quay lại được.`,'Khôi phục'))return;\n if(window.kpSl)return kpSl.khoiPhuc(b.id,when);\n bkBusy=true;"],
+    ["<div id=\"bkperw\"></div>", "<div id=\"kpbkd\"></div><div id=\"bkperw\"></div>"],
+  ],
+  // CR-114 (mục 83): ô Hỏi AI ở đầu Báo cáo trùng với ô tìm chung, khách chọn bỏ
+  bo_hoi_bao_cao: [["<div class=\"bar sbar\" data-s=\"rq\">", "<div class=\"bar sbar\" data-s=\"rq\" style=\"display:none!important\">"]],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -2870,6 +2963,8 @@ const SCRIPT = {
   "/kamy-kenhban.js": () => `(function () {\n"use strict";\n${rd(path.join(HERE, "kenhban.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-kenhban.js"))}\n})();\n`, // kênh bán, chi phí phát sinh, giảm giá trên phiếu bán (CR-083)
   "/kamy-tem.js": () => rd(path.join(HERE, "kamy-tem.js")), // In tem (CR-097)
   "/kamy-banvl.js": () => `(function () {\n${rd(path.join(HERE, "banvl.mjs")).replace(/^export /gm, "")}\n${rd(path.join(HERE, "kamy-banvl.js"))}\n})();\n`, // bán lại vải, NVL cho khách, công nợ chung (CR-102)
+  "/kamy-saoluu.js": () => rd(path.join(HERE, "kamy-saoluu.js")), // khôi phục, xóa toàn bộ: gõ mật khẩu 3 lần (CR-114)
+  "/kamy-xoano.js": () => rd(path.join(HERE, "kamy-xoano.js")), // màn Xóa công nợ (CR-114)
   "/kamy-sotien.js": () => rd(path.join(HERE, "kamy-sotien.js")), // hiện tiền bớt 3 số cuối (CR-100)
   "/kamy-banphim.js": () => rd(path.join(HERE, "kamy-banphim.js")), // bàn phím số không nhảy về chữ cái (CR-109)
   "/kamy-anh.js": () => rd(path.join(HERE, "kamy-anh.js")), // ảnh hàng chỉ tải khi bấm (CR-112)
@@ -2897,7 +2992,7 @@ function buildHtml(cut) {
     if (pairs.every(([a]) => html.split(a).length === 2)) for (const [a, b] of pairs) html = html.replace(a, () => b);
     else console.warn("Nhóm sửa trang không khớp, bỏ qua: " + k);
   const end = html.lastIndexOf("</body>");
-  if (end >= 0) html = html.slice(0, end) + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n<script src="/kamy-bot.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-suaphieu.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-tem.js"></script>\n<script src="/kamy-kenhban.js"></script>\n<script src="/kamy-mauthem.js"></script>\n<script src="/kamy-nhapkho.js"></script>\n<script src="/kamy-banvl.js"></script>\n<script src="/kamy-sotien.js"></script>\n<script src="/kamy-banphim.js"></script>\n<script src="/kamy-donhang.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
+  if (end >= 0) html = html.slice(0, end) + (cut ? "" : '<script src="/kamy-saoluu.js"></script>\n<script src="/kamy-xoano.js"></script>\n') + (NO_AUTH || cut ? "" : '<script src="/kamy-tai-khoan.js"></script>\n<script src="/kamy-bot.js"></script>\n') + '<script src="/kamy-patch.js"></script>\n<script src="/kamy-chinhanh.js"></script>\n<script src="/kamy-chuyen.js"></script>\n<script src="/kamy-suaphieu.js"></script>\n<script src="/kamy-phieu.js"></script>\n<script src="/kamy-ban.js"></script>\n<script src="/kamy-cong.js"></script>\n<script src="/kamy-phieucat.js"></script>\n<script src="/kamy-trung.js"></script>\n<script src="/kamy-yard.js"></script>\n<script src="/kamy-dauky.js"></script>\n<script src="/kamy-tonexcel.js"></script>\n<script src="/kamy-ungluong.js"></script>\n<script src="/kamy-excel.js"></script>\n<script src="/kamy-thanhtoan.js"></script>\n<script src="/kamy-luong.js"></script>\n<script src="/kamy-theovai.js"></script>\n<script src="/kamy-nvlgiao.js"></script>\n<script src="/kamy-goiy.js"></script>\n<script src="/kamy-xoa.js"></script>\n<script src="/kamy-ketso.js"></script>\n<script src="/kamy-chung.js"></script>\n<script src="/kamy-vanchuyen.js"></script>\n<script src="/kamy-nhapvai.js"></script>\n<script src="/kamy-vitri.js"></script>\n<script src="/kamy-gia.js"></script>\n<script src="/kamy-vaima.js"></script>\n<script src="/kamy-tong.js"></script>\n<script src="/kamy-congdoan.js"></script>\n<script src="/kamy-taoma.js"></script>\n<script src="/kamy-nhomnvl.js"></script>\n<script src="/kamy-tygia.js"></script>\n<script src="/kamy-giaohang.js"></script>\n<script src="/kamy-doichieu.js"></script>\n<script src="/kamy-timnhanh.js"></script>\n<script src="/kamy-cuahang.js"></script>\n<script src="/kamy-tem.js"></script>\n<script src="/kamy-kenhban.js"></script>\n<script src="/kamy-mauthem.js"></script>\n<script src="/kamy-nhapkho.js"></script>\n<script src="/kamy-banvl.js"></script>\n<script src="/kamy-sotien.js"></script>\n<script src="/kamy-banphim.js"></script>\n<script src="/kamy-donhang.js"></script>\n' + (XT_ON && !cut ? '<script src="/kamy-xoathu.js"></script>\n' : "") + (cut ? '<script src="/kamy-cat.js"></script>\n' : "") + html.slice(end);
   html = splitEdit(html);
   const gd = GD; if (gd) html = gdFixed(html).replace(/<\/body>(?![\s\S]*<\/body>)/, () => (cut ? GD_SCRIPT_CAT : GD_SCRIPT) + "</body>");
   return html.replace(/<script>/, () => (cut ? CUT_AT : "") + '<script src="/kamy-shim.js"></script><script src="/kamy-anh.js"></script>\n<script>')
@@ -3257,6 +3352,8 @@ const server = http.createServer(async (req, res) => {
       if (c === "logs" && kind === "set" && prev === undefined && data.kind === "prod" && isObj(data.data)) { const { kpen, ...d } = data.data, k = takePens(d.id); data = { ...data, data: k.length ? { ...d, kpen: k } : d }; }
       const dcb = u.owner && bulk === true ? "" : dcBlock(c, prev, next); // khoản đền, phiếu bù của bảng đối chiếu (CR-018)
       if (dcb) return send(res, 409, { error: dcb });
+      if (kind !== "del" && Object.values(XN_COLL).includes(c) && !(u.owner && bulk === true) && JSON.stringify(prev?.xn) !== JSON.stringify(next.xn) && !isRestore(c, id, next, db)) return send(res, 409, { error: "Công nợ đã xóa chỉ đổi được ở màn Xóa công nợ" }); // CR-114
+      if (c === "backups" && kind === "del" && BACKUP_RE.test(prev?.file || "")) await fs.promises.unlink(path.join(BACKUP_DIR, prev.file)).catch(() => {}); // còn file thì lần khởi động sau dòng này hiện lại
       const dcDel = () => { // xóa phiếu trả hàng của xưởng: khoản đền của phiếu bỏ cùng lúc; khôi phục phiếu thì khoản đền về lại (CR-063, tienden.mjs)
         if (c !== "mprod" || (u.owner && bulk === true)) return { ops: [] };
         if (kind !== "del") return { ops: kind === "set" && !prev && isRestore(c, id, next, db) ? penBack(db, id) : [] };
@@ -3361,6 +3458,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/suacat") {
       const b = await jsonBody(req, 3e6);
       return send(res, 200, await xfSerial(() => suaCatApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
+    }
+    if (req.method === "POST" && p === "/api/saoluu") {
+      const b = await jsonBody(req, 1e4); still();
+      const r = await saoluuApi(isObj(b) ? b : {}, u); return send(res, r.status || 200, r);
+    }
+    if (req.method === "POST" && p === "/api/xoano") {
+      const b = await jsonBody(req, 3e6);
+      return send(res, 200, await xfSerial(() => xoanoApi(req, isObj(b) ? b : {}, () => { still(); return u; })));
     }
     if (req.method === "POST" && p === "/api/suaso") {
       const b = await jsonBody(req, 1e6);
@@ -3588,15 +3693,8 @@ const server = http.createServer(async (req, res) => {
 // Trên hosting (Hostinger) cổng/socket do biến PORT cấp: lắng nghe đúng giá trị đó, không gắn host từ config.json.
 const listenArgs = process.env.PORT ? (process.env.HOST ? [process.env.PORT, process.env.HOST] : [process.env.PORT]) : [PORT, HOST];
 /* ---------- sao lưu tự động (NFR-06): khi khởi động nếu bản mới nhất quá 24 giờ, rồi 02:00 giờ VN mỗi ngày ---------- */
-const BACKUP_DIR = path.join(DATA, "backups");
-function runBackup() {
-  try {
-    const f = writeBackup(BACKUP_DIR, db);
-    const removed = pruneBackups(BACKUP_DIR, 14);
-    console.log("Đã sao lưu:", path.basename(f), removed.length ? `(xóa ${removed.length} bản cũ)` : "");
-  } catch (e) { console.error("Sao lưu lỗi:", e.message); }
-}
-if (Date.now() - latestBackupAt(BACKUP_DIR) > 24 * 3600 * 1000) setImmediate(runBackup);
+const runBackup = () => saoLuu().catch((e) => console.error("Sao lưu lỗi:", e.message));
+setImmediate(() => (Date.now() - latestBackupAt(BACKUP_DIR) > 24 * 3600 * 1000 ? runBackup() : soBanLuu().catch((e) => console.error("Danh sách sao lưu lỗi:", e.message))));
 (function schedule() { setTimeout(() => { runBackup(); schedule(); }, msUntilNext2am()).unref(); })();
 
 await tgRun(null).catch((e) => console.error("Lỗi tính lại giá tệ:", e.message));
