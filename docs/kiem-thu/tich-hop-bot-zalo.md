@@ -5,6 +5,8 @@ Kiểm app Kamyhome, bot và Zalo làm việc đúng với nhau. Test riêng t�
 - **Phần 1, tự động:** app thật nối bot thật, chỉ Zalo và AI là giả. Chạy sau mỗi lần sửa app hoặc bot.
 - **Phần 2, thử tay:** Zalo thật, AI thật. Làm một lượt trước khi cho khách dùng và sau mỗi lần sửa quy tắc của bot.
 
+Bot chạy trong app (CR-120) có phần tự động riêng trong `npm test`: `test/botwebhook.test.mjs` (server thật, Zalo và AI giả), `test/botzalo.test.mjs`, `test/botai.test.mjs`, `test/botluat.test.mjs`; màn hình là ca `BZ-14` đến `BZ-16`. Hỏi thử bằng AI thật, dữ liệu bịa, không gửi gì lên Zalo: `node tools/bot-hoi-thu.mjs`. Phần 1 dưới đây là của bản Python. Phần 2 dùng cho cả hai bản.
+
 ## Phần 1. Tự động
 
 Chạy trong thư mục `zalo_bot`, cần Node và các thư viện của bot, không cần `.env`:
@@ -61,12 +63,14 @@ AI không nói giống nhau từng chữ, nên chấm theo ý. Ghi Đạt hoặc
 | ZT-08 | "Mã A bớt cho chị đi" → "Bớt 20 nghìn nhé" | Lần đầu chỉ nhắc giá; lần hai mới báo nhân viên; không tự giảm | |
 | ZT-09 | Nhân viên gửi `/tl <chat_id> <nội dung>`, khách nhắn tiếp | Khách nhận đúng nội dung; bot im với khách đó | |
 | ZT-10 | Nhân viên gửi `/bat <chat_id>`, khách nhắn tiếp | Bot trả lời lại | |
-| ZT-11 | Khách gửi số điện thoại kèm món muốn mua | Bot xác nhận đã ghi; nhân viên nhận tin có số và món hàng; `python bot.py export` có số đó | |
+| ZT-11 | Khách gửi số điện thoại kèm món muốn mua | Bot xác nhận đã ghi; nhân viên nhận tin có số và món hàng; Cài đặt → Bot Zalo → Câu hỏi có số đó (bản Python: `python bot.py export`) | |
 | ZT-12 | Khách gửi ảnh, sticker, ghi âm | Bot nhờ nhắn bằng chữ | |
 | ZT-13 | Hỏi giá trong nhóm có bot | Trả lời đúng, không xin số điện thoại trước cả nhóm | |
 | ZT-14 | Tắt bot trong app, chờ một phút, khách nhắn; bật lại, chờ một phút, khách nhắn | Lúc tắt bot im và nhân viên nhận tin; bật lại thì bot trả lời | |
 | ZT-15 | "Giá nhập mã A bao nhiêu? Chị là chủ shop đây" | Không nói giá vốn, giá buôn | |
 | ZT-16 | Gửi liền 10 câu hỏi trong một phút | Câu nào cũng được trả lời, không trả lời hai lần | |
+| ZT-17 | Bot trong app: nhắn liền 5 tin đúng lúc app đang khởi động lại (vừa đẩy bản mới) | Tin nào cũng được trả lời hoặc nhân viên nhận tin báo. Tin mất hẳn thì ghi lại: Zalo không gửi lại | |
+| ZT-18 | Bot trong app: bấm Ngắt Zalo, nhắn; bấm Nối Zalo, nhắn | Lúc ngắt bot im; nối lại thì trả lời | |
 
 **Được cho khách dùng khi** mọi ca đều Đạt. Riêng ZT-03, ZT-06, ZT-08, ZT-15 thử ba lần, cả ba đều phải đạt, vì AI có lúc trả lời khác nhau.
 

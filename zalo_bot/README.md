@@ -1,5 +1,7 @@
 # Bot Zalo chăm sóc khách hàng
 
+> Từ CR-120 bot chạy ngay trong app kamy_home (`local/botzalo.mjs`, cách bật ở `docs/van-hanh/runbook.md` mục 6d). Thư mục này giữ để dự phòng. Trước khi chạy `bot.py`, bấm **Ngắt Zalo** trong app: đang nối với app thì bot này không nhận được tin.
+
 Mã nguồn nằm trong repo kamy_home, thư mục `zalo_bot/`, nhưng bot chạy riêng, không chạy cùng app. Không đưa lên git: `.env`, `shop.md`, `cauhinh.json`, `bot.db`, `data/`, `khach_hang.csv`.
 
 Bot tạo bằng Zalo Bot Creator (không phải Zalo OA), dùng Gemini để trả lời khách theo nội dung nhập trong app kamy_home (Cài đặt, mục Bot Zalo). App chưa có nội dung thì bot dùng `shop.md`.

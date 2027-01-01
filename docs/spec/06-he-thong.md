@@ -263,7 +263,7 @@ Toàn bộ app Kamy vải chạy ở `/vai/` trong cùng website. Hai phần ch�
 
 ## 6.14 Cấu hình bot Zalo trả lời khách (CR-081, `local/botcf.mjs`)
 
-Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa nội dung bot trả lời khách. Bot chạy ở máy khác, tự tải về mỗi phút. Đặc tả đầy đủ, gồm phần chưa làm: `docs/zalo-ai-bot-spec/03-cau-hinh-tu-app.md`.
+Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa nội dung bot trả lời khách. Bot chạy ngay trong server của app (CR-120); bản Python cũ ở máy khác, tự tải về mỗi phút, còn giữ để dự phòng, các luật BR-BCF-09, 11, 17 nói về tải và báo trạng thái là của bản đó. Đặc tả đầy đủ, gồm phần chưa làm: `docs/zalo-ai-bot-spec/03-cau-hinh-tu-app.md`.
 
 | Mã | Quy tắc |
 | --- | --- |
@@ -284,6 +284,13 @@ Admin, Chủ shop vào Cài đặt → Bot Zalo → Cài đặt bot để sửa 
 | BR-BCF-15 | Khách để lại số điện thoại thì nhân viên nhận tin ngay, có tên, số, nhu cầu (CR-094). AI quên lưu thì chương trình tự lưu và báo. Cùng số, cùng nhu cầu chỉ báo một lần; báo hỏng thì lần sau báo lại |
 | BR-BCF-16 | Màn sửa chia năm thẻ (CR-095): Chung, Câu hỏi, Shop, Hàng hóa, Cách nói; thẻ Câu hỏi hiện số câu bot chưa trả lời được. Một nút Lưu cho cả năm thẻ, chuyển thẻ không mất chữ, có sửa thì ghi Có thay đổi chưa lưu. Ô sai nằm ở thẻ khác thì mở thẻ đó, đặt con trỏ vào ô |
 | BR-BCF-17 | Khách nhắn thì bot hỏi lại app nếu bản cài đặt đang giữ cũ hơn 5 giây, nên chủ shop lưu xong là bot dùng ngay (CR-094); app đang lỗi thì chờ đủ 60 giây mới hỏi lại. Câu đã có trong hỏi đáp đang dùng thì không hiện ở danh sách câu chưa trả lời được. Bấm Trả lời một câu đã có thì mở câu cũ, không thêm câu trùng; hai hỏi đáp đang dùng trùng câu hỏi thì không cho lưu (so không kể hoa thường, dấu câu; khác dấu tiếng Việt là câu khác) |
+| BR-BCF-18 | Bot trong app (CR-120, `local/botzalo.mjs`) chỉ bật khi máy chủ có `ZALO_BOT_TOKEN` và `GEMINI_API_KEY`. Zalo gửi tin tới `POST /api/bot/zalo` kèm khóa tính từ token; sai khóa thì 403. App ghi tin vào hàng chờ trong database, trả 200 rồi mới trả lời khách. Ghi không được thì trả lỗi, không trả lời |
+| BR-BCF-19 | Tin trùng mã chỉ trả lời một lần. Cùng một chat thì lần lượt, tối đa 4 chat cùng lúc. App khởi động lại: tin chưa bắt đầu trả lời, chờ chưa quá 10 phút thì trả lời tiếp; tin đang trả lời dở hoặc quá 10 phút thì báo nhân viên, không tự trả lời lại |
+| BR-BCF-20 | Chỉ Admin nối, ngắt Zalo, phải mở app bằng địa chỉ https. App không tự nối lúc khởi động. Bot đang nối trang khác thì báo và hỏi trước khi giành; không ngắt được hộ trang khác; không hiện địa chỉ trang kia. Zalo không gọi tới được trang này thì ngắt luôn và báo lỗi |
+| BR-BCF-21 | Khách để lại số: Admin, Chủ shop xem, xóa; xuất Excel cần quyền xuất file, số điện thoại giữ số 0 ở đầu. Cùng chat, cùng số là một dòng, lấy nhu cầu mới nhất |
+| BR-BCF-22 | Ba nhóm dữ liệu `botchat` (20 tin gần nhất mỗi chat, bỏ sau 30 ngày không nhắn), `botkh` (khách để lại số), `botst` (số tin trong ngày) chỉ server đọc, ghi: không gửi cho máy nào, không vào lịch sử chỉnh sửa, không vào sao lưu |
+| BR-BCF-23 | Log của server không có token, khóa, địa chỉ gọi Zalo, nội dung chat, tên, số điện thoại |
+| BR-BCF-24 | Cách trả lời khách giống bản Python: `test/bot-doi-chieu.json` là kết quả của bản Python, `test/botluat.test.mjs` so từng câu |
 
 API cho bot, cùng khóa và thứ tự kiểm như BR-BOT-08: `GET /api/bot/cauhinh` (có `ETag` gồm số bản và mã băm nội dung, trả 304 khi chưa đổi; `soDo` nằm ngang hàng `v`, `data`), `POST /api/bot/trangthai`, `POST /api/bot/cauhoi` (`h` câu khách hỏi, `ly` lý do bot ghi).
 

@@ -182,7 +182,41 @@ Log có dòng `AI: ...` cho từng lượt (thời gian, lượt đã dùng tron
 | `Cloudflare trả 429 mã 3040` | Cloudflare đang bận, thử lại sau |
 | `Cloudflare trả 401` hoặc `403` | Khóa sai, hết hạn hoặc thiếu quyền Workers AI |
 
-## 6d. Khóa cho bot Zalo tra mã hàng (CR-078)
+## 6d. Bot Zalo trả lời khách
+
+### Bot chạy trong app (CR-120)
+
+**Bật lần đầu**
+
+1. hPanel → website → Node.js → biến môi trường, thêm **từng biến một**, không thay cả bộ qua API (mất `DB_*`):
+
+   | Biến | Lấy ở đâu |
+   | --- | --- |
+   | `ZALO_BOT_TOKEN` | Zalo Bot Creator |
+   | `GEMINI_API_KEY` | Google AI Studio |
+   | `STAFF_CHAT_ID` | mã chat của nhân viên nhận tin; giá trị đang dùng trong `zalo_bot/.env` |
+   | `CF_ACCOUNT_ID`, `CF_AI_TOKEN` | AI dự phòng, chung với AI của app (CR-035). Không bắt buộc |
+
+2. Lưu, chờ app khởi động lại. Không gửi các khóa này qua chat, email.
+3. Tắt bot Python nếu đang chạy.
+4. Admin mở app bằng địa chỉ `https://`, vào Cài đặt → Bot Zalo → Cài đặt bot → **Nối Zalo**. Dòng trên cùng đổi thành "Đang chạy trong app".
+5. Nhắn thử cho bot một câu.
+
+**Kiểm bot còn sống:** xem dòng trạng thái ở màn đó.
+
+| Dòng trạng thái | Cách xử lý |
+| --- | --- |
+| Chưa nối Zalo | Bấm Nối Zalo |
+| Bot đang nối với trang khác | Trang dev hoặc bản thật đang giữ bot. Muốn chuyển về đây thì bấm Nối Zalo |
+| Chưa hỏi được Zalo | Chờ một phút rồi mở lại. Vẫn vậy thì token sai hoặc đã đổi: sửa `ZALO_BOT_TOKEN`, rồi bấm Nối Zalo lại |
+| Chạy, nhưng có "lỗi gần nhất" | Lỗi của AI, kèm mã. 429 là hết lượt trong phút hoặc trong ngày; 401, 403 là khóa sai |
+| Màn ghi thiếu biến | Thêm biến có tên ở đó |
+
+**Đổi token** (bị lộ): tạo token mới ở Zalo Bot Creator, sửa biến, chờ khởi động lại, bấm Nối Zalo lại.
+
+**Quay về bot Python:** bấm **Ngắt Zalo** trước, rồi chạy `python bot.py`. Chưa ngắt thì bot Python không nhận được tin.
+
+### Bot Python chạy máy riêng (CR-078, dự phòng)
 
 Biến `KAMY_BOT_TOKEN` là khóa để bot Zalo gọi `GET /api/bot/hang` (tra tên, giá lẻ, màu và size còn hàng), `GET /api/bot/cauhinh` (tải nội dung trả lời khách sửa trong app) và `POST /api/bot/trangthai` (báo đang chạy). Khóa này không vào được phần nào khác. Để trống hoặc ngắn hơn 32 ký tự thì API tắt (trả 404).
 
