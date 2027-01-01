@@ -152,7 +152,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-080 | Đã merge vào dev (28/12/2026) |
 | Chưa xếp đợt | CR-038, CR-039, CR-040, CR-041, CR-042 | Đã merge vào dev (24/12/2026) |
 | Chưa xếp đợt | CR-037 | Đã code; chờ database trên Hostinger để bật, chờ "CHỐT CHUYỂN" để chuyển dữ liệu |
-| Chưa xếp đợt | CR-081 | Bot khách hàng: cấu hình từ app đã xong trên nhánh `zalo-bot`, chờ đưa vào dev |
+| Chưa xếp đợt | CR-081 | Bot khách hàng đã merge vào dev — commit 58bcc36, ngày 31/12/2026; bot chủ shop chưa làm |
 | Chưa xếp đợt | CR-082 | Xong, đã merge vào dev — commit 611a62b, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-083 | Tồn âm màu đỏ đã merge vào dev — commit db614b3, ngày 29/12/2026; kênh bán, chi phí phát sinh: Đã merge vào dev — commit 0d1d27c, ngày 29/12/2026 |
 | Chưa xếp đợt | CR-084 | Đã merge vào dev — commit 893b1e4, ngày 29/12/2026 |

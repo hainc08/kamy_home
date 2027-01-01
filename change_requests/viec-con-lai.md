@@ -16,7 +16,8 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 ## Để sau: chờ chủ dự án
 
 - [x] Bot khách hàng: cấu hình từ app, xong trên nhánh `zalo-bot` (CR-081).
-- [ ] Đưa nhánh `zalo-bot` vào `dev`. Sau đó chép nội dung `shop.md` vào Cài đặt → Bot Zalo rồi lưu, chạy bot từ `zalo_bot/`.
+- [x] Đưa nhánh `zalo-bot` vào `dev` (31/12/2026).
+- [ ] Chép nội dung `shop.md` vào Cài đặt → Bot Zalo rồi lưu, chạy bot từ `zalo_bot/`.
 - [ ] Bật Bán vải trên trang dev: khai `VAI_MYSQL_*` ở hPanel, rồi chuyển dữ liệu Kamy vải cũ (CR-037, runbook mục 6b).
 - [ ] Khóa Cloudflare để bật AI (CR-035).
 - [ ] Thử trên điện thoại thật: quét QR (CR-072), mở ứng dụng ngân hàng (CR-073), in tem.
@@ -26,6 +27,16 @@ Cập nhật 28/12/2026. Xong việc nào thì xóa dòng đó, ghi kết quả 
 ## Để sau: chờ khách trả lời
 
 - [x] Sai mật khẩu 5 lần thì khóa đăng nhập tài khoản đó 15 phút: giữ nguyên; email báo cáo hằng ngày: không cần (CR-003, chốt 30/12/2026).
+
+## Yêu cầu của khách đã nhận, chưa làm (mục 81 đến 85, nhận 01/01/2027)
+
+Làm theo thứ tự dưới đây. Khi bắt đầu mục nào thì mở file CR, chép nguyên văn yêu cầu và cập nhật `docs/spec/`.
+
+- [ ] Mục 85, phần còn lại: màn bán, xuất dùng NVL và vải theo bố cục màn nhập; bán theo đơn vị mua hoặc tự chọn cái, mét, cuộn; ô tích đơn giá; thêm khách ngay tại màn. Phần màn bị kéo ngang đã xong (CR-108).
+- [ ] Mục 84: ẩn ảnh ở hàng bán nhiều, bán ít trong Báo cáo và ở danh mục hàng, bấm vào mới hiện; đề xuất cách làm app mượt hơn.
+- [ ] Mục 82: việc bàn giao thành từng dòng tin có giờ đến ở khung trò chuyện, bấm mở thẳng phiếu, làm xong tự ẩn.
+- [ ] Mục 81: Trang chủ chi nhánh giống cửa hàng chính; ô tìm kiếm của chi nhánh ra hết các mục, kèm các ứng dụng liên quan.
+- [ ] Mục 83: bỏ hoặc bổ sung tìm kiếm trong Báo cáo; sao lưu mỗi ngày, giữ 30 ngày; khôi phục về một ngày và xóa toàn bộ dữ liệu phải gõ mật mã 3 lần; xóa công nợ về 0 theo khách, NCC, chi nhánh, nhà gia công, không đổi hàng hóa. Cần hỏi khách: công nợ xóa đi có tính vào lãi lỗ không.
 
 ## Để sau: làm được ngay khi có yêu cầu
 

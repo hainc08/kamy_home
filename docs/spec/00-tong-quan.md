@@ -361,6 +361,9 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-077 | Chấm công, tăng ca, lương theo tháng | `04` mục 4.3a, `07` |
 | CR-078 | API cho bot Zalo tra mã hàng | `06` mục 6.13, `07` mục 7.4 |
 | CR-079 | Bán vải: chấm công, lương, thanh toán từng khoản | `06` §6.12, `07` §7.4 |
+| CR-080 | Giao diện máy tính: Trang chủ dạng lưới, bốn số tiền | `06` BR-GM-25 |
+| CR-081 | Cấu hình bot Zalo trả lời khách từ app; bot cho chủ shop chưa làm | `06` §6.14 |
+| CR-082 | Sửa ngay trên bảng công nợ; hàng gửi sửa; tắt bật mật mã | `01`, `03`, `06` |
 | CR-083 | Tồn âm màu đỏ; kênh bán, phí vận chuyển, hoa hồng sale, giảm giá trên phiếu bán | `01` BR-SP-13b, 1.7b; `05` 5.5 |
 | CR-084 | Thông tin cửa hàng: tiêu đề, dòng cuối, số tài khoản, cỡ chữ phiếu bán, tin nhắn gửi khách | `06` mục 6.7, `01` |
 | CR-085 | Chủ shop vẫn chuyển khi kho tổng thiếu; bớt phần lẻ cho khách lẻ; hàng tặng trên từng dòng phiếu bán | `01` mục 1.7b, `04` mục 4.1 |
