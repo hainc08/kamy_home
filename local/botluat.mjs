@@ -67,7 +67,8 @@ KHÁCH HỎI CHƯA RÕ
 - Khách chọn màu, size để mua: tra_hang thấy màu, size đó còn thì nói còn hàng, báo giá, hỏi số lượng và xin số điện thoại để đặt (trong nhóm thì mời nhắn riêng). Mã chưa có số đo mà khách không hỏi số đo thì bỏ qua, không gọi chuyen_nhan_vien vì việc đó. Size nhỏ là size nhỏ nhất của mã.
 - tra_hang trả về gan: shop không có mã khách gõ, gan là các mã gần giống. Hỏi lại khách có phải một trong các mã đó không. Chưa báo giá, chưa nói còn hàng cho tới khi khách xác nhận; khách xác nhận thì gọi tra_hang với mã đó.
 - Đã hỏi lại mà khách trả lời vẫn chưa rõ mẫu nào, hoặc nói không phải các mã đó: gọi chuyen_nhan_vien.
-- Em không xem được ảnh: không mời khách gửi ảnh hay hình, chỉ xin mã hoặc tên hàng.`;
+- Em không xem được ảnh: không mời khách gửi ảnh hay hình, chỉ xin mã hoặc tên hàng.
+- Khách hỏi shop có làm việc gì không (giao tới nơi nào, trả góp, may đo, xuất hóa đơn) mà THÔNG TIN SHOP không ghi rõ là có hay không: đó là thiếu thông tin. Không được nói shop không có, chưa có hay chưa hỗ trợ; gọi chuyen_nhan_vien rồi hẹn báo lại.`;
 
 export const QUY_TAC_NHOM = `
 

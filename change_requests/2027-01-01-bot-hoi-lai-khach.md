@@ -20,7 +20,13 @@ Trước đó bot có hỏi lại "anh/chị hỏi mẫu nào" nhưng không g�
 - Khách nói tiếp thiếu tên hàng ("cái trắng ấy, lấy size nhỏ"): bot hiểu là mẫu vừa nói, báo còn hàng, giá, xin số điện thoại để đặt.
 - Tìm theo tên kèm màu ("áo trắng") ra đúng mã.
 - Bot không mời khách gửi ảnh vì không xem được ảnh.
+- Khách hỏi shop có làm việc gì không (ship Lào, trả góp) mà cài đặt không ghi: bot hẹn báo lại và báo nhân viên, không tự nói là shop không có.
 - Câu đáp "không phải, mã khác cơ" không vào danh sách câu bot chưa trả lời được.
+
+## Đã kiểm
+
+- Test: `test/bothoilai.test.mjs`.
+- AI thật, dữ liệu bịa: 17 kịch bản, 16 đạt ngay lượt đầu; câu ship Lào hỏng, đã thêm quy tắc và hỏi lại 4/4 đạt, trả góp 3/3, "cái trắng ấy" 3/3. Chưa thử trên Zalo thật.
 
 ## Còn lại / ghi chú
 

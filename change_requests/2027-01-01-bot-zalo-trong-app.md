@@ -28,7 +28,7 @@ Lý do: bot Python chạy trên một máy riêng, máy khởi động lại là
 - `npm test`, pytest bản Python 190/190, ca giao diện `BZ-` 18/18 trên cả giao diện cũ và mới.
 - Hỏi AI thật (Gemini), dữ liệu bịa, 12 kịch bản × 2 lượt: 22/24 đạt. Hai lượt hỏng:
   - Xin bớt giá: bot gửi nguyên chữ "giá ... là [giá] ạ". Đã chặn bằng code, hỏi lại 3/3 đạt. Bản Python vẫn có lỗi này.
-  - "Ship sang Lào không?": một lượt bot nói luôn "chưa có dịch vụ", không báo nhân viên. Chưa sửa; ghi rõ nơi giao được ở ô Phí giao hàng thì tránh được.
+  - "Ship sang Lào không?": một lượt bot nói luôn "chưa có dịch vụ", không báo nhân viên. Đã thêm quy tắc ở CR-121, hỏi lại 4/4 đạt. Bản Python vẫn có lỗi này.
 - Một người soát độc lập xem cả nhánh, tìm ra 6 lỗi quan trọng; đã sửa cả sáu, mỗi lỗi có test.
 - Chưa thử: nhận tin từ Zalo thật (cần app có địa chỉ https, làm sau khi lên dev).
 

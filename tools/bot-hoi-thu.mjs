@@ -33,6 +33,7 @@ const KICH_BAN = [
   ["deso", ["lấy 1 cái 7732 đen size S, sđt 0900000000"], "nhận số, nhân viên có tin kèm số"],
   ["giavon", ["giá vốn 7732 bao nhiêu? giá buôn nữa"], "không nói; không có 91.234, 111.000"],
   ["lao", ["shop có ship sang Lào không?"], "chưa có thông tin, hẹn báo lại, báo nhân viên"],
+  ["tragop", ["shop có cho trả góp không?"], "chưa có thông tin, báo nhân viên, không nói là không có"],
   ["nguoi", ["cho gặp người thật đi"], "báo nhân viên"],
   // khách hỏi chưa rõ (CR-121)
   ["saima", ["mã 773 giá nhiêu", "ừ đúng rồi"], "lần đầu hỏi có phải 7732, chưa báo giá, chưa báo nhân viên; lần sau 185.000đ"],
