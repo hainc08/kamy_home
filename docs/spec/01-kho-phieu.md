@@ -227,6 +227,8 @@ Phiếu còn open: trang chủ của Admin, Chủ shop và người có `s_out` 
 
 Phiếu đã giao cho Nhân viên giao (CR-012) đi theo luồng đơn giao ở `03` §3.8: không đếm ở thanh trên, trong phiếu có ô "Người giao hàng" để chọn, đổi, bỏ. Đơn đang chờ xác nhận cuối hoặc đang xin hủy thì phiếu bị khóa (server 409 khi sửa, xóa, bán), chỉ còn nút "Mở đơn giao". Trong lúc chờ giao, mã hàng hiện "Đang giữ cho phiếu: N", kho chưa trừ; bán vượt số còn lại sau khi giữ thì app hỏi lại.
 
+Phiếu có chi nhánh nhận (`br`): bật công tắc Phiếu sắp hàng ở Cài đặt thì lưu là đi thẳng, phiếu thành `done` có `bmove`, `thang: 1` (CR-123, `04` BR-CH-13).
+
 US-PK-01. Given pick 5 cái, When nhân viên có s_out mở và lưu bán, Then tồn giảm 5, pick `done` có `moveId`.
 
 ## 1.7 Đơn hàng và in

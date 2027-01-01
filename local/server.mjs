@@ -43,6 +43,7 @@ import { xtOn, view as xtView, clear as xtClear, reset as xtReset } from "./xoat
 import { step as buyStep, isBuy, suppliers } from "./nhapcn.mjs";
 import { lotOps } from "./nhapvai.mjs";
 import { deliAssign, deliList, deliWork, deliStep, shipSplit, pickLock, deliJobs } from "./giaohang.mjs";
+import { thangNen, thangOps } from "./dithang.mjs"; // phiếu đi chi nhánh không chờ duyệt lần đầu (CR-123)
 import { locSet, canSelfCut, cutCodes, selfCut } from "./viectu.mjs";
 import { cutSnap, cutDone, cutTo, CAT_COLLS, job as catJob } from "./catvai.mjs";
 import { scSnap, scLuu, scMo, scId } from "./suacat.mjs";
@@ -786,6 +787,19 @@ async function buyApi(req, b, whoNow) {
     return { ok: true, doc: at ? see(db, at, u.uid, "bmoves", b.id, r.doc, seesCost(u)) : r.doc };
   });
 }
+/* ---------- phiếu đi chi nhánh chuyển thẳng (CR-123, dithang.mjs) ---------- */
+// Gọi trong xfSerial. ghi(): cách ghi như cũ, dùng khi chưa chuyển thẳng được; khi đó cho là lý do để báo người lập phiếu.
+async function ghiThang(c, id, next, u, act, ghi, them = []) {
+  const codes = [...new Set((next.lines || []).map((l) => l?.code).filter((x) => okName(x) && Object.hasOwn(db.products || {}, x)))].sort(), truoc = db[c]?.[id];
+  return withLocks(codes, async () => {
+    if (db[c]?.[id] !== truoc) return { status: 409, error: "Phiếu vừa được sửa ở máy khác. Xem lại phiếu rồi làm lại" };
+    const t = thangOps(db, c, id, next, { uid: u.uid, name: displayName(u) }, { pick: newId(), xf: newId() });
+    if (t.error) return { ...(await ghi()), cho: t.error };
+    const w = await writeMany([...t.ops, ...them], u, act);
+    return w.status === 200 ? { ...w, thang: { br: t.br, qty: t.qty } } : w;
+  });
+}
+const baoThang = (r) => (r.thang ? { thang: r.thang } : r.cho ? { cho: r.cho } : {});
 /* ---------- đơn giao từ phiếu sắp hàng (CR-012, giaohang.mjs) ---------- */
 const canGiao = (u) => canAssign(u) || (hasRight(u, "s_pick") && !branchOf(u)); // người lập phiếu trở hàng, phiếu sắp hàng chọn được người giao
 const shipWorkers = () => Object.entries(db[ACCOUNTS] || {}).filter(([, a]) => a.role === "ship" && !a.locked).map(([uid, a]) => ({ uid, name: a.name, user: a.user }));
@@ -3010,6 +3024,20 @@ no:()=>{const r=[['Tên','SĐT','Nơi, công đoạn','Còn nợ']];for(const x 
     ["const up={imgs:F.imgs,colors,", "const up={imgs:!m&&window.kpCm?kpCm.anh(ex,F):F.imgs,colors,"],
     ["function matForm(id,pre={}){", "window.KPCM={vai:id=>fabForm(id),mua:id=>matMove('buy',{lines:[{mat:id}]})};function matForm(id,pre={}){"],
   ],
+  // CR-123: công tắc cho phiếu trở hàng, phiếu sắp hàng đi thẳng tới chi nhánh (settings/app.goShip, goPick; luật dithang.mjs). Đặt sau don_giao, tien_gon.
+  di_thang: [
+    [" <div class=\"sec\" id=\"kpst\">", "${window.kpXf?kpXf.diSet(X):''}\n <div class=\"sec\" id=\"kpst\">"],
+    ["if('mny3' in d){", "if(d.dith){const [f,v]=d.dith.split('|');X[f]=v==='1';draw();return}\n  if('mny3' in d){"],
+    ["${window.kpGh&&(SHIP.tp||SHIP.tb)?kpGh.box():''}", "${window.kpXf?kpXf.diNote(SHIP.tb,'goShip'):''}${window.kpGh&&(SHIP.tp||SHIP.tb)?kpGh.box(!!SHIP.tb&&kpXf.di('goShip')):''}"],
+    ["kpGh.boxOk(!!(SHIP.tp||SHIP.tb))", "kpGh.boxOk(!!(SHIP.tp||SHIP.tb),!!SHIP.tb&&kpXf.di('goShip'))"],
+    ["${window.kpGh&&S.us.length?kpGh.box():''}", "${window.kpXf?kpXf.diNote(S.us.filter(u=>String(u).startsWith('br:')).map(u=>u.slice(3)),'goShip'):''}${window.kpGh&&S.us.length?kpGh.box(kpXf.di('goShip')&&S.us.every(u=>String(u).startsWith('br:'))):''}"],
+    ["const GH=window.kpGh?kpGh.boxOk(true):{};", "const GH=window.kpGh?kpGh.boxOk(true,kpXf.di('goShip')&&G.every(g=>String(g.u).startsWith('br:'))):{};"],
+    ["const GH=window.kpGh?await kpGh.ask():{};", "const GH=window.kpGh?await kpGh.ask(!!k.br&&kpXf.di('goShip')):{};"],
+    ["(p.status==='done'?'đã bán':'chờ bán')", "(p.status==='done'?(p.br?'đã chuyển hàng':'đã bán'):p.br?'chờ chuyển':'chờ bán')"],
+    ["async function pickChat(k){try{", "async function pickChat(k){if(window.kpDi?.has(k.id))return;try{"],
+    ["     try{await db.collection('chat').add({text:(`🚚 Phiếu trở hàng", "     if(!window.kpDi?.has(nid))try{await db.collection('chat').add({text:(`🚚 Phiếu trở hàng"],
+    [" <label class=\"f\" for=\"pk-n\">", " ${window.kpXf?kpXf.diNote(ed?.br,ed?.ship?'goShip':'goPick',ed?.id):''}<label class=\"f\" for=\"pk-n\">"],
+  ],
 };
 // Quyền i_edit tách đôi (CR-031): vải, NVL, giá thành, tồn đầu kỳ theo f_edit; chi phí, vốn, lương, trả nhà cung cấp giữ i_edit.
 // App kiểm R('i_edit') ở hơn 60 chỗ nên đổi theo hàm chứa nó, chạy sau HTML_FIXES. Màn có cả hai loại nút (EITHER) thì hiện khi có một trong hai, server vẫn chặn từng việc.
@@ -3281,9 +3309,10 @@ const server = http.createServer(async (req, res) => {
         still();
         const r = pickAct(db, u, isObj(b) ? b : {}, Date.now(), newId());
         if (r.error) return send(res, r.status, { error: r.error });
-        const w = await writeMany(r.ops, u, b.act);
-        if (w.status !== 200) return send(res, w.status, { error: "Chưa lưu được, thử lại sau" });
-        return send(res, 200, { ok: true, id: r.id || b.id });
+        const k = r.ops[0], di = k.kind === "set" && thangNen(db, "picks", k.id, db.picks?.[k.id], k.data), ghi = () => writeMany(r.ops, u, b.act);
+        const w = di ? await xfSerial(() => ghiThang("picks", k.id, k.data, u, isObj(b.act) ? b.act : {}, ghi)) : await ghi();
+        if (w.status !== 200) return send(res, w.status, { error: w.status === 409 ? w.error : "Chưa lưu được, thử lại sau" });
+        return send(res, 200, { ok: true, id: r.id || b.id, ...baoThang(w) });
       }
       if (req.method === "GET" && p === "/api/viec/events") {
         res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
@@ -3509,8 +3538,10 @@ const server = http.createServer(async (req, res) => {
         if (lg) data = { ...data, lg, lgAt: Date.now() }; return !!lg;
       };
       const catOps = () => { const a = assign({ ...db, cutords: { ...db.cutords, [id]: next } }, { k: "cut", id, uid: cat }, u.uid); return a.error ? a : { ops: [{ kind: "set", c, id, data: next, auto: false }, { kind: "set", c: a.c, id: a.id, data: a.data, auto: false }] }; };
+      const di = !giao && kind !== "del" && !(u.owner && bulk === true) && thangNen(db, c, id, prev, next) && !isRestore(c, id, next, db); // CR-123
       if (danhLo()) origin = ""; // có số lô thì máy vừa ghi cũng phải nhận lại bản này
       const r = cat && kind === "set" && !prev && !NO_AUTH ? await xfSerial(() => { const m = catOps(); return m.error ? m : writeMany(m.ops, u, act); })
+        : di ? await xfSerial(() => ghiThang(c, id, next, u, act, () => writeDoc(kind, c, id, data, origin, u, act)))
         : giao && kind !== "del" ? await xfSerial(() => { const m = giaoOps(); return m.error ? m : writeMany(m.ops, u, act); })
         : moved.ops.length
         ? await xfSerial(() => { const m = plan(); return m.error ? m : writeMany([{ kind: "set", c, id, data, auto: false }, ...m.ops], u, act); }) // tính lại khi tới lượt: phiếu có thể vừa đổi bước
@@ -3519,7 +3550,7 @@ const server = http.createServer(async (req, res) => {
         : ph.ops.length || opened().length || freight().length || used().length || bvl().length ? await xfSerial(() => { const f = phi(); return f.error ? f : writeMany([kind === "del" ? { kind, c, id, auto: false } : { kind: "set", c, id, data: next, auto: false }, ...f.ops, ...opened(), ...freight(), ...used(), ...bvl()], u, act); })
         : await writeDoc(kind, c, id, data, origin, u, act);
       if (u.owner && bulk === true) tgTouch(c, u, true);
-      return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}) }) : send(res, r.status, { error: r.error });
+      return r.status === 200 ? send(res, 200, { ok: true, ...(act[USED] ? { why: true } : {}), ...baoThang(r) }) : send(res, r.status, { error: r.error });
     }
     if (req.method === "GET" && p === "/api/pin") return isMember(u) ? send(res, 200, { set: !!db.pin?.main?.hash, free: guard.free(sidOf(req)), off: pinOff(u) }) : send(res, 403, { error: "permission-denied" });
     if (req.method === "POST" && p === "/api/pin/off") {

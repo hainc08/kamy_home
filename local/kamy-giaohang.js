@@ -51,23 +51,27 @@
   const opts = (v, none) => `<option value="">${none}</option>${v && !W.some((w) => w.uid === v) ? `<option value="${h(v)}" selected>(đã khóa hoặc đã xóa)</option>` : ""}${W.map((w) => `<option value="${h(w.uid)}"${w.uid === v ? " selected" : ""}>${h(w.name)}${w.user && w.name !== w.user ? ` (${h(w.user)})` : ""}</option>`).join("")}`;
 
   /* ---------- ô Người giao hàng ở phiếu trở hàng, lúc chia hàng ---------- */
+  let chonT = ""; // người đã chọn khi ô này không bắt buộc
   let chon = ""; // người đang chọn: màn hình vẽ lại nhiều lần khi đổi khách, đổi số
   const dflt = () => (W.some((w) => w.uid === chon) ? chon : W.length === 1 ? W[0].uid : "");
-  const boxIn = () => (!W.length ? "" : `<label class="f" for="kpgh-to">🛵 Người giao hàng</label><select id="kpgh-to" class="in">${opts(dflt(), "Chọn người giao")}</select><div class="hint" style="margin:4px 0 0">Đơn hiện ngay ở máy người này. Kho trừ khi người giao hoàn thành.</div>`);
-  function box() {
+  let tuy = false; // phiếu đi thẳng chi nhánh (CR-123): không bắt buộc có người giao
+  const boxIn = () => (!W.length ? "" : `<label class="f" for="kpgh-to">🛵 Người giao hàng${tuy ? " (không bắt buộc)" : ""}</label><select id="kpgh-to" class="in">${opts(tuy ? (W.some((w) => w.uid === chonT) ? chonT : "") : dflt(), tuy ? "Không, chuyển thẳng tới chi nhánh" : "Chọn người giao")}</select><div class="hint" style="margin:4px 0 0">${tuy ? "Chọn người giao thì phiếu tới chi nhánh khi người này hoàn thành." : "Đơn hiện ngay ở máy người này. Kho trừ khi người giao hoàn thành."}</div>`);
+  function box(opt) {
+    tuy = !!opt;
     if (!canGiao()) return "";
     const cu = JSON.stringify(W);
     if (Date.now() - wAt > 15000) loadW().then(() => { const e = document.getElementById("kpgh-box"); if (e && JSON.stringify(W) !== cu) e.innerHTML = boxIn(); });
     return `<div id="kpgh-box">${boxIn()}</div>`;
   }
   // Trả { giao } để lưu kèm phiếu, {} nếu không cần, null nếu còn thiếu.
-  function boxOk(must) {
+  function boxOk(must, opt) {
     if (must && wRun && canGiao()) { toast("Đang tải danh sách người giao, bấm lại sau giây lát", 3000); return null; }
     const e = document.getElementById("kpgh-to"); if (!e || !must) return {};
+    if (!e.value && opt) return {};
     if (!e.value) { toast("Chọn người giao hàng", 4000); e.focus(); return null; }
-    chon = e.value; return { giao: e.value };
+    if (opt) chonT = ""; else chon = e.value; return { giao: e.value };
   }
-  document.addEventListener("change", (e) => { if (e.target.id === "kpgh-to") chon = e.target.value; });
+  document.addEventListener("change", (e) => { if (e.target.id === "kpgh-to") { if (tuy) chonT = e.target.value; else chon = e.target.value; } });
   function hop(head, body, ok, read) { // hộp nhỏ hỏi thêm một thông tin; trả giá trị hoặc null
     return new Promise((done) => {
       const ov = document.createElement("div"); ov.id = "kpxwhy"; ov.className = "kpov";
@@ -80,7 +84,8 @@
       setTimeout(() => ov.querySelector("select,textarea")?.focus(), 50);
     });
   }
-  async function ask() {
+  async function ask(opt) { // opt: đi thẳng chi nhánh thì không hỏi người giao (CR-123)
+    if (opt) return {};
     if (!canGiao()) return {};
     await loadW(); if (!W.length) return {};
     return hop("Giao cho ai?", `<label for="kpgh-a" style="display:block;font-weight:700;margin:10px 0 6px">Người giao hàng</label><select id="kpgh-a" class="in">${opts(dflt(), "Chọn người giao")}</select>`, "Tạo và giao", (o) => { const v = o.querySelector("select").value; if (!v) return { error: "Chưa chọn người giao" }; chon = v; return { giao: v }; });

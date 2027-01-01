@@ -75,7 +75,7 @@ CREATE TABLE docs (
 | meta/owner | cố định | uid, name | | |
 | secure/owner | cố định | salt, iter, hash, at | | 06 §6.3 |
 | pin/main | cố định | salt, iter, hash, at, by | | 06 §6.3 |
-| settings/app | cố định | names, shop, theme, hide, def | | 06 §6.7 |
+| settings/app | cố định | names, shop, theme, hide, def, goShip, goPick | | 06 §6.7 |
 | settings/stages | cố định | list[{k, name, ic, c}], order[], off[], links[], at, by, byName | | 03 §3.1 |
 | settings/fundopen | cố định | rows[], at, by, byName | | 04 §4.4 |
 | settings/openstock | cố định | rows[] | | 04 §4.4 |

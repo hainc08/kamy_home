@@ -284,7 +284,27 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
     return out;
   }
 
+  /* ---------- phiếu đi thẳng tới chi nhánh (CR-123, luật dithang.mjs) ---------- */
+  const di = (f) => !!window.__SET?.[f], DI = [["goShip", "🚚 Trở hàng cho khách chờ chia"], ["goPick", "📋 Phiếu sắp hàng chờ bán"]];
+  let diMo = false, diL = [], diT = 0;
+  document.addEventListener("toggle", (e) => { if (e.target.id === "kpdi") diMo = e.target.open; }, true);
+
   window.kpXf = {
+    di,
+    // Mục trong Cài đặt. X: bản cài đặt đang soạn, lưu bằng nút Lưu của màn đó.
+    diSet: (X) => ` <div class="sec"><details id="kpdi"${diMo ? " open" : ""}><summary style="cursor:pointer;padding:10px 0"><h3 style="margin:0;display:inline">Hướng đi của phiếu đi chi nhánh</h3></summary>
+${DI.map(([f, t]) => `<div style="margin:10px 0 0"><b>${t}</b><div class="hint" style="margin:2px 0 6px">Cho phép chuyển thẳng phiếu cho chi nhánh</div><div class="row" style="gap:6px" role="group" aria-label="${t}">${[[1, "Có"], [0, "Không"]].map(([v, n]) => `<button class="chip${!!X[f] === !!v ? " on" : ""}" data-dith="${f}|${v}" aria-pressed="${!!X[f] === !!v}">${n}</button>`).join("")}</div></div>`).join("")}
+<div class="hint" style="margin:10px 0 0">Không: phiếu chờ cửa hàng chính mở ra, bấm Chuyển hàng sang chi nhánh. Có: lưu phiếu là kho tổng trừ hàng và phiếu tới chi nhánh ngay; chi nhánh vẫn duyệt số nhận, kho tổng vẫn xác nhận cuối. Kho tổng không đủ hàng thì phiếu nằm chờ như cũ. Phiếu cho khách không đổi.</div></details></div>`,
+    // Dòng báo trong hộp lưu phiếu. br: một mã chi nhánh hoặc danh sách; pick: phiếu sắp hàng đang sửa (đã giao cho người giao thì thôi)
+    diNote(br, f, pick) {
+      const L = (Array.isArray(br) ? br : [br]).filter(Boolean); if (!L.length || !di(f) || (pick && window.kpGh?.live?.(pick))) return "";
+      return `<div class="note" data-dinote>Lưu xong phiếu <b>đi thẳng tới ${L.map((b) => h(brN(b))).join(", ")}</b>: kho tổng trừ ngay, chờ chi nhánh duyệt. Kho tổng không đủ thì phiếu nằm chờ như cũ.</div>`;
+    },
+    // Server báo kết quả (shim gọi). Chia cho nhiều chi nhánh một lúc thì gộp một câu.
+    diBao(j) {
+      diL.push(j); clearTimeout(diT);
+      diT = setTimeout(() => { const ok = diL.filter((x) => x.thang), no = diL.filter((x) => x.cho); diL = []; toast([ok.length ? "Đã chuyển thẳng " + ok.map((x) => `${x.thang.qty} cái tới ${x.thang.br}`).join(", ") + ", kho tổng đã trừ, chờ chi nhánh duyệt." : "", ...no.map((x) => `Chưa chuyển thẳng được, phiếu nằm chờ duyệt. ${x.cho}.`)].filter(Boolean).join(" "), 7000); }, 300);
+    },
     // Phiếu chờ người đang xem xử lý, cho luồng tin Bàn giao (CR-115). br rỗng là cửa hàng chính. Giờ là lúc phiếu chuyển sang bước này.
     viec: (br) => { const w = me(); return (!br && w.branch) || (br && !w.boss && w.branch !== br) ? [] : split({ br }).need.map((t) => ({ id: t.id, at: lastAt(t), t: label(t)[0], p: `${sum(t.recv || t.lines)} cái · ${title(t)}` })); },
     mo: (id, br) => { from = { br: br || "" }; if (window.navMark) window.navMark(open, [id]); open(id); },

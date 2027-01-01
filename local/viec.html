@@ -330,7 +330,8 @@ async function luuPhieu() {
   if (dong.some((l) => !/^\d{1,6}$/.test(l.s))) { msg = "Số lượng chỉ nhập số nguyên, ví dụ 3"; return draw(); }
   if (!dong.length) { msg = "Nhập số lượng cho ít nhất một màu, size"; return draw(); }
   const body = { a: F.id ? "edit" : "new", id: F.id || undefined, v: F.id ? F.v : undefined, reason: F.reason, partner: F.br ? "" : F.partner, br: F.br || undefined, note: F.note, lines: dong.map((l) => ({ code: l.code, color: l.color, size: l.size, qty: +l.s })) };
-  if (await gui(body, F.id ? "Lưu thay đổi phiếu sắp hàng" : "Lưu phiếu sắp hàng")) { ping.push(F.id ? "Đã lưu thay đổi phiếu sắp hàng." : "Đã lưu phiếu sắp hàng. Chờ người duyệt."); F = null; msg = ""; await load(); }
+  const kq = await gui(body, F.id ? "Lưu thay đổi phiếu sắp hàng" : "Lưu phiếu sắp hàng");
+  if (kq) { if (kq.thang) { vua.add(kq.id); D.picks = (D.picks || []).filter((x) => x.id !== kq.id); } ping.push(kq.thang ? `Đã chuyển thẳng ${n(kq.thang.qty)} cái tới ${kq.thang.br}, chờ chi nhánh duyệt.` : kq.cho ? `Đã lưu phiếu, chờ người duyệt. Chưa chuyển thẳng được: ${kq.cho}.` : F.id ? "Đã lưu thay đổi phiếu sắp hàng." : "Đã lưu phiếu sắp hàng. Chờ người duyệt."); F = null; msg = ""; await load(); }
   draw();
 }
 async function gui(body, nut, url = "/api/viec/pick") {
@@ -340,7 +341,7 @@ async function gui(body, nut, url = "/api/viec/pick") {
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, act: { id: Math.random().toString(36).slice(2, 14), btn: nut, ctx: "Trang việc" } }) });
     if (r.status === 401) { location.reload(); return false; }
-    ok = r.ok; if (!ok) msg = (await r.json().catch(() => ({}))).error || "Chưa lưu được, thử lại sau";
+    ok = r.ok && (await r.json().catch(() => ({}))); if (!ok) msg = (await r.json().catch(() => ({}))).error || "Chưa lưu được, thử lại sau";
   } catch { msg = "Chưa lưu được. Kiểm tra mạng rồi bấm lại."; }
   busy = false;
   return ok;

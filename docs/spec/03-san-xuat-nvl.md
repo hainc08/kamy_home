@@ -146,6 +146,7 @@ Trường: stage, name (✔, ≤ 80, "Cần nhập tên", "Đã có {đơn vị}
 - BR-SH-01. Quyền: s_pick hoặc s_out. Trường: lines[{code, color, size, qty, unit?}], note, partner hoặc br, fee (chỉ khi gửi chi nhánh), dist {chỉ số dòng: số đã chia}, picks[], hist. Không trừ kho; kho thiếu chỉ cảnh báo "Vẫn lưu được". Tạo xong gửi tin Bàn giao.
 - BR-SH-02. Chia hàng: mỗi khách / chi nhánh tạo một `picks {status:'open', ship, reason:'store'}`; trạng thái part/done theo số còn. Lỗi: "Có dòng chia nhiều hơn số còn lại: …", "Chưa chia cho khách nào", "Phiếu này đã chia hết".
 - BR-SH-04 (CR-012). Hộp lưu phiếu có nơi nhận và hộp chia hàng có ô "Người giao hàng" (Admin, Chủ shop, Thủ kho, người có `s_pick`; một người thì chọn sẵn, bắt buộc chọn). Phiếu có nơi nhận: server tạo luôn phiếu sắp hàng cho phần chưa chia và đơn giao trong cùng một lần ghi. Chưa có tài khoản giao hàng nào thì làm như cũ.
+- BR-SH-05 (CR-123). Bật công tắc Trở hàng ở Cài đặt thì phiếu, phần chia cho chi nhánh đi thẳng tới chi nhánh (`04` BR-CH-13).
 - BR-SH-03. Chỉ sửa khi còn `open` và chưa có phiếu sắp hàng.
 
 ## 3.6 Vải và NVL (xem i_view hoặc f_edit, ghi f_edit)

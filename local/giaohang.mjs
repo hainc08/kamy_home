@@ -82,7 +82,7 @@ export function shipSplit(db, id, ship, uid, who, pickId, now = Date.now()) {
   const r = deliAssign(db, { id: pickId, uid, pick }, who, now);
   if (r.error) return r;
   return {
-    ship: { ...ship, dist, pkn: { ...(ship.pkn || {}), [pickId]: to }, picks: [...(ship.picks || []), pickId], status: "done", hist: H(ship, who, "Tạo phiếu sắp hàng, giao cho " + own(db.accounts, uid).name, `${to} ${sum(lines)}`, now) },
+    ship: { ...ship, dist, pkn: { ...(ship.pkn || {}), [pickId]: to }, picks: [...(ship.picks || []), pickId], status: "done", hist: H(ship, who, uid ? "Tạo phiếu sắp hàng, giao cho " + own(db.accounts, uid).name : "Chuyển thẳng cho chi nhánh", `${to} ${sum(lines)}`, now) },
     ops: [set("picks", pickId, pick), ...r.ops],
   };
 }
@@ -143,11 +143,16 @@ export function deliWork(db, u, b, newId, now = Date.now()) {
     return { ops: [...r.ops, set("delis", id, doc)], doc };
   }
   // Đi chi nhánh: thành phiếu chuyển hàng theo số thực tế, chi nhánh duyệt rồi kho tổng xác nhận như CR-004. Không cần xác nhận thêm lần nữa.
-  const fee = +k.fee || 0;
-  const t = xfStep(db, { a: "create", id: newId, type: "in", br: k.br, lines: real.map((l) => ({ ...l, cost: costOf(db, l) })), note: String(k.note || ""), fee, feeM: k.feeM, ...(fee ? { car: k.car || "", feePd: k.feePd === undefined ? fee : +k.feePd || 0 } : {}) }, { ...who, boss: true }, now);
+  const t = sendBr(db, id, k, real, who, newId, now);
   if (t.error) return t;
   const doc = { ...base, st: "done", lines, hold: [], x: null, doneAt: now, endAt: now, bmove: newId, hist };
-  return { ops: [...t.ops, set("delis", id, doc), set("picks", id, { ...k, status: "done", bmove: newId, doneAt: now, doneBy: u.uid, doneByName: u.name })], doc };
+  return { ops: [...t.ops, set("delis", id, doc), set("picks", id, t.pick)], doc };
+}
+// Phiếu sắp hàng đi chi nhánh thành phiếu chuyển hàng (chi nhánh duyệt rồi kho tổng xác nhận, CR-004). Trả { ops, pick: bản phiếu sắp hàng đã xong } hoặc lỗi.
+export function sendBr(db, id, k, lines, who, newId, now = Date.now()) {
+  const fee = +k.fee || 0;
+  const t = xfStep(db, { a: "create", id: newId, type: "in", br: k.br, lines: lines.map((l) => ({ code: l.code, color: l.color, size: l.size || "", qty: l.qty, cost: costOf(db, l) })), note: String(k.note || ""), fee, feeM: k.feeM, ...(fee ? { car: k.car || "", feePd: k.feePd === undefined ? fee : +k.feePd || 0 } : {}) }, { ...who, boss: true }, now);
+  return t.error ? t : { ops: t.ops, pick: { ...k, status: "done", bmove: newId, doneAt: now, doneBy: who.uid, doneByName: who.name } };
 }
 // Giá vốn chụp trên dòng phiếu, như pcost trong app: giá vốn của mã cộng chênh lệch theo màu.
 const costOf = (db, l) => { const p = own(db.products, l.code) || {}; return Math.max(0, Math.round((+p.cost || 0) + (+own(p.cdel, l.color) || 0))); };

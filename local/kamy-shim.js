@@ -239,6 +239,7 @@
     try {
       r = await post();
       if (r.status === 428 && (await askAgain(a.tk, { c, id, kind, f: Object.keys(data || {}).filter((k) => JSON.stringify(data[k]) !== JSON.stringify(prev?.[k])), btn: a.btn }))) { delete a.tk; Object.assign(a, tk()); r = await post(); }
+      if (r.ok && (c === "picks" || c === "ships")) { const j = await r.clone().json(); if (j.thang) (window.kpDi ||= new Set()).add(id); if (j.thang || j.cho) setTimeout(() => window.kpXf?.diBao(j), 700); } // CR-123
       if (r.ok && window.kpTicket && window.kpTicket.id === a.tk && (await r.clone().json()).why) window.kpTicket.used = Date.now();
     } catch { r = null; }
     inflight--; if (!--sending[sk]) delete sending[sk];

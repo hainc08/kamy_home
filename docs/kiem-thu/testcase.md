@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 987 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 992 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -845,6 +845,18 @@ File `test/ui/z-dinhmuc.mjs`, 5 ca.
 | DM-03 | Yêu cầu 46 | Cao | Phiếu người cắt tự lập (chưa ghi vải): mở ra vẫn tự có vải đã nhớ | Phiếu không ghi vải; AO-01 nhớ V1 | Người cắt mở phiếu | Hai màu đều có V1, định mức trống |
 | DM-04 | Yêu cầu 46 | Cao | Hai màu hai vải: điền một ô vẫn chưa đủ; server cũng chặn phiếu thiếu định mức | Đen dùng V1, Trắng dùng V2 | Chỉ điền định mức V1, bấm Tiếp tục; gửi thẳng phiếu thiếu lên server | Báo thiếu, không mở hộp xác nhận; server trả 422 |
 | DM-05 | Yêu cầu 46 | TB | Shop sửa phiếu lúc người cắt đang điền: định mức đã gõ còn nguyên | Người cắt đã gõ 1,25 | Shop đổi ghi chú phiếu | Ô định mức vẫn 1,25 |
+
+## Phiếu đi chi nhánh chuyển thẳng, không chờ duyệt lần đầu (CR-123)
+
+File `test/ui/z-dithang.mjs`, 5 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| DTH-01 | CR-123 | Cao | Bật công tắc ở Cài đặt rồi lưu phiếu trở hàng cho chi nhánh: chi nhánh thấy ngay, kho tổng đã trừ | Kho 20 cái; hai công tắc đang tắt | Lưu phiếu 4 cái cho Quận 1; vào Cài đặt chọn Có ở Trở hàng, Lưu; lưu phiếu 10 cái | Phiếu đầu nằm chờ; phiếu sau tới Quận 1, kho còn 10, máy chi nhánh có đơn cần duyệt |
+| DTH-02 | CR-123 | Cao | Chia phiếu trở hàng cho khách và hai chi nhánh: phần chi nhánh đi thẳng, phần khách vẫn chờ bán | Công tắc Trở hàng bật, kho 20 | Lưu phiếu 12 cái không chọn nơi nhận; chia Lan 3, Quận 1 4, Quận 2 5 | Hai phiếu chuyển 4 và 5, kho 11, phiếu của Lan chờ bán |
+| DTH-03 | CR-123 | Cao | Kho tổng không đủ: phiếu vẫn lưu, nằm chờ như cũ và báo rõ | Công tắc bật, kho 20 | Lưu phiếu trở hàng 30 cái cho Quận 1 | Báo chưa chuyển thẳng được, kho không đổi, phiếu chờ chia |
+| DTH-04 | CR-123, CR-012 | Cao | Shop có tài khoản giao hàng: đi chi nhánh không bắt buộc chọn người giao; chọn thì đi theo đơn giao | Một tài khoản giao hàng, công tắc bật | Lưu phiếu 5 cái không chọn ai; lưu phiếu 6 cái chọn Tuấn | Phiếu đầu tới chi nhánh ngay; phiếu sau là đơn giao, chưa trừ kho |
+| DTH-05 | CR-123, CR-027 | Cao | Nhân viên giao lập phiếu sắp hàng cho chi nhánh: bật thì tới chi nhánh ngay | Công tắc Phiếu sắp hàng bật | Trang việc: phiếu mới, chọn Quận 1, 2 cái, Lưu | Trang việc báo đã chuyển thẳng, phiếu ghi Đã chuyển hàng; kho 18 |
 
 ## CR-018: đối chiếu thừa, thiếu lúc hoàn thiện nhập kho; chọn nơi chịu; danh sách ở phần công nợ
 

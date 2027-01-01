@@ -43,6 +43,7 @@ Làm theo thứ tự dưới đây. Khi bắt đầu mục nào thì mở file C
 - [ ] Gợi ý làm app mượt hơn: ảnh nhỏ cho danh sách; chốt số dư theo năm để không tải hết phiếu cũ (CR-112).
 - [x] Bán vải: sửa giá nhập của phiếu đã có cây bán, lãi các phiếu đã bán tính lại theo (CR-117).
 - [x] Mục 64: gõ vài ký tự ra mã vải, NVL đã có; "NCC đã nhân quy đổi" tích sẵn (CR-118).
+- [x] Mục 88: công tắc cho phiếu đi chi nhánh chuyển thẳng (CR-123).
 - [x] Mục 61, 63: sửa ngay trên bảng công nợ nhà gia công, khách, NCC, vận chuyển (CR-082).
 - [x] So phần Bán vải với mockup ở máy tính (CR-080).
 - [x] Nút đính kèm đôi khi hiện dấu + thay vì ghim giấy, do thứ tự tải trang (`kep` trong `local/kamy-man.js`).
