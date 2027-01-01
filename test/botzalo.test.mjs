@@ -176,3 +176,16 @@ ca("log không có token, nội dung chat, số điện thoại", async (s) => {
 ca("đếm tin trong ngày, sang ngày mới đếm lại, còn sau khi khởi động lại", async (s) => { s.cf = cfApp({ on: false }); await s.nhan("a", "b"); eq(dung({ db: s.db }).bot.trangThai().tin, 2); s.nay += 864e5; eq(s.bot.trangThai().tin, 0); await s.nhan("c"); eq(s.bot.trangThai().tin, 1); });
 ca("dọn chat quá 30 ngày, giữ chat còn mới", async (s) => { s.cf = cfApp({ on: false }); await s.nhan("a"); s.nay += 20 * 864e5; await s.nhan(tin("b", { chat: "khach2" })); s.nay += 11 * 864e5; await s.bot.don(); eq(Object.keys(s.db.botchat), ["khach2"]); });
 test("khóa webhook: 64 ký tự, đổi theo token, không lộ token", () => { const a = khoaWebhook(TOKEN); assert.match(a, /^[0-9a-f]{64}$/); assert.notEqual(a, khoaWebhook(TOKEN + "x")); });
+
+test("câu còn chỗ trống [giá] thì tra lại, không gửi khách (gặp với AI thật 01/01/2027)", async () => {
+  const s = dung(); s.ai = [noi("Dạ giá của mã 7732 là [giá] ạ."), tool("tra_hang", { ma: "7732" }), noi("Dạ mã 7732 giá 185.000đ ạ.")];
+  await s.nhan("7732 bớt 20k được không?"); assert.deepEqual(s.toi(KHACH), ["Dạ mã 7732 giá 185.000đ ạ."]);
+});
+test("nhắc rồi vẫn còn chỗ trống thì dùng câu dự phòng", async () => {
+  const s = dung(); s.ai = [noi("Giá là [giá] ạ"), noi("Giá là [giá bán] ạ")]; await s.nhan("giá?");
+  assert.equal(s.toi(KHACH).length, 1); assert.ok(!s.toi(KHACH)[0].includes("["));
+});
+test("ngoặc vuông do shop tự ghi thì vẫn gửi", async () => {
+  const s = dung(); s.cf = cfApp({ hoiDap: [{ h: "Có sale không?", d: "Dạ có chương trình [SALE Tết] ạ", on: true }] }); s.ai = [noi("Dạ có chương trình [SALE Tết] ạ")];
+  await s.nhan("có sale không?"); assert.deepEqual(s.toi(KHACH), ["Dạ có chương trình [SALE Tết] ạ"]);
+});

@@ -65,6 +65,10 @@ export const QUY_TAC_NHOM = `
 
 export const NHAC_GOI_TOOL = "[Kiểm tra tự động, khách không thấy tin này] Câu trả lời trên có nhắc tới nhân viên hoặc hứa báo lại nhưng chưa gọi chuyen_nhan_vien. Nếu câu đó hứa chuyển, báo, nhờ nhân viên hoặc hứa báo lại thì gọi tool ngay. Nếu không hứa thì viết lại y nguyên câu trả lời.";
 
+export const NHAC_CHO_TRONG = "[Kiểm tra tự động, khách không thấy tin này] Câu trả lời trên còn chỗ trống trong ngoặc vuông. Cần giá hoặc thông tin mã hàng thì gọi tra_hang, rồi viết lại câu trả lời đầy đủ, không có ngoặc vuông.";
+/** Chỗ trống AI quên điền, như "[giá]" (gặp với AI thật 01/01/2027). nguon: chữ shop, khách, kết quả tra hàng; ngoặc vuông có sẵn ở đó thì không tính. */
+const DONG_NGOAC = QUY_TAC.split("\n").find((d) => d.includes("[giá]"));
+export const conChoTrong = (text, nguon) => (text.match(/\[[^\]\n]{1,40}\]/g) || []).some((m) => !nguon.replaceAll(DONG_NGOAC, "").includes(m));
 export const NHAC_BAO_LOI = "[Kiểm tra tự động, khách không thấy tin này] Khách đã nói mã hàng và lỗi. Gọi chuyen_nhan_vien ngay kèm mã và lỗi, rồi xin lỗi và nói đã báo nhân viên, thêm mục Đổi trả trong THÔNG TIN SHOP nếu có. Không hỏi lại lỗi.";
 
 export const HEN_BAO_LAI = " Em sẽ báo lại anh/chị sớm nhất có thể ạ.";

@@ -116,6 +116,7 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
     const khachNhan = lichSu.at(-1).n, daNhan = lichSu.filter((x) => x.v === "user").map((x) => x.n), trich = khachNhan.slice(0, 300);
     const baoLoi = L.baoLoiDuMa(nhom ? L.boTen(khachNhan) : khachNhan); // bỏ tên người gửi ở đầu tin nhóm
     let ben, daGoi = false, daChanMacCa = false;
+    let daNhacTrong = false;
     let daBao = false; // tin báo đã tới nhân viên
     let choGui = null; // câu có nhắc nhân viên hoặc hứa báo lại, đang được kiểm tra lại
     try {
@@ -124,6 +125,10 @@ export function makeBotZalo({ token, staff = "", ai, kho, cauHinh, traHang, baoC
         if (!tin.tool_calls?.length) {
           const text = String(tin.content || "").replaceAll("**", "").trim();
           if (!text) throw new LoiAI("câu trả lời rỗng");
+          if (L.conChoTrong(text, messages.filter((m) => m.role !== "assistant" && m.content !== L.NHAC_CHO_TRONG).map((m) => m.content).join("\n"))) {
+            if (daNhacTrong) throw new LoiAI("câu trả lời còn chỗ trống");
+            daNhacTrong = true; messages.push(tin, { role: "user", content: L.NHAC_CHO_TRONG }); continue;
+          }
           if (baoLoi && !daGoi) {
             if (!choGui) { choGui = text; messages.push(tin, { role: "user", content: L.NHAC_BAO_LOI }); continue; }
             if (await bao(`Khách báo hàng lỗi: ${trich}`)) return choGui + (/nhân viên/i.test(choGui) ? "" : L.DA_BAO_THEM);
