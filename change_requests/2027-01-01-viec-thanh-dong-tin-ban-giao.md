@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 01/01/2027 (mục 82)
 - Người yêu cầu: khách
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit 433a888, ngày 01/01/2027
 
 ## Yêu cầu (nguyên văn)
 
