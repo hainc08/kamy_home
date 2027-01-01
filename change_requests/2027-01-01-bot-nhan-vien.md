@@ -3,7 +3,7 @@
 - Ngày yêu cầu: 01/01/2027
 - Người yêu cầu: chủ dự án
 - Spec đã chốt: Rồi (01/01/2027, `docs/spec/06-he-thong.md` mục 6.17, thiết kế `docs/superpowers/specs/2027-01-01-bot-nhan-vien-design.md`)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit ea363d2, ngày 01/01/2027
 
 ## Yêu cầu (nguyên văn)
 
