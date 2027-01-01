@@ -93,7 +93,7 @@
 .gd .kpbox{border-radius:8px!important}
 .gd #toast{border-radius:8px;background:var(--dam);color:#fff}
 .gd #toast.tbad{background:var(--loi-nhat);color:var(--loi);border:1px solid var(--loi);box-shadow:none}
-.gd .cm,.gd .msg,.gd .cbar textarea{border-radius:8px}
+.gd .cm,.gd .msg,.gd .cbar textarea{border-radius:8px}.gd .cday{font-size:13px}
 @media(prefers-reduced-motion:reduce){.gd *{transition:none!important}}
 .gd .seg{margin:12px 0 0}.gd .row+.seg,.gd .seg+.bar{margin-top:12px}
 /* Chữ viết cỡ nhỏ thẳng trong app: nhỏ nhất 13px (trừ khung PDF) */

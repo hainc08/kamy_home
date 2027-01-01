@@ -204,6 +204,8 @@
   }, true);
 
   window.kpDc = {
+    // Mỗi phiếu một dòng, gộp các mã, màu còn lệch (CR-115)
+    viec() { if (!can()) return []; const db = DB(), M = {}; for (const x of dcItems(db)) if (x.st === "wait" || x.st === "noprice") { const m = (M[x.id] ||= { id: x.id, at: x.at, L: [], n: 0 }); m.L.push(x.code + " " + x.color); m.n += x.qty; } return Object.values(M).map((m) => ({ id: m.id, at: m.at, t: "Thừa, thiếu chưa xác định", p: `${m.n} cái · ${[...new Set(m.L)].join(", ")}` })); },
     open, list, openSua, suaTag, suaHTML,
     // Số đang cầm trừ hàng sửa: phiếu trả hàng thường không được lấy hàng sửa đi
     bot(u, o) { const L = suaL().filter((x) => x.unit === u); if (!L.length) return o; const r = { ...o }; for (const x of L) if (r[x.code]) r[x.code] = { ...r[x.code], [x.color]: (+r[x.code][x.color] || 0) - x.left }; return r; },

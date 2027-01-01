@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 955 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 961 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -1481,6 +1481,19 @@ File `test/ui/z-timnhanh.mjs`, 9 ca.
 | TN-05 | CR-044 | Cao | Bấm gửi ở Hỏi AI khi AI tắt: có câu trả lời kèm nút; hỏi cách làm thì có nút chỉ đường; không khớp thì chỉ cách gõ | AI chưa bật | Gửi ba câu; tải lại trang | Mỗi câu một trả lời; nút còn sau khi tải lại và vẫn bấm được |
 | TN-06 | CR-044 | Cao | Bàn giao: gõ thì hiện nút phía trên ô, gửi rồi nút nằm dưới tin; người xem khác quyền thấy khác nhau; tin viết dở không mất | Admin và nhân viên chỉ xem khách, bàn giao | Admin nhắn câu có khách, nhà may, mã hàng; nhân viên mở Bàn giao | Admin thấy ba nút, nhân viên không thấy nhà may; tin thường không có nút |
 | TN-07 | CR-044 | Cao | Tài khoản chi nhánh: chỉ ra dữ liệu và màn của chi nhánh mình, cả ở Hỏi AI lẫn Bàn giao | Cửa hàng chi nhánh Q1 | Gõ khách q1, khách q2, nhà may hòa, vải, bán hàng, báo cáo, AO-01 | Chỉ khách Q1 và màn chi nhánh; bấm mở đúng trong màn chi nhánh |
+
+## Việc đang chờ thành từng dòng trong luồng tin Bàn giao (CR-115, docs/spec/06 mục 6.4)
+
+File `test/ui/z-tinviec.mjs`, 6 ca.
+
+| Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
+| --- | --- | --- | --- | --- | --- | --- |
+| TVB-01a | CR-115 | Cao | Bàn giao: mỗi việc đang chờ một dòng có giờ, xen đúng thứ tự với tin nhắn, bấm mở thẳng phiếu | 1 phiếu cắt, 1 phiếu trở hàng, 1 phiếu sắp hàng chờ; 2 phiếu đã xong; 2 tin nhắn thường, 1 tin app tự gửi | Mở Bàn giao; bấm từng dòng | 3 dòng việc, không có phiếu đã xong, không có tin trùng; bấm ra đúng phiếu |
+| TVB-01b | CR-115 | Cao | Bàn giao: mỗi việc đang chờ một dòng có giờ, xen đúng thứ tự với tin nhắn, bấm mở thẳng phiếu (máy tính) | 1 phiếu cắt, 1 phiếu trở hàng, 1 phiếu sắp hàng chờ; 2 phiếu đã xong; 2 tin nhắn thường, 1 tin app tự gửi | Mở Bàn giao; bấm từng dòng | 3 dòng việc, không có phiếu đã xong, không có tin trùng; bấm ra đúng phiếu |
+| TVB-02 | CR-115 | Cao | Phiếu làm xong ở máy khác thì dòng tự ẩn, phiếu mới thì tự hiện, chữ đang gõ còn nguyên | Đang mở Bàn giao, gõ dở tin nhắn | Máy khác báo đã cắt, bán xong phiếu sắp hàng, lập phiếu cắt mới | Chỉ còn phiếu đang chờ |
+| TVB-03 | CR-115 | Cao | Nhân viên chỉ thấy việc của quyền mình | Nhân viên chỉ có quyền xem sản xuất và bàn giao | Mở Bàn giao | Chỉ có phiếu cắt; tin về phiếu cắt không lặp |
+| TVB-04 | CR-115 | Cao | Bàn giao chi nhánh: phiếu chuyển tới và phiếu sắp hàng của chi nhánh thành dòng; nhận xong thì ẩn, việc sang cửa hàng chính | Chuyển 10 cái sang Q1 | Mở Bàn giao Q1, bấm dòng, chi nhánh xác nhận | Dòng mất ở Q1, hiện ở cửa hàng chính |
+| TVB-05 | CR-115 | Cao | Đơn giao chờ xác nhận và phiếu thừa thiếu chưa xác định cũng thành dòng, bấm mở đúng màn | Một đơn giao 4 cái đã giao xong chờ xác nhận; hoàn thiện nhập kho thiếu 3 cái chưa chia trách nhiệm | Mở Bàn giao, bấm từng dòng; chia xong phần thiếu | Hai dòng, đơn giao không lặp với phiếu sắp hàng; chia xong thì dòng mất |
 
 ## Tìm mã thì hiện đủ số hàng đang ở từng khâu sản xuất, Tổng thực tế, Chờ cắt để riêng (CR-007)
 

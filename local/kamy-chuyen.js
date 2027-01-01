@@ -285,6 +285,9 @@ ${L.map((t) => { const [l, c] = label(t), r = t.recv && sum(t.recv) !== sum(t.li
   }
 
   window.kpXf = {
+    // Phiếu chờ người đang xem xử lý, cho luồng tin Bàn giao (CR-115). br rỗng là cửa hàng chính. Giờ là lúc phiếu chuyển sang bước này.
+    viec: (br) => { const w = me(); return (!br && w.branch) || (br && !w.boss && w.branch !== br) ? [] : split({ br }).need.map((t) => ({ id: t.id, at: lastAt(t), t: label(t)[0], p: `${sum(t.recv || t.lines)} cái · ${title(t)}` })); },
+    mo: (id, br) => { from = { br: br || "" }; if (window.navMark) window.navMark(open, [id]); open(id); },
     boss: () => me().boss, // CR-085: kho tổng thiếu, chỉ Admin, Chủ shop vẫn chuyển được
     // Gọi từ brCommit: gửi phiếu mới. Trả mã phiếu, null nếu chưa lưu được (phiếu đang soạn giữ nguyên).
     async create(BS, L) {

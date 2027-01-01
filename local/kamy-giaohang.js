@@ -246,6 +246,7 @@ ${G[tab].map((d) => { const k = pickOf(d.id), L = d.st === "todo" ? k.lines : d.
   }
 
   window.kpGh = {
+    viec: () => (canOk() ? nhom().need.map((d) => ({ id: d.id, at: +d.hist?.at(-1)?.at || +d.at || 0, t: d.st === "x" ? "Đơn giao xin hủy" : "Đơn giao chờ xác nhận", p: `${vn(sum(d.lines, d.st === "x" ? "need" : "qty"))} cái · ${kh(d, pickOf(d.id))} · ${d.toName || ""}` })) : []), // CR-115
     box, boxOk, ask, pick, open, list, saleOk, holds, total,
     live: (id) => !!live(id), locked: (id) => { const s = live(id)?.st; return s === "wait" || s === "x"; },
     held: (code) => { const n = Object.values(giu(code)).reduce((a, v) => a + v, 0); return n ? `<div class="hint" style="margin:2px 0 0">📦 Đang giữ cho phiếu: <b>${vn(n)}</b></div>` : ""; },

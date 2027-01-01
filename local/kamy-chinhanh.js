@@ -289,8 +289,8 @@ ${L.map((k) => `<div class="pr" data-cnpk="${h(k.id)}" role="button" tabindex="0
   /* ---------- bàn giao của chi nhánh ---------- */
   function chatList(id) {
     let last = ""; const day = (t) => new Date(t).toLocaleDateString("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit" });
-    return CH.filter((m) => m.br === id).slice(-300).map((m) => {
-      const d = day(m.at), me = m.by === A().me, x = d !== last ? `<div class="cday">${h(d)}</div>` : ""; last = d;
+    const T = CH.filter((m) => m.br === id).slice(-300); return (window.kpTin ? window.kpTin.cn(T, id) : T).map((m) => {
+      const d = day(m.at), me = m.by === A().me, x = d !== last ? `<div class="cday">${h(d)}</div>` : ""; last = d; if (m.viec) return x + window.kpTin.dong(m);
       return `${x}<div class="cm${me ? " mine" : ""}"><div class="cn">${me ? "Bạn" : h(m.name || "Nhân viên")}${m.role === "owner" ? "<i>Chủ shop</i>" : ""}</div><div class="ct">${h(m.text || "")}</div>${window.kpTn ? window.kpTn.msg(m.text) : ""}<div class="cf"><span>${new Date(m.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>${me || boss() ? `<button data-cncdel="${h(m.id)}">Xóa</button>` : ""}</div></div>`;
     }).join("") || '<p class="hint">Chưa có tin nhắn. Viết việc cần bàn giao ở ô dưới, người của chi nhánh và Chủ shop đều đọc được.</p>';
   }

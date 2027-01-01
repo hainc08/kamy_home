@@ -121,6 +121,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-112](2027-01-01-anh-khi-bam.md) | 01/01/2027 | Mục 84: ảnh hàng chỉ tải khi bấm | Đã làm |
 | [CR-113](2027-01-01-go-tien-theo-nghin.md) | 01/01/2027 | Bật bớt 3 số cuối thì gõ tiền theo nghìn | Đã làm |
 | [CR-114](2027-01-01-sao-luu-khoi-phuc-xoa-cong-no.md) | 01/01/2027 | Mục 83: sao lưu 30 ngày, khôi phục và xóa toàn bộ cần mật khẩu 3 lần, xóa công nợ về 0 | Đã làm |
+| [CR-115](2027-01-01-viec-thanh-dong-tin-ban-giao.md) | 01/01/2027 | Mục 82: việc đang chờ thành từng dòng tin có giờ ở Bàn giao, bấm mở thẳng phiếu, làm xong tự ẩn | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -188,6 +189,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-112 | Đã merge vào dev — commit d45d81c, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-113 | Đã merge vào dev — commit f275a36, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-114 | Đã merge vào dev — commit a7644f6, ngày 01/01/2027 |
+| Chưa xếp đợt | CR-115 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

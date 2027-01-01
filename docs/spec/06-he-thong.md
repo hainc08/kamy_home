@@ -79,6 +79,8 @@ US-PIN-02 (CR-082). Given Admin hoặc Chủ shop cần sửa nhiều phiếu, W
 - `notifs {kind, ref, act, text, to[], by, byName, at}`; kind: cutord ✂️ Phiếu cắt hàng, ship 🚚 Phiếu trở hàng, pick 📋; act: Tạo phiếu mới / Sửa phiếu / Xóa phiếu / Khôi phục phiếu / Đã xong / Đã bán xong / Tạo từ phiếu trở hàng / các bước báo cắt.
 - Người thấy thông báo: không phải người tạo, có c_view, có quyền mục đó (cutord cần m_view), và nằm trong `to` nếu có. Mốc `nreads/{uid}.at`; "Đã xem hết"; "Lịch sử thông báo" 150 dòng, PDF. Toàn quyền tự dọn thông báo > 60 ngày, mỗi ngày một lần.
 
+- BR-GM-30 (CR-115, `local/kamy-tinviec.js`). Mỗi phiếu đang chờ người xem xử lý là một dòng trong luồng tin, xếp theo giờ phiếu tới bước đó, bấm mở thẳng phiếu, xong thì tự mất. Loại: `cutords` open (m_view), `ships` open/part và `picks` chưa xong (s_pick hoặc s_out), `delis` wait/x và `transfers` chờ nơi mình (t_ok; ở chi nhánh theo quyền bán, nhập), đối chiếu wait/noprice (m_pay và m_edit). Dòng việc không lưu thành dữ liệu, không tính tin chưa đọc. Tin app tự gửi lúc lập phiếu ẩn khỏi luồng với người có quyền xem phiếu đó, tìm chữ thì vẫn ra. Lọc ngày và từ tìm áp cho cả dòng việc. Bàn giao chi nhánh hiện `transfers` chờ chi nhánh và `picks.pbr` chưa xong.
+
 ## 6.5 Nhật ký hủy xóa (chủ)
 
 Bản web: xem và khôi phục ở mục Phiếu đã hủy, xóa, sửa (§6.10), không còn danh sách ở màn Nhân viên.
