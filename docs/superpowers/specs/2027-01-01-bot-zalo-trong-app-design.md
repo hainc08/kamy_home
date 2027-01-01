@@ -1,4 +1,4 @@
-# Thiết kế: bot Zalo cho khách chạy trong app (CR-114)
+# Thiết kế: bot Zalo cho khách chạy trong app (CR-120)
 
 ## Ý định
 

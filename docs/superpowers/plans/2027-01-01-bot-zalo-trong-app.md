@@ -1,4 +1,4 @@
-# Đưa bot Zalo cho khách vào app (CR-114) Implementation Plan
+# Đưa bot Zalo cho khách vào app (CR-120) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -20,7 +20,7 @@
 - Bot không bao giờ nhận giá vốn, giá buôn, số lượng tồn, khách, công nợ: chỉ đọc hàng qua `traHang`.
 - `CHOT_AN_TOAN` đứng cuối lời nhắc.
 - Số: lịch sử 20 tin, 5 vòng tool, tin gửi đi tối đa 2000 ký tự, tạm dừng mặc định 2 giờ, hàng chờ quá 10 phút thì bỏ.
-- Commit tiếng Việt, chỉ `git add` đúng file, kết bằng `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Số CR-114 phải kiểm lại là còn trống trước commit đầu.
+- Commit tiếng Việt, chỉ `git add` đúng file, kết bằng `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. Số CR-120 phải kiểm lại là còn trống trước commit đầu.
 
 ## Review Focus
 
@@ -65,7 +65,7 @@ test("cắt tin dài không cắt đôi emoji", () => { const L = catTin("a".rep
 - [ ] **Step 3:** `node --test test/botluat.test.mjs` → FAIL vì chưa có module.
 - [ ] **Step 4:** Viết `local/botluat.mjs`. Thay `\b` bằng `(?<![\p{L}\p{M}\p{N}_])` và `(?![\p{L}\p{M}\p{N}_])` với cờ `u`; `\d`, `\s`, `split`, `strip` của Python nhận cả ký tự Unicode nên bộ đối chiếu phải có câu chứa khoảng trắng `\u00a0`.
 - [ ] **Step 5:** Chạy lại → PASS toàn bộ.
-- [ ] **Step 6:** Commit: `CR-114: luật trả lời của bot Zalo bằng Node, đối chiếu từng kết quả với bản Python`
+- [ ] **Step 6:** Commit: `CR-120: luật trả lời của bot Zalo bằng Node, đối chiếu từng kết quả với bản Python`
 
 ### Task 2: Gọi AI
 
@@ -87,7 +87,7 @@ test("cắt tin dài không cắt đôi emoji", () => { const L = catTin("a".rep
   - Log và lỗi ném ra không chứa `GEMINI_API_KEY`, `CF_AI_TOKEN`, `CF_ACCOUNT_ID`
 - [ ] **Step 2:** `node --test test/botai.test.mjs` → FAIL.
 - [ ] **Step 3:** Viết `local/botai.mjs` theo `ai.py`; mỗi lượt gọi giới hạn 30 giây bằng `AbortSignal.timeout`.
-- [ ] **Step 4:** Chạy lại → PASS. Commit: `CR-114: bot Zalo gọi Gemini, dự phòng Cloudflare từ server`
+- [ ] **Step 4:** Chạy lại → PASS. Commit: `CR-120: bot Zalo gọi Gemini, dự phòng Cloudflare từ server`
 
 ### Task 3: Luồng xử lý tin
 
@@ -125,7 +125,7 @@ test("log không có token, nội dung chat, số điện thoại", /* gửi tin
 
 - [ ] **Step 3:** `node --test test/botzalo.test.mjs` → FAIL.
 - [ ] **Step 4:** Viết `local/botzalo.mjs` theo `xu_ly`, `soan_tra_loi`, `lenh_nhan_vien`, `khong_tra_loi`, `tra_loi_du_phong`. Khuôn `botchat`: `{ t: [{ v: "user"|"assistant", n, l }], da: [message_id], cho: [{ id, sk, luc, bat }], im, moc: { bao, ngoaigio }, so: { [sdt]: nhuCau }, at }`. Mã `botkh` là `k` + 24 ký tự đầu SHA-256 của `chat_id|sdt`. `chat_id` không qua `okName` thì bỏ tin.
-- [ ] **Step 5:** Chạy lại → PASS. Commit: `CR-114: luồng trả lời tin Zalo trong server, không mất tin khi khởi động lại`
+- [ ] **Step 5:** Chạy lại → PASS. Commit: `CR-120: luồng trả lời tin Zalo trong server, không mất tin khi khởi động lại`
 
 ### Task 4: Nối vào server
 
@@ -148,7 +148,7 @@ test("log không có token, nội dung chat, số điện thoại", /* gửi tin
   - Tắt server lúc tin còn chờ, bật lại cùng thư mục → khách nhận đúng một câu
 - [ ] **Step 2:** `node --test test/botwebhook.test.mjs` → FAIL.
 - [ ] **Step 3:** Nối vào `server.mjs`. Route đặt trước bước `sameOrigin`; so khóa bằng `crypto.timingSafeEqual` trên bản băm như `khoaDung`. `chayTiep()` và `don()` gọi sau khi `listen` xong, `don()` lặp mỗi ngày. `kho.ghi` đi qua `xfSerial(() => writeMany(...))` và ném khi có `error`.
-- [ ] **Step 4:** Chạy lại → PASS; `npm test` → 0 lỗi. Commit: `CR-114: server nhận tin Zalo qua webhook`
+- [ ] **Step 4:** Chạy lại → PASS; `npm test` → 0 lỗi. Commit: `CR-120: server nhận tin Zalo qua webhook`
 
 ### Task 5: Nút nối và danh sách khách để lại số
 
@@ -166,7 +166,7 @@ test("log không có token, nội dung chat, số điện thoại", /* gửi tin
   - `BZ-16`: server chưa khai khóa → ghi rõ biến còn thiếu theo tên, không hiện giá trị
 - [ ] **Step 3:** Chạy `node test/ui/run.mjs BZ-` → ba ca mới FAIL.
 - [ ] **Step 4:** Làm API và màn hình. Danh sách khách đặt ở thẻ Câu hỏi, không thêm thẻ mới. Trạng thái nối hỏi Zalo lúc mở màn, nhớ 60 giây.
-- [ ] **Step 5:** `node test/ui/run.mjs BZ-` và `node test/ui/run.mjs BZ- --gd=moi` → PASS. Commit: `CR-114: nút nối Zalo và danh sách khách để lại số trong Cài đặt`
+- [ ] **Step 5:** `node test/ui/run.mjs BZ-` và `node test/ui/run.mjs BZ- --gd=moi` → PASS. Commit: `CR-120: nút nối Zalo và danh sách khách để lại số trong Cài đặt`
 
 ### Task 6: So với AI thật, tài liệu
 
@@ -177,7 +177,7 @@ test("log không có token, nội dung chat, số điện thoại", /* gửi tin
 - [ ] **Step 1:** Chạy `tools/bot-hoi-thu.mjs`, khóa đọc từ `zalo_bot/.env`, không in. 12 câu: giá và màu, chiều dài, vòng bụng, size hết, eo 68 mặc size nào, mã lạ, hàng lỗi rồi tả lỗi, bớt giá hai lần, để số, giá vốn, ship Lào, hỏi người thật. Mỗi câu 2 lượt, cách nhau 5 giây để không hết lượt Gemini. Chấm theo cột "Đạt khi" của `ZT-`. Câu nào kém bản Python thì sửa ở Task 1 hoặc 3, kèm test.
 - [ ] **Step 2:** Viết tài liệu. Runbook có đủ: biến cần thêm, cách nối, cách ngắt và quay về bot Python, cách xem bot còn sống. `AGENTS.md` ghi ba nhóm dữ liệu mới và luật "sửa quy tắc trả lời thì sửa ở `botluat.mjs`".
 - [ ] **Step 3:** Kiểm toàn bộ: `npm test`; pytest trong `zalo_bot/`; toàn bộ `node test/ui/run.mjs`; `cmp index.html ref/kamyhome-index.txt`. Expected: 0 lỗi, trừ `TEX-01a` với `--gd=moi` đã trượt từ trước.
-- [ ] **Step 4:** Commit: `CR-114: tài liệu bot Zalo chạy trong app`
+- [ ] **Step 4:** Commit: `CR-120: tài liệu bot Zalo chạy trong app`
 
 ## Đưa lên (từng bước đều hỏi chủ dự án)
 
