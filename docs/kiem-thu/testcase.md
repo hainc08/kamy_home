@@ -2,7 +2,7 @@
 
 File này sinh tự động từ `test/ui/*.mjs` (lệnh `node test/ui/tai-lieu.mjs`). Sửa testcase ở file test, đừng sửa ở đây.
 
-- 967 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
+- 972 ca giao diện, chạy bằng Chrome thật với máy chủ và dữ liệu tạm: `node test/ui/run.mjs`
 - Chạy một nhóm: `node test/ui/run.mjs PH-,CN-12`; cỡ máy tính: thêm `--vp=pc`. Kết quả và ảnh lỗi ở `test/ui/ket-qua/` (không lên git).
 - Phần máy chủ (đăng nhập, lưu trữ, sao lưu, nạp dữ liệu, lịch sử) có test riêng: `npm test`.
 - Mã “Yêu cầu” trỏ về `docs/spec/`; G-xx, E4, E6, F5 là lỗi ghi ở đợt rà soát trước. Dữ liệu trong mọi ca đều là dữ liệu bịa.
@@ -665,7 +665,7 @@ File `test/ui/z-banvl.mjs`, 17 ca.
 
 ## Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
 
-File `test/ui/z-botzalo.mjs`, 13 ca.
+File `test/ui/z-botzalo.mjs`, 18 ca.
 
 | Mã | Yêu cầu | Ưu tiên | Tên ca | Cho trước | Các bước | Kết quả mong đợi |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -682,6 +682,11 @@ File `test/ui/z-botzalo.mjs`, 13 ca.
 | BZ-11 | CR-094 | Cao | Câu bot chưa trả lời được: điền câu trả lời rồi Lưu thì thành hỏi đáp và rời danh sách; Bỏ qua thì mất | Bản 1; khách hỏi ship Lào 2 lần, hỏi giặt máy 1 lần, bot đều không biết | Mở Cài đặt; mở khung bot; Trả lời câu ship Lào, điền, Lưu; Bỏ qua câu giặt máy; mở lại | Khung Cài đặt ghi 2 câu; câu hỏi nhiều đứng trước; lưu xong còn 1 câu, có trong Hỏi đáp; bỏ qua xong hết câu |
 | BZ-13 | CR-094 | Cao | Câu đã có trong Hỏi đáp thì không thêm câu trùng: câu đã trả lời tự rời danh sách, câu đang tắt thì bấm Trả lời mở lại đúng câu cũ | Bản 1 có hỏi đáp 0302 dài bao nhiêu đang tắt; khách hỏi lại câu đó | Mở khung; bấm Trả lời; Lưu; khách hỏi lại câu đó lần nữa; mở lại | Không sinh câu hỏi 2; câu cũ được bật, con trỏ ở ô trả lời, có dòng báo; lưu xong câu đó không hiện trong danh sách nữa |
 | BZ-12 | CR-095 | Cao | Màn chia năm thẻ: chuyển thẻ không mất chữ, một nút Lưu cho cả năm; ô sai ở thẻ khác thì tự mở thẻ đó | Bản 1 | Mở khung; gõ phí giao ở thẻ Shop, sang Cách nói gõ xưng hô quá dài, về Chung → Lưu; sửa lại → Lưu; phím mũi tên trên hàng thẻ | Mỗi lúc chỉ hiện một thẻ; ghi Có thay đổi chưa lưu; Lưu báo lỗi thì mở thẻ Cách nói, con trỏ ở ô sai; lưu đủ cả hai thẻ |
+| BZ-14a | CR-120 | Cao | Nối, ngắt Zalo ngay trong app (điện thoại) | Đã khai khóa, chưa nối | Cài đặt bot → Nối Zalo → đồng ý; Ngắt Zalo; cho Zalo nối trang khác → bấm Nối Zalo, Không, rồi đồng ý; Chủ shop mở | Chưa nối → Đang chạy trong app; nối trang khác thì báo và hỏi trước khi giành; Chủ shop chỉ xem; chữ đang gõ còn nguyên |
+| BZ-14b | CR-120 | Cao | Nối, ngắt Zalo ngay trong app (máy tính) | Đã khai khóa, chưa nối | Cài đặt bot → Nối Zalo → đồng ý; Ngắt Zalo; cho Zalo nối trang khác → bấm Nối Zalo, Không, rồi đồng ý; Chủ shop mở | Chưa nối → Đang chạy trong app; nối trang khác thì báo và hỏi trước khi giành; Chủ shop chỉ xem; chữ đang gõ còn nguyên |
+| BZ-15a | CR-120 | Cao | Khách để lại số cho bot: xem, gọi, xuất Excel, xóa (điện thoại) | Hai khách đã nhắn số cho bot | Cài đặt bot → thẻ Câu hỏi → Excel; Xóa khách đầu: Không, rồi Xóa | Khách mới ở trên, số bấm gọi được, tên có ký tự lạ hiện nguyên; file Excel giữ số 0 ở đầu; xóa phải hỏi |
+| BZ-15b | CR-120 | Cao | Khách để lại số cho bot: xem, gọi, xuất Excel, xóa (máy tính) | Hai khách đã nhắn số cho bot | Cài đặt bot → thẻ Câu hỏi → Excel; Xóa khách đầu: Không, rồi Xóa | Khách mới ở trên, số bấm gọi được, tên có ký tự lạ hiện nguyên; file Excel giữ số 0 ở đầu; xóa phải hỏi |
+| BZ-16 | CR-120 | Trung bình | Máy chủ thiếu khóa: nói rõ tên biến còn thiếu | Chưa khai ZALO_BOT_TOKEN | Admin mở Cài đặt bot | Ghi tên biến thiếu, không có nút Nối, không hiện giá trị biến nào |
 
 ## Tiêu hao vải/NVL âm và tạo mã từ Excel (CR-091)
 

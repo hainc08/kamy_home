@@ -3,6 +3,7 @@
  * window.kpBot: mo() mở hộp sửa; duoc() người này có được sửa không; nut() chỗ đặt trong Cài đặt (nhóm bot_zalo trong HTML_FIXES).
  * Đọc, ghi qua /api/botcauhinh; luật từng ô ở local/botcf.mjs, server kiểm. Các ô thông tin shop vẽ theo danh sách o server gửi về.
  * Hộp sửa chia năm thẻ (CR-095, THE): cả năm luôn nằm trong trang, thẻ không mở thì ẩn, nên Lưu đọc đủ mọi ô. Ô mới thì đặt vào đúng thẻ trong veThan.
+ * Nối Zalo, khách để lại số (CR-120): /api/botcauhinh/noi, /api/botcauhinh/khach; kpBot.cuoi là lần xuất Excel gần nhất (cho test).
  * Lớp #kpbot nằm dưới #ov2, #toast và hộp mật mã để câu hỏi, thông báo của app hiện lên trên.
  */
 (function () {
@@ -41,8 +42,13 @@
 
   /* ---------- gọi server ---------- */
   const doc = async () => { const r = await fetch("/api/botcauhinh", { cache: "no-store" }), b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error === "permission-denied" ? "Chỉ Admin, Chủ shop xem được phần này" : "Chưa tải được cài đặt bot, thử lại sau"); return b; };
-  function trangThai(x) {
-    const t = x.tt; if (!t) return ["Chưa từng kết nối", x.v ? "Cài đặt đã lưu, bot sẽ nhận khi được bật lên và nối với app." : ""];
+  const docNoi = async () => { try { const r = await fetch("/api/botcauhinh/noi", { cache: "no-store" }); return r.ok ? await r.json() : null; } catch { return null; } };
+  function trangThai(x, zl) { // zl: bot chạy trong app (CR-120), chưa hỏi xong thì null
+    const t = x.tt, p2 = (t) => [t.ten, t.ai && "AI: " + t.ai, `hôm nay nhận ${so(t.tin)} tin`, t.loi && "lỗi gần nhất: " + t.loi].filter(Boolean).join(" · ");
+    if (zl?.co && zl.noi === "day") return ["Đang chạy trong app", t ? p2(t) : ""];
+    if (zl?.co && !(t?.song && !t.trong)) return zl.noi === "khac" ? ["Bot đang nối với trang khác", "Tin của khách đang tới trang đó, không tới trang này."] : zl.noi === "chua" ? ["Chưa nối Zalo", "Khách nhắn thì bot chưa trả lời."] : ["Chưa hỏi được Zalo", "Zalo đang bận hoặc token của bot không đúng."];
+    if (t?.trong) return ["Đang xem trạng thái…", ""];
+    if (!t) return ["Chưa từng kết nối", x.v ? "Cài đặt đã lưu, bot sẽ nhận khi được bật lên và nối với app." : ""];
     const phu = [t.ten, t.ai && "AI: " + t.ai, `hôm nay nhận ${so(t.tin)} tin`, t.loi && "lỗi gần nhất: " + t.loi].filter(Boolean).join(" · ");
     if (!t.song) return [`Không thấy tín hiệu từ ${luc(t.at)}`, phu];
     return [t.v ? `Đang chạy, nhận bản ${t.v}` : "Đang chạy, chưa nhận cài đặt từ app", (x.v > t.v ? "Bot sẽ nhận trong khoảng một phút. " : "") + phu];
@@ -51,7 +57,7 @@
   /* ---------- khung trong Cài đặt ---------- */
   function nut() {
     if (!duoc()) return "";
-    setTimeout(async () => { let t; try { const x = await doc(); t = trangThai(x)[0] + (x.data && !x.data.on ? ". Bot đang tắt" : "") + (x.cq?.length ? `. ${so(x.cq.length)} câu bot chưa trả lời được` : ""); } catch (e) { t = e.message; } const n = document.querySelector("#kpbotnut [data-tt]"); if (n) n.textContent = t; }, 0);
+    setTimeout(async () => { let t; try { const [x, zl] = await Promise.all([doc(), docNoi()]); t = trangThai(x, zl)[0] + (x.data && !x.data.on ? ". Bot đang tắt" : "") + (x.cq?.length ? `. ${so(x.cq.length)} câu bot chưa trả lời được` : ""); } catch (e) { t = e.message; } const n = document.querySelector("#kpbotnut [data-tt]"); if (n) n.textContent = t; }, 0);
     return '<div class="sec" id="kpbotnut"><h3>Bot Zalo</h3><div class="hint" style="margin:0 0 8px">Bot trả lời khách trên Zalo. <span data-tt></span></div><button type="button" class="btn g" data-kpbot data-nopin>Cài đặt bot</button></div>';
   }
   document.addEventListener("click", (e) => { if (e.target.closest?.("[data-kpbot]")) mo(); });
@@ -70,6 +76,39 @@
     let ok = false; try { ok = (await fetch("/api/botcauhinh/boqua", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })).ok; } catch { }
     if (S !== me || !song()) return; if (!ok) { me.bao = { t: "Chưa bỏ được câu này, thử lại sau" }; return veChan(); }
     me.x.cq = me.x.cq.filter((x) => x.id !== id); veCq();
+  }
+
+  /* ---------- nối Zalo, khách để lại số (CR-120) ---------- */
+  function veZl() {
+    const z = S.zl, w = $("[data-bz-zl]"); if (!z) return (w.innerHTML = "");
+    const nut = (k, t, c) => `<div class="bzn"><button type="button" class="btn ${c}" data-bz="${k}" data-nopin${S.noiBan ? " disabled" : ""}>${S.noiBan ? "Đang hỏi Zalo…" : t}</button></div>`, thieu = z.thieu.map(h).join(", ");
+    w.innerHTML = !z.co ? (thieu ? `<p class="hint">Muốn bot chạy ngay trong app, khai thêm trên máy chủ: ${thieu}.</p>` : "")
+      : (thieu ? `<p class="hint">Máy chủ chưa khai ${thieu} nên bot không báo được nhân viên.</p>` : "") + (!z.sua ? (z.noi === "day" ? "" : '<p class="hint">Chỉ Admin nối được Zalo.</p>') : z.noi === "day" ? nut("ngat", "Ngắt Zalo", "g") : nut("noi", "Nối Zalo", ""));
+    $("[data-bz-nv]").textContent = z.co ? "Người nhận tin của bot đặt trên máy chủ (STAFF_CHAT_ID)." : "Người nhận tin của bot hiện đặt ở máy chạy bot.";
+  }
+  async function noiZalo(bat) {
+    const me = S, t = me.x.tt, ngoai = t?.song && !t.trong;
+    if (me.noiBan || !(await hoi(!bat ? "Ngắt Zalo? Khách nhắn thì bot không trả lời nữa cho tới khi nối lại." : me.zl.noi === "khac" ? "Bot đang nối với trang khác. Nối về đây thì trang khác ngừng nhận tin." : ngoai ? "Bot đang chạy ở máy khác. Nối về đây thì bot ở máy đó ngừng nhận tin." : "Nối Zalo với trang này? Từ lúc đó bot trả lời khách ngay trong app.", bat ? "Nối Zalo" : "Ngắt Zalo", "Nối Zalo"))) return;
+    if (S !== me || !song()) return; me.noiBan = true; me.bao = null; veZl(); let loi = "";
+    try { const r = await fetch("/api/botcauhinh/noi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bat }) }), b = await r.json().catch(() => ({})); if (!r.ok) loi = r.status === 403 ? "Chỉ Admin nối được Zalo" : b.error && b.error !== "internal" ? b.error : "Chưa làm được, thử lại sau"; } catch { loi = "Mất mạng, chưa làm được"; }
+    me.noiBan = false; if (S !== me || !song()) return; me.bao = loi ? { t: loi } : { ok: true, t: bat ? "Đã nối Zalo. Thử nhắn cho bot một câu." : "Đã ngắt Zalo." }; veChan(); await capNhat(me);
+  }
+  async function taiKh(me) { try { const r = await fetch("/api/botcauhinh/khach", { cache: "no-store" }); if (!r.ok) throw 0; me.kh = (await r.json()).items; } catch { if (!me.kh) me.khLoi = true; } if (S === me && song()) veKh(); }
+  function veKh() {
+    const L = S.kh, w = $("[data-kh]"); if (!L) return (w.innerHTML = S.khLoi ? '<h3>Khách để lại số</h3><p class="hint">Chưa tải được, đóng rồi mở lại màn này.</p>' : "");
+    const het = S.khHet || L.length <= CQ_HIEN, xuat = L.length && g(() => A().R("x_pdf"), false);
+    w.innerHTML = `<h3>Khách để lại số${L.length ? ` (${so(L.length)})` : ""}</h3>` + (L.length ? L.slice(0, het ? L.length : CQ_HIEN).map((k) => `<div class="bzcu bzcq"><span>${h(k.ten || "Chưa rõ tên")} · <a href="tel:${h(k.sdt)}">${h(k.sdt)}</a><small>${luc(k.at)}${k.nhuCau ? " · " + h(k.nhuCau) : ""}</small></span><button type="button" class="btn g s" data-bz="khxoa" data-id="${h(k.id)}" data-nopin aria-label="Xóa ${h(k.ten || k.sdt)}">Xóa</button></div>`).join("")
+      + `<div class="bzn">${het ? "" : `<button type="button" class="btn g" data-bz="khhet" data-nopin>Xem cả ${so(L.length)} khách</button>`}${xuat ? '<button type="button" class="btn g" data-bz="khxl" data-nopin>Excel</button>' : ""}</div>` : '<p class="hint">Khách nhắn số điện thoại cho bot thì hiện ở đây.</p>');
+  }
+  async function xoaKh(id) {
+    const me = S, k = me.kh.find((x) => x.id === id); if (!k || !(await hoi(`Xóa ${h(k.ten || "khách")}, số ${h(k.sdt)} khỏi danh sách? Xóa rồi không lấy lại được.`, "Xóa", "Khách để lại số"))) return;
+    let ok = false; try { const r = await fetch("/api/botcauhinh/khach/xoa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }); ok = r.ok || r.status === 404; } catch { } // 404: người khác vừa xóa
+    if (S !== me || !song()) return; if (!ok) { me.bao = { t: "Chưa xóa được, thử lại sau" }; return veChan(); }
+    me.kh = me.kh.filter((x) => x.id !== id); veKh();
+  }
+  function xuatKh() {
+    const rows = [["Tên", "Số điện thoại", "Nhu cầu", "Lúc"], ...S.kh.map((k) => [k.ten || "", k.sdt, k.nhuCau || "", new Date(k.at).toLocaleString("vi-VN")])], title = "Khách để lại số cho bot Zalo", sheets = [{ name: "Khách", rows }];
+    window.kpBot.cuoi = { title, sheets }; return window.KPXE?.exXlsx(title, sheets);
   }
 
   /* ---------- hộp sửa ---------- */
@@ -92,14 +131,15 @@
     const oShop = (o) => oChu("shop." + o.k, o.t, d.shop[o.k] || "", o.max, o.k === "bangSize" ? "Cách chọn size, VD: 45-50 kg mặc size M. Vòng bụng, vòng mông ghi ở Số đo theo size" : "", o.max > 1000 ? 4 : 1) + (o.k === "khuyenMai" ? `<label class="bzo"><span>Khuyến mãi đến hết ngày</span><input class="in" type="date" data-o="kmDen" value="${h(d.kmDen)}"><small>Hết ngày này bot tự thôi nhắc khuyến mãi. Để trống là không có hạn.</small></label>` : "");
     const oNhom = (n) => `<div class="bzg">${S.x.o.filter((o) => o.g === n).map(oShop).join("")}</div>`, TRONG = "Ô nào để trống, bot nói là chưa có thông tin và báo nhân viên.";
     const than = {
-      chung: `<div class="bztt" data-bz-tt></div>
+      chung: `<div class="bztt" data-bz-tt></div><div data-bz-zl></div>
 <h3>Bật, tắt</h3>${oTich("on", "Bot tự trả lời khách", d.on)}<p class="hint">Khi tắt, tin của khách vẫn được ghi lại và báo nhân viên một lần mỗi ngày cho mỗi khách.</p>
 ${oTich("theoGio", "Chỉ hoạt động theo giờ", !!d.gio)}<div data-gio${d.gio ? "" : " hidden"}><div class="bz2"><label class="bzo"><span>Từ</span><input class="in" type="time" data-o="gio.tu" value="${h(gio.tu)}"></label><label class="bzo"><span>Đến</span><input class="in" type="time" data-o="gio.den" value="${h(gio.den)}"></label></div>
 <p class="hint">Qua nửa đêm được, ví dụ 20:00 đến 02:00.</p><h4>Ngoài giờ</h4>${[["traloi", "Vẫn trả lời như trong giờ"], ["bao", "Chỉ gửi câu báo ngoài giờ, một lần mỗi ngày"]].map(([v, t]) => `<label class="bzk"><input type="radio" name="bzngoai" data-o="ngoai" value="${v}"${gio.ngoai === v ? " checked" : ""}><span>${t}</span></label>`).join("")}
 <div data-ngoai${gio.ngoai === "bao" ? "" : " hidden"}>${oChu("noi.ngoaiGio", "Câu báo ngoài giờ", d.noi.ngoaiGio || "", 500, "VD: Shop mở cửa từ 8 giờ, sáng mai nhân viên trả lời anh/chị ạ.", 2)}</div></div>
 <h3>Nhân viên</h3><label class="bzo"><span>Nhân viên trả lời khách xong, bot im trong</span><select class="in" data-o="imPhut">${im.map(([n, t]) => `<option value="${n}"${n === d.imPhut ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint">Người nhận tin của bot hiện đặt ở máy chạy bot.</p><div data-cu></div>`,
+${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khách hỏi mua trên 100 cái", 2)}<p class="hint" data-bz-nv>Người nhận tin của bot hiện đặt ở máy chạy bot.</p><div data-cu></div>`,
       hoi: `<div data-cq></div>
+<div data-kh></div>
 <h3>Hỏi đáp</h3><p class="hint">Câu khách hay hỏi và cách bot trả lời. Tối đa 50 câu.</p><div data-hoi>${veHoi()}</div><div class="bzn"><button type="button" class="btn g" data-bz="them" data-nopin>Thêm câu hỏi</button></div>`,
       shop: `<p class="hint">${TRONG}</p>` + [...new Set(S.x.o.map((o) => o.g))].filter((n) => n !== NHOM_HANG).map((n) => `<h4>${h(n)}</h4>${oNhom(n)}`).join(""),
       hang: `<p class="hint">${TRONG} Không cần ghi giá mã hàng: bot tra giá trong app.</p>${oNhom(NHOM_HANG)}
@@ -108,7 +148,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
 <h3>Quy tắc bot luôn theo</h3><p class="hint">Có sẵn trong bot, không sửa ở đây.</p><ul>${AN.map((t) => `<li>${t}</li>`).join("")}</ul>`,
     };
     $(".bzb").innerHTML = THE.map(([k]) => `<div role="tabpanel" id="bzp-${k}" aria-labelledby="bzt-${k}" data-bzp="${k}"${k === S.the ? "" : " hidden"}>${than[k]}</div>`).join("");
-    dem(); veTT(); veCq();
+    dem(); veTT(); veCq(); veKh();
   }
   function chon(k) {
     if (k !== S.the) $(".bzb").scrollTop = 0; S.the = k;
@@ -118,7 +158,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
   // Server báo ô sai: mở thẻ chứa ô đó
   function toi(o) { const e = o && v(o); if (!e) return; chon(e.closest("[data-bzp]").dataset.bzp); e.focus(); e.scrollIntoView({ block: "center" }); }
   function veTT() {
-    const [a, b] = trangThai(S.x); $("[data-bz-tt]").innerHTML = `<b>${h(a)}</b>${h(b)}`;
+    const [a, b] = trangThai(S.x, S.zl); $("[data-bz-tt]").innerHTML = `<b>${h(a)}</b>${h(b)}`; veZl();
     const w = $("[data-cu]"), moSan = !!w.querySelector("details")?.open, cu = S.x.cu || [];
     w.innerHTML = cu.length ? `<h3>Bản trước</h3><details${moSan ? " open" : ""}><summary>${cu.length} bản gần nhất</summary>${cu.map((c, i) => `<div class="bzcu"><span>Bản ${c.v}, ${luc(c.at)}${c.byName ? ", " + h(c.byName) : ""}</span><button type="button" class="btn g s" data-bz="cu" data-i="${i}" data-nopin>Dùng lại</button></div>`).join("")}</details>` : "";
   }
@@ -140,7 +180,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
   const doi = () => JSON.stringify(docO()) !== S.goc, giuGoc = () => { S.goc = JSON.stringify(docO()); };
   // Chỉ báo khi sắp hết chỗ; gõ quá vẫn giữ chữ, lúc lưu server báo đúng ô.
   const dem = (L = S.el.querySelectorAll("[data-max]")) => { for (const e of L) { const con = e.dataset.max - e.value.trim().length, n = e.parentElement.querySelector("[data-dem]"); n.hidden = con >= e.dataset.max * 0.1; n.className = con < 0 ? "qua" : ""; n.textContent = con < 0 ? `quá ${so(-con)} ký tự` : `còn ${so(con)} ký tự`; } };
-  const hoi = (t, yes) => A().ask(t, yes, "Chưa lưu");
+  const hoi = (t, yes, dau = "Chưa lưu") => A().ask(t, yes, dau);
   const veLaiHoi = () => { const w = $("[data-hoi]"); w.innerHTML = veHoi(); dem(w.querySelectorAll("[data-max]")); };
   const veLaiSd = () => { $("[data-sd]").innerHTML = veSd(); };
 
@@ -169,7 +209,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
   }
   // Làm mới trạng thái, bản trước; không đụng vào ô đang gõ. Người khác vừa lưu thì giữ phiên bản cũ để lần lưu sau được báo.
   async function capNhat(me) {
-    try { const x = await doc(); if (S !== me || !song()) return; if (x.v === me.x.v) me.x = x; else me.x = { ...me.x, tt: x.tt, cq: x.cq }; veTT(); veCq(); if (!me.ban) veChan(); } catch { }
+    try { const [x, zl] = await Promise.all([doc(), docNoi()]); if (S !== me || !song()) return; if (zl) me.zl = zl; if (x.v === me.x.v) me.x = x; else me.x = { ...me.x, tt: x.tt, cq: x.cq }; veTT(); veCq(); if (!me.ban) veChan(); } catch { }
   }
   async function banMoi() {
     const me = S; let x; try { x = await doc(); } catch (e) { me.bao = { t: e.message, moi: true }; return veChan(); }
@@ -205,6 +245,7 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
     el.innerHTML = '<div class="kpbox" role="dialog" aria-modal="true" aria-label="Cài đặt bot Zalo" tabindex="-1"><div class="bzd"><h2>Bot Zalo</h2><button type="button" class="btn g s" data-bz="dong" data-nopin>Đóng</button></div><div class="bzt" role="tablist" aria-label="Nhóm cài đặt">' + THE.map(([k, t], i) => `<button type="button" role="tab" id="bzt-${k}" aria-controls="bzp-${k}" data-bztab="${k}" data-nopin aria-selected="${!i}" tabindex="${i ? -1 : 0}">${t}${k === "hoi" ? "<b></b>" : ""}</button>`).join("") + '</div><div class="bzb"></div><div class="bzf"></div></div>';
     document.body.appendChild(el); moc(); const me = (S = { x, L: [], goc: "", bao: null, ban: false, el, the: THE[0][0] });
     veThan(x.data || trong()); giuGoc(); veChan(); el.firstChild.focus();
+    capNhat(me); taiKh(me);
     me.nhip = setInterval(() => (el.isConnected ? !document.hidden && capNhat(me) : clearInterval(me.nhip)), 20000);
     el.addEventListener("input", (e) => { if (e.target.dataset.max) dem([e.target]); const i = /^sd\.(\d+)\./.exec(e.target.dataset.o)?.[1]; if (i) { docSd(); $(`[data-cv="${i}"]`).textContent = sdCv(S.SD[i]); } });
     el.addEventListener("change", (e) => { const k = e.target.dataset.o; if (k === "theoGio") $("[data-gio]").hidden = !e.target.checked; if (k === "ngoai") $("[data-ngoai]").hidden = e.target.value !== "bao"; });
@@ -221,6 +262,8 @@ ${oChu("chuyenThem", "Báo nhân viên thêm khi", d.chuyenThem, 500, "VD: khác
       if (k === "cu") { const c = me.x.cu[i]; if (doi() && !(await hoi(`Thay chữ bạn đang gõ bằng bản ${c.v}?`, "Dùng bản " + c.v))) return; veThan(c.data, true); me.bao = { ok: true, t: `Đang xem bản ${c.v}, chưa lưu. Bấm Lưu để dùng lại.` }; veChan(); $(".bzb").scrollTop = 0; return; }
       if (k === "sdthem") { docSd(); if (S.SD.length >= 20) { me.bao = { t: "Bảng số đo tối đa 20 size" }; return veChan(); } S.SD.push({ size: "", bung: "", mong: "" }); veLaiSd(); return v(`sd.${S.SD.length - 1}.size`).focus(); }
       if (k === "sdxoa") { docSd(); S.SD.splice(i, 1); veLaiSd(); return ($(`[data-bz=sdxoa][data-i="${Math.min(i, S.SD.length - 1)}"]`) || $("[data-bz=sdthem]")).focus(); }
+      if (k === "noi" || k === "ngat") return noiZalo(k === "noi");
+      if (k === "khxoa") return xoaKh(b.dataset.id); if (k === "khxl") return xuatKh(); if (k === "khhet") { me.khHet = true; return veKh(); }
       if (k === "cqhet") { me.cqHet = true; return veCq(); }
       if (k === "cqbo") return boQuaCq(b.dataset.id);
       docHoi();

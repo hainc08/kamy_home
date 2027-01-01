@@ -1,4 +1,5 @@
 // Màn cài đặt bot Zalo trong app: sửa nội dung bot trả lời, bật tắt, trạng thái bot (CR-081, docs/zalo-ai-bot-spec/03)
+import http from "node:http";
 import { tc, eq, has, yes } from "./tc.mjs";
 import { ON, shop, SALES } from "./c-quyen.mjs";
 
@@ -126,4 +127,34 @@ tc("BZ-12", "CR-095", "Cao", "Màn chia năm thẻ: chuyển thẻ không mất 
   await go(p, "noi.xung", "em"); await the("chung"); await p.run(async () => { await T.sel("#kpbot [data-bz=luu]"); await T.until(() => T.q("#kppin") || /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "lưu"); if (T.q("#kppin")) T.pin(); await T.until(() => /Đã lưu bản 2/.test(T.text("#kpbot")), 5000, "đã lưu"); });
   eq([cf(s).data.shop.phiGiao, cf(s).data.noi.xung, (await hien())[0]], ["45.000đ", "em", "chung"], "lưu đủ, thẻ giữ nguyên"); yes(!/Có thay đổi chưa lưu/.test(await chan()), "hết nhắc");
   await p.run(async () => { const b = T.q('#kpbot [data-bztab="chung"]'); b.focus(); b.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await T.sl(100); }); eq([(await hien())[0], await p.run(() => document.activeElement?.dataset.bztab)], ["hoi", "hoi"], "phím mũi tên");
+});
+
+/* ---------- bot chạy trong app (CR-120): Zalo giả ở 127.0.0.1, mỗi ca một token ---------- */
+const ZL = {}, may = http.createServer(async (req, res) => {
+  let s = ""; for await (const c of req) s += c; const [, tk, m] = /^\/bot([^/]+)\/(\w+)/.exec(req.url) || [], z = (ZL[tk] ||= { url: "" }), tra = (x) => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(x)); };
+  if (m === "setWebhook") z.url = JSON.parse(s).url; if (m === "deleteWebhook") z.url = "";
+  if (m === "getWebhookInfo") return tra(z.url ? { ok: true, result: { url: z.url } } : { ok: false, error_code: 404 });
+  tra({ ok: true, result: m === "getMe" ? { account_name: "bot.Gia" } : {} });
+});
+await new Promise((r) => may.listen(0, "127.0.0.1", r)); may.unref();
+const Zo = (tk, o = {}) => ({ ...O, env: { ...O.env, ZALO_API_URL: `http://127.0.0.1:${may.address().port}`, ZALO_BOT_TOKEN: tk, GEMINI_API_KEY: "KEY-GIA", STAFF_CHAT_ID: "nv1", ...o } });
+const chu = (p, sel) => p.run((s) => T.text("#kpbot " + s), sel), cho = (p, sel, re) => p.run((s, re) => T.until(() => new RegExp(re).test(T.text("#kpbot " + s)), 6000, re), sel, re);
+for (const vp of ["phone", "pc"]) tc("BZ-14" + (vp === "pc" ? "b" : "a"), "CR-120", "Cao", `Nối, ngắt Zalo ngay trong app (${vp === "pc" ? "máy tính" : "điện thoại"})`, { ...Zo("T14" + vp), vp, given: "Đã khai khóa, chưa nối", steps: "Cài đặt bot → Nối Zalo → đồng ý; Ngắt Zalo; cho Zalo nối trang khác → bấm Nối Zalo, Không, rồi đồng ý; Chủ shop mở", expect: "Chưa nối → Đang chạy trong app; nối trang khác thì báo và hỏi trước khi giành; Chủ shop chỉ xem; chữ đang gõ còn nguyên" }, async ({ s, page }) => {
+  const { own, nv } = await shop(s, { a_staff: true }), z = (ZL["T14" + vp] ||= { url: "" }), p = await vao(page, own); await mo(p); await cho(p, "[data-bz-tt]", "Chưa nối Zalo"); await go(p, "shop.phiGiao", "45.000đ");
+  await bam(p, "noi"); await p.run(() => T.ok2()); await cho(p, "[data-bz-tt]", "Đang chạy trong app"); eq(z.url, s.base + "/api/bot/zalo", "địa chỉ gửi Zalo"); has(await chu(p, "[data-bz-tt]"), /bot\.Gia/, "tên bot"); eq(await o(p, "shop.phiGiao"), "45.000đ", "chữ đang gõ"); if (SHOT) await p.shot(`${SHOT}/bz-14-${vp}.png`);
+  await bam(p, "ngat"); await p.run(() => T.ok2()); await cho(p, "[data-bz-tt]", "Chưa nối Zalo"); eq(z.url, "", "đã ngắt");
+  z.url = "https://khac.test/api/bot/zalo"; await s.restart(); const q = await vao(page, own); await mo(q); await cho(q, "[data-bz-tt]", "Bot đang nối với trang khác"); yes(!(await q.run(() => document.body.innerHTML.includes("khac.test"))), "lộ địa chỉ");
+  await bam(q, "noi"); has(await q.run(() => T.text("#sh2")), /trang khác/, "câu hỏi"); await q.run(async () => { document.querySelector("#sh2 [data-n]").click(); await T.sl(300); }); eq(z.url, "https://khac.test/api/bot/zalo", "bấm Không"); await bam(q, "noi"); await q.run(() => T.ok2()); await cho(q, "[data-bz-tt]", "Đang chạy trong app");
+  const c = await vao(page, nv); await mo(c); await cho(c, "[data-bz-tt]", "Đang chạy trong app"); yes(!(await c.run(() => !!T.q("#kpbot [data-bz=noi],#kpbot [data-bz=ngat]"))), "Chủ shop thấy nút nối");
+});
+const KH = { k1: { chat: "chat-an", ten: "Lan <b>đậm</b>", sdt: "0912345678", nhuCau: "Mua 2 cái 7732", at: Date.now() - 60e3 }, k2: { chat: "chat-an2", ten: "", sdt: "0987654321", nhuCau: "", at: Date.now() } };
+for (const vp of ["phone", "pc"]) tc("BZ-15" + (vp === "pc" ? "b" : "a"), "CR-120", "Cao", `Khách để lại số cho bot: xem, gọi, xuất Excel, xóa (${vp === "pc" ? "máy tính" : "điện thoại"})`, { ...Zo("T15" + vp), vp, files: () => ({ botkh: KH }), given: "Hai khách đã nhắn số cho bot", steps: "Cài đặt bot → thẻ Câu hỏi → Excel; Xóa khách đầu: Không, rồi Xóa", expect: "Khách mới ở trên, số bấm gọi được, tên có ký tự lạ hiện nguyên; file Excel giữ số 0 ở đầu; xóa phải hỏi" }, async ({ s, page }) => {
+  const { nv } = await shop(s, { a_staff: true, x_pdf: true }), p = await vao(page, nv); await mo(p); await den(p, "#kpbot [data-kh]"); await cho(p, "[data-kh]", "0912345678"); if (SHOT) await p.shot(`${SHOT}/bz-15-${vp}.png`);
+  const r = await p.run(() => ({ t: T.text("#kpbot [data-kh]"), tel: T.qa("#kpbot [data-kh] a").map((a) => a.getAttribute("href")), b: !!document.querySelector("#kpbot [data-kh] span b"), ngang: document.querySelector("#kpbot .bzb").scrollWidth - document.querySelector("#kpbot .bzb").clientWidth }));
+  eq([r.tel, r.b, r.ngang], [["tel:0987654321", "tel:0912345678"], false, 0], "số, tên, tràn ngang"); has(r.t, /Lan <b>đậm<\/b>/, "tên"); has(r.t, /Mua 2 cái 7732/, "nhu cầu"); yes(!/chat-an/.test(r.t), "lộ mã chat");
+  await bam(p, "khxl"); const x = await p.run(async () => { await T.until(() => window.kpBot.cuoi, 4000, "Excel"); return window.kpBot.cuoi.sheets[0].rows; }); eq(x.map((c) => c[1]), ["Số điện thoại", "0987654321", "0912345678"], "Excel");
+  await bam(p, "khxoa"); await p.run(async () => { document.querySelector("#sh2 [data-n]").click(); await T.sl(200); }); eq(Object.keys(s.all("botkh")).length, 2, "bấm Không"); await bam(p, "khxoa"); await p.run(() => T.ok2()); await p.run(() => T.until(() => T.qa("#kpbot [data-kh] a").length === 1, 4000, "còn một")); eq(Object.keys(s.all("botkh")), ["k1"], "đã xóa");
+});
+tc("BZ-16", "CR-120", "Trung bình", "Máy chủ thiếu khóa: nói rõ tên biến còn thiếu", { ...Zo(""), given: "Chưa khai ZALO_BOT_TOKEN", steps: "Admin mở Cài đặt bot", expect: "Ghi tên biến thiếu, không có nút Nối, không hiện giá trị biến nào" }, async ({ s, page }) => {
+  const { own } = await shop(s), p = await vao(page, own); await mo(p); await cho(p, "[data-bz-zl]", "ZALO_BOT_TOKEN"); const t = await chu(p, ".bzb"); yes(!/GEMINI_API_KEY|KEY-GIA/.test(t), "hiện thứ không thiếu"); yes(!(await p.run(() => !!T.q("#kpbot [data-bz=noi]"))), "có nút nối");
 });

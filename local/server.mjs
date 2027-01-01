@@ -915,7 +915,44 @@ const ZALO = (() => {
 })();
 /* ---------- cấu hình bot khách hàng (CR-081, botcf.mjs) ---------- */
 let botTT = null; // tín hiệu gần nhất của bot: chỉ trong bộ nhớ, không vào database, lịch sử
-const botTrangThai = () => (botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null);
+const botTrangThai = () => {
+  const ngoai = botTT ? { ...botTT, song: Date.now() - botTT.at < 3 * 60000 } : null; // bot Python chạy riêng
+  if (!ZALO || (ngoai?.song && !zaloLa(noiNho.la))) return ngoai;
+  return { ...ZALO.bot.trangThai(), at: Date.now(), v: db[BOTCF]?.khach?.v || 0, song: true, trong: true };
+};
+/* Nối Zalo với trang này (CR-120). Một token chỉ nối một nơi: trang dev và bản thật dùng chung token thì nối bên này là bên kia mất. */
+let noiNho = { at: 0, dc: "", la: "" }; // dc: địa chỉ Zalo đang gửi tin tới, "" là chưa nối, null là không hỏi được; la: địa chỉ của trang này
+const zaloLa = (la) => !!la && noiNho.dc === la;
+const diaChiZalo = (goc) => goc + "/api/bot/zalo";
+const thieuZalo = () => ["ZALO_BOT_TOKEN", "GEMINI_API_KEY", "STAFF_CHAT_ID"].filter((k) => !(process.env[k] || "").trim());
+async function hoiNoi(req, moi) {
+  if (moi || Date.now() - noiNho.at > 60e3) {
+    const [r, ten] = await Promise.all([ZALO.bot.goi("getWebhookInfo"), ZALO.bot.hoiTen()]);
+    noiNho = { ...noiNho, at: Date.now(), dc: r.ok ? String(r.result?.url || "") : r.error_code === 404 && ten ? "" : null }; // chưa nối thì Zalo trả 404
+  }
+  const { dc } = noiNho; if (dc === null) return "loi"; if (!dc) return "chua";
+  const nha = [req.headers.host, ...String(req.headers["x-forwarded-host"] || "").split(",")].map((h) => String(h || "").trim()).filter(Boolean);
+  const day = nha.some((h) => dc === diaChiZalo("https://" + h) || dc === diaChiZalo("http://" + h));
+  noiNho.la = day ? dc : ""; return day ? "day" : "khac";
+}
+async function noiZaloApi(req, b, u) {
+  if (!u.owner) throw new Deny(403, "permission-denied");
+  if (typeof b?.bat !== "boolean") throw new Deny(400, "bad-request");
+  if (!ZALO) throw new Deny(409, "Máy chủ chưa khai đủ khóa của bot");
+  const ngat = () => ZALO.bot.goi("deleteWebhook"), HONG = "Zalo chưa nhận, thử lại sau";
+  if (!b.bat) {
+    const noi = await hoiNoi(req, true);
+    if (noi === "khac") throw new Deny(409, "Bot đang nối với trang khác, vào trang đó để ngắt");
+    if (noi === "loi" || (noi === "day" && !(await ngat()).ok)) throw new Deny(502, HONG);
+  } else {
+    const goc = String(req.headers.origin || ""), la = diaChiZalo(goc); // sameOrigin đã kiểm Origin là trang này
+    if (!goc || !(goc.startsWith("https://") || process.env.ZALO_API_URL)) throw new Deny(400, "Chỉ nối được khi mở app bằng địa chỉ https");
+    const r = await ZALO.bot.goi("setWebhook", { url: la, secret_token: ZALO.khoa });
+    if (!r.ok) { noiNho.at = 0; throw new Deny(502, HONG); }
+    if (r.result?.verification?.ok === false) { await ngat(); noiNho.at = 0; throw new Deny(502, "Zalo không gọi được tới trang này nên chưa nối. Thử lại sau vài phút"); }
+  }
+  return { noi: await hoiNoi(req, true) };
+}
 async function botcfApi(req, b, whoNow) {
   const u = whoNow(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied");
   const x = cfSach(b.data); if (x.error) throw new Deny(400, x.error, x.o ? { o: x.o } : {});
@@ -3510,6 +3547,22 @@ const server = http.createServer(async (req, res) => {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
       if (req.method === "GET") { const x = db[BOTCF]?.khach; return send(res, 200, { v: x?.v || 0, data: x?.data || null, at: x?.at || 0, byName: x?.byName || "", cu: x?.cu || [], tt: botTrangThai(), o: SHOP_O, sd: SO_DO_GOC, cq: cqCon(db[BOTQ], x?.data?.hoiDap) }); }
       if (req.method === "POST") { const b = await jsonBody(req, 1e6); return send(res, 200, await xfSerial(() => botcfApi(req, isObj(b) ? b : {}, () => { still(); return u; }))); }
+    }
+    if (p === "/api/botcauhinh/noi") {
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      if (req.method === "GET") return send(res, 200, { co: !!ZALO, thieu: u.owner ? thieuZalo() : [], sua: !!u.owner, noi: ZALO ? await hoiNoi(req) : "" });
+      if (req.method === "POST") { const b = await jsonBody(req, 2048); still(); return send(res, 200, await noiZaloApi(req, b, u)); }
+    }
+    // Khách để lại số cho bot (CR-120): không kèm mã chat
+    if (req.method === "GET" && p === "/api/botcauhinh/khach") {
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      return send(res, 200, { items: Object.entries(db.botkh || {}).map(([id, d]) => ({ id, ten: d.ten, sdt: d.sdt, nhuCau: d.nhuCau, at: d.at })).sort((a, b) => b.at - a.at) });
+    }
+    if (req.method === "POST" && p === "/api/botcauhinh/khach/xoa") {
+      if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
+      const b = await jsonBody(req, 2048), id = String(b?.id || "");
+      await xfSerial(async () => { still(); if (!canManageStaff(u)) throw new Deny(403, "permission-denied"); if (!Object.hasOwn(db.botkh || {}, id)) throw new Deny(404, "not-found"); okWrite(await writeMany([{ kind: "del", c: "botkh", id }], u, {})); });
+      return send(res, 200, { ok: true });
     }
     if (req.method === "POST" && p === "/api/botcauhinh/boqua") {
       if (!canManageStaff(u)) return send(res, 403, { error: "permission-denied" });
