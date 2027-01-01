@@ -174,8 +174,8 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-104 | Đã merge vào dev — commit 65197d9, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-105 | Đã merge vào dev — commit 65197d9, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-106 | Đã merge vào dev — commit 65197d9, ngày 01/01/2027 |
-| Chưa xếp đợt | CR-107 | Chưa merge vào dev |
-| Chưa xếp đợt | CR-108 | Chưa merge vào dev |
+| Chưa xếp đợt | CR-107 | Đã merge vào dev — commit d499828, ngày 01/01/2027 |
+| Chưa xếp đợt | CR-108 | Đã merge vào dev — commit d499828, ngày 01/01/2027 |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

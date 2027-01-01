@@ -2,7 +2,7 @@
 
 - Ngày yêu cầu: 01/01/2027
 - Người yêu cầu: khách hàng (mục 86)
-- Trạng thái dev: Chưa merge vào dev
+- Trạng thái dev: Đã merge vào dev — commit d499828, ngày 01/01/2027
 
 ## Yêu cầu (nguyên văn)
 
