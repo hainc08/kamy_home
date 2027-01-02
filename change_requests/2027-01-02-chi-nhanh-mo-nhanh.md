@@ -2,7 +2,7 @@
 
 - **Ngày**: 02/01/2027
 - **Người yêu cầu**: khách hàng (mục 89)
-- **Trạng thái dev**: Chưa merge vào dev
+- **Trạng thái dev**: Đã merge vào dev — commit cd89469, ngày 02/01/2027
 
 ## Yêu cầu (nguyên văn)
 
