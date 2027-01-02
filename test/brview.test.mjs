@@ -53,7 +53,7 @@ const ghi = async (ck, c, id, data) => (await call(ck, "/api/set", { c, id, data
 async function nghe(ck) {
   const ac = new AbortController(), x = await fetch(s.base + "/api/events", { headers: { cookie: ck }, signal: ac.signal }), rd = x.body.getReader(), ev = [];
   let buf = "";
-  (async () => { try { for (;;) { const { value, done } = await rd.read(); if (done) return; buf += Buffer.from(value).toString("latin1"); let i; while ((i = buf.indexOf("\n\n")) >= 0) { const m = buf.slice(0, i).match(/^event: (\w+)\ndata: ([\s\S]*)$/); buf = buf.slice(i + 2); if (m) ev.push([m[1], JSON.parse(Buffer.from(m[2], "latin1").toString("utf8"))]); } } } catch { /* đóng */ } })();
+  (async () => { try { for (;;) { const { value, done } = await rd.read(); if (done) return; buf += Buffer.from(value).toString("latin1"); let i; while ((i = buf.indexOf("\n\n")) >= 0) { const m = buf.slice(0, i).match(/^(?:id: .*\n)?event: (\w+)\ndata: ([\s\S]*)$/); buf = buf.slice(i + 2); if (m) ev.push([m[1], JSON.parse(Buffer.from(m[2], "latin1").toString("utf8"))]); } } } catch { /* đóng */ } })();
   const doi = async (f, ms = 3000) => { const end = Date.now() + ms; for (;;) { const e = ev.find(f); if (e) return e[1]; if (Date.now() > end) throw new Error("Không thấy sự kiện"); await new Promise((r) => setTimeout(r, 20)); } };
   return { ev, doi, snap: () => doi((e) => e[0] === "snapshot"), dong: () => ac.abort() };
 }

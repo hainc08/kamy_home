@@ -129,6 +129,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | [CR-117](2027-01-01-ban-vai-sua-gia-nhap-da-ban.md) | 01/01/2027 | Bán vải: sửa giá phiếu nhập đã có cây bán, lãi tính lại theo | Đã làm |
 | [CR-118](2027-01-01-chon-nhanh-ma-vai-nvl.md) | 01/01/2027 | Nhập vải, NVL: gõ vài ký tự ra mã đã có; "NCC đã nhân quy đổi" tích sẵn | Đã làm |
 | [CR-123](2027-01-01-phieu-di-thang-chi-nhanh.md) | 01/01/2027 | Mục 88: Cài đặt cho phiếu trở hàng, sắp hàng đi thẳng tới chi nhánh, không chờ duyệt lần đầu | Đã làm |
+| [CR-124](2027-01-02-chi-nhanh-mo-nhanh.md) | 02/01/2027 | Mục 89: tài khoản chi nhánh mở app nhanh như tài khoản khác | Đã làm |
 
 ## Còn phải làm (cập nhật 25/12/2026)
 
@@ -204,6 +205,7 @@ Mỗi yêu cầu thay đổi một file, tên `YYYY-MM-DD-<tên-ngắn>.md`. T�
 | Chưa xếp đợt | CR-117 | Đã merge vào dev — commit 05cbed6, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-118 | Đã merge vào dev — commit c20e68e, ngày 01/01/2027 |
 | Chưa xếp đợt | CR-123 | Đã merge vào dev — commit e9c4286, ngày 01/01/2027 |
+| Chưa xếp đợt | CR-124 | Chưa merge vào dev |
 
 Việc nhỏ còn lại của các CR đã code (chi tiết ở cuối từng file):
 

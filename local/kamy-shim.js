@@ -133,7 +133,7 @@
     if (!loaded) { loaded = true; loadedResolve(); }
     notify("*");
   }
-  // Mở app: tải dữ liệu một lần có nén rồi mới nghe thay đổi. Không tải được (hoặc là chi nhánh: 204) thì nhận qua /api/events như cũ.
+  // Mở app: tải dữ liệu một lần có nén rồi mới nghe thay đổi. Không tải được thì nhận qua /api/events như cũ.
   async function start() {
     if (!CUT) try {
       const r = await fetch("/api/snapshot", { cache: "no-store" });

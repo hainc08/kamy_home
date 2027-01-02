@@ -63,9 +63,38 @@ test("nối lại vẫn lọc theo quyền; mã lạ, mã của người khác, 
   const b = (await (await get("/api/snapshot", ke.cookie)).json()).id; const r = await call(s.base, own, "/api/accounts/update", { uid: ke.uid, rights: { p_view: true } }); assert.equal(r.status, 200, r.body.error);
   e = await nghe("?last=" + encodeURIComponent(b), ke.cookie); t = await e.doi(/event: snapshot/); e.dong(); assert.match(t, /event: snapshot/);
 });
-test("nhân viên chi nhánh: /api/snapshot trả 204, dữ liệu vẫn đi qua /api/events", async () => {
-  await call(s.base, own, "/api/set", { c: "branches", id: "b1", data: { name: "Q1", status: "active", staff: [], emails: [], at: 1 }, bulk: true });
-  const cn = await mkAcc(s.base, own, { user: "chinhanh", role: "branch", branch: "b1", br: "b1" }); assert.equal((await get("/api/snapshot", cn.cookie)).status, 204);
+// CR-124: chi nhánh đi chung đường nhanh, vẫn lọc riêng
+const cnMo = async (u, br, o = {}) => { await call(s.base, own, "/api/set", { c: "branches", id: br, data: { name: br, status: "active", staff: [], emails: [], at: 1 }, bulk: true }); return mkAcc(s.base, own, { user: u, role: "branch", br, ...o }); };
+const nap = async (c, id, data) => { const r = await call(s.base, own, "/api/set", { c, id, data, bulk: true }); assert.equal(r.status, 200, r.body.error); };
+const phieu = (br, at = 1) => ({ br, type: "in", lines: [{ code: "AO", color: "Đen", size: "S", qty: 2, unit: 0, cost: 5 }], at, by: "x" });
+const su = (t) => [...t.matchAll(/event: op\ndata: (.*)/g)].map((m) => JSON.parse(m[1]));
+test("nhân viên chi nhánh: /api/snapshot có nén, đúng dữ liệu đã lọc như /api/events, không lọt dữ liệu nơi khác", async () => {
+  const cn = await cnMo("chinhanh", "b1", { rights: { r_profit: true } }); await nap("bmoves", "q1", phieu("b1")); await nap("bmoves", "q2", phieu("b2")); await nap("moves", "kx", { type: "in", lines: [], at: 1 });
+  const r = await get("/api/snapshot", cn.cookie, { "Accept-Encoding": "gzip" }); assert.equal(r.status, 200); assert.equal(r.headers.get("content-encoding"), "gzip"); assert.match(r.headers.get("cache-control"), /no-store/);
+  const b = await r.json(); assert.deepEqual([Object.keys(b.docs.bmoves), Object.keys(b.docs.moves), Object.keys(b.docs.branches), Object.keys(b.docs.brcost)], [["q1"], [], ["b1"], ["b1"]]);
+  const e = await nghe("", cn.cookie), t = await e.doi(/event: snapshot\ndata: .*\n\n/); e.dong(); assert.deepEqual(JSON.parse(t.match(/event: snapshot\ndata: (.*)\n/)[1]), b.docs);
+});
+test("chi nhánh nối lại: chỉ nhận phần đã lỡ của chi nhánh mình, có cả xóa và giá vốn mới, không nhắc tới phiếu nơi khác", async () => {
+  const cn = await cnMo("noilai", "b3", { rights: { r_profit: true } }); await nap("bmoves", "r1", phieu("b3"));
+  const { id } = await (await get("/api/snapshot", cn.cookie)).json(); await nap("bmoves", "r2", phieu("b3")); await nap("bmoves", "kin", phieu("b2"));
+  await nap("carriers", "x1", { name: "Xe", br: "b3" }); assert.equal((await call(s.base, own, "/api/delete", { c: "bmoves", id: "r1", act: await act() })).status, 200);
+  let e = await nghe("?last=" + encodeURIComponent(id), cn.cookie), t = await e.doi(/"brcost"[^\n]*\n\n/); e.dong();
+  assert.doesNotMatch(t, /event: snapshot|"kin"/); assert.deepEqual(su(t).filter((o) => o.c !== "brcost").map((o) => [o.type, o.id]), [["set", "r2"], ["set", "x1"], ["del", "r1"]]); assert.ok("br2#0" in su(t).find((o) => o.c === "brcost").data.line);
+  // đang mở thì mỗi tin có mã; nối lại bằng mã đó không còn gì để gửi
+  const ma = [...t.matchAll(/^id: (.*)$/gm)].pop()[1]; e = await nghe("", cn.cookie, { "Last-Event-ID": ma }); t = await e.doi(/event: du/); e.dong(); assert.match(t, /event: du/); assert.doesNotMatch(t, /event: (snapshot|op)/);
+  // tin vừa tới khi đang mở rồi mới rớt: bản bị rút quyền xem trong lúc mất mạng vẫn được báo xóa
+  e = await nghe("?last=" + encodeURIComponent(ma), cn.cookie); await e.doi(/event: du/); await nap("carriers", "x2", { name: "Xe hai", br: "b3" }); t = await e.doi(/"x2"[^\n]*\n\n/); e.dong(); const m2 = [...t.matchAll(/^id: (.*)$/gm)].pop()[1];
+  await put("x2", { name: "Xe hai", br: "b2" }, "carriers"); e = await nghe("?last=" + encodeURIComponent(m2), cn.cookie); t = await e.doi(/"x2"[^\n]*\n\n/); e.dong(); assert.deepEqual(su(t).filter((o) => o.id === "x2").map((o) => [o.type, o.data]), [["del", undefined]]);
+});
+test("chi nhánh: mã của người khác, đổi chi nhánh, bị gỡ khỏi chi nhánh thì nhận lại toàn bộ đúng quyền mới", async () => {
+  const x = await cnMo("doicn", "b4"), y = await cnMo("nguoikhac", "b4"), ma = async (k) => (await (await get("/api/snapshot", k.cookie)).json()).id, lai = async (k, m) => { const e = await nghe("?last=" + encodeURIComponent(m), k.cookie), t = await e.doi(/event: snapshot\ndata: .*\n\n/); e.dong(); assert.match(t, /event: snapshot/); return JSON.parse(t.match(/event: snapshot\ndata: (.*)\n/)[1]); };
+  await nap("bmoves", "h4", phieu("b4")); await nap("bmoves", "h5", phieu("b5")); await cnMo("nam", "b5");
+  await lai(x, await ma(y)); const [a, b, c] = (await ma(x)).split("."); await lai(x, [a, b, c].join(".")); await lai(x, [a, b, c, "bia"].join("."));
+  const m = await ma(x), B = (await (await get("/api/snapshot")).json()).docs.branches; await nap("branches", "b4", { ...B.b4, staff: B.b4.staff.filter((u) => u !== x.uid) }); await nap("branches", "b5", { ...B.b5, staff: [...B.b5.staff, x.uid] });
+  assert.deepEqual(Object.keys((await lai(x, m)).bmoves), ["h5"]);
+  // nhân viên bán hàng từng thuộc chi nhánh, nay về cửa hàng chính: không được nối tiếp dữ liệu đã lọc
+  const z = await mkAcc(s.base, own, { user: "banhang", role: "sales" }), B2 = (await (await get("/api/snapshot")).json()).docs.branches; await nap("branches", "b4", { ...B2.b4, staff: [...B2.b4.staff, z.uid] }); const mz = await ma(z);
+  await nap("branches", "b4", B2.b4); assert.ok((await lai(z, mz)).moves.kx, "nhận đủ dữ liệu cửa hàng chính");
 });
 test("/api/me kèm quyền của chính mình", async () => {
   const m = (await call(s.base, sx.cookie, "/api/me")).body; assert.equal(m.rec.rights.m_view, true); assert.equal(m.rec.rights.i_view, false); assert.equal((await call(s.base, own, "/api/me")).body.rec ?? null, null);

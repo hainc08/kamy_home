@@ -19,7 +19,7 @@ test("sao lưu rồi nạp lại ra đúng dữ liệu", () => {
   assert.deepEqual(readJson(path.join(dir2, "db/moves.json")), { m1: { type: "in" } });
 });
 
-test("giữ 14 bản mới nhất", () => {
+test("bỏ bản sao lưu quá 30 ngày, giữ bản còn hạn", () => {
   const dir = tmpDir();
   const names = [];
   for (let d = 1; d <= 16; d++) {
@@ -28,7 +28,7 @@ test("giữ 14 bản mới nhất", () => {
     names.push(n);
   }
   fs.writeFileSync(path.join(dir, "ghi-chu.txt"), "không phải bản sao lưu");
-  const removed = pruneBackups(dir).map((f) => path.basename(f)).sort();
+  const removed = pruneBackups(dir, Date.UTC(2027, 0, 1)).map((f) => path.basename(f)).sort();
   assert.deepEqual(removed, names.slice(0, 2));
   assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith(".json.gz")).length, 14);
   assert.ok(fs.existsSync(path.join(dir, "ghi-chu.txt")));

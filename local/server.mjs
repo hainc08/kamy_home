@@ -480,9 +480,19 @@ function viewOf(H, c, d, id) {
    để báo xóa đúng bản không còn được xem mà không nhắc tới bản chưa từng gửi. */
 const brUser = (u) => (!u || u.owner || canManageStaff(u) || isWorker(u) ? "" : branchOf(u));
 const seesCost = (u) => hasRight(u, "r_profit");
+/* Phiên nhận dữ liệu của một máy chi nhánh (CR-124): nhớ những bản đã gửi xuống máy đó để rớt mạng nối lại chỉ gửi phần đã lỡ.
+   Mã phiên nối sau mã nhật ký: <lần chạy>.<số>.<người>.<phiên>. Máy đã rời quá 10 phút thì bỏ, lúc đó nhận lại đủ. */
+const brPhien = new Map(); // phiên -> { key, br, sent, at, cost }
+let costV = 0; // tăng khi có phiếu làm giá vốn đổi
+function brMoi(u, br) {
+  const now = Date.now(), mo = new Set([...clients].map((cl) => cl.ph)), nghi = [...brPhien].filter(([, x]) => !mo.has(x)).sort((a, b) => a[1].at - b[1].at);
+  nghi.forEach(([k, x], i) => { if (now - x.at > 600e3 || nghi.length - i > 60) brPhien.delete(k); });
+  const ph = { id: crypto.randomBytes(9).toString("base64url"), key: u.key, br, sent: new Set(), at: now, cost: costV };
+  brPhien.set(ph.id, ph); return ph;
+}
+const maCl = (cl) => nhatKy.ma(cl.key) + (cl.ph ? "." + cl.ph.id : "");
 function brSnapshot(u, br, cl) {
   const out = {}, used = usedAt(db, br), rep = seesCost(u);
-  cl?.sent?.clear();
   for (const [c, docs] of Object.entries(db)) {
     const o = (out[c] = {});
     for (const [id, d] of Object.entries(docs)) { const x = canRead(u, c, id) ? see(db, br, u.uid, c, id, pub(c, d), rep, used) : undefined; if (x) { o[id] = x; cl?.sent?.add(c + "/" + id); } }
@@ -492,8 +502,8 @@ function brSnapshot(u, br, cl) {
 }
 function brSend(cl, u, br, op) {
   const k = op.c + "/" + op.id, x = op.type === "set" && canRead(u, op.c, op.id) ? see(db, br, u.uid, op.c, op.id, op.data, seesCost(u)) : undefined;
-  if (x) { cl.sent.add(k); sse(cl.res, "op", { ...op, data: x }); }
-  else if (cl.sent.delete(k)) sse(cl.res, "op", { type: "del", c: op.c, id: op.id, origin: op.origin });
+  if (x) { cl.sent.add(k); sse(cl.res, "op", { ...op, data: x }, maCl(cl)); }
+  else if (cl.sent.has(k)) sse(cl.res, "op", { type: "del", c: op.c, id: op.id, origin: op.origin }, maCl(cl)); // giữ k: tin này có thể rơi vào kết nối đã đứt, lúc nối lại còn gửi lại được
   if (op.c === "bmoves" && x?.unit && !cl.sent.has("munits/" + x.unit) && db.munits?.[x.unit]) brSend(cl, u, br, { type: "set", c: "munits", id: x.unit, data: db.munits[x.unit] });
 }
 // Giá vốn phụ thuộc phiếu của cả shop: ghi xong một lượt mới tính, và chỉ khi có người chi nhánh xem được lãi đang mở app.
@@ -506,14 +516,14 @@ function brcTouch(c) {
     let R = null;
     for (const cl of clients) {
       const u = userByKey(cl.key); if (!cl.br || !u || !seesCost(u) || brUser(u) !== cl.br) continue;
-      try { sse(cl.res, "op", { type: "set", c: "brcost", id: cl.br, data: costOf(db, cl.br, (R ||= costAll(db))) }); } catch (e) { console.error("Lỗi tính giá vốn chi nhánh:", e.message); return; }
+      try { sse(cl.res, "op", { type: "set", c: "brcost", id: cl.br, data: costOf(db, cl.br, (R ||= costAll(db))) }, maCl(cl)); cl.ph.cost = costV; } catch (e) { console.error("Lỗi tính giá vốn chi nhánh:", e.message); return; }
     }
   }, 400);
   brcTimer.unref();
 }
 function snapshotFor(u, cl) {
   const br = brUser(u);
-  if (cl) { cl.br = br; cl.sent ||= new Set(); }
+  if (cl) { cl.br = br; cl.ph = br ? brMoi(u, br) : null; cl.sent = cl.ph?.sent; }
   if (br) return brSnapshot(u, br, cl);
   const out = {}, H = hideOf(u);
   for (const [c, docs] of Object.entries(db)) {
@@ -549,12 +559,12 @@ const KHO_COLLS = ["products", "bmoves", "transfers", "branches"]; // đổi th�
 function broadcast(op) {
   const permsChanged = op.c === "staff" || op.c === "invites";
   if (BOT_RIENG.has(op.c)) return; // không máy nào được xem; ghi nhật ký thì máy nối lại phải tải hết từ đầu
-  nhatKy.ghi(op);
+  nhatKy.ghi(op); if (COST_C.has(op.c)) costV++;
   for (const cl of clients) {
     const u = userByKey(cl.key);
     if (!u) continue;
     if (isWorker(u)) { if (touchesWorker(u, op)) sse(cl.res, "viec", {}); if (u.role === "ship" && KHO_COLLS.includes(op.c)) sse(cl.res, "kho", {}); if (cl.cat && CAT_COLLS.has(op.c)) sse(cl.res, "cat", {}); }
-    else if (permsChanged || brUser(u) !== cl.br) sse(cl.res, "snapshot", snapshotFor(u, cl), brUser(u) ? "" : nhatKy.ma(cl.key)); // quyền, chi nhánh có thể đổi: gửi lại toàn bộ
+    else if (permsChanged || brUser(u) !== cl.br) sse(cl.res, "snapshot", snapshotFor(u, cl), maCl(cl)); // quyền, chi nhánh có thể đổi: gửi lại toàn bộ
     else if (cl.br) brSend(cl, u, cl.br, op);
     else { const x = opFor(u, op); if (x) sse(cl.res, "op", x, nhatKy.ma(cl.key)); }
   }
@@ -3360,10 +3370,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (!u && (p.startsWith("/api/") || p.startsWith("/_blob/"))) return whoAny(req) ? send(res, 403, { error: "permission-denied" }) : send(res, 401, { error: "session_expired" });
 
-    // Dữ liệu lúc mở app, gửi nén; sau đó máy mở /api/events?last=<id>. Chi nhánh: 204, nhận qua /api/events.
+    // Dữ liệu lúc mở app, gửi nén; sau đó máy mở /api/events?last=<id>. Chi nhánh: cùng đường này, đã lọc theo chi nhánh (CR-124).
     if (req.method === "GET" && p === "/api/snapshot") {
-      if (brUser(u) || isWorker(u)) { res.writeHead(204, { "Cache-Control": "no-store" }); return res.end(); }
-      const body = JSON.stringify({ id: nhatKy.ma(u.key), ver: CLIENT_VER, docs: snapshotFor(u) });
+      if (isWorker(u)) { res.writeHead(204, { "Cache-Control": "no-store" }); return res.end(); }
+      const cl = { key: u.key }, docs = snapshotFor(u, cl), body = JSON.stringify({ id: maCl(cl), ver: CLIENT_VER, docs });
       if (!/\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) return res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(body);
       const z = await gz(body, { level: 5 });
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Encoding": "gzip", Vary: "Accept-Encoding" }); return res.end(z);
@@ -3373,11 +3383,13 @@ const server = http.createServer(async (req, res) => {
       const cl = { res, key: u.key };
       clients.add(cl);
       sse(res, "ver", CLIENT_VER);
-      // Máy nối lại: đưa mã cuối đã nhận thì chỉ gửi phần đã lỡ. Nhân viên chi nhánh luôn nhận lại đủ (cl.sent phải dựng lại).
-      const lo = brUser(u) ? null : nhatKy.sau(url.searchParams.get("last") || req.headers["last-event-id"], u.key, doiQuyen);
-      if (lo) { cl.br = ""; for (const op of lo) { const x = opFor(u, op); if (x) sse(res, "op", x); } sse(res, "du", 1, nhatKy.ma(u.key)); }
-      else sse(res, "snapshot", snapshotFor(u, cl), brUser(u) ? "" : nhatKy.ma(u.key));
-      req.on("close", () => clients.delete(cl));
+      // Máy nối lại: đưa mã cuối đã nhận thì chỉ gửi phần đã lỡ. Máy chi nhánh phải còn phiên của đúng người, đúng chi nhánh; mã của chi nhánh không dùng được khi người đó đã về cửa hàng chính.
+      const ma = String(url.searchParams.get("last") || req.headers["last-event-id"] || ""), br = brUser(u), pid = ma.split(".")[3], ph = pid ? brPhien.get(pid) : null;
+      const lo = (br ? ph && ph.key === u.key && ph.br === br : !pid) ? nhatKy.sau(ma, u.key, doiQuyen) : null;
+      if (lo && br) { Object.assign(cl, { br, ph, sent: ph.sent }); for (const op of lo) brSend(cl, u, br, op); sse(res, "du", 1, maCl(cl)); if (ph.cost !== costV) brcTouch("bmoves"); }
+      else if (lo) { cl.br = ""; for (const op of lo) { const x = opFor(u, op); if (x) sse(res, "op", x); } sse(res, "du", 1, nhatKy.ma(u.key)); }
+      else { const docs = snapshotFor(u, cl); sse(res, "snapshot", docs, maCl(cl)); }
+      req.on("close", () => { clients.delete(cl); if (cl.ph) cl.ph.at = Date.now(); });
       return;
     }
     if (req.method === "POST" && (p === "/api/set" || p === "/api/update" || p === "/api/delete")) {

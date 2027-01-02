@@ -2,6 +2,7 @@
 import { tc, eq, yes, base } from "./tc.mjs";
 import { mkAcc } from "../helpers.mjs";
 import { ON, shop } from "./c-quyen.mjs";
+import { SEED } from "./z-rieng.mjs";
 
 // Ghi lại mọi lần nút Nguyên vật liệu / chi phí đổi trạng thái, theo từng khung hình, từ lúc trang bắt đầu dựng
 const THEO = `window.__nut=[];(()=>{let x;const f=()=>{const b=document.querySelector("#ginv");if(b){const v=b.hidden||getComputedStyle(b).display==="none"?"ẩn":"hiện";if(v!==x)__nut.push(x=v)}requestAnimationFrame(f)};requestAnimationFrame(f)})()`;
@@ -38,4 +39,14 @@ tc("MN-09", "CR-058", "Cao", "Nút Nguyên vật liệu / chi phí / lương cô
   const r = await p.run(async () => { await T.sl(1500); const w = T.q("#hgo").getBoundingClientRect().width; return ["ginv", "gopen"].map((id) => { const b = T.q("#" + id), c = getComputedStyle(b), t = b.querySelector(".hgt"); return [T.n(t), c.color, c.backgroundImage !== "none", Math.abs(b.getBoundingClientRect().width - w) < 2, t.scrollHeight <= t.clientHeight + 1]; }).concat([[document.documentElement.scrollWidth <= innerWidth]]); });
   eq(r, [[ten, "rgb(255, 255, 255)", true, true, true], ["Nhập tồn đầu kỳ (hàng, chi nhánh, xưởng, NVL, vải)", "rgb(255, 255, 255)", true, true, true], [true]], "hai nút");
   eq(await p.run(async () => { T.q("#ginv").click(); await T.sl(700); return T.n(T.q("#v-phieu > h2")); }), ten, "tiêu đề màn");
+});
+// CR-124: chi nhánh tải dữ liệu có nén như tài khoản khác; rớt mạng nối lại chỉ nhận phần đã lỡ
+tc("MN-10", "CR-124", "Cao", "Nhân viên chi nhánh mở app: dữ liệu tải nén một lần; rớt mạng nối lại vẫn nhận phiếu mới, không tải lại từ đầu", { ...ON, raw: true, okErr: /ERR_|network|Failed/i, init: `window.__sk=[];{const E=EventSource;window.EventSource=class extends E{constructor(u){super(u);__sk.push(this);this.addEventListener("snapshot",()=>{window.__full=(window.__full||0)+1});this.addEventListener("open",()=>{window.__noi=(window.__noi||0)+1})}}}`, given: "Nhân viên Q1", steps: "Mở app, mất mạng, chi nhánh có phiếu mới, có mạng lại", expect: "Vào được ngay, phiếu mới hiện, không nhận lại toàn bộ" }, async ({ s, page }) => {
+  const { own } = await shop(s, null, SEED()), a = await mkAcc(s.base, own, { user: "cnq1", name: "Hoa", role: "branch", br: "b1" }), p = await page({ cookie: a.cookie });
+  await p.run(() => T.until(() => T.q("#brw") && __ev("BM.length"), 12000, "màn chi nhánh")); eq(await p.run(() => [performance.getEntriesByType("resource").filter((e) => /api\/snapshot/.test(e.name)).length, window.__full || 0]), [1, 0], "một lần tải nén, không nhận lại qua kênh tin");
+  const n = await p.run(() => __ev("BM.length")); await p.run(async () => { const e = __sk[__sk.length - 1]; await T.until(() => e.readyState === 1, 4000, "nối"); });
+  await p.run(() => __sk[__sk.length - 1].close());
+  const r = await s.post("/api/set", { c: "bmoves", id: "moiq1", data: { br: "b1", type: "in", lines: [{ code: "AO-01", color: "Đen", size: "S", qty: 2, unit: 0, cost: 5 }], at: Date.now(), by: "x", byName: "Chủ" }, bulk: true }, own); eq(r.status, 200, r.body.error);
+  await p.run(() => T.sl(500)); eq(await p.run(() => __ev("BM.length")), n, "đang đứt kết nối thì chưa có phiếu mới"); await p.run(() => { __sk[__sk.length - 1].onerror(); });
+  await p.run((n) => T.until(() => __ev("BM.length") === n + 1, 12000, "phiếu mới"), n); eq(await p.run(() => window.__full || 0), 0, "không tải lại từ đầu"); yes(await p.run(() => __noi) >= 2, "đã nối lại");
 });

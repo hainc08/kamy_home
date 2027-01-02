@@ -209,7 +209,7 @@ US-BK-02. Given file xuất của prototype có `counts.products = 120`, When ch
 | BR-TD-01 | Quyền của tài khoản có ngay lúc mở app; nút không hiện rồi mất, không mất rồi hiện. Người không có quyền không thấy nút lóe lên |
 | BR-TD-02 | Server giữ sẵn trang và mã giao diện, tệp đổi thì dựng lại; máy chỉ tải lại mã giao diện khi có bản mới |
 | BR-TD-03 | Dữ liệu lần đầu tải nén qua `GET /api/snapshot`, song song lúc mở app. Mất mạng rồi nối lại thì chỉ nhận phần đã lỡ; lỡ quá nhiều hoặc server vừa khởi động lại thì tải lại đủ |
-| BR-TD-04 | Tài khoản chi nhánh, trang việc tải theo cách cũ vì dữ liệu được lọc riêng |
+| BR-TD-04 | Tài khoản chi nhánh cũng tải nén và nối lại chỉ nhận phần đã lỡ, trên dữ liệu đã lọc theo chi nhánh; rời quá 10 phút thì tải lại đủ (CR-124). Trang việc của người cắt, người giao tải riêng |
 | BR-TD-05 | Đổi quyền, vai trò, chi nhánh của một người thì máy đang mở của người đó nhận lại dữ liệu đúng quyền mới |
 | BR-TD-06 | Lúc mở app, màn chờ che cả trang: tên kamyhome, "Đang tải dữ liệu…"; có dữ liệu thì tự mất. Màn chờ hiện ngay, không đợi phông chữ hay tệp nào khác. Áp dụng cả màn cắt hàng của Nhân viên cắt |
 | BR-TD-07 | Quá 8 giây chưa xong: báo "Mạng đang chậm" kèm nút Tải lại, app vẫn tải tiếp và tự vào khi xong |

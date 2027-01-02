@@ -401,3 +401,4 @@ File gốc từng yêu cầu, gồm nguyên văn lời khách: `change_requests/
 | CR-117 | Bán vải: sửa giá phiếu nhập đã có cây bán | `06` mục 6.16 |
 | CR-118 | Chọn nhanh mã vải, NVL; "NCC đã nhân quy đổi" tích sẵn | `03` BR-VAI-08, BR-VAI-16 |
 | CR-123 | Phiếu đi chi nhánh chuyển thẳng, không chờ duyệt lần đầu | `04` BR-CH-13 |
+| CR-124 | Tài khoản chi nhánh mở app nhanh như tài khoản khác | `06` §6.11b |
